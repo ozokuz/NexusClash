@@ -122,13 +122,16 @@ public sealed partial class Match
 
     private Vector2 EdgeOfMap => (Map?.Size ?? Settings.MapSize) * 0.5f;
 
+    /// <summary>Hits <paramref name="building"/> with what comes out of a Glade: that lays an HQ low at 1 HP at worst, and never decides a match by itself.</summary>
+    private void DealDamageButSpareHq(BuildingState building, int damage) => DealDamage(building.Id, IsHq(building) ? SimMath.Min(damage, building.Hp - 1) : damage, EntityId.None);
+
     /// <summary>Everything below its feet is hit, and Cover it walks through is gone for good. It never ends a match: an HQ is left standing, just.</summary>
     private void Trample(GiantWalk giant)
     {
         int damage = giant.Damage / 2;
         foreach (BuildingState building in _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && DistanceToEdge(building, giant.Position) <= GiantReach).ToArray())
         {
-            DealDamage(building.Id, IsHq(building) ? SimMath.Min(damage, building.Hp - 1) : damage, EntityId.None);
+            DealDamageButSpareHq(building, damage);
         }
 
         foreach (UnitState unit in _units.Where(unit => unit.CanBeHit && UnitEdgeDistance(unit, giant.Position) <= GiantReach).ToArray())

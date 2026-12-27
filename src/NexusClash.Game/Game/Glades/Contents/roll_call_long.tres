@@ -14,6 +14,10 @@
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_long.tres" id="honest_bell_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/empty_coat.tres" id="empty_coat"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/slow_hour_long.tres" id="slow_hour_long"]
 
 [sub_resource type="Resource" id="names_effect_0"]
 script = ExtResource("EndRepeats")
@@ -30,15 +34,21 @@ Task = SubResource("names_effect_1_task")
 script = ExtResource("GiveGoods")
 Goods = Dictionary[String, int]({"instruments": 4, "jewels": 4})
 
+[sub_resource type="Resource" id="names_relic"]
+script = ExtResource("HandOutRelic")
+Relics = [ExtResource("honest_bell_long"), ExtResource("empty_coat"), ExtResource("slow_hour_long")]
+IsExtra = true
+Otherwise = [SubResource("names_effect_2")]
+
 [sub_resource type="Resource" id="names"]
 script = ExtResource("choice")
 Id = "names"
 DisplayName = "Read the names"
-Description = "They lie down for good and leave you {Effects.2.Goods.instruments} Instruments and {Effects.2.Goods.jewels} Jewels. One and the same person has to read from start to end."
+Description = "They lie down for good and leave you their Relic, or {Effects.2.Otherwise.0.Goods.instruments} Instruments and {Effects.2.Otherwise.0.Goods.jewels} Jewels when all Relics were found. One and the same person has to read from start to end."
 Crew = 1
 Seconds = 180
 KeepsCrew = true
-Effects = [SubResource("names_effect_0"), SubResource("names_effect_1"), SubResource("names_effect_2")]
+Effects = [SubResource("names_effect_0"), SubResource("names_effect_1"), SubResource("names_relic")]
 Manner = 1
 
 [sub_resource type="Resource" id="work_price_0"]
@@ -140,7 +150,7 @@ Kind = 0
 [sub_resource type="Resource" id="clock_end_0"]
 script = ExtResource("SendCreature")
 Unit = "standing_dead"
-Count = 6
+Count = 12
 Task = SubResource("clock_end_0_task")
 
 [sub_resource type="Resource" id="clock_end_1_part_0_task"]

@@ -55,6 +55,7 @@ Signs come from what is inside, so players learn to read them:
 | The smell of berries | Fruit |
 | A road under the grass | A way through |
 | Warm ground, no snow | A hot spring |
+| No birds, and a smell of hot metal | A furnace for giants |
 | Birds in a circle | Something died, or many things did |
 | Birdsong that stops when you come close | Something alive and large |
 | No birds at all | Three stones, always |
@@ -249,8 +250,8 @@ Somebody caught a storm and built a fence around it. It has been angry for a lon
 A small graveyard with a large bell. When the bell rings, the dead get up, stand in rows and wait for somebody to read their names. Nobody has come for some time, and they are too polite to lie down.
 
 - **You see first:** birds in a circle, and one bell stroke at sunset.
-- **Inside:** 12 dead soldiers, a bell and a list. Clock: at the first Storm that begins two minutes or more after you opened it, the bell rings. Then only the names, the burial and the bell itself are left.
-- **Choices:** *Read the names:* one crew for three minutes, no cost, and it must be one Unit from start to end, and they lie down and leave you 4 Instruments and 4 Jewels; *Give them work:* 12 Tools, and six of them work for you like your own until the next Storm begins; *Bury them well:* 15 Stone and 4 crew for 90 seconds, and people hear of it, which is 2 Renown; *Break the bell:* any fighter for 30 seconds, for 30 Metal, and half of them never rise again and the other half are angry about it.
+- **Inside:** 12 dead soldiers, a bell and a list. Clock: at the first Storm that begins two minutes or more after you opened it, the bell rings. Then only the names, the burial and the bell itself are left, and all 12 walk.
+- **Choices:** *Read the names:* one crew for three minutes, no cost, and it must be one Unit from start to end, and they lie down and leave you their Relic: the Honest Bell, the Empty Coat or a Slow Hour, or 4 Instruments and 4 Jewels when all of them were found; *Give them work:* 12 Tools, and six of them work for you like your own until the next Storm begins; *Bury them well:* 15 Stone and 4 crew for 90 seconds, and people hear of it, which is 2 Renown; *Break the bell:* any fighter for 30 seconds, for 30 Metal, and half of them never rise again and the other half are angry about it.
 - **If ignored:** they stand in the doorways of the nearest base for a minute after every Storm. They don't fight. Nobody can get past them, and production waits.
 - **In Short Economy:** *Give them work* costs 5 Tools or 12 Planks, and one of your buildings gets a night shift: more than half as fast again for four minutes. *Read the names* is free and lifts your Share price for three minutes, because it looks good.
 
@@ -274,7 +275,7 @@ A gate with a fence of three posts on each side. Behind it, on a high platform, 
 
 - **You see first:** smoke, and a trumpet played badly.
 - **Inside:** King Osbert the Only, 12 people and a store with 60 mixed Goods. Clock: four minutes, then he declares war and closes your lane with a second gate.
-- **Choices:** *Recognise him:* 5 Clothes or 10 Cloth and one crew who must bow, and he guards this area for you, and after each Storm asks for 5 of whatever you have most of; *Feed his people:* 15 Rations or 20 Meat through a **second** lane behind him, and all 12 move to your colony and the king stays, ruling nobody; *Pay the toll:* 20 of whatever you have most of after each Storm, and you may use his Glade and its two Crystal Deposits; *Take the gate:* six fighters, and you get the store, and every neutral settlement on the Map hears of it, which costs 3 Renown.
+- **Choices:** *Recognise him:* 5 Clothes or 10 Cloth and one crew who must bow, and he guards this area for you, and after each Storm asks for 5 of whatever you have most of; *Feed his people:* 15 Rations or 20 Meat through a **second** lane behind him, and all 12 move to your colony and the king stays, ruling nobody; *Pay the toll:* 20 of whatever you have most of after each Storm, and you may use his Glade and its two Crystal Deposits; *Take the gate:* six fighters, and you get the store, and every neutral people on the Map hears of it, which costs 3 Renown and leaves you with a grudge of each of them, as after an attack.
 - **If ignored:** the lane is shut for a Weather cycle and the kingdom grows: two more subjects after each of three Storms, and they guard it. Whoever stops paying him gets the same guards.
 - **In Short Economy:** two parties can recognise him for 3 Clothes or 10 Fibre each, and he sells both the same free Claim. He is a king, not a lawyer. *Feed his people* costs 15 Rations or 20 Berries and brings 20 Planks and 15 Cloth out of his store.
 
@@ -363,8 +364,8 @@ A stone clock you can walk through. On the left, the tree is in leaf. On the rig
 A base, abandoned long ago. It has your Faction's buildings and your colours, faded. The HQ has your number of bells. The last page of the diary is the date of today, and the year can't be read.
 
 - **You see first:** no birds. Lights, at night, in rows that you know.
-- **Inside:** a small ruined base of the Faction that opened the Glade, and the reason it failed. **When it opens:** the next Storm is one step harder for everybody, because this has happened before.
-- **Choices:** *Read the diary:* 2 crew for two minutes, and you learn what ended it: you know the next Storms from now on, and one technology against Storms or hunger costs half from now on; *Move back in:* 40 Planks, 20 Bricks, 60 Bread and 6 crew for four minutes for a second HQ with homes beside it; *Bury what is left:* 20 Stone and 4 crew for two minutes, and your people are at peace, with content that lasts for two Storms; *Strip it:* 4 crew for 90 seconds for a large pile of your own Faction's Goods, and everyone at home hears where they came from.
+- **Inside:** a small ruined base of the Faction that opened the Glade, and the reason it failed. **When it opens:** the next Storm to begin is one step harder for everybody, because this has happened before.
+- **Choices:** *Read the diary:* 2 crew for two minutes, and you learn what ended it: you know the next Storms from now on, and one technology against Storms or hunger costs half from now on; *Move back in:* 40 Planks, 20 Bricks, 60 of the Good you have least of as you choose, and 6 crew for four minutes for a second HQ with homes beside it; *Bury what is left:* 20 Stone and 4 crew for two minutes, and your people are at peace, with content that lasts for two Storms; *Strip it:* 4 crew for 90 seconds for a large pile of your own Faction's Goods, and everyone at home hears where they came from.
 - **If ignored:** its lights go on after every Storm, and one Worker per Storm goes there to start the shift. They think they are at home.
 - **In Short Economy:** you find your own old books. *Read* lets you hear all news before the others for six minutes. *Strip* is a full warehouse of Goods you can make anyway, which is only useful if you have been buying them.
 
@@ -408,7 +409,7 @@ A Ruin. An iron nail, as high as a tower, driven into the ground by somebody wit
 
 - **Does:** no Storm comes within 15 cells. No shelter, no damage, no closed roads. The best place on the Map for a second base.
 - **Price:** the Storm that doesn't fall there falls elsewhere. Every Storm lasts one minute longer for everyone, and for your first base as well.
-- **Rivals can:** bring it down, like any building, and all the Storms it kept away arrive at once, on whoever stands there. Whoever finds it first may also pull it out in place of claiming it: a lot of Steel, and the next Storm begins now.
+- **Rivals can:** bring it down, like any building, and all the Storms it kept away arrive at once, on whoever stands there. Whoever finds it first may also pull it out in place of claiming it: a lot of Steel, and the next Storm begins now. While a Storm is on, that has to wait until it is over.
 
 ### The Deep Cellar
 

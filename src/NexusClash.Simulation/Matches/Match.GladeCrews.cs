@@ -50,7 +50,7 @@ public sealed partial class Match
     private static bool IsAnsweredWhenFull(GladeState glade, GladeChoiceRecord choice) => !choice.HoldsToClock || glade.IsAsleep;
 
     /// <summary>What <paramref name="choice"/> costs the crew of <paramref name="camp"/>, before a partner pays its half.</summary>
-    private ValueList<GoodAmount> PriceAt(GladeCamp camp, GladeChoiceRecord choice) => WayOf(camp) is { IsFree: true } ? [] : PriceOf(choice);
+    private ValueList<GoodAmount> PriceAt(GladeCamp camp, GladeChoiceRecord choice) => WayOf(camp) is { IsFree: true } ? [] : PriceOf(choice, camp.Scarce);
 
     /// <summary>As <see cref="CheckChoice"/>, for the way that <paramref name="side"/> has learned.</summary>
     internal OrderRejection CheckChoiceByWay(GladeState glade, GladeChoiceRecord choice, SideId side) =>

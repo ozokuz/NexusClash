@@ -43,6 +43,9 @@ public abstract record EventEffect
     /// <summary>True when a crew that breaks in simply goes without it, whatever else the Choice brings.</summary>
     internal virtual bool IsLostByForce => false;
 
+    /// <summary>True when it does nothing while a Storm is on: a Choice with it waits until that is over.</summary>
+    internal virtual bool WaitsOutStorm => false;
+
     /// <summary>True when it is about what stands in the middle of the Glade, so that nobody has it once that is gone.</summary>
     internal virtual bool NeedsMiddle => false;
 

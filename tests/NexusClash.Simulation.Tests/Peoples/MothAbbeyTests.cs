@@ -16,7 +16,7 @@ public sealed class MothAbbeyTests
     private static readonly NeutralPeopleRecord _abbey = TestPeoples.Plain with
     {
         Id = new("moth_folk"),
-        Wishes = [new BringGoods([TestLongEvents.Planks], 5, 5), new KeepDark([TestPeoples.Lamp], 14f)],
+        Wishes = [new BringGoods([TestLongEvents.Planks], 5, 5), new KeepDark(14f)],
         Gifts = [new SeeAhead(2)],
     };
 

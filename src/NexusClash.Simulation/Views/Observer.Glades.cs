@@ -85,7 +85,7 @@ public static partial class Observer
     {
         GladeRecord content = match.ContentOf(glade);
         ValueList<GladeChoiceView> choices = [.. content.Choices.Where(choice => side is not SideId reader || match.IsKnownTo(reader, choice)).Select(choice => new GladeChoiceView(
-            choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
+            choice.Id, match.PriceFor(glade, choice, side), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
         {
             Seconds = match.SecondsOf(glade, choice),
             Lesson = side is SideId pupil ? match.LessonOf(pupil, choice) : null,

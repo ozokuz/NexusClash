@@ -75,6 +75,7 @@ Kind = 3
 RumourSeconds = 60
 StaySeconds = 300
 StaysOpen = true
+Formats = Array[int]([1, 2, 3])
 Places = Array[int]([0, 2])
 MostPlaces = 3
 LeastPlaces = 1

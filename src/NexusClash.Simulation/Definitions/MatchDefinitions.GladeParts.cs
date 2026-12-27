@@ -27,6 +27,11 @@ public sealed partial class MatchDefinitions
             {
                 RequireSane(price.Amount >= 1 && price.Otherwise is null or { Amount: >= 1 }, name);
                 RequireGood(price.Good, name);
+                foreach (DefinitionId good in price.Scarcest)
+                {
+                    RequireGood(good, name);
+                }
+
                 if (price.Otherwise is GoodAmount certain)
                 {
                     RequireGood(certain.Good, name);

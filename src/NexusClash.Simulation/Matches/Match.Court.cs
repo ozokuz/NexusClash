@@ -105,7 +105,8 @@ public sealed partial class Match
         _harms.RemoveAll(IsOfCase);
         if (paid.Count > 0)
         {
-            ((IEventHost)this).GiveGoods(result, [.. paid]);
+            // It is the offender's, not the Glade's: a fire in the Cover took nothing of it.
+            ((IEventHost)this).GiveGoods(result with { PerMille = 1000 }, [.. paid]);
         }
 
         TellEverybody(ForbiddenNewsKind.CasePaid, offender, result.Glade, victim, null, total);

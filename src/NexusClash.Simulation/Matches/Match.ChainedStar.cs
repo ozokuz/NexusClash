@@ -158,7 +158,7 @@ public sealed partial class Match
     {
         foreach (BuildingState building in _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && DistanceToEdge(building, star.Position) <= star.Radius).ToArray())
         {
-            DealDamage(building.Id, star.Damage, EntityId.None);
+            DealDamageButSpareHq(building, star.Damage);
         }
 
         foreach (UnitState unit in _units.Where(unit => unit.CanBeHit && UnitEdgeDistance(unit, star.Position) <= star.Radius).ToArray())

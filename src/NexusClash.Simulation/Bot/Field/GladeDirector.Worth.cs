@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Bot.Chances;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
@@ -109,7 +110,7 @@ internal sealed partial class GladeDirector
         foreach (GladePriceRecord price in choice.Price)
         {
             // It pays with whichever the Map asks for, and until it knows that it reckons with what it has.
-            GoodAmount plain = new(price.Good, price.Amount);
+            GoodAmount plain = new(price.Scarcest.Count > 0 ? price.Scarcest.MinBy(desk.SpareOf) : price.Good, price.Amount);
             GoodAmount paid = !desk.CanSpare(plain) && price.Otherwise is GoodAmount other && desk.CanSpare(other) ? other : plain;
             cost += desk.CanSpare(paid) ? desk.WorthOf(paid) : double.PositiveInfinity;
         }

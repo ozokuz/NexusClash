@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
-[ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OffendPeoplesDefinition.cs" id="OffendPeoples"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
@@ -186,9 +186,7 @@ script = ExtResource("DirectCreatures")
 Task = SubResource("gate_effect_2_task")
 
 [sub_resource type="Resource" id="gate_effect_3"]
-script = ExtResource("TurnAwayPeople")
-People = "settlements"
-PeopleName = "settlement"
+script = ExtResource("OffendPeoples")
 
 [sub_resource type="Resource" id="gate_renown"]
 script = ExtResource("GiveRenown")
@@ -198,7 +196,7 @@ Renown = -3
 script = ExtResource("choice")
 Id = "gate"
 DisplayName = "Take the store"
-Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run, and no settlement talks to you again: {Effects.4.Renown} Renown."
+Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run. Every neutral people hears of it and bears you a grudge, and it is {Effects.4.Renown} Renown."
 Crew = 0
 Seconds = 40
 Fighters = 6

@@ -58,7 +58,7 @@ internal static class EffectWorth
             DirectCreatures direct => IsPeaceful(direct.Task) ? 0d : -guesses.HarmCredits,
             HurtCrew or Blast or BringWeather or WakeGlade or Sing or ShutLanes => -guesses.HarmCredits,
             HardenStorm harden => -harden.Steps * guesses.HarmCredits,
-            TurnAwayPeople => -guesses.OddCredits / 2d,
+            TurnAwayPeople or OffendPeoples => -guesses.OddCredits / 2d,
             EndRepeats or EndDanger or EndStorm => guesses.HarmCredits / 2d,
 
             // It is done with the place, which says nothing about what it brings.

@@ -34,6 +34,7 @@ public static class PeopleText
             LikingReason.AttackedThem => "it attacked them",
             LikingReason.AttackedOthers => "it attacked another people, and they heard of it",
             LikingReason.CrossedBorder => "its fighters were the first across a border",
+            LikingReason.TookStore => "it took the store of the King of Here, and they heard of it",
             LikingReason.Forgave => "they got over it",
             _ => string.Empty,
         };

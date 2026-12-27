@@ -121,7 +121,7 @@ public sealed partial class Match
 
     bool IEventHost.HasGood(DefinitionId good) => Definitions.HasGood(good);
 
-    void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = _tick + (weatherCycles * CycleTicks);
+    void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = SimMath.Max(_long.NobodyComesUntil, _tick + (weatherCycles * CycleTicks));
 
     /// <summary>True while nobody from outside comes to trade, to ask or to give.</summary>
     private bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;

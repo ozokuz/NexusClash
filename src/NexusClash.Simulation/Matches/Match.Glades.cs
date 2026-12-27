@@ -319,7 +319,7 @@ public sealed partial class Match
             EndGlade(glade);
         }
 
-        GoodAmounts paid = isTwins || way is { IsFree: true } ? [] : [.. PriceOf(choice)];
+        GoodAmounts paid = isTwins || way is { IsFree: true } ? [] : [.. PriceFor(glade, choice, side)];
         foreach (ContestStanding standing in standings)
         {
             NoteGladeAnswered(glade, choice, standing.Side, paid);
@@ -338,9 +338,21 @@ public sealed partial class Match
         ReturnPayments(glade);
     }
 
-    /// <summary>What each price of <paramref name="choice"/> is on this Map: the certain second Good where not everybody can make the first.</summary>
-    internal ValueList<GoodAmount> PriceOf(GladeChoiceRecord choice) => [.. choice.Price.Select(price =>
-        price.Otherwise is GoodAmount certain && _makeable is HashSet<DefinitionId> all && !all.Contains(price.Good) ? certain : new GoodAmount(price.Good, price.Amount))];
+    /// <summary>What each price of <paramref name="choice"/> is on this Map: the certain second Good where not everybody can make the first, and <paramref name="scarce"/> where it is about what a Side is short of.</summary>
+    internal ValueList<GoodAmount> PriceOf(GladeChoiceRecord choice, DefinitionId? scarce = null) => [.. choice.Price.Select(price =>
+        price.Scarcest.Count > 0 && scarce is DefinitionId good ? new GoodAmount(good, price.Amount)
+        : price.Otherwise is GoodAmount certain && _makeable is HashSet<DefinitionId> all && !all.Contains(price.Good) ? certain : new GoodAmount(price.Good, price.Amount))];
+
+    /// <summary>The same for <paramref name="side"/>: once its Camp works for it, what that was told to bring.</summary>
+    internal ValueList<GoodAmount> PriceFor(GladeState glade, GladeChoiceRecord choice, SideId? side) =>
+        PriceOf(choice, side is not SideId payer ? null : CampOf(glade, payer) is GladeCamp camp && camp.Choice == choice.Id ? camp.Scarce : ScarceTo(payer, choice));
+
+    /// <summary>What <paramref name="side"/> has least of, of the Goods that <paramref name="choice"/> may ask for so; null when it asks everybody for the same.</summary>
+    private DefinitionId? ScarceTo(SideId side, GladeChoiceRecord choice)
+    {
+        DefinitionId[] wanted = [.. choice.Price.SelectMany(price => price.Scarcest).Where(good => Definitions.HasGood(good) && _makeable?.Contains(good) != false)];
+        return wanted.Length == 0 ? null : wanted.MinBy(good => Goods.Available(side, GoodsContext.SideWide, good));
+    }
 
     /// <summary>The Glades, then who is on the way to one, then what Sides will be told and who lives on their steps. Nothing at all in a mode without Glades.</summary>
     private void WalkGlades(IStateWalker walker)

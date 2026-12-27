@@ -41,10 +41,10 @@ public sealed partial class Match
 
         PushCover(_glades.IndexOf(glade));
         float reach = blast.Cells * BuildGrid.CellSize;
-        EntityId[] buildings = [.. _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && DistanceToEdge(building, glade.Position) <= reach).Select(building => building.Id)];
-        foreach (EntityId building in buildings)
+        BuildingState[] buildings = [.. _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && DistanceToEdge(building, glade.Position) <= reach)];
+        foreach (BuildingState building in buildings.Where(building => building.IsAlive))
         {
-            DealDamage(building, blast.Damage, EntityId.None);
+            DealDamageButSpareHq(building, blast.Damage);
         }
 
         // Whoever a building let out is hit as well.

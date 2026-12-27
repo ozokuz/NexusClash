@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
 [ext_resource type="PackedScene" path="res://Game/World/Events/Refugees/refugee_camp.tscn" id="refugee_camp"]
 [ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/KeepVisitorsAwayDefinition.cs" id="KeepVisitorsAway"]
 
 [sub_resource type="Resource" id="take10"]
 script = ExtResource("FieldAnswerDefinition")
@@ -66,6 +67,10 @@ Answers = [SubResource("take10"), SubResource("take20"), SubResource("take40")]
 Looks = [SubResource("camp")]
 Board = ExtResource("board")
 
+[sub_resource type="Resource" id="nobody"]
+script = ExtResource("KeepVisitorsAway")
+WeatherCycles = 2
+
 [resource]
 script = ExtResource("1")
 Id = "refugee_column"
@@ -75,7 +80,7 @@ DisplayName = "The Refugee Column"
 RumourText = "{Contest.Count} people come down the road with handcarts. They will ask everybody for a bed, Clothes and food."
 TaskText = "Say in public how many you take in. Bring {Contest.ClothesEach} Clothes and {Contest.FoodEach} Rations for each to the camp, and have a free bed for each at home when the Omen comes."
 PrizeText = "1 Renown for every {Contest.PeoplePerRenown} who arrive, {Contest.GiftEach} Parts from each as a present, and the next newcomers at your homes at once. A broken promise costs {Contest.BrokenTimes} times what a kept one gives."
-NobodyText = "They walk on into the Storm."
+NobodyText = "They walk on into the Storm, and others hear of it: for {Unanswered.0.WeatherCycles} Weather cycles nobody comes. There is no Map event, and no gift of the neutral peoples."
 ScoreText = "taken in"
 NobodyCameText = "Nobody took them in."
 Kind = 1
@@ -87,3 +92,4 @@ RoughWorth = 400
 RoughWorkers = 3
 RoughCost = 500
 Contest = SubResource("contest")
+Unanswered = [SubResource("nobody")]

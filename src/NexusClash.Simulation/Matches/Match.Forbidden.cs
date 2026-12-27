@@ -49,7 +49,7 @@ public sealed partial class Match
     {
         if (_weather is WeatherState weather)
         {
-            _stormChanges.Add(new StormChange(weather.Number, steps));
+            _stormChanges.Add(new StormChange(weather.Number + (IsStormOn ? 1 : 0), steps));
         }
     }
 

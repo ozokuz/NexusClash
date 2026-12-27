@@ -175,6 +175,7 @@ public static class GladeText
         OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
         OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
+        OrderRejection.StormIsOn => "Not before the Storm is over",
         OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
         OrderRejection.NoPatentLeft => "No Patent is left",
         OrderRejection.KeepsEnough => "You keep as many guardians as you can",

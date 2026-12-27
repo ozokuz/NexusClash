@@ -22,7 +22,7 @@ internal static class TestPeoples
     public static readonly DefinitionId Hut = new("test_hut");
     public static readonly DefinitionId Lamp = new("test_lamp");
     public static readonly BuildingRecord HutRecord = new() { Id = Hut, MaxHp = 200, SightRange = 0f, WidthCells = 3, DepthCells = 3 };
-    public static readonly BuildingRecord LampRecord = HutRecord with { Id = Lamp, WidthCells = 1, DepthCells = 1 };
+    public static readonly BuildingRecord LampRecord = HutRecord with { Id = Lamp, WidthCells = 1, DepthCells = 1, GivesLight = true };
     public static readonly Vector3 Home = new(1.5f, 0f, 0.5f);
 
     /// <summary>They want 5 Planks and nothing else, and give nothing.</summary>

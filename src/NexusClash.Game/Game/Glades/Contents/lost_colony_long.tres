@@ -55,6 +55,7 @@ Good = "bread"
 Amount = 60
 OtherwiseGood = "water"
 OtherwiseAmount = 60
+Scarcest = PackedStringArray("bread", "water", "wood", "coal", "ore", "clay", "fibre", "herbs", "metal", "cloth")
 
 [sub_resource type="Resource" id="choices_1_effects_0"]
 script = ExtResource("EndRepeats")
@@ -67,7 +68,7 @@ Homes = 2
 script = ExtResource("GladeChoice")
 Id = "move_in"
 DisplayName = "Move back in"
-Description = "It is yours again: a second HQ with {Effects.1.Homes} homes beside it."
+Description = "It is yours again: a second HQ with {Effects.1.Homes} homes beside it. It lacks what you lack: {Price.2.Amount} of the Good you have least of."
 Crew = 6
 Seconds = 240
 Price = [SubResource("choices_1_price_0"), SubResource("choices_1_price_1"), SubResource("choices_1_price_2")]

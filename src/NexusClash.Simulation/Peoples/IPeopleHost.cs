@@ -1,3 +1,4 @@
+using System;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -37,7 +38,7 @@ internal interface IPeopleHost
     int CountOf(SideId side, DefinitionId building);
 
     /// <summary>How many finished buildings of <paramref name="kinds"/> <paramref name="side"/> has within <paramref name="range"/> metres of the settlement of <paramref name="people"/>.</summary>
-    int CountNear(PeopleState people, SideId side, ValueList<DefinitionId> kinds, float range);
+    int CountNear(PeopleState people, SideId side, Func<BuildingRecord, bool> counts, float range);
 
     /// <summary>How many crossings of roads are <paramref name="side"/>'s, and how many of those have a finished <paramref name="lamp"/> of its own within <paramref name="reach"/> metres.</summary>
     (int Crossings, int Lit) CrossingsOf(SideId side, DefinitionId lamp, float reach);

@@ -21,3 +21,4 @@ Ruin = SubResource("ruin")
 MaxHp = 150
 SightRange = 8.0
 IsAutomaticFactory = true
+GivesLight = true

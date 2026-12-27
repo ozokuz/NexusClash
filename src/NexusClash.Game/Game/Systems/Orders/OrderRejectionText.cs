@@ -348,7 +348,7 @@ public static class OrderRejectionText
             OrderRejection.TooManyEars => "You pay for as many ears as you can",
             OrderRejection.LeverPulled => "One lever for each Storm: again after this one",
             OrderRejection.HeldBackAlready => "Somebody has held this Storm back already",
-            OrderRejection.StormIsOn => "The Storm is on: too late to change it",
+            OrderRejection.StormIsOn => "The Storm is on: not before it is over",
             OrderRejection.LacksPower => "It needs all its power for that",
             OrderRejection.HatchShut => "The hatch stays shut until the Storm is over: nobody gets out",
             OrderRejection.CannotHaveCellar => "Nobody goes in there, so nobody digs a cellar",

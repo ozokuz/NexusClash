@@ -136,7 +136,7 @@ public sealed partial class MatchDefinitions
     };
 
     private static ValueList<GladeChoiceRecord> AskingFor(ValueList<GladeChoiceRecord> choices, HashSet<DefinitionId> goods) => [.. choices.Select(choice => choice with { Price = [.. choice.Price.Select(price =>
-        goods.Contains(price.Good) || price.Otherwise is not GoodAmount certain ? price : new GladePriceRecord(certain.Good, certain.Amount))] })];
+        goods.Contains(price.Good) || price.Otherwise is not GoodAmount certain ? price : price with { Good = certain.Good, Amount = certain.Amount, Otherwise = null })] })];
 
     private static void RequireSane(bool isSane, string owner)
     {

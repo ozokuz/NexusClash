@@ -411,6 +411,14 @@ public sealed partial class Match : IPeopleHost
         }
     }
 
+    void IEventHost.OffendPeoples(SideId side)
+    {
+        foreach (PeopleState people in _peoples)
+        {
+            BearGrudge(PeopleRules!, people, side, LikingReason.TookStore, WeatherCycle + 1 + PeopleRules!.GrudgeCycles);
+        }
+    }
+
     /// <summary>The fighters of <paramref name="side"/> were the first across the border of another: every people likes it less.</summary>
     private void NoteBorderBroken(SideId side)
     {

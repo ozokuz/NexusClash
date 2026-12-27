@@ -2,6 +2,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -41,6 +42,20 @@ public sealed class RefugeesTests
         TestLongEvents.Run(match, 61f);
         Assert.Equal(renown, match.RenownOf(SideId.Cyan));
         Assert.Equal(gifts, TestLongEvents.OnGround(match)[_parts]);
+    }
+
+    /// <summary>Two Weather cycles without a Map event follow, and then they come again.</summary>
+    [Fact]
+    public void WhereNobodyTookThemInNobodyComesForAWhile()
+    {
+        MapEventRecord column = TestLongEvents.Of(_column, 5) with { Unanswered = [new KeepVisitorsAway(2)] };
+        Match match = TestLongEvents.Begin(TestLongEvents.With(column, column with { Id = new("second_column") }));
+        TestLongEvents.Call(match);
+        TestLongEvents.Run(match, 6f);
+        WeatherRecord weather = match.Mode.Weather!;
+        int cycles = 2 * (weather.CalmSeconds + weather.OmenSeconds + weather.StormSeconds);
+        Assert.False(TestMatches.RunUntil(match, () => match.CurrentEvent != null, cycles - 10f));
+        Assert.True(TestMatches.RunUntil(match, () => match.CurrentEvent != null, 20f));
     }
 
     [Fact]
