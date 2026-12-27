@@ -92,7 +92,7 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   Glades/       what Glades are made of: Contents/, Covers/, Signs/, Openings/, Creatures/, Burdens/, Relics/, Ruins/,
                 and Parts/ of combined ones
   Peoples/      each neutral people's .tres, Wishes/ and Gifts/ (one class per kind), Icons/
-  World/        match world building, lighting and Deposit spawning
+  World/        match world building, the drawn land, lighting and Deposit spawning
     Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
     Exchange/       the Exchange in the middle of the Map
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules

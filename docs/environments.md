@@ -21,14 +21,39 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 4. Fill in the `EnvironmentLook`:
    - **Atmosphere** is a Godot `Environment`: sky, ambient light, fog, tonemapping, SSAO and glow. Its fog is only for looks and has nothing to do with Fog of war. The graphics quality sets the strength of SSAO and glow.
    - **SunColor**, **SunEnergy** and **SunRotationDegrees** set the sun.
-   - **Ground** covers the ground and the Cliffs. The mesh has no texture coordinates, so a texture needs triplanar mapping.
-   - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. The ground has a hole under every Obstacle, so give the scene a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py` and listed in `tools/model_table.py`.
+   - **Ground** is what the ground, the Cliffs, the land beyond the Map and all that grows on them are drawn with. Use a `ShaderMaterial` with `World/Land/land.gdshader`; its **haze** is the colour the land fades to far from the Map, so give it the background colour of the Atmosphere. Without a Land it can be any material. The mesh has no texture coordinates, so a texture needs triplanar mapping.
+   - **Land** is a `LandLook`, described [below](#the-land). Without one the Map is a bare plane that ends at its edge.
+   - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. With a Land the ground goes on under every Obstacle; without one it has a hole there, so the scene needs a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py`, the Forest World's by `roster_land.py`, and both are listed in `tools/model_table.py`.
    - **BuildingPreviews** is for buildings that look different here: the building's id and the picture for its card on the build bar. `Tools/render_build_previews.gd` draws them.
 5. Add the definition to `src/NexusClash.Game/Game/Data/environment_catalog.tres`. The first one there is played when a match names none, so keep the Forest World first.
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
 
 Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. They put more Workers on a Raw resource with a low **GatherSpeed**, and let their opening have it before Housing. `EnvironmentBotMatchTests` plays every Faction against itself in each Environment (a Soak test), or run `uv run tools/balance.py <faction> --against self --environment <id>`. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
+
+
+## The land
+
+A `LandLook` is how the land of an Environment looks. The game places all of it from the Map seed (`World/Land/LandPlan.cs`), with random numbers of its own, so every player and every Replay sees the same land. None of it is in the simulation: nobody walks into it, gathers it or hides behind it.
+
+1. Set the ground. It is drawn in flat facets, half a metre wide on the Map, and always lies exactly where Units walk. **Relief**, **Roughness** and the craters only change how the light falls on it.
+   - **Ground**, **Worn** and **Cliffs** are colours from dark to light: open ground, bare earth (round an HQ, in patches and on Ramps), and Cliffs.
+   - **PatchSize** is how wide patches of one colour are. **Scatter** mixes neighbouring colours, and **FacetContrast** makes facets of one colour differ.
+   - **WornReach** is how far from an HQ the earth is worn, **BareShare** how much of the open ground is bare, and **CratersPerThousand** and **CraterRadius** set the craters.
+2. Set the land beyond the Map. **Rim** and **RimWidth** are the colours and the width of the strip that shows where the Map ends, and **Beyond** the colours further out. **Rise**, **RiseReach**, **RidgeHeight** and **RidgeSize** shape it. It never rises steeper than the camera looks down, or higher than Fog of war covers. Keep **Width** at 92 or more: the camera sees that far. **HazeFrom** and **HazeTo** say where the land fades.
+3. Make a scene with one child for each model and set it as **Pieces**, as `ForestWorld/forest_pieces.tscn`. The game draws each kind in batches and puts the colours of its materials into the mesh, so use plain colours. Only a material that glows stays a material.
+4. List what lies on the Map in **Decoration** and what stands beyond it in **Scenery**, each a `LandPieceDefinition`:
+   - **Piece** is the name of the child. Changing it, or **PerHundred**, moves what is placed; adding a kind moves no other.
+   - **PerHundred** is how many there are on 100 square metres where it grows best, **Scale** its least and greatest size, and **Tint** multiplies its colours.
+   - **Reach** is how far from its middle it reaches. That much stays free of Deposits, Obstacles, buildings and roads.
+   - **Clump** and **ClumpSize** gather it in patches, and **Sheltered** keeps it near Deposits, Obstacles and the edge.
+   - **OnWornEarth** lets it lie round an HQ as well. Only give it to what is low.
+   - **Beyond** is how far from the edge scenery stands.
+   - **LitAsGround** is for grass, whose blades would flicker. **CastsShadow** costs the most, so leave it off for what is small.
+
+Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone. On Low graphics quality less of it is drawn.
+
+Look at the result with `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play` or `cliffs`, for either world. `--measure=120` also prints what a frame costs.
 
 ## Deposits for a Match mode
 
