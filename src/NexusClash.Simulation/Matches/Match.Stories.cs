@@ -133,7 +133,11 @@ public sealed partial class Match
         (_event, _planEventAt) = (null, _tick);
         if (EventRules!.Stories.Any(story => story.First == next))
         {
-            _deck = [EventRules.Get(next), .. _deck.Where(card => card.Id != next)];
+            // Planned at once and not put into the deck, which a Keyframe doesn't hold.
+            ValueList<MapEventRecord> deck = _deck;
+            _deck = [EventRules.Get(next)];
+            (_event, _planEventAt) = (PlanEvent(EventRules), _tick + TicksOf(EventRules.Times.EverySeconds));
+            _deck = deck;
             return;
         }
 
@@ -157,7 +161,7 @@ public sealed partial class Match
     /// <summary>The event of <paramref name="run"/> is over for good: the story turns to its next step if that was one.</summary>
     private void TurnStory(MapEventRun run)
     {
-        if (_story is Story story && _storyRules is StoryRules rules && (story.Step == 0 ? rules.First : story.Next) == run.Event)
+        if (_story is Story story && _storyRules is StoryRules rules && ((story.Step == 0 ? rules.First : story.Next) == run.Event || (story.IsOver && rules.Later.Contains(run.Event))))
         {
             story.Turn(_playedEvents.Count, run.Random.Next(rules.LeastBetween, rules.MostBetween + 1));
         }

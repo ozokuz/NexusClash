@@ -81,6 +81,9 @@ internal abstract class Story
     /// <summary>How many steps are over.</summary>
     public int Step => _step;
 
+    /// <summary>True when the event that is on brought it to an end, though something had already turned it to another step.</summary>
+    public virtual bool IsOver => false;
+
     /// <summary>What was done so far, the oldest first.</summary>
     public List<StoryNote> Notes { get; } = [];
 

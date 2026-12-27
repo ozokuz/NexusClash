@@ -34,7 +34,7 @@ internal sealed class LureChildContest(LureChild rules) : FieldContest, ITakesDe
 
     public bool Wants(IEventHost host, DefinitionId good) => good == rules.Food;
 
-    public int RoomFor(IEventHost host, SideId side, DefinitionId good) => IsDecided ? 0 : rules.PerTrip;
+    public int RoomFor(IEventHost host, SideId side, DefinitionId good) => IsDecided || host.StoryAs<EggStory>().Owner == null ? 0 : rules.PerTrip;
 
     public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {

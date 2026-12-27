@@ -84,7 +84,7 @@ If **Renown** is a Victory condition, peoples can't be turned off. Match setup h
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
-Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)), and so are the six neutral peoples and the three chains ([ADR 0045](../../adr/0045-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)). Where they came out differently from the idea, their entry has a line *As built*.
+Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)), and so are the six neutral peoples and the three chains ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)). Where they came out differently from the idea, their entry has a line *As built*.
 
 ## Short Economy events
 
@@ -588,7 +588,7 @@ They came for one night, some years ago. They will leave as soon as everything i
 - **The dilemma:** a circus is open to the public. While it plays, every Side that also likes it sees your whole town, as a guest. The clever ones will attack during the show, and the very clever ones have bought tickets.
 - **As built:** any Side without a grudge can invite them while they are in nobody's town. They stay for 3 cycles, leave as friends, and let others ask first for a cycle. Their comfort begins after a full house. A Side that has no Cart loses none.
 
-**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0045](../../adr/0045-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
+**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
 
 ## Chains of events
 

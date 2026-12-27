@@ -11,6 +11,7 @@ using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Views;
@@ -70,12 +71,13 @@ public sealed class WatchedMatchTests
         Assert.True(HasCrossed(alone), "Nobody crossed it in that tick.");
     }
 
-    /// <summary>A star breaks its last chain, a Weaver wakes and goes for whoever stands beside her, and a spark that makes power comes home, all in the two seconds in which one of the two is watched.</summary>
+    /// <summary>A star breaks its last chain, a Weaver wakes and goes for whoever stands beside her, a spark that makes power comes home, and a Storm ends after which peoples judge everybody, all in the two seconds in which one of the two is watched.</summary>
     [Fact]
     public void GladesAtWorkPlayTheSameWatchedOrNot()
     {
         Match watched = WithGlades();
         Match alone = WithGlades();
+        int cycle = watched.WeatherCycle;
         AssertAlike(watched, alone, 2 * TickRate.TicksPerSecond, () =>
         {
             watched.Step();
@@ -85,6 +87,7 @@ public sealed class WatchedMatchTests
         Assert.True(alone.IsAtWork(Assert.Single(alone.Burdens)), "The spark never came home.");
         Assert.Contains(alone.StarsInSight(), star => star.Kind == StarKind.Adrift);
         Assert.Contains(alone.Units, unit => unit.Side == SideId.Orange && unit.Hp < unit.MaxHp);
+        Assert.True(alone.WeatherCycle > cycle, "The peoples never made up their minds.");
     }
 
     private static void AssertAlike(Match watched, Match alone, int ticks, System.Action step)
@@ -135,6 +138,12 @@ public sealed class WatchedMatchTests
             glade.ClockEndsAt = match.Tick + (TickRate.TicksPerSecond / 2);
         }
 
+        // One with lamps and lights, and one with a river and people who haul, who fly a flag.
+        Assert.False(match.StagePeople(new("long_wicks"), new Vector3(-14f, 0f, 22f)).IsNone);
+        EntityId ferry = match.StagePeople(new("dry_ferry"), new Vector3(12f, 0f, 24f));
+        Assert.False(ferry.IsNone);
+        match.StageLiking(ferry, SideId.Cyan, 3);
+        match.StageWeather(WeatherPhase.Storm, 1f);
         return match;
     }
 

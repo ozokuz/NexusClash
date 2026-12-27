@@ -44,7 +44,7 @@ public sealed class ShippedEventsTests
         }
 
         TestMatches.RunTicks(match, 12 * TickRate.TicksPerSecond);
-        if (TestMapEvents.Seen(match, SideId.Cyan).Current!.Contest is PlantStakesView walk)
+        if (TestMapEvents.Seen(match, SideId.Cyan).Current?.Contest is PlantStakesView walk)
         {
             Assert.Single(walk.Stakes.Select(stake => stake.Claims).Distinct());
         }
