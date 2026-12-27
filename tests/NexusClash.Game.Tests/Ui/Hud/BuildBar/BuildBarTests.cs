@@ -49,14 +49,24 @@ public sealed class BuildBarTests
             AssertThat(tex.GetHeight()).IsEqual(BuildPreviewSet.PreviewHeight);
         }
 
-        // Transparent corners, opaque teal building in center
+        // Transparent corners, an opaque building in the centre, and the teal of its Side on it
         Image img = new();
         string woodAbs = GameProjectFiles.GlobalizePath(BuildPreviewSet.ResourcePathFor(BuildingIds.WoodStation));
         AssertThat(img.Load(woodAbs)).IsEqual(Error.Ok);
         AssertThat(img.GetPixel(1, 1).A).IsLess(0.01f);
         Color center = img.GetPixel(img.GetWidth() / 2, img.GetHeight() / 2);
         AssertThat(center.A).IsGreater(0.95f);
-        AssertThat(center.B).IsGreater(center.R);
+        int teal = 0;
+        for (int y = 0; y < img.GetHeight(); y++)
+        {
+            for (int x = 0; x < img.GetWidth(); x++)
+            {
+                Color pixel = img.GetPixel(x, y);
+                teal += pixel.A > 0.95f && pixel.B > pixel.R + 0.3f ? 1 : 0;
+            }
+        }
+
+        AssertThat(teal).IsGreater(img.GetWidth());
     }
 
     [TestCase]
