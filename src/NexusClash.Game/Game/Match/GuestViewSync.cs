@@ -302,6 +302,8 @@ internal sealed class GuestViewSync
         deposit.Name = $"Deposit_{shown.Good.Value.ToPascalCase()}_{id.Value}";
         deposit.Position = shown.Position.ToGodot();
         deposit.SetId(id);
+        (float yaw, float scale) = DepositSpawner.AppearanceOf(_match.Map, id);
+        deposit.SetAppearance(yaw, scale);
         _nodes.EnsureDepositsContainer().AddChild(deposit);
         deposit.BecomeRemoteView(shown);
         _nodes.Entities.Add(deposit);

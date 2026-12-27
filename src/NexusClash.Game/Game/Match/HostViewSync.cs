@@ -424,7 +424,7 @@ internal sealed class HostViewSync
         {
             if (!_nodes.Entities.TryGetDeposit(shown.Id, out _) && _simulation.TryGetDeposit(shown.Id, out DepositState state))
             {
-                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer));
+                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer, _match.Map));
             }
         }
     }
@@ -468,7 +468,7 @@ internal sealed class HostViewSync
         {
             if (!drawn.Contains(state.Id) && !IsPlanted(state))
             {
-                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer));
+                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer, _match.Map));
             }
         }
     }

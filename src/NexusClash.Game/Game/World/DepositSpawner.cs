@@ -14,8 +14,8 @@ namespace NexusClash.World;
 
 /// <summary>
 /// Instantiates the views of a match's Deposits, which the simulation placed from the
-/// <see cref="GeneratedMap"/>'s Clusters. The rotation and size jitter of each Deposit are drawn
-/// from the Map seed, in entity-id order.
+/// <see cref="GeneratedMap"/>'s Clusters. How each Deposit is turned and sized is drawn from the Map
+/// seed and its entity id, so that the Host, every LAN Guest and every Replay draw it alike.
 /// </summary>
 public static class DepositSpawner
 {
@@ -25,20 +25,30 @@ public static class DepositSpawner
     public static List<Deposit> SpawnViews(SimulationMatch match, GeneratedMap map, MatchConfig config, Node3D container)
     {
         List<Deposit> spawned = new();
-        MapRandom appearance = new(MapRandom.DeriveAttemptSeed(map.Seed, map.Attempt) ^ AppearanceSeedSalt);
         foreach (DepositState state in match.Deposits)
         {
-            float yRotation = (float)appearance.Range(0.0, 360.0);
-            float scale = (float)appearance.Range(0.88, 1.14);
-            spawned.Add(SpawnView(match, state, config, container, yRotation, scale));
+            spawned.Add(SpawnView(match, state, config, container, map));
         }
 
         return spawned;
     }
 
-    /// <summary>A view of <paramref name="state"/>, bound to it, with the given appearance.</summary>
-    public static Deposit SpawnView(SimulationMatch match, DepositState state, MatchConfig config, Node3D container, float yRotationDegrees = 0f, float scaleMultiplier = 1f)
+    /// <summary>How the Deposit <paramref name="id"/> of a match on <paramref name="map"/> is turned, in degrees, and sized.</summary>
+    internal static (float YawDegrees, float Scale) AppearanceOf(GeneratedMap? map, EntityId id)
     {
+        if (map == null)
+        {
+            return (0f, 1f);
+        }
+
+        MapRandom random = new(MapRandom.DeriveAttemptSeed(MapRandom.DeriveAttemptSeed(map.Seed, map.Attempt) ^ AppearanceSeedSalt, id.Value));
+        return ((float)random.Range(0.0, 360.0), (float)random.Range(0.88, 1.14));
+    }
+
+    /// <summary>A view of <paramref name="state"/>, bound to it, that looks as the <paramref name="map"/> has it.</summary>
+    public static Deposit SpawnView(SimulationMatch match, DepositState state, MatchConfig config, Node3D container, GeneratedMap? map)
+    {
+        (float yRotationDegrees, float scaleMultiplier) = AppearanceOf(map, state.Id);
         GoodDefinition definition = config.GetGoodDefinition(state.Good) ?? Deposit.GetGoodDefinition(state.Good);
         Deposit deposit = CreateDeposit(state.Good, definition, state.Position.ToGodot(), yRotationDegrees, scaleMultiplier, container, state.Id.Value, state.MaxYield, config.EnvironmentDepositScene(state.Good));
         deposit.Bind(match, state.Id);
