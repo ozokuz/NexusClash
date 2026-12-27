@@ -271,6 +271,12 @@ MODELS: tuple[Model, ...] = (
     building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),
     building("clankers_blast_dock", "Heroes/BlastDock/blast_dock", 4, 3.8),
     building("clankers_drop_turret", "Heroes/FieldTurret/field_turret", 2, 1.6, head_above=0.45),
+    # From roster_clankers.py.
+    building("clankers_hq", "Entities/Buildings/Hq/hq", 4),
+    building("clankers_robot_factory", "Entities/Buildings/RobotFactory/robot_factory", 4),
+    building("clankers_metal_factory", "Entities/Buildings/MetalFactory/metal_factory", 4),
+    building("clankers_munitions_factory", "Entities/Buildings/MunitionsFactory/munitions_factory", 4),
+    building("clankers_turret", "Entities/Buildings/Turret/turret", 2, head_above=1.08),
     hero("elarans_captain_maren", "Heroes/MarenVale/maren_vale", body_reach=0.36),
     hero("elarans_archmage_ysolde", "Heroes/YsoldeTarn/ysolde_tarn", body_reach=0.36),
     building("elarans_captains_quarters", "Heroes/CaptainsQuarters/captains_quarters", 4, 3.8),
