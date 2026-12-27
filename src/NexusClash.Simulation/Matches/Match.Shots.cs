@@ -46,7 +46,11 @@ public sealed partial class Match
         }
 
         float speed = WorkSpeedOf(turret) * StormFactorOf(turret);
-        if (weapon.ShotCooldown > 0f)
+        if (IsTruce)
+        {
+            weapon.ShotCooldown = SimMath.Max(weapon.ShotCooldown, seconds);
+        }
+        else if (weapon.ShotCooldown > 0f)
         {
             weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (seconds * speed));
         }
@@ -57,15 +61,18 @@ public sealed partial class Match
         float interval = SimMath.Max(0.05f, record.ShotInterval);
 
         UnitState? target = NearestVisibleEnemyUnit(turret.Side, turret.Position, range, fightersOnly: false);
-        weapon.Target = target?.Id ?? EntityId.None;
+        // A balloon over its head is better than nothing.
+        Links.GoodsLink? balloon = target == null && _links.Count > 0 ? NearestEnemyBalloon(turret.Side, turret.Position, range) : null;
+        weapon.Target = target?.Id ?? balloon?.Id ?? EntityId.None;
+        Vector3 aim = target != null ? target.Position + _turretAim : balloon != null ? PlaceOf(balloon) : default;
         GoodsContext at = new(turret.Id, turret.Position) { Reach = GoodsReach.InTray };
         if (record.Magazine > 0)
         {
-            if (target != null && weapon.ShotCooldown <= 0f && speed > 0f)
+            if (!weapon.Target.IsNone && weapon.ShotCooldown <= 0f && speed > 0f)
             {
                 weapon.ShotsLeft--;
                 weapon.ShotCooldown = interval;
-                ResolveShot(TurretShot(turret, target, record, damage));
+                ResolveShot(TurretShot(turret, weapon.Target, aim, record, damage));
                 if (weapon.ShotsLeft <= 0)
                 {
                     Remove(turret);
@@ -82,7 +89,7 @@ public sealed partial class Match
 
         bool needsGoods = turret.Side != SideId.Neutral;
         weapon.OutOfAmmo = needsGoods && Goods.Available(turret.Side, at, good) <= 0;
-        if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
+        if (weapon.Target.IsNone || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {
             return;
         }
@@ -95,17 +102,17 @@ public sealed partial class Match
 
         weapon.ShotCooldown = interval;
         weapon.OutOfAmmo = needsGoods && Goods.Available(turret.Side, at, good) <= 0;
-        ResolveShot(TurretShot(turret, target, record, damage));
+        ResolveShot(TurretShot(turret, weapon.Target, aim, record, damage));
     }
 
-    private static Shot TurretShot(BuildingState turret, UnitState target, BuildingRecord record, int damage) => new()
+    private static Shot TurretShot(BuildingState turret, EntityId target, Vector3 aim, BuildingRecord record, int damage) => new()
     {
         Shooter = turret.Id,
         Side = turret.Side,
         From = turret.Position,
         Muzzle = turret.Position + _turretMuzzle,
-        Target = target.Id,
-        Aim = target.Position + _turretAim,
+        Target = target,
+        Aim = aim,
         Damage = damage,
         Blast = record.WeaponBlast,
     };
@@ -113,17 +120,22 @@ public sealed partial class Match
     /// <summary>The nearest visible enemy Unit that can be hit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
     private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
     {
+        if (IsInPort(from))
+        {
+            return null;
+        }
+
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.CanBeHit || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || !IsHostile(candidate, side))
+            if (IsFarBeyond(range + candidate.CollisionRadius, candidate.Position, from) || !candidate.CanBeHit || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || !IsHostile(candidate, side))
             {
                 continue;
             }
 
             float distance = UnitEdgeDistance(candidate, from);
-            if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id))
+            if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id) || !MayHarm(EntityId.None, from, candidate))
             {
                 continue;
             }
@@ -133,6 +145,18 @@ public sealed partial class Match
         }
 
         return nearest;
+    }
+
+    /// <summary>
+    /// True when <paramref name="target"/> is more than <paramref name="reach"/> away, by more than what a shot is allowed or rounding can add. Nearly
+    /// everything in a large match is, and every fighter and turret looks for a target in every tick, so they ask this before all else.
+    /// </summary>
+    private static bool IsFarBeyond(float reach, Vector3 target, Vector3 from)
+    {
+        const float margin = 0.1f;
+        float dx = target.X - from.X;
+        float dz = target.Z - from.Z;
+        return dx * dx + dz * dz > (reach + margin) * (reach + margin);
     }
 
     private bool IsVisibleTo(SideId side, EntityId id) => Fog.IsVisibleTo(side, id);
@@ -205,15 +229,30 @@ public sealed partial class Match
     /// <summary>
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
     /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
-    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. With combat off no Side's damage reaches another's, a Cranked building's explosion included.
-    /// False when the hit does nothing: because of that, because a Hero turned it away (<see cref="Riposte"/>), or because its target is in flight.
+    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. With combat off, or while a court forbids attacks, no Side's damage reaches another's, a Cranked building's explosion included.
+    /// False when the hit does nothing: because of that, because time stands still there, because a Hero turned it away (<see cref="Riposte"/>), because its target is in flight, or because one of them is in a port.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
     private bool DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
-        if (Mode.IsCombatOff && !source.IsNone && (by ?? SideOf(source)) is SideId from && SideOf(target) != from)
+        if (_stoppedTimes.Count > 0 && IsStopped(target))
         {
             return false;
+        }
+
+        if ((Mode.IsCombatOff || IsTruce) && !source.IsNone && (by ?? SideOf(source)) is SideId from && SideOf(target) != from)
+        {
+            return false;
+        }
+
+        if (IsKeptByPort(source, target) || (!source.IsNone && !MayHarm(source, null, _unitsById.GetValueOrDefault(target))))
+        {
+            return false;
+        }
+
+        if (!source.IsNone && SideOf(source) != SideOf(target))
+        {
+            NoteAttack(source);
         }
 
         amount = DamageWithBonuses(amount, source, target, by);
@@ -242,14 +281,29 @@ public sealed partial class Match
             }
 
             NoteHurt(attacker, unit.Side, toHp);
+            if (toHp > 0)
+            {
+                NoteHarmInGlade(unit);
+            }
+
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
+            NoteHitOnPeople(target, attacker);
+            NoteFight(attacker, unit.Side, unit.Position);
             Carts.CartState? pulled = _fleet?.CartOf(target);
-            if (DamageUnit(target, toHp))
+            NoteHarmOnRoad(pulled == null || toHp <= 0 ? null : attacker, unit.Side);
+            if (DamageUnit(target, toHp, mayLieWounded: true))
             {
                 NotePullerKilled(attacker, pulled);
-                NoteDefeated(attacker, unit);
-                RewardDefeat(source, unit);
+                if (unit.IsWounded)
+                {
+                    unit.Hurt!.NoteDownedBy(attacker, source);
+                }
+                else
+                {
+                    NoteDefeated(attacker, unit);
+                    RewardDefeat(source, unit);
+                }
             }
             else if (!source.IsNone && toHp > 0)
             {
@@ -266,17 +320,23 @@ public sealed partial class Match
             NoteHeroHits(source, building.Side);
             NoteHurt(attacker, building.Side, amount);
             ForfeitPassage(source, building.Side);
+            NoteHitOnPeople(target, attacker);
+            NoteFight(attacker, building.Side, building.Position);
+            amount = LayLowSettlement(building, amount);
+            NoteHarmOnRoad(ShelfOf(building) == null || amount <= 0 ? null : attacker, building.Side);
             DamageBuilding(target, amount, by: attacker, source: source);
+            NoteDeedBy(attacker, building.Side, DeedKind.HaveBuildingDamaged, amount > 0 ? 1 : 0, of: attacker is SideId one ? (int)one + 1 : 0, what: target.Value);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
             StealWithHit(source, target, building.Side, building.Position);
+            NotePrick(building, source, amount);
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
             {
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
             }
         }
-        else
+        else if (!DamageCart(target, amount, source))
         {
-            DamageCart(target, amount, source);
+            DamageBalloon(target, amount, source);
         }
 
         return true;
@@ -312,7 +372,7 @@ public sealed partial class Match
 
     private SideId? SideOf(EntityId source) =>
         _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Side
-            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : _fleet?.Find(source)?.Side;
+            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : _fleet?.Find(source)?.Side ?? FlyingBalloon(source)?.Side;
 
     /// <summary>One shot: who fires it, from where they stand and where it leaves the weapon, and what at.</summary>
     private readonly record struct Shot

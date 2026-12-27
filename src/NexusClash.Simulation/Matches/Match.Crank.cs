@@ -113,6 +113,11 @@ public sealed partial class Match
         while (_explosions.TryDequeue(out Explosion? explosion))
         {
             BuildingState building = explosion.Building;
+            if (explosion.Crank != null || explosion.Batch != null || explosion.Fire > 0 || BurstOf(building, Mode.Power) > 0)
+            {
+                NoteDeed(building.Side, DeedKind.LoseToFire);
+            }
+
             if (explosion.Crank is CrankRecord crank)
             {
                 List<EntityId> hit = NearEdgeOf(building, crank.BlastRadius, sparesOwnTeam: explosion.Rigged != null);

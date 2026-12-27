@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/knock_quick.tres" id="knock_quick"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KnockingDoor/door_locks.tscn" id="door_locks"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenLockDefinition.cs" id="OpenLock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "planks"
+Amount = 10
+OtherwiseGood = "wood"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="choices_0_effects_0_last_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="choices_0_effects_0_last_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"parts": 6})
+
+[sub_resource type="Resource" id="choices_0_effects_0_others_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 30})
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("OpenLock")
+Locks = 3
+Last = [SubResource("choices_0_effects_0_last_0"), SubResource("choices_0_effects_0_last_1")]
+Others = [SubResource("choices_0_effects_0_others_0")]
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "unlock"
+DisplayName = "Open one lock"
+Description = "Nothing happens until all {Effects.0.Locks} are open. Then whoever opened the last one gets {Effects.0.Last.0.Claims} Claim and {Effects.0.Last.1.Goods.parts} Parts, and for each lock before it there are {Effects.0.Others.0.Goods.metal} Metal."
+Crew = 0
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Times = 3
+Effects = [SubResource("choices_0_effects_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "knocking_door"
+DisplayName = "The Door That Knocks"
+Description = "A steel door with three locks, and something behind it that knocks. It takes three carts to open it."
+Danger = 3
+Sign = ExtResource("knock_quick")
+FootprintCells = Vector2i(4, 3)
+Prop = ExtResource("door_locks")
+Choices = [SubResource("choices_0")]
+MostAnswers = 3

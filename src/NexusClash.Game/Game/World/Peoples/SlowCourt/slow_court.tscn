@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/SlowCourt/judge.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/SlowCourt/judge_head_wig.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/SlowCourt/judge_head.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/SlowCourt/court_bird.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/SlowCourt/judge_hammer.glb" id="5"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(5, 2.4, 1.5)
+
+[node name="SlowCourt" type="Node3D"]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.2, -0.3)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Judge1" type="Node3D" parent="."]
+position = Vector3(0, 0, -0.4)
+
+[node name="Model" parent="Judge1" instance=ExtResource("1")]
+
+[node name="Head" type="Node3D" parent="Judge1"]
+position = Vector3(0, 2.12, -0.12)
+
+[node name="Model" parent="Judge1/Head" instance=ExtResource("2")]
+
+[node name="Judge2" type="Node3D" parent="."]
+position = Vector3(-1.8, 0, -0.1)
+rotation_degrees = Vector3(0, 18, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Model" parent="Judge2" instance=ExtResource("1")]
+
+[node name="Head" type="Node3D" parent="Judge2"]
+position = Vector3(0, 2.12, -0.12)
+
+[node name="Model" parent="Judge2/Head" instance=ExtResource("3")]
+
+[node name="Bird" parent="Judge2" instance=ExtResource("4")]
+position = Vector3(0.1, 2.68, -0.12)
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="Judge3" type="Node3D" parent="."]
+position = Vector3(1.8, 0, -0.1)
+rotation_degrees = Vector3(0, -18, 0)
+scale = Vector3(0.78, 0.78, 0.78)
+
+[node name="Model" parent="Judge3" instance=ExtResource("1")]
+
+[node name="Head" type="Node3D" parent="Judge3"]
+position = Vector3(0, 2.12, -0.12)
+
+[node name="Model" parent="Judge3/Head" instance=ExtResource("3")]
+
+[node name="Hammer" type="Node3D" parent="Judge3"]
+position = Vector3(0.57, 1.45, 0.5)
+
+[node name="Model" parent="Judge3/Hammer" instance=ExtResource("5")]
+
+[node name="SpeakPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.9)
+
+[node name="AccusedPoint" type="Marker3D" parent="."]
+position = Vector3(1.1, 0, 2)

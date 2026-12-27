@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PartsProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Glades/PropPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/TollKing/toll_throne.tscn" id="2"]
+
+[node name="TollThroneProp" type="Node3D"]
+script = ExtResource("1")
+_parts = []
+
+[node name="Model" parent="." instance=ExtResource("2")]

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="NeutralPeopleDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/NeutralPeopleDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/FillHouseDefinition.cs" id="fillhouse"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/BringJoyDefinition.cs" id="bringjoy"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/unpacked_circus.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/Flags/flag_unpacked_circus.tscn" id="flag"]
+
+[sub_resource type="Resource" id="wish_0"]
+script = ExtResource("fillhouse")
+Text = "A full house: invite them into your town, onto free ground of {Site.FootprintCells.X} x {Site.FootprintCells.Y} cells. There {Wishes.0.CrowdPerMille:permille} of your Workers have to watch for {Wishes.0.Seconds} seconds of each cycle. After {Wishes.0.StaysCycles} cycles they move on"
+GrudgeText = "The benches were empty. They left in the night with one of your Carts. It has stars on it now."
+CrowdPerMille = 250
+Seconds = 60
+Range = 6.0
+TownRange = 18.0
+StaysCycles = 3
+
+[sub_resource type="Resource" id="gift_0"]
+script = ExtResource("bringjoy")
+Text = "For the cycle after a full house the town where they are has one comfort without any Goods. Who knows no comforts works faster. During the show everybody they like at least {Gifts.0.GuestLiking} sees the whole town"
+WorkSpeed = 1.1
+GuestLiking = 1
+
+[resource]
+script = ExtResource("1")
+Id = "unpacked_circus"
+DisplayName = "The Unpacked Circus"
+Description = "They came for one night, some years ago. They will leave as soon as everything is packed."
+Icon = ExtResource("icon")
+FlagScene = ExtResource("flag")
+FlagPlace = Vector3(2.4, 0, 2.4)
+Settlement = "circus_ground"
+Folk = "acrobat"
+FolkCount = 3
+Wishes = [SubResource("wish_0")]
+Gifts = [SubResource("gift_0")]
+Crates = Dictionary[String, int]({"clothes": 10})

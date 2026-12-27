@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/EmptyRowsDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardOnGoodsDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/CrateRowDefinition.cs" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/empty_rows_board.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/burning_warehouse_prop.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/burning_warehouse.svg" id="icon"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card_script"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="effect_script"]
+
+[sub_resource type="Resource" id="row_1"]
+script = ExtResource("4")
+LeastPrice = 40
+MostPrice = 100
+Amount = 1
+
+[sub_resource type="Resource" id="row_2"]
+script = ExtResource("4")
+LeastPrice = 25
+MostPrice = 60
+Amount = 2
+
+[sub_resource type="Resource" id="row_3"]
+script = ExtResource("4")
+LeastPrice = 20
+MostPrice = 35
+Amount = 3
+
+[sub_resource type="Resource" id="row_4"]
+script = ExtResource("4")
+LeastPrice = 14
+MostPrice = 18
+Amount = 3
+
+[sub_resource type="Resource" id="row_5"]
+script = ExtResource("4")
+LeastPrice = 10
+MostPrice = 12
+Amount = 3
+
+[sub_resource type="Resource" id="row_6"]
+script = ExtResource("4")
+LeastPrice = 8
+MostPrice = 9
+Amount = 3
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Rows = [SubResource("row_1"), SubResource("row_2"), SubResource("row_3"), SubResource("row_4"), SubResource("row_5"), SubResource("row_6")]
+CratesPerRow = 10
+RowSeconds = 20
+Buckets = PackedStringArray("ice", "stone")
+BucketAmount = 5
+BucketSeconds = 15
+Board = ExtResource("5")
+
+[sub_resource type="Resource" id="price_effect"]
+script = ExtResource("effect_script")
+PerMille = 1150
+
+[sub_resource type="Resource" id="price_card"]
+script = ExtResource("card_script")
+Id = "burning_warehouse_price"
+DisplayName = "Burnt stock"
+Description = "This Good costs {Effects.0.PerMille:change} more for {Seconds} seconds."
+StatusText = "Wanted elsewhere"
+Icon = ExtResource("icon")
+Target = 2
+Effects = [SubResource("price_effect")]
+Seconds = 180
+
+[sub_resource type="Resource" id="dearer"]
+script = ExtResource("3")
+Card = SubResource("price_card")
+
+[resource]
+script = ExtResource("1")
+Id = "burning_warehouse"
+DisplayName = "The Burning Warehouse"
+Icon = ExtResource("icon")
+Prop = ExtResource("6")
+RumourText = "An old warehouse is on fire."
+TaskText = "The fire eats a row every {Contest.RowSeconds} seconds. A Worker carries out one crate per trip. Ice or Stone holds the fire up."
+PrizeText = "You keep every crate you bring home."
+NobodyText = "Those Goods cost {Unanswered.0.Card.Effects.0.PerMille:change} more for {Unanswered.0.Card.Seconds:minutes} minutes."
+ScoreText = "crates saved"
+NobodyCameText = "It burnt down with everything in it."
+Kind = 3
+RumourSeconds = 0
+StaySeconds = 240
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+Unanswered = [SubResource("dearer")]
+RoughWorth = 900
+RoughWorkers = 5
+RoughCost = 0

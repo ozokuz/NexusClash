@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/great_wheel_water.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/wheel_water.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/great_wheel_wind.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/wheel_wind.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/great_wheel_steam.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/wheel_steam.glb" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/wheel_lock.glb" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/GreatWheel/WheelVisuals.cs" id="visuals"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(3, 2, 3)
+
+[node name="GreatWheel" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(3, 3)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Water/Model/SideColor"), NodePath("OperationalVisuals/Wind/Model/SideColor"), NodePath("OperationalVisuals/Wind/Wheel/Model/SideColor"), NodePath("OperationalVisuals/Steam/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+
+[node name="Water" type="Node3D" parent="OperationalVisuals"]
+
+[node name="Model" parent="OperationalVisuals/Water" instance=ExtResource("2")]
+
+[node name="Wheel" type="Node3D" parent="OperationalVisuals/Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0.55)
+
+[node name="Model" parent="OperationalVisuals/Water/Wheel" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+
+[node name="Lock" parent="OperationalVisuals/Water" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.02)
+visible = false
+
+[node name="Wind" type="Node3D" parent="OperationalVisuals"]
+visible = false
+
+[node name="Model" parent="OperationalVisuals/Wind" instance=ExtResource("5")]
+
+[node name="Wheel" type="Node3D" parent="OperationalVisuals/Wind"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.3)
+
+[node name="Model" parent="OperationalVisuals/Wind/Wheel" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.75, 0)
+
+[node name="Lock" parent="OperationalVisuals/Wind" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1.4, 0, 0, 0, 1, 0, 0, 0.72)
+visible = false
+
+[node name="Steam" type="Node3D" parent="OperationalVisuals"]
+visible = false
+
+[node name="Model" parent="OperationalVisuals/Steam" instance=ExtResource("7")]
+
+[node name="Wheel" type="Node3D" parent="OperationalVisuals/Steam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.72)
+
+[node name="Model" parent="OperationalVisuals/Steam/Wheel" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+
+[node name="Lock" parent="OperationalVisuals/Steam" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1.7, 0, 0, 0, 1, 0, 0, 0.72)
+visible = false
+
+[node name="SmokePoint" type="Marker3D" parent="OperationalVisuals/Steam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.72)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0.3)
+
+[node name="WheelVisuals" type="Node" parent="." node_paths=PackedStringArray("_parts", "_wheels", "_locks")]
+script = ExtResource("visuals")
+_parts = [NodePath("../OperationalVisuals/Water"), NodePath("../OperationalVisuals/Wind"), NodePath("../OperationalVisuals/Steam")]
+_wheels = [NodePath("../OperationalVisuals/Water/Wheel"), NodePath("../OperationalVisuals/Wind/Wheel"), NodePath("../OperationalVisuals/Steam/Wheel")]
+_locks = [NodePath("../OperationalVisuals/Water/Lock"), NodePath("../OperationalVisuals/Wind/Lock"), NodePath("../OperationalVisuals/Steam/Lock")]
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -1.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, 1.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, -1.7, 0.06, 0)

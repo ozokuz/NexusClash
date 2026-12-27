@@ -18,6 +18,17 @@ public sealed record WeatherView(WeatherPhase Phase, int Number, float SecondsLe
     /// <summary>The strength of that Storm in percent of a full one; 0 while the viewer doesn't know it.</summary>
     public int Strength { get; init; }
 
+    /// <summary>The halves of the Map in which somebody made that Storm stronger, and by how many percent of <see cref="Strength"/>; everybody knows that.</summary>
+    public MapHalves WorseHalves { get; init; }
+
+    public int WorsePercent { get; init; }
+
+    /// <summary>True once somebody has held that Storm back.</summary>
+    public bool IsHeldBack { get; init; }
+
+    /// <summary>The strength at <paramref name="place"/>; 0 while the viewer doesn't know it.</summary>
+    public int StrengthAt(Vector3 place) => WorseHalves.Contain(place) ? Strength * (100 + WorsePercent) / 100 : Strength;
+
     /// <summary>Where its wind blows to, as a yaw in radians; null while the viewer doesn't know it.</summary>
     public float? WindYaw { get; init; }
 
@@ -27,9 +38,15 @@ public sealed record WeatherView(WeatherPhase Phase, int Number, float SecondsLe
     /// <summary>How far everybody sees now, in percent: less while a Hazard hides the land.</summary>
     public int SightPercent { get; init; } = 100;
 
+    /// <summary>The next Storms in order, for a Side that knows them ahead of the Omen; empty for any other.</summary>
+    public ValueList<ComingStormView> Coming { get; init; } = [];
+
     /// <summary>What the next strikes will hit as things stand, as far as the viewer knows those places: the first few in the Omen, and near its Weather Vane a little earlier.</summary>
     public ValueList<StrikeMarkView> Strikes { get; init; } = [];
 }
+
+/// <summary>A Storm that is still to come, as <see cref="WeatherView.Strength"/> and <see cref="WeatherView.WindYaw"/> say it of the next.</summary>
+public sealed record ComingStormView(int Number, int Strength, float WindYaw);
 
 /// <summary>Something a strike of the coming Storm would hit now: a building or Deposit, or bare ground when <paramref name="Target"/> is none.</summary>
 /// <param name="IsGrounded">True when the strike would do it no harm.</param>

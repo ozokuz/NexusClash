@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.People;
 
@@ -12,6 +13,20 @@ public readonly record struct MoodCause(MoodCauseKind Kind, int Steps, Definitio
 {
     /// <summary>For <see cref="MoodCauseKind.NeedMissing"/> what they want.</summary>
     public NeedKind Wants { get; init; }
+
+    internal static MoodCause Walk(IStateWalker walker, MoodCause cause)
+    {
+        (int kind, int steps, DefinitionId? good, int amount) = ((int)cause.Kind, cause.Steps, cause.Good, cause.Amount);
+        (int outOf, int need, int wants) = (cause.OutOf, (int)cause.Need, (int)cause.Wants);
+        walker.Walk(ref kind);
+        walker.Walk(ref steps);
+        walker.Walk(ref good);
+        walker.Walk(ref amount);
+        walker.Walk(ref outOf);
+        walker.Walk(ref need);
+        walker.Walk(ref wants);
+        return new MoodCause((MoodCauseKind)kind, steps, good, amount, outOf, (TierNeedKind)need) { Wants = (NeedKind)wants };
+    }
 }
 
 /// <summary>What can move a mood. Sent over LAN: append only, and give each its words in the game's MoodText.</summary>
@@ -60,4 +75,25 @@ public enum MoodCauseKind : byte
 
     /// <summary>Everybody has all they want, where nobody asks for comforts.</summary>
     AllCaredFor = 14,
+
+    /// <summary>Somebody from a Glade lives on the steps of the HQ and complains, until there is one more home.</summary>
+    Guest = 15,
+
+    /// <summary>The Side gives its people less or more than usual (<see cref="SetRations"/>).</summary>
+    Rations = 16,
+
+    /// <summary>People are glad of what was done in a Glade.</summary>
+    Thanks = 17,
+
+    /// <summary>There are baths for <see cref="MoodCause.Amount"/> of the <see cref="MoodCause.OutOf"/> people, which is a comfort.</summary>
+    Baths = 18,
+
+    /// <summary>Something done in a Glade that nobody at home is proud of.</summary>
+    Shame = 19,
+
+    /// <summary>There was a show in town that everybody saw: it counts as a comfort.</summary>
+    Show = 20,
+
+    /// <summary>The Side has a new title, of an empire or of a small shop.</summary>
+    Title = 21,
 }

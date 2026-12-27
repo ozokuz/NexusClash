@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/honest_bell.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/honest_bell_cloth.glb" id="2"]
+
+[node name="HonestBell" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Cloth" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.1, 0)
+visible = false

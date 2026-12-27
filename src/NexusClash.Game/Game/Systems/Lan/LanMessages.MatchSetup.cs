@@ -132,6 +132,13 @@ public static partial class LanMessages
         writer.Write(settings.Economy.HasSchemes);
         writer.Write(settings.Economy.HasPatents);
         writer.Write(settings.Economy.HasShocks);
+        writer.Write((byte)settings.Economy.Events.Pace);
+        writer.Write((byte)settings.Economy.Events.Prizes);
+        writer.Write(settings.Economy.Events.IsCallOnly);
+        writer.Write((byte)settings.Glades);
+        writer.Write((byte)settings.Economy.Events.Peoples);
+        writer.Write((byte)settings.Economy.Events.LeftOutKinds);
+        writer.Write((byte)settings.GladeDangers);
     }
 
     private static void WriteOptional(PacketWriter writer, int? value)
@@ -148,9 +155,14 @@ public static partial class LanMessages
     private static EconomySettings ReadEconomy(PacketReader reader, MatchSettingsFormat format)
     {
         EconomySettings read = new() { LengthSeconds = ReadOptional(reader), OpeningCredits = ReadOptional(reader), HasClaims = reader.ReadBool(), HasTraders = reader.ReadBool() };
-        if (format >= MatchSettingsFormat.Current)
+        if (format >= MatchSettingsFormat.WithCardSwitches)
         {
             read = read with { HasSchemes = reader.ReadBool(), HasPatents = reader.ReadBool(), HasShocks = reader.ReadBool() };
+        }
+
+        if (format >= MatchSettingsFormat.WithMapEvents)
+        {
+            read = read with { Events = new MapEventSettings { Pace = ReadLevel<EventPace>(reader), Prizes = ReadLevel<EventPrizes>(reader), IsCallOnly = reader.ReadBool() } };
         }
 
         return read.IsSound ? read : throw new InvalidDataException("No match can have these economy settings.");
@@ -236,6 +248,25 @@ public static partial class LanMessages
         int mapSeed = reader.ReadInt32();
         MapSettings map = ReadMap(reader);
         EconomySettings economy = format >= MatchSettingsFormat.WithEconomy ? ReadEconomy(reader, format) : new EconomySettings();
+
+        // There were none before they were a setting.
+        GladeAmount glades = format >= MatchSettingsFormat.WithGlades ? ReadLevel<GladeAmount>(reader) : GladeAmount.Off;
+        if (format >= MatchSettingsFormat.WithPeoples)
+        {
+            economy = economy with { Events = economy.Events with { Peoples = ReadLevel<PeoplesChoice>(reader) } };
+        }
+
+        GladeDangers dangers = GladeDangers.All;
+        if (format >= MatchSettingsFormat.Current)
+        {
+            economy = economy with { Events = economy.Events with { LeftOutKinds = reader.ReadByte() } };
+            dangers = ReadLevel<GladeDangers>(reader);
+            if (!economy.IsSound)
+            {
+                throw new InvalidDataException("There is no such kind of Map event.");
+            }
+        }
+
         return new MatchSettings(startingResources, depositYield, map)
         {
             Mode = mode,
@@ -249,6 +280,8 @@ public static partial class LanMessages
             MatchPresetName = matchPresetName,
             MapSeed = mapSeed,
             Economy = economy,
+            Glades = glades,
+            GladeDangers = dangers,
         };
     }
 

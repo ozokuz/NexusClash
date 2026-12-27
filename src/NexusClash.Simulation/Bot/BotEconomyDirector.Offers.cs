@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// How a Bot answers offers, simply: yes when it gets a little more than it gives, by <see cref="Match.ValueTo"/>, and can spare it, and to nobody who
-/// robbed it lately. Its spare places in a Shelter it gives for nothing. It makes no offers of its own, and builds no Market Post (#133).
+/// robbed it lately. Its spare places in a Shelter it gives for nothing. The only offers it makes are about Glades (<see cref="Field.GladeDirector"/>), and it builds no Market Post.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -25,6 +25,10 @@ internal sealed partial class BotEconomyDirector
             {
                 w.Submit(MatchOrder.AnswerOffer(w.Side, card.Id, isYes: IsWorthIt(w, card, from)));
             }
+            else if (card.Terms.To == w.Side && OfferTerms.HelpIn(card.Terms.Asks) is EntityId mapEvent)
+            {
+                w.Submit(MatchOrder.AnswerOffer(w.Side, card.Id, isYes: CanHelp(w, mapEvent)));
+            }
         }
     }
 
@@ -36,6 +40,11 @@ internal sealed partial class BotEconomyDirector
         }
 
         if (OfferTerms.PlacesIn(card.Terms.Asks) is > 0 and int places && SparePlaces(w, isPlanned: false) < places)
+        {
+            return false;
+        }
+
+        if (OfferTerms.HelpIn(card.Terms.Asks) is EntityId mapEvent && !CanHelp(w, mapEvent))
         {
             return false;
         }

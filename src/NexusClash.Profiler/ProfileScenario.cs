@@ -52,6 +52,9 @@ public sealed record ScenarioReport(
     /// <summary>The longest ticks, longest first, each with the time of its sections.</summary>
     public IReadOnlyList<SlowTickReport> SlowestTicks { get; init; } = [];
 
+    /// <summary>What a tick of the slowest 5 % spends on each section, on average.</summary>
+    public IReadOnlyDictionary<string, double> SlowestSectionMs { get; init; } = new Dictionary<string, double>();
+
     /// <summary>Builds a <see cref="ScenarioReport"/> from a <see cref="SimulationProfileSnapshot"/>.</summary>
     public static ScenarioReport FromSnapshot(
         string name,
@@ -102,19 +105,21 @@ public sealed record ScenarioReport(
             $"0x{finalStateHash:x16}",
             sections)
         {
+            SlowestSectionMs = snapshot.SlowestSectionMs.Select((ms, section) => (Name: ((SimulationProfileSection)section).ToString(), ms)).ToDictionary(pair => pair.Name, pair => pair.ms),
             SlowestTicks = [.. snapshot.SlowestTicks.Select(slow => new SlowTickReport(
                 slow.Tick,
                 slow.Ms,
                 slow.SectionMs.Select((ms, section) => ((SimulationProfileSection)section, ms)).ToDictionary(pair => pair.Item1.ToString(), pair => pair.ms),
                 slow.AllocatedBytes,
                 slow.Collections,
-                slow.CollectionPauseMs))],
+                slow.CollectionPauseMs,
+                slow.CompileMs))],
         };
     }
 }
 
 /// <summary>JSON metrics for one of the longest ticks.</summary>
-public sealed record SlowTickReport(long Tick, double Ms, IReadOnlyDictionary<string, double> SectionMs, long AllocatedBytes, int Collections, double CollectionPauseMs);
+public sealed record SlowTickReport(long Tick, double Ms, IReadOnlyDictionary<string, double> SectionMs, long AllocatedBytes, int Collections, double CollectionPauseMs, double CompileMs);
 
 /// <summary>
 /// What the match as it stands costs to put into a Keyframe (its state hash included), to compress for a file and to restore, and what a

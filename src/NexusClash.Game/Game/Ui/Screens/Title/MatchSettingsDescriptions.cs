@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using NexusClash.Data;
 using NexusClash.Factions;
@@ -9,6 +10,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.MapEvents;
 using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
 
@@ -136,9 +138,77 @@ public static class MatchSettingsDescriptions
         "Patents",
         "A few times in a match the Auction House sells a Patent, which changes one rule for its owner, or a spare Claim. Without it neither is sold.");
 
+    /// <summary>The numbers of Glades in the order Match setup shows them.</summary>
+    public static ImmutableArray<GladeAmount> GladeAmounts { get; } = [GladeAmount.Off, GladeAmount.Few, GladeAmount.Normal, GladeAmount.Many];
+
+    public static TooltipContent Glades(GladeAmount amount) => Tooltip(
+        amount.ToString(),
+        amount == GladeAmount.Off
+            ? "The Map has no Glades."
+            : $"The Map has {(amount == GladeAmount.Few ? "few" : amount == GladeAmount.Many ? "many" : "some")} closed places with something inside. Every side has as many at about the same distance, as far as there is room.");
+
+    public static TooltipContent GladeDangers(GladeDangers dangers) => dangers switch
+    {
+        Simulation.Definitions.GladeDangers.OnlyQuiet => Tooltip("Only Quiet", "One white stone at every Glade. Nothing in there looks for a fight, and no clock runs."),
+        Simulation.Definitions.GladeDangers.NoForbidden => Tooltip("No Forbidden", "One or two white stones. Nothing that somebody opens changes the match for everybody."),
+        _ => Tooltip("All", "One, two or three white stones, and one or two Glades that change the match for everybody."),
+    };
+
+    public static TooltipContent EventKind(MapEventKind kind, bool comes)
+    {
+        string what = kind switch
+        {
+            MapEventKind.Race => "Whoever is there first gets most.",
+            MapEventKind.Goods => "Whoever brings or offers the right Goods gets most.",
+            MapEventKind.Force => "It is worth fighting about.",
+            MapEventKind.Shared => "What it brings depends on what all Sides do together.",
+            MapEventKind.World => "They only happen in this world.",
+            _ => "A story in several events. A match has one at most.",
+        };
+        return Tooltip(MapEventText.KindName(kind), $"{what} {(comes ? "Click to leave them out." : "Left out. Click to put them back.")}");
+    }
+
     public static TooltipContent Shocks => Tooltip(
         "Shocks",
         "Bad weather and other shocks make some Goods scarce for everybody for a while. A forecast names each before it comes.");
+
+    public static TooltipContent MapEvents => Tooltip(
+        "Map events",
+        "A few times in a match something happens on the Map that every Side can answer. Click to change them and to see the deck.");
+
+    public static TooltipContent EventPace(EventPace pace) => Tooltip(MapEventText.PaceName(pace), pace switch
+    {
+        Simulation.Definitions.EventPace.Off => "Nothing happens on the Map by itself.",
+        Simulation.Definitions.EventPace.Rare => "Map events come late and seldom.",
+        Simulation.Definitions.EventPace.Restless => "Map events come early, and the next is never far.",
+        _ => "Map events come every few minutes, with time to work between them.",
+    });
+
+    public static TooltipContent EventPrizes(EventPrizes prizes) => Tooltip(MapEventText.PrizesName(prizes), prizes switch
+    {
+        Simulation.Definitions.EventPrizes.Small => $"The Goods, Credits, Renown and Knowledge that Map events bring are smaller. {WhatStays}",
+        Simulation.Definitions.EventPrizes.Large => $"The Goods, Credits, Renown and Knowledge that Map events bring are larger. {WhatStays}",
+        _ => "Winning a Map event brings what its card says.",
+    });
+
+    private const string WhatStays = "What lasts stays the same: Claims, medals, new Deposits, and what a story changes.";
+
+    public static TooltipContent EventWarning(bool isCallOnly) => isCallOnly
+        ? Tooltip("Call only", "Nobody hears of a Map event before it starts.")
+        : Tooltip("Rumour and Call", "A Rumour names the place of each Map event before it starts. Whoever won the last one doesn't hear it.");
+
+    public static TooltipContent Peoples(PeoplesChoice choice) => choice switch
+    {
+        PeoplesChoice.None => Tooltip("None", "Nobody else lives on the Map, and nobody wins by Renown."),
+        PeoplesChoice.LiveHere => Tooltip("Live here", $"{LivingHere} Renown is only fame."),
+        _ => Tooltip("Renown can win", $"{LivingHere} A flag gives Renown, and a Side that has enough of it, and the lead, for one whole Weather cycle wins the match. Without Map events there are none."),
+    };
+
+    private const string LivingHere = "Up to three neutral peoples live on the Map, and nobody knows before which. They want something in every Weather cycle, and fly the flag of whom they like best.";
+
+    public static TooltipContent EventSeed => Tooltip(
+        "Event seed",
+        "Decides which Map events come, where and when. Everybody sees it when the match is over. Type one in to play the same events again on the same Map. It counts for one match.");
 
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",

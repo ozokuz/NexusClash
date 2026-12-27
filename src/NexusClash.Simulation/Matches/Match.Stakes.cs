@@ -137,7 +137,7 @@ public sealed partial class Match
         }
 
         NavFootprint ground = new(position, new Vector2(halfX * 2f, halfZ * 2f));
-        if (WaysStayOpen && purpose != PlacementPurpose.Cell && !KeepsWaysOpen(ground, KnownSolids(side), building => Fog.HasDiscovered(side, building.Id)))
+        if (WaysStayOpen && purpose != PlacementPurpose.Cell && !IsRoof(record) && !KeepsWaysOpen(ground, KnownSolids(side), building => Fog.HasDiscovered(side, building.Id)))
         {
             return PlacementRejection.ClosesLastWay;
         }

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/FieldProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/MapEvents/WayLine.cs" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="way"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.95, 0.72, 0.3, 0.45)
+
+[node name="FieldProp" type="Node3D" node_paths=PackedStringArray("_way")]
+script = ExtResource("1")
+_way = NodePath("Way")
+
+[node name="Way" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+script = ExtResource("2")
+_material = SubResource("way")

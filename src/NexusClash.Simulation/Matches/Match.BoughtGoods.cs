@@ -25,7 +25,7 @@ public sealed partial class Match
         return earned - BrandShareOf(side, good, earned, isPaid: false);
     }
 
-    /// <summary>What the Goods bring that <paramref name="side"/> has to sell first, where that isn't what the price everybody sees comes to or a card that delays its sales does nothing for them.</summary>
+    /// <summary>What the Goods bring that <paramref name="side"/> has to sell first, where that isn't what the price everybody sees comes to or a card that delays its sales or a medal does nothing for them.</summary>
     internal ValueList<BoughtSale> BoughtSalesOf(SideId side)
     {
         if (_sales == null)
@@ -37,7 +37,7 @@ public sealed partial class Match
         return [.. _market!.Goods
             .Where(good => BoughtOf(side, good.Id) > 0)
             .Select(good => new BoughtSale(good.Id, BoughtOf(side, good.Id), CappedSalesOf(side, good.Id)))
-            .Where(sale => isDelayed || sale.Brings.Count > 0)];
+            .Where(sale => isDelayed || sale.Brings.Count > 0 || MedalPerMilleOf(side, sale.Good) > 1000)];
     }
 
     /// <param name="late">How many of them reach the Shelf later.</param>
@@ -46,7 +46,23 @@ public sealed partial class Match
         int bought = SimMath.Min(amount, BoughtOf(side, good));
         late = DelayOf(side) > 0 ? amount - bought : 0;
         Credits first = bought > 0 ? new Credits(_sales!.Of(good)!.SalesOf(side, TeamAround(side), PricesOf(good))[bought - 1]) : default;
-        return first + MarketPrices.EarnedLateBy(Definitions.GetGood(good), _market!.PricedShelfOf(good) + bought, amount - bought - late, late, Mode.Economy!.SaleFeePerMille);
+        Credits made = MarketPrices.EarnedLateBy(Definitions.GetGood(good), _market!.PricedShelfOf(good) + bought, amount - bought - late, late, Mode.Economy!.SaleFeePerMille);
+        return first + MedalGood.Raise(made, MedalPerMilleOf(side, good));
+    }
+
+    /// <summary>What <paramref name="side"/> gets for a <paramref name="good"/> it made, in thousandths of the price: more than all with a medal for it.</summary>
+    private int MedalPerMilleOf(SideId side, DefinitionId good)
+    {
+        int best = 1000;
+        foreach (CardInPlay card in _cards)
+        {
+            if (card.Named == good && WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<MedalGood>() is MedalGood medal)
+            {
+                best = SimMath.Max(best, medal.PerMille);
+            }
+        }
+
+        return best;
     }
 
     /// <summary>What the first one, two and so on of its bought <paramref name="good"/> bring; empty when that is what the price comes to anyway.</summary>
@@ -74,8 +90,17 @@ public sealed partial class Match
 
     /// <summary>Forgets what <paramref name="side"/> used up of <paramref name="good"/> since the last trade. Comes before anything that reads or adds to its bought Goods.</summary>
     /// <param name="building">What it was used for, if that was a building.</param>
-    private void NoteUsed(SideId side, DefinitionId good, EntityId building = default) =>
-        _sales?.Of(good)?.UseDownTo(side, Goods.Available(side, GoodsContext.SideWide, good), building);
+    private void NoteUsed(SideId side, DefinitionId good, EntityId building = default)
+    {
+        if (_sales?.Of(good) is not BoughtGoods bought)
+        {
+            return;
+        }
+
+        // What is at a Map event or on the way there may come back, and must not come back as its own.
+        int stock = Goods.Available(side, GoodsContext.SideWide, good);
+        bought.UseDownTo(side, bought.CountOf(side) > stock ? stock + AtEventOf(side, good) : stock, building);
+    }
 
     /// <summary>Notes that <paramref name="amount"/> of <paramref name="good"/> that <paramref name="side"/> didn't make come to it, before they do.</summary>
     /// <param name="cost">What they cost it.</param>

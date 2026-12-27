@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/mother_egg.tscn" id="mother_egg"]
+
+[resource]
+script = ExtResource("1")
+Id = "mother_egg"
+DisplayName = "Warm egg"
+Description = "As big as a Worker. Whoever carries it is slow, and somebody comes after it. At your HQ it is {Gives.meat} Meat, or a Lampling hatches after {HatchCycles} Weather cycle."
+UseText = "Cook it"
+Pace = 0.5
+Gives = Dictionary[String, int]({"meat": 40})
+Hatches = "lampling"
+HatchCycles = 1
+Scene = ExtResource("mother_egg")

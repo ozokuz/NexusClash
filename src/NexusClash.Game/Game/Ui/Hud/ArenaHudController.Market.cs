@@ -36,7 +36,7 @@ public sealed partial class ArenaHudController
     {
         _idleFinderCorner = new Vector2(_idleFinderRoot.OffsetLeft, _idleFinderRoot.OffsetTop);
         _idleFinderSpot = _idleFinderCorner;
-        foreach (Control panel in new[] { _market.Panel, _ticker.Panel, _spectatorPanel.Panel })
+        foreach (Control panel in new[] { _market.Panel, _ticker.Panel, _spectatorPanel.Panel, _topLeftButtons })
         {
             panel.VisibilityChanged += PlaceAroundMarket;
             panel.Resized += PlaceAroundMarket;

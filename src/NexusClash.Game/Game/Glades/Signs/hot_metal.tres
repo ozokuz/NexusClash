@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "hot_metal"
+DisplayName = "No birds, and a smell of hot metal"
+Meaning = "No bird sings here. The ground is warm, as if something had just been poured."

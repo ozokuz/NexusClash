@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.People;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -27,8 +28,8 @@ public sealed partial class Match
     /// <summary>What the step <paramref name="side"/> is at does; null for a Side without a mood. The one thing a rule asks.</summary>
     internal MoodStepRecord? MoodStepOf(SideId side) => MoodOf(side) is SideMood mood ? FactionOf(side).Mood![mood.Step] : null;
 
-    /// <summary>What moves the mood of <paramref name="side"/> now, the worst first.</summary>
-    internal IReadOnlyList<MoodCause> MoodCausesOf(SideId side) => MoodOf(side) is not SideMood mood ? [] : mood.Causes ??= Judge(side, mood).Causes;
+    /// <summary>What moves the mood of <paramref name="side"/> now, the worst first. Views ask this, so it keeps nothing: what is kept is part of the match state.</summary>
+    internal IReadOnlyList<MoodCause> MoodCausesOf(SideId side) => MoodOf(side) is not SideMood mood ? [] : mood.Causes ?? Judge(side, mood).Causes;
 
     /// <summary>Puts <paramref name="step"/> and nothing else on <paramref name="side"/> until the match looks again.</summary>
     internal void StageMood(SideId side, MoodStep step) => MoodOf(side)!.Step = step;
@@ -124,9 +125,9 @@ public sealed partial class Match
             {
                 expected = need.Amount * HalvesPerComfort;
             }
-            else if (!IsMet(side, need))
+            else if (StandingOn(side, need) is { Missing: > 0 } lacking)
             {
-                causes.Add(new MoodCause(MoodCauseKind.NeedNotMet, -1, null, ProvidedFor(side, need) ?? 0, WantedFor(side, need), need.Kind));
+                causes.Add(new MoodCause(MoodCauseKind.NeedNotMet, -1, null, lacking.Have, lacking.Want, need.Kind));
             }
         }
 
@@ -148,6 +149,37 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.LeftOutside, 0, null, mood.LeftOutside));
         }
 
+        foreach (Glades.GladeGuest guest in _gladeGuests)
+        {
+            if (guest.Side == side)
+            {
+                causes.Add(new MoodCause(MoodCauseKind.Guest, -guest.Steps, guest.Guest));
+            }
+        }
+
+        int treat = RationsOf(side).Mood;
+        treat = treat > 0 && PhaseFor(side) != WeatherPhase.Calm ? 0 : treat;
+        if (treat != 0)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Rations, treat));
+        }
+
+        int thanks = _gladeThanks.Count == 0 ? 0 : ThanksOf(side);
+        if (thanks > 0)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Thanks, thanks));
+        }
+
+        if (_story?.IsProud(side) == true)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Title, 1));
+        }
+
+        if (_gladeThanks.Count > 0 && ThanksOf(side, isShame: true) is < 0 and int shame)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Shame, shame));
+        }
+
         int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
         bool isBest = (hasMore || hasAll) && missing == 0 && mood.LeftOutside == 0;
         if (isBest && !hasMore)
@@ -157,7 +189,7 @@ public sealed partial class Match
 
         causes.Sort((a, b) => a.Steps != b.Steps ? a.Steps.CompareTo(b.Steps) : a.Kind.CompareTo(b.Kind));
         int lost = rules.LossesPerStep > 0 ? losses / rules.LossesPerStep : 0;
-        return ((int)(isBest ? MoodStep.Best : MoodStep.Normal) - missing - lost, causes);
+        return (SimMath.Min((int)MoodStep.Best, (int)(isBest ? MoodStep.Best : MoodStep.Normal) - missing - lost + thanks + SimMath.Max(0, treat)), causes);
     }
 
     /// <summary>Counts comforts against what people expect; true when they have one more than that. A habit or an empty row that is missing isn't counted again as a comfort too few.</summary>
@@ -194,6 +226,18 @@ public sealed partial class Match
             {
                 causes.Add(new MoodCause(MoodCauseKind.UpperFloors, 0, null, made, homes));
             }
+        }
+
+        if (BathsOf(side) is ( > 0 and int places, int bathers) && places * 100 >= bathers * rules.ReachedPercent)
+        {
+            had += HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.Baths, 0, null, places, bathers));
+        }
+
+        if (_peoples.Count > 0 && JoyOf(side) != null)
+        {
+            had += HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.Show, 0));
         }
 
         if (mood.IsDull)
@@ -268,6 +312,13 @@ public sealed partial class Match
         }
 
         return count;
+    }
+
+    /// <summary>For how many people the baths of <paramref name="side"/> have places, and how many people it has.</summary>
+    private (int Places, int People) BathsOf(SideId side)
+    {
+        int places = _buildings.Where(building => building.Side == side && building.IsOperational).Sum(building => Definitions.GetBuilding(building.Definition).BathPlaces);
+        return (places, places == 0 ? 0 : EveryUnit().Count(unit => unit.Side == side && unit.IsAlive && unit.Hero == null));
     }
 
     /// <summary>How many homes <paramref name="side"/> has that can be made something, and how many of them are made <paramref name="kind"/>.</summary>

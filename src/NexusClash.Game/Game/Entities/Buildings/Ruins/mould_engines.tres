@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/mould_steel.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/Glades/Ruins/MakeAloneDefinition.cs" id="ruin"]
+
+[sub_resource type="Resource" id="ruin"]
+script = ExtResource("ruin")
+
+[resource]
+script = ExtResource("1")
+Id = "mould_engines"
+DisplayName = "Engine Mould"
+FootprintCells = Vector2i(3, 3)
+BuildGroup = 0
+Scene = ExtResource("scene")
+Description = "Makes Engines straight from Ore, Coal and Crystal, without anybody. Set for good, and no other building of yours makes this Good while it stands."
+Ruin = SubResource("ruin")
+MaxHp = 600
+SightRange = 8.0
+IsAutomaticFactory = true
+GivesLight = true

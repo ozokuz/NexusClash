@@ -31,6 +31,8 @@ internal sealed class ScenarioBuilder
     private Func<MatchDefinitions, MatchDefinitions>? _change;
     private DefinitionId? _mode;
     private DefinitionId? _world;
+    private DefinitionId? _firstEvent;
+    private int _eventSeed;
     private bool _fogOfWar = true;
     private (int Width, int Depth)? _flatGround;
     private DefinitionId[] _factions = [];
@@ -98,6 +100,20 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder InWorld(DefinitionId world)
     {
         _world = world;
+        return this;
+    }
+
+    /// <summary>Has <paramref name="mapEvent"/> on top of the deck of Map events, by an Event seed that shuffles it there. For a mode and a world that have it.</summary>
+    public ScenarioBuilder WithFirstEvent(DefinitionId mapEvent)
+    {
+        _firstEvent = mapEvent;
+        return this;
+    }
+
+    /// <summary>Draws what the match has by chance, such as its Map events and its neutral peoples, from <paramref name="seed"/> instead of 0.</summary>
+    public ScenarioBuilder WithEventSeed(int seed)
+    {
+        _eventSeed = seed;
         return this;
     }
 
@@ -206,7 +222,7 @@ internal sealed class ScenarioBuilder
             EnvironmentRecord world = all.EnvironmentOrDefault(worldId);
             mapSettings = world.Fit(mapSettings, mode);
             world = world.PlayedIn(mode);
-            mapRules = world.ApplyTo(mapRules);
+            mapRules = all.ModeOrDefault(_mode).ApplyTo(world.ApplyTo(mapRules));
             definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode, world);
         }
 
@@ -219,12 +235,19 @@ internal sealed class ScenarioBuilder
             Environment = _world,
             Map = map,
             FogOfWar = _fogOfWar,
+            EventSeed = _eventSeed,
             SidesKnowingEnemyHqs = Sides,
             Factions = [.. _factions],
         };
         if (_flatGround is (int width, int depth))
         {
             settings = settings with { MapSize = new Vector2(width, depth) };
+        }
+
+        if (_firstEvent is DefinitionId first)
+        {
+            MapEventsRecord events = definitions.ModeOrDefault(_mode).Events!;
+            settings = settings with { EventSeed = Enumerable.Range(1, 5000).First(seed => events.Shuffled(_world!.Value, Format, seed)[0].Id == first) };
         }
 
         Match match = new(settings, definitions, StagedMatch.PathfinderFor(settings));

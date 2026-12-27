@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/HoldLeastDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LevyGoodsDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/auditor.svg" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/hold_least_board.tscn" id="5"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+LeastPrice = 8
+MostPrice = 60
+Walker = "auditor"
+Board = ExtResource("5")
+
+[sub_resource type="Resource" id="levy"]
+script = ExtResource("3")
+PerMille = 250
+
+[resource]
+script = ExtResource("1")
+Id = "auditor"
+DisplayName = "The Auditor"
+Icon = ExtResource("4")
+RumourText = "An Auditor will count one Good in every Stockpile. Whoever has most of it loses {Rewards.0.PerMille:permille} to whoever has least."
+TaskText = "Hold the least when the clock ends. Partners are counted together. You only count with a building that makes or needs the Good."
+PrizeText = "Whoever has most loses {Rewards.0.PerMille:permille} of it to whoever has least."
+NobodyText = "It is counted anyway."
+ScoreText = "held"
+NobodyCameText = "There was nothing to count."
+Kind = 3
+RumourSeconds = 45
+StaySeconds = 120
+Contest = SubResource("contest")
+Rewards = [SubResource("levy")]
+RoughWorth = 200
+RoughWorkers = 0
+RoughCost = 100

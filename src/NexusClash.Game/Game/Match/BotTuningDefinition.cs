@@ -211,6 +211,15 @@ public sealed class BotTuningValues
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; set; }
 
+    /// <summary>How many Workers the Bot sends to a Map event where it promised to help.</summary>
+    public int HelpWorkers { get; set; }
+
+    /// <summary>How many times as many Workers as it sends a Bot has to have before it promises any.</summary>
+    public int WorkersPerHelper { get; set; }
+
+    /// <summary>The loads of a Good a Bot has to have before it promises some of it.</summary>
+    public int HelpLoadsToSpare { get; set; }
+
     /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
     public int FoodWarnings { get; set; }
 
@@ -219,6 +228,12 @@ public sealed class BotTuningValues
 
     /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
     public float CareHqShare { get; set; }
+
+    /// <summary>How long a Worker walks without getting anywhere before the Bot sends it back, in seconds.</summary>
+    public float JamSeconds { get; set; }
+
+    /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them.</summary>
+    public int SitesAtOnce { get; set; }
 
     public BotTuningValues Clone()
     {
@@ -311,6 +326,9 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float StormBellSeconds { get; set; }
     [Export] public float StormShelterSeconds { get; set; }
     [Export] public int OfferStockFactor { get; set; }
+    [Export] public int HelpWorkers { get; set; }
+    [Export] public int WorkersPerHelper { get; set; }
+    [Export] public int HelpLoadsToSpare { get; set; }
 
     /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
     [Export] public int FoodWarnings { get; set; }
@@ -320,6 +338,12 @@ public sealed partial class BotTuningDefinition : Resource
 
     /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
     [Export] public float CareHqShare { get; set; }
+
+    /// <summary>How long a Worker walks without getting anywhere before the Bot sends it back, in seconds.</summary>
+    [Export] public float JamSeconds { get; set; }
+
+    /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them: at more of them builders wait for what nobody carries.</summary>
+    [Export] public int SitesAtOnce { get; set; }
 
     public BotTuningValues ToValues()
     {
@@ -405,9 +429,14 @@ public sealed partial class BotTuningDefinition : Resource
             StormBellSeconds = StormBellSeconds,
             StormShelterSeconds = StormShelterSeconds,
             OfferStockFactor = OfferStockFactor,
+            HelpWorkers = HelpWorkers,
+            WorkersPerHelper = WorkersPerHelper,
+            HelpLoadsToSpare = HelpLoadsToSpare,
             FoodWarnings = FoodWarnings,
             CareLowShare = CareLowShare,
             CareHqShare = CareHqShare,
+            JamSeconds = JamSeconds,
+            SitesAtOnce = SitesAtOnce,
         };
     }
 
@@ -493,8 +522,13 @@ public sealed partial class BotTuningDefinition : Resource
         StormBellSeconds = StormBellSeconds,
         StormShelterSeconds = StormShelterSeconds,
         OfferStockFactor = OfferStockFactor,
+        HelpWorkers = HelpWorkers,
+        WorkersPerHelper = WorkersPerHelper,
+        HelpLoadsToSpare = HelpLoadsToSpare,
         FoodWarnings = FoodWarnings,
         CareLowShare = CareLowShare,
         CareHqShare = CareHqShare,
+        JamSeconds = JamSeconds,
+        SitesAtOnce = SitesAtOnce,
     };
 }

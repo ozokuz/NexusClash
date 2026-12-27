@@ -22,12 +22,12 @@ public sealed partial class Match
     /// <summary>How often a network was worked out so far, for tests and measuring.</summary>
     internal int PowerNetworksBuilt { get; private set; }
 
-    /// <summary>The network of <paramref name="side"/> as it hangs now. It is worked out again only when a building came or went, or a Pylon began or stopped to work.</summary>
+    /// <summary>The network of <paramref name="side"/> as it hangs now. It is worked out again only when a building came or went, a Pylon began or stopped to work, or a Relic that makes power was moved.</summary>
     internal PowerNetwork PowerNetworkOf(SideId side)
     {
-        if (!_powerNetworks.TryGetValue(side, out PowerNetwork? network) || !network.IsCurrent)
+        if (!_powerNetworks.TryGetValue(side, out PowerNetwork? network) || !network.IsCurrent || network.Relic != PowerRelicOf(side))
         {
-            network = new PowerNetwork(_buildings.Where(building => building.Side == side && building.IsAlive), Definitions, PowerUseOf);
+            network = new PowerNetwork(_buildings.Where(building => building.Side == side && building.IsAlive), Definitions, PowerUseOf, MakesPower, PowerRelicOf(side));
             _powerNetworks[side] = network;
             PowerNetworksBuilt++;
         }
@@ -47,15 +47,23 @@ public sealed partial class Match
         {
             PowerNetwork network = PowerNetworkOf(side);
             bool isOff = IsSwitchedOff(side);
+            PowerGuardians(side, island: null, hasPower: false);
             foreach (PowerIsland island in network.Islands)
             {
-                if (isOff)
+                int driven = island.Drive == null ? 0 : DrivePercentOf(island.Drive);
+                foreach (BuildingState user in island.Users)
+                {
+                    user.KnowHow.DrivenPercent = driven;
+                }
+
+                if (isOff && island.Drive == null)
                 {
                     foreach (BuildingState user in island.Users)
                     {
                         user.Power.Share = 0;
                     }
 
+                    PowerGuardians(side, island, hasPower: false);
                     continue;
                 }
 
@@ -65,12 +73,14 @@ public sealed partial class Match
                     user.Power.Share = balance.ShareOf(user.Power.Circuit);
                 }
 
+                PowerGuardians(side, island, balance.Shares.Vital >= PowerState.Full);
                 Store(island, balance.Made - balance.Used);
             }
 
             foreach (BuildingState user in network.CutOff)
             {
                 user.Power.Share = 0;
+                user.KnowHow.DrivenPercent = 0;
             }
         }
         finally
@@ -88,16 +98,17 @@ public sealed partial class Match
             made += MakesPower(maker) ? makes : 0;
         }
 
+        made += island.FromRelic;
         long stored = 0;
         long room = 0;
         foreach ((BuildingState store, int holds) in island.Stores)
         {
             // One that is being built or taken apart gives nothing and takes nothing.
             stored += store.IsOperational ? store.Power.Charge : 0;
-            room += store.IsOperational ? holds : 0;
+            room += store.IsOperational ? RoomOf(store, holds) : 0;
         }
 
-        long vital = 0;
+        long vital = GuardianPowerOn(island);
         long work = 0;
         long rest = 0;
         foreach (BuildingState user in island.Users)
@@ -108,7 +119,11 @@ public sealed partial class Match
             rest += user.Power.Circuit == PowerCircuit.Rest ? wanted : 0;
         }
 
-        return PowerBalance.Of(made, stored, room, vital, work, rest);
+        // A drive gives whatever it drives all it wants.
+        long all = vital + work + rest;
+        return island.Drive != null
+            ? new PowerBalance(all, all, all, 0, 0, new PowerShares(PowerState.Full, PowerState.Full, PowerState.Full))
+            : PowerBalance.Of(made, stored, room, vital, work, rest);
     }
 
     /// <summary><see cref="BalanceOf"/> as views show it: worked out once a tick.</summary>
@@ -136,7 +151,7 @@ public sealed partial class Match
     }
 
     /// <summary>Puts <paramref name="surplus"/> into the Accumulators of <paramref name="island"/>, or takes what is missing out of them, in even parts as far as they can.</summary>
-    private static void Store(PowerIsland island, long surplus)
+    private void Store(PowerIsland island, long surplus)
     {
         long left = SimMath.Abs((int)SimMath.Clamp(surplus, -int.MaxValue, int.MaxValue));
         while (left > 0)
@@ -161,11 +176,11 @@ public sealed partial class Match
             }
         }
 
-        int AbleTo(BuildingState store, int holds) => !store.IsOperational ? 0 : surplus > 0 ? holds - store.Power.Charge : store.Power.Charge;
+        int AbleTo(BuildingState store, int holds) => !store.IsOperational ? 0 : surplus > 0 ? RoomOf(store, holds) - store.Power.Charge : store.Power.Charge;
     }
 
-    /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns, an HQ also while it is closed for a new Tier.</summary>
-    internal bool MakesPower(BuildingState maker) => maker.IsStanding && (!IsGenerator(maker) || maker.Power.IsLit);
+    /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns, an HQ also while it is closed for a new Tier, a drive unless it is locked.</summary>
+    internal bool MakesPower(BuildingState maker) => maker.IsStanding && !maker.KnowHow.IsLocked && (!IsGenerator(maker) || maker.Power.IsLit);
 
     private bool IsGenerator(BuildingState building) => Mode.Power != null && Definitions.IsGenerator(building.Definition);
 
@@ -175,7 +190,7 @@ public sealed partial class Match
     private PowerUseRecord FindPowerUse(BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        if (Mode.Power is not PowerRecord power || building.Side == SideId.Neutral || record.IsHq || record.Power is { Makes: > 0 })
+        if (Mode.Power is not PowerRecord power || building.Side == SideId.Neutral || record.IsHq || record.Ruin != null || record.Power is { Makes: > 0 })
         {
             return _usesNoPower;
         }
@@ -186,7 +201,7 @@ public sealed partial class Match
         }
 
         PowerUseRecord use = building.Turret != null ? power.Turrets
-            : record.HasMachines ? power.Machines
+            : record.HasMachines || (record.IsForLearning && record.Archive == null && CrewOf(building) == null) || GreatNow(building) != null ? power.Machines
             : _usesNoPower;
         if (ActiveRecipeOf(building) is { NeedsPower: true } && use.Amount == 0)
         {
@@ -207,7 +222,7 @@ public sealed partial class Match
     internal int PowerWantedBy(BuildingState building)
     {
         int amount = PowerUseOf(building).Amount;
-        if (amount == 0 || !IsOpen(building) || building.Conditions.WorkFactor <= 0f || !IsAtWork(building))
+        if (amount == 0 || building.KnowHow.RestsForPartner || !building.KnowHow.FaultAt.IsNone || !IsOpen(building) || building.Conditions.WorkFactor <= 0f || !IsAtWork(building))
         {
             return 0;
         }
@@ -215,7 +230,7 @@ public sealed partial class Match
         if (IsCharger(building))
         {
             // For each pad somebody stands on.
-            return amount * CountChargingAt(building).Charging;
+            return amount * CountChargingAt(building).Charging * RationsOf(building.Side).UsePerMille / 1000;
         }
 
         if (CrewOf(building) is not CrewRecord crew)
@@ -232,7 +247,7 @@ public sealed partial class Match
     {
         { AutomaticFactory: AutomaticFactoryState cycle } => cycle is { IsPaused: false, IsSwitching: false } && (cycle.IsProducing || IsReady(cycle.Block)) && ActiveRecipeOf(building) != null,
         { ProductionBuilding: ProductionBuildingState queue } => !queue.IsPaused && (queue.HasActiveBuild || (queue.Waiting.Count > 0 && IsReady(queue.Block))),
-        _ => true,
+        _ => !IsLearningBuilding(building) || IsLearningAt(building),
     };
 
     private static bool IsReady(ProductionBlock block) => block is ProductionBlock.None or ProductionBlock.NoPower;
@@ -252,7 +267,8 @@ public sealed partial class Match
         }
 
         float share = building.Power.Share / (float)PowerState.Full;
-        return CrewOf(building) is CrewRecord crew
+        return GreatNow(building) != null ? hands * share
+            : CrewOf(building) is CrewRecord crew
             ? NeedsPower(building) ? SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * power.HandsPerWorker)) * share
             : SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * (1f + ((power.HandsPerWorker - 1f) * share))))
             : NeedsPower(building) ? hands * share
@@ -269,7 +285,7 @@ public sealed partial class Match
         }
 
         // Twice the crew at half the speed each comes to the same.
-        return crew.EmptySpeed + (best * Definitions.GetBuilding(building.Definition).Places);
+        return crew.EmptySpeed + (best * (GreatNow(building)?.Places ?? Definitions.GetBuilding(building.Definition).Places));
     }
 
     /// <summary>Puts a new building on the circuit the Match mode names for it.</summary>
@@ -310,10 +326,10 @@ public sealed partial class Match
     internal bool SmokesFar(BuildingState building) =>
         building.Power.IsLit || (building.AutomaticFactory is { IsProducing: true } && ActiveRecipeOf(building) is { SmokesFar: true });
 
-    /// <summary>What the buildings keep about power, in entity-id order, then the Workers at the wheels. Nothing at all in a mode without power.</summary>
+    /// <summary>What the buildings keep about power, in entity-id order, then the Workers at the wheels. Nothing at all in a mode without power or any other work by hand.</summary>
     private void WalkPower(IStateWalker walker)
     {
-        if (Mode.Power == null)
+        if (Mode.Power == null && !HasKnowHow)
         {
             return;
         }

@@ -26,6 +26,9 @@ internal static class MineralPlanetStaging
     /// <summary>Match setup with the most Cluster controls: the Forest World in Long Combined, scrolled down to them.</summary>
     public const string LongSetupShot = "screen_match_setup_long_combined";
 
+    /// <summary>The Map events of such a match.</summary>
+    public const string LongEventsShot = "screen_match_setup_long_events";
+
     private const int MapSeed = 4242;
 
     private static readonly DefinitionId _world = new("mineral_planet");
@@ -52,6 +55,11 @@ internal static class MineralPlanetStaging
 
         OfferLongCombined(true);
         title.MatchSetup.Open(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, _longCombined));
+        if (shotId == LongEventsShot)
+        {
+            title.MatchSetup.EconomyRows.EventsRow.Button.EmitSignal(BaseButton.SignalName.Pressed);
+            OfferLongCombined(false);
+        }
     }
 
     /// <summary>Scrolls the opened setup of <see cref="LongSetupShot"/> down to the last Cluster control.</summary>

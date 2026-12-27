@@ -40,6 +40,9 @@ public sealed record FairnessReport(IReadOnlyList<SideFairness> Sides, bool Ever
 /// </summary>
 public static class MapFairness
 {
+    /// <summary>Why a Map fails whose HQs don't have about as much room to build.</summary>
+    internal const string UnfairRoom = "One HQ has much less room to build than another.";
+
     public static FairnessReport Evaluate(MapDraft draft)
     {
         MapGenerationRules rules = draft.Rules;
@@ -84,7 +87,7 @@ public static class MapFairness
         }
         else if (!WithinShare(measured.ConvertAll(m => (float)m.BuildableCells), rules.BuildableAreaTolerance))
         {
-            failure = "One HQ has much less room to build than another.";
+            failure = UnfairRoom;
         }
         else if (!EnemyHqPairsWithinShare(measured, rules.Format, rules.EnemyHqDistanceTolerance))
         {
@@ -95,11 +98,19 @@ public static class MapFairness
     }
 
     /// <summary>
+    /// True when every HQ has about as much room to build on the bare ground. Obstacles and Clusters only take from it, so HQs that differ too much here are hardly ever fair on the finished Map, and are given up before all the
+    /// work of making it.
+    /// </summary>
+    internal static bool HasFairRoom(MapDraft draft) =>
+        WithinShare([.. draft.Sides.Select(side => (float)CountBuildableCells(draft, side, draft.FieldFor(side)))], draft.Rules.BuildableAreaTolerance);
+
+    /// <summary>
     /// The ground no Unit walks through on its way out from <paramref name="own"/> HQ: every
     /// Deposit and every other HQ. A side's Units leave from all round their own HQ, so its
     /// field starts at the HQ's centre rather than at one edge.
     /// </summary>
-    private static List<GroundRect> SolidFootprints(MapDraft draft, SideId own)
+    /// <param name="withClosed">False for a match in which people walk over what stands on the closed places.</param>
+    internal static List<GroundRect> SolidFootprints(MapDraft draft, SideId own, bool withClosed = true)
     {
         List<GroundRect> solids = new();
         foreach (GeneratedCluster cluster in draft.Clusters)
@@ -118,6 +129,7 @@ public static class MapFairness
             }
         }
 
+        solids.AddRange(draft.Reserved.Where(place => withClosed && place.WayRound > 0f).Select(place => Footprint(place.Position, place.Size)));
         return solids;
     }
 

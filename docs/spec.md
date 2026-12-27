@@ -51,7 +51,7 @@ Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks 
 
 Every match generates a new Map from the Map settings and a Map seed ([ADR 0008](adr/0008-generated-maps-from-a-shared-seed.md)). The settings cover:
 
-- Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps).
+- Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps). In Short Economy and Long Combined that is the size for two Sides: each further Side adds half as much ground again, so a Standard Map is 118 m wide for three Sides and 136 m for four. No side gets longer than 192 m.
 - Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
 - The number of Clusters of each of the Environment's Raw resources (Wood, Ore and Crystal in the Forest World), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
 
@@ -497,7 +497,7 @@ A match can hold **neutral** Units and buildings, which belong to no Side. They 
 
 Each neutral Unit follows one goal: it stands at a post, walks a route, wanders, guards a place, flees from who comes near, carries Goods that it drops when it dies, or attacks only who attacks it. A click on it says which. No Unit attacks what is neutral by itself until that attacks its Team, but an attack Order always may.
 
-What they decide at random comes from an Event seed. It is drawn anew for each match and kept secret until the Replay, so a known Map seed gives nothing away. No Match mode places any neutral Units yet.
+What they decide at random comes from an Event seed. It is drawn anew for each match and kept secret until the Replay, so a known Map seed gives nothing away. They come out of Glades and with Map events, and peoples are neutral too ([Glades, Map events and peoples](#glades-map-events-and-peoples)).
 
 ## Defeat and victory
 
@@ -507,7 +507,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 ## Bots
 
-- There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
+- There is one difficulty, except in Long Combined, where a Bot has a Level for Glades, Map events and neutral peoples. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
 - Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. With the Elarans it opens with a Wood Station, Ore Station, Smelter, Crystal Station, Barracks and Mana Well, and adds Houses so that its Housing stays ahead of its Units. It Retrains the Workers it can spare into whichever of Guards and Mages it has fewer of. If no spot near a Deposit is in sight, it sends a Worker to look first.
 - With the Snaggletooths it opens with a Wood Station, Ore Station, Fight Pit, Scrap Workshop and Crystal Station, with a Hovel whenever its Housing runs short, and Retrains into Stabbers and Boomers in the same way.
@@ -537,7 +537,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 ## Short Economy
 
-Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: some of the Patents, Glades, Map events and the Trader's chair.
+Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: some of the Patents and the Trader's chair. Glades and Map events have [a section of their own](#glades-map-events-and-peoples).
 
 The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its Bots in `short_economy_bots.tres`, and are still being tuned.
 
@@ -561,7 +561,7 @@ The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its
 - **Closing Bell:** when the match length is up, the Team with the highest Worth wins. Shares that somebody holds get cheaper towards the end.
 - **2v2:** the Shares of partners count together, and partners can send each other Goods and Credits. A player who is bought moves in with their partner.
 
-A Bot plays one of four characters, the Miller, the Shark, the Gossip or the Gambler, which the Host picks or leaves to chance. All are the same Bot with other numbers.
+A Bot plays one of four characters, the Miller, the Shark, the Gossip or the Gambler, which the Host picks or leaves to chance. All are the same Bot with other numbers. Bots of both longer modes judge Glades, Map events and peoples by their rules and by what their Side sees ([ADR 0047](adr/0047-bots-judge-chances-by-their-rules.md)).
 
 In Match setup the mode has settings of its own: the match length, the opening Credits, and whether there are Claims, Traders, Schemes, Patents and shocks. It has no Starting resources setting, as the Credits take its place. Without Claims anybody builds wherever there is room, there are no Charters, and buildings can't be sold. Without Patents there are no auctions, and so no Claims to bid for either.
 
@@ -598,6 +598,48 @@ The mode's numbers are in `Game/Match/Modes/long_combined.tres` and are still be
 - **Hints:** the first Omen, the first hunger, the first Tier reached and the first low tank are each explained once on a machine, as in the short modes, and only where a Side has that need.
 - **Flow view:** while `F` is held, buildings are grey, Goods are dots on the roads, each Line says what it brought in its last cycle, and crossings are coloured by how long Carts wait. Roads are also on the Minimap.
 
+### Research
+
+A Side of Long Combined learns **Technologies**, each of which lets it do something new or changes a rule for it, for the rest of the match. The ideas page explains each at length: [Research](ideas/modes/research.md). What they are and cost is in `Game/Research/Technologies/` and still being tuned; a technology is data over effects that anything may use ([ADR 0035](adr/0035-technologies-are-data-over-effects-anything-may-use.md)). Bots don't research.
+
+- **The tree:** five **branches of research** (Industry, Logistics, Survival, Exploration and Statecraft) and four Tiers. A technology needs its Tier and often others first. One that could do nothing for a Side in this match, for its world, Map or Faction, isn't shown to it, and whatever needs that one drops the need.
+- **Studying:** the crew of a **Study Hall** turns its time into **Knowledge** of one technology. Once there is enough, the technology's Goods are brought to the hall and used up, and the Side knows it for good. A Side has one queue for all its halls, of which it can have two. Changing what a hall studies keeps its Knowledge, but all notes in a hall are lost with it. What is two Tiers below its Side is studied twice as fast.
+- **Breakthroughs:** a deed that goes with a technology, such as to empty a Deposit, takes half off what is left to pay. Deeds count from the start of the match. Where the first deed of a technology can't be done in this match, the next one it lists takes its place.
+- **Forks:** of two technologies a Side can have only one. To begin with one closes the other for good, with all that needs it, and the screen asks first.
+- **Hearsay:** to keep something a rival has from a technology in Current sight for a minute takes a quarter off its price, for two Sides at most.
+- **Papers:** a study crew copies what its Side knows onto a **Paper**, a Good that is carried, traded and stolen like any other. Read at one's own desks it counts as Hearsay from one more Side.
+- **More places to learn:** a **Great Study Hall** studies two technologies at once with power and comforts. A **Field Laboratory** finds **samples** at strange places, which study buildings use up. An **Observatory** learns from each Omen and Storm with its dome open. A **Testing Range** uses up Ammo, Mana or Engines. An **Archive Vault** keeps papers on what is being studied, so that the notes survive, and saves up some Knowledge.
+- **What others know:** everybody hears how many technologies a Side has in each branch and Tier, and by name those of a fork and of the last Tier. Whatever a Side has seen in use it also knows by name. Only the Side itself and a Spectator read its notes. How far a master has learned, what is tied to a building behind the Fog, and what is tested out of sight stay hidden too.
+- **The screen:** `K` or the Study button opens the tree over the whole screen, and the match goes on. The arrows pick a technology, Enter studies it, Space queues it and Tab shows the next Side. A Spectator reads the notes of each Side there.
+- **Hints:** the first study, the first Breakthrough and the first fork that opens are each explained once on a machine.
+
+What the technologies bring:
+
+| Branch | Technologies |
+| --- | --- |
+| Industry | **Swing Crews:** one crew, or one supply of power, for two workshops close together. **Second Seam:** Deep Pits in used-up Deposits. **Blasting Powder:** blows up rocks. **Wind and Water** or **Boiler Houses:** drives without wires, from the Great Wheel or from fire. **Standard Patterns** or **Master Works:** cheap copies that share their faults, or one slow workshop of a type with twice the pieces. **Everburning Furnace:** Metal, Glass and Steel at once, as long as its fuel never stops. |
+| Logistics | **Waystations:** roadside shelves between haulers. **Rough Tracks:** free ways for Carts. **Cliff Hoists**, and then **Cargo Balloons** or **Buried Pipes:** Goods without roads. **Convoys** or **Every Hand Carries:** Carts that leave together, or Workers who take small loads along. **Common Store:** shared by all buildings around it. **Rush Order:** everybody serves one building, once in each Weather cycle. |
+| Survival | **Ration Cards:** short, normal or a feast. **Storm Cellars:** places under a building, shut until the Storm is over. **Storm Catchers** or **Lee Walls:** power and Water out of the Storm, or a strip that it leaves alone. A place that a Storm Pole draws Lightning to has nothing to be studied. **Stretcher Teams:** Units at zero health lie wounded until a Worker carries them to a bed. **Storm Harvest:** fields of stormweed that grow only out in a Storm and rot soon after it. **Great Dome:** a roof of glass under which there is no Storm, while it has power and is whole enough. **Weather Engine:** brings the next Storm on, holds it back or makes it worse in one half of the Map, once for each Storm. |
+| Exploration | **Field Camps:** shelter anywhere that packs up again. **Sounding Line:** hears buried Deposits and digs one open. **Daughter Colony:** a second HQ with a Tier and Needs of its own, where one closed way of a fork can be open. With Glades in the match also **Read the Edge**, **Careful Hands**, **Crowbars**, **Tame Guardians** and **Waking the Ruins**: to learn at the edge what is inside, to take a second Choice slowly, to break one open for a part of its reward, to keep what guards one, and to build where one was emptied. |
+| Statecraft | **Standing Contracts:** Goods promised before the next Storm, half paid at once. **Border Stones:** a line that tells who crosses it. **Standing Army** or **Citizen Levy:** fighters with a post, each at a spot of its own, or all Workers at home as fighters for two minutes, once in each Weather cycle. Those who shoot start with nothing loaded and take shots from a store; what is left goes back. **Paid Ears:** tell what lies, is made and is studied in a rival's building, until they are found. **Letters of Marque:** fighters drive an enemy Cart home with its load. **Free Port:** a Market Post where any two others trade in peace, for a part of it. **The Assembly:** all Sides vote on one law until the next Storm; whoever breaks it is named to all. |
+
+## Glades, Map events and peoples
+
+Short Economy and Long Combined put questions on the Map that every Side may answer or leave alone. The ideas pages explain each one: [Glades](ideas/modes/glades.md) and [Map events](ideas/modes/map-events.md). What they are and cost is in `Game/Glades/`, `Game/MapEvents/` and `Game/Peoples/`.
+
+- **Nothing is rolled on a click.** The Event seed decides before the match what is in the Glades, which events come and in which order. A panel shows each cost, time and result before a Side answers.
+- **Glades:** a Cover of trees, rocks, salt or an old wall closes a place off. White stones at its edge say how dangerous it is: Quiet, Perilous or Forbidden. A Worker who listens there hears a sign, which hints at the contents and never lies. Every Side has as many near its HQ as the others. Half of the Quiet and Perilous ones are put together from parts, and many of those have a **Twist**, one rule that is different. A sign of its own says that something is, but not what ([ADR 0048](adr/0048-a-glade-is-put-together-from-parts-by-one-set-of-rules.md)).
+- **Glades in Long Combined:** Workers cut a lane, which is open to everybody, and a Side pitches a Camp inside. Its crew works for one Choice with the Goods brought to it, and the first full bar wins. An open Perilous or Forbidden Glade has a clock, and something happens when it runs out. Everybody hears who opens a Forbidden one. Relics, Ruins and creatures out of a Glade change a rule for a Side or for all near them.
+- **Glades in Short Economy:** they are called one after the other. Each Side may send one party with a loaded cart, which nobody can attack. The first two to arrive choose in that order and pay with what is in the cart.
+- **Map events:** one at a time, on ground that is as far for each Side. A Rumour says what comes and where, to all but the Team that did best at the last one. The Call begins it and the Close pays. In Long Combined the Rumour comes in the Storm and the Call with the Calm after it. Some events are a Story in three parts. The Events button lists what can come, but not when.
+- **Peoples (Long Combined):** up to three have a settlement on the Map. Whoever does what they want in each Weather cycle is liked, and the Side they like best has its Flag and their gift. A Worker with a gift can stay with them as an Envoy and ask favours.
+- **Renown (Long Combined):** Map events and Flags bring it. Whoever has enough of it, and more than everybody else, for a whole Weather cycle wins the match.
+- **Settings:** the Host chooses how many Glades there are (Off, Few, Normal, Many) and how dangerous they may be (All, No Forbidden, Only Quiet). For Map events they choose how often they come, which kinds, how large the prizes are, whether there are Rumours, and what the peoples are for. All this is part of the Match settings, so Guests and Replays have it.
+- **Event seed:** the Host may type one in. It counts for one match only, as everybody can read it afterwards. A Guest isn't told that one was typed in.
+- **What a Side doesn't know:** contents, signs and who took part reach a player only once their Side has seen or heard them. Cards, sounds, hints and the Field Guide keep to that. The Field Guide says what each sign may mean, but not what is inside.
+- **Hints:** the first white stones, the first called Glade, the first open one, the first Forbidden one, the first Relic, the first Rumour and Call, the first neighbours met, the first envoy and the first Renown are each explained once on a machine.
+- **Sounds:** a Rumour, a Glade that opens, one that wakes, a Forbidden one, news of the neighbours and a Relic each have their own.
+
 ## Player controls
 
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
@@ -608,14 +650,14 @@ All controls are listed in the Controls overlay (`F1`), and the Field Guide expl
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
 - **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, without the Hero, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
-- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. With more than eleven buildings the bar has the pages of the Match mode, such as Base, Stations, Industry and Household in Short Economy, and Base, Gathering, Mines, Materials, Machines, Household, Logistics and Power in Long Combined (a page without a building is left out): press `B`, the page's number and the building's digit. The preview shows the footprint on the Build grid and why a spot is invalid, and over a Gas Vent the recipe the building would run there. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. With more than eleven buildings the bar has the pages of the Match mode, such as Base, Stations, Industry and Household in Short Economy, and Base, Gathering, Mines, Materials, Machines, Household, Logistics, Supply, Power and Research in Long Combined (a page without a building is left out): press `B`, the page's number and the building's digit. The preview shows the footprint on the Build grid and why a spot is invalid, and over a Gas Vent the recipe the building would run there. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Hero:** `H` selects the Hero, or the building it is inside, a double-tap also centers the camera, and Shift+`H` adds the Hero to the selection. With it selected, `Z` and `X` use its combat abilities and `C` its support one, as do the buttons in the selection panel. An ability that needs a target is aimed first: left-click casts it, and right-click, Esc or its key puts it back. While it is aimed, rings mark every Unit, building or Deposit it can be cast on, and the pointer is a cross over one and barred elsewhere. An ability with a choice first shows its choices in the selection panel: click one, or press its digit. Right-click its Hero building to send a hurt Hero inside.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Retrain:** with Units of any Faction but the Clankers selected, pick the job in the selection panel and right-click a building that offers it.
 - **Oaths:** with a Moot Stone, click one of the offered Oaths in the panel at the top left to swear it.
 - **Crank:** with a building that has one selected, turn its Crank on or off in the selection panel.
 - **Crew:** with Units selected, the cursor says when a right-click would send them into the building under it. Release one or all of them in the building's selection panel.
-- **Long Combined:** right-click a Construction site to bring its Goods and build, a Cart to pull it, a Generator that went out to turn its wheel, a flat Robot to give it charge, or a crate to fetch it. Alt-right-click a building to carry Goods to it, or an enemy's to steal from it. Roads, Lines and the Right of way sign are on the Logistics page of the build bar: drag a road or Line. Hold `F` for the flow view.
+- **Long Combined:** right-click a Construction site to bring its Goods and build, a Cart to pull it, a Generator that went out to turn its wheel, a flat Robot to give it charge, or a crate to fetch it. Alt-right-click a building to carry Goods to it, or an enemy's to steal from it. Roads, Lines and the Right of way sign are on the Logistics page of the build bar: drag a road or Line. Hold `F` for the flow view. `K` opens [Research](#research).
 - **Camera:** pan with WASD, the arrow keys or the screen edges, zoom with the wheel, and turn by dragging the middle mouse button or holding comma or period. Home returns to the Start heading. Space centers once on the selection, or on the nearer HQ when nothing is selected. Pressing it again switches to the other HQ.
 
 The camera is pitched 55° and starts over the player's own HQ, facing the Map centre. It stays within the Map, zooms between 14 and 56 m, and keeps its height over Cliffs.
@@ -666,7 +708,7 @@ The Replays screen lists them newest first. The newest 30 are kept, along with a
 - A player who leaves the match, or a seated Guest who loses their connection, Surrenders, and the match goes on for the others. A Spectator leaving changes nothing. If the Host leaves or drops while the match is undecided, it ends for everyone as interrupted.
 - The session lasts across matches ([ADR 0007](adr/0007-lan-session-spans-match-setup-and-consecutive-matches.md)). After a match the Host can take everyone back to Match setup, still connected. The Host's Cancel and a Guest's Leave ask for confirmation while connected, and Guests sent back to the title are told why.
 - LAN matches always run at normal speed.
-- A Guest in a town of Long Combined may be sent up to 1 MiB a second. A town of 26 buildings and 41 Units took 411 KiB a second, 13.7 KiB a snapshot; the loopback scenario `long-combined` checks it. The scenario `storm` plays a Storm with people of a Guest outside, and checks that Host and Guest agree on every tick of it.
+- A Guest in a town of Long Combined may be sent up to 1 MiB a second. A town of 26 buildings and 41 Units took 411 KiB a second, 13.7 KiB a snapshot; the loopback scenario `long-combined` checks it. The scenario `storm` plays a Storm with people of a Guest outside, and checks that Host and Guest agree on every tick of it. In the scenario `research` the Guest studies, has a Breakthrough and closes a fork, and it checks in the same way that the Guest knows of its rival only what everybody hears.
 
 Check LAN changes with `tools/run_lan_loopback.py`. Before a release, also play on separate machines with internet access off. From both the Host and a Guest, check gathering, delivery, construction, production, combat, healing, the camera, the Minimap and the result. Then check that a Guest dropping out mid-match Surrenders, that the Host dropping out interrupts the match, that everyone can go back to Match setup for a rematch, and that a Solo match against a Bot still works.
 

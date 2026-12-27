@@ -23,6 +23,9 @@ public sealed partial class Match
     /// <summary>The rule that decides Defeat and the match's end.</summary>
     private readonly IVictoryRule _victoryRule;
 
+    /// <summary>Goes beside it, and does nothing in a match that isn't won by Renown.</summary>
+    private readonly RenownVictory _renownVictory = new();
+
     /// <summary>How the match stands: the Defeated Sides and, once it is over, who won.</summary>
     public MatchOutcome Outcome => _outcome;
 
@@ -59,7 +62,8 @@ public sealed partial class Match
     /// <param name="isClosingBell">True when the match has to end now.</param>
     private void EvaluateVictory(IReadOnlyList<SideId>? boughtOut = null, bool isClosingBell = false)
     {
-        if (_hqLosses.Count == 0 && _surrenders.Count == 0 && boughtOut == null && !isClosingBell)
+        IReadOnlyList<SideId> renowned = FindRenowned();
+        if (_hqLosses.Count == 0 && _surrenders.Count == 0 && boughtOut == null && !isClosingBell && renowned.Count == 0)
         {
             return;
         }
@@ -69,7 +73,9 @@ public sealed partial class Match
         _hqLosses.Clear();
         _surrenders.Clear();
         int groupsBefore = _outcome.DefeatGroups.Count;
-        _victoryRule.Evaluate(this, new VictoryContext(hqLosses, surrenders, boughtOut ?? [], isClosingBell, DefeatAndDestroy, PlaceOut, EndMatch));
+        VictoryContext context = new(hqLosses, surrenders, boughtOut ?? [], isClosingBell, renowned, DefeatAndDestroy, PlaceOut, EndMatch);
+        _victoryRule.Evaluate(this, context);
+        _renownVictory.Evaluate(this, context);
         // Destroying a Defeated Side's HQs notes them as lost again; that is settled already.
         _hqLosses.Clear();
         if (_outcome.DefeatGroups.Count != groupsBefore)
@@ -141,6 +147,8 @@ public sealed partial class Match
             DropContractOf(side);
             CloseDeskOf(side);
             LeaveAuctionHouse(side);
+            LeaveMapEvent(GroupOf(side));
+            SettleGladesOf(GroupOf(side));
             _tickEvents.Add(new SideDefeated(_tick, side, Vector3.Zero, standingAfter + 1, reason));
         }
     }
@@ -190,6 +198,14 @@ public sealed partial class Match
             if (unit.Side == side && unit.IsAlive)
             {
                 DealDamage(unit.Id, unit.Hp, EntityId.None);
+            }
+        }
+
+        foreach (UnitState wounded in Wounded)
+        {
+            if (wounded.Side == side)
+            {
+                wounded.TakeDamage(wounded.Hp);
             }
         }
 

@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FillHoldsDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayPerCrateDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardOnGoodsDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/long_barge.svg" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/long_barge_prop.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/fill_holds_board.tscn" id="9"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Holds = 3
+Room = 30
+PerTrip = 5
+LeastPrice = 8
+MostPrice = 40
+Board = ExtResource("9")
+
+[sub_resource type="Resource" id="pay"]
+script = ExtResource("3")
+Crates = PackedInt32Array(10, 10, 10)
+PerMille = PackedInt32Array(1000, 2000, 4000)
+
+[sub_resource type="Resource" id="dearer_effect"]
+script = ExtResource("6")
+PerMille = 1200
+
+[sub_resource type="Resource" id="dearer_card"]
+script = ExtResource("5")
+Id = "long_barge_price"
+DisplayName = "The barge left empty"
+Description = "This Good costs {Effects.0.PerMille:change} more for {Seconds} seconds."
+StatusText = "Wanted elsewhere"
+Icon = ExtResource("7")
+Target = 2
+Effects = [SubResource("dearer_effect")]
+Seconds = 180
+
+[sub_resource type="Resource" id="dearer"]
+script = ExtResource("4")
+Card = SubResource("dearer_card")
+
+[resource]
+script = ExtResource("1")
+Id = "long_barge"
+DisplayName = "The Long Barge"
+Icon = ExtResource("7")
+Prop = ExtResource("8")
+RumourText = "A barge will tie up here to buy Goods."
+TaskText = "Workers bring Goods from your Stockpile, {Contest.PerTrip} at a time. Each hold takes {Contest.Room}."
+PrizeText = "Late crates pay far more than the first, but only in a full hold. It pays when it leaves."
+NobodyText = "Those Goods cost {Unanswered.0.Card.Effects.0.PerMille:change} more for {Unanswered.0.Card.Seconds:minutes} minutes."
+ScoreText = "crates"
+Kind = 1
+RumourSeconds = 45
+StaySeconds = 180
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+Rewards = [SubResource("pay")]
+Unanswered = [SubResource("dearer")]
+RoughWorth = 900
+RoughWorkers = 4
+RoughCost = 300

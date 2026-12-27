@@ -13,6 +13,7 @@ public sealed partial class Match
 {
     private List<BuildingState>? _dropOffs;
     private List<BuildingState>? _chimneys;
+    private List<BuildingState>? _borderStones;
     private readonly Dictionary<EntityId, List<BuildingState>> _overDeposits = [];
 
     /// <summary>The buildings that hold Goods once finished.</summary>
@@ -21,13 +22,16 @@ public sealed partial class Match
     /// <summary>The buildings with a chimney.</summary>
     private List<BuildingState> Chimneys => _chimneys ??= _buildings.FindAll(building => Definitions.GetBuilding(building.Definition).HasChimney);
 
+    /// <summary>The stones that mark borders, in the order they were placed.</summary>
+    private List<BuildingState> BorderStones => _borderStones ??= HasKnowHow ? _buildings.FindAll(building => Definitions.GetBuilding(building.Definition).KnowHow?.Border != null) : [];
+
     /// <summary>The buildings whose ground covers part of <paramref name="deposit"/>.</summary>
     private List<BuildingState> BuildingsOver(DepositState deposit)
     {
         if (!_overDeposits.TryGetValue(deposit.Id, out List<BuildingState>? over))
         {
             System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
-            over = _buildings.FindAll(building => PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint));
+            over = _buildings.FindAll(building => building.IsSolid && PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint));
             _overDeposits.Add(deposit.Id, over);
         }
 
@@ -41,6 +45,7 @@ public sealed partial class Match
         {
             _dropOffs = null;
             _chimneys = null;
+            _borderStones = null;
             _overDeposits.Clear();
             _powerNetworks.Clear();
         }

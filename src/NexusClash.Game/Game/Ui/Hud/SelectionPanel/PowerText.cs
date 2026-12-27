@@ -20,8 +20,14 @@ public static class PowerText
     };
 
     /// <summary>What <paramref name="power"/> does for the building: "Makes 50 power", "Gets 6 of 10 power, too little", "No power".</summary>
-    public static string Of(BuildingPowerView power, BuildingPowerDetail detail)
+    /// <param name="isDrive">True for one that drives what stands beside it by belts, and feeds no wires.</param>
+    public static string Of(BuildingPowerView power, BuildingPowerDetail detail, bool isDrive = false)
     {
+        if (isDrive)
+        {
+            return power.Look == PowerLook.On ? "Drives what stands beside it" : "Drives nothing now";
+        }
+
         if (detail.Makes > 0)
         {
             return power.Look == PowerLook.On ? $"Makes {detail.Makes} power" : $"Makes no power now, else {detail.Makes}";

@@ -113,16 +113,18 @@ public sealed partial class Match
     /// <summary>Everything that stands on the Map, whoever knows of it.</summary>
     private IEnumerable<NavFootprint> AllSolids()
     {
-        IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive).Select(building => building.NavFootprint)
-            .Concat(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
+        IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && building.IsSolid).Select(building => building.NavFootprint)
+            .Concat(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf))
+            .Concat(CoverSolids());
         return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }
 
     /// <summary>What <paramref name="side"/>'s Team knows to stand on the Map, as its view shows it.</summary>
     private IEnumerable<NavFootprint> KnownSolids(SideId side)
     {
-        IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && Fog.HasDiscovered(side, building.Id)).Select(building => building.NavFootprint)
-            .Concat(_deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf));
+        IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && building.IsSolid && Fog.HasDiscovered(side, building.Id)).Select(building => building.NavFootprint)
+            .Concat(_deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf))
+            .Concat(KnownCoverSolids(side));
         return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }
 

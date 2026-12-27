@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PartsProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Glades/PropPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/RollCall/roll_call.tscn" id="2"]
+
+[sub_resource type="Resource" id="part_0"]
+script = ExtResource("part")
+Path = NodePath("Model/Frame")
+Until = PackedStringArray("bell")
+
+[sub_resource type="Resource" id="part_1"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave1/Closed")
+Until = PackedStringArray("bell", "clock", "work")
+
+[sub_resource type="Resource" id="part_2"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave2/Closed")
+Until = PackedStringArray("bell", "clock", "work")
+
+[sub_resource type="Resource" id="part_3"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave3/Closed")
+Until = PackedStringArray("bell", "clock", "work")
+
+[sub_resource type="Resource" id="part_4"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave4/Closed")
+Until = PackedStringArray("bell", "clock", "work")
+
+[sub_resource type="Resource" id="part_5"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave5/Closed")
+Until = PackedStringArray("bell", "clock", "work")
+
+[sub_resource type="Resource" id="part_6"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave6/Closed")
+Until = PackedStringArray("bell", "clock", "work")
+
+[sub_resource type="Resource" id="part_7"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave1/Open")
+From = PackedStringArray("bell", "clock", "work")
+Until = PackedStringArray("names", "bury")
+
+[sub_resource type="Resource" id="part_8"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave2/Open")
+From = PackedStringArray("bell", "clock", "work")
+Until = PackedStringArray("names", "bury")
+
+[sub_resource type="Resource" id="part_9"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave3/Open")
+From = PackedStringArray("bell", "clock", "work")
+Until = PackedStringArray("names", "bury")
+
+[sub_resource type="Resource" id="part_10"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave4/Open")
+From = PackedStringArray("bell", "clock", "work")
+Until = PackedStringArray("names", "bury")
+
+[sub_resource type="Resource" id="part_11"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave5/Open")
+From = PackedStringArray("bell", "clock", "work")
+Until = PackedStringArray("names", "bury")
+
+[sub_resource type="Resource" id="part_12"]
+script = ExtResource("part")
+Path = NodePath("Model/Grave6/Open")
+From = PackedStringArray("bell", "clock", "work")
+Until = PackedStringArray("names", "bury")
+
+[node name="RollCallProp" type="Node3D"]
+script = ExtResource("1")
+_parts = [SubResource("part_0"), SubResource("part_1"), SubResource("part_2"), SubResource("part_3"), SubResource("part_4"), SubResource("part_5"), SubResource("part_6"), SubResource("part_7"), SubResource("part_8"), SubResource("part_9"), SubResource("part_10"), SubResource("part_11"), SubResource("part_12")]
+
+[node name="Model" parent="." instance=ExtResource("2")]

@@ -54,6 +54,11 @@ public static partial class Observer
             return null;
         }
 
+        if (errand.Kind == RobotErrandKind.Fetch)
+        {
+            return errand.Home.IsNone ? new UnitActivity(UnitActivityKind.FetchingWounded) : new UnitActivity(UnitActivityKind.CarryingWounded, DefinitionOf(match, errand.Home));
+        }
+
         UnitActivityKind kind = !errand.Home.IsNone ? UnitActivityKind.CarryingRobot
             : unit.Mover.IsMoving ? UnitActivityKind.MovingToRobot
             : errand.Kind == RobotErrandKind.Push ? UnitActivityKind.PushingRobot
@@ -79,8 +84,22 @@ public static partial class Observer
         {
             RobotErrandKind.Give => MatchOrderKind.GiveCharge,
             RobotErrandKind.Push => MatchOrderKind.PushAside,
+            RobotErrandKind.Fetch => MatchOrderKind.FetchWounded,
             _ => MatchOrderKind.CarryOff,
         };
+        if (errand is { Kind: RobotErrandKind.Fetch, Home.IsNone: true })
+        {
+            foreach (UnitState wounded in match.Wounded)
+            {
+                if (wounded.Id == errand.Robot)
+                {
+                    return new RoutePoint(kind, wounded.Position);
+                }
+            }
+
+            return null;
+        }
+
         return TryLocate(match, errand.Home.IsNone ? errand.Robot : errand.Home, viewer, out Vector3 point) ? new RoutePoint(kind, point) : null;
     }
 }

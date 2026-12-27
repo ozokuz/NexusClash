@@ -95,6 +95,12 @@ public sealed partial class Match
         }
 
         int bought = lines.PiecesToBuy(good, market.PricedShelfOf(good.Id), market.ShelfOf(good.Id), stock, RoomOf(side), SpendableOf(side), economy.LineTradeAmount);
+        while (bought > 0 && PriceToBuy(side, market, good.Id, bought) > SpendableOf(side))
+        {
+            // It pays more than the Market asks: then it buys fewer.
+            bought--;
+        }
+
         if (bought > 0)
         {
             Buy(side, market, good.Id, bought);

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/unpacked_circus.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/UnpackedCircus/circus_ground.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "circus_ground"
+DisplayName = "The Unpacked Circus"
+Description = "They came for one night, some years ago. Nobody can destroy it, but everybody will hear who tried."
+MaxHp = 700
+FootprintCells = Vector2i(4, 4)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

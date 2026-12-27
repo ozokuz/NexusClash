@@ -14,7 +14,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// The Tier of an HQ, authored in tier_bar.tscn. For the main HQ of the player's own it also has the way to the next one: what the Bill asks for and how much of
+/// The Tier of an HQ, authored in tier_bar.tscn. For the main HQ of the player's own and for a colony it also has the way to the next one: what the Bill asks for and how much of
 /// it was brought, what the Tier needs besides, and the button that puts the Bill on the HQ or takes it off. It shows only in a Match mode with Tiers.
 /// </summary>
 public sealed partial class TierBar : VBoxContainer
@@ -63,17 +63,20 @@ public sealed partial class TierBar : VBoxContainer
             return;
         }
 
+        bool isColony = tier.Colony?.Upgrade?.Hq == building.Id;
+        tier = isColony ? tier.Colony! : tier;
         (_building, _match, _tier) = (building, match, tier);
         _rights = definitions.RightsOf(match.Config.FactionOf(building.Side).Id, match.Config.Mode);
         bool isOther = tier.Upgrade is { } known && known.Hq != building.Id;
         UiKit.SetText(_title, isOther
             ? $"A large Depot. It takes over as {match.Config.TierNameOf(building.Side, Mathf.Max(0, tier.Tier - 1))} if you lose your main HQ"
+            : isColony ? $"A colony: {match.Config.TierNameOf(building.Side, shown)}{(tier.OpenHere is DefinitionId open ? $", with {match.Config.TechnologyNameOf(open)}" : string.Empty)}"
             : $"{match.Config.TierNameOf(building.Side, shown)}: up to {_rights.Tiers[shown].UnitCap} Units");
         bool hasNext = !isOther && tier.Upgrade != null && tier.Tier + 1 < _rights.Tiers.Count;
         UiKit.SetActive(_next, hasNext);
         if (hasNext)
         {
-            ShowNext(tier.Upgrade!, _rights.Tiers[tier.Tier + 1], view, controls);
+            ShowNext(tier.Upgrade!, _rights.Tiers[tier.Tier + 1], view, controls, isColony);
         }
 
         UiKit.SetActive(this, true);
@@ -95,13 +98,13 @@ public sealed partial class TierBar : VBoxContainer
         }
     }
 
-    private void ShowNext(TierUpgradeView upgrade, TierRecord next, MatchView view, bool controls)
+    private void ShowNext(TierUpgradeView upgrade, TierRecord next, MatchView view, bool controls, bool isColony)
     {
         BuildingView building = _building!;
         MatchConfig config = _match!.Config;
         string name = config.TierNameOf(building.Side, _tier!.Tier + 1);
         bool isClosed = _tier.ClosedSeconds > 0f;
-        UiKit.SetText(_nextTitle, $"Next: {name}, up to {next.UnitCap} Units");
+        UiKit.SetText(_nextTitle, isColony ? $"Next: {name}" : $"Next: {name}, up to {next.UnitCap} Units");
         UiKit.SetActive(_startButton, controls && !isClosed);
         _startButton.Text = upgrade.IsRunning ? "Take the Bill back" : $"Grow to {name}";
         _startButton.ThemeTypeVariation = upgrade.IsRunning ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/mother_lamp.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(0.9, 2.8, 0.9)
+
+[node name="MotherLamp" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(1, 1)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Light" type="OmniLight3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.46, 0.7)
+light_color = Color(1, 0.82, 0.5, 1)
+light_energy = 3.0
+omni_range = 14.0
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(1.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 0.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(1.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -0.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 1.5, 0.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 1.5, -0.7, 0.06, 0)

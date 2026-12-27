@@ -3,81 +3,21 @@
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
 Planet, production.blend the production buildings all Factions share, logistics.blend what Long
-Combined hauls and powers with and colony.blend what its people live by, which are nobody's.
-tiers.blend holds the HQs of its four Tiers. A model from another .blend names that file. Add a line
-per model to MODELS; its target is relative to
-src/NexusClash.Game/Game, without the ending.
+Combined hauls and powers with, colony.blend what its people live by and research.blend what it
+studies with and what its technologies build, which are nobody's. tiers.blend holds the HQs of its
+four Tiers. What Glades, Map events and neutral peoples are made of is in model_table_places.py. A
+model from another .blend names that file. Add a line per model to MODELS; its target is relative
+to src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
-UNIT_WIDTH = 0.5
-HERO_WIDTH = 0.75
-# What the art of a Deposit covers. Its scene scales that to its footprint (Deposit.ArtFootprint).
-DEPOSIT_WIDTH = 1.3
+from model_fit import DEPOSIT_WIDTH, Model, building, hero, prop, unit
+from model_table_places import PLACES
 
-Point = tuple[float, float, float]
-
-
-@dataclass(frozen=True)
-class Model:
-    """One model: its object in the .blend, where it goes, and how it is fitted."""
-
-    source: str
-    target: str
-    # The most it may measure along x and along y, in metres, without a
-    # Unit's gear and a Turret's head, whose barrels may stick out.
-    widest: float
-    has_side_color: bool = True
-    # It is scaled until its longer side is this long, in metres, and centred on its footprint
-    # unless its head turns; None keeps its size and place.
-    longest_side: float | None = None
-    # A Unit's or Hero's parts that reach no further from its middle, in metres as authored, are its
-    # body, which is shrunk to `widest` if it is wider; the others are its arms and gear.
-    body_reach: float | None = None
-    # True when a body slimmer than `widest` grows to it.
-    grows: bool = False
-    # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
-    head_above: float | None = None
-    # The .blend it is in when that isn't its Faction's, from docs/ideas.
-    blend: str | None = None
-    # Where in its picture the model is, when that shows more, as boxes from corner to corner in
-    # metres as authored: of its loose parts, those whose middle lies in one of them are exported.
-    keeps: tuple[tuple[Point, Point], ...] = ()
-
-    @property
-    def faction(self) -> str:
-        return self.source.partition("_")[0]
-
-
-def unit(source: str, target: str) -> Model:
-    """A Unit in its own size; what reaches past the width of one (ADR 0016) is its gear."""
-    return Model(source, target, UNIT_WIDTH, body_reach=UNIT_WIDTH / 2)
-
-
-def hero(source: str, target: str, body_reach: float, grows: bool = False) -> Model:
-    """A Hero, whose body is shrunk to the width of one if it is wider (ADR 0019)."""
-    return Model(source, target, HERO_WIDTH, body_reach=body_reach, grows=grows)
-
-
-def building(
-    source: str,
-    target: str,
-    cells: int,
-    longest_side: float | None = None,
-    head_above: float | None = None,
-) -> Model:
-    """A building on `cells` by `cells`. Without `longest_side` it keeps the size it has."""
-    return Model(source, target, cells, longest_side=longest_side, head_above=head_above)
-
-
-def prop(source: str, target: str, widest: float = 2.0) -> Model:
-    """A thing that belongs to no Side, so that it has no part in a Side's colour."""
-    return Model(source, target, widest, has_side_color=False)
-
+__all__ = ("DEPOSIT_WIDTH", "MODELS", "Model", "building", "chosen", "hero", "prop", "unit")
 
 MODELS: tuple[Model, ...] = (
     Model(
@@ -600,6 +540,159 @@ MODELS: tuple[Model, ...] = (
     building("colony_guest_flag", "Entities/Buildings/MarketPost/guest_flag", 2),
     building("colony_air_post", "Entities/Buildings/AirPost/air_post", 2),
     prop("colony_air_post_ice", "Entities/Buildings/AirPost/air_post_ice", widest=1.3),
+    *PLACES,
+    # research.blend: what Long Combined studies with, and what its technologies build.
+    building("research_study_hall", "Entities/Buildings/StudyHall/study_hall", 4),
+    building("research_great_study_hall", "Entities/Buildings/StudyHall/great_study_hall", 4),
+    prop("research_clock_hands", "Entities/Buildings/StudyHall/clock_hands", widest=0.6),
+    building("research_observatory", "Entities/Buildings/Observatory/observatory", 3),
+    building("research_observatory_dome", "Entities/Buildings/Observatory/dome", 3),
+    prop("research_observatory_shutter", "Entities/Buildings/Observatory/shutter", widest=2.6),
+    prop("research_observatory_telescope", "Entities/Buildings/Observatory/telescope", widest=2.6),
+    building(
+        "research_field_laboratory", "Entities/Buildings/FieldLaboratory/field_laboratory", 2
+    ),
+    building(
+        "research_field_laboratory_packed",
+        "Entities/Buildings/FieldLaboratory/field_laboratory_packed",
+        2,
+    ),
+    building("research_testing_range", "Entities/Buildings/TestingRange/testing_range", 5),
+    prop("research_test_gun", "Entities/Buildings/TestingRange/test_gun", widest=2.2),
+    prop("research_test_engine", "Entities/Buildings/TestingRange/test_engine", widest=1.7),
+    building("research_archive_vault", "Entities/Buildings/ArchiveVault/archive_vault", 4),
+    building(
+        "research_archive_vault_rock", "Entities/Buildings/ArchiveVault/archive_vault_rock", 4
+    ),
+    prop("research_archive_copies", "Entities/Buildings/ArchiveVault/archive_copies"),
+    prop("research_archive_door", "Entities/Buildings/ArchiveVault/archive_door", widest=2.8),
+    prop("research_parcel_paper", "Entities/Parcels/parcel_paper", widest=0.36),
+    prop("research_parcel_sample", "Entities/Parcels/parcel_sample", widest=0.36),
+    building("research_deep_pit", "Entities/Buildings/DeepPit/deep_pit", 3),
+    prop("research_deep_pit_fallen", "Entities/Buildings/DeepPit/deep_pit_fallen", widest=3),
+    *(
+        prop(f"research_deep_pit_{part}", f"Entities/Buildings/DeepPit/deep_pit_{part}")
+        for part in ("planks", "ore", "wheel", "cage")
+    ),
+    *(
+        building(
+            f"research_great_wheel_{kind}", f"Entities/Buildings/GreatWheel/great_wheel_{kind}", 3
+        )
+        for kind in ("water", "wind", "steam")
+    ),
+    *(
+        prop(f"research_wheel_{kind}", f"Entities/Buildings/GreatWheel/wheel_{kind}", widest=3.3)
+        for kind in ("water", "wind", "steam", "lock")
+    ),
+    building("research_boiler_house", "Entities/Buildings/BoilerHouse/boiler_house", 3),
+    *(
+        prop(f"research_boiler_{part}", f"Entities/Buildings/BoilerHouse/boiler_{part}")
+        for part in ("gauge", "needle", "crack")
+    ),
+    building("research_waystation", "Entities/Buildings/Waystation/waystation", 2),
+    building("research_cellar_hatch", "Entities/Buildings/StormCellar/cellar_hatch", 1),
+    prop("research_cellar_leaf", "Entities/Buildings/StormCellar/cellar_leaf", widest=1),
+    *(
+        building(f"research_storm_{kind}", f"Entities/Buildings/StormCatchers/storm_{kind}", 2)
+        for kind in ("pole", "basin", "net")
+    ),
+    *(
+        prop(f"research_storm_{kind}_full", f"Entities/Buildings/StormCatchers/storm_{kind}_full")
+        for kind in ("pole", "basin", "net")
+    ),
+    building("research_lee_wall", "Entities/Buildings/LeeWall/lee_wall", 4),
+    building("research_field_camp", "Entities/Buildings/FieldCamp/field_camp", 3),
+    prop("research_field_camp_fire", "Entities/Buildings/FieldCamp/field_camp_fire"),
+    prop("research_field_camp_flaps", "Entities/Buildings/FieldCamp/field_camp_flaps", widest=2.8),
+    building("research_border_stone", "Entities/Buildings/BorderStone/border_stone", 1),
+    building("research_sounding_line", "Entities/Buildings/SoundingLine/sounding_line", 2),
+    building("research_sounding_packed", "Entities/Buildings/SoundingLine/sounding_packed", 2),
+    building("research_buried_deposit", "Entities/Buildings/SoundingLine/buried_deposit", 2),
+    prop("research_sounding_reel", "Entities/Buildings/SoundingLine/sounding_reel"),
+    prop("research_sounding_weight", "Entities/Buildings/SoundingLine/sounding_weight"),
+    building("research_common_store", "Entities/Buildings/CommonStore/common_store", 5),
+    *(
+        prop(f"research_sign_{sign}", f"Entities/Signs/sign_{sign}")
+        for sign in (
+            "swing",
+            "rations",
+            "rations_short",
+            "rations_normal",
+            "rations_feast",
+            "contract",
+            "post",
+            "rush",
+        )
+    ),
+    building("research_convoy_pennant", "Entities/Signs/convoy_pennant", 1),
+    prop("research_levy_pitchfork", "Entities/Signs/levy_pitchfork"),
+    building(
+        "research_everburning_furnace",
+        "Entities/Buildings/EverburningFurnace/everburning_furnace",
+        5,
+    ),
+    prop(
+        "research_everburning_cracks",
+        "Entities/Buildings/EverburningFurnace/everburning_cracks",
+        widest=4,
+    ),
+    building("research_cliff_hoist", "Entities/Buildings/CliffHoist/cliff_hoist", 2),
+    building("research_hoist_jib", "Entities/Buildings/CliffHoist/hoist_jib", 4),
+    building("research_hoist_landing", "Entities/Buildings/CliffHoist/hoist_landing", 1),
+    prop("research_hoist_rope", "Entities/Buildings/CliffHoist/hoist_rope"),
+    prop("research_hoist_platform", "Entities/Buildings/CliffHoist/hoist_platform"),
+    building("research_balloon_mast", "Entities/Buildings/BalloonMast/balloon_mast", 2),
+    building("research_balloon", "Entities/Buildings/BalloonMast/balloon", 2),
+    building("research_balloon_fallen", "Entities/Buildings/BalloonMast/balloon_fallen", 2.4),
+    *(
+        prop(
+            f"research_trench_{piece}", f"Entities/Buildings/BuriedPipe/trench_{piece}", widest=1.05
+        )
+        for piece in ("straight", "turn", "end")
+    ),
+    building("research_pipe_end", "Entities/Buildings/BuriedPipe/pipe_end", 1),
+    prop("research_pipe_valve", "Entities/Buildings/BuriedPipe/pipe_valve", widest=0.5),
+    prop("research_stretcher", "Entities/Carried/stretcher"),
+    prop("research_stretcher_blanket", "Entities/Carried/stretcher_blanket"),
+    *(
+        prop(f"research_stormweed_{step}", f"Entities/Crops/stormweed_{step}", widest=1.25)
+        for step in ("sown", "growing", "ripe", "rotten")
+    ),
+    building("research_stormweed_field", "Entities/Buildings/StormweedField/stormweed_field", 3),
+    building("research_great_dome", "Entities/Buildings/GreatDome/great_dome", 11),
+    prop("research_great_dome_glass", "Entities/Buildings/GreatDome/great_dome_glass", 11),
+    prop(
+        "research_great_dome_glass_broken",
+        "Entities/Buildings/GreatDome/great_dome_glass_broken",
+        11,
+    ),
+    building("research_great_dome_gate", "Entities/Buildings/GreatDome/great_dome_gate", 1.2),
+    building("research_weather_engine", "Entities/Buildings/WeatherEngine/weather_engine", 5),
+    prop(
+        "research_weather_engine_fan",
+        "Entities/Buildings/WeatherEngine/weather_engine_fan",
+        widest=2.4,
+    ),
+    *(
+        prop(f"research_lever_{lever}", f"Entities/Buildings/WeatherEngine/lever_{lever}")
+        for lever in ("now", "back", "worse")
+    ),
+    prop(
+        "research_weather_engine_cloud",
+        "Entities/Buildings/WeatherEngine/weather_engine_cloud",
+        widest=2.9,
+    ),
+    building("research_free_port", "Entities/Buildings/MarketPost/free_port", 4),
+    prop("research_port_marker", "Entities/Buildings/MarketPost/port_marker", widest=1),
+    building("research_assembly_table", "Entities/Buildings/Assembly/assembly_table", 5),
+    prop("research_assembly_law", "Entities/Buildings/Assembly/assembly_law"),
+    prop("research_powder_charge", "Entities/Signs/powder_charge"),
+    prop("research_sign_master", "Entities/Signs/sign_master"),
+    building("research_pattern_kit", "Entities/Signs/pattern_kit", 1),
+    prop("research_ear_trumpet", "Entities/Signs/ear_trumpet"),
+    building("research_envoy_flag", "Entities/Signs/envoy_flag", 2),
+    building("research_marque_hook", "Entities/Signs/marque_hook", 1),
+    prop("research_parcel_gift", "Entities/Parcels/parcel_gift", widest=0.36),
 )
 
 

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Heir/AskSupportDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_heir.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheHeir/old_nurse.tres" id="old_nurse"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheHeir/heir_suitcase.tscn" id="heir_suitcase"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("heir_suitcase")
+Part = 2
+
+[sub_resource type="Resource" id="answer_1"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "The Heir"
+Text = "does not look like one"
+Button = "Fraud!"
+Hint = "Free, and for good: you can not support them any more. If they are a fraud and were crowned, those who said so share what the supporters pay back."
+Value = 0
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Clothes = "clothes"
+ClothesAmount = 5
+Steel = "steel"
+SteelAmount = 5
+PerTrip = 5
+Nurse = ExtResource("old_nurse")
+ClueSeconds = 60
+ClueDistance = 26.0
+PhaseTexts = PackedStringArray("they wait for your answer")
+PartNames = PackedStringArray("Clothes", "Steel", "The suitcase", "The hen", "The old nurse")
+StateTexts = PackedStringArray("nobody of yours has looked", "says that they are real", "says that they are a fraud")
+SaidTexts = PackedStringArray("called them a fraud", "supports them")
+PointsText = "crates"
+Does = "have a good look"
+TakesGoods = true
+Looks = [SubResource("look_1")]
+Answers = [SubResource("answer_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "the_heir"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Heir, Probably"
+RumourText = "Somebody in a coat that is too large asks for the way to the palace. There is no palace."
+TaskText = "They say that all this land is theirs, and ask every Side for {Contest.ClothesAmount} Clothes and {Contest.SteelAmount} Steel, brought here where all can see. Or call them a fraud, which is free. Whoever has a Worker look at a clue for {Contest.ClueSeconds} seconds learns what it says, and nobody else does. One of the three clues is wrong."
+PrizeText = "If at least half of all Sides support them they are crowned, and tax all roads for those who did. If fewer do, they move in with one of these. Later somebody comes who knows whether they are real."
+NobodyText = "They open a shop."
+ScoreText = "crates brought"
+StaySeconds = 420
+RoughCost = 200
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 4
+Contest = SubResource("contest")

@@ -128,6 +128,14 @@ public sealed class HaulingBarTests
         placement.CancelPlacement();
         AssertThat(placement.DepotCircle).IsNull();
         AssertThat(placement.HaulingText).IsEmpty();
+
+        // A Waystation supplies less far, and only while something it is filled from is close to it.
+        _match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("waystations"));
+        _match.RunTicks(1);
+        placement.BeginPlacement(new DefinitionId("waystation"));
+        placement.UpdatePreviewAt(spot, Vector2.Zero);
+        AssertThat(placement.DepotCircle!.LineEnds.ToArray()).IsEqual(new[] { far.GlobalPosition });
+        AssertThat(placement.HaulingText).IsEqual(HaulingText.TooFarForShelf);
     }
 
     private Building BuildingOf(EntityId id) => _match.GetBuildings(SideId.Cyan).First(building => building.Id == id);

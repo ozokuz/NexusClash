@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Statecraft/EarViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/ear_trumpet.tscn" id="2"]
+
+[node name="Ears" type="Node3D"]
+top_level = true
+script = ExtResource("1")
+_trumpet = ExtResource("2")

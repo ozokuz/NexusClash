@@ -11,8 +11,11 @@ public sealed partial class RoadKindDefinition : RoadToolDefinition
     /// <summary>What it may be paid with: the first one the Side can pay is taken. None when it is free.</summary>
     [Export] public RoadPriceDefinition[] Prices { get; set; } = [];
 
-    /// <summary>How long one Worker takes to lay a cell.</summary>
+    /// <summary>How long one Worker takes to lay a cell; 0 for one that is there as soon as it is drawn.</summary>
     [Export] public float DigSeconds { get; set; }
+
+    /// <summary>After how long without anybody on it a cell of it is gone; 0 for one that stays.</summary>
+    [Export] public float LastsSeconds { get; set; }
 
     /// <summary>How fast a Unit on foot goes there, as a share of its speed on open ground.</summary>
     [Export] public float FootSpeed { get; set; }
@@ -24,6 +27,7 @@ public sealed partial class RoadKindDefinition : RoadToolDefinition
     {
         Prices = [.. Array.ConvertAll(Prices, price => price.ToRecord())],
         DigSeconds = DigSeconds,
+        LastsSeconds = LastsSeconds,
         FootSpeed = FootSpeed,
         CartSpeed = CartSpeed,
     };

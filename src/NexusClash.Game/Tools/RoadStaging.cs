@@ -9,6 +9,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Systems.Construction;
@@ -139,6 +140,26 @@ internal static class RoadStaging
             }
         });
         match.RunTicks(1);
+    }
+
+    /// <summary>Lays a finished road along X or Z at once, whatever Deposit stands in its way, but none under a building: for a shot or a test on a Map that may change.</summary>
+    public static void LayFinished(MatchController match, RoadKind kind, Vector3 from, Vector3 to)
+    {
+        var grid = BuildGrid.For(match.StartSettings());
+        grid.TryCellAt(from.ToNumerics(), out int fromX, out int fromZ);
+        grid.TryCellAt(to.ToNumerics(), out int toX, out int toZ);
+        NavFootprint[] buildings = [.. match.Simulation!.Buildings.Select(building => building.NavFootprint)];
+        for (int x = Math.Min(fromX, toX); x <= Math.Max(fromX, toX); x++)
+        {
+            for (int z = Math.Min(fromZ, toZ); z <= Math.Max(fromZ, toZ); z++)
+            {
+                System.Numerics.Vector3 cell = grid.CellCenter(x, z);
+                if (!buildings.Any(ground => Math.Abs(cell.X - ground.Center.X) < ground.Size.X * 0.5f && Math.Abs(cell.Z - ground.Center.Z) < ground.Size.Y * 0.5f))
+                {
+                    MatchStaging.AddRoad(match, kind, (x, z), (x, z));
+                }
+            }
+        }
     }
 
     private static GoodAmounts Goods(params (string Good, int Amount)[] goods) => [.. goods.Select(each => new GoodAmount(new DefinitionId(each.Good), each.Amount))];

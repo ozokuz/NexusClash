@@ -59,7 +59,8 @@ internal static class ObstaclePlacement
             Vector3 center = terrain.GroundPoint(cell);
             Vector3 size = obstacleRandom.Pick(draft.Rules.ObstacleShapes);
             CellRect footprint = FootprintAt(terrain, cell, size);
-            if (!Fits(terrain, footprint, center.Y, clearance, hqs, hqClearance))
+            if (!Fits(terrain, footprint, center.Y, clearance, hqs, hqClearance)
+                || draft.IsReserved(center, (size.X * 0.5f) + (clearance * MapTerrain.CellSize), (size.Z * 0.5f) + (clearance * MapTerrain.CellSize)))
             {
                 continue;
             }

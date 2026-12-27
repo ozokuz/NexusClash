@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -45,6 +46,13 @@ public static class HqPlacement
             // Prefer sites with open level ground all round, so every side has room to build.
             int roomyCost = (int)(draft.Rules.BuildableAreaRadius * draft.Rules.RoomyHqSiteShare / MapTerrain.CellSize * GroundDistanceField.StraightCost);
             List<int> roomy = candidates.FindAll(cell => terrain.FlatDistanceCost(cell) >= roomyCost);
+            if (draft.OpenMiddle > 0f && AsFarFromMiddle(draft.Rules, terrain, roomy) is var ring && ring.Count >= count && TryPick(draft, ring, elevated, random, out int[] ringSites))
+            {
+                draft.SetHqs(ringSites);
+                failure = MapFailure.None;
+                return true;
+            }
+
             if (roomy.Count >= count && TryPick(draft, roomy, elevated, random, out int[] roomySites))
             {
                 draft.SetHqs(roomySites);
@@ -62,6 +70,20 @@ public static class HqPlacement
         draft.SetHqs(sites);
         failure = MapFailure.None;
         return true;
+    }
+
+    /// <summary>Those of <paramref name="cells"/> from which the middle of the Map is about as far, and as far as it can be for a good many of them.</summary>
+    private static List<int> AsFarFromMiddle(MapGenerationRules rules, MapTerrain terrain, List<int> cells)
+    {
+        var field = GroundDistanceField.From(terrain, terrain.Index(terrain.CellsX / 2, terrain.CellsZ / 2));
+        List<int> ways = [.. cells.Where(field.IsReachable).Select(field.CostAt).Order()];
+        if (ways.Count == 0)
+        {
+            return [];
+        }
+
+        int most = ways[(ways.Count - 1) * rules.HqRingAtPerMille / 1000];
+        return cells.FindAll(cell => field.IsReachable(cell) && field.CostAt(cell) <= most && field.CostAt(cell) * 1000L >= most * (1000L - rules.HqRingPerMille));
     }
 
     /// <summary>Picks one HQ site per Side, in Seat order.</summary>
@@ -105,7 +127,10 @@ public static class HqPlacement
 
         int fx = terrain.XOf(from);
         int fz = terrain.ZOf(from);
-        return cell =>
+        int[] known = new int[terrain.CellCount];
+        return cell => known[cell] > 0 ? known[cell] : known[cell] = Capped(cell);
+
+        int Capped(int cell)
         {
             int cost = field.CostAt(cell);
             if (cost == GroundDistanceField.Unreachable)
@@ -117,7 +142,7 @@ public static class HqPlacement
             long dz = terrain.ZOf(cell) - fz;
             int straight = (int)SimMath.Sqrt((dx * dx + dz * dz) * (long)GroundDistanceField.StraightCost * GroundDistanceField.StraightCost);
             return SimMath.Min(cost, straight * detourCapPercent / 100);
-        };
+        }
     }
 
     internal static int Farthest(Func<int, int> separation, List<int> candidates)
@@ -139,15 +164,21 @@ public static class HqPlacement
 
     internal static int PickNearlyFarthest(Func<int, int> separation, List<int> candidates, float nearlyFarthestShare, MapRandom random)
     {
-        int farthest = separation(Farthest(separation, candidates));
-        int threshold = (int)(farthest * nearlyFarthestShare);
-        List<int> nearlyFarthest = new();
-        foreach (int cell in candidates)
+        int[] costs = [.. candidates.Select(separation)];
+        int farthest = -1;
+        foreach (int cost in costs)
         {
-            int cost = separation(cell);
-            if (cost != GroundDistanceField.Unreachable && cost >= threshold)
+            farthest = cost == GroundDistanceField.Unreachable ? farthest : SimMath.Max(farthest, cost);
+        }
+
+        // Where none can be reached, the first counts as the farthest.
+        int threshold = (int)((farthest < 0 ? costs[0] : farthest) * nearlyFarthestShare);
+        List<int> nearlyFarthest = new();
+        for (int i = 0; i < costs.Length; i++)
+        {
+            if (costs[i] != GroundDistanceField.Unreachable && costs[i] >= threshold)
             {
-                nearlyFarthest.Add(cell);
+                nearlyFarthest.Add(candidates[i]);
             }
         }
 

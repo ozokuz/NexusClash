@@ -51,6 +51,11 @@ public sealed partial class MatchDefinitions
     /// <summary>True when <paramref name="building"/> may stand on a Deposit of <paramref name="deposit"/>: one of its recipes is for that.</summary>
     public bool StandsOn(DefinitionId building, DefinitionId deposit)
     {
+        if (GetBuilding(building).KnowHow?.Pit != null)
+        {
+            return false; // Only on what is left of one.
+        }
+
         foreach (FactoryRecipeRecord recipe in RecipesOf(building))
         {
             if (recipe.OnDeposit == deposit)
@@ -104,7 +109,7 @@ public sealed partial class MatchDefinitions
                 }
             }
 
-            if (recipe.Outputs.IsEmpty && (recipe.Inputs.IsEmpty || !IsGenerator(recipe.Factory)))
+            if (recipe.Outputs.IsEmpty && (recipe.Inputs.IsEmpty || (!IsGenerator(recipe.Factory) && GetBuilding(recipe.Factory).Ruin is not Glades.Ruins.LightWay)))
             {
                 throw new ArgumentException($"{owner} makes nothing.");
             }

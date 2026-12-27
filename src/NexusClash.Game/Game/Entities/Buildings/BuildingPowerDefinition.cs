@@ -29,6 +29,9 @@ public sealed partial class BuildingPowerDefinition : Resource
     /// <summary>True when it may stand across a Cliff.</summary>
     [Export] public bool StandsOnCliffs { get; set; }
 
+    /// <summary>How it drives buildings beside it without wires; null for one that doesn't.</summary>
+    [Export] public DriveDefinition? Drive { get; set; }
+
     public BuildingPowerRecord ToRecord() => new()
     {
         Makes = Makes,
@@ -37,5 +40,6 @@ public sealed partial class BuildingPowerDefinition : Resource
         Stores = Stores,
         Uses = OwnUse > 0 ? new PowerUseRecord { Amount = OwnUse, Circuit = OwnCircuit } : null,
         StandsOnCliffs = StandsOnCliffs,
+        Drive = Drive?.ToRecord(),
     };
 }

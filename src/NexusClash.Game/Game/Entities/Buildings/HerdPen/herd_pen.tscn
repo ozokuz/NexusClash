@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/quiet_herd.tscn" id="m0"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/herd_pen_fence.tscn" id="m1"]
+[ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="factory"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(4, 2.2, 4)
+
+[node name="HerdPen" node_paths=PackedStringArray("_automaticFactory") instance=ExtResource("1")]
+_automaticFactory = NodePath("AutomaticFactory")
+_footprintSize = Vector2(4, 4)
+
+[node name="HitBody" parent="." index="0"]
+position = Vector3(0, 1.1, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+position = Vector3(0, 2.8000000000000003, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("m0")]
+
+[node name="Fence" parent="OperationalVisuals" instance=ExtResource("m1")]
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+position = Vector3(0, 0, 2.2)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.2)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -2.2)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, 2.2, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, -2.2, 0.06, 0)
+
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
+script = ExtResource("factory")
+_building = NodePath("..")

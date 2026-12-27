@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="NeutralPeopleDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/NeutralPeopleDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/BringGoodsDefinition.cs" id="bringgoods"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/KeepDarkDefinition.cs" id="keepdark"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/SeeAheadDefinition.cs" id="seeahead"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/moth_abbey.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/Flags/flag_moth_abbey.tscn" id="flag"]
+
+[sub_resource type="Resource" id="wish_0"]
+script = ExtResource("bringgoods")
+Text = "{Wishes.0.Amount} Cloth in each Weather cycle, for the library, they say"
+AnyOf = PackedStringArray("cloth")
+Amount = 5
+PerTrip = 5
+
+[sub_resource type="Resource" id="wish_1"]
+script = ExtResource("keepdark")
+Text = "Darkness: no lamp, no watch fire, no charcoal clamp and no building of yours with a chimney within {Wishes.1.Range} m of the abbey"
+GrudgeText = "There was light. They flew into it, and then they were embarrassed, and then they were angry."
+Range = 24.0
+
+[sub_resource type="Resource" id="gift_0"]
+script = ExtResource("seeahead")
+Text = "You alone are told the Map event after the next one, and what the next {Gifts.0.Storms} Storms will be"
+Storms = 2
+
+[resource]
+script = ExtResource("1")
+Id = "moth_abbey"
+DisplayName = "The Moth Abbey"
+Description = "Moths who have given up light, with great difficulty. They copy books, eat curtains and know what is going to happen."
+Icon = ExtResource("icon")
+FlagScene = ExtResource("flag")
+FlagPlace = Vector3(2.9, 0, 2.4)
+Settlement = "moth_abbey_house"
+Folk = "moth_monk"
+FolkCount = 3
+Wishes = [SubResource("wish_0"), SubResource("wish_1")]
+Gifts = [SubResource("gift_0")]
+Crates = Dictionary[String, int]({"cloth": 15})

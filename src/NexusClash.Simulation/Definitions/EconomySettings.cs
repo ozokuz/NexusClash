@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
-/// What a Host changes about the economy of a Match mode for one match. Left as it is, everything is as the mode has it. <see cref="Apply"/> puts it in the mode's
+/// What a Host changes about the economy of a Match mode, and about its Map events, for one match. Left as it is, everything is as the mode has it. <see cref="Apply"/> puts it in the mode's
 /// own rules before the match is made, so the match, its Bots and every Guest go by it without knowing.
 /// </summary>
 public sealed record EconomySettings
@@ -36,16 +36,20 @@ public sealed record EconomySettings
     /// <summary>False when no shock hits the Market.</summary>
     public bool HasShocks { get; init; } = true;
 
+    /// <summary>How the Map events of the mode are played.</summary>
+    public MapEventSettings Events { get; init; } = new();
+
     /// <summary>True when a match can be played with these numbers; what comes over LAN or from a file may not be.</summary>
-    public bool IsSound => LengthSeconds is null or (>= 1 and <= MostSeconds) && OpeningCredits is null or (>= 0 and <= MostCredits);
+    public bool IsSound => LengthSeconds is null or (>= 1 and <= MostSeconds) && OpeningCredits is null or (>= 0 and <= MostCredits) && Events.IsSound;
 
     /// <summary>
-    /// <paramref name="mode"/> as it is played with these settings; the same one when they change nothing or it has no economy. What happens towards the end of a
+    /// <paramref name="mode"/> as it is played with these settings; the same one when they change nothing or it has nothing they are about. What happens towards the end of a
     /// match, such as cheaper Shares, keeps its distance to the Closing Bell.
     /// </summary>
     public MatchModeRecord Apply(MatchModeRecord mode)
     {
         ArgumentNullException.ThrowIfNull(mode);
+        mode = Events.Apply(mode);
         if (mode.Economy is not EconomyRecord economy || this == new EconomySettings())
         {
             return mode;
@@ -70,7 +74,7 @@ public sealed record EconomySettings
             };
         }
 
-        return mode with { Economy = economy };
+        return mode with { Economy = economy, Events = mode.Events?.For(economy), Glades = mode.Glades?.For(economy) };
     }
 
     /// <summary>The <paramref name="prices"/> <paramref name="later"/> seconds later; those that would begin before the match do at its start, still one after the other.</summary>

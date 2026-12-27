@@ -156,6 +156,12 @@ public sealed partial class Match
             return;
         }
 
+        if (theft.Phase is StealingPhase.MovingToTake or StealingPhase.Taking)
+        {
+            TickTakingCart(unit, theft);
+            return;
+        }
+
         if (_stores != null)
         {
             TickRaid(unit, theft);
@@ -224,6 +230,7 @@ public sealed partial class Match
         }
 
         unit.Stolen = new StolenGoods(good, amount, building.Side);
+        NoteHarm(unit.Side, building.Side, good, amount);
         _tickEvents.Add(new GoodsStolen(_tick, building.Side, building.Position, building.Id, good, amount));
         CarryHome(unit, theft);
     }

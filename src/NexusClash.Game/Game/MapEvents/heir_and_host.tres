@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Heir/RewardHostDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_heir.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheHeir/envoy.tres" id="envoy"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Envoy = ExtResource("envoy")
+Count = 3
+Reach = 7.0
+Renown = 3
+Savings = "planks"
+SavingsAmount = 7
+PhaseTexts = PackedStringArray("they are on their way", "they bow: the Heir is real", "they have never seen this person")
+PartNames = PackedStringArray("The envoys")
+PointsText = "crates"
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "heir_and_host"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Envoys and the Guest"
+RumourText = "Three people in good hats cross the Map. They ask who has a guest."
+TaskText = "The envoys of the old empire come to the house in which the Heir lives. They know the Heir, and everybody will hear what they say."
+PrizeText = "If the Heir is real, the envoys give the host back all that was spent on them, and {Contest.Renown} Renown. If not, the guest is gone in the morning with {Contest.SavingsAmount} Planks. The hen stays."
+NobodyText = "They say it all the same."
+ScoreText = "crates"
+StaySeconds = 300
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")

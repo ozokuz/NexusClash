@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Heir/VisitHostDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_heir.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Reach = 8.0
+PhaseTexts = PackedStringArray("they are on their way", "they have moved in")
+PartNames = PackedStringArray("The house")
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "heir_finds_host"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "A Guest"
+RumourText = "Somebody in a large coat has packed a suitcase, and calls a hen."
+TaskText = "Nobody else believed in the Heir, so they move in with the Side that did, at its HQ. There is nothing to do here but to hold the door."
+PrizeText = "They eat for ten, and give very good advice: their host knows one Map event further ahead than everybody else, for as long as its guest is fed."
+NobodyText = "They find the way."
+StaySeconds = 300
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")

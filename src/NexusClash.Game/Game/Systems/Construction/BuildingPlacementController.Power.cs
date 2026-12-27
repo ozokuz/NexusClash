@@ -46,7 +46,7 @@ public sealed partial class BuildingPlacementController
         }
 
         _drawnPower = (view, at, footprint);
-        PowerForecast forecast = new(view, side, match.Config.PlayedFactionOf(side), definitions, withSites: true);
+        PowerForecast forecast = new(view, side, match.Config.PlayedFactionOf(side), definitions, definitions.ModeOrDefault(match.Config.Mode).Glades, withSites: true);
         if (record.Power is { HasWires: true } pylon)
         {
             PylonReach reach = forecast.ReachFrom(at.ToNumerics(), footprint, pylon);

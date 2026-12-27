@@ -18,7 +18,7 @@ public sealed partial class Match
     /// <summary>In entity-id order of the Units, each once.</summary>
     private readonly List<WheelJob> _wheelJobs = [];
 
-    /// <summary>The Generator whose wheel <paramref name="unit"/> turns or goes to; none without such an Order.</summary>
+    /// <summary>The building <paramref name="unit"/> works at by hand or goes to: a Generator whose wheel it turns, or a catcher it empties; none without such an Order.</summary>
     internal EntityId WheelOf(EntityId unit)
     {
         foreach (WheelJob job in _wheelJobs)
@@ -95,7 +95,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>One tick of a Worker with a wheel to turn: it walks there and stays until the Generator runs. Turning is <see cref="TryColdStart"/>'s.</summary>
+    /// <summary>One tick of a Worker with a wheel to turn or a catcher to empty: it walks there and stays until that is done. The work itself is <see cref="TryColdStart"/>'s and <see cref="TickCatcher"/>'s.</summary>
     private void TickWheelWork(UnitState unit)
     {
         if (_wheelJobs.Count == 0 || WheelOf(unit.Id) is not { IsNone: false } id)
@@ -103,7 +103,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!_buildingsById.TryGetValue(id, out BuildingState? generator) || !generator.IsOperational || !generator.Power.IsCold)
+        if (!_buildingsById.TryGetValue(id, out BuildingState? generator) || !generator.IsOperational || !NeedsHands(generator))
         {
             LeaveWheel(unit);
         }
@@ -117,23 +117,31 @@ public sealed partial class Match
         }
     }
 
-    private OrderOutcome SubmitStartGenerator(SideId issuer, MatchOrder order, OrderTag tag)
+    /// <summary>True while <paramref name="building"/> has something for people to do by hand.</summary>
+    private bool NeedsHands(BuildingState building) => building.Power.IsCold || building.KnowHow.Caught > 0;
+
+    private OrderOutcome SubmitStartGenerator(SideId issuer, MatchOrder order, OrderTag tag) =>
+        SubmitHandWork(issuer, order, tag, generator => IsGenerator(generator) && generator.Power.IsCold, OrderRejection.NeedsNoColdStart);
+
+    private OrderOutcome SubmitEmptyCatcher(SideId issuer, MatchOrder order, OrderTag tag) =>
+        SubmitHandWork(issuer, order, tag, catcher => catcher.KnowHow.Caught > 0, OrderRejection.NothingCaught);
+
+    /// <summary>Sends Units to work by hand at a building of theirs that is as <paramref name="needsThem"/> says, else refuses with <paramref name="otherwise"/>.</summary>
+    private OrderOutcome SubmitHandWork(SideId issuer, MatchOrder order, OrderTag tag, System.Func<BuildingState, bool> needsThem, OrderRejection otherwise)
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
-        BuildingState? generator = null;
+        BuildingState? building = null;
         if (rejection == OrderRejection.None)
         {
-            rejection = ValidateOwnBuilding(issuer, order.Target, out generator);
+            rejection = ValidateOwnBuilding(issuer, order.Target, out building);
         }
 
-        if (generator != null && rejection == OrderRejection.None)
+        if (building != null && rejection == OrderRejection.None)
         {
-            rejection = !IsGenerator(generator) || !generator.Power.IsCold ? OrderRejection.NeedsNoColdStart
-                : !generator.IsOperational ? OrderRejection.NotOperational
-                : OrderRejection.None;
+            rejection = !needsThem(building) ? otherwise : !building.IsOperational ? OrderRejection.NotOperational : OrderRejection.None;
         }
 
-        if (generator == null || rejection != OrderRejection.None)
+        if (building == null || rejection != OrderRejection.None)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
         }
@@ -142,7 +150,7 @@ public sealed partial class Match
         RefuseWalls(units, tally);
         foreach (UnitState unit in units)
         {
-            tally.Add(SendToWheel(unit, generator));
+            tally.Add(SendToWheel(unit, building));
         }
 
         return tally.Outcome();
@@ -168,6 +176,11 @@ public sealed partial class Match
         WheelJob job = new(unit.Id, generator.Id, served);
         int before = _wheelJobs.FindIndex(other => other.Unit.CompareTo(unit.Id) > 0);
         _wheelJobs.Insert(before < 0 ? _wheelJobs.Count : before, job);
+        if (CatcherOf(generator) != null && !_sentOut.Contains(unit.Id))
+        {
+            _sentOut.Add(unit.Id);
+        }
+
         return OrderRejection.None;
     }
 

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Orchard/old_bush_a.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Orchard/old_bush_b.glb" id="2"]
+
+[node name="OrchardRows" type="Node3D"]
+
+[node name="Bush1" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.3420, 0, 0.9397, 0, 1, 0, -0.9397, 0, -0.3420, -1.5, 0, -1.5)
+
+[node name="Bush2" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.7660, 0, -0.6428, 0, 1, 0, 0.6428, 0, -0.7660, -1.5, 0, -0.5)
+
+[node name="Bush3" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, 0.8660, -1.5, 0, 0.5)
+
+[node name="Bush4" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, -1.5, 0, 1.5)
+
+[node name="Bush5" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, -0.9848, -0.5, 0, -1.5)
+
+[node name="Bush6" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.5000, 0, -0.8660, 0, 1, 0, 0.8660, 0, 0.5000, -0.5, 0, -0.5)
+
+[node name="Bush7" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.6428, 0, 0.7660, 0, 1, 0, -0.7660, 0, 0.6428, -0.5, 0, 0.5)
+
+[node name="Bush9" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, -0.0000, 0.5, 0, -1.5)
+
+[node name="Bush10" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, 0.9397, 0.5, 0, -0.5)
+
+[node name="Bush11" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.6428, 0, 0.7660, 0, 1, 0, -0.7660, 0, -0.6428, 0.5, 0, 0.5)
+
+[node name="Bush12" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.5000, 0, -0.8660, 0, 1, 0, 0.8660, 0, -0.5000, 0.5, 0, 1.5)
+
+[node name="Bush13" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 1.5, 0, -1.5)
+
+[node name="Bush14" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 1.5, 0, -0.5)
+
+[node name="Bush15" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, -0.8660, 1.5, 0, 0.5)
+
+[node name="Bush16" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.7660, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.7660, 1.5, 0, 1.5)

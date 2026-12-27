@@ -80,9 +80,17 @@ Some Long events need enemies to stand next to each other. This is the tool that
 | Warning | Rumour and Call, or Call only | Rumour and Call |
 | Event seed | Drawn, or typed in | Drawn |
 
-If **Renown** is a Victory condition, peoples can't be turned off. Match setup says so rather than letting you find out after an hour.
+As built, small prizes are half and large ones half as much again. That changes Goods, Credits and Renown an event pays, and what a promise or a sale there is worth. Claims, medals, new Deposits and the steps of a chain stay as they are.
+
+If **Renown** is a Victory condition, peoples can't be turned off. Match setup has one choice for both: *Renown can win*, *Live here* or *None*.
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
+
+**As built:** a Bot reads the kind of a contest and what it gives, and never which event it is ([ADR 0047](../../adr/0047-bots-judge-chances-by-their-rules.md)). It goes to those that pay for the way and the work, and is home before the Storm. Among peoples it picks the one or two whose flag costs it least, fulfils their wishes in every cycle, and sends them an envoy once it can. When a rival is about to win by Renown, it attacks that rival first and tries to get its flags. One that likes to deceive puts stone into the machine when a rival waits for its answer and the event ends soon. It doesn't rob wagons, make false complaints or ask a people for shelter or a guide.
+
+**As built:** peoples have a row of their own instead of a tick under *Kinds*. A chain is ticked as *Stories* and comes or stays away as a whole. A typed Event seed counts for one match, because everybody can read it when that match is over.
+
+Built so far: the machine, all of these rows, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)), and so are the six neutral peoples and the three chains ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)). Where they came out differently from the idea, their entry has a line *As built*.
 
 ## Short Economy events
 
@@ -107,10 +115,10 @@ A barge ties up at the jetty with three empty holds. Each hold wants one Good, a
 
 A sealed crate from a colony that no longer answers its letters. The auctioneer doesn't know what is in it and says so with great feeling.
 
-- **Announced:** the Rumour shows the crane. At the Call, a Worker of yours must be there for you to bid.
-- **On the Map:** three ways to examine it: **weigh** it, **smell** it, or **listen** to it. A Worker needs 40 seconds for one, and the time is enough for two.
-- **Win by:** one hidden bid in Credits. The highest wins. **Every other bidder still pays half of what they offered.**
-- **Reward:** the content, one of six from a list everybody can read. The best is 10 Engines. The worst is wet Rations, 60 of them.
+- **Announced:** the Rumour shows the crane. At the Call, a Worker of yours or of your partner must be there for you to bid.
+- **On the Map:** three ways to examine it: **weigh** it, **smell** it, or **listen** to it. A test takes 40 seconds, a Side does one at a time, and the time is enough for two.
+- **Win by:** one hidden bid in Credits. The highest wins, and of equal bids the earlier one. **Every other bidder still pays half of what they offered**, but not the winner's partner. A bid of 0 takes yours back.
+- **Reward:** the content, one of six from a list everybody can read. The best is 10 Engines. The worst is wet Rations, 20 of them. In between are 14 Instruments, 14 Clothes, 14 Medicine and 28 Glass.
 - **If nobody answers:** the crate is opened anyway and the content is sold on the market all at once. The price of that Good falls hard.
 - **The dilemma:** each test rules out half of the list. You can see which tests your rivals did, but not what they learned. If someone smelled it and walked away, was it the Rations, or do they want you to think of the Rations?
 
@@ -123,8 +131,9 @@ A surveyor crosses the Map on foot and gives land away. She has five stakes and 
 - **Announced:** the Rumour draws her whole route, with five marks on it. The marks further along are on richer ground.
 - **On the Map:** she walks at a Worker's pace. At each mark she plants a stake and waits 10 seconds.
 - **Win by:** having a Worker at the stake when she plants it. That Worker stays and holds it until she has finished the whole route.
-- **Reward:** each stake is a free Claim. If several Sides hold the same one, it is split evenly into small Claims, with the Yield split too.
-- **If nobody answers:** unclaimed stakes go to the market as Claims at the normal price.
+- **Reward:** the first three stakes are 1 free Claim each, the fourth 2 and the last 3. Several Sides that hold the same one share it. What can't be split is paid out at 100 Credits a Claim.
+- **The last stake is fair for everyone.** Few Maps for three or four alone have such a place. There she goes round the places between neighbours instead, and every stake is worth 2.
+- **If nobody answers:** unclaimed stakes are for sale at 120 Credits a Claim.
 - **The dilemma:** a Worker can hold only one stake. Take the poor first one for sure, or stand at the last one with everybody else and get a quarter of a mountain? Sending five Workers gets you all of it, if nobody notices that your sawmill is empty.
 
 ### The Tender
@@ -132,9 +141,9 @@ A surveyor crosses the Map on foot and gives land away. She has five stakes and 
 A town over the hills needs 20 Rations, 10 Clothes and 5 Instruments, and needs them soon. It has asked for offers. It will regret the cheapest one, as towns do.
 
 - **Announced:** the Rumour already names the Goods. Prices start to move at once, which tells you who is interested.
-- **On the Map:** a clerk at a folding table. The offers are public and go down for one minute.
+- **On the Map:** a clerk at a folding table. The offers are public and go down for one minute, each at least 3% below the last. The first may be at most half more than the Goods cost.
 - **Win by:** asking for the *least* money. The lowest offer gets the job, and then 4 minutes to deliver all of it to the table.
-- **Reward:** the price you asked for. If you are late, you pay the same sum as a fine.
+- **Reward:** the price you asked for. If you are late you have your Goods back, but pay half that sum as a fine. When the winner is bought or out, the job is off.
 - **If nobody answers:** the town buys at the market, and those three Goods stay expensive for 3 minutes.
 - **The dilemma:** you can win a job you can't do. Every rival knows exactly what you must buy now, and may buy all the Clothes first. Sometimes the best offer is the one that makes a rival go lower.
 
@@ -142,14 +151,15 @@ A town over the hills needs 20 Rations, 10 Clothes and 5 Instruments, and needs 
 
 ![Two Sides build a bridge toward a rich plateau, and a board shows who paid](art/map-events/half_a_bridge.webp)
 
-On the far side of a gorge lie six good Claims. On this side lies half a bridge, and a man with a list of who has paid.
+Above a closed Ramp lies good High ground. In front of it lies half a bridge, and a man with a list of who has paid.
 
-- **Announced:** the gorge and the half bridge are on the Map from the start. The Call says that work begins now.
+- **Where:** only on Maps with High ground, and only where a Ramp can be closed without shutting anybody in: no HQ lies above it, and another way up stays open. Of the ready-made Maps that is Highlands. Elsewhere it isn't in the deck.
+- **Announced:** the half bridge is on the Map from the start. The Call says that work begins now.
 - **On the Map:** it needs 40 Planks and 20 Metal. A board shows how much each Side gave. When it is full the bridge opens, for everyone.
 - **Win by:** paying in, together, in any shares.
-- **Reward:** for the rest of the match, every building on the far side pays a small toll, split between the builders by what they gave. The Claims themselves go to whoever gets there first with the Credits.
-- **If nobody answers:** the bridge stays half a bridge. The board stays open all match, so someone may finish it later.
-- **The dilemma:** every Plank you give is a Plank your rival didn't, and they are keeping their Credits for the Claims. But if you alone pay, you own the only road to half the land. Watch who stops at 39.
+- **Reward:** for the rest of the match, every building up there pays 20 Credits at each settlement, split between the builders by the normal price of what they gave. Builders pay too, and get their part back. The Claims themselves go to whoever gets there first with the Credits.
+- **If nobody answers:** the bridge stays half a bridge. The board stays open all match, beside later events, so someone may finish it later. Nobody gets back what they gave.
+- **The dilemma:** every Plank you give is a Plank your rival didn't, and they are keeping their Credits for the Claims. But if you alone pay, you own the short way to good land. Watch who stops at 39.
 - **Cost to build:** Medium. The Map has a passage that opens during the match. It is a Ramp with a door in it.
 
 ### The Auditor
@@ -160,23 +170,23 @@ An official with a very long tape counts one Good, once, in every Stockpile. No 
 
 - **Announced:** the Rumour says that the Auditor is coming. The Call names the Good and starts a clock of 2 minutes.
 - **On the Map:** the Auditor walks between the HQs with a pair of scales. Everyone's Stockpile of that Good is public until the count.
-- **Win by:** holding the least when the clock ends. You must have at least one building that makes or needs that Good. An empty shop isn't modest, it is empty.
+- **Win by:** holding the least when the clock ends. Partners count as one. You must have at least one building that makes or needs that Good. An empty shop isn't modest, it is empty.
 - **Reward:** the Side with the most loses a quarter of it, and the Side with the least gets it. The others are left in peace.
-- **If nobody answers:** the count happens anyway. It isn't an invitation.
+- **If nobody answers:** the count happens anyway. It isn't an invitation. Nobody pays when all hold the same, and several with the least share what they get.
 - **The dilemma:** sell before the count, and the price falls because everyone sells. Or hold on, pay the tax, and buy your rivals' panic at half price. The Auditor is really an event about the minute *after*.
 
 ### The Pact of Silence
 
 ![A bell in a frame, with one rope and one small bell for each Side](art/map-events/pact_bell.webp)
 
-A guild asks every Side to sell none of one Good for 3 minutes. If all of them manage it, the guild will be grateful in cash.
+A guild asks every Side to sell none of one Good for 3 minutes, after 15 seconds to stop your sell lines. If all of them manage it, the guild will be grateful in cash.
 
-- **Announced:** the Call names the Good, always one that at least two Sides are selling.
+- **Announced:** the Call names the Good, the one that most Teams sold in the last minutes.
 - **On the Map:** a great bell in a frame, with one rope for each Side. Sell even one, and your rope pulls. Everyone hears the bell, and everyone sees which rope moved.
 - **Win by:** keeping quiet, all of you.
-- **Reward:** 150 Credits to every Side. The Good's price rises all the while, because nobody is selling.
+- **Reward:** 150 Credits to every Side. The Good's price rises by 10% every 45 seconds, because nobody is selling. The first sale ends both.
 - **If nobody answers:** silence is an answer. This event pays out if nothing happens at all.
-- **The dilemma:** the price climbs, and the first to break the pact sells everything at the top. The second gets much less. The bell only says that it was you. It doesn't stop you. In 1v1 it is short and cruel, and people remember it in the next match.
+- **The dilemma:** the price climbs, and the first to break the pact sells everything at the top. The second gets much less. The bell only says that it was you. It doesn't stop you. A sale you were forced to make rings it too. In 1v1 it is short and cruel, and people remember it in the next match.
 
 ### The Runaway Pack Train
 
@@ -186,7 +196,7 @@ A caravan has lost its driver. Twelve animals with full loads wander over the Ma
 
 - **Announced:** the Rumour shows where the caravan stopped. At the Call the animals begin to spread.
 - **On the Map:** an animal follows the last Worker who fed it, slowly. It stops when it is hungry again, after about 40 seconds of walking.
-- **Win by:** leading animals to your HQ. Each meal costs 2 food, and any food will do. An animal always prefers a better meal: Rations before Berries before Grain.
+- **Win by:** leading animals to your HQ. Each meal costs 2 food, and any food will do. An animal always prefers a better meal: Rations before Paste before Berries before Grain.
 - **Reward:** the load, 8 of a Good that you only see when the crate is opened at home.
 - **If nobody answers:** after 4 minutes they find their own way to the edge of the Map and are gone.
 - **The dilemma:** a rival with Rations can wait near your HQ and call away an animal that you have fed for two minutes. Do you walk many animals on Grain, or two on Rations? Somebody will spend 20 Rations on 8 Planks, and be very proud.
@@ -197,8 +207,8 @@ A hall, a stage and a row of tables under white cloths. The judges want to see s
 
 - **Announced:** the Rumour gives everyone time to think, which is the trouble.
 - **On the Map:** each Side brings one crate with 5 of a single Good. A cloth covers it, but the Worker carrying it can be seen, and where they came from.
-- **Win by:** showing the *finest* Good that **nobody else brought**. If two Sides bring the same, both are out.
-- **Reward:** a medal. For the rest of the match, that Side sells this Good a fifth above the market price. All shown Goods stay with the judges.
+- **Win by:** showing the *finest* Good that **nobody else brought**: the one with the highest normal price. If two Sides bring the same, both are out, partners too. Of two that cost the same the one shown first wins. It ends early once everybody has shown something.
+- **Reward:** a medal. For the rest of the match, what that Side makes of this Good sells a fifth above the market price. The medal ends when the Side is bought. All shown Goods stay with the judges.
 - **If nobody answers:** the judges give the medal to themselves and leave.
 - **The dilemma:** Engines beat everything, unless your rival thinks so too. Is it a night for Rations? In 1v1 it is one round of a guessing game, with 5 Engines on the table.
 
@@ -206,18 +216,20 @@ A hall, a stage and a row of tables under white cloths. The judges want to see s
 
 ![Workers carry crates out of a burning warehouse while two others bring water](art/map-events/burning_warehouse.webp)
 
-An old warehouse is on fire. Sixty crates, one well, and a crowd with different ideas about what to do first.
+An old warehouse is on fire. Sixty crates and a crowd with different ideas about what to do first.
 
 - **Announced:** no Rumour. It is a fire. The Call comes with smoke.
-- **On the Map:** the fire starts at the back and eats one row of crates every 20 seconds. The rows at the back hold the finest Goods. A Worker carries out one crate per trip, and nobody gets hurt.
+- **On the Map:** the fire starts at the back and eats one row of crates every 20 seconds. The rows at the back hold the finest Goods. After 4 minutes at most it is over. A Worker carries out one crate per trip, and nobody gets hurt.
 - **Win by:** carrying. You keep what you bring out.
 - **Reward:** the crates. And every 5 Ice or Stone thrown on the fire buys 15 more seconds, for everyone.
 - **If nobody answers:** it burns down. The market loses that stock, and prices stay up for a while.
-- **The dilemma:** everybody wants the fire to go slower, and nobody wants to hold the bucket. The Side at the well has saved half the building and gets nothing for it. So the nearest rival should leave a crate behind for them, and won't.
+- **The dilemma:** everybody wants the fire to go slower, and nobody wants to hold the bucket. The Side with the buckets has saved half the building and gets nothing for it. So the nearest rival should leave a crate behind for them, and won't.
 
 ## Long Combined objectives
 
 Here people may fight about it. Each card says plainly whether it is won by **force**, by **Goods** or by **rivals helping each other**. Goods must really travel there, by Worker or by Cart, and the road is where most of these are lost. Renown numbers show proportions: 1 is small, 3 is large.
+
+As built, Long Combined has no Credits, Market or Traders yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and to have the most is the Breakthrough for The Assembly. It wins the match too, as [Long Combined](long-combined.md#renown) says. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
 
 ### The Stalled Colossus
 
@@ -232,6 +244,7 @@ A war machine from somebody else's war sits in the middle of the Map. It isn't b
 - **If nobody answers:** it cools down again and waits for its next card. It is patient.
 - **The dilemma:** everyone sees the route the moment it is drawn, and has time to move their Units away or to attack your half-empty home. When the fire is out it falls, and leaves 120 Metal lying in your rival's yard. You have flattened a district and paid for the new one.
 - **Cost to build:** Medium. One Unit much larger than a Hero. It only walks on broad lanes that the Map generator keeps open, so it doesn't need the normal pathfinding.
+- **As built:** the driver names up to 3 places and then sends it off. It walks to them in straight lines, over Cliffs and everything else, so the Map keeps no lanes open for it. Whoever brought 10 fuel or more and doesn't drive gets 1 Renown. It asks for help with an offer. It needs a place of its own that is as far from everybody, beside the common ground. In a free-for-all only the middle is, and the common ground has it, so there the Colossus isn't in the deck.
 
 ### The Keep in the Weather
 
@@ -243,6 +256,7 @@ A ruined keep with a good roof stands where two roads cross. In sunshine nobody 
 - **Reward:** 2 Renown, and the keep's toll until the next Storm: Traders stop there first, and buy from you before anyone else.
 - **If nobody answers:** neutral bandits move in, and take one crate from every Cart that passes, until someone throws them out.
 - **The dilemma:** an army of thirty has twelve dry places. Do you send twelve and hope, or come with everybody and watch eighteen of them freeze outside a door? The clever attack comes in the last minute of the Storm, by people who have suffered for it.
+- **As built:** instead of Traders, travellers leave food and Parts at the keep until the next Storm. If two Teams are inside when the sky clears, nobody holds it. Its walls don't stop anybody from walking in. Bandits take 5 pieces from a Cart that passes.
 
 ### The Paymaster's Wagon
 
@@ -256,6 +270,7 @@ Three iron wagons cross the Map from edge to edge, with the wages of an army tha
 - **Reward:** each escorted wagon gives 1 Renown and 60 Credits, shared between all escorts. Each robbed wagon gives 200 Credits, and costs you 2 Renown.
 - **If nobody answers:** they arrive safely and tell everyone how safe your country is. More Traders visit in the next cycle, for all Sides.
 - **The dilemma:** you must pick a side before you know what the others pick. Escort with four Units, and you have promised to fight whoever turns up with twelve. And nothing says that you can't be a good escort for two wagons.
+- **As built:** each wagon has 2 guards. The escort's tip and the robber's chests are Goods on the ground. If nobody answers, a small present lies before every HQ.
 
 ### The Champions' Ring
 
@@ -267,6 +282,7 @@ Three stones, a rope, and an old custom: once in a while the Heroes settle somet
 - **Reward:** 2 Renown to the winner. Everyone who entered and didn't ring the bell gets 1.
 - **If nobody answers:** the prize goes into the next Ring, which is then worth double.
 - **The dilemma:** for three minutes everyone knows where your Hero is, and that they aren't at home. You can send yours to win. You can also send yours to stand there and talk, while your army is somewhere else.
+- **As built:** other people may walk over the ground, but they neither harm the Heroes in it nor are harmed. It ends early when, after a minute, only one Team is left. If several are left at the end, nobody has won. Whoever walks out has rung the bell.
 
 ### The Refugee Column
 
@@ -278,6 +294,7 @@ Sixty people come down the road with handcarts, from a place that had one Storm 
 - **Reward:** 1 Renown for every 10 people who arrive, and each of them brings 1 Parts as a present. Living Factions get their next arrivals much sooner too. The Unit cap still counts.
 - **If nobody answers:** they walk on into the Storm. Nobody loses anything that can be counted. For two cycles no neutral people will ask anyone for anything, and no Trader comes.
 - **The dilemma:** promise 40 and you have the Renown of a saint, 40 cold beds to build, and a Storm in six minutes. A broken promise costs twice what a kept one gives. Promise 10, and someone else becomes the saint.
+- **As built:** a promise is for 10, 20 or 40 people. If nobody answers, no Map event comes for two Weather cycles, and the peoples keep their gifts for as long.
 
 ### The Question Machine
 
@@ -291,6 +308,7 @@ A calculating engine in a ruined hall. Feed it, and it explains something. It ch
 - **Reward:** most of the Knowledge for that technology. A Side that already has it gets nothing but a rude noise.
 - **If nobody answers:** the dial turns to another technology in the next cycle, once. Then it goes to sleep.
 - **The dilemma:** the leader has nothing to learn here and a lot to lose. They may jam it: 20 Stone in the funnel makes it chew for 3 minutes. That is cheap, everyone sees it, and it costs 1 Renown. It is also the only way to spoil this one without a fight.
+- **As built:** it gives 75% of the Knowledge, also for a technology of your next Tier. While nobody knows any technology that another Side could learn, its dial shows a building or a recipe instead, and opens that at once, whatever your Tier. It shows only things one Tier ahead of somebody. Each Side fills a tray of its own.
 
 ### The Truce Fair
 
@@ -302,6 +320,7 @@ For one Calm the Traders put up stalls inside a ring of white stones, and leave 
 - **Reward:** Credits and whatever you trade for, including things your Faction can't make. The Side that sold the most kinds of Goods gets 1 Renown.
 - **If nobody answers:** a very sad fair with four Traders buying from each other. No Traders next cycle.
 - **The dilemma:** the ring protects the fair, not the road. Your best Carts must pass through somebody's land, twice, and the second time they carry the money. Rivals also read your stall like a letter: now they know that you have Steel.
+- **As built:** it pays in tokens. They buy what lies on the tables, both the merchants' wares and what rivals brought. Merchants bring 5 of 12 possible wares. Left tokens become Rations. The 1 Renown needs at least 5 pieces of a kind. If nobody answers, no Map event comes for one Weather cycle, and the peoples keep their gifts for as long.
 
 ### The Cracked Dam
 
@@ -315,6 +334,7 @@ An old dam above the valley has two cracks and one opinion about the next Storm.
 - **Reward:** 1 Renown to each of the two, and the lake: a building by the dam gives them both Water for the rest of the match.
 - **If nobody answers:** the water comes. On the drawn path it washes away roads, farms and everything lying on the ground, and leaves mud until the next Calm. Buildings are damaged and don't fall. After that the valley is the best farmland on the Map.
 - **The dilemma:** the Side that lives up on the High ground is in no hurry at all. It might want to be paid for its Stone, in Bread, in advance. And someone with nothing on the path at all may prefer the flood, and be suddenly very short of Stone.
+- **As built:** it comes only in the Forest. The way of the water is drawn from the Call on. Once mended, the lake is a Water Deposit for everybody. After a flood Herbs grow in the valley. Like the Colossus it needs a place of its own that is as far from everybody, so it isn't in the deck of a free-for-all.
 
 ### Two Keys
 
@@ -328,6 +348,7 @@ A vault door, two locks, and a hint from the builders about what they thought of
 - **Reward:** six crates of Skilled and Fine Goods. Both share: three each. One grabs: they get five, the other gets one. Both grab: one each, and the door shuts on the other four.
 - **If nobody answers:** the vault stays closed, and comes back later with two more crates in it.
 - **The dilemma:** you will meet this Side again in every other shared event of the match, and everyone reads the result. It is also possible to share nicely, and then follow three crates out of the white stones with twelve friends.
+- **As built:** the crates lie at the two locks among the white stones, and whoever fetches them has to walk out with them. If nobody fetches them they stay for anybody.
 
 ### The Road Eater
 
@@ -341,10 +362,11 @@ Something under the ground likes the taste of traffic.
 - **Reward:** it leaves for good. Each drum crew gets 1 Renown, and the last hole is full of Ore for everyone.
 - **If nobody answers:** it eats again next cycle, the busiest road once more. It never touches buildings. It doesn't have to.
 - **The dilemma:** the owner of the busiest road is usually winning, and now needs a favour from people who are losing. They will want something for it. The clever victim sends its Carts the long way round for a while, until somebody else's road is the busiest.
+- **As built:** it comes up 75 seconds after the Call and then every 10 minutes. It is full after 3 meals and leaves. It asks for help with an offer. In 1v1 it is in no deck.
 
 ## World events
 
-Each belongs to one kind of place and can't happen anywhere else. They change the ground, not only the score, and they use the same clock. Most work in both modes. In Short Economy, read *Units* as Workers and forget the swords. Weather cycles become the time between two events.
+Each belongs to one kind of place and can't happen anywhere else. They change the ground, not only the score, and they use the same clock. Most could work in both modes; the three that are built come only in Long Combined. In Short Economy, read *Units* as Workers and forget the swords. Weather cycles become the time between two events.
 
 ### Forest: The Walking Oak
 
@@ -359,6 +381,7 @@ The oldest tree in the forest gets up. It has thought about it for a long time.
 - **If nobody answers:** it stops in the middle of the Map, and starts a new wood there.
 - **The dilemma:** you can also fell it. That is 200 Wood at once, today, and nobody else gets it. It is a very big tree, everyone will see it come down, and the Sylvaren player will want to talk to you.
 - **Cost to build:** Medium. It is an Obstacle that moves, but only a few times per match, along a lane checked beforehand.
+- **As built:** gifts are brought to the ground where it first stands. In each Calm it walks once, to the colony that brought most since its last walk, and never to one that struck it. After the third rest it becomes three Wood Deposits and one of Herbs, for anybody. It is a neutral Unit and blocks nobody.
 
 ### Forest: The Boar Year
 
@@ -370,6 +393,7 @@ Too many acorns last autumn. Now there are three hundred boars, and they have fo
 - **Reward:** 60 Meat if you close 4 Workers behind it inside your colony. Short Economy has no Meat, so there it is 60 Rations. Either way it costs you one field first, because something must bring them in.
 - **If nobody answers:** they eat about a third of all farms, then leave. All those fields give more in the next cycle, for reasons that nobody discusses at dinner.
 - **The dilemma:** every push sends the herd toward somebody. A line of four Workers with sticks is the cheapest weapon in Short Economy, and it is perfectly legal.
+- **As built:** the herd is seven boars. A line of 4 can send it up to 35 metres, once every 12 seconds. It is caught where it ate, within 24 metres of your HQ, by a line that stands for 5 seconds. Bare fields grow nothing for 5 minutes and rest meanwhile. It comes only in Long Combined.
 
 ### Mineral planet: The Singing Seam
 
@@ -381,6 +405,7 @@ A seam of the purest Crystal comes to the surface. It hums. With each blow it hu
 - **Reward:** the Crystal. If all Sides step back for a full minute before it breaks, the seam settles. It then becomes a normal, rich Deposit for the rest of the match.
 - **If nobody answers:** it sinks again, and hums a bit more quietly.
 - **The dilemma:** at 24 it is safe, and everyone knows it. At 25 you have one Worker there and so has your rival. If you both stop, the seam is there forever. If you stop alone, you have only stopped.
+- **As built:** what is cut lies beside the seam in small heaps, and whoever carries it off has it. It comes only in Long Combined.
 
 ### Frozen world: The Breathing Hole
 
@@ -507,6 +532,7 @@ Nobody has seen one without the hood, and nobody has seen one at the same height
 - **Give:** in a Storm, Carts and people keep working on lit roads. And you see everything that moves in the light.
 - **Grudge:** a lamp that goes dark because you didn't bring the Coal. They come and stand under it, all of them, and don't say anything.
 - **The dilemma:** so does everyone else who has their liking. A lit road shows your Carts to half of the Map. And the [Moth Abbey](map-events.md#the-moth-abbey) is just over the hill, and hates every lamp of them.
+- **As built:** the lamp is a building of its own, the Crossing Lamp, which one can build only where they live. It burns in a cycle in which you brought the Coal and in the next one. Everyone they like at least a little sees what moves in the light of any lamp. Only the Side with the flag works on in a Storm, and only at its own lamps.
 
 ### The Moth Abbey
 
@@ -518,6 +544,7 @@ Moths who have given up light, with great difficulty. They copy books, eat curta
 - **Give:** the next card. The Side with their flag is told, alone, which event comes two cycles from now, and what the Storm after this one will be.
 - **Grudge:** light. One lamp is enough. They fly into it, and then they are embarrassed, and then they are angry.
 - **The dilemma:** their hill is on good land, with Coal in it, and a furnace there would pay for itself quickly. What is it worth to know the future, if you mustn't build next to it? A rival may also put up one cheap lamp beside your border. The abbey does check whose it is, but not before the next Calm.
+- **As built:** they tell the Map event after the next one and the strength and wind of the next two Storms. They look when a cycle ends, so a lamp taken away before that is forgiven. Every lamp, every watch fire, every charcoal clamp and every building with a chimney is light.
 
 ### The Dry Ferry
 
@@ -529,6 +556,7 @@ Forty people who live in boats on dry land. The river went away in their grandmo
 - **Give:** their boats have wheels. They haul your Goods across the bed, for free, as fast as a Cart on a paved road.
 - **Grudge:** any building or road on the river bed, by you. They will knock, and explain about the river again.
 - **The dilemma:** it looks like a joke, and the best road on the Map costs you only the liking of forty mad people. But they are right. Once per match, in a Storm between the fifth cycle and the tenth, **the river comes back**, and takes everything in the bed with it. Whoever flies their flag is told one cycle before.
+- **As built:** three boats serve the lines of the Side with the flag, 10 Goods a trip, from one bank to the other. The river leaves HQs alone, and whoever stands in it is carried to the bank. Everyone reads which Storm it was, afterwards.
 
 ### The Slow Court
 
@@ -540,6 +568,7 @@ Three judges of stone, who speak about one word per minute. They are always righ
 - **Give:** justice, two cycles later. The guilty Side pays you back double what the act cost you, from its next deliveries, and loses 1 Renown. With their flag you wait for one cycle only.
 - **Grudge:** a complaint without a case. They have woken up for this. You pay instead.
 - **The dilemma:** the game remembers everything, so the truth is never in doubt, only the cost. The accused sees the complaint at once, and has two cycles to settle with you in private, for less. A case is often worth more as a threat than as a verdict. And after all, what have *you* done lately?
+- **As built:** a Side can complain once in a cycle, and only of what happened in the last 3. What cost no Goods counts as 10 Stone. The guilty pays out of its stores as soon as it has something. The accused can pay the single price until the verdict, and whoever complained can take it back.
 
 ### The Retired Regiment
 
@@ -551,6 +580,7 @@ Two hundred soldiers who agreed one morning, on both sides, to stop. They grow b
 - **Give:** once per flag, they will stand up. Point at any place on the Map. Two minutes later they march there in good order, sit down between the armies, and it is ringed with white stones for two minutes.
 - **Grudge:** a battle in the valley. It counts against the Side that attacked first, and they know very well who that was.
 - **The dilemma:** you have it only once, and everyone knows that you have it. Do you use it to save a wall that is about to fall, or keep it so that nobody dares to try? A rival who wants to get rid of it can bring the war to the valley, and let you shoot first.
+- **As built:** if there was a fight, the Side that attacked first has a grudge to live with, and nobody else has met the wish in that cycle.
 
 ### The Unpacked Circus
 
@@ -562,6 +592,9 @@ They came for one night, some years ago. They will leave as soon as everything i
 - **Give:** joy. As long as they are in town, one comfort of your people is met, without any Goods. For Factions without comforts, everyone works a little faster on the day after the show.
 - **Grudge:** an empty bench. If the crowd is too small they leave in the night, and take one Cart. It is theirs now. It has stars on it.
 - **The dilemma:** a circus is open to the public. While it plays, every Side that also likes it sees your whole town, as a guest. The clever ones will attack during the show, and the very clever ones have bought tickets.
+- **As built:** any Side without a grudge can invite them while they are in nobody's town. They stay for 3 cycles, leave as friends, and let others ask first for a cycle. Their comfort begins after a full house. A Side that has no Cart loses none.
+
+**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. Only what one does in a [Glade that has them as neighbours](glades.md#twists) moves their liking at once, by 1. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
 
 ## Chains of events
 
@@ -584,6 +617,8 @@ Something falls from the sky in the night. In the morning it is warm, taller tha
 | Sold | The Traders' camp has moved to the edge, and is very quiet. They offer the Egg back at half the price, then at a quarter. | The mother follows the smell from owner to owner, in order. Each loses one building. Whoever has it at the end can still give it back, with an apology in Meat. |
 | Left alone | It hatches in the crater. For one cycle, no one wants to be the first to go near it. | She lands, looks at everyone for a long time, and takes it home. Each Side finds 10 Steel worth of scales in the crater, and gains 1 Renown. |
 
+- **As built:** there are no Credits in Long Combined, so the Traders leave 20 Planks for it, and want 10 back and later 5. Two crews of the same size pull it nowhere. The child sits down in front of a Cart, for a moment, and goes home again. The first Side that goes near it in the crater loses 1 Renown and gets no scales. If whoever has the Egg or the child is out of the match, it goes back to the crater, and the story ends as if it had been left alone.
+
 ### The Heir, Probably
 
 ![A person in a coat that is too big, with a paper crown, a suitcase and a hen](art/map-events/the_heir_probably.webp)
@@ -599,6 +634,10 @@ A person with a paper crown, a suitcase and a hen says that they are the last he
 | Fewer than half gave support | The Heir moves in with their largest supporter, as a guest. They eat for ten, and give very good advice: their host sees the next card early. | If real, the envoys pay the host for everything, with 3 Renown on top. If not, the guest is gone in the morning, with 100 Credits. They leave the hen. |
 | Nobody gave support | They open a small shop on neutral ground, selling titles for 20 Credits. It does rather well. | If real, the envoys are insulted by everyone, and no Trader comes for a cycle. If not, the Heir retires, and leaves each Side a crown. It is paper. |
 
+- **As built:** one of the three clues is wrong, so two that agree are right. What a clue says is shown to your Side alone, and not to Spectators either. The suitcase and the hen lie on the way across the Map that is as long for every Side, and the nurse sits by a settlement. A Side that brings only a part of the support gets it back. To call them a fraud is final.
+- **As built:** the tax counts the crates that Carts put down. Deals and Map events are free of it. It goes to the supporters in turn, and is paid back in the same Goods, as far as there are any. The guest eats 10 meals a cycle, of what their host has most of, and a hungry guest gives no advice.
+- **As built:** there are no Credits in Long Combined. A title costs 2 Planks, a Side can buy up to three, and each lifts the mood one step for a cycle. The guest takes savings of 7 Planks along. "No Trader comes" means that for one cycle there is no Map event and no people gives anything. If the last supporter is out of the match, the Heir opens the shop.
+
 ### The Company from Elsewhere
 
 A polite firm would like to buy a very small piece of your land. It has brought a table, a pen and a photograph of a happy town.
@@ -611,6 +650,11 @@ A polite firm would like to buy a very small piece of your land. It has brought 
 | All signed | A company town. Its workshop next to your HQ makes Tools and Clothes from the market, cheaper than you can. A few of your Workers go to work there, for better pay. | The Company goes bankrupt. Its workshops stay where they are, and each goes to the highest bidder. That one may be your rival, next to your HQ. |
 | Some signed | A small shop on each sold plot. The owner of the land gets a rent, and gives away what goes in and out of its Stockpile, as the shop window looks right onto it. | The Company offers to sell the plots back, at double. If you refuse, it sells them to whoever pays. |
 | Nobody signed | It comes back with a better offer, 250 Credits, for **one** plot only. The first to sign gets it. | It leaves its table, its pen and one crate of 10 Tools for every Side that never signed. Nobody knows if this is kindness, or if they couldn't carry it. |
+
+- **As built:** it comes to both modes. In Short Economy half the matches have it, and never one where not all three steps fit before the bell. There every price is in Credits. In Long Combined a plot costs 10 Planks, and the one better offer is 17.
+- **As built:** you can sign from anywhere, and it is final. The plot is the nearest free and level ground beside your HQ. It is shown before you sign, and nobody builds on it afterwards. "All" means all who had room for a plot.
+- **As built:** a workshop hires 2 Workers of each Side, but leaves at least two at home. They are away until the Company is bankrupt. A building of the Company that is destroyed stands again at once. It buys and sells at the Market in Short Economy, and uses the stores of the landowner in Long Combined. The auction is open and ends with a last call. What nobody bids for is taken down. In Short Economy a Claim comes with the workshop.
+- **As built:** if you buy your plot back, the shop goes. If not, the first other Side that pays the plain price gets the rent, and the only view of your Stockpile. If nobody pays, the shop goes too. The crates stand by the table, and a Worker has to fetch each. If the only Side that signed is out of the match, the Company makes its better offer.
 
 ## What to build first
 
@@ -634,4 +678,4 @@ The Barge, the Wagon and the Champions' Ring would also work in Short Combat, wh
 - **Is one event per Weather cycle too much in Long Combined?** I suggest starting with it, and letting every fourth cycle be empty if test matches feel busy. A free Calm is also a gift.
 - **How secret should the deck be?** I suggest showing the 20 cards but not their order. Showing nothing is more exciting once, and unfair to new players ever after.
 - **Does "the winner hears it last" feel like a punishment?** It must be tried. If players dislike it, I would drop it and keep the other four rules, which work in silence.
-- **Do shared events work in 1v1, where helping your rival is never good in total?** Two Keys and the Dam do, as both sides avoid the same loss or share the same prize. The Road Eater doesn't, since one Team can't be made to rescue the other. I suggest leaving it out of the 1v1 deck.
+- **Do shared events work in 1v1, where helping your rival is never good in total?** Two Keys and the Dam do, as both sides avoid the same loss or share the same prize. The Road Eater doesn't, since one Team can't be made to rescue the other. So it is left out of the 1v1 deck.

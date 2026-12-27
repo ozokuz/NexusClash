@@ -1,0 +1,183 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/narrow_lane.tres" id="narrow_lane"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/GreenHeart/heart_prop.tscn" id="heart_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/AskGoodsDefinition.cs" id="AskGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GrowCoversDefinition.cs" id="GrowCovers"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ThinCoversDefinition.cs" id="ThinCovers"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/FinishTechnologyDefinition.cs" id="FinishTechnology"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LearnToBuildDefinition.cs" id="LearnToBuild"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "herbs"
+Amount = 5
+
+[sub_resource type="Resource" id="choices_0_price_1"]
+script = ExtResource("GladePrice")
+Good = "water"
+Amount = 5
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_0_otherwise_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_0_otherwise_1_parts_0"]
+script = ExtResource("GrowCovers")
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_0_otherwise_1"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("choices_0_effects_1_parts_0_otherwise_1_parts_0")]
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_0"]
+script = ExtResource("AskGoods")
+Good = "herbs"
+Amount = 5
+Otherwise = [SubResource("choices_0_effects_1_parts_0_otherwise_0"), SubResource("choices_0_effects_1_parts_0_otherwise_1")]
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_1_otherwise_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_1_otherwise_1_parts_0"]
+script = ExtResource("GrowCovers")
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_1_otherwise_1"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("choices_0_effects_1_parts_1_otherwise_1_parts_0")]
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_1"]
+script = ExtResource("AskGoods")
+Good = "water"
+Amount = 5
+Otherwise = [SubResource("choices_0_effects_1_parts_1_otherwise_0"), SubResource("choices_0_effects_1_parts_1_otherwise_1")]
+
+[sub_resource type="Resource" id="choices_0_effects_1_parts_2"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"wood": 40})
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("Repeat")
+On = 2
+Parts = [SubResource("choices_0_effects_1_parts_0"), SubResource("choices_0_effects_1_parts_1"), SubResource("choices_0_effects_1_parts_2")]
+
+[sub_resource type="Resource" id="choices_0_effects_2"]
+script = ExtResource("LearnToBuild")
+Building = "thicket_wall"
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "garden"
+DisplayName = "Give it a garden"
+Description = "It grows for you: {Effects.1.Parts.2.Goods.wood} Wood after each Storm, for {Effects.1.Parts.0.Amount} Herbs and {Effects.1.Parts.1.Amount} Water. When it gets none, it grows where it wants again. You can plant Thorn Hedges from now on."
+Crew = 2
+Seconds = 60
+Price = [SubResource("choices_0_price_0"), SubResource("choices_0_price_1")]
+LeavesOthers = true
+Times = 4
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1"), SubResource("choices_0_effects_2")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "salt"
+Amount = 30
+OtherwiseGood = "coal"
+OtherwiseAmount = 45
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_1_effects_2"]
+script = ExtResource("ThinCovers")
+Cells = 0
+Within = 40
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "salt"
+DisplayName = "Salt the ground"
+Description = "It dies, and so does the Cover of every Glade within {Effects.2.Within} cells."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_1_price_0")]
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1"), SubResource("choices_1_effects_2")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "stone"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_2_effects_1"]
+script = ExtResource("ThinCovers")
+Cells = 1
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "stream"
+DisplayName = "Move the stream"
+Description = "It sleeps, and the Cover of every Glade on the Map thins to one cell, for every Side."
+Crew = 6
+Seconds = 180
+Price = [SubResource("choices_2_price_0")]
+Effects = [SubResource("choices_2_effects_0"), SubResource("choices_2_effects_1")]
+
+[sub_resource type="Resource" id="choices_3_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_3_effects_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_3_effects_2"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"wood": 200, "herbs": 40})
+
+[sub_resource type="Resource" id="cut_seed"]
+script = ExtResource("FinishTechnology")
+Tier = 2
+Percent = 100
+
+[sub_resource type="Resource" id="choices_3"]
+script = ExtResource("GladeChoice")
+Id = "cut"
+DisplayName = "Cut it out"
+Description = "You carry home {Effects.2.Goods.wood} Wood, {Effects.2.Goods.herbs} Herbs that grow on it, and a seed that explains one technology of Tier III from start to end."
+Crew = 0
+Seconds = 90
+Fighters = 14
+Effects = [SubResource("choices_3_effects_0"), SubResource("choices_3_effects_1"), SubResource("choices_3_effects_2"), SubResource("cut_seed")]
+
+[sub_resource type="Resource" id="atopen_0_parts_0"]
+script = ExtResource("GrowCovers")
+
+[sub_resource type="Resource" id="atopen_0"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("atopen_0_parts_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "green_heart"
+DisplayName = "The Green Heart"
+Description = "A heart as big as a house beats in a cage of roots. With every beat something grows somewhere."
+Danger = 3
+Sign = ExtResource("narrow_lane")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("heart_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2"), SubResource("choices_3")]
+AtOpen = [SubResource("atopen_0")]

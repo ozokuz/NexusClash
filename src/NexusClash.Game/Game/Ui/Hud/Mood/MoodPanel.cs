@@ -30,6 +30,21 @@ public sealed partial class MoodPanel : PanelContainer
     private SideId? _side;
     private bool _wasWalkout;
     private bool _isOpen;
+    private bool _hasRoom = true;
+
+    /// <summary>False where something else needs the place: in a Walkout it then says only what people ask for.</summary>
+    public bool HasRoom
+    {
+        get => _hasRoom;
+        set
+        {
+            if (_hasRoom != value)
+            {
+                _hasRoom = value;
+                Refresh();
+            }
+        }
+    }
 
     public string Title => _title.Text;
     public string CausesText => _causes.Text;
@@ -81,7 +96,10 @@ public sealed partial class MoodPanel : PanelContainer
         UiKit.SetText(_effect, step.Describe());
         UiKit.SetText(_causes, MoodText.Causes(mood, _match.Config, _side.Value));
         string habits = MoodText.Habits(mood, _match.Config, rules.ToRecord());
-        UiKit.SetActive(_habits, habits.Length > 0);
+        bool isShort = !_hasRoom && mood.Wish != null;
+        UiKit.SetActive(_effect, !isShort);
+        UiKit.SetActive(_causes, !isShort);
+        UiKit.SetActive(_habits, habits.Length > 0 && !isShort);
         UiKit.SetText(_habits, habits);
         UiKit.SetActive(_wishRow, mood.Wish != null);
         if (mood.Wish is WishView wish)

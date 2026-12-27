@@ -23,15 +23,15 @@ public sealed record Exchange(EntityId Id, Vector3 Position, Vector2 Footprint)
         PlacementPreview.FootprintsOverlap(center, halfX, halfZ, Position, Footprint);
 
     /// <summary>
-    /// The spot nearest the middle of <paramref name="map"/> for it: open, level ground with room all round, clear of Ramps,
+    /// The spot nearest the middle of the Map for it: open, level ground with room all round, clear of Ramps,
     /// Obstacles and <paramref name="taken"/> ground, so that every way past it stays open. Null when the Map has none.
     /// </summary>
-    internal static Vector3? FindSpot(GeneratedMap map, BuildGrid grid, EconomyRecord economy, float rampClearance, IReadOnlyList<NavFootprint> taken)
+    internal static Vector3? FindSpot(MapTerrain terrain, IReadOnlyList<GeneratedObstacle> obstacles, MiddleRoomRules room, float rampClearance, IReadOnlyList<NavFootprint> taken)
     {
-        MapTerrain terrain = map.Terrain;
-        NavFootprint[] blocked = [.. taken, .. map.Obstacles.Select(obstacle => new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)))];
-        Vector2 footprint = new(economy.ExchangeCells * BuildGrid.CellSize);
-        float reach = (footprint.X * 0.5f) + (economy.ExchangeClearCells * BuildGrid.CellSize);
+        BuildGrid grid = new(terrain.CellsX, terrain.CellsZ, terrain.Origin);
+        NavFootprint[] blocked = [.. taken, .. obstacles.Select(obstacle => new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)))];
+        Vector2 footprint = new(room.Cells * BuildGrid.CellSize);
+        float reach = (footprint.X * 0.5f) + (room.ClearCells * BuildGrid.CellSize);
         Vector3 middle = new(grid.Origin.X + (grid.CellsX * BuildGrid.CellSize * 0.5f), 0f, grid.Origin.Y + (grid.CellsZ * BuildGrid.CellSize * 0.5f));
         int most = SimMath.Max(grid.CellsX, grid.CellsZ) / 2;
         Vector3? best = null;

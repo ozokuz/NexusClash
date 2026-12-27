@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
+
+[node name="GladeTool" instance=ExtResource("1")]
+custom_minimum_size = Vector2(118, 22)
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"

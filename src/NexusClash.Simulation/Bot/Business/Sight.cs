@@ -7,7 +7,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Bot.Business;
 
 /// <summary>
-/// The screen of a Bot: what <see cref="Observer.Observe"/> gives a player in its Seat, looked at now and then (<see cref="BusinessBotRecord.LookSeconds"/>). It stays dark in a match without Schemes, Patents and shocks, where nothing asks for it.
+/// The screen of a Bot: what <see cref="Observer.Observe"/> gives a player in its Seat, looked at now and then (<see cref="BusinessBotRecord.LookSeconds"/>). It stays dark in a match without Schemes, Patents, shocks, Map events and Glades, where nothing asks for it.
 /// </summary>
 internal sealed class Sight
 {
@@ -23,7 +23,7 @@ internal sealed class Sight
     public bool Look(BusinessWorld world)
     {
         Match match = world.Match;
-        if (world.Seconds < _nextLookAt || (world.Economy.Schemes == null && world.Economy.Patents == null && !match.HasShocks))
+        if (world.Seconds < _nextLookAt || !HasAnythingToSee(world))
         {
             return false;
         }
@@ -33,6 +33,9 @@ internal sealed class Sight
         ReadSpeeds(world, View);
         return true;
     }
+
+    private static bool HasAnythingToSee(BusinessWorld world) =>
+        world.Economy.Schemes != null || world.Economy.Patents != null || world.Match.HasShocks || world.Match.Mode.Events != null || world.Match.Mode.Glades != null;
 
     /// <summary>How fast <paramref name="building"/>, one of its own, works under the cards the Bot sees, as a share of its usual speed.</summary>
     public double SpeedOf(EntityId building) => _speeds.GetValueOrDefault(building, 1d);

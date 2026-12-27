@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/Keep/keep.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Keep/keep_flag.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="wall1"]
+size = Vector3(0.5, 2, 4.4)
+
+[sub_resource type="BoxShape3D" id="wall2"]
+size = Vector3(0.5, 2, 3.7)
+
+[sub_resource type="BoxShape3D" id="wall3"]
+size = Vector3(4.4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="wall4"]
+size = Vector3(1.7, 1.7, 0.5)
+
+[sub_resource type="BoxShape3D" id="wall5"]
+size = Vector3(1.3, 1.3, 0.5)
+
+[node name="Keep" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Flag" parent="." instance=ExtResource("2")]
+position = Vector3(-2, 3.2, -2)
+visible = false
+
+[node name="ShelterPoint1" type="Marker3D" parent="."]
+position = Vector3(-1.4, 0.1, -1.6)
+
+[node name="ShelterPoint2" type="Marker3D" parent="."]
+position = Vector3(-0.5, 0.1, -1.6)
+
+[node name="ShelterPoint3" type="Marker3D" parent="."]
+position = Vector3(0.4, 0.1, -1.6)
+
+[node name="ShelterPoint4" type="Marker3D" parent="."]
+position = Vector3(1.3, 0.1, -1.6)
+
+[node name="ShelterPoint5" type="Marker3D" parent="."]
+position = Vector3(-1.4, 0.1, -1)
+
+[node name="ShelterPoint6" type="Marker3D" parent="."]
+position = Vector3(-0.5, 0.1, -1)
+
+[node name="ShelterPoint7" type="Marker3D" parent="."]
+position = Vector3(0.4, 0.1, -1)
+
+[node name="ShelterPoint8" type="Marker3D" parent="."]
+position = Vector3(1.3, 0.1, -1)
+
+[node name="ShelterPoint9" type="Marker3D" parent="."]
+position = Vector3(-1.4, 0.1, -0.4)
+
+[node name="ShelterPoint10" type="Marker3D" parent="."]
+position = Vector3(-0.5, 0.1, -0.4)
+
+[node name="ShelterPoint11" type="Marker3D" parent="."]
+position = Vector3(0.4, 0.1, -0.4)
+
+[node name="ShelterPoint12" type="Marker3D" parent="."]
+position = Vector3(1.3, 0.1, -0.4)
+
+[node name="GatePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 2.9)
+
+[node name="HitBody1" type="StaticBody3D" parent="."]
+position = Vector3(-2.2, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody1"]
+shape = SubResource("wall1")
+
+[node name="HitBody2" type="StaticBody3D" parent="."]
+position = Vector3(2.2, 1, -0.35)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody2"]
+shape = SubResource("wall2")
+
+[node name="HitBody3" type="StaticBody3D" parent="."]
+position = Vector3(0, 1, -2.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody3"]
+shape = SubResource("wall3")
+
+[node name="HitBody4" type="StaticBody3D" parent="."]
+position = Vector3(-1.55, 0.85, 2.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody4"]
+shape = SubResource("wall4")
+
+[node name="HitBody5" type="StaticBody3D" parent="."]
+position = Vector3(1.35, 0.65, 2.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody5"]
+shape = SubResource("wall5")

@@ -17,6 +17,9 @@ public sealed partial class Match
     /// <summary>The golden angle, which spreads any number of crates evenly.</summary>
     private const float CrateTurn = 2.39996f;
 
+    /// <summary>How far before an HQ presents lie, in metres: clear of its footprint, so no tuning.</summary>
+    private const float BeforeHq = 5f;
+
     /// <summary>How far a crate lies from the next one, in metres.</summary>
     private const float CrateSpacing = 0.7f;
 
@@ -132,6 +135,7 @@ public sealed partial class Match
         stores.PickUpCrate(hauler.Id, amount);
         hands.CargoType = haul.Good;
         hands.CargoAmount = amount;
+        NoteLoadTaken(hauler);
         hands.Phase = GatheringPhase.BringingGoods;
         hauler.RepathCooldown = 0f;
     }

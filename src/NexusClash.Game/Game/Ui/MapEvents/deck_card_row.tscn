@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/MapEvents/DeckCardRow.cs" id="1"]
+
+[node name="DeckCardRow" type="PanelContainer" node_paths=PackedStringArray("_icon", "_name", "_over", "_task", "_prize", "_nobody")]
+mouse_filter = 1
+theme_type_variation = &"ListRow"
+script = ExtResource("1")
+_icon = NodePath("Line/Mask/Icon")
+_name = NodePath("Line/Lines/Top/Name")
+_over = NodePath("Line/Lines/Top/Over")
+_task = NodePath("Line/Lines/Task")
+_prize = NodePath("Line/Lines/Prize")
+_nobody = NodePath("Line/Lines/Nobody")
+
+[node name="Line" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Mask" type="Panel" parent="Line"]
+clip_children = 1
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"AbilityIconMask"
+
+[node name="Icon" type="TextureRect" parent="Line/Mask"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lines" type="VBoxContainer" parent="Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Top" type="HBoxContainer" parent="Line/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Line/Lines/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Over" type="Label" parent="Line/Lines/Top"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Played"
+
+[node name="Task" type="Label" parent="Line/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+
+[node name="Prize" type="Label" parent="Line/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+
+[node name="Nobody" type="Label" parent="Line/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+autowrap_mode = 3

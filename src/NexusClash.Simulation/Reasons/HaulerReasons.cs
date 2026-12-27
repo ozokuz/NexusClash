@@ -61,7 +61,7 @@ internal static class HaulerReasons
 
     private static Answer? NoHaulersWanted(ReasonSearch search, Question question, BuildingStores depot)
     {
-        return depot.Haulers > 0 ? null : new Answer(new ReasonStep(ReasonKind.NoHaulersWanted, depot.Building)) { Helps = [OneMore(search, depot)] };
+        return depot.Haulers > 0 ? null : new Answer(new ReasonStep(ReasonKind.NoHaulersWanted, depot.Building)) { Helps = depot.Sharing != null ? [] : [OneMore(search, depot)] };
     }
 
     private static Answer? HaulersInside(ReasonSearch search, Question question, BuildingStores depot) =>

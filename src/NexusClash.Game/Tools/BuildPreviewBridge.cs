@@ -46,12 +46,13 @@ public sealed partial class BuildPreviewBridge : Node
         return building;
     }
 
-    /// <summary>The scenes of buildings that look different in some match, by the name of their picture: HQs at the first Tier, and what another world builds of other stuff.</summary>
+    /// <summary>The scenes of buildings that look different in some match, by the name of their picture: HQs at the first Tier, what another world builds of other stuff, and a house that somebody left and nobody builds.</summary>
     public Godot.Collections.Dictionary<string, string> GetVariantPaths()
     {
         Godot.Collections.Dictionary<string, string> paths = new();
         foreach (PackedScene scene in MatchConfig.AvailableModes.Select(mode => mode.Tiers?.Steps.FirstOrDefault()?.Look)
             .Concat(MatchConfig.AvailableFactions.SelectMany(faction => faction.Tiers).Where(tier => MatchConfig.AvailableModes.Any(mode => mode.Tiers?.Steps.FirstOrDefault()?.Id == tier.Tier)).Select(tier => tier.Look))
+            .Concat(BuildingCatalog.Default.All.Where(building => building.PreviewIcon != null && !BuildingCatalog.Default.Buildable.Contains(building.DefinitionId)).Select(building => building.Scene))
             .Concat(MatchConfig.AvailableEnvironments.SelectMany(world => world.Look?.BuildingScenes.Values ?? []))
             .OfType<PackedScene>())
         {

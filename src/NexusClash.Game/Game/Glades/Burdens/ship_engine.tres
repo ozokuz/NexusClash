@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/CourierShip/courier_engine.tscn" id="courier_engine"]
+
+[resource]
+script = ExtResource("1")
+Id = "ship_engine"
+DisplayName = "Ship engine"
+Description = "Still warm. Whoever carries it is slow. At your HQ it becomes a Generator that burns nothing."
+Pace = 0.4
+Becomes = "courier_engine"
+Scene = ExtResource("courier_engine")

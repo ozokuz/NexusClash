@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_floor.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_crystals.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_mast.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_cloud.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_bolt.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_ground.glb" id="6"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(3.4, 2.9, 3.4)
+
+[node name="PennedStorm" type="Node3D"]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.45, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Floor" parent="." instance=ExtResource("1")]
+
+[node name="Crystals" parent="." instance=ExtResource("2")]
+
+[node name="Mast1" type="Node3D" parent="."]
+position = Vector3(1.0041, 0, -1.0041)
+rotation_degrees = Vector3(0, 225, 0)
+
+[node name="Model" parent="Mast1" instance=ExtResource("3")]
+
+[node name="Mast2" type="Node3D" parent="."]
+position = Vector3(-1.0041, 0, -1.0041)
+rotation_degrees = Vector3(0, 315, 0)
+
+[node name="Model" parent="Mast2" instance=ExtResource("3")]
+
+[node name="Mast3" type="Node3D" parent="."]
+position = Vector3(-1.0041, 0, 1.0041)
+rotation_degrees = Vector3(0, 405, 0)
+
+[node name="Model" parent="Mast3" instance=ExtResource("3")]
+
+[node name="Mast4" type="Node3D" parent="."]
+position = Vector3(1.0041, 0, 1.0041)
+rotation_degrees = Vector3(0, 495, 0)
+
+[node name="Model" parent="Mast4" instance=ExtResource("3")]
+
+[node name="Cloud" type="Node3D" parent="."]
+position = Vector3(0, 2.15, 0)
+
+[node name="Model" parent="Cloud" instance=ExtResource("4")]
+position = Vector3(0, -0.5, 0)
+
+[node name="Bolt" parent="Cloud" instance=ExtResource("5")]
+position = Vector3(0, -2.15, 0)
+visible = false
+
+[node name="Ground" parent="." instance=ExtResource("6")]
+position = Vector3(1.95, 0, 1.3)
+visible = false
+
+[node name="RunPoint" type="Marker3D" parent="."]
+position = Vector3(-0.3, 0, 1)

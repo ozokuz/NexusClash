@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Heir/SellTitlesDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_heir.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheHeir/title_shop.tscn" id="title_shop"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("title_shop")
+Part = -1
+Offset = Vector3(0, 0, -1.2)
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Price = "planks"
+PriceAmount = 2
+Most = 3
+PhaseTexts = PackedStringArray("open")
+PartNames = PackedStringArray("Titles")
+PointsText = "titles"
+TakesGoods = true
+Looks = [SubResource("look_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "heir_opens_shop"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "Titles, Fresh Today"
+RumourText = "Somebody builds a small counter in the middle of nowhere, and paints a sign."
+TaskText = "Nobody supported the Heir, so they sell titles: bring {Contest.PriceAmount} Planks for each. A Side can have {Contest.Most}. It does rather well."
+PrizeText = "People are proud of a new title, by one step of mood, until the next Weather cycle is over. That is all a title does."
+NobodyText = "They sit behind the counter and wait."
+ScoreText = "titles"
+StaySeconds = 300
+RoughWorkers = 2
+RoughCost = 30
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")

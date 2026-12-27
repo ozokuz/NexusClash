@@ -114,7 +114,7 @@ public static partial class ClusterPlacement
             {
                 if (!_terrain.IsWalkable(i) || _terrain.EdgeDistanceCost(i) < edgeCost
                     || _terrain.FlatDistanceMeters(i) < _rules.DepositCliffClearance
-                    || !IsReachableFromEveryHq(i)
+                    || !IsReachableFromEveryHq(i) || _draft.IsReserved(_terrain.CellCenter(i), MapTerrain.CellSize, MapTerrain.CellSize)
                     || IsNearHq(_terrain.CellCenter(i), draft.Rules.ClusterHqClearance))
                 {
                     continue;
@@ -170,7 +170,8 @@ public static partial class ClusterPlacement
                 all.AddRange(pending);
             }
 
-            return StationRoom.Exists(_terrain, _rules, cluster, all, IsReachableFromEveryHq);
+            Vector2 half = _rules.StationFootprint * 0.5f;
+            return StationRoom.Exists(_terrain, _rules, cluster, all, cell => IsReachableFromEveryHq(cell) && !_draft.IsReserved(_terrain.CellCenter(cell), half.X, half.Y));
         }
 
         private bool IsReachableFromEveryHq(int cell)
@@ -305,7 +306,7 @@ public static partial class ClusterPlacement
 
         private bool IsDepositValid(Vector3 position, int anchorElevation, List<Vector3> sameCluster, List<Vector3>? pending)
         {
-            if (IsNearHq(position, _rules.DepositHqClearance) || !CoversOpenGround(position, anchorElevation))
+            if (IsNearHq(position, _rules.DepositHqClearance) || !CoversOpenGround(position, anchorElevation) || IsReserved(position))
             {
                 return false;
             }
@@ -314,6 +315,10 @@ public static partial class ClusterPlacement
                 && !IsWithin(position, _deposits, _rules.DepositSpacingBetweenClusters)
                 && (pending == null || !IsWithin(position, pending, _rules.DepositSpacingBetweenClusters));
         }
+
+        /// <summary>True when a Deposit at <paramref name="position"/> would stand on a place that is kept free, or shut the way past it.</summary>
+        private bool IsReserved(Vector3 position) =>
+            _draft.IsReserved(position, (_rules.DepositFootprint.X * 0.5f) + MapTerrain.CellSize, (_rules.DepositFootprint.Y * 0.5f) + MapTerrain.CellSize);
 
         /// <summary>True when every cell under a Deposit at <paramref name="position"/> is open, flat, reachable ground on <paramref name="elevation"/>.</summary>
         private bool CoversOpenGround(Vector3 position, int elevation)

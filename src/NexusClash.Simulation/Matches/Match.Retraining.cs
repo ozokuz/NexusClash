@@ -59,9 +59,9 @@ public sealed partial class Match
             return OrderRejection.JobNotTrainedHere;
         }
 
-        if (!MayMake(issuer, to).IsAllowed)
+        if (MayMake(issuer, to, place: building.Position) is { IsAllowed: false } locked)
         {
-            return OrderRejection.NeedsTier;
+            return OrderRejections.Of(locked);
         }
 
         return building.IsOperational ? OrderRejection.None : OrderRejection.NotOperational;
@@ -75,7 +75,7 @@ public sealed partial class Match
             return OrderRejection.NotOperational;
         }
 
-        if (unit.Muster != null || Definitions.GetBuilding(building.Definition).RetrainOf(unit.Definition, to) == null)
+        if (unit.Muster != null || !unit.Post.IsNone || Definitions.GetBuilding(building.Definition).RetrainOf(unit.Definition, to) == null)
         {
             return OrderRejection.CannotRetrain;
         }
@@ -238,7 +238,7 @@ public sealed partial class Match
     /// <summary>Whether <paramref name="unit"/> can queue Retrain <paramref name="order"/> after what it already has to do.</summary>
     private bool CanQueueRetrain(UnitState unit, QueuedOrder order) =>
         order.Definition is DefinitionId to
-        && unit.Muster == null
+        && unit is { Muster: null, Post.IsNone: true }
         && _buildingsById.TryGetValue(order.Target, out BuildingState? building)
         && Definitions.GetBuilding(building.Definition).RetrainOf(DefinitionAfterQueue(unit), to) != null;
 }

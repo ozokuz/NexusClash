@@ -237,9 +237,9 @@ internal sealed partial class BotWorld
     public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true } unit
         && (unit.Weapon == null || unit.Weapon.IsMagazineFull || (unit.Pack != null && MagazineGoodOf(unit) is DefinitionId good && Stockpile[good] <= 0));
 
-    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
+    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building, holds a place somewhere else or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>
-        unit is { Muster: null, Hero: null } && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
+        unit is { Muster: null, Hero: null } && !Abroad.Contains(unit.Id) && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
     /// <summary>True for a Unit that steals whenever it can (<see cref="BotRoster.IsThief"/>), and not for a fighter that may be sent on a raid.</summary>
     public bool IsThief(UnitState unit) => BotRoster.IsThief(Match.Definitions.GetUnit(unit.Definition));
@@ -293,11 +293,16 @@ internal sealed partial class BotWorld
                 float meters = ownHq != null
                     ? ApproachFromHq(ownHq, hq.Position, footprint)
                     : HorizontalDistance(hq.Position, Vector3.Zero);
-                if (meters < bestMeters)
+                if (meters < bestMeters || (enemy == Foremost && nearest?.Side != enemy && !float.IsPositiveInfinity(meters)))
                 {
                     bestMeters = meters;
                     nearest = hq;
                 }
+            }
+
+            if (enemy == Foremost && nearest?.Side == enemy)
+            {
+                break;
             }
         }
 

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/BurningWarehouseProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Warehouse/burning_warehouse.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/smoke_column.tscn" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="tint"]
+roughness = 0.85
+
+[node name="BurningWarehouseProp" type="Node3D" node_paths=PackedStringArray("_house", "_burnt", "_rows", "_fires")]
+script = ExtResource("1")
+_house = NodePath("Warehouse/Model")
+_burnt = NodePath("Warehouse/Burnt")
+_rows = [NodePath("Warehouse/Row1"), NodePath("Warehouse/Row2"), NodePath("Warehouse/Row3"), NodePath("Warehouse/Row4"), NodePath("Warehouse/Row5"), NodePath("Warehouse/Row6")]
+_fires = [NodePath("Warehouse/Fire1"), NodePath("Warehouse/Fire2"), NodePath("Warehouse/Fire3"), NodePath("Warehouse/Fire4"), NodePath("Warehouse/Fire5"), NodePath("Warehouse/Fire6")]
+_tint = SubResource("tint")
+
+[node name="Warehouse" parent="." instance=ExtResource("2")]
+
+[node name="Smoke" parent="Warehouse/SmokePoint" instance=ExtResource("3")]
+
+[editable path="Warehouse"]

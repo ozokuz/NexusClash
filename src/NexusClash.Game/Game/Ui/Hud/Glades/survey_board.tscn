@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Glades/SurveyBoard.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="SurveyBoard" type="VBoxContainer" node_paths=PackedStringArray("_parties", "_sendRow", "_good", "_amountLabel", "_send")]
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("1")
+_parties = NodePath("Parties")
+_sendRow = NodePath("SendRow")
+_good = NodePath("SendRow/Good")
+_amountLabel = NodePath("SendRow/Amount")
+_send = NodePath("SendRow/Send")
+
+[node name="Parties" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+autowrap_mode = 3
+
+[node name="SendRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="SendRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "On the cart"
+
+[node name="Good" type="OptionButton" parent="SendRow"]
+custom_minimum_size = Vector2(130, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"HudDropdown"
+fit_to_longest_item = false
+clip_text = true
+
+[node name="Fewer" parent="SendRow" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(26, 22)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="SendRow/Fewer/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "−"
+
+[node name="Amount" type="Label" parent="SendRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+custom_minimum_size = Vector2(26, 0)
+horizontal_alignment = 1
+
+[node name="More" parent="SendRow" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(26, 22)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="SendRow/More/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "+"
+
+[node name="Send" parent="SendRow" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(62, 22)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="SendRow/Send/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Send"
+
+[connection signal="pressed" from="SendRow/Fewer" to="." method="OnAmountPressed" binds= [-1]]
+[connection signal="pressed" from="SendRow/More" to="." method="OnAmountPressed" binds= [1]]
+[connection signal="pressed" from="SendRow/Send" to="." method="OnSendPressed"]
+
+[editable path="SendRow/Fewer"]
+[editable path="SendRow/More"]
+[editable path="SendRow/Send"]

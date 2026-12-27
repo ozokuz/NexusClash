@@ -21,7 +21,13 @@ public sealed partial class Match
     /// <summary>How far, in metres, a place on a ring may lie from the navmesh point it samples to and still count as on the navmesh.</summary>
     private const float StepAsideOnNavMesh = 0.1f;
 
+    /// <summary>What a place found on the navmesh may lie off the one asked for, and more than rounding can add to it. A place too close to something by more than this needs no look at the navmesh.</summary>
+    private const float StepAsideDoubt = StepAsideOnNavMesh + 0.01f;
+
     private readonly List<UnitState> _movingTeammates = new();
+
+    /// <summary>The Units that stand, or are going, near enough to take any of the places a search looks at.</summary>
+    private readonly List<UnitState> _nearbyUnits = new();
 
     /// <summary>The moving Units that were held up when the movement phase began; stepping aside makes no other one held up.</summary>
     private readonly List<UnitState> _heldUp = new();
@@ -148,9 +154,9 @@ public sealed partial class Match
         return !(unit.IsDamaged && IsWithinHealRange(unit));
     }
 
-    /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team.</summary>
+    /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team. Everybody makes way for a creature out of a Glade too.</summary>
     private bool IsMovingTeammate(UnitState unit, UnitState other) =>
-        other != unit && other.IsAlive && other.Mover.IsMoving && AreAllies(unit.Side, other.Side);
+        other != unit && other.IsAlive && other.Mover.IsMoving && (AreAllies(unit.Side, other.Side) || IsCreature(other));
 
     /// <summary>
     /// True when a held-up moving teammate touches <paramref name="unit"/>, or presses towards it
@@ -191,6 +197,8 @@ public sealed partial class Match
     private bool TryFindStepAsidePlace(
         UnitState unit, List<Vector3> claims, SiteArea? keepOut, System.Func<UnitState, bool>? counts, out Vector3 place, out Vector3[] path)
     {
+        // More than rounding can take from the distance to a path.
+        const float rounding = 0.001f;
         MatchRulesRecord rules = Definitions.Rules;
         place = unit.Position;
         path = [];
@@ -198,43 +206,58 @@ public sealed partial class Match
         _movingTeammates.Clear();
         foreach (UnitState other in _units)
         {
-            if (IsMovingTeammate(unit, other) && UnitMover.FlatDistance(unit.Position, other.Position) < rules.StepAsideLookout)
+            if (!IsMovingTeammate(unit, other))
+            {
+                continue;
+            }
+
+            float apart = UnitMover.FlatDistance(unit.Position, other.Position);
+            if (apart < radius + RadiusOf(other) - rounding)
+            {
+                // It touches the Unit, and every path away begins by passing it (IsPathClearOfMovingTeammates). In a crowd that stays so for many ticks.
+                return false;
+            }
+
+            if (apart < rules.StepAsideLookout)
             {
                 _movingTeammates.Add(other);
             }
         }
 
+        CollectNearbyUnits(unit, unit.Position, radius, counts);
         foreach (float ring in rules.StepAsideRings)
         {
             _stepAsideCandidates.Clear();
             for (int i = 0; i < rules.StepAsideAngleSteps; i++)
             {
                 Vector3 candidate = unit.Position + (Heading(i, rules.StepAsideAngleSteps) * ring);
-                if (!TrySampleNavMesh(candidate, 3f * StepAsideOnNavMesh, out Vector3 sampled)
+                if (!IsFree(candidate, radius, claims, StepAsideDoubt)
+                    || ClearOfPathsAt(candidate) < radius + rules.StepAsideClearance - StepAsideDoubt
+                    || !TrySampleNavMesh(candidate, 3f * StepAsideOnNavMesh, out Vector3 sampled)
                     || UnitMover.FlatDistance(sampled, candidate) > StepAsideOnNavMesh
                     || (keepOut is SiteArea area && area.DistanceTo(sampled) <= radius + area.Padding + rules.StepAsideClearance)
-                    || !IsFreeOfUnits(unit, sampled, radius, claims, counts)
-                    || !IsInTheOpen(sampled, radius))
+                    || !IsFree(sampled, radius, claims))
                 {
                     continue;
                 }
 
-                float clearOfPaths = float.MaxValue;
-                foreach (UnitState other in _movingTeammates)
-                {
-                    clearOfPaths = SimMath.Min(clearOfPaths, other.Mover.DistanceToRemainingPath(sampled) - RadiusOf(other));
-                }
-
+                float clearOfPaths = ClearOfPathsAt(sampled);
                 if (clearOfPaths >= radius + rules.StepAsideClearance)
                 {
                     _stepAsideCandidates.Add((clearOfPaths, sampled));
                 }
             }
 
-            // Furthest from the paths first; the sort is stable, so ties keep their heading order.
+            // Furthest from the paths first; the sort is stable, so ties keep their heading order. Whether a place is in the open takes
+            // a dozen looks at the navmesh, so only those are asked whose turn comes.
             _stepAsideCandidates.Sort(static (a, b) => b.ClearOfPaths.CompareTo(a.ClearOfPaths));
             foreach ((_, Vector3 candidate) in _stepAsideCandidates)
             {
+                if (!IsInTheOpen(candidate, radius))
+                {
+                    continue;
+                }
+
                 Vector3[] found = FindPath(unit.Position, candidate, ClosedTo(unit));
                 if (found.Length > 0 && UnitMover.FlatDistance(found[^1], candidate) <= StepAsideOnNavMesh
                     && PathLength(unit.Position, found) <= ring * rules.StepAsideDetour
@@ -248,6 +271,18 @@ public sealed partial class Match
         }
 
         return false;
+    }
+
+    /// <summary>How far <paramref name="point"/> is from the paths of the moving teammates nearby, less their radius.</summary>
+    private float ClearOfPathsAt(Vector3 point)
+    {
+        float clear = float.MaxValue;
+        foreach (UnitState other in _movingTeammates)
+        {
+            clear = SimMath.Min(clear, other.Mover.DistanceToRemainingPath(point) - RadiusOf(other));
+        }
+
+        return clear;
     }
 
     /// <summary>The ground-plane unit heading <paramref name="step"/> of <paramref name="steps"/> round a circle.</summary>
@@ -288,19 +323,40 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// True when <paramref name="point"/> keeps clear of every other Unit <paramref name="counts"/>
-    /// accepts (every one when null), where moving ones are going, and the places in <paramref name="claims"/>.
+    /// Fills <see cref="_nearbyUnits"/> for a search by <paramref name="unit"/>, round <paramref name="middle"/>, with every other one <paramref name="counts"/> accepts (every one when null). It
+    /// leaves out only those too far from all rings to matter.
     /// </summary>
-    private bool IsFreeOfUnits(UnitState unit, Vector3 point, float radius, List<Vector3> claims, System.Func<UnitState, bool>? counts)
+    private void CollectNearbyUnits(UnitState unit, Vector3 middle, float radius, System.Func<UnitState, bool>? counts)
     {
-        float clearance = Definitions.Rules.StepAsideClearance;
+        float furthest = 0f;
+        foreach (float ring in Definitions.Rules.StepAsideRings)
+        {
+            furthest = SimMath.Max(furthest, ring);
+        }
+
+        furthest += radius + Definitions.Rules.StepAsideClearance + StepAsideDoubt;
+        _nearbyUnits.Clear();
         foreach (UnitState other in _units)
         {
-            if (other == unit || !other.IsAlive || (counts != null && !counts(other)))
+            float reach = furthest + RadiusOf(other);
+            if (other != unit && other.IsAlive
+                && (UnitMover.FlatDistance(middle, other.Position) < reach || (other.Mover.IsMoving && UnitMover.FlatDistance(middle, other.Mover.Destination) < reach))
+                && (counts == null || counts(other)))
             {
-                continue;
+                _nearbyUnits.Add(other);
             }
+        }
+    }
 
+    /// <summary>
+    /// True when <paramref name="point"/> keeps clear of <see cref="_nearbyUnits"/>, where moving ones are going, and the places in <paramref name="claims"/>;
+    /// or might, when it may lie up to <paramref name="doubt"/> metres elsewhere.
+    /// </summary>
+    private bool IsFree(Vector3 point, float radius, List<Vector3> claims, float doubt = 0f)
+    {
+        float clearance = Definitions.Rules.StepAsideClearance - doubt;
+        foreach (UnitState other in _nearbyUnits)
+        {
             float apart = radius + RadiusOf(other) + clearance;
             if (UnitMover.FlatDistance(point, other.Position) < apart
                 || (other.Mover.IsMoving && UnitMover.FlatDistance(point, other.Mover.Destination) < apart))

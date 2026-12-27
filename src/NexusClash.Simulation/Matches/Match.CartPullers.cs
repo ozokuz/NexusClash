@@ -29,7 +29,7 @@ public sealed partial class Match
     {
         if (cart.Puller.IsNone)
         {
-            if ((_tick + cart.Id.Value) % CartLookTicks == 0 && (_tick >= cart.LookAgainAt || cart.IsOnRoad) && NeedsPuller(fleet, cart) && !IsBellOn(cart.Side))
+            if (!cart.IsHarnessed && (_tick + cart.Id.Value) % CartLookTicks == 0 && (_tick >= cart.LookAgainAt || cart.IsOnRoad) && NeedsPuller(fleet, cart) && !IsBellOn(cart.Side))
             {
                 TakePuller(fleet, cart);
             }
@@ -70,7 +70,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="cart"/> has something to do that takes a Worker.</summary>
     private bool NeedsPuller(CartFleet fleet, CartState cart) =>
-        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(fleet, cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f || IsAbroad(cart));
+        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(fleet, cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f || IsAbroad(cart) || IsTaken(cart.Id) || HasRushForCarts(fleet, cart.Side));
 
     private void TakePuller(CartFleet fleet, CartState cart)
     {

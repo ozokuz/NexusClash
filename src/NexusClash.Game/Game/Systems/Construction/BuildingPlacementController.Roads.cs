@@ -193,7 +193,7 @@ public sealed partial class BuildingPlacementController
             : $"{CellsText(free)} for {string.Join(" and ", offer.Cost.Select(cost => $"{cost.Amount} {match.Config.Goods.GetDisplayName(cost.Good)}"))}";
         if (free == 0)
         {
-            CursorMessageShown?.Invoke(match.LockTextOf(match.LocalSide, _activeBuildingType) ?? OrderRejectionText.Format(MatchOrderKind.PlaceRoad, offer.Refusal), _lastScreenPos);
+            CursorMessageShown?.Invoke(match.LockTextOf(match.LocalSide, _activeBuildingType, place: BuildGrid.For(match.StartSettings()).CellCenter(line[0] % view.Roads!.CellsX, line[0] / view.Roads.CellsX)) ?? OrderRejectionText.Format(MatchOrderKind.PlaceRoad, offer.Refusal), _lastScreenPos);
         }
         else
         {

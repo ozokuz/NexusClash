@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>How fast <paramref name="unit"/> works and walks for the mood of its Side, as a share of its own speed. Heroes are above such things.</summary>
-    private float MoodSpeedOf(UnitState unit) => _moods != null && unit.Hero == null ? MoodStepOf(unit.Side)?.WorkSpeed ?? 1f : 1f;
+    private float MoodSpeedOf(UnitState unit) => _moods != null && unit.Hero == null ? (MoodStepOf(unit.Side)?.WorkSpeed ?? 1f) * JoySpeedOf(unit.Side) : 1f;
 
     private void BeginSeizing(SideId side, SideMood mood, MoodRecord rules, MoodStep at)
     {

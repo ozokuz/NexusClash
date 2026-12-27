@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/mushroom_choir.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/choir_burnt.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/choir_herbs.glb" id="3"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(3, 2, 2.2)
+
+[node name="MushroomChoir" type="Node3D"]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Burnt" parent="." instance=ExtResource("2")]
+visible = false
+
+[node name="Herbs" type="Node3D" parent="."]
+
+[node name="Herb1" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(-1.6, 0, 0.9)
+
+[node name="Herb2" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(-0.9, 0, 1.2)
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="Herb3" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(1.5, 0, 1)
+rotation_degrees = Vector3(0, 120, 0)
+
+[node name="Herb4" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(0.6, 0, 1.35)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Herb5" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(-1.7, 0, -0.6)
+rotation_degrees = Vector3(0, 240, 0)
+
+[node name="Herb6" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(1.7, 0, -0.4)
+rotation_degrees = Vector3(0, 300, 0)
+
+[node name="Herb7" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(-0.2, 0, -1.3)
+rotation_degrees = Vector3(0, 360, 0)
+
+[node name="Herb8" parent="Herbs" instance=ExtResource("3")]
+position = Vector3(0.9, 0, -1.2)
+rotation_degrees = Vector3(0, 420, 0)
+
+[node name="SleeperPoint1" type="Marker3D" parent="."]
+position = Vector3(-0.6, 0, 1.5)
+
+[node name="SleeperPoint2" type="Marker3D" parent="."]
+position = Vector3(1.1, 0, 1.5)

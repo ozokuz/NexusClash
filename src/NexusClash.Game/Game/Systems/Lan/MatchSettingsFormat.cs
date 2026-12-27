@@ -18,6 +18,18 @@ public enum MatchSettingsFormat
     /// <summary>They have what the Host changed about the economy, but don't say whether there are Schemes, Patents and shocks.</summary>
     WithEconomy,
 
+    /// <summary>They say that too, but nothing about Map events.</summary>
+    WithCardSwitches,
+
+    /// <summary>They say how Map events come, but not how many Glades there are.</summary>
+    WithMapEvents,
+
+    /// <summary>They say that too, but not whether neutral peoples live on the Map.</summary>
+    WithGlades,
+
+    /// <summary>They say that too, but not which kinds of Map event come or how dangerous Glades may be.</summary>
+    WithPeoples,
+
     /// <summary>They have everything.</summary>
     Current,
 }

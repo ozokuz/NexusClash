@@ -35,6 +35,20 @@ internal sealed partial class BotWorld
         Refresh();
     }
 
+    /// <summary>Those that something else than the usual work of a base has the say over: a crew at a Glade, a post at a Map event, a crowd at a show.</summary>
+    public IReadOnlySet<EntityId> Abroad { get; init; } = _emptyAbroad;
+
+    private static readonly System.Collections.Frozen.FrozenSet<EntityId> _emptyAbroad = System.Collections.Frozen.FrozenSet<EntityId>.Empty;
+
+    /// <summary>True for one of its own that nobody at home gives any work.</summary>
+    public bool IsAbroad(EntityId unit) => Abroad.Contains(unit) || Match.IsAtMapEvent(unit) || Match.IsAtGlade(unit);
+
+    /// <summary>True for a Construction site that a crew abroad sees to itself, at which nobody from home is any help.</summary>
+    public bool IsBuiltByCrew(BuildingState site) => Match.IsCamp(site.Definition) || Match.Definitions.GetBuilding(site.Definition).Ruin is Glades.Ruins.Rebuilt;
+
+    /// <summary>The enemy that has to be stopped first, whose HQ is attacked before nearer ones; null for none.</summary>
+    public SideId? Foremost { get; init; }
+
     public Match Match { get; }
     public SideId Side { get; }
     public IOrderSink Sink { get; }

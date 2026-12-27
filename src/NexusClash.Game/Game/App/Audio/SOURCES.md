@@ -36,4 +36,5 @@ Added up from sine waves by our own script, so they carry no licence. Change the
 `sale.wav`, `share_bought.wav`, `bell.wav`, `buyout.wav`, `scheme.wav`, `exposed.wav`,
 `gavel.wav`, `outbid.wav`, `forecast.wav`, `squeak.wav`,
 `storm_bell.wav`, `all_clear.wav`, `omen.wav`, `storm_breaks.wav`, `thunder.wav`, `wind_loop.wav`, `rain_loop.wav`,
-`flare_clicks_loop.wav`, `flare_loop.wav`, `flare_breaks.wav`, `dust_breaks.wav`, `tier_grown.wav`, `rival_tier.wav`.
+`flare_clicks_loop.wav`, `flare_loop.wav`, `flare_breaks.wav`, `dust_breaks.wav`, `tier_grown.wav`, `rival_tier.wav`, `ground_strike.wav`,
+`test_bang.wav`, `event_call.wav`, `event_over.wav`, `rumour.wav`, `glade_opens.wav`, `glade_wakes.wav`, `forbidden_opens.wav`, `neighbours.wav`, `relic_rings.wav`.

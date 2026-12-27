@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Peoples/PeoplesPanel.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Peoples/people_row.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Peoples/people_tab.tscn" id="4"]
+
+[node name="PeoplesPanel" type="PanelContainer" node_paths=PackedStringArray("_tabs", "_name", "_story", "_list")]
+visible = false
+custom_minimum_size = Vector2(660, 420)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -250.0
+offset_right = 330.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"OpaqueCardPanel"
+script = ExtResource("1")
+_tabs = NodePath("Margin/Lines/Head/Tabs")
+_name = NodePath("Margin/Lines/Name/Title")
+_story = NodePath("Margin/Lines/Story")
+_list = NodePath("Margin/Lines/Scroll/BesideBar/List")
+_tabScene = ExtResource("4")
+_rowScene = ExtResource("3")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Lines" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Head" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Tabs" type="HBoxContainer" parent="Margin/Lines/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Close" parent="Margin/Lines/Head" instance=ExtResource("2")]
+custom_minimum_size = Vector2(60, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Head/Close/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Close"
+
+[node name="Name" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/Lines/Name"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Look" parent="Margin/Lines/Name" instance=ExtResource("2")]
+custom_minimum_size = Vector2(60, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Name/Look/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Look"
+
+[node name="Story" type="Label" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="BesideBar" type="MarginContainer" parent="Margin/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_right = 14
+
+[node name="List" type="VBoxContainer" parent="Margin/Lines/Scroll/BesideBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[connection signal="pressed" from="Margin/Lines/Head/Close" to="." method="OnClosePressed"]
+[connection signal="pressed" from="Margin/Lines/Name/Look" to="." method="OnLookPressed"]
+
+[editable path="Margin/Lines/Head/Close"]
+[editable path="Margin/Lines/Name/Look"]

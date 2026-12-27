@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
@@ -78,6 +79,9 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// <summary>What the Weather made of the roads; null while they are dry. The match sets it before each tick, so it is no state.</summary>
     public MudRecord? Mud { get; set; }
 
+    /// <summary>Where no Weather makes mud; null when it does everywhere. The match sets it before each tick, so it is no state.</summary>
+    public Func<Vector3, bool>? StaysDry { get; set; }
+
     /// <summary>How fast Carts at most go over the cells with a gate that is shut for others, in metres a second; null when there are none. The match sets it before each tick, so it is no state.</summary>
     public IReadOnlyDictionary<int, float>? Gates { get; set; }
 
@@ -86,7 +90,8 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// order of <see cref="ComesFirst"/>. Calls <paramref name="passed"/> with each one that enters a crossing, before it forgets how long it stood.
     /// </summary>
     /// <param name="standsStill">Which Carts go nowhere in this Weather; null when all may.</param>
-    public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed, Func<CartState, bool>? standsStill = null)
+    /// <param name="mayJoin">Whether a Cart beside the road may drive onto it at all, asked for each that wants to; null when all may.</param>
+    public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed, Func<CartState, bool>? standsStill = null, Func<CartState, bool>? mayJoin = null)
     {
         ForgetClaims();
         _asking.Clear();
@@ -116,7 +121,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
         for (int i = 0; i < _asking.Count; i++)
         {
-            Ask(_asking[i], turn: i + 1, hasSigns ? carts : null, passed);
+            Ask(_asking[i], turn: i + 1, hasSigns ? carts : null, passed, mayJoin);
         }
     }
 
@@ -184,7 +189,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         int cell = cart.Route[(cart.Front + 1) / 2];
         float left = roads.At(cell) is { Kind: not RoadKind.None } road
             ? SimMath.Min(
-                rules.Speed * roads.Rules.Of(road.Kind).CartSpeed * (road.Kind == Mud?.Road ? Mud.CartSpeed : 1f),
+                SimMath.Min(rules.Speed * SimMath.Max(cart.LeastRoadSpeed, roads.Rules.Of(road.Kind).CartSpeed) * (road.Kind == Mud?.Road && StaysDry?.Invoke(cart.Position) != true ? Mud.CartSpeed : 1f), cart.MostSpeed),
                 Gates?.GetValueOrDefault(cell, float.PositiveInfinity) ?? float.PositiveInfinity) * TickRate.TickSeconds
             : 0f;
         cart.BreakIn -= left;
@@ -200,11 +205,17 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         }
     }
 
-    private void Ask(CartState cart, int turn, IReadOnlyList<CartState>? othersWithSigns, Action<CartState, int> passed)
+    private void Ask(CartState cart, int turn, IReadOnlyList<CartState>? othersWithSigns, Action<CartState, int> passed, Func<CartState, bool>? mayJoin)
     {
         int from = cart.Reserved + 1;
         int crossing = roads.IsJunction(cart.Route[from / 2]) ? cart.Route[from / 2] : -1;
         bool joins = !cart.IsOnRoad;
+        if (joins && mayJoin?.Invoke(cart) == false)
+        {
+            cart.Waited++;
+            return;
+        }
+
         int to = joins || crossing >= 0 ? PlaceBehind(cart, from) : from;
         if (!IsWhole(cart, SimMath.Max(0, from - 1), to))
         {

@@ -87,7 +87,7 @@ def misfits(model: Model, parts: dict[str, Part]) -> list[str]:
     fitted = [part for name, part in parts.items() if not name.startswith(("Gear", "Head"))]
     for axis, side in ((0, "wide"), (2, "deep")):
         # What it stands on is its origin, so half of it must fit on each side.
-        size = 2 * max(max(-part.low[axis], part.high[axis]) for part in fitted)
+        size = 2 * max((max(-part.low[axis], part.high[axis]) for part in fitted), default=0)
         if size > model.widest + 0.005:
             problems.append(
                 f"{model.source}: {size:.2f} m {side} round its origin, over {model.widest} m."
@@ -188,7 +188,8 @@ def _export(model: Model) -> None:
         scale = model.longest_side / max(max(xs) - min(xs), max(ys) - min(ys))
     elif model.body_reach is not None:
         body = [v for face in whole.faces if face.index not in apart for v in face.verts]
-        fit = model.widest / 2 / max(v.co.xy.length for v in body)
+        # A creature can be all gear.
+        fit = model.widest / 2 / max((v.co.xy.length for v in body), default=model.body_reach)
         scale = fit if model.grows else min(1.0, fit)
 
     # A building is centred on its footprint; a Unit keeps its origin, which it stands and turns on.

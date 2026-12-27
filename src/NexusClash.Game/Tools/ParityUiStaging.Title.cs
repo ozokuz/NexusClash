@@ -13,6 +13,9 @@ public static partial class ParityUiStaging
     /// <summary>Match setup with a mode that has settings of its own, at its fullest: four Seats.</summary>
     public const string EconomySetupShot = "screen_match_setup_economy";
 
+    /// <summary>What one chooses of the Map events, over that.</summary>
+    public const string EventsSetupShot = "screen_match_setup_events";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
 
@@ -40,10 +43,16 @@ public static partial class ParityUiStaging
                 PinMapSeed(title);
                 break;
             case EconomySetupShot:
+            case EventsSetupShot:
                 title.OpenMatchSetup();
                 title.MatchSetup.ModeRow.Pick(System.Linq.Enumerable.ToList(MatchConfig.OfferedModes).FindIndex(mode => mode.OwnSettings != null));
                 title.MatchSetup.ChooseFormat(MatchFormat.FreeForAllFour);
                 PinMapSeed(title);
+                if (shotId == EventsSetupShot)
+                {
+                    title.MatchSetup.EconomyRows.EventsRow.Button.EmitSignal(BaseButton.SignalName.Pressed);
+                }
+
                 break;
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:
@@ -54,6 +63,7 @@ public static partial class ParityUiStaging
                 break;
             case MineralPlanetStaging.SetupShot:
             case MineralPlanetStaging.LongSetupShot:
+            case MineralPlanetStaging.LongEventsShot:
                 MineralPlanetStaging.OpenSetup(title, shotId);
                 PinMapSeed(title);
                 break;
@@ -77,6 +87,24 @@ public static partial class ParityUiStaging
                 break;
             case "screen_field_guide_short_economy":
                 OpenFieldGuideAt(title, "Short Economy");
+                break;
+            case "screen_field_guide_glades":
+                OpenFieldGuideAt(title, "Glades");
+                break;
+            case "screen_field_guide_glade_signs":
+                OpenFieldGuideAt(title, "Glade signs: two");
+                break;
+            case "screen_field_guide_odd_signs":
+                OpenFieldGuideAt(title, "Glade signs: something");
+                break;
+            case "screen_field_guide_map_events":
+                OpenFieldGuideAt(title, "Map events");
+                break;
+            case "screen_field_guide_what_can_come":
+                OpenFieldGuideAt(title, "Map events: what");
+                break;
+            case "screen_field_guide_neighbours":
+                OpenFieldGuideAt(title, "Long Combined: who");
                 break;
             case "screen_field_guide_schemes":
                 OpenFieldGuideAt(title, "Schemes and Tells");

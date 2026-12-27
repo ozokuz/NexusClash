@@ -86,6 +86,8 @@ public sealed partial class Match
             CardInPlay played = PutInPlay(card, target);
             _schemeHits.Add(new SchemeHit(played.Id, card.Id, side, victim, target, held.Paid, played.StartsAt,
                 card.EffectOf<HideTrades>() != null || rules.Find(card.Id)!.Tell == TellPlace.None ? _tick : played.EndsAt));
+            NameSchemer(_schemeHits[^1]);
+            NoteHarm(side, victim ?? SideId.Neutral, good: null, (int)held.Paid.Hundredths);
         }
 
         pocket.RemoveAt(index);

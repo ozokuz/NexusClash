@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/herd_pen.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/HerdPen/herd_pen.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+
+[resource]
+script = ExtResource("1")
+Id = "herd_pen"
+DisplayName = "Herd pen"
+Description = "Mosshorns behind a fence. They give Fibre for Grain. Needs a crew of Workers; up to {Places} work faster."
+MaxHp = 240
+SightRange = 10.0
+BuildGroup = 0
+IsAutomaticFactory = true
+MindsSmoke = true
+Places = 2
+SharedCrew = ExtResource("crew")
+FootprintCells = Vector2i(4, 4)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/blasting_powder.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have {Amount} buildings damaged by the same enemy or Storm within {Seconds} s"
+Kind = 5
+Amount = 2
+Tally = 2
+Span = 1
+Seconds = 30
+IsOfOne = true
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("powder_charge")
+
+[resource]
+script = ExtResource("1")
+Id = "blasting_powder"
+DisplayName = "Blasting Powder"
+Description = "A Worker can set a Powder Charge beside a rock and blow it up. It leaves a pile of Stone and an open passage: for you, and for everybody else."
+Icon = ExtResource("2")
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("second_seam")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

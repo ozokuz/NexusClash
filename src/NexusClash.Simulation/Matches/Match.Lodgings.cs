@@ -228,7 +228,8 @@ public sealed partial class Match
     private bool HasDealings => _offers is { } book && book.Deals.Count + book.Lodgings.Count > 0;
 
     /// <summary>The Side whose Team lets <paramref name="cart"/> through for the deal it drives for, also on its way home from it; null for none, and once one has robbed the other.</summary>
-    private SideId? SafeWith(Carts.CartState cart) => cart.Line.IsNone || _offers?.DealOf(cart.Line) is not DealState deal || deal.End == DealEnd.Robbed ? null : deal.Host;
+    private SideId? SafeWith(Carts.CartState cart) => cart.Line.IsNone || _offers?.DealOf(cart.Line) is not DealState deal || deal.End == DealEnd.Robbed ? null
+        : deal.IsAtPort && _buildingsById.TryGetValue(deal.Place, out BuildingState? port) ? port.Side : deal.Host;
 
     /// <summary>
     /// True for whoever <paramref name="side"/> lets through as long as nobody tells its people otherwise: somebody who pulls a Cart on a deal with its

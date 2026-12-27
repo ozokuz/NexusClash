@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using NexusClash.Simulation.Goods;
 
@@ -65,6 +66,7 @@ public sealed partial class MatchDefinitions
             ValidateCarts(mode);
             ValidatePower(mode);
             ValidateTiers(mode);
+            ValidateResearch(mode);
             ValidateWeather(mode);
             ValidateWorkshops(mode);
             ValidatePeople(mode);
@@ -79,8 +81,11 @@ public sealed partial class MatchDefinitions
             ValidateSchemes(mode);
             ValidatePatents(mode);
             ValidateShockRules(mode);
+            ValidateMapEvents(mode);
+            ValidateGlades(mode);
             RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
+            ValidateFieldBot(mode);
         }
     }
 
@@ -134,6 +139,11 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        if (roads.Track is not (null or { DigSeconds: 0f, FootSpeed: > 0f, CartSpeed: > 0f, LastsSeconds: > 0f, Prices.Count: 0 }))
+        {
+            throw new ArgumentException($"{owner} have a Track that isn't there at once for nothing, has no speed or never goes.");
+        }
+
         ValidateRoadPrice(roads.Crossing, owner);
         if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, StandReach: > 0f, RailBatchSeconds: > 0f })
         {
@@ -162,6 +172,11 @@ public sealed partial class MatchDefinitions
             || carts.MaxPerSide < carts.StartingCarts)
         {
             throw new ArgumentException($"{owner} can't drive, never lose patience, or are more at the start than a Side may have.");
+        }
+
+        if (carts.Convoy is ConvoyRecord convoy && (convoy is not { MaxCarts: > 1, RoadSpeed: > 0f, EscortReach: > 0f, Departures.Count: > 0 } || convoy.Departures.Any(seconds => seconds <= 0)))
+        {
+            throw new ArgumentException($"{owner} have convoys of one Cart, or ones that never leave.");
         }
     }
 
@@ -211,6 +226,36 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"Match mode \"{mode.Id}\" has two Bot characters \"{character.Id}\".");
             }
+
+            RequireSane(character, mode);
+        }
+    }
+
+    private static void ValidateFieldBot(MatchModeRecord mode)
+    {
+        if (mode.FieldBot is not { } bot)
+        {
+            return;
+        }
+
+        if (bot.LookSeconds <= 0f || bot.HandCredits < 0 || bot.HomeHands < 0 || bot.AwayPerMille is < 0 or > 1000 || bot.ReachMeters < 0 || bot.StallSeconds <= 0 || bot.RestSeconds < 0 || bot.SpendPerMille is < 0 or > 1000
+            || bot.FightersPerCreature < 1 || bot.MarginPerMille < 1000 || bot.CloseRenownPerMille < 1000 || !bot.Levels.Any(level => level.Id == bot.Usual) || bot.Levels.Select(level => level.Id).Distinct().Count() != bot.Levels.Count)
+        {
+            throw new ArgumentException($"How Bots of Match mode \"{mode.Id}\" go about Glades and events has a number that makes no sense, or no usual level.");
+        }
+
+        foreach (BotCharacterRecord level in bot.Levels)
+        {
+            RequireSane(level, mode);
+        }
+    }
+
+    private static void RequireSane(BotCharacterRecord character, MatchModeRecord mode)
+    {
+        BotDaringRecord daring = character.Daring;
+        if (daring.NervePerMille < 0 || daring.GuessPerMille < 0 || daring.LeastSeconds < 0 || daring.MostSeconds < daring.LeastSeconds || daring.PauseSeconds < 0 || daring.MostHands < 0 || daring.Courts < 0 || daring.RenownPerMille < 0)
+        {
+            throw new ArgumentException($"What the Bots \"{character.Id}\" of Match mode \"{mode.Id}\" dare has a number that makes no sense.");
         }
     }
 }

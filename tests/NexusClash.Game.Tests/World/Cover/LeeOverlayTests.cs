@@ -6,6 +6,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Deposits.Growth;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -40,8 +41,13 @@ public sealed class LeeOverlayTests
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.Arena!.MatchController;
         Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        _middle = hq + ((Vector3.Zero - hq).Normalized() * 13f);
+        Vector3 ahead = (Vector3.Zero - hq).Normalized() * 13f;
+        _middle = Enumerable.Range(0, 24).Select(step => hq + ahead.Rotated(Vector3.Up, step * Mathf.Tau / 24f)).First(HasRoom);
     }
+
+    /// <summary>True where a rod can stand, whatever it costs.</summary>
+    private bool HasRoom(Vector3 place) =>
+        _match.Simulation!.CheckPlacement(SideId.Cyan, _rod, place.ToNumerics()).Rejection is PlacementRejection.None or PlacementRejection.InsufficientResources;
 
     [AfterTest]
     public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
@@ -98,5 +104,11 @@ public sealed class LeeOverlayTests
         AssertThat(planted.GrowthStep).IsEqual(TreeStep.SaplingPlanted);
         AssertThat(_match.LastView!.TryGetDeposit(planted.Id, out DepositView? shown)).IsTrue();
         AssertThat(_nav.PlayerInput.DepositHintFor(shown)).StartsWith("Planted wood");
+
+        // A paused Replay that jumps to a keyframe draws it again without another tick.
+        _match.RestoreKeyframe(_match.CaptureKeyframe());
+        AssertThat(_match.Deposits.Count).IsEqual(before + 1);
+        AssertThat(_match.TryGetDeposit(planted.Id, out Deposit? again)).IsTrue();
+        AssertThat(again!.IsInsideTree()).IsTrue();
     }
 }

@@ -14,14 +14,14 @@ internal static class TierReasons
 
     private static Answer? BillLacks(ReasonSearch search, Question question)
     {
-        if (search.BuildingAt(question.At) is not { IsStanding: true } hq || search.Match.TierStateOf(hq.Side) is not SideTier state
-            || state.Hq != hq.Id || search.Stores.At(hq.Id)?.Bill is not GoodsStore bill)
+        if (search.BuildingAt(question.At) is not { IsStanding: true } hq || search.Match.GrowthAt(hq) is not SideTier state
+            || search.Stores.At(hq.Id)?.Bill is not GoodsStore bill)
         {
             return null;
         }
 
         List<GoodAmount> missing = [];
-        foreach (GoodAmount due in search.Match.BillOf(hq.Side))
+        foreach (GoodAmount due in search.Match.BillOf(hq.Side, state))
         {
             missing.Add(new GoodAmount(due.Good, due.Amount - bill.Held(search.Stores.IndexOf(due.Good))));
         }

@@ -29,6 +29,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.MovingToPile, null, crate.Good);
         }
 
+        if (theft.Phase is StealingPhase.MovingToTake or StealingPhase.Taking)
+        {
+            return new UnitActivity(UnitActivityKind.TakingCart);
+        }
+
         bool carries = theft.Phase == StealingPhase.CarryingHome;
         EntityId at = carries ? theft.Home : theft.Building;
         DefinitionId? subject = TryLocateRobbed(match, at, viewer, out _, out DefinitionId? known) ? known : null;

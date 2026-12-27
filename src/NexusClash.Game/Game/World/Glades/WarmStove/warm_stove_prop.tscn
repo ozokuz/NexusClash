@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/WarmStove/WarmStoveProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/WarmStove/warm_stove.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/smoke_column.tscn" id="3"]
+
+[node name="WarmStoveProp" type="Node3D" node_paths=PackedStringArray("_loose", "_signsOfLife")]
+script = ExtResource("1")
+_loose = [NodePath("House/Roof"), NodePath("House/Washing")]
+_signsOfLife = [NodePath("House/SmokePoint/Smoke")]
+
+[node name="House" parent="." instance=ExtResource("2")]
+
+[node name="Smoke" parent="House/SmokePoint" instance=ExtResource("3")]
+
+[editable path="House"]

@@ -31,17 +31,40 @@ public static partial class Observer
             isEarly ? match.SecondsToStormOrEnd : phase == WeatherPhase.Calm ? left - ahead : left,
             phase switch
             {
-                WeatherPhase.Calm => cycle.CalmSeconds - ahead,
+                // One that is held back may have longer to go than a whole Calm.
+                WeatherPhase.Calm => SimMath.Max(cycle.CalmSeconds, left) - ahead,
                 WeatherPhase.Omen => cycle.OmenSeconds + ahead,
                 _ => cycle.StormSeconds,
             })
         {
             Strength = knows ? match.StormStrength : 0,
+            WorseHalves = weather.WorseHalves,
+            WorsePercent = weather.WorsePercent,
+            IsHeldBack = weather.IsHeldBack,
             WindYaw = knows ? match.ComingStorm.WindYaw : null,
             IsMuddy = match.MudNow != null,
             SightPercent = match.SightPercentNow,
+            Coming = side is SideId reader ? StormsAhead(match, weather, match.StormsKnownTo(reader)) : [],
             Strikes = StrikesFor(match, weather, side, phase, hasVane),
         };
+    }
+
+    private static ValueList<ComingStormView> StormsAhead(Match match, WeatherState weather, int count)
+    {
+        if (count == 0)
+        {
+            return [];
+        }
+
+        int first = weather.Number + (weather.Phase == WeatherPhase.Storm ? 1 : 0);
+        var storms = new ComingStormView[count];
+        for (int i = 0; i < count; i++)
+        {
+            (int strength, float windYaw) = match.StormAhead(first + i);
+            storms[i] = new ComingStormView(first + i, strength, windYaw);
+        }
+
+        return [.. storms];
     }
 
     private static ValueList<StrikeMarkView> StrikesFor(Match match, WeatherState weather, SideId? side, WeatherPhase phase, bool hasVane)

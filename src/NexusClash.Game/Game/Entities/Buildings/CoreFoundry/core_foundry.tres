@@ -22,3 +22,4 @@ Places = 4
 SharedCrew = ExtResource("3")
 PreviewIcon = ExtResource("4")
 Scene = ExtResource("2")
+GivesLight = true

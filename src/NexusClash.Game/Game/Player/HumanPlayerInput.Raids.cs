@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -16,14 +17,14 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Raids from the local player, in a Match mode where Goods lie in stores: Alt with a right-click on an enemy building or Cart sends the
-/// selected fighters to rob it, while without Alt they attack it. A building needn't be in sight: they find out what is left of it.
+/// selected fighters to rob it, or to take the Cart when their Side has a letter for that, while without Alt they attack it. A building needn't be in sight: they find out what is left of it.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
     /// <summary>"Alt+right-click to rob the Sawmill" for what is under the cursor; empty when nobody selected can or it is no enemy's.</summary>
     public string RaidHintFor(Node? hitNode, Vector3 hitPoint) =>
         ActiveMatch is { HasMatchEnded: false } && TryFindRaidTarget(hitNode, hitPoint, out _, out string name, out _) && ThievesOf(queued: false, orRaiders: true).Count > 0
-            ? $"Alt+right-click to rob the {name}"
+            ? TakesCart(hitNode, queued: false) ? "Alt+right-click to take the Cart" : $"Alt+right-click to rob the {name}"
             : string.Empty;
 
     /// <summary>Takes Alt with a right-click as an Order to rob what was clicked; false when that is nothing to rob or nobody selected can.</summary>
@@ -43,11 +44,16 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
-        var order = MatchOrder.ForUnits(MatchOrderKind.Steal, LocalSide, [.. raiders.Select(unit => unit.Id)], target);
+        MatchOrderKind kind = TakesCart(hitNode, queued) ? MatchOrderKind.TakeCart : MatchOrderKind.Steal;
+        var order = MatchOrder.ForUnits(kind, LocalSide, [.. raiders.Select(unit => unit.Id)], target);
         MatchController match = ActiveMatch!;
         match.Submit(queued ? order with { Value = MatchOrder.QueuedFlag } : order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
         return true;
     }
+
+    /// <summary>True when an Order to rob what was clicked takes the whole Cart instead: the player's Side has a letter for that, and it can be driven. That can't wait behind other Orders.</summary>
+    private bool TakesCart(Node? hitNode, bool queued) =>
+        !queued && hitNode != null && PlayerWorldPicking.FindAncestor<CartVisual>(hitNode) is { View.IsBroken: false } && ActiveMatch?.EffectOf<TakeCarts>(LocalSide) != null;
 
     private bool TryFindRaidTarget(Node? hitNode, Vector3 hitPoint, out EntityId target, out string name, out Vector3 at)
     {

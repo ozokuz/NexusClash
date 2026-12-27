@@ -90,4 +90,23 @@ public sealed record CartsRecord
 
     /// <summary>How long it takes to mend one.</summary>
     public float RepairSeconds { get; init; }
+
+    /// <summary>How the Carts of a line drive as a convoy; null in a mode without any.</summary>
+    public ConvoyRecord? Convoy { get; init; }
+}
+
+/// <summary>Convoys: lines whose Carts leave together when the clock says so and come back together. The clock is the match's, the same for everyone.</summary>
+public sealed record ConvoyRecord
+{
+    /// <summary>The most Carts one may have.</summary>
+    public int MaxCarts { get; init; }
+
+    /// <summary>How often one may leave, in seconds: the choices of its player.</summary>
+    public ValueList<int> Departures { get; init; } = [];
+
+    /// <summary>How fast it goes on any road at least, as <see cref="RoadKindRecord.CartSpeed"/>.</summary>
+    public float RoadSpeed { get; init; }
+
+    /// <summary>How far from their Cart those who escort it walk before they catch up, in metres.</summary>
+    public float EscortReach { get; init; }
 }

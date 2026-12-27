@@ -86,7 +86,7 @@ public sealed partial class Match
 
     /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order, nor drums, nor breaks a building (<see cref="GutBuilding"/>). One driven out of its Shelter defends itself while it waits for another place. A neutral one attacks only for its goal.</summary>
     private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
-        combat.PicksTargets && unit.Neutral == null && combat.Order == CombatOrder.Idle && (!unit.IsWorking || unit.Refuge is { Building.IsNone: true }) && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
+        combat.PicksTargets && unit.Neutral == null && unit.Ring != RingKind.WhiteStones && combat.Order == CombatOrder.Idle && (!unit.IsWorking || unit.Refuge is { Building.IsNone: true }) && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
@@ -117,6 +117,11 @@ public sealed partial class Match
         if (!TryGetTarget(target, out TargetShape shape))
         {
             return CombatOrderRejection.InvalidTarget;
+        }
+
+        if (!combat.IsRanged && FlyingBalloon(target) != null)
+        {
+            return CombatOrderRejection.TargetUnreachable;
         }
 
         if (AreAllies(shape.Side, unit.Side))
@@ -258,14 +263,15 @@ public sealed partial class Match
         {
             // A target that went inside a building or took to the air got away; it is not destroyed.
             combat.Target = !combat.Target.IsLive ? combat.Target
-                : IsInsideBuilding(target) || IsInFlight(target) ? CombatTarget.None
+                : IsInsideBuilding(target) || IsInFlight(target) || _unitsById.GetValueOrDefault(target) is { IsAlive: true } ? CombatTarget.None
                 : new CombatTarget(target, TargetStatus.Destroyed);
             unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
             return;
         }
 
-        if (!Fog.CanTarget(unit.Side, target))
+        bool isInRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
+        if (!Fog.CanTarget(unit.Side, target) || IsAtPeace(target) || !MayHarm(unit.Id, null, _unitsById.GetValueOrDefault(target)) || (isInRange && IsInPort(unit.Position)))
         {
             combat.Target = CombatTarget.None;
             unit.Mover.Stop(this);
@@ -280,7 +286,7 @@ public sealed partial class Match
             return;
         }
 
-        if (shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat))
+        if (isInRange)
         {
             if (unit.Mover.IsMoving)
             {
@@ -404,9 +410,15 @@ public sealed partial class Match
         int bestPriority = int.MaxValue;
         float bestDistance = float.MaxValue;
         Vector3 bestCenter = Vector3.Zero;
+        if (IsInPort(unit.Position))
+        {
+            center = bestCenter;
+            return best;
+        }
+
         foreach (UnitState candidate in _units)
         {
-            if (candidate.CanBeHit && IsHostile(candidate, unit.Side))
+            if (!IsFarBeyond(range + candidate.CollisionRadius, candidate.Position, unit.Position) && candidate.CanBeHit && IsHostile(candidate, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
@@ -414,9 +426,18 @@ public sealed partial class Match
 
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.IsAlive && IsHostile(candidate, unit.Side))
+            if (!IsFarBeyond(range + ((candidate.Footprint.X + candidate.Footprint.Y) / 2f), candidate.Position, unit.Position) && candidate.IsAlive && IsHostile(candidate, unit.Side) && !IsThereToTake(candidate))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
+            }
+        }
+
+        foreach (Links.GoodsLink link in _links)
+        {
+            if (unit.Weapon!.IsRanged && link is { Kind: LinkKind.Balloon, IsMoving: true } && IsHostile(link, unit.Side))
+            {
+                Vector3 at = PlaceOf(link);
+                Consider(link.Id, at, 2, Movement.UnitMover.FlatDistance(at, unit.Position));
             }
         }
 
@@ -496,6 +517,7 @@ public sealed partial class Match
 
         combat.ShotCooldown = combat.ShotInterval;
         NoteStrike(unit, target);
+        NoteAttack(unit.Id);
         int damage = combat.DamagePerShot + TakeHitBonus(unit, target);
         if (!combat.IsRanged)
         {
@@ -522,7 +544,7 @@ public sealed partial class Match
             From = unit.Position,
             Muzzle = unit.Position + _unitMuzzle,
             Target = target,
-            Aim = shape.Center + _unitAim,
+            Aim = FlyingBalloon(target) is Links.GoodsLink balloon ? PlaceOf(balloon) : shape.Center + _unitAim,
             Damage = damage,
             Blast = Definitions.GetUnit(unit.Definition).Weapon?.Blast,
         });

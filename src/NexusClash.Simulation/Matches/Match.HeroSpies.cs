@@ -16,9 +16,14 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>True while a Hero of a Side the Seat of <paramref name="seat"/> gives Orders for makes the Stockpile of <paramref name="other"/> known to it.</summary>
+    /// <summary>True while a Hero of a Side the Seat of <paramref name="seat"/> gives Orders for makes the Stockpile of <paramref name="other"/> known to it, a shop beside the HQ of that Side does, or somebody read its books.</summary>
     internal bool KnowsStockpileOf(SideId seat, SideId other)
     {
+        if (SeesThroughShopWindow(seat, other) || HasReadBooksOf(seat, other))
+        {
+            return true;
+        }
+
         foreach (SideId side in _sides)
         {
             if (Control.MayOrder(seat, side) && HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<KnownStockpiles>() != null
@@ -131,7 +136,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !AreAllies(unit.Side, area.Side) && UnitEdgeDistance(unit, area.Position) <= storm.Radius)
+            if (CanHarm(area.Side, unit) && UnitEdgeDistance(unit, area.Position) <= storm.Radius && MayHarm(area.Caster, null, unit))
             {
                 unit.Conditions.Give(new UnitCondition(UnitConditionKind.AttackSpeed, OneTickOfCondition, storm.AttackFactor), area.Side);
             }

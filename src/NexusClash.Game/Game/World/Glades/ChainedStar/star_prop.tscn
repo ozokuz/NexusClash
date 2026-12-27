@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/ChainedStarProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/chained_star.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/star_cold.tscn" id="3"]
+
+[node name="ChainedStarProp" type="Node3D" node_paths=PackedStringArray("_star", "_rings", "_holding", "_broken", "_cold", "_light")]
+script = ExtResource("1")
+_star = NodePath("Model/Star")
+_rings = NodePath("Model/Rings")
+_holding = [NodePath("Model/Anchor1/Chain"), NodePath("Model/Anchor2/Chain"), NodePath("Model/Anchor3/Chain"), NodePath("Model/Anchor4/Chain")]
+_broken = [NodePath("Model/Anchor1/Loose"), NodePath("Model/Anchor2/Loose"), NodePath("Model/Anchor3/Loose"), NodePath("Model/Anchor4/Loose")]
+_cold = NodePath("Cold")
+_light = NodePath("Light")
+_coldChoice = "put_out"
+_seconds = 720.0
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+
+[node name="Cold" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 2, 0)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 2.5
+omni_range = 12.0

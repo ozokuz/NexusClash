@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/StuckMerchant/wheel_tracks_sign.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "wheel_tracks"
+DisplayName = "Wheel tracks"
+Meaning = "A heavy wagon went in and never came out."
+Look = ExtResource("2")

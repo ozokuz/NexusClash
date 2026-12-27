@@ -86,7 +86,7 @@ public sealed partial class Match
             return OrderRejection.NeedsHq;
         }
 
-        CharterRecord charter = rules.Charters[land.Charters];
+        CharterRecord charter = CharterFor(side, rules, land);
         if (!Goods.CanAfford(side, GoodsContext.SideWide, charter.Goods))
         {
             return OrderRejection.NotAffordable;
@@ -102,6 +102,9 @@ public sealed partial class Match
         land.RaiseCharter(rules.ClaimsPerCharter);
         return OrderRejection.None;
     }
+
+    /// <summary>The next Charter of <paramref name="side"/>, which has one left, for what it costs it today.</summary>
+    internal CharterRecord CharterFor(SideId side, LandRecord rules, SideLand land) => rules.Charters[land.Charters].At(CostPerMilleOf(side, LoweredCost.Charters));
 
     /// <summary>A Defeated Side keeps no ground.</summary>
     private void DropStakesOf(SideId side)

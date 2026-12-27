@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation;
 
 /// <summary>
-/// A source of gameplay randomness (ADR 0009): a SplitMix64 stream. A match has two: one seeded from the
-/// Map seed, and one from the Event seed for neutral things and events only (<see cref="ForEvents"/>). The same seeds
+/// A source of gameplay randomness (ADR 0009): a SplitMix64 stream. A match has two that go on: one seeded from the
+/// Map seed, and one from the Event seed for neutral things and events only (<see cref="ForEvents"/>). For what must not depend on other draws it starts short ones from the Map seed. The same seeds
 /// and orders give the same match. Cosmetic randomness such as
 /// tracer offsets must use its own generator so it never shifts gameplay draws.
 /// </summary>
@@ -16,6 +17,22 @@ public sealed class MatchRandom
 
     private const ulong BotSeedSalt = 0x626F74736D6E6447UL;
     private const ulong StormSeedSalt = 0x53746F726D524E47UL;
+
+    private const ulong MapEventSeedSalt = 0x4D617045766E7447UL;
+
+    private const ulong GladeSeedSalt = 0x476C616465524E47UL;
+
+    private const ulong GladeLookSeedSalt = 0x476C6164654C4F4FUL;
+
+    private const ulong SurveySeedSalt = 0x537572766579524EUL;
+
+    private const ulong StorySeedSalt = 0x53746F7279524E47UL;
+
+    private const ulong GladePartSeedSalt = 0x476C61646550414EUL;
+
+    private const ulong GroundSeedSalt = 0x47726F756E644E47UL;
+
+    private const ulong DomeSeedSalt = 0x446F6D65524E4753UL;
 
     private ulong _state;
 
@@ -41,6 +58,33 @@ public sealed class MatchRandom
 
     /// <summary>Starts a stream of its own for Storm number <paramref name="number"/> on the Map with <paramref name="mapSeed"/>: what else is drawn in the match never changes it.</summary>
     public static MatchRandom ForStorm(int mapSeed, int number) => new(mapSeed, StormSeedSalt * (ulong)(uint)number);
+
+    /// <summary>
+    /// Starts a stream of its own for the deck of Map events (<paramref name="number"/> 0) or for the event numbered so, from 1: what else is drawn in the match never changes it. It comes from the Event seed, which is a secret.
+    /// </summary>
+    internal static MatchRandom ForMapEvent(int eventSeed, int number) => new(eventSeed, MapEventSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
+
+    /// <summary>Starts a stream of its own for what is inside the Glades. It comes from the Event seed, which is a secret.</summary>
+    internal static MatchRandom ForGlades(int eventSeed) => new(eventSeed, GladeSeedSalt);
+
+    /// <summary>Starts a stream of its own for what everybody may see of the Glades from outside. It comes from the Map seed, so that it tells nothing about what is inside.</summary>
+    internal static MatchRandom ForGladeLooks(int mapSeed) => new(mapSeed, GladeLookSeedSalt);
+
+    /// <summary>Starts a stream of its own for the order in which Glades are called, from the Event seed.</summary>
+    internal static MatchRandom ForSurveys(int eventSeed) => new(eventSeed, SurveySeedSalt);
+
+    /// <summary>Starts a stream of its own for what the chain of Map events decides where no event has a stream, from the Event seed.</summary>
+    internal static MatchRandom ForStory(int eventSeed) => new(eventSeed, StorySeedSalt);
+
+    /// <summary>Starts a stream of its own for the parts that Glades are put together from, from the Event seed: which Centres come doesn't change with them.</summary>
+    internal static MatchRandom ForGladeParts(int eventSeed) => new(eventSeed, GladePartSeedSalt);
+
+    /// <summary>Starts a stream of its own for what lies under square <paramref name="cell"/> of the Map with <paramref name="mapSeed"/>.</summary>
+    internal static MatchRandom ForGround(int mapSeed, int cell) => new(mapSeed, GroundSeedSalt * ((ulong)(uint)cell + 1UL));
+
+    /// <summary>Starts a stream of its own for whether Storm number <paramref name="number"/> hits the open dome of <paramref name="building"/> on the Map with <paramref name="mapSeed"/>.</summary>
+    internal static MatchRandom ForDome(int mapSeed, int number, EntityId building) =>
+        new(mapSeed, (DomeSeedSalt * (ulong)(uint)number) + ((ulong)(uint)building.Value * 0xD6E8FEB86659FD93UL));
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

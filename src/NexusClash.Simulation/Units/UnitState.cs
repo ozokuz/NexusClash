@@ -36,6 +36,7 @@ public sealed class UnitState
     private int _crewing;
     private bool _hasAura;
     private int _served;
+    private int _post;
     private RefugeState? _refuge;
     private HurtState? _hurt;
     private NeedTrip? _needTrip;
@@ -188,6 +189,9 @@ public sealed class UnitState
     /// <summary>Its tank in a world without air; null for one that needs none, and in every other world. The match gives it one, and walks it, only there.</summary>
     public AirState? Air { get; internal set; }
 
+    /// <summary>The building it has a post at and comes back to (<see cref="Definitions.PostFighters"/>); none for most.</summary>
+    public EntityId Post { get => new(_post); internal set => _post = value.Value; }
+
     /// <summary>
     /// The Cart it pulled or the HQ or Depot it hauled for when it left that to charge or for air, or went flat; none for one that did neither. Its Orders wait in its
     /// <see cref="Queue"/> meanwhile, where its player sees them and can add to them. The match walks it only with a battery or a tank.
@@ -230,8 +234,11 @@ public sealed class UnitState
     /// <summary>False for a Hero standing as a wall and for one in the middle of a leap.</summary>
     internal bool CanBeForced => IsAlive && !Forced.IsLeap && Hero is not { IsWall: true };
 
-    /// <summary>False for a dead one and one in flight (<see cref="ForcedMoveKind.Flight"/>): no enemy can target it, and nothing that strikes where it is reaches it.</summary>
-    internal bool CanBeHit => IsAlive && !Forced.IsFlight;
+    /// <summary>False for a dead one, one in flight (<see cref="ForcedMoveKind.Flight"/>) and one among white stones (<see cref="RingKind"/>): no enemy can target it, and nothing that strikes where it is reaches it.</summary>
+    internal bool CanBeHit => IsAlive && !Forced.IsFlight && Ring != RingKind.WhiteStones;
+
+    /// <summary>The ring of a Map event it stands in. The match marks it every tick, and keeps who that is with the event.</summary>
+    internal RingKind Ring { get; set; }
 
     /// <summary>What it goes back to; null unless a Hero gave it another job for a while.</summary>
     public MusterState? Muster { get; internal set; }
@@ -279,6 +286,16 @@ public sealed class UnitState
     internal void TakeBed(EntityId building)
     {
         _hurt!.Bed = building;
+        _places.Change();
+    }
+
+    /// <summary>True for one that lies wounded or is carried (<see cref="HurtState.IsWounded"/>).</summary>
+    internal bool IsWounded => _hurt is { IsWounded: true };
+
+    /// <summary>A hit took its last HP, but it isn't dead yet.</summary>
+    internal void LieWounded()
+    {
+        _hp = 1;
         _places.Change();
     }
 
@@ -508,6 +525,13 @@ public sealed class UnitState
             Neutral = walker.IsReading ? new NeutralState() : Neutral;
             Neutral!.Walk(walker);
         }
+    }
+
+    /// <summary>What it keeps in a match with research: its post, and what it served before it was called to arms.</summary>
+    internal void WalkPost(IStateWalker walker)
+    {
+        walker.Walk(ref _post);
+        walker.Walk(ref _served);
     }
 
     internal void WalkServed(IStateWalker walker) => walker.Walk(ref _served);

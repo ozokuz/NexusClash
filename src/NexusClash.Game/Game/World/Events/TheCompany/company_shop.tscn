@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_shop.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.8, 1.8, 1.6)
+
+[node name="CompanyShop" instance=ExtResource("1")]
+_footprintSize = Vector2(2, 2)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+position = Vector3(0, 2.4, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]

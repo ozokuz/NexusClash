@@ -39,10 +39,8 @@ public sealed class ModeBuildingTests
     public void AFactoryIsOfferedAndAGoodListedOnlyWhereItsInputsCanBeHad()
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        MatchDefinitions played = shipped.ReachableBy(
-            [TestFactions.Clankers],
-            shipped.EnvironmentOrDefault(new("forest_world")).PlayedIn(_colony).RawResources.Select(raw => raw.Good),
-            _colony);
+        EnvironmentRecord forest = shipped.EnvironmentOrDefault(new("forest_world"));
+        MatchDefinitions played = shipped.ReachableBy([TestFactions.Clankers], forest.PlayedIn(_colony).RawResources.Select(raw => raw.Good), _colony, forest);
         FactionRecord clankers = played.Factions.Single();
 
         Assert.True(clankers.CanPlace(new("core_foundry")));

@@ -153,6 +153,7 @@ public sealed partial class RoadNetwork
 
         Count += (road.Code != 0 ? 1 : 0) - (_codes[cell] != 0 ? 1 : 0);
         _codes[cell] = road.Code;
+        NoteTrack(cell, road);
         Touch(cell);
         LinkAround(cell);
         AreWallsBehind = true;
@@ -268,6 +269,7 @@ public sealed partial class RoadNetwork
         }
 
         WalkPayments(walker);
+        WalkTracks(walker);
         Match.WalkList(walker, _jobs, job => RoadJob.Walk(walker, job));
         if (walker.IsReading)
         {

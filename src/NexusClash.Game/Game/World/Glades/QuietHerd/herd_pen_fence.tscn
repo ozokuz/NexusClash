@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/herd_fence.glb" id="1"]
+
+[node name="HerdPenFence" type="Node3D"]
+
+[node name="Piece1" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -1.5, 0, -1.9)
+
+[node name="Piece2" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.5, 0, -1.9)
+
+[node name="Piece3" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.5, 0, -1.9)
+
+[node name="Piece4" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 1.5, 0, -1.9)
+
+[node name="Piece5" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -1.5, 0, 1.9)
+
+[node name="Piece6" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.5, 0, 1.9)
+
+[node name="Piece7" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 1.5, 0, 1.9)
+
+[node name="Piece8" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -1.9, 0, -1.5)
+
+[node name="Piece9" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -1.9, 0, -0.5)
+
+[node name="Piece10" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -1.9, 0, 0.5)
+
+[node name="Piece11" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -1.9, 0, 1.5)
+
+[node name="Piece12" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 1.9, 0, -1.5)
+
+[node name="Piece13" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 1.9, 0, -0.5)
+
+[node name="Piece14" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 1.9, 0, 0.5)
+
+[node name="Piece15" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 1.9, 0, 1.5)

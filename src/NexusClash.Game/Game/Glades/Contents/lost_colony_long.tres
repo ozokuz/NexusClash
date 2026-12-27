@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/no_birds_home.tres" id="no_birds_home"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LostColony/lost_colony_prop.tscn" id="lost_colony_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/KnowStormsDefinition.cs" id="KnowStorms"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/FoundBaseDefinition.cs" id="FoundBase"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LiftMoodDefinition.cs" id="LiftMood"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveHomeGoodsDefinition.cs" id="GiveHomeGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HardenStormDefinition.cs" id="HardenStorm"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/CallWorkerDefinition.cs" id="CallWorker"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/CheapenTechnologyDefinition.cs" id="CheapenTechnology"]
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("KnowStorms")
+Storms = 3
+
+[sub_resource type="Resource" id="diary_lesson"]
+script = ExtResource("CheapenTechnology")
+Technologies = PackedStringArray("storm_harvest", "stretcher_teams", "storm_catchers", "lee_walls", "ration_cards", "storm_cellars", "great_dome")
+PerMille = 500
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "diary"
+DisplayName = "Read the diary"
+Description = "You learn what ended it: from now on you know the next {Effects.1.Storms} Storms, and one technology against it costs half."
+Crew = 2
+Seconds = 120
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1"), SubResource("diary_lesson")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "planks"
+Amount = 40
+
+[sub_resource type="Resource" id="choices_1_price_1"]
+script = ExtResource("GladePrice")
+Good = "bricks"
+Amount = 20
+OtherwiseGood = "stone"
+OtherwiseAmount = 30
+
+[sub_resource type="Resource" id="choices_1_price_2"]
+script = ExtResource("GladePrice")
+Good = "bread"
+Amount = 60
+OtherwiseGood = "water"
+OtherwiseAmount = 60
+Scarcest = PackedStringArray("bread", "water", "wood", "coal", "ore", "clay", "fibre", "herbs", "metal", "cloth")
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("FoundBase")
+Homes = 2
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "move_in"
+DisplayName = "Move back in"
+Description = "It is yours again: a second HQ with {Effects.1.Homes} homes beside it. It lacks what you lack: {Price.2.Amount} of the Good you have least of."
+Crew = 6
+Seconds = 240
+Price = [SubResource("choices_1_price_0"), SubResource("choices_1_price_1"), SubResource("choices_1_price_2")]
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "stone"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_2_effects_1"]
+script = ExtResource("LiftMood")
+Steps = 1
+WeatherCycles = 2
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "bury"
+DisplayName = "Bury what is left"
+Description = "Your people are at peace with it: content for {Effects.1.WeatherCycles} Storms."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_2_price_0")]
+Effects = [SubResource("choices_2_effects_0"), SubResource("choices_2_effects_1")]
+
+[sub_resource type="Resource" id="choices_3_effects_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="choices_3_effects_1"]
+script = ExtResource("GiveHomeGoods")
+PerMille = 3000
+
+[sub_resource type="Resource" id="choices_3_effects_2"]
+script = ExtResource("LiftMood")
+Steps = -1
+WeatherCycles = 1
+
+[sub_resource type="Resource" id="choices_3"]
+script = ExtResource("GladeChoice")
+Id = "strip"
+DisplayName = "Strip it"
+Description = "Three times what your Faction starts a match with. Everybody at home hears where it came from, and is ashamed of it until the next Storm is over."
+Crew = 4
+Seconds = 90
+Effects = [SubResource("choices_3_effects_0"), SubResource("choices_3_effects_1"), SubResource("choices_3_effects_2")]
+
+[sub_resource type="Resource" id="atopen_0"]
+script = ExtResource("HardenStorm")
+Steps = 1
+
+[sub_resource type="Resource" id="atopen_1_parts_0"]
+script = ExtResource("CallWorker")
+Whose = 2
+
+[sub_resource type="Resource" id="atopen_1"]
+script = ExtResource("Repeat")
+On = 2
+Parts = [SubResource("atopen_1_parts_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "lost_colony"
+DisplayName = "The Colony That Was You"
+Description = "A base of your own Faction, abandoned long ago. The last page of the diary has the date of today."
+Danger = 3
+Sign = ExtResource("no_birds_home")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("lost_colony_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2"), SubResource("choices_3")]
+AtOpen = [SubResource("atopen_0"), SubResource("atopen_1")]

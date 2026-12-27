@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/AnsweringWell/answering_well.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/AnsweringWell/well_lid.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/AnsweringWell/well_hat.glb" id="3"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.6, 2, 1.5)
+
+[node name="AnsweringWell" type="Node3D"]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Lid" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.6, 0)
+visible = false
+
+[node name="Hat1" parent="." instance=ExtResource("3")]
+position = Vector3(1.1276, 0, 0.4104)
+visible = false
+
+[node name="Hat2" parent="." instance=ExtResource("3")]
+position = Vector3(0.8918, 0, 0.803)
+rotation_degrees = Vector3(0, 40, 0)
+visible = false
+
+[node name="Hat3" parent="." instance=ExtResource("3")]
+position = Vector3(0.526, 0, 1.0786)
+rotation_degrees = Vector3(0, 80, 0)
+visible = false
+
+[node name="Hat4" parent="." instance=ExtResource("3")]
+position = Vector3(0.0837, 0, 1.1971)
+rotation_degrees = Vector3(0, 120, 0)
+visible = false
+
+[node name="Hat5" parent="." instance=ExtResource("3")]
+position = Vector3(-0.3708, 0, 1.1413)
+rotation_degrees = Vector3(0, 160, 0)
+visible = false
+
+[node name="Hat6" parent="." instance=ExtResource("3")]
+position = Vector3(-0.7713, 0, 0.9193)
+rotation_degrees = Vector3(0, 200, 0)
+visible = false
+
+[node name="ListenPoint1" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1)
+
+[node name="ListenPoint2" type="Marker3D" parent="."]
+position = Vector3(-0.9, 0, 0.6)
+
+[node name="ListenPoint3" type="Marker3D" parent="."]
+position = Vector3(0.9, 0, -0.6)
+
+[node name="ListenPoint4" type="Marker3D" parent="."]
+position = Vector3(-0.9, 0, -0.6)

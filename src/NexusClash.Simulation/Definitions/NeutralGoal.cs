@@ -27,6 +27,18 @@ public enum NeutralGoalKind
 
     /// <summary>Stands at its post until something attacks it, and goes for that.</summary>
     Retaliate = 6,
+
+    /// <summary>Waits where it is and sets off just in time to be at its post when it is due (Match.Goals.Return.cs).</summary>
+    Return = 7,
+
+    /// <summary>Goes after what was taken from it, strikes whoever has it, and takes it back (Match.Goals.Follow.cs).</summary>
+    Follow = 8,
+
+    /// <summary>Goes to a place and stays for a while, and buildings near it stand still meanwhile (Match.Goals.Visit.cs).</summary>
+    Visit = 9,
+
+    /// <summary>Guards its post as <see cref="Guard"/> does, but lets one Team be.</summary>
+    GuardFor = 10,
 }
 
 /// <summary>
@@ -45,7 +57,7 @@ public sealed record NeutralGoal
     /// <summary>The points of a route in order, or the post or destination alone; empty when the post is where it was spawned.</summary>
     public ValueList<Vector3> Points { get; private init; } = [];
 
-    /// <summary>True for a route that starts again after its last point.</summary>
+    /// <summary>True for a route that starts again after its last point, and for a visitor that stays on the Map.</summary>
     public bool Loops { get; private init; }
 
     /// <summary>How far from its post it wanders or guards, or how near a Unit may come before it flees, in metres.</summary>
@@ -65,6 +77,31 @@ public sealed record NeutralGoal
 
     /// <summary>How long the Goods it carried lie on the ground.</summary>
     public float PileSeconds { get; private init; }
+
+    /// <summary>The tick it is due in, for one that comes back.</summary>
+    public long DueAt { get; private init; }
+
+    /// <summary>How long it stays on a visit, or strikes a building before it takes back what lies there.</summary>
+    public int StaySeconds { get; private init; }
+
+    /// <summary>The Side whose Team it lets be; neutral for nobody's.</summary>
+    public SideId Spares { get; private init; } = SideId.Neutral;
+
+    /// <summary>True when what it still has to do is written with it: the first kinds have none of that.</summary>
+    private static bool HasMore(int kind) => kind >= (int)NeutralGoalKind.Return;
+
+    public static NeutralGoal Return(Vector3 post, long dueAt) => new(NeutralGoalKind.Return) { Points = [post], DueAt = dueAt };
+
+    public static NeutralGoal Follow(Vector3 post, int strikeSeconds) => new(NeutralGoalKind.Follow) { Points = [post], StaySeconds = strikeSeconds };
+
+    /// <param name="radius">How far from it a building may be to stand still, in metres.</param>
+    /// <param name="then">Where it goes afterwards.</param>
+    /// <param name="comesBack">False when it is gone from the Map then.</param>
+    public static NeutralGoal Visit(Vector3 place, float radius, int seconds, Vector3 then, bool comesBack) =>
+        new(NeutralGoalKind.Visit) { Points = [place, then], Loops = comesBack, Radius = radius, StaySeconds = seconds };
+
+    public static NeutralGoal GuardFor(SideId spares, float radius, float reach, Vector3 post) =>
+        new(NeutralGoalKind.GuardFor) { Points = [post], Radius = radius, Reach = reach, Spares = spares };
 
     public static NeutralGoal Stand(Vector3? post = null) => new(NeutralGoalKind.Stand) { Points = PostOf(post) };
 
@@ -111,6 +148,16 @@ public sealed record NeutralGoal
         walker.Walk(ref amount);
         walker.Walk(ref pileSeconds);
         walker.Walk(ref count);
+        long dueAt = goal.DueAt;
+        int stay = goal.StaySeconds;
+        int spares = (int)goal.Spares;
+        if (HasMore(kind))
+        {
+            walker.Walk(ref dueAt);
+            walker.Walk(ref stay);
+            walker.Walk(ref spares);
+        }
+
         var points = new Vector3[count];
         for (int i = 0; i < count; i++)
         {
@@ -128,6 +175,9 @@ public sealed record NeutralGoal
             Good = good,
             Amount = amount,
             PileSeconds = pileSeconds,
+            DueAt = dueAt,
+            StaySeconds = stay,
+            Spares = (SideId)spares,
         };
     }
 

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="NeutralPeopleDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/NeutralPeopleDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/BringGoodsDefinition.cs" id="bring"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/LeaveRiverEmptyDefinition.cs" id="empty"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/HaulAcrossDefinition.cs" id="haul"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/KnowRiverDefinition.cs" id="know"]
+[ext_resource type="Script" path="res://Game/Peoples/RiverDefinition.cs" id="river"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/dry_ferry.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/Flags/flag_dry_ferry.tscn" id="flag"]
+
+[sub_resource type="Resource" id="planks"]
+script = ExtResource("bring")
+Text = "{Wishes.0.Amount} Planks in each Weather cycle, for repairs"
+AnyOf = PackedStringArray("planks")
+Amount = 5
+PerTrip = 5
+
+[sub_resource type="Resource" id="river_bed"]
+script = ExtResource("empty")
+Text = "No building and no road of yours on the old river bed"
+GrudgeText = "You built on the river bed. They knocked, and explained about the river again."
+
+[sub_resource type="Resource" id="boats"]
+script = ExtResource("haul")
+Text = "{Gifts.0.Count} boats on wheels serve your lines from one bank to the other, for free and without a road, {Gifts.0.Load} Goods a trip"
+Lighter = "ferry_lighter"
+Count = 3
+Load = 10
+PutDownSeconds = 120.0
+
+[sub_resource type="Resource" id="timetable"]
+script = ExtResource("know")
+Text = "They have kept the timetable: you hear a Weather cycle ahead when the river comes back"
+Cycles = 1
+
+[sub_resource type="Resource" id="the_river"]
+script = ExtResource("river")
+Width = 12.0
+KeepsFrom = 18.0
+FirstCycle = 5
+LastCycle = 10
+HarmPerMille = 500
+
+[resource]
+script = ExtResource("1")
+Id = "dry_ferry"
+DisplayName = "The Dry Ferry"
+Description = "Forty people who live in boats on dry land. The river went away in their grandmothers' time. It will be back, they say, between the fifth Storm and the tenth, and it will take everything in its bed."
+Icon = ExtResource("icon")
+FlagScene = ExtResource("flag")
+FlagPlace = Vector3(4.2, 0, 3.2)
+Settlement = "dry_ferry_settlement"
+Folk = "ferryman"
+FolkCount = 3
+Wishes = [SubResource("planks"), SubResource("river_bed")]
+Gifts = [SubResource("boats"), SubResource("timetable")]
+Crates = Dictionary[String, int]({"planks": 20})
+River = SubResource("the_river")

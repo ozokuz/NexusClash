@@ -51,4 +51,7 @@ public enum CartActivity : byte
 
     /// <summary>It stands still until the Storm is over.</summary>
     WaitsOutStorm = 11,
+
+    /// <summary>It waits for the others of its convoy, or for the time they leave.</summary>
+    WaitsForConvoy = 12,
 }

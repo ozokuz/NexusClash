@@ -21,7 +21,7 @@ public sealed partial class Match
         List<UnitState> workers =
         [
             .. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive
-                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
+                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null or { IsWounded: false, NeedsRemedy: false } } && !IsAwayForItself(unit)),
         ];
         if (percent == 0 || workers.Count < 2)
         {
@@ -46,40 +46,7 @@ public sealed partial class Match
         _tickEvents.Add(new PeopleWalkedOut(_tick, side, HqPlaceOf(side), count, wish?.Good, mood.WishAmount));
     }
 
-    /// <summary><paramref name="unit"/> puts down what it does, comes out if it is in a crew, and remembers both.</summary>
-    private void WalkOut(UnitState unit)
-    {
-        if (unit.NeedTrip is { Crew.IsNone: false } trip)
-        {
-            EndNeedTrip(unit, trip); // It is out of its crew only to eat.
-        }
-
-        InterruptedWork work;
-        if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
-        {
-            // The building it lies in is not where it works.
-            work = hurt.Work ?? new InterruptedWork([]);
-            hurt.Work = null;
-            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
-            {
-                LeaveBuilding(unit, bed);
-            }
-        }
-        else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
-        {
-            work = new InterruptedWork([new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f))]);
-            LeaveBuilding(unit, building);
-        }
-        else
-        {
-            work = RememberWork(unit);
-        }
-
-        ClearOrders(unit);
-        unit.Queue.Clear();
-        unit.Mover.Stop(this);
-        unit.Protest = new ProtestState(work);
-    }
+    private void WalkOut(UnitState unit) => unit.Protest = new ProtestState(CallOut(unit));
 
     /// <summary>One tick of somebody who walked out: to the HQ, and after a while on to a Commons if there is one.</summary>
     private void TickProtest(UnitState unit, ProtestState protest)
@@ -118,17 +85,20 @@ public sealed partial class Match
     /// <summary>True for one that walked out, inside a building or not.</summary>
     internal bool HasWalkedOut(EntityId id) => (_unitsById.TryGetValue(id, out UnitState? unit) ? unit : _unitsInside.Find(inside => inside.Id == id)) is { Protest: not null };
 
+    /// <summary>True for one that walked out or was hired away.</summary>
+    private bool HasLeftWork(EntityId id) => HasWalkedOut(id) || IsHiredAway(id);
+
     internal int CountWalkedOut(SideId side) => EveryUnit().Count(unit => unit.Side == side && unit.IsAlive && unit.Protest != null);
 
-    /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out.</summary>
+    /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out or were hired away.</summary>
     private MatchOrder? ForThoseAtWork(MatchOrder order)
     {
-        if (order.Units.Count == 0 || MoodOf(order.Side) is not { IsWalkout: true } || !order.Units.Any(HasWalkedOut))
+        if (order.Units.Count == 0 || (_story == null && MoodOf(order.Side) is not { IsWalkout: true }) || !order.Units.Any(HasLeftWork))
         {
             return order;
         }
 
-        EntityId[] left = [.. order.Units.Where(id => !HasWalkedOut(id))];
+        EntityId[] left = [.. order.Units.Where(id => !HasLeftWork(id))];
         return left.Length == 0 ? null : order with { Units = left };
     }
 
@@ -198,25 +168,20 @@ public sealed partial class Match
         TakeUp(unit, protest.Work);
     }
 
+    /// <summary>Takes <paramref name="people"/> out of the match alive, wherever they are. What they carry stays.</summary>
+    private void TakeOut(List<UnitState> people)
+    {
+        foreach (UnitState unit in people)
+        {
+            TakeOutOfMatch(unit);
+        }
+    }
+
     /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those whose mood takes them.</summary>
     private void Leave(SideId side, List<UnitState> people)
     {
         System.Numerics.Vector3 from = HqPlaceOf(side);
-        foreach (UnitState unit in people)
-        {
-            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? inside))
-            {
-                LeaveBuilding(unit, inside);
-            }
-
-            ClearOrders(unit);
-            DropCargoOf(unit);
-            ReturnStolen(unit);
-            unit.Mover.Disable(this);
-            _units.Remove(unit);
-            _places.Change();
-            _unitsById.Remove(unit.Id);
-        }
+        TakeOut(people);
 
         int[] joined = new int[_sides.Count];
         foreach (UnitState _ in people)
@@ -238,6 +203,23 @@ public sealed partial class Match
                 _tickEvents.Add(new PeopleJoined(_tick, host, HqPlaceOf(host), side, joined[(int)host]));
             }
         }
+    }
+
+    /// <summary><paramref name="unit"/> puts down what isn't its own and is no Unit of the match any more.</summary>
+    private void TakeOutOfMatch(UnitState unit)
+    {
+        if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? inside))
+        {
+            LeaveBuilding(unit, inside);
+        }
+
+        ClearOrders(unit);
+        DropCargoOf(unit);
+        ReturnStolen(unit);
+        unit.Mover.Disable(this);
+        _units.Remove(unit);
+        _places.Change();
+        _unitsById.Remove(unit.Id);
     }
 
     /// <summary>The building of a rival of <paramref name="side"/> where one who left it arrives: newcomers come to it for free, its Side is at a step that takes them and has a bed and room for one; null when there is none.</summary>

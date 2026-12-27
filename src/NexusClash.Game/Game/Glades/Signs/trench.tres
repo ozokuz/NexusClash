@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Id = "trench"
+DisplayName = "A trench"
+Meaning = "It runs straight through the Cover and is half grown over. Something came down here, and ticks."

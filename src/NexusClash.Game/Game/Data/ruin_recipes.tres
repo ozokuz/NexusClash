@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="RecipeCatalogResource" format=3]
+
+[ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="mould_steel"]
+script = ExtResource("2")
+Factory = "mould_steel"
+OutputGood = "steel"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"ore": 4, "coal": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="mould_clothes"]
+script = ExtResource("2")
+Factory = "mould_clothes"
+OutputGood = "clothes"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"fibre": 3, "herbs": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="mould_engines"]
+script = ExtResource("2")
+Factory = "mould_engines"
+OutputGood = "engines"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"ore": 6, "coal": 3, "crystal": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="road_lamp"]
+script = ExtResource("2")
+Factory = "road_lamp"
+Inputs = Dictionary[String, int]({"coal": 1})
+CycleSeconds = 60.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ruin_well"]
+script = ExtResource("2")
+Factory = "ruin_well"
+OutputGood = "water"
+OutputAmount = 2
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ruin_garden"]
+script = ExtResource("2")
+Factory = "ruin_garden"
+OutputGood = "herbs"
+OutputAmount = 2
+CycleSeconds = 15.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ruin_machine"]
+script = ExtResource("2")
+Factory = "ruin_machine"
+OutputGood = "instruments"
+OutputAmount = 1
+CycleSeconds = 90.0
+Modes = PackedStringArray("long_combined")
+
+[resource]
+script = ExtResource("1")
+Recipes = Array[Resource]([SubResource("mould_steel"), SubResource("mould_clothes"), SubResource("mould_engines"), SubResource("road_lamp"), SubResource("ruin_well"), SubResource("ruin_garden"), SubResource("ruin_machine")])

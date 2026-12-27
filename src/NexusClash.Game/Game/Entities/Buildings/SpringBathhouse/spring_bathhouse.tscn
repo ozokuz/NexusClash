@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/kettle_spring.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/kettle_spring_water.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/kettle_bathhouse.glb" id="m2"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(4, 2.6, 4)
+
+[node name="SpringBathhouse" instance=ExtResource("1")]
+_footprintSize = Vector2(4, 4)
+
+[node name="HitBody" parent="." index="0"]
+position = Vector3(0, 1.3, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+position = Vector3(0, 3.2, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("m0")]
+
+[node name="Water" parent="OperationalVisuals" instance=ExtResource("m1")]
+
+[node name="Bathhouse" parent="OperationalVisuals" instance=ExtResource("m2")]
+position = Vector3(0.63, 0, 0.5)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+position = Vector3(0, 0, 2.2)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.2)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -2.2)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, 2.2, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, -2.2, 0.06, 0)

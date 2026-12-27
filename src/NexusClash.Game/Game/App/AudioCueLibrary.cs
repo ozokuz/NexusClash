@@ -37,6 +37,16 @@ public sealed partial class AudioCueLibrary : Resource
     [Export] public AudioStream? DustBreaks { get; set; }
     [Export] public AudioStream? TierGrown { get; set; }
     [Export] public AudioStream? RivalTier { get; set; }
+    [Export] public AudioStream? EventCall { get; set; }
+    [Export] public AudioStream? EventOver { get; set; }
+    [Export] public AudioStream? GroundStrike { get; set; }
+    [Export] public AudioStream? TestBang { get; set; }
+    [Export] public AudioStream? Rumour { get; set; }
+    [Export] public AudioStream? GladeOpens { get; set; }
+    [Export] public AudioStream? GladeWakes { get; set; }
+    [Export] public AudioStream? ForbiddenOpens { get; set; }
+    [Export] public AudioStream? Neighbours { get; set; }
+    [Export] public AudioStream? RelicRings { get; set; }
 
     public AudioStream? Get(AudioCue cue)
     {
@@ -70,6 +80,16 @@ public sealed partial class AudioCueLibrary : Resource
             AudioCue.DustBreaks => DustBreaks,
             AudioCue.TierGrown => TierGrown,
             AudioCue.RivalTier => RivalTier,
+            AudioCue.EventCall => EventCall,
+            AudioCue.EventOver => EventOver,
+            AudioCue.GroundStrike => GroundStrike,
+            AudioCue.TestBang => TestBang,
+            AudioCue.Rumour => Rumour,
+            AudioCue.GladeOpens => GladeOpens,
+            AudioCue.GladeWakes => GladeWakes,
+            AudioCue.ForbiddenOpens => ForbiddenOpens,
+            AudioCue.Neighbours => Neighbours,
+            AudioCue.RelicRings => RelicRings,
             _ => null
         };
     }

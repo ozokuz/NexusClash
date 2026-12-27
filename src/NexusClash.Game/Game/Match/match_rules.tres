@@ -14,6 +14,9 @@
 [ext_resource type="Resource" path="res://Game/Data/industry_recipes.tres" id="13"]
 [ext_resource type="Resource" path="res://Game/Data/household_recipes.tres" id="14"]
 [ext_resource type="Resource" path="res://Game/Data/metal_recipes.tres" id="15"]
+[ext_resource type="Resource" path="res://Game/Data/research_recipes.tres" id="research_recipes"]
+[ext_resource type="Resource" path="res://Game/Data/ruin_recipes.tres" id="ruin_recipes"]
+[ext_resource type="Resource" path="res://Game/Data/company_recipes.tres" id="company_recipes"]
 
 [sub_resource type="Resource" id="metal_vent_recipe"]
 script = ExtResource("2")
@@ -267,9 +270,14 @@ EatersPerGatherer = 5
 StormBellSeconds = 60.0
 StormShelterSeconds = 240.0
 OfferStockFactor = 2
+HelpWorkers = 4
+WorkersPerHelper = 3
+HelpLoadsToSpare = 2
 FoodWarnings = 2
 CareLowShare = 0.5
 CareHqShare = 0.25
+JamSeconds = 6.0
+SitesAtOnce = 3
 
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")
@@ -329,6 +337,19 @@ ObstacleCellsPerShape = 480
 ObstacleClearanceCells = 3
 ObstacleShapes = PackedVector3Array(3, 2, 3, 3, 3, 7, 7, 3, 3)
 ObstacleMiddleBandSharpness = 16.0
+NeighbourPerMille = 800
+NearerPerMille = 1200
+MostClosedPerMille = 250
+MostCutOff = 6
+FairnessStepPerMille = 110
+ClosedSiteTries = 6
+ClosedTries = 3
+WiderHillsPercent = 80
+MostWiderHills = 2
+OpenMiddleRadius = 12.0
+HqRingAtPerMille = 900
+HqRingPerMille = 140
+MiddleRoomPerMille = 240
 
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")
@@ -445,7 +466,7 @@ UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
 AutomaticRecipes = Array[Resource]([SubResource("metal_vent_recipe"), SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_vent_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_vent_recipe"), SubResource("scrap_recipe"), SubResource("forge_vent_recipe"), SubResource("forge_recipe"), SubResource("melting_vent_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe"), SubResource("smithy_vent_recipe"), SubResource("smithy_recipe"), SubResource("shinies_recipe"), SubResource("wax_vent_recipe"), SubResource("wax_recipe")])
-SharedRecipes = Array[Resource]([ExtResource("13"), ExtResource("15"), ExtResource("14")])
+SharedRecipes = Array[Resource]([ExtResource("13"), ExtResource("15"), ExtResource("14"), ExtResource("research_recipes"), ExtResource("ruin_recipes"), ExtResource("company_recipes")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

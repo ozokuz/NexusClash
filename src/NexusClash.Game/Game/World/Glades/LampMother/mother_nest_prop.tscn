@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PartsProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Glades/PropPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/mother_nest.tscn" id="2"]
+
+[sub_resource type="Resource" id="egg_1"]
+script = ExtResource("part")
+Path = NodePath("Nest/Egg1")
+Until = PackedStringArray("take_eggs", "face")
+
+[sub_resource type="Resource" id="egg_2"]
+script = ExtResource("part")
+Path = NodePath("Nest/Egg2")
+Until = PackedStringArray("take_eggs", "face")
+
+[sub_resource type="Resource" id="egg_3"]
+script = ExtResource("part")
+Path = NodePath("Nest/Egg3")
+Until = PackedStringArray("take_eggs", "face")
+
+[sub_resource type="Resource" id="egg_4"]
+script = ExtResource("part")
+Path = NodePath("Nest/Egg4")
+Until = PackedStringArray("take_eggs", "face")
+
+[sub_resource type="Resource" id="egg_5"]
+script = ExtResource("part")
+Path = NodePath("Nest/Egg5")
+Until = PackedStringArray("take_eggs", "face", "leave_one")
+
+[node name="MotherNestProp" type="Node3D"]
+script = ExtResource("1")
+_parts = [SubResource("egg_1"), SubResource("egg_2"), SubResource("egg_3"), SubResource("egg_4"), SubResource("egg_5")]
+
+[node name="Nest" parent="." instance=ExtResource("2")]

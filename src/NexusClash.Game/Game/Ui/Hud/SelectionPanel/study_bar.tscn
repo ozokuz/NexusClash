@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/StudyBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="StudyBar" type="VBoxContainer" node_paths=PackedStringArray("_title", "_progress", "_progressFill", "_button")]
+visible = false
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_title = NodePath("Title")
+_progress = NodePath("Progress")
+_progressFill = NodePath("Progress/Fill")
+_button = NodePath("Tree")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="Progress" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Fill" type="Panel" parent="Progress"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"BarFillProgress"
+
+[node name="Tree" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Tree/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Choose what to study"
+
+[connection signal="pressed" from="Tree" to="." method="OnPressed"]
+
+[editable path="Tree"]

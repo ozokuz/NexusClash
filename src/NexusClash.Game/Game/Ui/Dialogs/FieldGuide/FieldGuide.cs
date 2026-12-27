@@ -165,6 +165,48 @@ public sealed partial class FieldGuide : CanvasLayer
             + "The others are Dust. Only a Watchtower with its lamp lit sees far, and everybody sees it. "
             + "There is no Wood: Petrified Wood takes its place.",
             "LongAir"),
+        new("Long Combined: research",
+            "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press K for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
+            + "The crew makes Knowledge out of its time. When that is enough, haulers bring the Goods it costs, and you know it. What you know is never lost, but if the hall falls, all notes in it are.\n\n"
+            + "Most Technologies name a deed, such as to lose Units in a Storm. Once you did it, you have the Breakthrough: what is left to pay costs {Colony.Research.BreakthroughPerMille:permille} less. Deeds count from the first minute, so read them early.\n\n"
+            + "Some Technologies are a fork. Begin one, and the other is closed to you for good, with all that needs it. The screen asks you first.",
+            "LongResearch"),
+        new("Long Combined: more ways to learn",
+            "Others hear how much you learn, but only forks and the last Technologies by name. Watch what a rival has from a Technology for {Colony.Research.Hearsay.Seconds} seconds: this Hearsay makes it {Colony.Research.Hearsay.PerMille:permille} cheaper. A second Side saves as much again.\n\n"
+            + "A crew can also copy a Paper on what you know, to trade. One brought to your own hall counts as Hearsay. An Archive Vault keeps copies, so your notes survive.\n\n"
+            + "A Field Laboratory finds samples at strange places, for your hall. An Observatory with an open dome learns from every Omen and Storm. A Testing Range uses up Ammo, Mana or Engines, loudly.\n\n"
+            + "A Great Study Hall studies two Technologies at once, with power and comforts.",
+            "LongLearning"),
+        new("Long Combined: Industry and Logistics",
+            "Swing Crews lets one crew serve two workshops. A Great Wheel drives buildings for nothing, but lock it in a Storm. A Boiler House burns anything, and may crack in the red. A Deep Pit in a used-up Deposit gives a little while Planks come. A Powder Charge blows up a rock.\n\n"
+            + "Standard Patterns makes copies cheap, but one badly damaged stops all. A Master’s workshop is slow, with batches twice as big.\n\n"
+            + "At Waystations haulers pass Goods on. Tracks are free for Carts, until it rains. Hoists lift Goods up a Cliff, balloons fly them in the Calm, and a pipe brings one that flows. Convoys leave by the clock. "
+            + "Buildings around a Common Store share all that is in it. A Rush Order sends everybody to one building, once between two Storms.",
+            "LongKnowHow"),
+        new("Long Combined: Survival and Exploration",
+            "With Ration Cards you choose at the HQ how much everybody gets: Short saves food, a Feast lifts the mood. You can change it only in the Calm.\n\n"
+            + "A cellar under a building hides four people. Its hatch stays shut until the Storm is over. A Storm Pole stores Lightning and a Storm Basin rain, but a Worker has to go out and empty them. Or build Lee Walls: behind one, work goes on in the Storm. Look which way the wind blows.\n\n"
+            + "A Field Camp shelters eight people anywhere, and gives back all it cost when taken down.\n\n"
+            + "The crew of a Sounding Line hears which Deposits lie buried around it, farther away with each strike, and can dig one of them open. Everybody hears the strikes.",
+            "LongSurvival"),
+        new("Long Combined: living with the Storm",
+            "Storm Harvest lets you sow stormweed on any bare ground. It grows only in a Storm and out in the open. When the Storm ends it is ripe, as food or as fuel for a Generator, and rots in a minute or two.\n\n"
+            + "A Weather Engine has a lever for each Storm. Bring its Omen at once, hold it back, or make it worse in one half of the Map. Everybody hears who it was.\n\n"
+            + "Under a Great Dome there is never a Storm, as long as it has power and isn’t badly damaged.\n\n"
+            + "With Stretcher Teams your Units lie wounded instead of dying. Send a Worker before their time runs out: it carries them to a bed or a Field Camp. Medicine makes them whole there, or Parts if they are Robots.",
+            "LongStormMasters"),
+        new("Long Combined: Statecraft",
+            "With Standing Contracts you can promise Goods in an offer. You get half of the price at once, and the Goods are due before the next Storm. If you are late, that Side pays you nothing in advance until you have kept your word often enough.\n\n"
+            + "Border Stones draw a line that everybody has on the Map. It keeps nobody out, but you are told who crosses it, and it is remembered whose fighters did so first.\n\n"
+            + "After that comes a fork. A Standing Army gives fighters a post at a Road Gate, a Waystation or a Front Depot. They come back to it by themselves and get what they need there, but eat for two.\n\n"
+            + "Or call a Citizen Levy at the HQ, once between two Storms: all Workers at home fight for two minutes. Their weapons are empty at first, so keep shots in your stores.",
+            "LongStatecraft"),
+        new("Long Combined: rivals and neighbours",
+            "Paid Ears lets you pay for an ear in a rival’s building that you see. It tells you what lies there and what is made or studied, until somebody finds it. With Letters of Marque your fighters drive an enemy Cart home with its load, while its owner sees where it goes.\n\n"
+            + "A Free Port opens a Market Post to all. Any two others can trade there, a part of it stays with you, and nobody can do harm in its circle.\n\n"
+            + "At an Assembly Table you call all Sides to a vote on one law. It holds until the next Storm, and everybody hears who breaks it.\n\n"
+            + "Daughter Colony makes your second HQ a colony. It begins at the first Tier, and one closed way of a fork can be open there.",
+            "LongNeighbours"),
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
@@ -270,6 +312,7 @@ public sealed partial class FieldGuide : CanvasLayer
     {
         _pages.Clear();
         AddPages(_firstPages);
+        AddPages(WildPages());
         foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
         {
             if (faction.GuidePage is FieldGuidePageDefinition page)
@@ -282,12 +325,13 @@ public sealed partial class FieldGuide : CanvasLayer
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
-    /// <summary>What a page may name: the mode with a colony ("Colony"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building and Unit by its id.</summary>
+    /// <summary>What a page may name: the mode with a colony ("Colony"), the one where nobody fights ("Market"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building and Unit by its id.</summary>
     private static List<(string Name, GodotObject Source)> NumbersOf()
     {
         List<(string Name, GodotObject? Source)> named =
         [
             ("Colony", MatchConfig.AvailableModes.FirstOrDefault(mode => mode.Tiers != null)),
+            ("Market", MatchConfig.AvailableModes.FirstOrDefault(mode => mode.Glades?.Survey != null)),
             ("Robots", MatchConfig.AvailableFactions.FirstOrDefault(faction => faction.Mood != null)),
             ("WithAir", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Storm != null && !world.Modes.Any(mode => mode.Air != null))),
             ("Air", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Air != null)),

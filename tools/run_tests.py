@@ -69,21 +69,49 @@ class Shard:
     """Namespaces under NexusClash.Tests; an empty tuple takes every test no other shard takes."""
 
 
-# Balanced by time, about 35 to 45 s of tests each. The slowest sets how long the suite takes, so
-# split one that grows well past the others.
+# Balanced by time, up to three minutes each on ten cores. The slowest sets how long the
+# suite takes, so split one that grows well past the others.
 SHARDS = (
     Shard("lan", ("Systems.Lan.",)),
     Shard("lan-a-to-g", tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFG")),
     Shard("replays", ("Systems.Replays.",)),
-    # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
+    # A new namespace of the HUD falls into ui-other until it is named here.
     Shard("ui-other", ("Ui.",)),
+    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
+    Shard(
+        "hud-parts",
+        tuple(
+            f"Ui.Hud.{part}."
+            for part in (
+                "Auctions",
+                "BuildBar",
+                "Deals",
+                "Glades",
+                "IdleFinder",
+                "MapEvents",
+                "Market",
+                "Minimap",
+                "Peoples",
+                "Playback",
+                "Reasons",
+                "Rivals",
+                "RuleStates",
+                "Schemes",
+                "Shocks",
+                "Spectator",
+                "TopStrip",
+                "Weather",
+            )
+        ),
+    ),
+    # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
     Shard("ui-screens", ("Ui.Screens.",)),
     Shard("player", ("Player.",)),
     Shard("rest", ()),
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
-# A shard takes a minute or two.
+# A shard takes two to three minutes.
 SHARD_LIMIT_SECONDS = 600
 # When its Godot crashes, gdUnit4's test host reads the closed pipe in a loop forever. After a
 # normal exit of Godot the test host needs a few seconds to write its results.

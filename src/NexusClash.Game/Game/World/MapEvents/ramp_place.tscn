@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/RampPlace.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Bridge/bridge.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/price_tag.tscn" id="3"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(5, 0.5, 4.5)
+
+[node name="RampPlace" type="Node3D" node_paths=PackedStringArray("_bridge", "_slope", "_rest", "_blocks", "_board", "_bars", "_sign")]
+script = ExtResource("1")
+_bridge = NodePath("Bridge")
+_slope = NodePath("Slope")
+_rest = NodePath("Bridge/Rest")
+_blocks = NodePath("Bridge/Blocks")
+_board = NodePath("Bridge/Board")
+_bars = [NodePath("Bridge/Board/Bar1"), NodePath("Bridge/Board/Bar2"), NodePath("Bridge/Board/Bar3"), NodePath("Bridge/Board/Bar4")]
+_sign = NodePath("Sign")
+
+[node name="Bridge" parent="." instance=ExtResource("2")]
+
+[node name="Slope" type="Node3D" parent="."]
+
+[node name="HitBody" type="StaticBody3D" parent="Slope"]
+rotation_degrees = Vector3(26.565, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Slope/HitBody"]
+shape = SubResource("hit")
+
+[node name="Sign" parent="." instance=ExtResource("3")]
+position = Vector3(0, 4.5, 0)
+
+[editable path="Bridge"]

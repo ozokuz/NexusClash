@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/narrow_lane.tres" id="narrow_lane"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/GreenHeart/heart_prop.tscn" id="heart_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="Card"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/wet_week.svg" id="wet_week"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="MovePrice"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/LowerSideCostDefinition.cs" id="LowerSideCost"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "stone"
+Amount = 20
+OtherwiseGood = "planks"
+OtherwiseAmount = 16
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "stream"
+DisplayName = "Move the stream"
+Description = "It sleeps, and what it had grown over is free. Sides can pay together, and each that paid gets {Effects.0.Claims} Claim."
+Crew = 0
+LeastShare = 5
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "rations"
+Amount = 10
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"wood": 45})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "garden"
+DisplayName = "Give it a garden"
+Description = "It gives you {Effects.0.Goods.wood} Wood before it closes again."
+Crew = 0
+Price = [SubResource("choices_1_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 1
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"wood": 25})
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "cut"
+DisplayName = "Take a branch"
+Description = "{Effects.0.Goods.wood} Wood, for your trouble."
+Crew = 0
+Price = [SubResource("choices_2_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_2_effects_0")]
+
+[sub_resource type="Resource" id="atopen_0_card_effects_0"]
+script = ExtResource("MovePrice")
+PerMille = 700
+
+[sub_resource type="Resource" id="atopen_0_card"]
+script = ExtResource("Card")
+Id = "heart_beats"
+DisplayName = "The Green Heart beats"
+Description = "Wood grows everywhere, so it is cheaper."
+StatusText = "The Green Heart beats: cheaper"
+Icon = ExtResource("wet_week")
+Target = 2
+Effects = [SubResource("atopen_0_card_effects_0")]
+Seconds = 300
+
+[sub_resource type="Resource" id="atopen_0"]
+script = ExtResource("PlayCardFor")
+Whose = 5
+Good = "wood"
+Card = SubResource("atopen_0_card")
+
+[sub_resource type="Resource" id="atopen_1_card_effects_0"]
+script = ExtResource("LowerSideCost")
+Cost = 7
+PerMille = 1500
+
+[sub_resource type="Resource" id="atopen_1_card"]
+script = ExtResource("Card")
+Id = "heart_grows"
+DisplayName = "Everything is overgrown"
+Description = "Free ground is hard to find while the Heart beats, so Charters are dearer."
+StatusText = "Overgrown: Charters are dearer"
+Icon = ExtResource("wet_week")
+Target = 4
+Effects = [SubResource("atopen_1_card_effects_0")]
+Seconds = 300
+
+[sub_resource type="Resource" id="atopen_1"]
+script = ExtResource("PlayCardFor")
+Whose = 5
+Card = SubResource("atopen_1_card")
+
+[resource]
+script = ExtResource("Glade")
+Id = "green_heart"
+DisplayName = "The Green Heart"
+Description = "A heart as big as a house beats in a cage of roots. With every beat something grows somewhere."
+Danger = 3
+Sign = ExtResource("narrow_lane")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("heart_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2")]
+AtOpen = [SubResource("atopen_0"), SubResource("atopen_1")]

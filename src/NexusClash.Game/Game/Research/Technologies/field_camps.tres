@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/field_camps.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have {Amount} Units caught in the open by one Storm and alive at its end"
+Kind = 27
+Amount = 3
+Tally = 1
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("field_camp")
+
+[resource]
+script = ExtResource("1")
+Id = "field_camps"
+DisplayName = "Field Camps"
+Description = "You can pitch a Field Camp anywhere outside: a tent for eight people in a Storm, with a little food. It packs up again for all it cost."
+Icon = ExtResource("2")
+Branch = 3
+Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="GladeTenantDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="CreatureTask"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="atopen_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 3
+Reach = 8.0
+
+[sub_resource type="Resource" id="atopen_0"]
+script = ExtResource("SendCreature")
+Unit = "king_subject"
+Count = 3
+From = 0
+Task = SubResource("atopen_0_task")
+
+[sub_resource type="Resource" id="bothers_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="bothers_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("bothers_0_task")
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "rations"
+Amount = 8
+OtherwiseGood = "meat"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("GivePeople")
+Count = 1
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "feed_them"
+DisplayName = "Feed them"
+Description = "One of them stays with you, and the others go home. The rest is left as it was."
+Crew = 1
+Seconds = 15
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"planks": 10, "tools": 2})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "chase_them_off"
+DisplayName = "Chase them off"
+Description = "{Effects.0.Goods.planks} Planks and {Effects.0.Goods.tools} Tools, most of them yours. The rest is left as it was."
+Crew = 0
+BeatsCreatures = true
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0")]
+
+[resource]
+script = ExtResource("GladeTenant")
+Id = "hungry_robbers"
+DisplayName = "Three hungry robbers"
+Description = "They live in the bushes and carry off your tools at night, so everything takes twice as long. They hit back, not very well."
+Tags = PackedStringArray("robbers")
+Value = -1
+TimePercent = 200
+AtOpen = [SubResource("atopen_0")]
+Bothers = [SubResource("bothers_0")]
+Choices = [SubResource("choices_0"), SubResource("choices_1")]

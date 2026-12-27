@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheHeir/heir_suitcase.glb" id="1"]
+
+[node name="HeirSuitcase" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="LookPoint" type="Marker3D" parent="."]
+position = Vector3(0.6, 0, 0)

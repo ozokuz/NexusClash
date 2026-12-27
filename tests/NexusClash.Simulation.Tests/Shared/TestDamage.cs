@@ -37,9 +37,14 @@ internal static class TestDamage
         Attacker(Wrecker, damage: 100_000_000, interval: 1f, magazine: 1),
     ];
 
-    /// <summary><paramref name="definitions"/> with the Striker and Wrecker added.</summary>
-    public static MatchDefinitions WithAttackers(MatchDefinitions definitions) =>
-        definitions.With(units: [.. definitions.Units, .. Attackers]);
+    /// <summary><paramref name="definitions"/> with the Striker and Wrecker added. In a mode without Ammo they fire whatever others do there.</summary>
+    public static MatchDefinitions WithAttackers(MatchDefinitions definitions)
+    {
+        DefinitionId ammo = definitions.Goods.Any(good => good.Id == ShippedGoods.Ammo)
+            ? ShippedGoods.Ammo
+            : definitions.Units.Select(unit => unit.Weapon?.Magazine?.Good).OfType<DefinitionId>().First();
+        return definitions.With(units: [.. definitions.Units, .. Attackers.Select(unit => unit with { Weapon = unit.Weapon! with { Magazine = unit.Weapon.Magazine! with { Good = ammo } } })]);
+    }
 
     /// <summary>
     /// Deals exactly <paramref name="amount"/> damage to Unit or building <paramref name="target"/>:
@@ -91,7 +96,7 @@ internal static class TestDamage
     /// tick, so no Unit a test did not ask for stays in the match. After the match has ended no
     /// order applies, so they stay then.
     /// </summary>
-    private static void RemoveStrikers(Match match, IReadOnlyList<EntityId> strikers)
+    internal static void RemoveStrikers(Match match, IReadOnlyList<EntityId> strikers)
     {
         if (match.Outcome.IsOver)
         {
@@ -203,6 +208,11 @@ internal static class TestDamage
         }
 
         BuildingState building = match.GetBuilding(target);
+        if (match.Definitions.GetBuilding(building.Definition).KnowHow?.Roof != null)
+        {
+            return (building.Side, building.Position, 1.5f); // One stands under it.
+        }
+
         float half = MathF.Max(building.Footprint.X, building.Footprint.Y) * 0.5f;
         return (building.Side, building.Position, half + 1.5f);
     }

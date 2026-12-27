@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="Burden"]
+[ext_resource type="Script" path="res://Game/Glades/RelicDefinition.cs" id="Relic"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/GivePowerDefinition.cs" id="GivePower"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/WarmThoseNearDefinition.cs" id="WarmThoseNear"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/ShineForAllDefinition.cs" id="ShineForAll"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/BurnWhenDroppedDefinition.cs" id="BurnWhenDropped"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/pocket_star.tscn" id="pocket_star"]
+
+[sub_resource type="Resource" id="relic_powers_0"]
+script = ExtResource("GivePower")
+Power = 120
+Reach = 8
+
+[sub_resource type="Resource" id="relic_powers_1"]
+script = ExtResource("WarmThoseNear")
+Cells = 6
+
+[sub_resource type="Resource" id="relic_powers_2"]
+script = ExtResource("ShineForAll")
+
+[sub_resource type="Resource" id="relic_powers_3"]
+script = ExtResource("BurnWhenDropped")
+Cells = 2
+Damage = 10
+Seconds = 6
+
+[sub_resource type="Resource" id="relic"]
+script = ExtResource("Relic")
+Powers = [SubResource("relic_powers_0"), SubResource("relic_powers_1"), SubResource("relic_powers_2"), SubResource("relic_powers_3")]
+StealSeconds = 20
+
+[resource]
+script = ExtResource("Burden")
+Id = "pocket_star"
+DisplayName = "Pocket Star"
+Description = "A spark of the star in a lantern. At your building it makes {Relic.Powers.0.Power} power, and feeds what stands within {Relic.Powers.0.Reach} cells like a Pylon. Wherever it is, no Storm harms anybody within {Relic.Powers.1.Cells} cells. Everybody always sees where it is, and when its carrier dies it burns there for {Relic.Powers.3.Seconds} seconds."
+Pace = 0.6
+Relic = SubResource("relic")
+Scene = ExtResource("pocket_star")

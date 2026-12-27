@@ -14,6 +14,8 @@ public sealed class MapDraft
 {
     private readonly List<GeneratedCluster> _clusters = new();
     private readonly List<GeneratedObstacle> _obstacles = new();
+    private readonly List<ReservedPlace> _reserved = new();
+    private readonly Dictionary<(int Cells, int ClearCells, bool IsClosed), List<Vector3>> _groundFor = new();
     private int[] _hqCells = [];
     private GroundDistanceField[] _hqFields = [];
 
@@ -41,6 +43,30 @@ public sealed class MapDraft
 
     public IReadOnlyList<GeneratedCluster> Clusters => _clusters;
     public IReadOnlyList<GeneratedObstacle> Obstacles => _obstacles;
+
+    /// <summary>The places kept free, which nothing else may stand on.</summary>
+    public IReadOnlyList<ReservedPlace> Reserved => _reserved;
+
+    /// <summary>The number of the next set of <see cref="Reserved"/> places.</summary>
+    public int NextReservedSet { get; private set; }
+
+    /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer.</summary>
+    public int ClosedPerMille { get; init; } = 1000;
+
+    /// <summary>True when this try is given up at once without room for the closed places that matter most and a ground of each kind there has to be. When all tries were, the Map is made without closed places.</summary>
+    public bool NeedsClosed { get; init; }
+
+    /// <summary>How wide its hills are, in percent of what they are otherwise. A try after many without room for closed places has fewer and wider ones, as tall and with as much high ground.</summary>
+    public int HillPercent { get; init; } = 100;
+
+    /// <summary>How far round the middle of the Map no hill stands, in metres. The middle is about as far from everybody, so that is where such a try has its best chance of a place that is fair for all.</summary>
+    public float OpenMiddle { get; init; }
+
+    /// <summary>How many of the kinds of places there should be had no room with these HQs.</summary>
+    public int MissingPlaces { get; set; }
+
+    /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
+    public PlaceShortage Shortage { get; set; }
 
     /// <summary>
     /// Optional override of each cell's Elevation level (0 = base, higher = High ground), for
@@ -78,17 +104,63 @@ public sealed class MapDraft
     {
         ArgumentNullException.ThrowIfNull(cells);
         _hqCells = (int[])cells.Clone();
-        RefreshHqFields();
+        MeasureFromHqs();
     }
 
     /// <summary>Recomputes the HQ distance fields after a stage changed walkability.</summary>
     public void RefreshHqFields()
+    {
+        _groundFor.Clear();
+        MeasureFromHqs();
+    }
+
+    /// <summary>The spots whose ground could hold a place of <paramref name="rules"/>, whoever and whatever stands there. They are looked for once, however often the HQs move.</summary>
+    internal IReadOnlyList<Vector3> GroundFor(PlaceSetRules rules, Func<List<Vector3>> find)
+    {
+        (int, int, bool) kind = (rules.Cells, rules.ClearCells, rules.IsClosed);
+        if (!_groundFor.TryGetValue(kind, out List<Vector3>? spots))
+        {
+            spots = find();
+            _groundFor[kind] = spots;
+        }
+
+        return spots;
+    }
+
+    private void MeasureFromHqs()
     {
         _hqFields = new GroundDistanceField[_hqCells.Length];
         for (int i = 0; i < _hqCells.Length; i++)
         {
             _hqFields[i] = GroundDistanceField.From(Terrain, _hqCells[i]);
         }
+    }
+
+    /// <summary>Keeps the places of one more set free.</summary>
+    internal void Reserve(IReadOnlyList<ReservedPlace> set)
+    {
+        _reserved.AddRange(set);
+        NextReservedSet++;
+    }
+
+    /// <summary>Gives the places of set <paramref name="set"/> back.</summary>
+    internal void Release(int set) => _reserved.RemoveAll(place => place.Set == set);
+
+    /// <summary>Gives all places back, for a Map whose HQs move.</summary>
+    internal void ReleaseAll() => _reserved.Clear();
+
+    /// <summary>True when a footprint of these half-extents round <paramref name="center"/> would share ground with a place that is kept free.</summary>
+    internal bool IsReserved(Vector3 center, float halfX, float halfZ)
+    {
+        foreach (ReservedPlace place in _reserved)
+        {
+            if (place.Overlaps(center, halfX + place.WayRound, halfZ + place.WayRound))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void AddCluster(GeneratedCluster cluster) => _clusters.Add(cluster);

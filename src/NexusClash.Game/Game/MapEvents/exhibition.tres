@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/ShowInSecretDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveMedalDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card_script"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MedalGoodDefinition.cs" id="effect_script"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/show_in_secret_board.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/exhibition_prop.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/exhibition.svg" id="icon"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Amount = 5
+Board = ExtResource("5")
+
+[sub_resource type="Resource" id="medal_effect"]
+script = ExtResource("effect_script")
+PerMille = 1200
+
+[sub_resource type="Resource" id="medal_card"]
+script = ExtResource("card_script")
+Id = "exhibition_medal"
+DisplayName = "Medal of the Exhibition"
+Description = "What this Side makes of the Good on the medal sells for {Effects.0.PerMille:change} more, for the rest of the match."
+StatusText = "Medal"
+Icon = ExtResource("icon")
+Target = 4
+Effects = [SubResource("medal_effect")]
+
+[sub_resource type="Resource" id="medal"]
+script = ExtResource("3")
+Card = SubResource("medal_card")
+
+[resource]
+script = ExtResource("1")
+Id = "exhibition"
+DisplayName = "The Exhibition"
+Icon = ExtResource("icon")
+Prop = ExtResource("6")
+RumourText = "Judges want to see something they haven't seen today. Each Side shows them one crate of {Contest.Amount} of one Good, under a cloth."
+TaskText = "The Good that normally costs most wins, but only if nobody else shows the same. Rivals see that you brought something, not what. The judges keep it."
+PrizeText = "A medal: for the rest of the match, what you make of that Good sells for {Rewards.0.Card.Effects.0.PerMille:change} more."
+NobodyText = "The judges give the medal to themselves and leave."
+NobodyCameText = "Nobody showed anything."
+Kind = 1
+RumourSeconds = 60
+StaySeconds = 120
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+Rewards = [SubResource("medal")]
+RoughWorth = 450
+RoughWorkers = 1
+RoughCost = 250

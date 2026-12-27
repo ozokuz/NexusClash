@@ -16,7 +16,7 @@ public sealed partial class BuildBarView
     {
         IReadOnlyList<RoadPriceRecord> prices = PricesOf(card.Type, match, side);
         bool affordable = available is not GoodAmounts have || RoadTools.IsAffordable(prices, have);
-        card.Refresh(ShownPrice(prices, available)?.Goods ?? [], available, affordable, activeType == card.Type, goods: match?.Config.Goods, neededTier: LockedTier(match, side, card.Type));
+        card.Refresh(ShownPrice(prices, available)?.Goods ?? [], available, affordable, activeType == card.Type, goods: match?.Config.Goods, neededTier: LockOf(match, side, card.Type));
     }
 
     private static TooltipContent RoadTooltip(DefinitionId tool, GoodAmounts? available, MatchController? match)
@@ -27,7 +27,7 @@ public sealed partial class BuildBarView
         }
 
         IReadOnlyList<RoadPriceRecord> prices = PricesOf(tool, match, match.LocalSide);
-        bool isAtOnce = match.Config.PlayedFactionOf(match.LocalSide).Roads is { LaysAtOnce: true };
+        bool isAtOnce = match.Config.PlayedFactionOf(match.LocalSide).Roads is { LaysAtOnce: true } || tool == RoadTools.Track;
         List<string> body = [shown.Describe()];
         body.AddRange(prices.Select(price => $"{(price.Cells == 1 ? "Each cell" : $"Every {price.Cells} cells")}: {string.Join(" and ", price.Goods.Select(cost => $"{cost.Amount} {match.Config.Goods.GetDisplayName(cost.Good)}"))}."));
         if (RoadTools.KindOf(tool) != Simulation.Roads.RoadKind.None)

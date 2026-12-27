@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/LaterClockProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LaterClock/later_clock.tscn" id="2"]
+
+[node name="LaterClockProp" type="Node3D" node_paths=PackedStringArray("_turning", "_time")]
+script = ExtResource("1")
+_turning = [NodePath("Model/HandLong"), NodePath("Model/HandShort"), NodePath("Model/Time")]
+_speeds = PackedFloat32Array(220, 60, 25)
+_stopChoice = "stop"
+_time = NodePath("Model/Time")
+
+[node name="Model" parent="." instance=ExtResource("2")]

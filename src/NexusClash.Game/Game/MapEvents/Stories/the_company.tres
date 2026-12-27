@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CompanyStoryDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/Stories/CompanyStoryDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/MapEvents/the_company.tres" id="the_company"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_town.tres" id="company_town"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_shops.tres" id="company_shops"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_better_offer.tres" id="company_better_offer"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_bankrupt.tres" id="company_bankrupt"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_sells_plots.tres" id="company_sells_plots"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_leaves.tres" id="company_leaves"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheCompany/company_agent.tres" id="unit_company_agent"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheCompany/company_workshop.tres" id="building_company_workshop"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheCompany/company_works.tres" id="building_company_works"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheCompany/company_shop.tres" id="building_company_shop"]
+
+[resource]
+script = ExtResource("1")
+Id = "the_company"
+DisplayName = "The Company from Elsewhere"
+First = ExtResource("the_company")
+TownOpens = ExtResource("company_town")
+ShopsOpen = ExtResource("company_shops")
+BetterOffer = ExtResource("company_better_offer")
+Bankrupt = ExtResource("company_bankrupt")
+PlotsSold = ExtResource("company_sells_plots")
+Leaves = ExtResource("company_leaves")
+Agent = ExtResource("unit_company_agent")
+Workshop = ExtResource("building_company_workshop")
+Works = ExtResource("building_company_works")
+Shop = ExtResource("building_company_shop")
+PlotCells = 6
+WorkSeconds = 20
+Hands = 2
+Rent = 25
+RentGood = ""
+RentSeconds = 60
+LeastBetween = 1
+MostBetween = 1
+PlotReach = 16
+LongestWay = 40
+WorkersKept = 2

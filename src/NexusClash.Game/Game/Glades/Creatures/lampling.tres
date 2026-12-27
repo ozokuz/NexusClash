@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/lampling.tscn" id="lampling"]
+
+[resource]
+script = ExtResource("1")
+Id = "lampling"
+DisplayName = "Lampling"
+Description = "Hatched in your colony and thinks you are its mother. Fights near you and sees far in the dark."
+MaxHp = 160
+Speed = 3.2
+SightRange = 16.0
+InteractionReach = 1.25
+WeaponDamage = 14
+AttackInterval = 1.2
+AttackRange = 1.2
+PicksTargets = true
+EngageRange = 5.0
+EngageLeash = 10.0
+Radius = 0.25
+Height = 1.4
+Scene = ExtResource("lampling")

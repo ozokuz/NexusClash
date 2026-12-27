@@ -102,8 +102,8 @@ public sealed partial class Match
     /// <summary>True for a Cart that brings a part of <paramref name="deal"/>. Once it is over everything on its Carts goes home.</summary>
     private static bool IsInbound(DealState deal, CartState cart) => deal.End == null && cart.Load is GoodAmount load && load.Good == deal.Brings.Good;
 
-    /// <summary>True for a Cart in the yard of another Side.</summary>
-    private bool IsAbroad(CartState cart) => !cart.At.IsNone && _buildingsById.TryGetValue(cart.At, out BuildingState? yard) && yard.Side != cart.Side;
+    /// <summary>True for a Cart in the yard of another Side, or at an event.</summary>
+    private bool IsAbroad(CartState cart) => !cart.At.IsNone && (_buildingsById.TryGetValue(cart.At, out BuildingState? yard) ? yard.Side != cart.Side : TakerOf(cart.At) != null);
 
     /// <summary>Puts down or takes on what it can for <paramref name="deal"/> where <paramref name="cart"/> stands; true while it has to stay for that.</summary>
     private bool TryHandleForDeal(CartFleet fleet, CartState cart, DealState deal)
@@ -144,7 +144,7 @@ public sealed partial class Match
 
             cart.Activity = CartActivity.WaitsForRoom;
             EntityId home = NearestDepotWhere(fleet, cart, at => RoomToBring(at.Building, waits.Good) > 0);
-            if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(RoomToBring(home, waits.Good), SimMath.Min(fleet.Rules.Capacity, waits.Amount)), outOf: StoreRole.Guests) == 0)
+            if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(RoomToBring(home, waits.Good), SimMath.Min(LoadOf(fleet, cart), waits.Amount)), outOf: StoreRole.Guests) == 0)
             {
                 return true;
             }
@@ -158,7 +158,7 @@ public sealed partial class Match
             return false;
         }
 
-        int most = SimMath.Min(fleet.Rules.Capacity, lacks);
+        int most = SimMath.Min(LoadOf(fleet, cart), lacks);
         int lies = SimMath.Min(most, stores.FetchableAt(cart.At, deal.Brings.Good));
         cart.Filling += CartLookTicks * TickRate.TickSeconds;
         if (lies == 0 || (lies < most && cart.Filling < fleet.Rules.FillSeconds))
@@ -203,7 +203,7 @@ public sealed partial class Match
     /// <summary>The HQ or Depot of its Side nearest to <paramref name="cart"/> by road, among those <paramref name="isFit"/> says yes to; none when its road leads to none of them, and then it says so.</summary>
     private EntityId NearestDepotWhere(CartFleet fleet, CartState cart, System.Func<BuildingStores, bool> isFit)
     {
-        EntityId nearest = cart.At.IsNone ? QuickestDepotFor(fleet, cart, isFit, out bool hasAny) : NearestDepotByRoad(fleet, cart.Side, ClosedTo(cart), cart.At, isFit, out hasAny);
+        EntityId nearest = cart.At.IsNone || !_buildingsById.ContainsKey(cart.At) ? QuickestDepotFor(fleet, cart, isFit, out bool hasAny) : NearestDepotByRoad(fleet, cart.Side, ClosedTo(cart), cart.At, isFit, out hasAny);
         cart.Activity = nearest.IsNone && hasAny ? CartActivity.NoRoad : cart.Activity;
         return nearest;
     }
@@ -276,13 +276,14 @@ public sealed partial class Match
 
             int work = LacksOf(deal) + (WaitsAtPost(deal)?.Amount ?? 0);
             int wanted = SimMath.Min(Mode.Offers!.MostCarts, busy + ((work + fleet.Rules.Capacity - 1) / fleet.Rules.Capacity));
-            for (int count = carts.Count; count < wanted && CartFor(fleet, deal, isBorrowed: false) is CartState cart; count++)
+            System.Numerics.Vector3 start = _buildingsById.TryGetValue(deal.Place, out BuildingState? place) ? place.Position : default;
+            for (int count = carts.Count; count < wanted && CartFor(fleet, deal.Driver, start, isBorrowed: false) is CartState cart; count++)
             {
                 (cart.Line, cart.LookAgainAt) = (deal.Id, _tick);
                 carts.Add(cart);
             }
 
-            if (carts.Count == 0 && wanted > 0 && CartFor(fleet, deal, isBorrowed: true) is CartState borrowed)
+            if (carts.Count == 0 && wanted > 0 && CartFor(fleet, deal.Driver, start, isBorrowed: true) is CartState borrowed)
             {
                 (borrowed.Line, borrowed.LookAgainAt) = (deal.Id, _tick);
             }
@@ -295,14 +296,13 @@ public sealed partial class Match
         }
     }
 
-    private CartState? CartFor(CartFleet fleet, DealState deal, bool isBorrowed)
+    private CartState? CartFor(CartFleet fleet, SideId side, System.Numerics.Vector3 start, bool isBorrowed)
     {
         CartState? nearest = null;
         float closest = float.PositiveInfinity;
-        System.Numerics.Vector3 start = _buildingsById.TryGetValue(deal.Place, out BuildingState? place) ? place.Position : default;
         foreach (CartState cart in fleet.Carts)
         {
-            bool isFit = cart is { IsBroken: false, Load: null, Handling: <= 0f } && cart.Side == deal.Driver && (isBorrowed ? fleet.LineOf(cart.Line) != null : cart.Line.IsNone);
+            bool isFit = cart is { IsBroken: false, Load: null, Handling: <= 0f } && cart.Side == side && (isBorrowed ? fleet.LineOf(cart.Line) != null : cart.Line.IsNone);
             if (isFit && UnitMover.FlatDistance(cart.Position, start) is float distance && distance < closest)
             {
                 (nearest, closest) = (cart, distance);

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using System.Runtime;
 
 namespace NexusClash.Simulation.Profiling;
 
@@ -10,12 +12,15 @@ namespace NexusClash.Simulation.Profiling;
 /// </summary>
 public sealed class SimulationProfiler : ISimulationProfiler
 {
-    private const int SectionCount = (int)SimulationProfileSection.Carts + 1;
+    private const int SectionCount = (int)SimulationProfileSection.Dealings + 1;
 
     private const int SlowTickCount = 8;
 
     private readonly List<long> _tickDurations;
     private readonly List<long> _tickAllocations;
+
+    /// <summary>The time of every section in every tick, <see cref="SectionCount"/> of them for each.</summary>
+    private readonly List<long> _tickSections;
     private readonly long[] _sectionStopwatchTicks = new long[SectionCount];
     private readonly long[] _sectionAllocatedBytes = new long[SectionCount];
     private readonly long[] _sectionCalls = new long[SectionCount];
@@ -29,6 +34,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
     private long _tickStartAllocatedBytes;
     private int _tickStartCollections;
     private double _tickStartPauseMs;
+    private TimeSpan _tickStartCompileTime;
     private long _totalTickStopwatchTicks;
     private long _totalTickAllocatedBytes;
     private long _outsideTickStopwatchTicks;
@@ -44,6 +50,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
 
         _tickDurations = new List<long>(initialTickCapacity);
         _tickAllocations = new List<long>(initialTickCapacity);
+        _tickSections = new List<long>(initialTickCapacity * SectionCount);
     }
 
     /// <summary>Clears all recorded ticks and section totals while retaining buffer capacity.</summary>
@@ -51,6 +58,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
     {
         _tickDurations.Clear();
         _tickAllocations.Clear();
+        _tickSections.Clear();
         Array.Clear(_sectionStopwatchTicks);
         Array.Clear(_sectionAllocatedBytes);
         Array.Clear(_sectionCalls);
@@ -70,6 +78,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
         _sectionStopwatchTicks.CopyTo(_sectionsAtTickStart, 0);
         _tickStartCollections = GC.CollectionCount(0);
         _tickStartPauseMs = GC.GetTotalPauseDuration().TotalMilliseconds;
+        _tickStartCompileTime = JitInfo.GetCompilationTime(currentThread: true);
         _tickStartAllocatedBytes = GC.GetAllocatedBytesForCurrentThread();
         _tickStartTimestamp = Stopwatch.GetTimestamp();
     }
@@ -88,6 +97,11 @@ public sealed class SimulationProfiler : ISimulationProfiler
         long allocated = Math.Max(0L, allocatedNow - _tickStartAllocatedBytes);
         _tickDurations.Add(elapsed);
         _tickAllocations.Add(allocated);
+        for (int i = 0; i < SectionCount; i++)
+        {
+            _tickSections.Add(_sectionStopwatchTicks[i] - _sectionsAtTickStart[i]);
+        }
+
         _totalTickStopwatchTicks += elapsed;
         _totalTickAllocatedBytes += allocated;
         _inTick = false;
@@ -191,7 +205,21 @@ public sealed class SimulationProfiler : ISimulationProfiler
             totalMeasuredAllocatedBytes,
             allocatedPerTick,
             sections,
-            [.. _slowTicks]);
+            [.. _slowTicks],
+            SlowestSections());
+    }
+
+    /// <summary>What a tick of the slowest twentieth spends on each section, in ms on average.</summary>
+    private double[] SlowestSections()
+    {
+        double[] sections = new double[SectionCount];
+        int[] slowest = [.. Enumerable.Range(0, _tickDurations.Count).OrderByDescending(tick => _tickDurations[tick]).Take(Math.Max(1, _tickDurations.Count / 20))];
+        for (int i = 0; i < SectionCount && _tickDurations.Count > 0; i++)
+        {
+            sections[i] = slowest.Average(tick => _tickSections[(tick * SectionCount) + i]) * 1000.0 / Stopwatch.Frequency;
+        }
+
+        return sections;
     }
 
     /// <summary>Keeps the longest ticks, with what each spent its time on: a mean hides them.</summary>
@@ -212,7 +240,8 @@ public sealed class SimulationProfiler : ISimulationProfiler
 
         int at = _slowTicks.FindIndex(slow => slow.Ms < ms);
         double pauseMs = GC.GetTotalPauseDuration().TotalMilliseconds - _tickStartPauseMs;
-        _slowTicks.Insert(at < 0 ? _slowTicks.Count : at, new SlowTick(tick, ms, sections, allocated, GC.CollectionCount(0) - _tickStartCollections, pauseMs));
+        double compileMs = (JitInfo.GetCompilationTime(currentThread: true) - _tickStartCompileTime).TotalMilliseconds;
+        _slowTicks.Insert(at < 0 ? _slowTicks.Count : at, new SlowTick(tick, ms, sections, allocated, GC.CollectionCount(0) - _tickStartCollections, pauseMs, compileMs));
         if (_slowTicks.Count > SlowTickCount)
         {
             _slowTicks.RemoveAt(SlowTickCount);

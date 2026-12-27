@@ -770,7 +770,7 @@ Numbers are tunable. The table shows the first try.
 
 A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn. The Host picks one for each Bot's Seat or leaves it to chance, and everyone sees its name.
 
-All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking. It also never folds up a building, so it doesn't bid on Folding Walls, and it builds no Weather Vane.
+All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking. It also never folds up a building, so it doesn't bid on Folding Walls, and it builds no Weather Vane. A Relic that holds a price it uses when it has much of that Good to sell.
 
 What it does with secrets, news and lots:
 
@@ -778,6 +778,7 @@ What it does with secrets, news and lots:
 - **It misses things.** Whether it finds a Tell is a throw of the dice for each one: the Gossip finds most, the Gambler few. What it finds and answers takes it a few seconds, as it would you.
 - **It goes and looks.** Now and then one of its Workers walks to within sight of a rival's HQ. That is how it learns what is worth a Strike.
 - **It trades before a shock.** It sells what will get cheaper, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
+- **It goes to a Glade or an event when that pays.** It reads the sign and the card as you do, and guesses the rest. The Miller and the Shark leave Forbidden Glades alone; the Gossip and the Gambler don't.
 - **It bids what a lot is worth to it now.** So a Patent for Debt goes to whoever owes the most. A licence goes to the poorest rival, and never to an only one.
 
 ### The Miller

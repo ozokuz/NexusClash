@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/lee_walls.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Lose a building to a Storm"
+Kind = 23
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("lee_wall")
+
+[resource]
+script = ExtResource("1")
+Id = "lee_walls"
+ForkPartner = "storm_catchers"
+DisplayName = "Lee Walls"
+Description = "You can build tall walls that keep a Storm off a long strip behind them. Work, hauling and markets go on there. A wall covers one side only, so it counts which way the wind blows."
+Icon = ExtResource("2")
+Branch = 2
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("storm_cellars")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

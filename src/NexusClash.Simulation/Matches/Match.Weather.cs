@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -54,8 +55,16 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The strength of the Storm that is on or comes next, in percent.</summary>
-    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number);
+    /// <summary>What Storm number <paramref name="number"/> will be like.</summary>
+    internal (int Strength, float WindYaw) StormAhead(int number) =>
+        (Environment.Storm!.StrengthOf(number) + HarderBy(number), number == _weather!.Number ? ComingStorm.WindYaw : new StormPlan(Settings.MapSeed, number, Map?.Size ?? Settings.MapSize).WindYaw);
+
+    /// <summary>The strength of the Storm that is on or comes next, in percent, where nobody made it worse.</summary>
+    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number) + HarderBy(_weather.Number);
+
+    /// <summary>The strength of that Storm at <paramref name="place"/>.</summary>
+    internal int StormStrengthAt(Vector3 place) =>
+        _weather!.WorseHalves.Contain(place) ? StormStrength * (100 + _weather.WorsePercent) / 100 : StormStrength;
 
     private WeatherState? CreateWeather() =>
         Mode.Weather is WeatherRecord cycle && Environment.Storm != null ? new WeatherState(_sides.Count, cycle.CalmSeconds * TickRate.TicksPerSecond) : null;
@@ -85,10 +94,12 @@ public sealed partial class Match
     public void StageWeather(WeatherPhase phase, float secondsLeft = 0f, int number = 1)
     {
         WeatherState weather = _weather ?? throw new System.InvalidOperationException("No Weather cycle in this match.");
-        weather.Number = number;
+        weather.Expect(number);
+        _longerStormTicks = 0;
         weather.Turn(phase, secondsLeft > 0f ? (int)(secondsLeft * TickRate.TicksPerSecond) : TicksOf(phase));
         weather.MudTicks = phase == WeatherPhase.Storm ? MudTicksOf(weather) : 0;
         weather.Strikes = StrikesDue(weather);
+        FollowWeather();
     }
 
     /// <summary>Says that <paramref name="side"/> came through <paramref name="storms"/> Storms with nobody left outside, for whoever stages a colony that wants to grow.</summary>
@@ -100,12 +111,12 @@ public sealed partial class Match
         }
     }
 
-    private int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
+    internal int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
     {
         WeatherPhase.Calm => Mode.Weather!.CalmSeconds,
         WeatherPhase.Omen => Mode.Weather!.OmenSeconds,
         _ => Mode.Weather!.StormSeconds,
-    };
+    } + (phase == WeatherPhase.Storm ? _longerStormTicks : 0);
 
     /// <summary>One tick of the Weather, once everybody's turn is over: the clock, what the Storm does, and who the bell still has to find a place for.</summary>
     private void TickWeather()
@@ -130,8 +141,15 @@ public sealed partial class Match
                 weather.Turn(WeatherPhase.Omen, TicksOf(WeatherPhase.Omen));
                 break;
             case WeatherPhase.Omen:
+                MeasureStorm();
                 weather.Turn(WeatherPhase.Storm, TicksOf(WeatherPhase.Storm));
                 weather.MudTicks = MudTicksOf(weather);
+                if (_longerStormTicks > 0)
+                {
+                    FollowWeather();
+                }
+
+                BringRiversBack();
                 break;
             default:
                 EndCycle(weather);
@@ -156,16 +174,23 @@ public sealed partial class Match
                 _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count, couldHarm));
             }
 
-            SoundAllClear(side, own);
+            NoteDeed(side, DeedKind.StayInTheOpen, EveryUnit().Count(unit => unit.IsAlive && own.Caught.Contains(unit.Id)));
+            EndStormOfDeeds(side, own.Caught.Count);
+            SoundAllClear(side, own, isStormOver: true);
             EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();
         }
 
-        weather.Number++;
+        weather.Expect(weather.Number + 1);
+        _longerStormTicks = 0;
+        RobCellars();
+        MoveCoats();
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
+        JudgePeoples();
+        _story?.EndCycle(this);
     }
 
-    private Vector3 HqPlaceOf(SideId side)
+    internal Vector3 HqPlaceOf(SideId side)
     {
         foreach (BuildingState building in _buildings)
         {
@@ -186,6 +211,11 @@ public sealed partial class Match
         }
 
         _weather.Walk(walker);
+        if (HasKnowHow)
+        {
+            _weather.WalkLevers(walker);
+        }
+
         foreach (UnitState unit in EveryUnit())
         {
             bool isCalled = unit.Refuge != null;

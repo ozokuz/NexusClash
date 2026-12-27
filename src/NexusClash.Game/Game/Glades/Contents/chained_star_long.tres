@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/light_under_cover.tres" id="light_under_cover"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/star_prop.tscn" id="star_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/pocket_star.tres" id="pocket_star"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndStormDefinition.cs" id="EndStorm"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LoosenStarDefinition.cs" id="LoosenStar"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="GladeClock"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "steel"
+Amount = 15
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "bound_star"
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "bind"
+DisplayName = "Make new chains"
+Description = "It is yours, where it hangs: more power than a big Generator makes, without fuel. Everybody sees it."
+Crew = 6
+Seconds = 180
+Price = [SubResource("choices_0_price_0")]
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "water"
+Amount = 100
+OtherwiseGood = "ice"
+OtherwiseAmount = 100
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"nexus_cores": 1})
+
+[sub_resource type="Resource" id="choices_1_effects_2"]
+script = ExtResource("HandOutRelic")
+Relics = [ExtResource("pocket_star")]
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "put_out"
+DisplayName = "Put it out"
+Description = "The cold heart is worth {Effects.1.Goods.nexus_cores} Nexus Core, and a spark of it is a Relic: the Pocket Star."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_1_price_0")]
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1"), SubResource("choices_1_effects_2")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "instruments"
+Amount = 1
+OtherwiseGood = "glass"
+OtherwiseAmount = 4
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_2_effects_1"]
+script = ExtResource("EndStorm")
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "winter"
+DisplayName = "Burn a hole in the Storm"
+Description = "The Storm ends at once, for everybody, and the star is used up. Only while a Storm blows."
+Crew = 2
+Seconds = 20
+Price = [SubResource("choices_2_price_0")]
+StormSeconds = 600
+Effects = [SubResource("choices_2_effects_0"), SubResource("choices_2_effects_1")]
+
+[sub_resource type="Resource" id="choices_3_effects_0"]
+script = ExtResource("LoosenStar")
+Damage = 12
+Cells = 2
+Seconds = 40
+
+[sub_resource type="Resource" id="choices_3"]
+script = ExtResource("GladeChoice")
+Id = "cut"
+DisplayName = "Cut the last chains"
+Description = "It drifts to the tallest building near here, whoever owns that. It burns what is below: {Effects.0.Damage} damage each second, and {Effects.0.Seconds} seconds more when it is there."
+Crew = 0
+Seconds = 45
+Fighters = 10
+Effects = [SubResource("choices_3_effects_0")]
+
+[sub_resource type="Resource" id="clock_atend_0"]
+script = ExtResource("LoosenStar")
+Damage = 12
+Cells = 2
+Seconds = 40
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("GladeClock")
+Seconds = 720
+AtEnd = [SubResource("clock_atend_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "chained_star"
+DisplayName = "The Chained Star"
+Description = "A very small star on four chains. One has let go, and all trees lean away from it."
+Danger = 3
+Sign = ExtResource("light_under_cover")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("star_prop")
+ClockText = "The last chain breaks, and it drifts to the tallest building near here."
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2"), SubResource("choices_3")]
+Clock = SubResource("clock")

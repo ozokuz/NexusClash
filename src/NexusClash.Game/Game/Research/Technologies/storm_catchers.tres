@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/storm_catchers.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have a building of yours hit by a Storm and get through that Storm"
+Kind = 22
+Span = 4
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("storm_pole", "storm_basin")
+
+[resource]
+script = ExtResource("1")
+Id = "storm_catchers"
+ForkPartner = "lee_walls"
+DisplayName = "Storm Catchers"
+Description = "You can build catchers: poles keep the power of Lightning and Flares, basins keep rain as Water. A full one holds no more, so somebody has to go out and empty it while the Storm is on."
+Icon = ExtResource("2")
+Branch = 2
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("storm_cellars")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

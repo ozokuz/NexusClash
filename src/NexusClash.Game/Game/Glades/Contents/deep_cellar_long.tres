@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/small_bones.tres" id="small_bones"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Ruins/deep_cellar_prop.tscn" id="deep_cellar_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "planks"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "deep_cellar"
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "keep"
+DisplayName = "Move in"
+Description = "It is yours: all buildings within {Effects.0.Stands.Ruin.Cells} cells share what they have, and nobody carries it. It knows no Sides, so a rival's building there shares as well. {Effects.0.Stands.Ruin.GonePerMille:permille} of the Goods in it are gone after each Storm."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_0_price_0")]
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"brandy": 20, "rations": 40})
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "empty"
+DisplayName = "Carry it empty"
+Description = "{Effects.0.Goods.brandy} Brandy and {Effects.0.Goods.rations} Rations that somebody put there long ago. Then the steps fall in."
+Crew = 4
+Seconds = 60
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "deep_cellar"
+DisplayName = "The Deep Cellar"
+Description = "A warm cellar that goes down further than anyone has counted. Goods put in one door come out of another."
+Danger = 3
+Sign = ExtResource("small_bones")
+FootprintCells = Vector2i(3, 3)
+Prop = ExtResource("deep_cellar_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1")]

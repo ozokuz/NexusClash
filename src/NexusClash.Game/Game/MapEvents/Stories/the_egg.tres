@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EggStoryDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/Stories/EggStoryDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/MapEvents/the_egg.tres" id="the_egg"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_hatches_at_home.tres" id="egg_hatches_at_home"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_offered_back.tres" id="egg_offered_back"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_hatches_in_crater.tres" id="egg_hatches_in_crater"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_mother_in_town.tres" id="egg_mother_in_town"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_mother_and_owners.tres" id="egg_mother_and_owners"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_mother_at_crater.tres" id="egg_mother_at_crater"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheEgg/the_egg.tres" id="unit_the_egg"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheEgg/egg_child.tres" id="unit_egg_child"]
+
+[resource]
+script = ExtResource("1")
+Id = "the_egg"
+DisplayName = "The Egg"
+First = ExtResource("the_egg")
+HatchesAtHome = ExtResource("egg_hatches_at_home")
+OfferedBack = ExtResource("egg_offered_back")
+HatchesInCrater = ExtResource("egg_hatches_in_crater")
+ComesToTown = ExtResource("egg_mother_in_town")
+VisitsOwners = ExtResource("egg_mother_and_owners")
+LandsAtCrater = ExtResource("egg_mother_at_crater")
+Egg = ExtResource("unit_the_egg")
+Child = ExtResource("unit_egg_child")
+Meal = "meat"
+MealAmount = 10
+FollowSeconds = 20
+MostHungry = 1
+LeastBetween = 2
+MostBetween = 3
+RoadReach = 1.6
+ShelterReach = 20.0

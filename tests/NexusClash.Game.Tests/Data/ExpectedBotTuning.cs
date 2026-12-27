@@ -88,8 +88,13 @@ internal static class ExpectedBotTuning
         StormBellSeconds = v.StormBellSeconds,
         StormShelterSeconds = v.StormShelterSeconds,
         OfferStockFactor = v.OfferStockFactor,
+        HelpWorkers = v.HelpWorkers,
+        WorkersPerHelper = v.WorkersPerHelper,
+        HelpLoadsToSpare = v.HelpLoadsToSpare,
         FoodWarnings = v.FoodWarnings,
         CareLowShare = v.CareLowShare,
         CareHqShare = v.CareHqShare,
+        JamSeconds = v.JamSeconds,
+        SitesAtOnce = v.SitesAtOnce,
     };
 }

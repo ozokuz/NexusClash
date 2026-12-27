@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/plot_corner.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/plot_sign.glb" id="2"]
+
+[node name="CompanyPlot" type="Node3D"]
+
+[node name="Corner1" parent="." instance=ExtResource("1")]
+position = Vector3(-2.8, 0, -2.8)
+
+[node name="Corner2" parent="." instance=ExtResource("1")]
+position = Vector3(-2.8, 0, 2.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Corner3" parent="." instance=ExtResource("1")]
+position = Vector3(2.8, 0, 2.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Corner4" parent="." instance=ExtResource("1")]
+position = Vector3(2.8, 0, -2.8)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Sign" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0, 2.8)

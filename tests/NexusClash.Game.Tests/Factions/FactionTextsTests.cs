@@ -3,9 +3,14 @@ using GdUnit4;
 using NexusClash.Data;
 using NexusClash.Factions;
 using NexusClash.Factions.Rules;
+using NexusClash.Glades;
+using NexusClash.Glades.Parts;
 using NexusClash.Heroes;
 using NexusClash.Heroes.Effects;
+using NexusClash.MapEvents;
+using NexusClash.MapEvents.Contests;
 using NexusClash.Match;
+using NexusClash.Peoples;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 
@@ -51,8 +56,32 @@ public sealed class FactionTextsTests
     }
 
     [TestCase]
+    public void AShippedTextOfTheWildsFindsEveryNumberItNamesInItsData()
+    {
+        MapEventDefinition[] events = [.. MatchConfig.AvailableModes.SelectMany(mode => mode.Events?.Catalogue ?? [])];
+        NeutralPeopleDefinition[] peoples = [.. MatchConfig.AvailableModes.SelectMany(mode => mode.Events?.Peoples?.Catalogue ?? [])];
+        GladesDefinition[] glades = [.. MatchConfig.AvailableModes.Select(mode => mode.Glades).OfType<GladesDefinition>()];
+        GladePartsDefinition[] parts = [.. glades.Select(each => each.Parts).OfType<GladePartsDefinition>()];
+        string[] texts =
+        [
+            .. events.SelectMany(each => new[] { each.RumourText, each.TaskText, each.PrizeText, each.NobodyText }.Select(each.Fill)),
+            .. events.Select(each => each.Contest).OfType<FieldContestDefinition>().SelectMany(contest => contest.Answers.SelectMany(answer => new[] { answer.Title, answer.Text, answer.Hint }).Select(text => DataText.Fill(text, contest))),
+            .. peoples.SelectMany(people => people.Wishes.SelectMany(wish => new[] { wish.Text, wish.GrudgeText }).Concat(people.Gifts.Select(gift => gift.Text)).Append(people.Description).Select(people.Fill)),
+            .. glades.SelectMany(each => each.Choices).Select(choice => choice.Describe()),
+            .. glades.SelectMany(each => each.Catalogue).Select(glade => glade.DescribeClock()),
+            .. glades.SelectMany(each => each.Covers).SelectMany(cover => cover.Openings).Select(opening => opening.Describe()),
+            // The card puts the name of the Choice in.
+            .. parts.SelectMany(each => each.Tenants.Cast<GladePartDefinition>().Concat(each.Twists)).Select(part => part.Describe().Replace("{Choice}", "")),
+            .. parts.SelectMany(each => each.Twists).SelectMany(twist => new[] { twist.GentleText, twist.RudeText }.Select(text => DataText.Fill(text, twist))),
+        ];
+
+        AssertThat(string.Join("\n", texts.Where(text => text.Contains('{')))).IsEmpty();
+    }
+
+    [TestCase]
     public void ATextShowsTheNumbersOfItsDataAsPlainOnesAndAsPercentages()
     {
+        using LeadBeastsDefinition beasts = new() { Load = 5 };
         using UnitConditionDefinition silenced = new() { Seconds = 2.5f };
         using AffectUnitsDefinition effect = new() { Conditions = [silenced] };
         using AbilityDefinition ability = new() { Description = "{Effect.Conditions.0.Seconds} s, {Nothing.Here}", Effect = effect };
@@ -64,5 +93,8 @@ public sealed class FactionTextsTests
         AssertThat(DataText.Fill("{BrokenDamageFactor:%} less", oaths)).IsEqual("20% less");
         AssertThat(DataText.Fill("{StepBonus:share} stronger", rhythm)).IsEqual("20% stronger");
         AssertThat(DataText.Fill("{AttackFactor:%} faster", drum)).IsEqual("40% faster");
+
+        // What a card promises is what the match pays, rounded alike.
+        AssertThat(DataText.Fill("{Load:prize} of {Load}", beasts, prizePerMille: 500)).IsEqual("3 of 5");
     }
 }

@@ -70,7 +70,7 @@ public sealed class MatchStartDefinitionsTests
         var world = (EnvironmentDefinition)rules.EnvironmentCatalog!.Environments[0].Duplicate();
         world.Modes = [];
         world.RawResources = [.. world.RawResources, new RawResourceDefinition { Good = coal.Value, DepositsPerClusterMin = 1, DepositsPerClusterMax = 1, ClusterRadius = 4f }];
-        rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world] };
+        rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world, .. rules.EnvironmentCatalog.Environments[1..]] }; // Map events name the others.
         var config = MatchConfig.FromRules(rules);
         MapSettings withoutCoal = config.MapSettings;
         config.Mode = new DefinitionId("short_economy");

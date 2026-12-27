@@ -39,13 +39,13 @@ public sealed class MapGeneratorTests
     [Fact]
     public void DefaultSettingsAndSeedMatchTheGoldenFingerprint()
     {
-        // Pinned output of generator version 10. A deliberate generator change bumps
+        // Pinned output of generator version 11. A deliberate generator change bumps
         // MapGenerator.Version and updates this value in the same change (ADR 0008).
         MapGenerationResult result = Generate(TestMapSettings.Default, 12345);
 
-        Assert.Equal(10, MapGenerator.Version);
+        Assert.Equal(11, MapGenerator.Version);
         Assert.Equal(GoldenDefaultFingerprint, result.Map!.Fingerprint);
     }
 
-    private const string GoldenDefaultFingerprint = "34D6E4D7E1A0DD9A";
+    private const string GoldenDefaultFingerprint = "EDCE515DF146CC23";
 }

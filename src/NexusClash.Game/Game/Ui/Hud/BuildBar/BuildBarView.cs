@@ -53,6 +53,7 @@ public sealed partial class BuildBarView : Node
     private readonly List<UiButton> _tabs = [];
     private BuildMenu _menu = BuildMenu.OnOnePage([]);
     private int _page;
+    private readonly HashSet<DefinitionId> _unwanted = [];
     private float _authoredCardWidth;
     private int _authoredSeparation;
     private float _shownCardWidth;
@@ -106,7 +107,7 @@ public sealed partial class BuildBarView : Node
         _page = Mathf.Clamp(page, 0, _menu.Pages.Count - 1);
         foreach (BuildCard card in _cards)
         {
-            UiKit.SetActive(card.Button, _menu.PageOf(card.Type) == _page);
+            UiKit.SetActive(card.Button, _menu.PageOf(card.Type) == _page && !_unwanted.Contains(card.Type));
         }
 
         for (int i = 0; i < _tabs.Count; i++)
@@ -279,6 +280,7 @@ public sealed partial class BuildBarView : Node
         }
 
         MatchController? match = config != null ? MatchController.FindFor(_panel) : null;
+        HideUnwanted(match, side);
         for (int i = 0; i < _cards.Count; i++)
         {
             BuildCard card = _cards[i];
@@ -288,12 +290,33 @@ public sealed partial class BuildBarView : Node
                 continue;
             }
 
-            GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
+            GoodAmounts cost = match?.BillFor(side, card.Type) ?? config?.GetBuildingCost(card.Type) ?? default;
             int credits = config?.GetBuildingCredits(card.Type) ?? 0;
             bool affordable = config == null || !available.HasValue
                 || (string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value)) && CreditsWarning(match, credits) == null);
             bool withinLimit = LimitWarning(match, card.Type) == null;
-            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits, LockedTier(match, side, card.Type));
+            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits, LockOf(match, side, card.Type));
+        }
+    }
+
+    /// <summary>What only a neutral people wants has no card where no such people lives.</summary>
+    private void HideUnwanted(MatchController? match, SideId side)
+    {
+        if (match?.LastView == null)
+        {
+            return;
+        }
+
+        bool isChanged = false;
+        foreach (BuildCard card in _cards)
+        {
+            bool isUnwanted = match.MayMake(side, card.Type, isBuilding: true) is { Lock: LockReason.NeedsPeople };
+            isChanged |= isUnwanted ? _unwanted.Add(card.Type) : _unwanted.Remove(card.Type);
+        }
+
+        if (isChanged)
+        {
+            ShowPage(_page);
         }
     }
 
@@ -308,9 +331,14 @@ public sealed partial class BuildBarView : Node
         return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : TooEarlyWarning(match, type);
     }
 
-    /// <summary>What the Tier is called that opens <paramref name="id"/> for <paramref name="side"/>; null for what is open.</summary>
-    private static string? LockedTier(MatchController? match, SideId side, DefinitionId id) =>
-        match?.MayMake(side, id) is { Lock: LockReason.NeedsTier, Tier: int tier } ? match.Config.TierNameOf(side, tier) : null;
+    /// <summary>What the Tier or the technology is called that opens <paramref name="id"/> for <paramref name="side"/>; null for what is open.</summary>
+    private static string? LockOf(MatchController? match, SideId side, DefinitionId id) => match?.MayMake(side, id) switch
+    {
+        { Lock: LockReason.NeedsTier, Tier: int tier } => match.Config.TierNameOf(side, tier),
+        { Lock: LockReason.NeedsTechnology, Technology: DefinitionId technology } => match.Config.TechnologyNameOf(technology),
+        { Lock: LockReason.NeedsGlade } => "a Glade",
+        _ => null,
+    };
 
     /// <summary>"Heroes come at 3:00" for a Hero building that nobody may build yet, or null.</summary>
     private static string? TooEarlyWarning(MatchController match, DefinitionId type) =>
@@ -343,7 +371,7 @@ public sealed partial class BuildBarView : Node
 
         if (config != null)
         {
-            GoodAmounts cost = config.GetBuildingCost(type);
+            GoodAmounts cost = match?.BillFor(match.LocalSide, type) ?? config.GetBuildingCost(type);
             content.Cost = cost;
             content.Available = available;
             content.Goods = config.Goods;

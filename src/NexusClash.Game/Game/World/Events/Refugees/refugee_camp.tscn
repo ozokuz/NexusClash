@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/Refugees/refugee_tent.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Camp/camp_fire.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Refugees/handcart.glb" id="3"]
+
+[node name="RefugeeCamp" type="Node3D"]
+
+[node name="Tent1" parent="." instance=ExtResource("1")]
+position = Vector3(-2.4, 0, -1.6)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="Tent2" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, -2.2)
+
+[node name="Tent3" parent="." instance=ExtResource("1")]
+position = Vector3(2.4, 0, -1.6)
+rotation_degrees = Vector3(0, -25, 0)
+
+[node name="Tent4" parent="." instance=ExtResource("1")]
+position = Vector3(-2.8, 0, 1)
+rotation_degrees = Vector3(0, 70, 0)
+
+[node name="Fire" parent="." instance=ExtResource("2")]
+
+[node name="Cart1" parent="." instance=ExtResource("3")]
+position = Vector3(2.6, 0, 1)
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="Cart2" parent="." instance=ExtResource("3")]
+position = Vector3(1.6, 0, 2.2)
+rotation_degrees = Vector3(0, -20, 0)
+
+[node name="BringPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2.4)
+
+[node name="PersonPoint1" type="Marker3D" parent="."]
+position = Vector3(1.1276, 0, -0.4104)
+
+[node name="PersonPoint2" type="Marker3D" parent="."]
+position = Vector3(0.2084, 0, -1.1818)
+
+[node name="PersonPoint3" type="Marker3D" parent="."]
+position = Vector3(-0.9193, 0, -0.7713)
+
+[node name="PersonPoint4" type="Marker3D" parent="."]
+position = Vector3(-1.1276, 0, 0.4104)
+
+[node name="PersonPoint5" type="Marker3D" parent="."]
+position = Vector3(-0.2084, 0, 1.1818)
+
+[node name="PersonPoint6" type="Marker3D" parent="."]
+position = Vector3(0.9193, 0, 0.7713)

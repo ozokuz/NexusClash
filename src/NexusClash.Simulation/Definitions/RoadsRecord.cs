@@ -12,6 +12,9 @@ public sealed record RoadsRecord
 
     public RoadKindRecord RailBed { get; init; } = new();
 
+    /// <summary>What Carts leave on open ground; null in a mode where they never leave the road.</summary>
+    public RoadKindRecord? Track { get; init; }
+
     /// <summary>What a crossing costs on top of the Rail-bed it lies in.</summary>
     public RoadPriceRecord Crossing { get; init; } = new();
 
@@ -36,6 +39,7 @@ public sealed record RoadsRecord
         RoadKind.Dirt => Dirt,
         RoadKind.Paved => Paved,
         RoadKind.RailBed => RailBed,
+        RoadKind.Track when Track != null => Track,
         _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "No road."),
     };
 }
@@ -46,8 +50,11 @@ public sealed record RoadKindRecord
     /// <summary>What it may be paid with: the first one the Side can pay is taken. None when it is free.</summary>
     public ValueList<RoadPriceRecord> Prices { get; init; } = [];
 
-    /// <summary>How long one Worker takes to lay a cell.</summary>
+    /// <summary>How long one Worker takes to lay a cell; 0 for one that is there as soon as it is drawn.</summary>
     public float DigSeconds { get; init; }
+
+    /// <summary>After how long without anybody on it a cell of it is gone; 0 for one that stays.</summary>
+    public float LastsSeconds { get; init; }
 
     /// <summary>How fast a Unit on foot goes there, as a share of its speed on open ground.</summary>
     public float FootSpeed { get; init; } = 1f;

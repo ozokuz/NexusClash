@@ -58,6 +58,7 @@ internal sealed class BusinessMind
         _growth.Reserve(world);
         _deals.Reserve(world);
         _dealings?.Lots.Reserve(world);
+        _dealings?.Events.Reserve(world);
         if (looks)
         {
             // Somebody with nothing to do soon finds something.
@@ -72,13 +73,14 @@ internal sealed class BusinessMind
         _trade.Tick(world);
     }
 
-    /// <summary>Those who deal with Schemes, Tells, shocks and Patents, all of whom see only an <see cref="IDesk"/>.</summary>
+    /// <summary>Those who deal with Schemes, Tells, shocks, Patents, Map events and Glades, all of whom see only an <see cref="IDesk"/>.</summary>
     private sealed class Dealings
     {
         private readonly TellDirector _tells;
         private readonly SchemeDirector _schemes;
         private readonly ShockDirector _shocks;
         private readonly PatentDirector _patents;
+        private readonly SurveyDirector _surveys;
 
         public Dealings(MatchRandom random, MarketOutlook outlook)
         {
@@ -88,11 +90,15 @@ internal sealed class BusinessMind
             _schemes = new SchemeDirector(random, Doubts);
             _shocks = new ShockDirector(random);
             _patents = new PatentDirector(random);
+            Events = new EventDirector(random);
+            _surveys = new SurveyDirector(random);
         }
 
         public Doubts Doubts { get; }
 
         public LotDirector Lots { get; }
+
+        public EventDirector Events { get; }
 
         public void Tick(IDesk desk)
         {
@@ -101,6 +107,10 @@ internal sealed class BusinessMind
             Lots.Tick(desk);
             _patents.Tick(desk);
             _schemes.Tick(desk);
+            DeskValues values = new(desk);
+            Events.Tick(desk, values);
+            _surveys.Tick(desk, values);
+            StillPriceDirector.Tick(desk);
         }
     }
 }

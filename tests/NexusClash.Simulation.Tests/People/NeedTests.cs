@@ -100,6 +100,30 @@ public sealed class NeedTests
         Assert.True(TestOrders.Move(match, [seized[0].Id], Vector3.Zero).Succeeded);
     }
 
+    /// <summary>A mode without batteries never gives back what a flat Robot was taken from, so whoever stops there hauls for no Depot any more. <see cref="ScenarioKeyframes"/> compares each tick with a restored match.</summary>
+    [Fact]
+    public void AHaulerThatSeizesInAModeWithoutBatteriesLeavesItsDepotAlsoAfterAKeyframe()
+    {
+        Match match = ScenarioBuilder.OnGeneratedMap(1).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld).WithFactions(TestFactions.Clankers, TestFactions.Clankers).WithoutFogOfWar()
+            .WithChangedDefinitions(shipped => DefinitionOverrides.With(shipped.With(modes: [.. shipped.Modes.Select(mode => mode with { Batteries = null })]), _short)).Build().Match;
+        match.StageTier(SideId.Cyan, LongTiers.Settlement);
+        match.Stores!.At(TestColonies.HqOf(match))!.Haulers = 100;
+        TestMatches.RunTicks(match, ((CareSeconds * 3 / 2) + GraceSeconds + 1) * TickRate.TicksPerSecond);
+        EntityId[] haulers = [.. TestColonies.WorkersOf(match).Where(match.IsHauler)];
+
+        for (int i = 0; i < 6 && match.Units.All(unit => !unit.HasSeized); i++)
+        {
+            match.StageWeather(WeatherPhase.Calm);
+            TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+            match.StageWeather(WeatherPhase.Storm, 2f); // Long enough for a restored match to start in it and see it end.
+            TestMatches.RunTicks(match, 3 * TickRate.TicksPerSecond);
+        }
+
+        UnitState[] stopped = [.. match.Units.Where(unit => unit.HasSeized && haulers.Contains(unit.Id))];
+        Assert.NotEmpty(stopped);
+        Assert.All(stopped, unit => Assert.True(unit.Served.IsNone));
+    }
+
     /// <summary>Who has seized can't hear the bell, so it calls them once they go on.</summary>
     [Fact]
     public void SomebodyStaysAtWorkInASmallColonyAndTheBellCallsThoseWhoGoOn()

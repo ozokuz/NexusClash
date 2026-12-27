@@ -51,7 +51,7 @@ public interface IPathfinder
 
     /// <summary>
     /// The edges of the Map's own walkable ground (Cliffs, the Map's edge, Obstacles), eroded by the agent radius
-    /// at bake, without any footprint: they never change. Each runs with walkable ground on its right
+    /// at bake, without any footprint: they change only with <see cref="SetOpened"/>. Each runs with walkable ground on its right
     /// going from <see cref="NavWall.Start"/> to <see cref="NavWall.End"/> (X right, Z up), in a fixed order.
     /// </summary>
     IReadOnlyList<NavWall> TerrainWalls { get; }
@@ -61,6 +61,12 @@ public interface IPathfinder
 
     /// <summary>Removes the footprint for <paramref name="entityId"/>; false when it had none.</summary>
     bool RemoveFootprint(EntityId entityId);
+
+    /// <summary>
+    /// Says which ground that the Map's Obstacles covered is walkable now, as they are gone: all of it each time, flat and level with what is round it.
+    /// It counts from <see cref="ApplyChanges"/> or <see cref="Restore"/> on.
+    /// </summary>
+    void SetOpened(IReadOnlyList<NavFootprint> grounds);
 
     /// <summary>
     /// Rebuilds the tiles the footprint changes since the last call touch and bumps

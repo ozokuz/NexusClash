@@ -137,7 +137,7 @@ internal sealed class SideMood
     /// <summary>True while their Side has it brought to the HQ.</summary>
     public bool IsPromised { get => _isPromised; set => _isPromised = value; }
 
-    /// <summary>What moved it the last time the match looked, for whoever watches; null before that and after a restore. Follows from the rest, so not walked.</summary>
+    /// <summary>What moved it the last time the match looked, for whoever watches; null before that. Kept, as it is up to a second old and a restored match must show the same.</summary>
     public IReadOnlyList<MoodCause>? Causes { get; set; }
 
     /// <summary>For how many people each open Commons cared the last time the match looked; for views, like <see cref="Causes"/>.</summary>
@@ -193,7 +193,31 @@ internal sealed class SideMood
 
         walker.Walk(ref _stopsAt);
         walker.Walk(ref _hasSeized);
-        (Causes, Near) = walker.IsReading ? (null, null) : (Causes, Near);
+        Causes = WalkSeen(walker, Causes, MoodCause.Walk);
+        Near = WalkSeen(walker, Near, WalkNear);
+    }
+
+    /// <summary>A list that is null until the match looked.</summary>
+    private static List<T>? WalkSeen<T>(IStateWalker walker, IReadOnlyList<T>? list, System.Func<IStateWalker, T, T> walk)
+    {
+        bool isThere = list != null;
+        walker.Walk(ref isThere);
+        if (!isThere)
+        {
+            return null;
+        }
+
+        List<T> seen = [.. walker.IsReading ? [] : list!];
+        Match.WalkList<T>(walker, seen, each => walk(walker, each!));
+        return seen;
+    }
+
+    private static (EntityId Commons, int People) WalkNear(IStateWalker walker, (EntityId Commons, int People) near)
+    {
+        (int commons, int people) = (near.Commons.Value, near.People);
+        walker.Walk(ref commons);
+        walker.Walk(ref people);
+        return (new EntityId(commons), people);
     }
 }
 

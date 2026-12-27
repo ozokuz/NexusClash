@@ -84,12 +84,19 @@ public sealed class UnitOrderQueue
                 walker.Walk(ref from);
             }
 
+            int spot = entry.Spot;
+            if ((UnitOrderKind)kind is UnitOrderKind.AttendEvent or UnitOrderKind.FetchFromEvent)
+            {
+                walker.Walk(ref spot);
+            }
+
             if (walker.IsReading)
             {
                 _entries.Add(new QueuedOrder((UnitOrderKind)kind, point, new EntityId(target), stopping,
                     definition.Length == 0 ? null : new DefinitionId(definition))
                 {
                     From = new EntityId(from),
+                    Spot = spot,
                 });
             }
         }

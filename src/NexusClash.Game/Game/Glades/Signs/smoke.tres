@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/smoke_column.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "smoke"
+DisplayName = "Smoke"
+Meaning = "Somebody lives there, and people eat."
+Look = ExtResource("2")

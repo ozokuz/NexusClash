@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/RoadEater/eater_hole.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/RoadEater/road_eater.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/RoadEater/eater_ore.glb" id="3"]
+
+[node name="RoadEater" type="Node3D"]
+
+[node name="Hole" parent="." instance=ExtResource("1")]
+
+[node name="Worm" parent="." instance=ExtResource("2")]
+
+[node name="Ore" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="MouthPoint" type="Marker3D" parent="."]
+position = Vector3(-1.6, 1.75, 0.3)

@@ -54,6 +54,9 @@ public sealed record CareRecord
     /// <summary>True when it is for those with a battery, who are repaired; false when it is for all the others.</summary>
     public bool ForRobots { get; init; }
 
+    /// <summary>True when its beds are only for those carried in wounded, whoever they are, and only for a Side that carries any (<see cref="RescueWounded"/>). Its people keep <see cref="RemedyKept"/> remedies for each kind the Side has.</summary>
+    public bool OnlyWounded { get; init; }
+
     public int Beds { get; init; }
 
     /// <summary>How much faster than at home one gets well here, while its crew is in or it needs none.</summary>

@@ -33,16 +33,19 @@ internal static class LivingLongMatch
     private static readonly DefinitionId _marketPost = new("market_post");
     private static readonly DefinitionId[] _comforts = [new("bread"), new("clothes"), new("brandy")];
 
-    /// <summary>What stands in each Capital for its people, besides their homes; what the world has no use for is left out.</summary>
+    /// <summary>What haulers have to serve, so that it has the ground beside the first Depot before the rest fills it.</summary>
+    private static readonly DefinitionId[] _served = [new("commons"), new("commons"), new("market_post")];
+
+    /// <summary>What else stands in each Capital for its people, besides their homes; what the world has no use for is left out.</summary>
     private static readonly DefinitionId[] _forPeople =
     [
-        .. ((string[])["commons", "commons", "market_post", "granary", "granary", "infirmary", "shelter", "shelter", "shelter", "shelter", "watchtower", "watchtower", "weather_vane", "lightning_rod", "lightning_rod", "air_post", "air_post"])
+        .. ((string[])["granary", "granary", "infirmary", "shelter", "shelter", "shelter", "shelter", "watchtower", "watchtower", "weather_vane", "lightning_rod", "lightning_rod", "air_post", "air_post"])
             .Select(id => new DefinitionId(id)),
     ];
 
     public static ScenarioBuilder Declare(int seed, DefinitionId world, WeatherPhase phase = WeatherPhase.Calm, float secondsLeft = 0f)
     {
-        ScenarioBuilder builder = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, seed, Size, world);
+        ScenarioBuilder builder = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, seed, Size with { Served = _served }, world);
         return builder.ForEachSide((b, side) => b.WithStep(match => AddPeople(match, side)))
             .WithStep(JoinNeighbours)
             .WithStep(match => match.StageWeather(phase, secondsLeft, number: 3))
@@ -52,10 +55,10 @@ internal static class LivingLongMatch
     private static void AddPeople(Match match, SideId side)
     {
         FactionRecord faction = match.FactionOf(side);
-        foreach (DefinitionId building in _forPeople.Where(faction.CanPlace))
+        EntityId[] served = [.. match.Buildings.Where(building => building.Side == side && _served.Contains(building.Definition)).Select(building => building.Id)];
+        foreach (EntityId id in served.Concat(_forPeople.Where(faction.CanPlace).Select(building => ScenarioStaging.AddNearHq(match, side, building, finished: true, Reach))))
         {
-            BuildingRecord record = match.Definitions.GetBuilding(building);
-            EntityId id = record.ShelfRows > 0 || record.IsMarketPost ? ScenarioStaging.AddNearDepot(match, side, building) : ScenarioStaging.AddNearHq(match, side, building, finished: true, Reach);
+            BuildingRecord record = match.Definitions.GetBuilding(match.GetBuilding(id).Definition);
             if (record.FoodRoom > 0)
             {
                 match.StageGoods(id, StoreRole.Larder, [new GoodAmount(_rations, record.FoodRoom)]);

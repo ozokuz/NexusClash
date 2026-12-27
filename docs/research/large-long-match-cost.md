@@ -403,3 +403,104 @@ buildings, 140 more buildings in all (284 instead of 144):
 
 The budget is 0.05. A tick of `long_4_power` takes 2.5 where one of `long_4` takes 2.0. Nearly all of that is the Fog and the views of the
 140 more buildings, not the power.
+
+## Research
+
+Measured with #190 on titan, the two scenarios in turns, four runs each (the best of them, as other work ran beside it). `long_4_research` is
+`long_4_power` with every Side studying and using all that Industry and Logistics teach: a drive with what it turns, a Deep Pit, shared crews,
+four Waystations, a Common Store, convoys or Workers who carry along, and one Rush Order. That takes 47 more buildings (331 instead of 284):
+
+| Part of a tick | `long_4_power` | `long_4_research` |
+| --- | --- | --- |
+| All of it | 2.09 | 2.34 |
+| Fog of war | 0.86 | 0.97 |
+| Movement and paths | 0.54 | 0.59 |
+| Buildings and production | 0.13 | 0.16 |
+| Workers and gathering | 0.05 | 0.07 |
+| Hauling, Carts and power | 0.08 | 0.10 |
+
+So it costs 0.25 of its budget of 0.3, and less than half of that is the rules: the rest is that more buildings see and are walked around. The
+view of the match, which isn't part of a tick, takes 0.91 instead of 0.74.
+
+The rest of #190, Survival, Exploration and Statecraft, adds 38 more buildings (cellars, catchers, walls, camps, Sounding Lines and Border
+Stones) and fighters at posts to `long_4_research`; it isn't measured on the laptop yet. The scenario leaves the Citizen Levy out: while it lasts,
+two minutes a Weather cycle, all Workers at home are fighters.
+
+### What it was made of, and what was made faster (#132)
+
+On the titan laptop all of #190 cost 0.72 ms a tick (2.62 to 3.34) and one tick took 14.7. The budget of 0.3 is for the rules
+on the same buildings and people, so `long_4_research_idle` has those of `long_4_research` on the same places, but nobody knows, studies or uses anything:
+the rules are `research` less `idle`, the stage `idle` less `power`. What works in a building without a technology (a wheel that turns, a Common Store that shares, borders)
+is in both. These are million instructions a tick, counted on the game's thread, as
+the machine was too busy for times; 32.8 of them took about 2.6 ms there. Play is the same: every state hash is what it was.
+
+| Part of a tick | `power` before | `research` before | `power` | `idle` | `research` |
+| --- | --- | --- | --- | --- | --- |
+| All of it | 32.8 | 41.7 | 17.2 | 19.2 | 20.6 |
+| Fog of war | 17.1 | 22.5 | 5.6 | 6.2 | 6.2 |
+| Movement | 5.3 | 5.9 | 4.1 | 4.4 | 4.7 |
+| Path queries | 1.0 | 2.5 | 0.8 | 0.9 | 2.3 |
+| Combat | 3.1 | 4.3 | 1.5 | 1.6 | 1.7 |
+| The view, outside the tick | 11.2 | 13.8 | 3.6 | 4.6 | 4.5 |
+
+- **The slow tick was .NET compiling.** A method that runs its loop more than about a thousand times in one call is compiled in the middle of
+  that call, on the game's thread. `FindLoadAlong` went over all pairs of stores and was large: 11 to 14 ms, once a process, at a tick that varies from run to
+  run. It now collects the stores near the way first. `profile_sim.py` shows `compile=` for each slow tick. Keep long loops in small methods.
+- **Fog and views** asked every sight source of a Team about every enemy and building not seen yet. While nothing moves they now ask those near
+  it (`SightIndex`). All of that growth was the stage.
+- **Combat** asked who is visible before who is in range. Fighters at posts look for enemies in every tick, so this part was the rules.
+- **Path queries** are what the rules still cost. Fighters posted at one building all go to the same place at its door, push each other aside, and are sent back.
+  Asking whether a place is free is cheaper now, but only another rule for where they stand would end it, and that changes play.
+
+### What the rest of Survival, Exploration and Statecraft cost at first (#192, #193)
+
+These added 0.2 ms a tick to every large Long match on the titan laptop, also where nobody researches. Again in million instructions a tick, at
+61bd4fa7 (before them), at 42ebb51e5 (with them) and after what is told below, with every state hash as it was:
+
+| | `power` | `idle` | `research` |
+| --- | --- | --- | --- |
+| Before #192 and #193 | 18.1 | 19.7 | 21.4 |
+| With them | 20.6 | 24.4 | 25.6 |
+| Now | 18.1 | 19.5 | 21.8 |
+| The view: before, with them, now | 3.8, 4.0, 4.0 | 4.9, 5.5, 5.3 | 5.1, 6.7, 6.3 |
+
+- **Looking for rivals' buildings** (`LookIntoColonies`, for the Breakthrough of Paid Ears) gathered all sight sources of the Team anew for each building of a rival, once a second for each Side. It was nearly all of
+  the growth, and no profiler section had it. More than one question about sight in a row belongs inside `Fog.WhileNothingMoves()`.
+- **Hauling** summed up a whole store for the room of each Good. With papers, every technology is a Good, so that grew with their number squared. A store now keeps its sums.
+- **The view** worked out each need of a colony's next Tier up to four times, and which laws are of use every time. What is left of its growth is what there is more to show: a colony, ports and the wounded.
+
+The profiler has the sections `UnitSteps`, `WeatherAndNeeds`, `Research` and `Dealings` since, so little of a tick is outside all of them.
+
+## Glades, Map events, peoples and a story (#134)
+
+Measured on 27 December 2026 on titan as above, with simulation version 161, on two Maps (seeds 4242 and 3). Each number is from the best of two or three runs, as other work ran
+beside some of them. `long_4_glades` has every Glade open and awake with its creatures. `long_4_event` has a herd of boars and 12 Workers of each Side after it.
+`long_4_tales` has all Glades awake, three peoples and the second step of The Egg at once, with 48 Workers round the child.
+
+| Scenario | Units at the end | Tick, mean | p95 | p99 | Tick + view | Movement | Path queries | Fog |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `long_4` | 387, 393 | 1.63, 1.73 | 1.82, 1.94 | 2.12, 2.32 | **2.18, 2.27** | 0.49, 0.52 | 0.06, 0.07 | 0.38, 0.44 |
+| `long_4_glades` | 408, 414 | 1.67, 1.94 | 1.95, 2.57 | 2.27, 3.36 | **2.23, 2.57** | 0.53, 0.57 | 0.07, 0.07 | 0.35, 0.51 |
+| `long_4_event` | 313, 329 | 1.15, 1.26 | 1.49, 1.66 | 1.77, 1.89 | **1.60, 1.72** | 0.24, 0.28 | 0.12, 0.14 | 0.45, 0.46 |
+| `long_4_tales` | 334, 345 | 1.22, 1.76 | 1.70, 3.92 | 2.01, 4.62 | **1.74, 2.61** | 0.24, 0.38 | 0.08, 0.14 | 0.50, 0.56 |
+
+- **All of it fits.** Tick and view stay below the 3.1 that 60 frames a second at 4x allow. Glades that are all awake cost at most 0.2 a tick, and that is about what two runs of one scenario differ by.
+- **The two with an event are cheaper than `long_4`, not dearer.** Until the event is called two more minutes pass. By then most haulers have nothing left to carry, and 60 to 80 Units are gone. So read them for what
+  is new in them, and not as the price of a whole match. A Keyframe takes 2.6 to 3.0 for 412 to 462 KiB. A view of everything is 40 to 44 KiB.
+- **The last row for the second Map is from a busy machine:** fog took twice as long in its slowest ticks, which nothing in the match explains. An earlier run of the same match had a p95 of 1.98.
+
+### Why the slowest 5 % depended on the Map
+
+The p95 of `long_4` was between 2.6 and 5.8 from Map to Map. `profile_sim.py` now shows what the slowest 5 % of ticks spend on each part, beside the mean. Of nine Maps, those with a high p95 (3.6 to 4.6) had
+**movement** to thank for it: 0.8 in a mean tick and about 2.1 in the slowest. Most of those ticks came one after the other in the first two to four seconds that were measured. Where the p95 was low (2.8 to 3.5) it was a bit of everything.
+
+It was the stage. Every army sets off in the first tick, and measuring began after 10 s. On some Maps the armies stood by then. On others a crowd was still pushing into its places, and in a crowd each Unit has many neighbours to
+avoid. After 30 s the p95 is 1.8 to 1.9 on the three Maps we measured without other work beside, so the Long scenarios now settle for 30 s. **Numbers from before can't be compared with these**, p95 and longest ticks least of all.
+
+A crowd like that is still something players make, by sending 40 Units to one place. It costs about 1.3 a tick more for a few seconds, which is some late frames at 4x and none at 1x.
+
+Two more things were found on the way:
+
+- **A Storm took half of `long_4_event`.** The stage let one pass to have the event called, with everybody outside, and measured 185 Units where it says 320. It goes from the Omen to the Calm now.
+- **Path queries come from stepping aside.** In one run of `long_4_tales` with a crowd at the child there were 880 a tick, 0.5 ms, and 88 % of them were Units in somebody's way who looked for a free place, found none, and
+  looked again in the next tick. Remembering the answers doesn't help, as they are nudged a little each time. A pause after a search that found nothing would, but it changes play.

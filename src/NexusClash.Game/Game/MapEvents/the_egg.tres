@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/LieInCraterDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_crater.tscn" id="egg_crater"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+
+[sub_resource type="Resource" id="crater"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("egg_crater")
+Part = -1
+Nodes = Dictionary[String, Array]({"Egg": Array[int]([9]), "Shell": Array[int]([9]), "Scales": Array[int]([9])})
+
+[sub_resource type="Resource" id="answer"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "The Traders"
+Text = "{PaymentAmount:prize} Planks, no questions"
+Button = "Sell it"
+Hint = "Only for the Side that pulls it now. The Traders take the Egg away at once and leave the Planks where it was. Its mother will find out who sold it."
+Value = 0
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Crew = 8
+RopeReach = 5.0
+HomeReach = 7.0
+Payment = "planks"
+PaymentAmount = 20
+PhaseTexts = PackedStringArray("it lies in its crater", "it is on its way")
+PartNames = PackedStringArray("The Egg")
+StateTexts = PackedStringArray("warm", "on its way", "home", "sold", "left alone")
+Does = "pull at the ropes"
+Looks = [SubResource("crater")]
+Answers = [SubResource("answer")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "the_egg"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Egg"
+RumourText = "Something fell from the sky in the night. In the morning it is warm, taller than a house, and obviously not finished."
+TaskText = "Send {Contest.Crew} people to its ropes to haul it home, slowly, where everybody can see it. More than anybody else must pull. The Side that pulls it can sell it to the Traders in place of that. Or leave it alone."
+PrizeText = "Hauled home it hatches there: a large child that eats, and a mother who is thankful, or is not. The Traders leave {Contest.PaymentAmount} Planks in the crater and do not ask."
+NobodyText = "It hatches where it lies."
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 360
+StaysOpen = true
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 8
+RoughCost = 80
+Contest = SubResource("contest")

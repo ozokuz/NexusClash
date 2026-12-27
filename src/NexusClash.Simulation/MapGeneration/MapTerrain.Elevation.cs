@@ -52,6 +52,7 @@ public sealed partial class MapTerrain
     private int[]? _flatDistance;
     private int _cachedMaxLevel = -1;
     private float[]? _cachedCellHeights;
+    private bool[]? _clearCorners;
 
     public IReadOnlyList<MapRamp> Ramps => _ramps;
 
@@ -280,6 +281,12 @@ public sealed partial class MapTerrain
         InvalidateDistances();
     }
 
+    /// <summary>
+    /// Which corners of the grid a <see cref="GroundDistanceField"/> can pass where nothing stands but the ground, worked out once for as long as the ground stays as it is.
+    /// Whoever wants to change it takes a copy.
+    /// </summary>
+    internal ReadOnlySpan<bool> ClearCorners => _clearCorners ??= GroundDistanceField.CornersOf(this);
+
     /// <summary>Ground height at the centre of cell <paramref name="index"/>.</summary>
     public float CellHeight(int index) => EnsureCellHeights()[index];
 
@@ -404,14 +411,11 @@ public sealed partial class MapTerrain
         }
 
         CellRange(center, halfX + clearance, halfZ + clearance, out int minX, out int maxX, out int minZ, out int maxZ);
-        for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(CellsZ - 1, maxZ); z++)
+        foreach (MapRamp ramp in _ramps)
         {
-            for (int x = SimMath.Max(0, minX); x <= SimMath.Min(CellsX - 1, maxX); x++)
+            if (ramp.MinX <= maxX && ramp.MinX + ramp.SizeX > minX && ramp.MinZ <= maxZ && ramp.MinZ + ramp.SizeZ > minZ)
             {
-                if (IsRamp(Index(x, z)))
-                {
-                    return true;
-                }
+                return true;
             }
         }
 

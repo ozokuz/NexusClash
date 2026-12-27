@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/ground_breathes.tres" id="ground_breathes"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/shoulder_prop.tscn" id="shoulder_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/StirSleeperDefinition.cs" id="StirSleeper"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"crystal": 6})
+
+[sub_resource type="Resource" id="choices_0_effects_1_woken_0"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_0_effects_1_woken_1"]
+script = ExtResource("HoldUpBuildings")
+Whose = 0
+Count = 1
+Seconds = 120
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("StirSleeper")
+PerMille = 220
+QuietPerMinute = 60
+Woken = [SubResource("choices_0_effects_1_woken_0"), SubResource("choices_0_effects_1_woken_1")]
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "mine"
+DisplayName = "Mine it asleep"
+Description = "{Effects.0.Goods.crystal} Crystal, but each load wakes it a little, and quiet minutes let it sleep again. Whoever wakes it pays: it steps on one of their Claims, which stands still for {Effects.1.Woken.1.Seconds} seconds."
+Crew = 0
+LeavesOthers = true
+Times = 99
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "old_shoulder"
+DisplayName = "The Old Shoulder"
+Description = "A giant as big as a base lies on its side, asleep, with Crystal along its spine. One eye is not quite shut."
+Danger = 3
+Sign = ExtResource("ground_breathes")
+FootprintCells = Vector2i(6, 4)
+Prop = ExtResource("shoulder_prop")
+Choices = [SubResource("choices_0")]

@@ -67,6 +67,9 @@ public sealed record FactionRecord
     /// <summary>The mood its Sides have in a Match mode with people; null for the one living people share (<see cref="PeopleRecord.Mood"/>) if its Units eat, and in a match for a Faction without any.</summary>
     public MoodRecord? Mood { get; init; }
 
+    /// <summary>What only it can learn, one for each of its places in the tree of a Match mode with research (<see cref="FactionPlace"/>).</summary>
+    public ValueList<TechnologyRecord> Technologies { get; init; } = [];
+
     /// <summary>What Tiers are for it where that differs from the Match mode's (<see cref="TiersRecord"/>); empty when nothing does.</summary>
     public ValueList<FactionTierRecord> Tiers { get; init; } = [];
 

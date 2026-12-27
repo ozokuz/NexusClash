@@ -7,60 +7,8 @@ using NexusClash.Simulation.Victory;
 namespace NexusClash.Simulation.Net;
 
 /// <summary>Writes and reads <see cref="TickEvent"/>s, a kind byte before each.</summary>
-public static class TickEventCodec
+public static partial class TickEventCodec
 {
-    private enum Kind : byte
-    {
-        ShotFired = 1,
-        EntityDamaged = 2,
-        EntityDestroyed = 3,
-        CombatStopped = 4,
-        SideDefeated = 5,
-        MatchEnded = 6,
-        UnseenShot = 7,
-        ConstructionFinished = 8,
-        HqDamaged = 9,
-        UnitProduced = 10,
-        AbilityCast = 11,
-        BuildingExploded = 12,
-        AbilityBlast = 13,
-        GoodsStolen = 14,
-        FinalCallStarted = 15,
-        FinalCallStopped = 16,
-        SideBoughtOut = 17,
-        BatchSpoiled = 18,
-        CardStarted = 19,
-        SchemeExposed = 20,
-        AuctionOpened = 21,
-        AuctionClosed = 22,
-        ClosingInsured = 23,
-        AccumulatorBurst = 50,
-        RobberyStarted = 52,
-        BatteryLow = 57,
-        RobotFlat = 58,
-        BuildingBurned = 59,
-        TierUpgradeBegan = 70,
-        TierReached = 71,
-        TierTakenOver = 72,
-        LightningStruck = 76,
-        BellRung = 77,
-        ShelterBroken = 78,
-        StormPassed = 79,
-        PeopleWalkedOut = 82,
-        WishGranted = 83,
-        PeopleLeft = 84,
-        PeopleJoined = 85,
-        UnitsSeized = 86,
-        UnitsGoOn = 87,
-        EnemySighted = 88,
-        OfferMade = 92,
-        OfferEnded = 93,
-        DealEnded = 94,
-        AirLow = 96,
-        OutOfAir = 97,
-        NetworkBurnedOut = 98,
-    }
-
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
     {
         System.ArgumentNullException.ThrowIfNull(writer);
@@ -187,6 +135,86 @@ public static class TickEventCodec
                 writer.Write(began.Tier);
                 writer.Write(began.EndsAt);
                 break;
+            case TechnologyFinished finished:
+                writer.WriteOptional(finished.Technology);
+                writer.Write((byte)finished.Branch);
+                writer.Write(finished.Tier);
+                writer.Write(finished.IsAnnounced);
+                break;
+            case StudyBegan study:
+                writer.Write(study.Technology);
+                break;
+            case StudiesLost lost:
+                writer.Write(lost.Count);
+                break;
+            case BreakthroughMade broken:
+                writer.Write(broken.Technology);
+                break;
+            case HearsayGained heard:
+                writer.Write(heard.Technology);
+                writer.Write((byte)heard.From);
+                break;
+            case LevyCalled levy:
+                writer.Write(levy.Count);
+                break;
+            case LeverPulled pulled:
+                writer.Write(pulled.Engine);
+                writer.Write((byte)pulled.Lever);
+                break;
+            case BorderCrossed crossed:
+                writer.Write((byte)crossed.By);
+                writer.Write(crossed.IsArmed);
+                writer.Write(crossed.IsFirst);
+                break;
+            case GroundStruck struck:
+                writer.Write(struck.Building);
+                writer.Write(struck.Strike);
+                writer.Write(struck.Within);
+                break;
+            case KnowledgeGained gained:
+                writer.Write((byte)gained.Source);
+                writer.Write(gained.Technology != null);
+                if (gained.Technology is DefinitionId about)
+                {
+                    writer.Write(about);
+                }
+
+                writer.Write(gained.Amount);
+                break;
+            case TestHeard heard:
+                writer.Write(heard.Range);
+                writer.Write(heard.Good != null);
+                if (heard.Good is DefinitionId tested)
+                {
+                    writer.Write(tested);
+                }
+
+                break;
+            case PitFellIn fell:
+                writer.Write(fell.Pit);
+                writer.Write(fell.WentCold);
+                break;
+            case StatecraftNews news:
+                writer.Write((byte)news.What);
+                writer.Write(news.Other);
+                writer.WriteOptional(news.About);
+                break;
+            case CartTaken taken:
+                writer.Write(taken.Cart);
+                writer.Write((byte)taken.By);
+                break;
+            case EarNews ear:
+                writer.Write(ear.Building);
+                writer.Write((byte)ear.What);
+                break;
+            case PostTaken taken:
+                writer.Write(taken.Post);
+                writer.Write((byte)taken.By);
+                break;
+            case DriveInDanger danger:
+                writer.Write(danger.Building);
+                writer.Write(danger.HasCracked);
+                break;
             case TierReached reached:
                 writer.Write(reached.Hq);
                 writer.Write(reached.Tier);
@@ -282,6 +310,53 @@ public static class TickEventCodec
                 writer.Write(closed.Paid.Hundredths);
                 writer.Write(closed.Share.Hundredths);
                 break;
+            case RenownStretch stretch:
+                writer.Write(stretch.Cycles);
+                break;
+            case PeopleTurned people:
+                writer.Write(people.People);
+                writer.Write((byte)people.News);
+                break;
+            case MapEventTurned turned:
+                writer.Write(turned.Event);
+                writer.Write(turned.IsOver);
+                break;
+            case GladeOpened glade:
+                writer.Write(glade.Glade);
+                writer.Write(glade.IsLoud);
+                break;
+            case GladeAnswered answer:
+                writer.Write(answer.Glade);
+                writer.Write(answer.Choice);
+                writer.Write(answer.IsLoud);
+                break;
+            case GladeGoodsBrought brought:
+                writer.Write(brought.Good);
+                writer.Write(brought.Amount);
+                break;
+            case GladeCalled called:
+                writer.Write(called.Glade);
+                break;
+            case RelicRang rang:
+                writer.Write(rang.Relic);
+                writer.Write(rang.Owner);
+                break;
+            case ForbiddenNews told:
+                writer.Write((byte)told.Kind);
+                writer.Write(told.Other);
+                writer.WriteOptional(told.Thing);
+                writer.Write(told.Amount);
+                break;
+            case RelicStolen stolen:
+                writer.Write(stolen.Relic);
+                writer.Write(stolen.By);
+                break;
+            case GladeAsked asked:
+                writer.Write(asked.Glade);
+                writer.Write(asked.Good);
+                writer.Write(asked.Amount);
+                writer.Write(asked.IsPaid);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -332,6 +407,24 @@ public static class TickEventCodec
             Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()),
             Kind.EnemySighted => new EnemySighted(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
+            Kind.TechnologyFinished => new TechnologyFinished(tick, side, position, reader.ReadOptionalDefinitionId(), reader.ReadEnum<Definitions.ResearchBranch>(), reader.ReadInt32(), reader.ReadBool()),
+            Kind.StudyBegan => new StudyBegan(tick, side, position, reader.ReadDefinitionId()),
+            Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
+            Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
+            Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
+            Kind.LevyCalled => new LevyCalled(tick, side, position, reader.ReadInt32()),
+            Kind.BorderCrossed => new BorderCrossed(tick, side, position, reader.ReadSide(), reader.ReadBool(), reader.ReadBool()),
+            Kind.LeverPulled => new LeverPulled(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<Weather.WeatherLever>()),
+            Kind.GroundStruck => new GroundStruck(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
+            Kind.KnowledgeGained => new KnowledgeGained(tick, side, position, reader.ReadEnum<KnowledgeSource>(), reader.ReadBool() ? reader.ReadDefinitionId() : null, reader.ReadInt32()),
+            Kind.TestHeard => new TestHeard(tick, side, position, reader.ReadEntityId(), reader.ReadBool() ? reader.ReadDefinitionId() : null),
+            Kind.RockBlownUp => new RockBlownUp(tick, side, position),
+            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
+            Kind.StatecraftNews => new StatecraftNews(tick, side, position, reader.ReadEnum<StatecraftNewsKind>(), reader.ReadOptionalSide(), reader.ReadOptionalDefinitionId()),
+            Kind.CartTaken => new CartTaken(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<SideId>()),
+            Kind.EarNews => new EarNews(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<EarNewsKind>()),
+            Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
+            Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -353,63 +446,22 @@ public static class TickEventCodec
             Kind.AuctionOpened => new AuctionOpened(tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId()),
             Kind.AuctionClosed => new AuctionClosed(
                 tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId(), new Economy.Credits(reader.ReadInt64()), new Economy.Credits(reader.ReadInt64())),
+            Kind.RenownStretch => new RenownStretch(tick, side, position, reader.ReadInt32()),
+            Kind.PeopleTurned => new PeopleTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<PeopleNews>()),
+            Kind.MapEventTurned => new MapEventTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadBool()),
+            Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
+            Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
+            Kind.GladeAsked => new GladeAsked(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+            Kind.RelicRang => new RelicRang(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.RelicStolen => new RelicStolen(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.ForbiddenNews => new ForbiddenNews(tick, side, position, (ForbiddenNewsKind)reader.ReadByte(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32()),
+            Kind.GladeBlasted => new GladeBlasted(tick, side, position),
+            Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
+            Kind.GladeGoodsBrought => new GladeGoodsBrought(tick, side, position, reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId(), reader.ReadBool()),
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
         };
     }
-
-    private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
-    {
-        ShotFired => Kind.ShotFired,
-        UnseenShot => Kind.UnseenShot,
-        EntityDamaged => Kind.EntityDamaged,
-        EntityDestroyed => Kind.EntityDestroyed,
-        CombatStopped => Kind.CombatStopped,
-        SideDefeated => Kind.SideDefeated,
-        MatchEnded => Kind.MatchEnded,
-        ConstructionFinished => Kind.ConstructionFinished,
-        HqDamaged => Kind.HqDamaged,
-        LightningStruck => Kind.LightningStruck,
-        BellRung => Kind.BellRung,
-        EnemySighted => Kind.EnemySighted,
-        ShelterBroken => Kind.ShelterBroken,
-        StormPassed => Kind.StormPassed,
-        PeopleWalkedOut => Kind.PeopleWalkedOut,
-        WishGranted => Kind.WishGranted,
-        PeopleLeft => Kind.PeopleLeft,
-        PeopleJoined => Kind.PeopleJoined,
-        UnitsSeized => Kind.UnitsSeized,
-        UnitsGoOn => Kind.UnitsGoOn,
-        OfferMade => Kind.OfferMade,
-        OfferEnded => Kind.OfferEnded,
-        DealEnded => Kind.DealEnded,
-        TierUpgradeBegan => Kind.TierUpgradeBegan,
-        TierReached => Kind.TierReached,
-        TierTakenOver => Kind.TierTakenOver,
-        UnitProduced => Kind.UnitProduced,
-        AbilityCast => Kind.AbilityCast,
-        BuildingExploded => Kind.BuildingExploded,
-        BuildingBurned => Kind.BuildingBurned,
-        BatteryLow => Kind.BatteryLow,
-        AirLow => Kind.AirLow,
-        OutOfAir => Kind.OutOfAir,
-        NetworkBurnedOut => Kind.NetworkBurnedOut,
-        RobotFlat => Kind.RobotFlat,
-        AccumulatorBurst => Kind.AccumulatorBurst,
-        GoodsStolen => Kind.GoodsStolen,
-        RobberyStarted => Kind.RobberyStarted,
-        FinalCallStarted => Kind.FinalCallStarted,
-        FinalCallStopped => Kind.FinalCallStopped,
-        SideBoughtOut => Kind.SideBoughtOut,
-        BatchSpoiled => Kind.BatchSpoiled,
-        CardStarted => Kind.CardStarted,
-        ClosingInsured => Kind.ClosingInsured,
-        SchemeExposed => Kind.SchemeExposed,
-        AuctionOpened => Kind.AuctionOpened,
-        AuctionClosed => Kind.AuctionClosed,
-        AbilityBlast => Kind.AbilityBlast,
-        _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
-    };
 }

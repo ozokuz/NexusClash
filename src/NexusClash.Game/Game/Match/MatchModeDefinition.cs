@@ -1,6 +1,9 @@
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Glades;
+using NexusClash.MapEvents;
+using NexusClash.Research;
 using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -44,6 +47,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The Tiers its HQs grow through; null for a mode without any.</summary>
     [Export] public TiersDefinition? Tiers { get; set; }
 
+    /// <summary>What Sides can learn in it; null for a mode without research.</summary>
+    [Export] public ResearchDefinition? Research { get; set; }
+
     /// <summary>Its Weather cycle; null for a mode without one.</summary>
     [Export] public WeatherDefinition? Weather { get; set; }
 
@@ -83,6 +89,15 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The Market and the Credits of each Side; null for a mode without them.</summary>
     [Export] public EconomyDefinition? Economy { get; set; }
 
+    /// <summary>Its Map events; null for a mode without any.</summary>
+    [Export] public MapEventsDefinition? Events { get; set; }
+
+    /// <summary>Its Glades; null for a mode without any.</summary>
+    [Export] public GladesDefinition? Glades { get; set; }
+
+    /// <summary>How much of a Map's ground for two Sides each further Side adds, in percent. With 50 every Side has as much as with two; with 0 a Map is as big for four.</summary>
+    [Export] public int GroundPerMoreSidePercent { get; set; }
+
     /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them. A Resource Station is only offered where the Map has its Raw resource.</summary>
     [Export] public string[] Buildings { get; set; } = [];
 
@@ -94,6 +109,9 @@ public sealed partial class MatchModeDefinition : Resource
 
     /// <summary>How Bots play it when it is won on the Market; null when they fight.</summary>
     [Export] public BusinessBotDefinition? BusinessBot { get; set; }
+
+    /// <summary>How Bots go about Glades, Map events and peoples in a mode without a Market, and their levels; null when they leave them alone.</summary>
+    [Export] public FieldBotDefinition? FieldBot { get; set; }
 
     /// <summary>The Match settings only this mode has; null for none.</summary>
     [Export] public ModeSettingsDefinition? OwnSettings { get; set; }
@@ -111,6 +129,7 @@ public sealed partial class MatchModeDefinition : Resource
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
         Tiers = Tiers?.ToRecord(),
+        Research = Research?.ToRecord(),
         Weather = Weather?.ToRecord(),
         Offers = Offers?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
@@ -124,8 +143,12 @@ public sealed partial class MatchModeDefinition : Resource
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,
         Economy = Economy?.ToRecord(),
+        Events = Events?.ToRecord(),
+        Glades = Glades?.ToRecord(),
+        GroundPerMoreSidePercent = GroundPerMoreSidePercent,
         Buildings = AuthoredIds.ToIds(Buildings),
         DepositGrowth = DepositGrowth?.ToRecord(),
         BusinessBot = BusinessBot?.ToRecord(),
+        FieldBot = FieldBot?.ToRecord(),
     };
 }

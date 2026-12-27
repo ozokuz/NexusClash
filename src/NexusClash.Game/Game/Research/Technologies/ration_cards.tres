@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/ration_cards.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SetRationsDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/RationStepDefinition.cs" id="step"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Run out of food completely"
+Kind = 18
+
+[sub_resource type="Resource" id="deed_2"]
+script = ExtResource("deed")
+Text = "Have {Amount} batteries run flat within {Seconds} s"
+Kind = 19
+Amount = 3
+Tally = 2
+Span = 1
+Seconds = 120
+
+[sub_resource type="Resource" id="step_short"]
+script = ExtResource("step")
+DisplayName = "Short"
+Description = "Food lasts twice as long. The mood falls by a step."
+ChargeDescription = "Pads take half the power and fill batteries only halfway. The mood falls by a step."
+UsePerMille = 500
+FullPerMille = 500
+Mood = -1
+
+[sub_resource type="Resource" id="step_normal"]
+script = ExtResource("step")
+DisplayName = "Normal"
+Description = "Everybody gets the usual."
+ChargeDescription = "Everybody gets the usual."
+
+[sub_resource type="Resource" id="step_feast"]
+script = ExtResource("step")
+DisplayName = "Feast"
+Description = "Everybody eats for two. The mood rises by a step until the next Omen."
+ChargeDescription = "Pads take twice the power and fill batteries twice as fast. The mood rises by a step until the next Omen."
+UsePerMille = 2000
+ChargePerMille = 2000
+Mood = 1
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Steps = Array[Resource]([SubResource("step_short"), SubResource("step_normal"), SubResource("step_feast")])
+Usual = 1
+
+[resource]
+script = ExtResource("1")
+Id = "ration_cards"
+DisplayName = "Ration Cards"
+Description = "You choose between Short, Normal and Feast: what is in store lasts longer and the mood falls, or it goes fast and the mood rises. You can only change it in the Calm."
+Icon = ExtResource("2")
+Branch = 2
+Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
+Breakthrough = [SubResource("deed_1"), SubResource("deed_2")]
+Effects = [SubResource("effect_1")]

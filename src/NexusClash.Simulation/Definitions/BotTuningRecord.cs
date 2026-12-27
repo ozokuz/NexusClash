@@ -194,6 +194,15 @@ public sealed record BotTuningRecord
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; init; }
 
+    /// <summary>How many Workers the Bot sends to a Map event where it promised to help.</summary>
+    public int HelpWorkers { get; init; }
+
+    /// <summary>How many times as many Workers as it sends a Bot has to have before it promises any.</summary>
+    public int WorkersPerHelper { get; init; }
+
+    /// <summary>The loads of a Good a Bot has to have before it promises some of it.</summary>
+    public int HelpLoadsToSpare { get; init; }
+
     /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
     public int FoodWarnings { get; init; }
 
@@ -202,4 +211,10 @@ public sealed record BotTuningRecord
 
     /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
     public float CareHqShare { get; init; }
+
+    /// <summary>How long a Worker walks without getting anywhere before the Bot sends it back, in seconds.</summary>
+    public float JamSeconds { get; init; }
+
+    /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them: at more of them builders wait for what nobody carries.</summary>
+    public int SitesAtOnce { get; init; }
 }

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/white_stone_a.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/white_stone_b.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/white_stone_c.glb" id="3"]
+
+[node name="WhiteStones" type="Node3D"]
+
+[node name="A" parent="." instance=ExtResource("1")]
+
+[node name="B" parent="." instance=ExtResource("2")]
+position = Vector3(1, 0, 0)
+
+[node name="C" parent="." instance=ExtResource("3")]
+position = Vector3(2, 0, 0)

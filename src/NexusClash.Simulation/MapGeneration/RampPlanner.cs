@@ -102,14 +102,10 @@ internal static class RampPlanner
         {
             int x = terrain.XOf(cell);
             int z = terrain.ZOf(cell);
-            foreach ((int nx, int nz) in new[] { (x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1) })
-            {
-                if (terrain.IsWalkable(nx, nz) && terrain.LevelAt(terrain.Index(nx, nz)) < level)
-                {
-                    sides++;
-                }
-            }
+            sides += IsBelow(x - 1, z) + IsBelow(x + 1, z) + IsBelow(x, z - 1) + IsBelow(x, z + 1);
         }
+
+        int IsBelow(int x, int z) => terrain.IsWalkable(x, z) && terrain.LevelAt(terrain.Index(x, z)) < level ? 1 : 0;
 
         double ramps = SimMath.Round(sides * MapTerrain.CellSize / cliffEdgePerRamp, MidpointRounding.AwayFromZero);
         return SimMath.Max(1, (int)ramps);
@@ -285,7 +281,7 @@ internal static class RampPlanner
         int bottomLevel = areas.Level(bottomArea);
         for (int i = 1; i <= length; i++)
         {
-            foreach (int j in new[] { -1, width })
+            for (int j = -1; j <= width; j += width + 1)
             {
                 int x = tx + dx * i + px * j;
                 int z = tz + dz * i + pz * j;

@@ -90,7 +90,7 @@ public sealed partial class Match
             int stored = 0;
             foreach (SideId each in _sides)
             {
-                stored += OwnerOf(each) == side ? Goods.Available(each, GoodsContext.SideWide, good.Id) : 0;
+                stored += OwnerOf(each) == side ? Goods.Available(each, GoodsContext.SideWide, good.Id) + AtEventOf(each, good.Id) : 0;
             }
 
             value += _market.EarnedBy(good.Id, SimMath.Max(0, stored - gone[good.Id] - OwedBy(side, good.Id)));

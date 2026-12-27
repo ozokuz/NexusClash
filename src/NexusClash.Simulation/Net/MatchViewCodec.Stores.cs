@@ -105,4 +105,25 @@ public static partial class MatchViewCodec
         Home = ReadHome(reader),
         Standstill = ReadStandstill(reader),
     };
+
+    private static void WriteGoods(PacketWriter writer, GoodAmounts goods)
+    {
+        writer.WriteCount(goods.Count);
+        foreach (GoodAmount amount in goods)
+        {
+            writer.Write(amount.Good);
+            writer.Write(amount.Amount);
+        }
+    }
+
+    private static GoodAmounts ReadGoods(PacketReader reader)
+    {
+        var goods = new GoodAmount[reader.ReadCount()];
+        for (int i = 0; i < goods.Length; i++)
+        {
+            goods[i] = new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32());
+        }
+
+        return [.. goods];
+    }
 }

@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/knock_slow.tres" id="knock_slow"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KnockingDoor/door_slow.tscn" id="door_slow"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="CreatureTask"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LiftMoodDefinition.cs" id="LiftMood"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="GladeClock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveKnowledgeDefinition.cs" id="GiveKnowledge"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "instruments"
+Amount = 3
+OtherwiseGood = "glass"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 2
+At = 0
+Radius = 10.0
+Reach = 18.0
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("SendCreature")
+Unit = "husk"
+Count = 10
+From = 0
+Task = SubResource("choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"jewels": 4})
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "knock"
+DisplayName = "Knock back"
+Description = "You copy the rhythm, and the door opens politely."
+Crew = 1
+Seconds = 180
+Price = [SubResource("choices_0_price_0")]
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "ammo"
+Amount = 40
+OtherwiseGood = "coal"
+OtherwiseAmount = 40
+
+[sub_resource type="Resource" id="choices_1_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 2
+At = 3
+Whose = 0
+Radius = 10.0
+Reach = 16.0
+SparesWinner = false
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("SendCreature")
+Unit = "husk"
+Count = 10
+From = 0
+Task = SubResource("choices_1_effects_0_task")
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"jewels": 8})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "blow"
+DisplayName = "Blow the locks"
+Description = "The door opens rudely: twice as much inside, and an angry host."
+Crew = 2
+Seconds = 60
+Price = [SubResource("choices_1_price_0")]
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "steel"
+Amount = 12
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("LiftMood")
+Steps = 1
+WeatherCycles = 3
+
+[sub_resource type="Resource" id="weld_knowledge"]
+script = ExtResource("GiveKnowledge")
+Knowledge = 100
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "weld"
+DisplayName = "Weld it shut"
+Description = "Silence, for good. Your people sleep well: content for {Effects.0.WeatherCycles} Storms. Whoever sat there and listened has learned a lot: {Effects.1.Knowledge} Knowledge."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_2_price_0")]
+Effects = [SubResource("choices_2_effects_0"), SubResource("weld_knowledge")]
+
+[sub_resource type="Resource" id="clock_atend_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 2
+At = 3
+Whose = 1
+Radius = 10.0
+Reach = 16.0
+SparesWinner = false
+
+[sub_resource type="Resource" id="clock_atend_0"]
+script = ExtResource("SendCreature")
+Unit = "husk"
+Count = 10
+From = 0
+Task = SubResource("clock_atend_0_task")
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("GladeClock")
+Seconds = 600
+AtEnd = [SubResource("clock_atend_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "door_husks"
+DisplayName = "The Door That Knocks"
+Description = "A steel door in the rock, with dents that point outward. You don't know what is behind it, but it knocks, and each has a knock of its own."
+Danger = 3
+Sign = ExtResource("knock_slow")
+FootprintCells = Vector2i(4, 3)
+Prop = ExtResource("door_slow")
+ClockText = "It opens by itself, and what comes out goes to the nearest base."
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2")]
+Clock = SubResource("clock")
+Centre = "knocking_door"

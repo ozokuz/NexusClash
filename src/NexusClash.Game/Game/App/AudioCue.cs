@@ -51,5 +51,25 @@ public enum AudioCue
     /// <summary>The player's HQ has grown to its next Tier.</summary>
     TierGrown = 26,
     /// <summary>The HQ of another Side closes for its next Tier, or has grown to it.</summary>
-    RivalTier = 27
+    RivalTier = 27,
+    /// <summary>The Call of a Map event.</summary>
+    EventCall = 28,
+    /// <summary>The Close of a Map event.</summary>
+    EventOver = 29,
+    /// <summary>A crew somewhere strikes the ground to hear what lies under it.</summary>
+    GroundStrike = 30,
+    /// <summary>Another Side tests a weapon or a machine somewhere: everybody hears it from afar.</summary>
+    TestBang = 31,
+    /// <summary>The Rumour of a Map event.</summary>
+    Rumour = 32,
+    /// <summary>A way leads into a Glade that doesn't bite, or something was answered or brought from one.</summary>
+    GladeOpens = 33,
+    /// <summary>A Perilous Glade is open and its clock runs, or something out of a Glade got loose.</summary>
+    GladeWakes = 34,
+    /// <summary>Somebody opened a Forbidden Glade: everybody hears it.</summary>
+    ForbiddenOpens = 35,
+    /// <summary>News of a neutral people that is good for somebody.</summary>
+    Neighbours = 36,
+    /// <summary>A Relic rings, or a rival has just taken one.</summary>
+    RelicRings = 37
 }

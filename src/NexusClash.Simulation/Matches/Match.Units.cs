@@ -78,22 +78,6 @@ public sealed partial class Match
         return unit;
     }
 
-    /// <summary>Deals <paramref name="amount"/> damage to Unit <paramref name="id"/> at once. True when the hit killed it.</summary>
-    private bool DamageUnit(EntityId id, int amount)
-    {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(amount))
-        {
-            return false;
-        }
-
-        unit.Mover.Disable(this);
-        DropWall(unit);
-        DropCargoOf(unit);
-        ClearWork(unit);
-        unit.Queue.Clear();
-        return true;
-    }
-
     /// <summary>
     /// Spawns every Side's opening Units, as its Faction lists them, on an arc round its starting HQ,
     /// facing its first enemy's HQ, each on the ground of the navmesh near its spot.
@@ -181,11 +165,7 @@ public sealed partial class Match
                 GrowWithHoard(side);
             }
 
-            foreach (EntityId id in UnitIdsOf(side))
-            {
-                TickUnit(id, matchEnded);
-            }
-
+            TickUnitsOf(side, matchEnded);
             if (!matchEnded)
             {
                 HeroOf(side).Tick(TickRate.TickSeconds);
@@ -195,16 +175,15 @@ public sealed partial class Match
             TickBuildingsOf(side, matchEnded);
             if (!matchEnded)
             {
+                TickRush(side);
+                TickLevy(side);
                 TickHaulers(side);
+                TickCommonStores(side);
                 TickTier(side);
             }
         }
 
-        foreach (EntityId id in UnitIdsOf(SideId.Neutral))
-        {
-            TickUnit(id, matchEnded);
-        }
-
+        TickUnitsOf(SideId.Neutral, matchEnded);
         TickBuildingsOf(SideId.Neutral, matchEnded);
         HandOutTakings();
         if (!matchEnded)
@@ -216,6 +195,7 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            _profiler?.BeginSection(SimulationProfileSection.WeatherAndNeeds);
             TickWeather();
             TickHurt();
             TickWatches();
@@ -224,11 +204,35 @@ public sealed partial class Match
             TickCare();
             TickAirSupplies();
             TickMood();
+            _profiler?.EndSection(SimulationProfileSection.WeatherAndNeeds);
+            _profiler?.BeginSection(SimulationProfileSection.Research);
+            TickStudies();
+            _profiler?.EndSection(SimulationProfileSection.Research);
+            _profiler?.BeginSection(SimulationProfileSection.Dealings);
+            TickThorns();
+            TickSharedCrews();
+            TickLinks();
             TickOffers();
+            TickMapEvents();
+            TickGlades();
             TickEconomy();
+            _profiler?.EndSection(SimulationProfileSection.Dealings);
         }
 
+        WatchRenown();
         EvaluateVictory();
+    }
+
+    /// <summary>Runs one tick of each Unit of <paramref name="side"/>, in entity-id order.</summary>
+    private void TickUnitsOf(SideId side, bool matchEnded)
+    {
+        _profiler?.BeginSection(SimulationProfileSection.UnitSteps);
+        foreach (EntityId id in UnitIdsOf(side))
+        {
+            TickUnit(id, matchEnded);
+        }
+
+        _profiler?.EndSection(SimulationProfileSection.UnitSteps);
     }
 
     /// <summary>
@@ -314,6 +318,13 @@ public sealed partial class Match
             TickRoadWork(unit);
             TickWheelWork(unit);
             TickRace(unit);
+            TickDelivery(unit);
+            TickPost(unit);
+            TickFetch(unit);
+            TickEnvoy(unit);
+            TickGladeErrand(unit);
+            TickSurveyParty(unit);
+            TickBurden(unit);
             TickRobotErrand(unit);
         }
 
@@ -327,7 +338,7 @@ public sealed partial class Match
         TickEscort(unit);
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
+            weapon.ShotCooldown = IsTruce ? SimMath.Max(weapon.ShotCooldown, dt) : SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);
@@ -372,6 +383,9 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>The walls <see cref="_avoidance"/> knows.</summary>
+    private IReadOnlyList<NavWall>? _avoidedWalls;
+
     private void RunMovementPhaseCore()
     {
         MatchRulesRecord rules = Definitions.Rules;
@@ -384,7 +398,13 @@ public sealed partial class Match
                 rules.AvoidanceFootprintWallSlack,
                 rules.AvoidancePairClearanceShare,
                 rules.AvoidanceMaxNeighbours));
-            _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
+        }
+
+        if (_avoidedWalls != Pathfinder.TerrainWalls)
+        {
+            // They change only when a rock is gone.
+            _avoidedWalls = Pathfinder.TerrainWalls;
+            _avoidance.SetTerrainWalls(_avoidedWalls);
         }
 
         PassThroughPortals();
@@ -405,6 +425,7 @@ public sealed partial class Match
         _avoidance.Resolve(dt);
         _movingUnits.Clear();
         _movingUnits.AddRange(_units);
+        RememberPlaces();
         foreach (UnitState unit in _movingUnits)
         {
             if (unit.IsAlive && unit.Forced.IsLeap)
@@ -417,11 +438,14 @@ public sealed partial class Match
             }
         }
 
+        WatchBorders();
         MoveCarried();
+        TickLaboratoriesOnTheWay();
         TickCarts();
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         TickDeposits();
+        TickPosts();
         TickRoads();
         TickGates();
         ApplyBuildingRemovals();
@@ -438,45 +462,6 @@ public sealed partial class Match
         {
             yield return footprints[id];
         }
-    }
-
-    /// <summary>Ground height of the Map under <paramref name="point"/>; 0 without a Map.</summary>
-    public float GroundHeightAt(Vector3 point) => Map?.Terrain.HeightAt(point) ?? 0f;
-
-    /// <summary>
-    /// The navmesh point nearest <paramref name="point"/>, when it lies within
-    /// <paramref name="maxSampleDistance"/> across the ground.
-    /// </summary>
-    /// <param name="closed">What <see cref="ClosedTo"/> says for whoever wants to stand there.</param>
-    public bool TrySampleNavMesh(Vector3 point, float maxSampleDistance, out Vector3 sampled, ushort closed = 0)
-    {
-        sampled = point;
-        float vertical = SimMath.Max(maxSampleDistance, 2.5f);
-        if (!Pathfinder.TryFindNearestPoint(point, out Vector3 nearest, new Vector3(maxSampleDistance, vertical, maxSampleDistance), closed))
-        {
-            return false;
-        }
-
-        if (UnitMover.FlatDistance(nearest, point) > maxSampleDistance)
-        {
-            return false;
-        }
-
-        sampled = nearest;
-        return true;
-    }
-
-    /// <summary>The corners of the path from <paramref name="from"/> to <paramref name="to"/>; empty when there is none.</summary>
-    public Vector3[] FindPath(Vector3 from, Vector3 to, ushort closed = 0)
-    {
-        IReadOnlyList<Vector3> corners = Pathfinder.FindPath(from, to, closed).Corners;
-        var path = new Vector3[corners.Count];
-        for (int i = 0; i < corners.Count; i++)
-        {
-            path[i] = corners[i];
-        }
-
-        return path;
     }
 
     /// <summary>
@@ -512,6 +497,8 @@ public sealed partial class Match
                 || HasRoadJob(unit.Id)
                 || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
+                || IsAtMapEvent(unit.Id)
+                || IsAtGlade(unit.Id)
                 || IsAwayForItself(unit)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }

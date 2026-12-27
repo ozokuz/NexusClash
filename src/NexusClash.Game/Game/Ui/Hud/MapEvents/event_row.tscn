@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/EventRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="EventRow" type="HBoxContainer" node_paths=PackedStringArray("_stripe", "_icon", "_title", "_text", "_value", "_button")]
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_stripe = NodePath("Stripe")
+_icon = NodePath("Icon")
+_title = NodePath("Title")
+_text = NodePath("Text")
+_value = NodePath("Value")
+_button = NodePath("Button")
+
+[node name="Stripe" type="ColorRect" parent="."]
+custom_minimum_size = Vector2(16, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(16, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+horizontal_alignment = 2
+
+[node name="Button" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(62, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Button/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[connection signal="pressed" from="Button" to="." method="OnButtonPressed"]
+
+[editable path="Button"]

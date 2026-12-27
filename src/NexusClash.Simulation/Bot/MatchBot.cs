@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.Bot.Business;
+using NexusClash.Simulation.Bot.Field;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -28,9 +29,11 @@ public sealed class MatchBot : IOrderSource
     private readonly BotOathDirector _oaths = new();
     private readonly BotHoardDirector _hoard = new();
     private readonly BotThiefDirector _thieves = new();
+    private readonly BotJams _jams = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private BusinessMind? _business;
+    private FieldMind? _field;
     private float _decisionAccumulator;
 
     /// <summary>
@@ -174,6 +177,12 @@ public sealed class MatchBot : IOrderSource
             _roster = new BotRoster(match.Definitions, match.FactionOf(Side), HeroPick(match.Settings.MapSeed, Side));
         }
 
+        if (match.Mode.FieldBot is FieldBotRecord field)
+        {
+            _field ??= new FieldMind(field, field.LevelOrDefault(Character), MatchRandom.ForBot(match.Settings.MapSeed, Side));
+            return new BotWorld(match, Side, sink, _paths, _roster) { Abroad = _field.Abroad, Foremost = _field.Foremost };
+        }
+
         return new BotWorld(match, Side, sink, _paths, _roster);
     }
 
@@ -198,11 +207,14 @@ public sealed class MatchBot : IOrderSource
         BotEconomyDirector.TickMainSwitch(w);
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
+        _field?.Tick(w, _combat);
+        _jams.Tick(w);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
         BotEconomyDirector.TickMood(w);
         BotEconomyDirector.TickCare(w);
         BotEconomyDirector.TickOffers(w);
+        BotEconomyDirector.TickAssembly(w);
         _economy.TickCrews(w);
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));

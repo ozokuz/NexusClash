@@ -37,6 +37,16 @@ public sealed class NeutralState
     /// <summary>Where it stands, wanders round, guards or goes back to; a route's and a carrier's is their first point.</summary>
     public Vector3 Post => _post;
 
+    /// <summary>Has it follow <paramref name="goal"/> from now on, beginning where it is.</summary>
+    internal void Follow(NeutralGoal goal, Vector3 from)
+    {
+        _goal = goal;
+        _post = goal.Points.Count > 0 ? goal.Points[0] : from;
+        _step = 0;
+        _hasDestination = false;
+        _pauseLeft = 0f;
+    }
+
     /// <summary>The point of its route it walks to.</summary>
     internal int Step { get => _step; set => _step = value; }
 

@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Threading.Tasks;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -16,7 +18,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a seed produce a different Map. Host and Guest must run the
     /// same version; the LAN handshake check (#110) compares it.
     /// </summary>
-    public const int Version = 10;
+    public const int Version = 11;
 
     /// <summary>A generator stage. Returns false with a reason when this attempt can't continue.</summary>
     public delegate bool Stage(MapDraft draft, MapRandom random, out MapFailure failure);
@@ -25,18 +27,73 @@ public static class MapGenerator
     /// Stages after the outline, in order. <see cref="MapElevation"/> raises Elevation levels and
     /// Ramps, and <see cref="ReachableGround"/> cuts out any pocket a Unit can't walk to, before
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
-    /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
+    /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>. Places that are kept free
+    /// for something are taken before both and measured again after them.
     /// </summary>
     private static readonly ImmutableArray<Stage> _stages =
     [
         MapElevation.TryRaise,
         ReachableGround.TryTrim,
-        HqPlacement.TryPlace,
+        TryPlaceHqs,
         ObstaclePlacement.TryPlace,
-        ClusterPlacement.TryPlace
+        ClusterPlacement.TryPlace,
+        PlaceReservation.TryKeep,
+        MiddleRoomRules.TryKeep,
+        ClosedRamp.TryClose
     ];
 
-    public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules)
+    /// <summary>How many tries are made at the same time once the first was not good enough.</summary>
+    private const int TriesAtOnce = 4;
+
+    /// <summary>Places the HQs and takes the places that are kept free. Where the same hills leave no fair room it moves the HQs, which costs far less than another Map.</summary>
+    private static bool TryPlaceHqs(MapDraft draft, MapRandom random, out MapFailure failure)
+    {
+        (int Missing, int[] Hqs, ReservedPlace[] Places)? best = null;
+        failure = MapFailure.None;
+        for (int tries = draft.NeedsClosed ? draft.Rules.ClosedSiteTries : 1; tries > 0; tries--)
+        {
+            draft.ReleaseAll();
+            if (!HqPlacement.TryPlace(draft, random, out failure))
+            {
+                break;
+            }
+
+            if (draft.NeedsClosed && !MapFairness.HasFairRoom(draft))
+            {
+                failure = MapFairness.UnfairRoom;
+                continue;
+            }
+
+            if (PlaceReservation.TryPlace(draft, random, out failure) && (best == null || draft.MissingPlaces < best.Value.Missing))
+            {
+                if (draft.MissingPlaces == 0)
+                {
+                    return true;
+                }
+
+                best = (draft.MissingPlaces, [.. draft.HqCells], [.. draft.Reserved]);
+            }
+        }
+
+        if (best is not { } found)
+        {
+            return false;
+        }
+
+        draft.SetHqs(found.Hqs);
+        draft.ReleaseAll();
+        draft.Reserve(found.Places);
+        failure = MapFailure.None;
+        return true;
+    }
+
+    public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules) => Generate(settings, seed, rules, TriesAtOnce);
+
+    /// <summary><see cref="Generate(MapSettings, int, MapGenerationRules)"/> with as many tries at the same time as asked for. How many only changes how long it takes, never the Map.</summary>
+    internal static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules, int triesAtOnce) => Generate(settings, seed, rules, triesAtOnce, isLastResort: false);
+
+    /// <param name="isLastResort">True when no try found room for the closed places that <paramref name="rules"/> had: each has the wide hills and the open middle from the start.</param>
+    private static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules, int triesAtOnce, bool isLastResort)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(rules);
@@ -53,45 +110,86 @@ public static class MapGenerator
         }
 
         MapFailure lastFailure = MapFailure.None;
-        int budget = SimMath.Max(1, rules.RetryBudget);
+        (GeneratedMap Map, PlaceShortage Shortage)? best = null;
+
+        // A try that finds no room for closed places ends early, so half as many again cost little.
+        int budget = SimMath.Max(1, rules.Reserved.Any(places => places.IsClosed) ? rules.RetryBudget * 3 / 2 : rules.RetryBudget);
+        List<Attempt> tries = [];
         for (int attempt = 0; attempt < budget; attempt++)
         {
-            MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
-            GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, out lastFailure);
-            if (map != null)
+            if (attempt == tries.Count)
             {
-                return MapGenerationResult.Success(map, attempt + 1);
+                // The first one is often good enough. After it several are made at once, and still judged one after the other, so how many a machine makes changes no Map.
+                var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(triesAtOnce, budget - attempt)];
+                Parallel.For(0, more.Length, i => more[i] = TryAttempt(settings, seed, attempt + i, budget, rules, isLastResort));
+                tries.AddRange(more);
             }
+
+            (GeneratedMap? map, PlaceShortage shortage, lastFailure) = tries[attempt];
+            if (map != null && (best == null || shortage < best.Value.Shortage))
+            {
+                best = (map, shortage);
+            }
+
+            // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are. Closed places are worth a few tries more, and those that matter most three quarters of them.
+            if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Closed && attempt + 1 >= rules.ClosedTries)
+                || (found.Shortage == PlaceShortage.FirstClosed && (attempt + 1) * 4 >= budget * 3) || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= rules.RetryBudget)))
+            {
+                break;
+            }
+        }
+
+        if (best is null or { Shortage: PlaceShortage.All } && rules.Reserved.Any(places => places.IsClosed))
+        {
+            // A Map never fails for what only makes it richer, nor is it left without any ground that has to be free.
+            MapGenerationResult open = Generate(settings, seed, rules with { Reserved = [.. rules.Reserved.Where(places => !places.IsClosed)] }, triesAtOnce, isLastResort: true);
+            if (best == null || open.Map?.Reserved.Any(place => !rules.Reserved.Any(places => places.IsLast && places.Use == place.Use)) == true)
+            {
+                return open;
+            }
+        }
+
+        if (best != null)
+        {
+            return MapGenerationResult.Success(best.Value.Map, best.Value.Map.Attempt + 1);
         }
 
         return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);
     }
 
-    private static GeneratedMap? TryAttempt(
-        MapSettings settings,
-        int seed,
-        int attempt,
-        MapGenerationRules rules,
-        MapRandom random,
-        out MapFailure failure)
+    /// <summary>What one try made: a Map and how far it falls short of its places, or why there is none.</summary>
+    private readonly record struct Attempt(GeneratedMap? Map, PlaceShortage Shortage, MapFailure Failure);
+
+    private static Attempt TryAttempt(MapSettings settings, int seed, int attempt, int budget, MapGenerationRules rules, bool isLastResort)
     {
-        MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
+        MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
+        bool hasClosed = rules.Reserved.Any(places => places.IsClosed);
+        int calm = isLastResort ? rules.MostWiderHills : hasClosed ? SimMath.Min(rules.MostWiderHills, attempt / rules.ClosedTries) : 0;
+        MapSettings grown = rules.Grown(settings);
+        MapDraft draft = new(grown, rules, MapOutline.Rasterize(grown, rules, random))
+        {
+            // All of them in the first quarter of the tries, two thirds of the ground in the next, and then a third.
+            ClosedPerMille = 1000 * SimMath.Max(1, 3 - (attempt * 4 / budget)) / 3,
+            NeedsClosed = hasClosed,
+            HillPercent = 100 + (rules.WiderHillsPercent * calm),
+            OpenMiddle = calm > 0 ? rules.OpenMiddleRadius : 0f,
+        };
         foreach (Stage stage in _stages)
         {
-            if (!stage(draft, random, out failure))
+            if (!stage(draft, random, out MapFailure failure))
             {
-                return null;
+                return new Attempt(null, PlaceShortage.None, failure);
             }
         }
 
         FairnessReport fairness = MapFairness.Evaluate(draft);
-        failure = fairness.Failure;
         if (!fairness.Passed)
         {
-            return null;
+            return new Attempt(null, PlaceShortage.None, fairness.Failure);
         }
 
-        return new GeneratedMap(
+        PlaceReservation.PlaceLast(draft);
+        GeneratedMap map = new(
             settings,
             seed,
             attempt,
@@ -101,7 +199,9 @@ public static class MapGenerator
             draft.Clusters,
             fairness,
             draft.Obstacles,
-            draft.Sides.Skip(2).Select(draft.HqPosition).ToArray());
+            draft.Sides.Skip(2).Select(draft.HqPosition).ToArray(),
+            [.. draft.Reserved]);
+        return new Attempt(map, draft.Shortage, MapFailure.None);
     }
 
     private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out MapFailure failure)
