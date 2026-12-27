@@ -114,10 +114,12 @@ public sealed class ClaimTests
         Assert.Empty(match.Stakes);
     }
 
+    /// <summary>A card can make Charters dearer, in Credits and in Goods.</summary>
     [Fact]
     public void ACharterAtTheHqBringsClaimsAndTheLastOneIsTheLast()
     {
-        Match match = TestLand.OnFlatGround();
+        PatentsRecord dearer = TestPatents.Patents(TestPatents.Card(TestPatents.First, new LowerSideCost(LoweredCost.Charters, 1500)));
+        Match match = TestLand.OnFlatGround(definitions: TestLand.Definitions(economy: TestEconomy.Economy with { Patents = dearer }));
         Broke(match);
         EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-20f, 0f, 0f));
         for (int i = 0; i < TestLand.OpeningClaims; i++)
@@ -140,7 +142,14 @@ public sealed class ClaimTests
         Assert.Equal(TestLand.OpeningClaims + 2, match.ClaimsOf(SideId.Cyan));
         Assert.True(TestLand.Stake(match, worker, TestMatches.Station, fourth).Succeeded);
 
+        match.GivePatent(TestPatents.First, SideId.Cyan);
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(ore: 14));
+        Assert.Equal(OrderRejection.NotAffordable, Raise(match));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(ore: 20));
+        before = TestLand.CreditsOf(match, SideId.Cyan);
         Assert.Equal(OrderRejection.None, Raise(match));
+        Assert.Equal(before - Credits.Of(300), TestLand.CreditsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(ore: 5), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Equal(OrderRejection.NoMoreCharters, Raise(match));
     }
 

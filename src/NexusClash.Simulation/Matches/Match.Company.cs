@@ -92,7 +92,7 @@ public sealed partial class Match
     {
         float half = cells * BuildGrid.CellSize * 0.5f;
         NavFootprint ground = new(center, new Vector2(half * 2f));
-        if (SimMath.Abs(center.X) + half > Settings.MapSize.X * 0.5f || SimMath.Abs(center.Z) + half > Settings.MapSize.Y * 0.5f || OverlapsBuilding(center, half, half, _ => true) || _stakes.Exists(stake => stake.Overlaps(center, half, half))
+        if (SimMath.Abs(center.X) + half > EdgeOfMap.X || SimMath.Abs(center.Z) + half > EdgeOfMap.Y || OverlapsBuilding(center, half, half, _ => true) || _stakes.Exists(stake => stake.Overlaps(center, half, half))
             || _deposits.Exists(deposit => PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, Settings.DepositFootprint)) || GladeGrounds().Any(glade => PlacementPreview.FootprintsOverlap(center, half, half, glade.Center, glade.Size)))
         {
             return false;

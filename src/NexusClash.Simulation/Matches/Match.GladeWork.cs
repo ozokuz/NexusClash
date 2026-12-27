@@ -470,6 +470,22 @@ public sealed partial class Match
                 unit.Mover.Stop(this);
             }
         }
+
+        SettleGladesOf(group);
+    }
+
+    /// <summary>What <paramref name="group"/>, which was just bought or is out, put down comes back, and a Glade in which only one of them still had an answer left is over.</summary>
+    private void SettleGladesOf(List<SideId> group)
+    {
+        foreach (GladeState glade in _glades)
+        {
+            // Nobody else may finish what such a Side began to pay for, and it can't own what that brings any more.
+            ReturnPayments(glade, group);
+            if (glade is { IsOver: false, Answers.Count: > 0 } && !ContentOf(glade).Choices.Any(choice => CanStillChoose(glade, choice.Id)))
+            {
+                EndGlade(glade);
+            }
+        }
     }
 
     private void DropGladeErrandsOfDead()

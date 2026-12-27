@@ -64,7 +64,7 @@ public enum ForbiddenNewsKind
     GuardianTurned = 18,
 }
 
-/// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>
+/// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are. A Glade that wakes and a kept guardian are only for the Side's Team.</summary>
 /// <param name="Other">The Side it was about beside <paramref name="Side"/>; Neutral for none.</param>
 /// <param name="Thing">The Good, building or Unit it was about, as its kind says; null for none.</param>
 public sealed record ForbiddenNews(long Tick, SideId Side, Vector3 Position, ForbiddenNewsKind Kind, SideId Other, DefinitionId? Thing, int Amount)

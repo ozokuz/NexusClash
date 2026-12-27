@@ -11,6 +11,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
 using Xunit;
 
@@ -305,5 +306,32 @@ public sealed class CompanyTests
         TestDamage.Destroy(match, StandingOn(match, land)!.Id, by: Orange);
         Assert.True(TestMatches.RunUntil(match, () => WorkersOf(match, Cyan) == 2, 50f), "Those it hired never got there.");
         Assert.Equal(_workshop, StandingOn(match, land)!.Definition);
+    }
+
+    /// <summary>One that stands still on its way, as in front of others, looks as if it had nothing to do: no HQ takes it as a hauler, no levy and no Glade calls it.</summary>
+    [Fact]
+    public void WhoIsOnTheWayToTheCompanyHasSomethingToDo()
+    {
+        Match match = BeginLong();
+        TestLongEvents.Units(match, Cyan, 4, new Vector3(-20f, 0f, 20f));
+        match.StageStory(new("town"), Cyan, TestLongEvents.Middle);
+        ReachLong(match, "town");
+        EntityId[] hired = [.. match.Units.Select(unit => unit.Id).Where(match.IsHiredAway)];
+        foreach (EntityId worker in hired)
+        {
+            match.GetUnit(worker).Mover.Stop(match);
+        }
+
+        Assert.Equal(2, hired.Length);
+        Assert.DoesNotContain(hired, match.IsUnitIdle);
+    }
+
+    /// <summary>The edge is that of the Map being played, however large it is.</summary>
+    [Fact]
+    public void ThereIsRoomForAPlotBesideEveryHqOfALargeMap()
+    {
+        IEventHost host = ScenarioBuilder.OnGeneratedMap(1, MatchFormat.FreeForAllFour).Build().Match;
+
+        Assert.All(host.Sides, side => Assert.NotNull(host.FindPlot(side, 6)));
     }
 }

@@ -254,5 +254,6 @@ public sealed partial class Match
         WalkList<HeldUp>(walker, _stalled, held => HeldUp.Walk(walker, held));
         WalkGladeEnds(walker);
         WalkList<KeptGuardian>(walker, _guardians, guardian => KeptGuardian.Walk(walker, guardian));
+        WalkList<(EntityId Unit, int Damage)>(walker, _pricks, prick => WalkPrick(walker, prick));
     }
 }
