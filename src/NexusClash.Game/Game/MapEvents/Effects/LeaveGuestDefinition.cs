@@ -19,7 +19,7 @@ public sealed partial class LeaveGuestDefinition : EventEffectDefinition
     [Export] public PackedScene? Look { get; set; }
 
     /// <summary>By how many steps that lowers the mood.</summary>
-    [Export] public int MoodSteps { get; set; } = 1;
+    [Export] public int MoodSteps { get; set; }
 
     public override EventEffect ToRecord() => new LeaveGuest(new DefinitionId(Guest), MoodSteps);
 }

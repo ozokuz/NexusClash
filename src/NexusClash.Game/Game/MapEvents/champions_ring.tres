@@ -37,6 +37,8 @@ SaidTexts = PackedStringArray("", "in the ring", "thrown out", "left")
 Answers = [SubResource("bell")]
 Looks = [SubResource("ring")]
 Board = ExtResource("board")
+GraceSeconds = 4
+ThrownBy = 2.5
 
 [resource]
 script = ExtResource("1")

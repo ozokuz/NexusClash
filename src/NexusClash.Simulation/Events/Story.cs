@@ -134,7 +134,7 @@ internal abstract class Story
     public virtual (Vector3 Place, float Reach)? BlocksRoad(IEventHost host) => null;
 
     /// <summary>The Side whose town no Storm reaches now; null for none.</summary>
-    public virtual SideId? Sheltered => null;
+    public virtual (SideId Owner, float Reach)? Sheltered => null;
 
     /// <summary>True while the people of <paramref name="side"/> are proud of what it brought them: that lifts their mood by a step.</summary>
     public virtual bool IsProud(SideId side) => false;

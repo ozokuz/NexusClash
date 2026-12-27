@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Bot.Business;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
@@ -98,7 +99,7 @@ internal sealed partial class FieldEventDirector
         }
         else if (call.Desk.IsThere(call.Now.Id))
         {
-            Say(call, Dares(call, Betrays, call.Desk.Daring.DeceitPerMille) ? TurnKeys.Grab : TurnKeys.Share);
+            Say(call, _picks.Dares(call.Now.Id, EventPicks.Betrays, call.Desk.Daring.DeceitPerMille) ? TurnKeys.Grab : TurnKeys.Share);
         }
     }
 
@@ -178,7 +179,7 @@ internal sealed partial class FieldEventDirector
         int rivals = call.BestRival();
         List<UnitState> fighters = call.Desk.Fighters(combat.IsInAttackGroup);
         int wanted = SimMath.Max(2, rivals * call.Desk.Rules.FightersPerCreature);
-        double way = call.Way * 1.2d;
+        double way = call.Way * call.Desk.Rules.FightersWayPerMille / 1000d;
         if (fighters.Count >= wanted && wanted <= free && way < call.Now.SecondsLeft && call.Desk.Pays(call.Renown(rules.HoldRenown) + call.Prize(rules.Toll, 5d), call.Desk.LabourOf(wanted, call.Now.SecondsLeft) / 2d))
         {
             fighters.Sort((a, b) => a.Id.CompareTo(b.Id));
@@ -201,7 +202,7 @@ internal sealed partial class FieldEventDirector
         }
 
         double gain = call.Renown(((rules.WinRenown - rules.StayRenown) / (rivals + 1d)) + rules.StayRenown);
-        if (hero.Hp * 1000L >= hero.MaxHp * 1000L * 3 / 4 && call.Way < call.Now.SecondsLeft && call.Desk.Pays(gain, call.Desk.LabourOf(1, call.Now.SecondsLeft)))
+        if (hero.Hp * 1000L >= hero.MaxHp * (long)call.Desk.Rules.HeroHpPerMille && call.Way < call.Now.SecondsLeft && call.Desk.Pays(gain, call.Desk.LabourOf(1, call.Now.SecondsLeft)))
         {
             Post(call, [hero.Id], call.View.Parts[0].Place, fights: true);
         }
@@ -255,7 +256,7 @@ internal sealed partial class FieldEventDirector
     {
         double time = call.Now.SecondsLeft - (call.Way * 2d);
         bool isWaiting = call.Own.Score > 0 && call.Own.Said < 0;
-        if (isWaiting || time <= 0d || time > rules.JamSeconds + rules.AnswerSeconds || call.View.Parts[0] is not { Good: DefinitionId idea, State: not (int)MachinePhase.Jammed } || !Dares(call, Betrays, call.Desk.Daring.DeceitPerMille))
+        if (isWaiting || time <= 0d || time > rules.JamSeconds + rules.AnswerSeconds || call.View.Parts[0] is not { Good: DefinitionId idea, State: not (int)MachinePhase.Jammed } || !_picks.Dares(call.Now.Id, EventPicks.Betrays, call.Desk.Daring.DeceitPerMille))
         {
             return false;
         }
@@ -367,7 +368,7 @@ internal sealed partial class FieldEventDirector
         {
             Stand(call, TurnHerd.Herd, herd.Place, rules.Line, call.Prize(rules.Catch), rules.CatchSeconds + rules.EatSeconds + rules.DriveSeconds);
         }
-        else if (meters > rules.HomeRadius * 0.8f && herd.State != (int)HerdPhase.Runs)
+        else if (meters > rules.HomeRadius * call.Desk.Rules.DrivePerMille / 1000f && herd.State != (int)HerdPhase.Runs)
         {
             Say(call, TurnHerd.Drive, call.Desk.Home + (Vector3.Normalize(herd.Place - call.Desk.Home) * (rules.HomeRadius * 0.6f)));
         }
@@ -453,7 +454,7 @@ internal sealed partial class FieldEventDirector
 
         if (call.Desk.Daring.ReadsSigns && SimMath.Max(real, fraud) < 2 && next > 0 && call.Own.Score == 0)
         {
-            if (call.Desk.HandsAt(call.Now.Id) == 0 && _picks.TryAdd((call.Now.Id, Clue + next), 0))
+            if (call.Desk.HandsAt(call.Now.Id) == 0 && _picks.IsFirst(call.Now.Id, Clue + next))
             {
                 Stand(call, next, call.View.Parts[next].Place, 1, call.Worth, rules.ClueSeconds);
             }
@@ -468,7 +469,7 @@ internal sealed partial class FieldEventDirector
         {
             Say(call, AskSupportContest.Fraud);
         }
-        else if (real > 0 || Dares(call, Trusts, call.Desk.Daring.TrustPerMille))
+        else if (real > 0 || _picks.Dares(call.Now.Id, EventPicks.Trusts, call.Desk.Daring.TrustPerMille))
         {
             bool canPay = call.Own.Score > 0 || (call.Desk.CanSpare(rules.Clothes) && call.Desk.CanSpare(rules.Steel));
             for (int i = 0; canPay && i < AskSupport.FirstClue && !call.Desk.HasActed; i++)
@@ -483,7 +484,7 @@ internal sealed partial class FieldEventDirector
     {
         foreach (FieldPart plot in call.View.Parts)
         {
-            if (plot.Side == call.Desk.Side && plot.State == OfferPlotsContest.Free && Dares(call, Trusts, call.Desk.Daring.TrustPerMille))
+            if (plot.Side == call.Desk.Side && plot.State == OfferPlotsContest.Free && _picks.Dares(call.Now.Id, EventPicks.Trusts, call.Desk.Daring.TrustPerMille))
             {
                 Say(call, OfferPlotsContest.Sign);
                 return;
@@ -498,7 +499,7 @@ internal sealed partial class FieldEventDirector
         {
             FieldPart lot = call.View.Parts[i];
             if (lot is { State: 0, Good: DefinitionId good, Most: > 0 } && call.Desk.CanSpare(new GoodAmount(good, lot.Most)) && call.Desk.Pays(call.Worth, call.Desk.WorthOf(new GoodAmount(good, lot.Most)))
-                && _delays.IsDue((call.Now.Id, ((i + 1) * 1000) + lot.Most), call.Desk.Seconds, call.Desk.Daring.LeastSeconds / 2, call.Desk.Daring.MostSeconds / 2) && Say(call, i))
+                && _picks.Delays.IsDue((call.Now.Id, ((i + 1) * 1000) + lot.Most), call.Desk.Seconds, call.Desk.Daring.LeastSeconds / 2, call.Desk.Daring.MostSeconds / 2) && Say(call, i))
             {
                 return;
             }

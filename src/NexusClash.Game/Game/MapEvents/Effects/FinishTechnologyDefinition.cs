@@ -10,7 +10,7 @@ public sealed partial class FinishTechnologyDefinition : EventEffectDefinition
 {
     /// <summary>The number of its Tier; -1 for that of whoever gets it.</summary>
     [Export] public int Tier { get; set; } = -1;
-    [Export] public int Percent { get; set; } = 100;
+    [Export] public int Percent { get; set; }
 
     public override EventEffect ToRecord() => new FinishTechnology(Tier, Percent);
 }

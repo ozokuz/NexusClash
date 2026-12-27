@@ -27,9 +27,6 @@ internal sealed class PeopleDirector(MatchRandom random)
     /// <summary>At how many places in its town a show couldn't settle, as somebody there wouldn't make way.</summary>
     private int _fullPlaces;
 
-    /// <summary>How long a crowd has to be there longer than a show, as not all of it comes at once, in seconds.</summary>
-    private const int CrowdSpare = 15;
-
     /// <summary>Lets the crowd of a show go once that is over.</summary>
     public void Watch(FieldDesk desk)
     {
@@ -172,7 +169,7 @@ internal sealed class PeopleDirector(MatchRandom random)
                 int crowd = desk.People * house.PerMille / 1000 + 1;
                 return crowd > desk.Daring.MostHands || people.Stage is not StageView stage || (stage.Host is SideId host && host != desk.Side) || (stage.Host == null && stage.Last == desk.Side)
                     ? double.PositiveInfinity
-                    : desk.LabourOf(crowd, house.Seconds + (2 * CrowdSpare));
+                    : desk.LabourOf(crowd, house.Seconds + (2 * desk.Rules.CrowdSeconds));
             case BringCase:
                 return progress.IsMet || people.Court is { Offences.Count: > 0 } ? 0d : double.PositiveInfinity;
             default:
@@ -250,7 +247,7 @@ internal sealed class PeopleDirector(MatchRandom random)
         }
 
         int wanted = people.Stage.Wanted + 1 - _crowd.Count;
-        if (people.Stage.Host == desk.Side && wanted > 0 && !desk.IsStormNear && desk.SecondsToStorm > house.Seconds + CrowdSpare && desk.FreeHands >= wanted)
+        if (people.Stage.Host == desk.Side && wanted > 0 && !desk.IsStormNear && desk.SecondsToStorm > house.Seconds + desk.Rules.CrowdSeconds && desk.FreeHands >= wanted)
         {
             Vector3 stage = PlaceOf(desk, people);
             List<EntityId> able = desk.PickHands(wanted, stage);

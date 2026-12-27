@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Covers that aren't only in the way: those people walk over, and those with a gate that anybody can shut again.</summary>
 public sealed partial class Match
 {
-    /// <summary>How far from the gate a Worker can shut it, in metres.</summary>
+    /// <summary>How far from the gate a Worker can shut it, in metres: at arm's length, and no tuning.</summary>
     private const float ShutReach = 0.8f;
 
     private ValueList<int> GateIn(DefinitionId cover, CoverScreen screen) =>

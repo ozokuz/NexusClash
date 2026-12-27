@@ -9,7 +9,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class GivePeopleDefinition : EventEffectDefinition
 {
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
     [Export] public Whose Whose { get; set; }
     [Export] public bool AreHurt { get; set; }
     [Export] public bool UntilStorm { get; set; }

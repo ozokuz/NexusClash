@@ -36,9 +36,6 @@ public sealed partial class Match
     /// <summary>How long one that found nothing to do waits before it looks again.</summary>
     private const int LighterLookTicks = TickRate.TicksPerSecond;
 
-    /// <summary>How long what falls off one lies there, in seconds.</summary>
-    private const float LighterPileSeconds = 120f;
-
     private void TickPeoples()
     {
         if (_peoples.Count == 0)
@@ -105,7 +102,7 @@ public sealed partial class Match
 
             if (lighter.Load is GoodAmount left)
             {
-                return FindPlaceFor(side, lighter, unit, left);
+                return FindPlaceFor(people, side, lighter, unit, left);
             }
 
             return TakeJob(people, side, lighter, unit);
@@ -179,7 +176,7 @@ public sealed partial class Match
     }
 
     /// <summary>Where it was going is gone: it brings its load to the nearest HQ or Depot of <paramref name="side"/> with room, or puts it down where it stands.</summary>
-    private Lighter FindPlaceFor(SideId side, Lighter lighter, UnitState unit, GoodAmount load)
+    private Lighter FindPlaceFor(PeopleState people, SideId side, Lighter lighter, UnitState unit, GoodAmount load)
     {
         LocalStores stores = _stores!;
         EntityId nearest = EntityId.None;
@@ -196,7 +193,7 @@ public sealed partial class Match
 
         if (nearest.IsNone || stores.Reserve(unit.Id, load.Good, EntityId.None, nearest, load.Amount) == 0)
         {
-            DropPile(load.Good, unit.Position, load.Amount, LighterPileSeconds);
+            DropPile(load.Good, unit.Position, load.Amount, people.Gift<HaulAcross>()!.PutDownSeconds);
             NoteMovedToGround(load);
             return lighter with { Load = null, Line = EntityId.None };
         }
@@ -228,7 +225,7 @@ public sealed partial class Match
             _stores!.Cancel(unit.Id);
             if (people.Lighters[index].Load is GoodAmount load)
             {
-                DropPile(load.Good, unit.Position, load.Amount, LighterPileSeconds);
+                DropPile(load.Good, unit.Position, load.Amount, people.Gift<HaulAcross>()!.PutDownSeconds);
                 NoteMovedToGround(load);
             }
 

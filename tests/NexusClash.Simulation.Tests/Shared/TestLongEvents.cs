@@ -43,7 +43,7 @@ internal static class TestLongEvents
     {
         Times = new CallTimesRecord(FirstSeconds: 30, EverySeconds: 60, FirstCycle: 2, EveryCycles: 1),
         QuietSeconds = 5,
-        Open = new OpenCountryRecord { PrizeSeconds = 300, TruceSeconds = 20, StonesSeconds = 30, MostCarts = 4, BrokenPledgeRenown = 1 },
+        Open = new OpenCountryRecord { PrizeSeconds = 300, TruceSeconds = 20, StonesSeconds = 30, MostCarts = 4, BrokenPledgeRenown = 1, EventsBetweenReturns = 2 },
         Catalogue = [.. events],
     };
 

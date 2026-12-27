@@ -22,6 +22,9 @@ public sealed partial class OpenCountryDefinition : Resource
     /// <summary>What a promise of help that wasn't kept costs, in Renown.</summary>
     [Export] public int BrokenPledgeRenown { get; set; }
 
+    /// <summary>How many other events come before one that nobody answered comes again.</summary>
+    [Export] public int EventsBetweenReturns { get; set; }
+
     public OpenCountryRecord ToRecord() => new()
     {
         PrizeSeconds = PrizeSeconds,
@@ -29,5 +32,6 @@ public sealed partial class OpenCountryDefinition : Resource
         StonesSeconds = StonesSeconds,
         MostCarts = MostCarts,
         BrokenPledgeRenown = BrokenPledgeRenown,
+        EventsBetweenReturns = EventsBetweenReturns,
     };
 }

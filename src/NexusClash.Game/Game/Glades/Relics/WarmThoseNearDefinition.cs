@@ -8,7 +8,7 @@ namespace NexusClash.Glades.Relics;
 [GlobalClass]
 public sealed partial class WarmThoseNearDefinition : RelicPowerDefinition
 {
-    [Export] public int Cells { get; set; } = 6;
+    [Export] public int Cells { get; set; }
 
     public override RelicPower ToRecord() => new WarmThoseNear(Cells);
 }

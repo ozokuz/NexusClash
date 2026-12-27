@@ -9,7 +9,7 @@ namespace NexusClash.Match;
 public sealed partial class FieldBotDefinition : Resource
 {
     /// <summary>How long it is from one look round to the next, in seconds.</summary>
-    [Export] public float LookSeconds { get; set; } = 1f;
+    [Export] public float LookSeconds { get; set; }
 
     /// <summary>What they reckon things are worth that have no price.</summary>
     [Export] public WorthGuessDefinition? Guesses { get; set; }
@@ -65,6 +65,33 @@ public sealed partial class FieldBotDefinition : Resource
     /// <summary>The level of a Bot that was given none.</summary>
     [Export] public string Usual { get; set; } = "";
 
+    /// <summary>How long a way on foot is, in thousandths of the straight line.</summary>
+    [Export] public int WayPerMille { get; set; }
+
+    /// <summary>How long the way to a fight is reckoned, in thousandths of what it takes one of them: they don't all come at once.</summary>
+    [Export] public int FightersWayPerMille { get; set; }
+
+    /// <summary>How much farther away one with its hands full counts, in metres: it is seldom any use abroad.</summary>
+    [Export] public float FullHandsMeters { get; set; }
+
+    /// <summary>How long a crowd has to be there longer than a show, as not all of it comes at once, in seconds.</summary>
+    [Export] public int CrowdSeconds { get; set; }
+
+    /// <summary>The least they reckon it takes to get through a Cover, in seconds, whatever its kind.</summary>
+    [Export] public int LeastCuttingSeconds { get; set; }
+
+    /// <summary>What a trip takes besides the way, in seconds.</summary>
+    [Export] public int HandlingSeconds { get; set; }
+
+    /// <summary>How many they send to put up a building at most: most of that time goes on the way.</summary>
+    [Export] public int MostBuilders { get; set; }
+
+    /// <summary>How much of its health a Hero needs for a fight of its own, in thousandths.</summary>
+    [Export] public int HeroHpPerMille { get; set; }
+
+    /// <summary>How near the HQ a herd has to be to be caught there, in thousandths of the way at which it can be.</summary>
+    [Export] public int DrivePerMille { get; set; }
+
     public FieldBotRecord ToRecord() => new()
     {
         LookSeconds = LookSeconds,
@@ -84,6 +111,15 @@ public sealed partial class FieldBotDefinition : Resource
         MarginPerMille = MarginPerMille,
         KeptBeds = KeptBeds,
         CloseRenownPerMille = CloseRenownPerMille,
+        WayPerMille = WayPerMille,
+        FightersWayPerMille = FightersWayPerMille,
+        FullHandsMeters = FullHandsMeters,
+        CrowdSeconds = CrowdSeconds,
+        LeastCuttingSeconds = LeastCuttingSeconds,
+        HandlingSeconds = HandlingSeconds,
+        MostBuilders = MostBuilders,
+        HeroHpPerMille = HeroHpPerMille,
+        DrivePerMille = DrivePerMille,
         Levels = [.. Levels.Select(level => level.ToRecord())],
         Usual = new DefinitionId(Usual),
     };

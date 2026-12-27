@@ -87,6 +87,11 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
   Cards/        the card, Scheme and shock Resources, Effects/ (one class per kind of effect), Props/ on the Map,
                 Icons/, and the cards themselves in Schemes/, Patents/ and Shocks/
+  MapEvents/    each Map event's .tres, Contests/ (one class per kind of contest, with the stories' in Company/, Egg/
+                and Heir/), Effects/, Stories/, Icons/
+  Glades/       what Glades are made of: Contents/, Covers/, Signs/, Openings/, Creatures/, Burdens/, Relics/, Ruins/,
+                and Parts/ of combined ones
+  Peoples/      each neutral people's .tres, Wishes/ and Gifts/ (one class per kind), Icons/
   World/        match world building, lighting and Deposit spawning
     Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
     Exchange/       the Exchange in the middle of the Map
@@ -97,6 +102,8 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Carts/ Roads/ Depots/ Power/ Stakes/  Carts, roads, networks and claims on the ground
     Borders/ Links/ Expeditions/ Statecraft/ Wounded/  what research adds: borders, hoists, balloons and pipes,
                 strange places, ports and posts, and who lies wounded
+    MapEvents/ Events/  how events are drawn on the Map, and the props of each event in a folder of its own
+    Glades/ Peoples/    Glades, with the props of each in a folder of its own, and settlements with their flags
   Research/     technologies, Study and deed Resources, each technology in Technologies/, Icons/
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
@@ -114,8 +121,9 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Screens/    Title/ Pause/ Result/ Replays/
     Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
                 Schemes/ Auctions/ Shocks/ Effects/ Weather/ Mood/ Trade/ Flow/ IdleFinder/ Reasons/ RuleStates/
-                Research/ Statecraft/
+                Research/ Statecraft/ MapEvents/ Glades/ Peoples/
                 Hints/ Playback/ Spectator/
+    MapEvents/  texts and rows of events that the HUD and the setup dialogs share
     World/      health bars, placement hint chip and cursor message box
     Dialogs/    Settings/ Controls/ FieldGuide/
   Data/         catalog .tres files

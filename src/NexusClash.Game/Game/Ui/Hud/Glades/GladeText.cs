@@ -169,17 +169,15 @@ public static class GladeText
     }
 
     /// <summary>Why nobody of the viewer's Side can choose it; empty when somebody can.</summary>
-    public static string Blocked(OrderRejection why, GladeChoiceDefinition choice) => why switch
+    public static string Blocked(OrderRejection why) => why switch
     {
         OrderRejection.None => string.Empty,
-        OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
         OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
         OrderRejection.StormIsOn => "Not before the Storm is over",
         OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
         OrderRejection.NoPatentLeft => "No Patent is left",
-        OrderRejection.KeepsEnough => "You keep as many guardians as you can",
-        OrderRejection.CannotBreakIn => "Nobody gets that with a Crowbar",
+        OrderRejection.TheyWontTalk or OrderRejection.KeepsEnough or OrderRejection.CannotBreakIn => OrderRejectionText.Format(MatchOrderKind.ChooseInGlade, why),
         OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };

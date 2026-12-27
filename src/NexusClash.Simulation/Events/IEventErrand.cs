@@ -7,6 +7,8 @@ namespace NexusClash.Simulation.Events;
 internal interface IEventErrand
 {
     EntityId Unit { get; }
+
+    SideId Side { get; }
 }
 
 /// <summary>Finds errands in their lists.</summary>

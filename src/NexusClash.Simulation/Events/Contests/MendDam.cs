@@ -56,7 +56,7 @@ internal sealed class MendDamContest(MendDam rules) : FieldContest, ITakesDelive
     private const int Dry = (int)DamPhase.Dry;
     private const int Mended = 1;
 
-    /// <summary>How far apart the points are at which the water does what it does, in metres.</summary>
+    /// <summary>How far apart the points are at which the water does what it does, in metres. How fine the flood is reckoned, and no tuning.</summary>
     private const float FloodStep = 3f;
 
     public override bool IsDecided => Phase is Holds or Dry;

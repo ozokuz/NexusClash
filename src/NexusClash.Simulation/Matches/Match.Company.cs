@@ -18,17 +18,8 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What the Company from Elsewhere does in the match (<see cref="Events.Stories.CompanyStory"/>): it buys ground beside an HQ, builds on it, and hires Workers, who are out of the match while they work for it.</summary>
 public sealed partial class Match
 {
-    /// <summary>How far from the HQ a plot begins at most, in cells.</summary>
-    private const int PlotReach = 16;
-
-    /// <summary>How many cells stay free between an HQ and a plot.</summary>
+    /// <summary>How many cells stay free between an HQ and a plot: room to walk, and no tuning.</summary>
     private const int PlotGap = 1;
-
-    /// <summary>How long somebody the Company hired looks for the way there, in seconds.</summary>
-    private const int LongestWayToWork = 40;
-
-    /// <summary>How many Workers a Side keeps, whoever hires.</summary>
-    private const int WorkersKept = 2;
 
     OrderRejection IEventHost.MayPay(SideId side, Payment price) =>
         price.Goods is GoodAmount goods ? Goods.Available(side, GoodsContext.SideWide, goods.Good) >= goods.Amount ? OrderRejection.None : OrderRejection.NotAffordable
@@ -62,7 +53,7 @@ public sealed partial class Match
 
     SideId IEventHost.PurseOf(SideId side) => OwnerOf(side);
 
-    Vector3? IEventHost.FindPlot(SideId side, int cells)
+    Vector3? IEventHost.FindPlot(SideId side, int cells, int reach)
     {
         if (_buildings.Find(building => building.Side == side && building.IsAlive && IsHq(building)) is not BuildingState hq)
         {
@@ -71,7 +62,7 @@ public sealed partial class Match
 
         int beside = ((int)(SimMath.Max(hq.Footprint.X, hq.Footprint.Y) / BuildGrid.CellSize) / 2) + PlotGap + ((cells + 1) / 2);
         Vector2 size = new(cells * BuildGrid.CellSize);
-        IEnumerable<(int X, int Z)> around = Enumerable.Range(-beside - PlotReach, (2 * (beside + PlotReach)) + 1).SelectMany(x => Enumerable.Range(-beside - PlotReach, (2 * (beside + PlotReach)) + 1).Select(z => (x, z)));
+        IEnumerable<(int X, int Z)> around = Enumerable.Range(-beside - reach, (2 * (beside + reach)) + 1).SelectMany(x => Enumerable.Range(-beside - reach, (2 * (beside + reach)) + 1).Select(z => (x, z)));
         foreach ((int x, int z) in around.Where(cell => SimMath.Max(SimMath.Abs(cell.X), SimMath.Abs(cell.Z)) >= beside).OrderBy(cell => (cell.X * cell.X) + (cell.Z * cell.Z)))
         {
             Vector3 center = BuildGrid.SnapFootprint(hq.Position + (new Vector3(x, 0f, z) * BuildGrid.CellSize), size);
@@ -142,12 +133,12 @@ public sealed partial class Match
         }
     }
 
-    IReadOnlyList<CompanyHand> IEventHost.Hire(SideId side, Vector3 at, int count)
+    IReadOnlyList<CompanyHand> IEventHost.Hire(SideId side, Vector3 at, int count, int kept)
     {
         List<UnitState> workers = [.. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null or { IsWounded: false, NeedsRemedy: false } } && !IsAwayForItself(unit))];
         UnitState[] hired =
         [
-            .. workers.OrderBy(unit => unit.Inside.IsNone && IsUnitIdle(unit.Id) ? 0 : 1).ThenBy(unit => UnitMover.FlatDistance(unit.Position, at)).ThenBy(unit => unit.Id.Value).Take(SimMath.Clamp(workers.Count - WorkersKept, 0, count)),
+            .. workers.OrderBy(unit => unit.Inside.IsNone && IsUnitIdle(unit.Id) ? 0 : 1).ThenBy(unit => UnitMover.FlatDistance(unit.Position, at)).ThenBy(unit => unit.Id.Value).Take(SimMath.Clamp(workers.Count - kept, 0, count)),
         ];
         foreach (UnitState unit in hired)
         {
@@ -157,14 +148,14 @@ public sealed partial class Match
         return [.. hired.Select(unit => new CompanyHand(side, unit.Definition, unit.Id, 0))];
     }
 
-    bool IEventHost.GoInto(EntityId worker, EntityId building, int seconds)
+    bool IEventHost.GoInto(EntityId worker, EntityId building, bool isLate)
     {
         if (!_unitsById.TryGetValue(worker, out UnitState? unit) || !_buildingsById.TryGetValue(building, out BuildingState? goal))
         {
             return false;
         }
 
-        if (seconds >= LongestWayToWork || IsAtBuilding(unit, goal))
+        if (isLate || IsAtBuilding(unit, goal))
         {
             TakeOutOfMatch(unit);
             return true;

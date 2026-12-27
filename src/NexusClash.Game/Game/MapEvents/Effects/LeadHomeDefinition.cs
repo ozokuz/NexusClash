@@ -14,13 +14,13 @@ public sealed partial class LeadHomeDefinition : EventEffectDefinition
 {
     /// <summary>The id of the Unit that walks.</summary>
     [Export] public string Unit { get; set; } = string.Empty;
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
 
     /// <summary>How near to the HQ is home, in metres.</summary>
-    [Export] public float HomeReach { get; set; } = 6f;
+    [Export] public float HomeReach { get; set; }
 
     /// <summary>How long after the one before each sets off.</summary>
-    [Export] public float SecondsApart { get; set; } = 4f;
+    [Export] public float SecondsApart { get; set; }
 
     /// <summary>What each of them brings there.</summary>
     [Export] public EventEffectDefinition[] AtHome { get; set; } = [];

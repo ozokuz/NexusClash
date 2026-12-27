@@ -11,7 +11,7 @@ public sealed partial class GladeCampDefinition : Resource
     [Export] public string Building { get; set; } = string.Empty;
 
     /// <summary>How many of a crew make the bar fill faster.</summary>
-    [Export] public int MostAtWork { get; set; } = 1;
+    [Export] public int MostAtWork { get; set; }
 
     /// <summary>How long a bar stands after its crew left, in seconds.</summary>
     [Export] public int StandsSeconds { get; set; }

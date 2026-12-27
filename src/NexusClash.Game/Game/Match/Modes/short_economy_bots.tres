@@ -14,6 +14,9 @@ BuildingPerMille = 1000
 YieldPerMille = 200
 RivalPerMille = 400
 LongestMinutes = 6
+HomePeople = 4
+MostRepeats = 3
+HintPerMille = 250
 
 [sub_resource type="Resource" id="miller_daring"]
 script = ExtResource("3")

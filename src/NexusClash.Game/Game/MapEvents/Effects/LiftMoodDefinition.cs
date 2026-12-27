@@ -8,8 +8,8 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class LiftMoodDefinition : EventEffectDefinition
 {
-    [Export] public int Steps { get; set; } = 1;
-    [Export] public int WeatherCycles { get; set; } = 1;
+    [Export] public int Steps { get; set; }
+    [Export] public int WeatherCycles { get; set; }
 
     public override EventEffect ToRecord() => new LiftMood(Steps, WeatherCycles);
 }

@@ -10,7 +10,7 @@ namespace NexusClash.MapEvents.Effects;
 public sealed partial class HoldUpBuildingsDefinition : EventEffectDefinition
 {
     [Export] public Whose Whose { get; set; } = Whose.Winner;
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
     [Export] public int Seconds { get; set; }
 
     public override EventEffect ToRecord() => new HoldUpBuildings(Whose, Count, Seconds);

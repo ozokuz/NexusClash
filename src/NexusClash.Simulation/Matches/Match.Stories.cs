@@ -18,9 +18,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far from a building of a sheltered town no Storm reaches yet, in metres.</summary>
-    private const float ShelterReach = 20f;
-
     /// <summary>The first events of all chains that fit this match. It follows from the settings, so it is no state.</summary>
     private ValueList<DefinitionId> _storiesThatFit = [];
 
@@ -205,7 +202,7 @@ public sealed partial class Match
 
     /// <summary>True in and around a town that something larger than a Storm lies round.</summary>
     private bool IsInShelteredTown(Vector3 place, SideId side) =>
-        _story?.Sheltered is SideId owner && AreAllies(owner, side) && _buildings.Exists(building => building.Side == owner && building.IsAlive && DistanceToEdge(building, place) <= ShelterReach);
+        _story?.Sheltered is (SideId owner, float reach) && AreAllies(owner, side) && _buildings.Exists(building => building.Side == owner && building.IsAlive && DistanceToEdge(building, place) <= reach);
 
     private void WalkStory(IStateWalker walker)
     {

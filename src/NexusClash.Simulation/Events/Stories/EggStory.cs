@@ -17,8 +17,10 @@ namespace NexusClash.Simulation.Events.Stories;
 /// <param name="Returns">The third for each of these.</param>
 /// <param name="FollowSeconds">How often the child looks for another Cart to follow.</param>
 /// <param name="MostHungry">In how many cycles it may have gone hungry and still be well.</param>
+/// <param name="RoadReach">How near a Cart the child sits down in front of it, in metres.</param>
+/// <param name="ShelterReach">How far from the buildings of the town its mother lies round no Storm reaches, in metres.</param>
 public sealed record EggStoryRules(
-    DefinitionId Id, DefinitionId First, int LeastBetween, int MostBetween, DefinitionId Egg, DefinitionId Child, GoodAmount Meal, EggCards Hatches, EggCards Returns, int FollowSeconds, int MostHungry)
+    DefinitionId Id, DefinitionId First, int LeastBetween, int MostBetween, DefinitionId Egg, DefinitionId Child, GoodAmount Meal, EggCards Hatches, EggCards Returns, int FollowSeconds, int MostHungry, float RoadReach, float ShelterReach)
     : StoryRules(Id, First, LeastBetween, MostBetween)
 {
     public override IEnumerable<DefinitionId> Later => [.. Hatches.All, .. Returns.All];
@@ -27,7 +29,7 @@ public sealed record EggStoryRules(
 
     internal override Story Create() => new EggStory(this);
 
-    private protected override bool IsSaneIn(MatchModeRecord mode) => mode.Events?.Open != null && Meal.Amount >= 1 && FollowSeconds >= 1 && MostHungry >= 0;
+    private protected override bool IsSaneIn(MatchModeRecord mode) => mode.Events?.Open != null && Meal.Amount >= 1 && FollowSeconds >= 1 && MostHungry >= 0 && RoadReach > 0f && ShelterReach >= 0f;
 }
 
 /// <summary>One card for each thing that can have been done with the Egg.</summary>
@@ -48,9 +50,6 @@ internal enum EggFate
 /// <summary>Where the Egg or its child is, who had it, and how well it is.</summary>
 internal sealed class EggStory(EggStoryRules rules) : Story
 {
-    /// <summary>How near a Cart it sits down in front of it, in metres.</summary>
-    private const float RoadReach = 1.6f;
-
     private int _fate;
     private Vector3 _crater;
     private EntityId _unit;
@@ -177,7 +176,7 @@ internal sealed class EggStory(EggStoryRules rules) : Story
     /// <summary>Its mother lies round the town of whoever has it, until <see cref="End"/>.</summary>
     public void Shelter() => _isSheltered = true;
 
-    public override SideId? Sheltered => _isSheltered ? Owner : null;
+    public override (SideId Owner, float Reach)? Sheltered => _isSheltered && Owner is SideId owner ? (owner, rules.ShelterReach) : null;
 
     public override (EntityId Unit, int Hungry) Seen => (_unit, _hungry);
 
@@ -247,10 +246,10 @@ internal sealed class EggStory(EggStoryRules rules) : Story
         }
     }
 
-    public override (Vector3 Place, float Reach)? BlocksRoad(IEventHost host) => _isHatched && Fate == EggFate.Hauled && host.PlaceOf(_unit) is Vector3 place ? (place, RoadReach) : null;
+    public override (Vector3 Place, float Reach)? BlocksRoad(IEventHost host) => _isHatched && Fate == EggFate.Hauled && host.PlaceOf(_unit) is Vector3 place ? (place, rules.RoadReach) : null;
 
     /// <summary>True when a Cart at <paramref name="cart"/> can't get past the child at <paramref name="child"/>.</summary>
-    private static bool IsInWay(Vector3 child, Vector3 cart) => UnitMover.FlatDistance(child, cart) <= RoadReach;
+    private bool IsInWay(Vector3 child, Vector3 cart) => UnitMover.FlatDistance(child, cart) <= rules.RoadReach;
 
     protected override void WalkMore(IStateWalker walker)
     {

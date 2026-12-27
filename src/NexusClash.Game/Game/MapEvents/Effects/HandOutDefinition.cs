@@ -11,7 +11,7 @@ namespace NexusClash.MapEvents.Effects;
 public sealed partial class HandOutDefinition : EventEffectDefinition
 {
     [Export] public BurdenDefinition? Burden { get; set; }
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
 
     /// <summary>To whose HQ they bring them.</summary>
     [Export] public Whose To { get; set; } = Whose.Winner;

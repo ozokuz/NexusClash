@@ -10,7 +10,7 @@ namespace NexusClash.Glades;
 public sealed partial class GladePriceDefinition : Resource
 {
     [Export] public string Good { get; set; } = string.Empty;
-    [Export] public int Amount { get; set; } = 1;
+    [Export] public int Amount { get; set; }
 
     /// <summary>The certain second Good; empty when the first is certain.</summary>
     [Export] public string OtherwiseGood { get; set; } = string.Empty;

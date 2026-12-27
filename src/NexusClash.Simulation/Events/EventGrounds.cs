@@ -17,7 +17,7 @@ internal static class EventGrounds
 {
     private const int PerMille = 1000;
 
-    /// <summary>By how much the most unfairness allowed rises at a time while there are too few places.</summary>
+    /// <summary>By how much the most unfairness allowed rises at a time while there are too few places. How fine the search is, and no tuning.</summary>
     private const int UnfairStep = 50;
 
     /// <summary>

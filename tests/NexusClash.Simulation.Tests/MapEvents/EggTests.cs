@@ -42,7 +42,7 @@ public sealed class EggTests
         Stories =
         [
             new EggStoryRules(new("egg"), new("crater"), 1, 1, TestLongEvents.Rover, TestLongEvents.Rover, new GoodAmount(_meat, 5), new EggCards(new("lured"), new("back"), new("near")),
-                new EggCards(new("thankful"), new("owners"), new("home")), 5, 1),
+                new EggCards(new("thankful"), new("owners"), new("home")), 5, 1, RoadReach: 1.6f, ShelterReach: 20f),
         ],
     };
 

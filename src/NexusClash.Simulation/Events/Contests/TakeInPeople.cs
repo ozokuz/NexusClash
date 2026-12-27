@@ -43,9 +43,6 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
 {
     private const int WentOn = 1;
 
-    /// <summary>How far before an HQ the gifts lie, in metres.</summary>
-    private const float BeforeHq = 5f;
-
     /// <summary>What each Side brought of the two Goods, by its number.</summary>
     private readonly int[] _clothes = new int[(int)SideId.Neutral];
     private readonly int[] _food = new int[(int)SideId.Neutral];
@@ -128,7 +125,7 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
                 host.HurryArrivals(side.Side);
                 if (rules.Gift.Amount > 0 && host.HomeOf(side.Side) is Vector3 home)
                 {
-                    host.Lay([rules.Gift with { Amount = Prize.Of(rules.Gift.Amount * arrive, rules.PrizePerMille) }], host.OpenPlaceNear(home + new Vector3(0f, 0f, BeforeHq)));
+                    host.LayBeforeHq([rules.Gift with { Amount = Prize.Of(rules.Gift.Amount * arrive, rules.PrizePerMille) }], home);
                 }
             }
         }

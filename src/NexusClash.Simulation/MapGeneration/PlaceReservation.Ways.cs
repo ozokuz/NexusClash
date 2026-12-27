@@ -42,7 +42,7 @@ internal static partial class PlaceReservation
             foreach (Vector3 spot in spots)
             {
                 if (Judge(spot, slot, rules.IsClosed ? rules.Cells * MapTerrain.CellSize : 0f) is Candidate each && each.Way >= least && each.Way <= most && each.Unfair <= rules.UnfairPerMille
-                    && (long)each.Way * NearerPerMille <= (long)each.Others * PerMille)
+                    && (long)each.Way * _draft.Rules.NearerPerMille <= (long)each.Others * PerMille)
                 {
                     judged.Add(each);
                 }
@@ -84,7 +84,7 @@ internal static partial class PlaceReservation
                 for (int b = a + 1; b < teams.Length; b++)
                 {
                     long way = Between(teams[a], teams[b]);
-                    if (!teams.Where((_, c) => c != a && c != b).Any(third => SimMath.Max(Between(teams[a], third), Between(teams[b], third)) < way * BetweenPerMille / PerMille))
+                    if (!teams.Where((_, c) => c != a && c != b).Any(third => SimMath.Max(Between(teams[a], third), Between(teams[b], third)) < way * _draft.Rules.NeighbourPerMille / PerMille))
                     {
                         pairs.Add([.. teams[a], .. teams[b]]);
                         counts[a]++;

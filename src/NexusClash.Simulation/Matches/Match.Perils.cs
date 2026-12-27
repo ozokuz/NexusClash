@@ -17,9 +17,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far from what stands in the middle a fighter still counts, in metres.</summary>
-    private const float ForceReach = 3f;
-
     /// <summary>The buildings that stand still, in the order it came to that.</summary>
     private readonly List<HeldUp> _stalled = [];
 
@@ -178,7 +175,7 @@ public sealed partial class Match
         }
 
         NavFootprint ground = GroundForForce(glade, choice);
-        if (!IsAtGround(unit, ground, unit.Mover.IsMoving ? 0f : SimMath.Max(ForceReach, choice.FightersReach)) && StepTowards(unit, ground) == null)
+        if (!IsAtGround(unit, ground, unit.Mover.IsMoving ? 0f : SimMath.Max(GladeRules!.ForceReach, choice.FightersReach)) && StepTowards(unit, ground) == null)
         {
             FinishGladeErrand(unit);
         }
@@ -239,7 +236,7 @@ public sealed partial class Match
         foreach (GladeErrand errand in _gladeErrands)
         {
             if (errand.Kind == GladeErrandKind.Force && errand.Glade == glade.Id && errand.Side == force.Side && content.Choices[errand.Lane].Id == force.Choice
-                && _unitsById.TryGetValue(errand.Unit, out UnitState? unit) && unit.CanBeHit && IsAtGround(unit, ground, SimMath.Max(ForceReach, choice.FightersReach)))
+                && _unitsById.TryGetValue(errand.Unit, out UnitState? unit) && unit.CanBeHit && IsAtGround(unit, ground, SimMath.Max(GladeRules!.ForceReach, choice.FightersReach)))
             {
                 count++;
             }

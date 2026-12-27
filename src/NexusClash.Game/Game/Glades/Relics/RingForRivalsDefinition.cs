@@ -8,8 +8,11 @@ namespace NexusClash.Glades.Relics;
 [GlobalClass]
 public sealed partial class RingForRivalsDefinition : RelicPowerDefinition
 {
-    [Export] public int Cells { get; set; } = 25;
-    [Export] public int EverySeconds { get; set; } = 20;
+    [Export] public int Cells { get; set; }
+    [Export] public int EverySeconds { get; set; }
 
-    public override RelicPower ToRecord() => new RingForRivals(Cells, EverySeconds);
+    /// <summary>How far beyond its circle somebody still counts as leaving it, in metres.</summary>
+    [Export] public float LeavingBand { get; set; }
+
+    public override RelicPower ToRecord() => new RingForRivals(Cells, EverySeconds, LeavingBand);
 }

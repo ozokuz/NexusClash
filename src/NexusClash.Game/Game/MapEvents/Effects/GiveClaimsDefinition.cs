@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class GiveClaimsDefinition : EventEffectDefinition
 {
-    [Export] public int Claims { get; set; } = 1;
+    [Export] public int Claims { get; set; }
 
     public override EventEffect ToRecord() => new GiveClaims(Claims);
 }

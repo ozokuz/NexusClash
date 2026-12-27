@@ -51,7 +51,7 @@ public sealed class CompanyTests
             Stories =
             [
                 new CompanyStoryRules(new("company"), new("asks"), 1, 1, agent, new CompanyCards(new("town"), new("shops"), new("last_plot")), new CompanyCards(new("bankrupt"), new("plots_sold"), new("gone")),
-                    Cells, _workshop, _works, _shop, 5, 2, one.WithAmount(1), 10),
+                    Cells, _workshop, _works, _shop, 5, 2, one.WithAmount(1), 10, PlotReach: 16, LongestWay: 40, WorkersKept: 2),
             ],
         };
     }
@@ -367,6 +367,6 @@ public sealed class CompanyTests
     {
         IEventHost host = ScenarioBuilder.OnGeneratedMap(1, MatchFormat.FreeForAllFour).Build().Match;
 
-        Assert.All(host.Sides, side => Assert.NotNull(host.FindPlot(side, 6)));
+        Assert.All(host.Sides, side => Assert.NotNull(host.FindPlot(side, 6, 16)));
     }
 }

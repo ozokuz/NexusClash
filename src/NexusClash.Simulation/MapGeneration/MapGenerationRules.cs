@@ -235,6 +235,47 @@ public sealed record MapGenerationRules
     /// <summary>How sharply a full Obstacle bias gathers Obstacles into the band between the HQs.</summary>
     public required double ObstacleMiddleBandSharpness { get; init; }
 
+    // ---- Places kept free ----
+
+    /// <summary>Two Teams are neighbours unless a third is nearer to both than this share of the way between them, in thousandths.</summary>
+    public required int NeighbourPerMille { get; init; }
+
+    /// <summary>By how much a place for some has to be further from anyone else, in thousandths of the way it is for them.</summary>
+    public required int NearerPerMille { get; init; }
+
+    /// <summary>How much of the ground closed places and the ways round them take at most, in thousandths.</summary>
+    public required int MostClosedPerMille { get; init; }
+
+    /// <summary>How often another set is looked for when one would cut off ground.</summary>
+    public required int MostCutOff { get; init; }
+
+    /// <summary>By how much less fair the next try for a place that comes last may be, in thousandths.</summary>
+    public required int FairnessStepPerMille { get; init; }
+
+    /// <summary>On how many choices of HQs a try looks for room for closed places before it gives up its hills.</summary>
+    public required int ClosedSiteTries { get; init; }
+
+    /// <summary>How many tries a Map gets to have enough closed places, when nothing else is wrong with it.</summary>
+    public required int ClosedTries { get; init; }
+
+    /// <summary>How much wider the hills get each time <see cref="ClosedTries"/> tries found no room, in percent.</summary>
+    public required int WiderHillsPercent { get; init; }
+
+    /// <summary>How often the hills get wider.</summary>
+    public required int MostWiderHills { get; init; }
+
+    /// <summary>How much of the middle is level once the hills got wider, in metres; wide enough for a ground for Map events and the Ramps down to it.</summary>
+    public required float OpenMiddleRadius { get; init; }
+
+    /// <summary>With an open middle: how far the furthest HQ is from it, as the share of all sites that are nearer, in thousandths.</summary>
+    public required int HqRingAtPerMille { get; init; }
+
+    /// <summary>With an open middle: by how much an HQ may be nearer to it than the furthest, in thousandths.</summary>
+    public required int HqRingPerMille { get; init; }
+
+    /// <summary>How far from the middle the room kept there may be, in thousandths of the width of the Map.</summary>
+    public required int MiddleRoomPerMille { get; init; }
+
     /// <summary>
     /// Why these rules can't generate a Map (empty when they can): a zero or reversed value the
     /// stages divide by or draw between, such as rules built by hand without match_rules.tres.
@@ -293,6 +334,11 @@ public sealed record MapGenerationRules
         if (RawResources.Select(resource => resource.Good).Distinct().Count() != RawResources.Count)
         {
             return "A Raw resource is listed more than once.";
+        }
+
+        if (Reserved.Count > 0 && (FairnessStepPerMille < 1 || ClosedSiteTries < 1 || ClosedTries < 1 || NearerPerMille < 1000 || NeighbourPerMille < 1 || HqRingAtPerMille is < 1 or > 1000))
+        {
+            return "The tuning of the places to keep free is incomplete.";
         }
 
         if (Reserved.Any(places => !places.IsSound) || ClosedRamp is { IsSound: false })

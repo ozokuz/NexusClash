@@ -30,6 +30,7 @@ PartNames = PackedStringArray("Wagon")
 StateTexts = PackedStringArray("waits at the edge", "on the road", "left with an escort", "left alone", "robbed")
 PointsText = "wagons"
 Board = ExtResource("board")
+GuardReach = 14.0
 
 [resource]
 script = ExtResource("1")

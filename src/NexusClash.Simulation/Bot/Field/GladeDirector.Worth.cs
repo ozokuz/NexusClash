@@ -13,9 +13,6 @@ namespace NexusClash.Simulation.Bot.Field;
 /// <summary>What a Glade and each of its Choices are worth to a Bot, as far as its Side knows what is there.</summary>
 internal sealed partial class GladeDirector
 {
-    /// <summary>The least it takes to get through a Cover, in seconds, whatever its kind.</summary>
-    private const double LeastCuttingSeconds = 30d;
-
     /// <summary>How a Choice is looked at.</summary>
     /// <param name="After">What is there once somebody dealt with what moved in; null when nothing is in the way.</param>
     /// <param name="Before">Until a crew can begin, in seconds from now; <paramref name="SinceOpen"/> the same from when the Glade is open.</param>
@@ -34,7 +31,7 @@ internal sealed partial class GladeDirector
 
         double way = desk.WayTo(glade.Position);
         double camp = desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds / share;
-        double before = way + (glade.IsOpen ? 0d : CuttingSecondsOf(rules, glade) / share) + camp;
+        double before = way + (glade.IsOpen ? 0d : CuttingSecondsOf(desk, rules, glade) / share) + camp;
         Outlook outlook = new(desk, rules, glade, glade.Content is GladeContentView inside ? GladeGuess.WithoutTenant(inside, rules, desk.Faction) : null, fighters, before, glade.IsOpen ? before : camp + (way * 2d), before, HasCamp: false);
         double sum = 0d;
         foreach (GladeRecord content in contents)
@@ -89,9 +86,9 @@ internal sealed partial class GladeDirector
     /// <summary>What it takes the crew to cut its way out again when the Cover closes behind it before it is done; 0 as long as its Side knows of no such thing.</summary>
     private static double WayOutOf(Outlook outlook, GladeChoiceRecord choice) =>
         choice.IsPeaceful && GladeGuess.CloseSecondsOf(outlook.Glade, outlook.Rules) is double close && close < outlook.SinceOpen + choice.Seconds
-            ? outlook.Desk.LabourOf(CrewFor(choice), CuttingSecondsOf(outlook.Rules, outlook.Glade)) : 0d;
+            ? outlook.Desk.LabourOf(CrewFor(choice), CuttingSecondsOf(outlook.Desk, outlook.Rules, outlook.Glade)) : 0d;
 
-    private static double CuttingSecondsOf(GladesRecord rules, GladeView glade) => glade.Danger is GladeDanger danger ? SimMath.Max(rules.LeastOpenSecondsOf(danger), LeastCuttingSeconds) : 0d;
+    private static double CuttingSecondsOf(FieldDesk desk, GladesRecord rules, GladeView glade) => glade.Danger is GladeDanger danger ? SimMath.Max(rules.LeastOpenSecondsOf(danger), desk.Rules.LeastCuttingSeconds) : 0d;
 
     /// <summary>What it takes to give <paramref name="choice"/>: its price and the time of its people; infinite when it can't at all.</summary>
     private static double CostOf(FieldDesk desk, GladeChoiceRecord choice, double before, int fighters, bool hasCamp)

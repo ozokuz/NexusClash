@@ -14,28 +14,28 @@
 
 [sub_resource type="Resource" id="take10"]
 script = ExtResource("FieldAnswerDefinition")
-Title = "Take in 10"
-Text = "10 Clothes, 20 Rations"
+Title = "Take in {Answers.0.Value}"
+Text = "{ClothesEach} Clothes and {FoodEach} Rations for each"
 Button = "Promise"
-Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, 10 people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, every {PeoplePerRenown} people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
 Value = 10
 Phase = 0
 
 [sub_resource type="Resource" id="take20"]
 script = ExtResource("FieldAnswerDefinition")
-Title = "Take in 20"
-Text = "20 Clothes, 40 Rations"
+Title = "Take in {Answers.1.Value}"
+Text = "{ClothesEach} Clothes and {FoodEach} Rations for each"
 Button = "Promise"
-Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, 20 people bring 2 Renown. Broken, they cost {BrokenTimes} times that."
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, every {PeoplePerRenown} people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
 Value = 20
 Phase = 0
 
 [sub_resource type="Resource" id="take40"]
 script = ExtResource("FieldAnswerDefinition")
-Title = "Take in 40"
-Text = "40 Clothes, 80 Rations"
+Title = "Take in {Answers.2.Value}"
+Text = "{ClothesEach} Clothes and {FoodEach} Rations for each"
 Button = "Promise"
-Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, 40 people bring 4 Renown. Broken, they cost {BrokenTimes} times that."
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, every {PeoplePerRenown} people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
 Value = 40
 Phase = 0
 

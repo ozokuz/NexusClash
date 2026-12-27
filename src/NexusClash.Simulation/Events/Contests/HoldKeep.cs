@@ -14,7 +14,9 @@ namespace NexusClash.Simulation.Events.Contests;
 /// every <paramref name="TollSeconds"/> until the next Storm. In an empty keep <paramref name="Bandits"/> of <paramref name="Bandit"/> move in. They take <paramref name="Crate"/> of its load from every Cart that comes within
 /// <paramref name="RobRadius"/>, and when they are dead, all of it lies there.
 /// </summary>
-public sealed record HoldKeep(float Radius, int Places, int HoldRenown, GoodAmounts Toll, int TollSeconds, DefinitionId Bandit, int Bandits, float RobRadius, int Crate) : ContestRules
+/// <param name="BanditReach">How far from the keep bandits go for people, in metres.</param>
+/// <param name="BanditChase">How far they follow them, in metres.</param>
+public sealed record HoldKeep(float Radius, int Places, int HoldRenown, GoodAmounts Toll, int TollSeconds, DefinitionId Bandit, int Bandits, float RobRadius, int Crate, float BanditReach, float BanditChase) : ContestRules
 {
     internal override IEnumerable<DefinitionId> Walkers => [Bandit];
 
@@ -25,7 +27,7 @@ public sealed record HoldKeep(float Radius, int Places, int HoldRenown, GoodAmou
     internal override ContestRules WithPrize(int perMille) => this with { HoldRenown = Prize.Of(HoldRenown, perMille), Toll = Prize.Of(Toll, perMille) };
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
-        mode is { Events.Open: not null, Weather: not null } && Radius > 0f && Places >= 1 && HoldRenown >= 0 && TollSeconds >= 1 && Bandits >= 0 && RobRadius > 0f && Crate >= 1, owner);
+        mode is { Events.Open: not null, Weather: not null } && Radius > 0f && Places >= 1 && HoldRenown >= 0 && TollSeconds >= 1 && Bandits >= 0 && RobRadius > 0f && Crate >= 1 && BanditReach >= 0f && BanditChase >= BanditReach, owner);
 }
 
 /// <summary>How far a <see cref="HoldKeep"/> is.</summary>
@@ -57,10 +59,6 @@ internal sealed class HoldKeepContest(HoldKeep rules) : FieldContest
     private const int Robbers = (int)KeepPhase.Robbers;
     private const int Empty = (int)KeepPhase.Empty;
     private const int WasThere = 1;
-
-    /// <summary>How far from the keep bandits go for people, and how far they follow them, in metres.</summary>
-    private const float BanditReach = 6f;
-    private const float BanditChase = 14f;
 
     private readonly List<EntityId> _inside = [];
     private readonly List<EntityId> _bandits = [];
@@ -169,7 +167,7 @@ internal sealed class HoldKeepContest(HoldKeep rules) : FieldContest
             float turn = (float)(i * 2f * SimMath.Pi / rules.Bandits);
             Vector3 post = Place + (SimMath.Direction(turn) * (rules.Radius * 0.6f));
             _bandits.Add(host.SendOut(rules.Bandit, post));
-            host.Direct(_bandits[^1], NeutralGoal.Guard(BanditReach, BanditChase, post));
+            host.Direct(_bandits[^1], NeutralGoal.Guard(rules.BanditReach, rules.BanditChase, post));
         }
     }
 

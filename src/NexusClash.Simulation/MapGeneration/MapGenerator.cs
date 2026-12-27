@@ -45,27 +45,12 @@ public static class MapGenerator
     /// <summary>How many tries are made at the same time once the first was not good enough.</summary>
     private const int TriesAtOnce = 4;
 
-    /// <summary>On how many choices of HQs a try looks for room before it gives up its hills.</summary>
-    private const int SiteTries = 6;
-
-    /// <summary>How much wider the hills get each time <see cref="TriesForClosed"/> tries found no room, in percent.</summary>
-    private const int WiderHillsPercent = 80;
-
-    /// <summary>How often they get wider.</summary>
-    private const int MostCalm = 2;
-
-    /// <summary>In metres; wide enough for a ground for Map events and the Ramps down to it.</summary>
-    private const float OpenMiddleRadius = 12f;
-
-    /// <summary>How many tries a Map gets to have enough closed places, when nothing else is wrong with it.</summary>
-    private const int TriesForClosed = 3;
-
     /// <summary>Places the HQs and takes the places that are kept free. Where the same hills leave no fair room it moves the HQs, which costs far less than another Map.</summary>
     private static bool TryPlaceHqs(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         (int Missing, int[] Hqs, ReservedPlace[] Places)? best = null;
         failure = MapFailure.None;
-        for (int tries = draft.NeedsClosed ? SiteTries : 1; tries > 0; tries--)
+        for (int tries = draft.NeedsClosed ? draft.Rules.ClosedSiteTries : 1; tries > 0; tries--)
         {
             draft.ReleaseAll();
             if (!HqPlacement.TryPlace(draft, random, out failure))
@@ -147,7 +132,7 @@ public static class MapGenerator
             }
 
             // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are. Closed places are worth a few tries more, and those that matter most three quarters of them.
-            if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Closed && attempt + 1 >= TriesForClosed)
+            if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Closed && attempt + 1 >= rules.ClosedTries)
                 || (found.Shortage == PlaceShortage.FirstClosed && (attempt + 1) * 4 >= budget * 3) || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= rules.RetryBudget)))
             {
                 break;
@@ -179,15 +164,15 @@ public static class MapGenerator
     {
         MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
         bool hasClosed = rules.Reserved.Any(places => places.IsClosed);
-        int calm = isLastResort ? MostCalm : hasClosed ? SimMath.Min(MostCalm, attempt / TriesForClosed) : 0;
+        int calm = isLastResort ? rules.MostWiderHills : hasClosed ? SimMath.Min(rules.MostWiderHills, attempt / rules.ClosedTries) : 0;
         MapSettings grown = rules.Grown(settings);
         MapDraft draft = new(grown, rules, MapOutline.Rasterize(grown, rules, random))
         {
             // All of them in the first quarter of the tries, two thirds of the ground in the next, and then a third.
             ClosedPerMille = 1000 * SimMath.Max(1, 3 - (attempt * 4 / budget)) / 3,
             NeedsClosed = hasClosed,
-            HillPercent = 100 + (WiderHillsPercent * calm),
-            OpenMiddle = calm > 0 ? OpenMiddleRadius : 0f,
+            HillPercent = 100 + (rules.WiderHillsPercent * calm),
+            OpenMiddle = calm > 0 ? rules.OpenMiddleRadius : 0f,
         };
         foreach (Stage stage in _stages)
         {

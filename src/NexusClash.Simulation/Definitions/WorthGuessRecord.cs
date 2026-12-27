@@ -27,6 +27,15 @@ public sealed record WorthGuessRecord
     /// <summary>What harms one rival, in thousandths of what the same is worth to the rival.</summary>
     public int RivalPerMille { get; init; }
 
+    /// <summary>How many people they reckon a home holds.</summary>
+    public int HomePeople { get; init; }
+
+    /// <summary>How often they count on something that comes again and again.</summary>
+    public int MostRepeats { get; init; }
+
+    /// <summary>What it is worth to be told of a Glade, in thousandths of something odd.</summary>
+    public int HintPerMille { get; init; }
+
     /// <summary>For how many minutes they reckon with something that never ends.</summary>
     public int LongestMinutes { get; init; }
 }

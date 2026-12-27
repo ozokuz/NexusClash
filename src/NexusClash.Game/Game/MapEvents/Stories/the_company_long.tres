@@ -36,3 +36,6 @@ RentGood = "planks"
 RentSeconds = 90
 LeastBetween = 2
 MostBetween = 3
+PlotReach = 16
+LongestWay = 40
+WorkersKept = 2

@@ -337,6 +337,19 @@ ObstacleCellsPerShape = 480
 ObstacleClearanceCells = 3
 ObstacleShapes = PackedVector3Array(3, 2, 3, 3, 3, 7, 7, 3, 3)
 ObstacleMiddleBandSharpness = 16.0
+NeighbourPerMille = 800
+NearerPerMille = 1200
+MostClosedPerMille = 250
+MostCutOff = 6
+FairnessStepPerMille = 110
+ClosedSiteTries = 6
+ClosedTries = 3
+WiderHillsPercent = 80
+MostWiderHills = 2
+OpenMiddleRadius = 12.0
+HqRingAtPerMille = 900
+HqRingPerMille = 140
+MiddleRoomPerMille = 240
 
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")

@@ -9,7 +9,7 @@ namespace NexusClash.Glades.Openings;
 public sealed partial class OpenGateDefinition : GladeOpeningDefinition
 {
     /// <summary>How long one Worker takes, in seconds.</summary>
-    [Export] public int Seconds { get; set; } = 1;
+    [Export] public int Seconds { get; set; }
 
     public override GladeOpening ToRecord() => new OpenGate(Seconds) { Id = OpeningId, Price = Price };
 }

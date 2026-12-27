@@ -61,7 +61,7 @@ internal sealed class OfferPlotsContest(OfferPlots rules) : FieldContest, ITakes
         }
     }
 
-    private FieldPart Survey(IEventHost host, SideId side) => host.FindPlot(side, rules.Cells) is Vector3 plot ? new FieldPart(plot, Free, side) : new FieldPart(host.HomeOf(side) ?? host.Places[0], NoRoom, side);
+    private FieldPart Survey(IEventHost host, SideId side) => host.FindPlot(side, rules.Cells, host.StoryAs<CompanyStory>().PlotReach) is Vector3 plot ? new FieldPart(plot, Free, side) : new FieldPart(host.HomeOf(side) ?? host.Places[0], NoRoom, side);
 
     public override void Tick(IEventHost host)
     {

@@ -72,6 +72,9 @@ public sealed record MapEventsRecord
     /// <summary>How long before the Closing Bell the last event is over at the latest, in seconds.</summary>
     public int ClearBeforeBellSeconds { get; init; }
 
+    /// <summary>How long a load that was fetched from an event lies where it was put down, in seconds.</summary>
+    public float PutDownSeconds { get; init; }
+
     /// <summary>What prizes are worth when the Host made them small, in thousandths of what they usually are.</summary>
     public int SmallPrizePerMille { get; init; }
 
@@ -99,10 +102,10 @@ public sealed record MapEventsRecord
     public ValueList<StoryRules> Stories { get; init; } = [];
 
     /// <summary>In how many of a thousand matches one of them comes.</summary>
-    public int StoryPerMille { get; init; } = 1000;
+    public int StoryPerMille { get; init; }
 
     /// <summary>After how many other events a story begins at the latest. It is never the very first.</summary>
-    public int LatestStoryStart { get; init; } = 3;
+    public int LatestStoryStart { get; init; }
 
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];

@@ -1799,7 +1799,7 @@
       "DepthCells": 1,
       "IsAutomaticFactory": true,
       "GivesLight": true,
-      "Ruin": { "$type": "LightWay", "Cells": 13, "PacePerMille": 3000 }
+      "Ruin": { "$type": "LightWay", "Cells": 13, "PacePerMille": 3000, "LightReach": 1.8 }
     },
     { "Id": "company_workshop", "MaxHp": 220, "WidthCells": 4, "DepthCells": 3 },
     {
@@ -3450,6 +3450,7 @@
         "DeckSize": 20,
         "QuietSeconds": 10,
         "ClearBeforeBellSeconds": 60,
+        "PutDownSeconds": 60,
         "SmallPrizePerMille": 500,
         "LargePrizePerMille": 1500,
         "Stories": [
@@ -3466,6 +3467,9 @@
             "Hands": 2,
             "Rent": { "Credits": 25 },
             "RentSeconds": 60,
+            "PlotReach": 16,
+            "LongestWay": 40,
+            "WorkersKept": 2,
             "Id": "the_company",
             "First": "the_company",
             "LeastBetween": 1,
@@ -3662,7 +3666,9 @@
               "Load": 8,
               "LeastPrice": 8,
               "MostPrice": 30,
-              "HomeReach": 8
+              "HomeReach": 8,
+              "HerdRadius": 3,
+              "PauseSeconds": 4
             },
             "RoughWorth": 700,
             "RoughWorkers": 5,
@@ -4875,7 +4881,7 @@
           "FavourPercent": 25,
           "LeastValue": 1,
           "MostValue": 8,
-          "LeastCamps": 0,
+          "MostChoices": 6,
           "Clashes": [
             { "One": "salt", "Other": "wet" },
             { "One": "salt", "Other": "plants" },
@@ -5007,6 +5013,11 @@
             }
           ]
         },
+        "ForceReach": 3,
+        "MealsAtPost": 2,
+        "GiantSpeed": 1.6,
+        "GiantReach": 1.8,
+        "StarSpeed": 0.8,
         "Survey": {
           "FirstSeconds": 120,
           "EverySeconds": 120,
@@ -5131,6 +5142,9 @@
           "BuildingPerMille": 1000,
           "YieldPerMille": 200,
           "RivalPerMille": 400,
+          "HomePeople": 4,
+          "MostRepeats": 3,
+          "HintPerMille": 250,
           "LongestMinutes": 6
         },
         "EventMarginPerMille": 150,
@@ -6837,9 +6851,17 @@
         "RestlessTimes": { "FirstSeconds": 360, "EverySeconds": 600, "FirstCycle": 1, "EveryCycles": 1 },
         "DeckSize": 20,
         "QuietSeconds": 10,
+        "PutDownSeconds": 60,
         "SmallPrizePerMille": 500,
         "LargePrizePerMille": 1500,
-        "Open": { "PrizeSeconds": 480, "TruceSeconds": 20, "StonesSeconds": 30, "MostCarts": 3, "BrokenPledgeRenown": 1 },
+        "Open": {
+          "PrizeSeconds": 480,
+          "TruceSeconds": 20,
+          "StonesSeconds": 30,
+          "MostCarts": 3,
+          "BrokenPledgeRenown": 1,
+          "EventsBetweenReturns": 2
+        },
         "Peoples": {
           "Places": {
             "Use": "people",
@@ -6890,7 +6912,7 @@
               "FolkCount": 3,
               "Wishes": [{ "$type": "BringGoods", "AnyOf": ["planks"], "Amount": 5, "PerTrip": 5 }, { "$type": "LeaveRiverEmpty" }],
               "Gifts": [
-                { "$type": "HaulAcross", "Lighter": "ferry_lighter", "Count": 3, "Load": 10 },
+                { "$type": "HaulAcross", "Lighter": "ferry_lighter", "Count": 3, "Load": 10, "PutDownSeconds": 120 },
                 { "$type": "KnowRiver", "Cycles": 1 }
               ],
               "Crates": { "planks": 20 },
@@ -6939,6 +6961,8 @@
             "Returns": { "Hauled": "egg_mother_in_town", "Sold": "egg_mother_and_owners", "LeftAlone": "egg_mother_at_crater" },
             "FollowSeconds": 20,
             "MostHungry": 1,
+            "RoadReach": 1.6,
+            "ShelterReach": 20,
             "Id": "the_egg",
             "First": "the_egg",
             "LeastBetween": 2,
@@ -6976,12 +7000,17 @@
             "Hands": 2,
             "Rent": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 1 } },
             "RentSeconds": 90,
+            "PlotReach": 16,
+            "LongestWay": 40,
+            "WorkersKept": 2,
             "Id": "the_company_long",
             "First": "the_company_long",
             "LeastBetween": 2,
             "MostBetween": 3
           }
         ],
+        "StoryPerMille": 1000,
+        "LatestStoryStart": 3,
         "Catalogue": [
           {
             "Id": "paymasters_wagon",
@@ -7000,7 +7029,8 @@
               "EscortRenown": 1,
               "Tip": { "rations": 6, "parts": 1 },
               "RobberRenown": 2,
-              "Chests": { "metal": 6, "parts": 3, "clothes": 2 }
+              "Chests": { "metal": 6, "parts": 3, "clothes": 2 },
+              "GuardReach": 14
             },
             "Unanswered": [{ "$type": "LeavePresents", "Presents": { "rations": 5 } }],
             "RoughWorth": 500,
@@ -7108,7 +7138,8 @@
               "BeatSeconds": 60,
               "DrumRenown": 1,
               "Ore": "ore",
-              "OreCount": 3
+              "OreCount": 3,
+              "UpSeconds": 8
             },
             "Formats": ["TwoVsTwo", "FreeForAllThree", "FreeForAllFour"],
             "RoughWorth": 300,
@@ -7133,7 +7164,9 @@
               "Bandit": "bandit",
               "Bandits": 4,
               "RobRadius": 20,
-              "Crate": 5
+              "Crate": 5,
+              "BanditReach": 6,
+              "BanditChase": 14
             },
             "RoughWorth": 350,
             "RoughWorkers": 6
@@ -7152,7 +7185,9 @@
               "LeastSeconds": 60,
               "WinRenown": 2,
               "StayRenown": 1,
-              "SilentSeconds": 60
+              "SilentSeconds": 60,
+              "GraceSeconds": 4,
+              "ThrownBy": 2.5
             },
             "RoughWorth": 300
           },
@@ -7288,7 +7323,8 @@
               "HomeRadius": 24,
               "CatchSeconds": 5,
               "Catch": { "meat": 60 },
-              "Carcass": { "meat": 4 }
+              "Carcass": { "meat": 4 },
+              "RunSeconds": 40
             },
             "Environments": ["forest_world"],
             "RoughWorth": 300,
@@ -8206,7 +8242,7 @@
                         "Gives": {},
                         "HatchCycles": 1,
                         "Relic": {
-                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20, "LeavingBand": 3 }],
                           "StealSeconds": 20,
                           "WrapSeconds": 10,
                           "WrapPrice": { "Good": "cloth", "Amount": 5 }
@@ -9200,7 +9236,7 @@
                         "Gives": {},
                         "HatchCycles": 1,
                         "Relic": {
-                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20, "LeavingBand": 3 }],
                           "StealSeconds": 20,
                           "WrapSeconds": 10,
                           "WrapPrice": { "Good": "cloth", "Amount": 5 }
@@ -9796,6 +9832,8 @@
           "FavourPercent": 25,
           "LeastValue": 2,
           "MostValue": 8,
+          "MostChoices": 6,
+          "LeastCamps": 2,
           "Clashes": [
             { "One": "salt", "Other": "wet" },
             { "One": "salt", "Other": "plants" },
@@ -10122,7 +10160,7 @@
                       "Gives": {},
                       "HatchCycles": 1,
                       "Relic": {
-                        "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                        "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20, "LeavingBand": 3 }],
                         "StealSeconds": 20,
                         "WrapSeconds": 10,
                         "WrapPrice": { "Good": "cloth", "Amount": 5 }
@@ -10155,6 +10193,11 @@
         "ListenSeconds": 30,
         "NamePrice": { "Good": "instruments", "Amount": 5 },
         "MostAtLane": 3,
+        "ForceReach": 3,
+        "MealsAtPost": 2,
+        "GiantSpeed": 1.6,
+        "GiantReach": 1.8,
+        "StarSpeed": 0.8,
         "Camp": { "Building": "camp", "MostAtWork": 4, "StandsSeconds": 60 }
       },
       "GroundPerMoreSidePercent": 50,
@@ -10168,6 +10211,9 @@
           "BuildingPerMille": 1000,
           "YieldPerMille": 200,
           "RivalPerMille": 400,
+          "HomePeople": 4,
+          "MostRepeats": 3,
+          "HintPerMille": 250,
           "LongestMinutes": 10
         },
         "HandCredits": 40,
@@ -10185,6 +10231,15 @@
         "MarginPerMille": 1200,
         "KeptBeds": 1,
         "CloseRenownPerMille": 2500,
+        "WayPerMille": 1300,
+        "FightersWayPerMille": 1200,
+        "FullHandsMeters": 80,
+        "CrowdSeconds": 15,
+        "LeastCuttingSeconds": 30,
+        "HandlingSeconds": 5,
+        "MostBuilders": 2,
+        "HeroHpPerMille": 750,
+        "DrivePerMille": 800,
         "Levels": [
           {
             "Id": "easy",
@@ -10821,6 +10876,19 @@
     "ObstacleCellsPerShape": 480,
     "ObstacleClearanceCells": 3,
     "ObstacleShapes": [[3, 2, 3], [3, 3, 7], [7, 3, 3]],
-    "ObstacleMiddleBandSharpness": 16
+    "ObstacleMiddleBandSharpness": 16,
+    "NeighbourPerMille": 800,
+    "NearerPerMille": 1200,
+    "MostClosedPerMille": 250,
+    "MostCutOff": 6,
+    "FairnessStepPerMille": 110,
+    "ClosedSiteTries": 6,
+    "ClosedTries": 3,
+    "WiderHillsPercent": 80,
+    "MostWiderHills": 2,
+    "OpenMiddleRadius": 12,
+    "HqRingAtPerMille": 900,
+    "HqRingPerMille": 140,
+    "MiddleRoomPerMille": 240
   }
 }

@@ -17,9 +17,6 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>The Chained Star and the spark of it that is a Relic: what it burns once nothing holds it, whom it warms, and whose it is where it goes from Side to Side.</summary>
 public sealed partial class Match
 {
-    /// <summary>How fast a star drifts, in metres a second.</summary>
-    private const float DriftSpeed = 0.8f;
-
     private readonly List<LooseStar> _looseStars = [];
     private readonly List<PassedStar> _passedStars = [];
 
@@ -138,7 +135,7 @@ public sealed partial class Match
             Vector3 way = target.Position - star.Position;
             way.Y = 0f;
             float left = way.Length();
-            float step = DriftSpeed / TickRate.TicksPerSecond;
+            float step = GladeRules!.StarSpeed / TickRate.TicksPerSecond;
             isThere = left <= step;
             Vector3 position = isThere ? target.Position : star.Position + (way * (step / left));
             star = star with { Target = target.Id, Position = position };

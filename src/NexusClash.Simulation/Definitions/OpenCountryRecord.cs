@@ -20,5 +20,8 @@ public sealed record OpenCountryRecord
     /// <summary>What a promise of help that wasn't kept costs, in Renown.</summary>
     public int BrokenPledgeRenown { get; init; }
 
+    /// <summary>How many other events come before one that nobody answered comes again.</summary>
+    public int EventsBetweenReturns { get; init; }
+
     internal bool IsSane => PrizeSeconds > 0f && TruceSeconds >= 0f && StonesSeconds >= 0f && MostCarts >= 0 && BrokenPledgeRenown >= 0;
 }

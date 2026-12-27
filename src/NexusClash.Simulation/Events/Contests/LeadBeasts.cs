@@ -14,7 +14,9 @@ namespace NexusClash.Simulation.Events.Contests;
 /// <paramref name="LeastPrice"/> to <paramref name="MostPrice"/>. A Worker beside one feeds it <paramref name="Meal"/> of one of <paramref name="Foods"/>, the best first, out of its Side's Stockpile. It then walks to that Side's HQ
 /// for <paramref name="MealSeconds"/>, and stands still when it is hungry again. While it walks for one Team, only a better food of another turns it round. Within <paramref name="HomeReach"/> metres of the HQ its load is that Side's.
 /// </summary>
-public sealed record LeadBeasts(DefinitionId Beast, int Count, float SpreadRadius, ValueList<DefinitionId> Foods, int Meal, int MealSeconds, int Load, int LeastPrice, int MostPrice, float HomeReach) : ContestRules
+/// <param name="HerdRadius">How far about one wanders that nobody feeds, in metres.</param>
+/// <param name="PauseSeconds">How long one stands before it wanders on, in seconds.</param>
+public sealed record LeadBeasts(DefinitionId Beast, int Count, float SpreadRadius, ValueList<DefinitionId> Foods, int Meal, int MealSeconds, int Load, int LeastPrice, int MostPrice, float HomeReach, float HerdRadius, float PauseSeconds) : ContestRules
 {
     /// <summary>The spot of a Worker that feeds beast number <paramref name="beast"/> food number <paramref name="food"/>, both from 0.</summary>
     public int SpotOf(int beast, int food) => (food * Count) + beast;
@@ -28,7 +30,7 @@ public sealed record LeadBeasts(DefinitionId Beast, int Count, float SpreadRadiu
     internal override ContestRules WithPrize(int perMille) => this with { Load = Prize.Of(Load, perMille) };
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
-        mode.Economy != null && Count >= 1 && SpreadRadius >= 0f && Foods.Count > 0 && Meal >= 1 && MealSeconds >= 1 && Load >= 1 && LeastPrice <= MostPrice && HomeReach > 0f, owner);
+        mode.Economy != null && Count >= 1 && SpreadRadius >= 0f && Foods.Count > 0 && Meal >= 1 && MealSeconds >= 1 && Load >= 1 && LeastPrice <= MostPrice && HomeReach > 0f && HerdRadius >= 0f && PauseSeconds >= 0f, owner);
 }
 
 /// <summary>One beast as its viewer knows it.</summary>
@@ -64,10 +66,6 @@ public sealed record LeadBeastsView(ValueList<BeastView> Beasts) : ContestView
 /// <summary>Plays a <see cref="LeadBeasts"/>.</summary>
 internal sealed class LeadBeastsContest(LeadBeasts rules) : Contest, IHasSpots
 {
-    /// <summary>How far from the place they stand at first, and how long one stands before it wanders on.</summary>
-    private const float HerdRadius = 3f;
-    private const float PauseSeconds = 4f;
-
     /// <param name="Unit">None once it is gone.</param>
     /// <param name="Food">Which of the foods it was fed last.</param>
     /// <param name="FedUntil">When it is hungry again.</param>
@@ -85,8 +83,8 @@ internal sealed class LeadBeastsContest(LeadBeasts rules) : Contest, IHasSpots
             // By place, so that each Side's way to the first is about as long when a herd has several.
             Vector3 place = host.Places[i % host.Places.Count];
             double turn = i * 2.0 * SimMath.Pi / rules.Count;
-            EntityId unit = host.SendOut(rules.Beast, place + (SimMath.Direction(turn) * HerdRadius));
-            host.Direct(unit, NeutralGoal.Wander(rules.SpreadRadius, PauseSeconds, place));
+            EntityId unit = host.SendOut(rules.Beast, place + (SimMath.Direction(turn) * rules.HerdRadius));
+            host.Direct(unit, NeutralGoal.Wander(rules.SpreadRadius, rules.PauseSeconds, place));
             _animals.Add(new Animal(unit, host.Random.Pick(loads), SideId.Neutral, 0, 0, false));
         }
     }

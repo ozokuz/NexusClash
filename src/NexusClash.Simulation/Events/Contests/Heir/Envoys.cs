@@ -155,9 +155,6 @@ internal sealed class JudgeRulerContest(JudgeRuler rules) : EnvoyContest(rules.P
 /// <summary>The score of the host is what it got or lost, below 0.</summary>
 internal sealed class RewardHostContest(RewardHost rules) : EnvoyContest(rules.Party)
 {
-    /// <summary>How far before an HQ what they pay lies, in metres.</summary>
-    private const float BeforeHq = 5f;
-
     protected override Vector3 GoalOf(IEventHost host, HeirStory story) => story.Owner is SideId owner && host.HomeOf(owner) is Vector3 home ? home : base.GoalOf(host, story);
 
     protected override void Say(IEventHost host, HeirStory story)
@@ -171,7 +168,7 @@ internal sealed class RewardHostContest(RewardHost rules) : EnvoyContest(rules.P
 
         if (story.IsReal)
         {
-            host.Lay([.. story.Spent], host.OpenPlaceNear((host.HomeOf(owner) ?? Goal) + new Vector3(0f, 0f, BeforeHq)));
+            host.LayBeforeHq([.. story.Spent], host.HomeOf(owner) ?? Goal);
             Score(owner, story.Spent.Sum(each => each.Amount));
             Honour(host, owner, rules.Renown);
             story.Note(host.Event, StoryDeed.EnvoysPaidHost, owner);

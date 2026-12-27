@@ -9,7 +9,7 @@ namespace NexusClash.Glades.Openings;
 public sealed partial class BlastLaneDefinition : GladeOpeningDefinition
 {
     /// <summary>How long the charge takes, in seconds.</summary>
-    [Export] public int FuseSeconds { get; set; } = 1;
+    [Export] public int FuseSeconds { get; set; }
 
     public override GladeOpening ToRecord() => new BlastLane(FuseSeconds) { Id = OpeningId, Price = Price };
 }

@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="wish_0"]
 script = ExtResource("fillhouse")
-Text = "A full house: invite them into your town, onto free ground of 4 x 4 cells. There a quarter of your Workers has to watch for {Wishes.0.Seconds} seconds of each cycle. After {Wishes.0.StaysCycles} cycles they move on"
+Text = "A full house: invite them into your town, onto free ground of {Site.FootprintCells.X} x {Site.FootprintCells.Y} cells. There {Wishes.0.CrowdPerMille:permille} of your Workers have to watch for {Wishes.0.Seconds} seconds of each cycle. After {Wishes.0.StaysCycles} cycles they move on"
 GrudgeText = "The benches were empty. They left in the night with one of your Carts. It has stars on it now."
 CrowdPerMille = 250
 Seconds = 60

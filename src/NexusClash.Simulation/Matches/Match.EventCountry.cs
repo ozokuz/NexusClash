@@ -17,9 +17,6 @@ public sealed partial class Match
     /// <summary>The event or people whose rules run right now: what it asks of the match is about its own places and people. Null between those.</summary>
     private EventSite? _hosted;
 
-    /// <summary>How many other events come before one that nobody answered comes again.</summary>
-    private const int EventsBetweenReturns = 2;
-
     /// <summary>The Renown <paramref name="side"/> has by Map events, which may be below 0; 0 in a match without open country.</summary>
     public int RenownOf(SideId side) => _long?.Renown[(int)side] ?? 0;
 
@@ -50,6 +47,8 @@ public sealed partial class Match
         }
     }
 
+    void IEventHost.LayBeforeHq(GoodAmounts goods, Vector3 hq) => ((IEventHost)this).Lay(goods, ((IEventHost)this).OpenPlaceNear(hq + new Vector3(0f, 0f, BeforeHq)));
+
     void IEventHost.Lay(GoodAmounts goods, Vector3 at)
     {
         int laid = 0;
@@ -75,7 +74,7 @@ public sealed partial class Match
         return !(record.StaysOpen && _leftOpen != null) && (!_playedEvents.Contains(record.Id) || IsBack(record));
     }
 
-    private bool IsBack(MapEventRecord record) => _long?.Unanswered.GetValueOrDefault(record.Id) is > 0 and int times && times <= record.Returns && _playedEvents.Count - _playedEvents.LastIndexOf(record.Id) > EventsBetweenReturns;
+    private bool IsBack(MapEventRecord record) => _long?.Unanswered.GetValueOrDefault(record.Id) is > 0 and int times && times <= record.Returns && _playedEvents.Count - _playedEvents.LastIndexOf(record.Id) > EventRules!.Open!.EventsBetweenReturns;
 
     /// <summary>Counts the Close of <paramref name="record"/> when nobody was there. Once somebody was it doesn't come again.</summary>
     private void NoteAnswer(MapEventRecord record, bool isAnswered)

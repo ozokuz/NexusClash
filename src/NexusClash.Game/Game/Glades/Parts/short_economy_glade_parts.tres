@@ -229,3 +229,4 @@ Hints = [SubResource("hints_0"), SubResource("hints_1"), SubResource("hints_2"),
 Twists = [SubResource("twists_0"), SubResource("twists_1"), SubResource("twists_2"), SubResource("twists_3")]
 Tenants = [ExtResource("webs_above"), ExtResource("pickpockets")]
 Prizes = [SubResource("prizes_0"), SubResource("prizes_1"), SubResource("prizes_2"), SubResource("prizes_3")]
+MostChoices = 6

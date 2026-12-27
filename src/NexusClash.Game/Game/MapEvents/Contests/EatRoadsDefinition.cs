@@ -34,5 +34,8 @@ public sealed partial class EatRoadsDefinition : FieldContestDefinition
     [Export] public string Ore { get; set; } = string.Empty;
     [Export] public int OreCount { get; set; }
 
-    public override ContestRules ToRecord() => new EatRoads(WarnSeconds, EverySeconds, Cells, MostMeals, Drums, DrumsApart, Crew, BeatSeconds, DrumRenown, new DefinitionId(Ore), OreCount);
+    /// <summary>For how long it is to be seen after a meal, in seconds.</summary>
+    [Export] public int UpSeconds { get; set; }
+
+    public override ContestRules ToRecord() => new EatRoads(WarnSeconds, EverySeconds, Cells, MostMeals, Drums, DrumsApart, Crew, BeatSeconds, DrumRenown, new DefinitionId(Ore), OreCount, UpSeconds);
 }

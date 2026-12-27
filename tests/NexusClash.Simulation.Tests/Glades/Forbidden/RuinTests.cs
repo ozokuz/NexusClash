@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -104,7 +105,7 @@ public sealed class RuinTests
         Assert.NotEqual(ProductionBlock.MadeInMould, theirs.AutomaticFactory!.Block);
     }
 
-    /// <summary>What a rival's Station has ready feeds our workshop beside it, what nobody lacks goes down, and after a Storm one in ten of that is gone. No Goods appear or vanish otherwise.</summary>
+    /// <summary>What a rival's Station has ready feeds our workshop beside it, what nobody lacks goes down, and after a Storm a share of that is gone. No Goods appear or vanish otherwise.</summary>
     [Fact]
     public void TheDeepCellarSharesWithEverybodyInItsCircle()
     {
@@ -122,11 +123,13 @@ public sealed class RuinTests
         match.StageGoods(cellar, StoreRole.Depot, [new GoodAmount(_stone, 50)]);
         match.StageWeather(WeatherPhase.Storm, 1f);
         Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
-        Assert.Equal(45, TestColonies.In(match, cellar, StoreRole.Depot)[_stone]);
+        int gone = 50 * Assert.IsType<ShareGoods>(match.Definitions.GetBuilding(new("deep_cellar")).Ruin).GonePerMille / 1000;
+        Assert.True(gone > 0);
+        Assert.Equal(50 - gone, TestColonies.In(match, cellar, StoreRole.Depot)[_stone]);
         Assert.Null(match.FindGoodsError());
     }
 
-    /// <summary>Between two lamps that burn a rival walks three times as fast as beside them; once one of them is out, no faster. They need no power, not even those of a Faction whose machines do.</summary>
+    /// <summary>Between two lamps that burn a rival walks faster than beside them, as much as they say; once one of them is out, no faster. They need no power, not even those of a Faction whose machines do.</summary>
     [Fact]
     public void BurningLampsHurryEverybodyAlong()
     {
@@ -139,7 +142,9 @@ public sealed class RuinTests
 
         TestMatches.RunTicks(match, 3);
         Assert.Equal(new LitWayView(match.GetBuilding(lamps[0]).Position, match.GetBuilding(lamps[1]).Position), Assert.Single(TestDeals.Seen(match, Orange).Glades!.LitWays));
-        Assert.Equal(3f, match.PaceOf(Worker(match, new Vector3(-15f, 0f, 24f))) / match.PaceOf(Worker(match, new Vector3(-15f, 0f, 20f))), 2);
+        float pace = Assert.IsType<LightWay>(match.Definitions.GetBuilding(new("road_lamp")).Ruin).PacePerMille / 1000f;
+        Assert.True(pace > 1f);
+        Assert.Equal(pace, match.PaceOf(Worker(match, new Vector3(-15f, 0f, 24f))) / match.PaceOf(Worker(match, new Vector3(-15f, 0f, 20f))), 2);
 
         TestMatches.RunTicks(match, 62 * TickRate.TicksPerSecond);
         Assert.Empty(match.LitWays);

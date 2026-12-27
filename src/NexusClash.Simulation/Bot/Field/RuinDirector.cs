@@ -18,9 +18,6 @@ namespace NexusClash.Simulation.Bot.Field;
 /// </summary>
 internal sealed class RuinDirector(MatchRandom random)
 {
-    /// <summary>What a trip takes besides the way, in seconds.</summary>
-    private const double HandlingSeconds = 5d;
-
     private readonly Delays<EntityId> _notices = new(random);
 
     /// <summary>The Glades and buildings it leaves alone, and until when.</summary>
@@ -135,7 +132,7 @@ internal sealed class RuinDirector(MatchRandom random)
         return desk.Pays(gain, cost) ? gain - cost : 0d;
     }
 
-    private static double GainOfTrip(FieldDesk desk, Vector3 place, GoodAmount load) => desk.WorthOf(load) - desk.LabourOf(1, (desk.WayTo(place) * 2d) + HandlingSeconds);
+    private static double GainOfTrip(FieldDesk desk, Vector3 place, GoodAmount load) => desk.WorthOf(load) - desk.LabourOf(1, (desk.WayTo(place) * 2d) + desk.Rules.HandlingSeconds);
 
     private void Build(FieldDesk desk, GladeView glade)
     {

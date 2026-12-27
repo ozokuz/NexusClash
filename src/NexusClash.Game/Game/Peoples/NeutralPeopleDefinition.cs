@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 
@@ -47,6 +48,9 @@ public sealed partial class NeutralPeopleDefinition : Resource
 
     /// <summary>The ids of the Environments it lives in; empty for all.</summary>
     [Export] public string[] Environments { get; set; } = [];
+
+    /// <summary>What its settlement is, for texts that tell of it.</summary>
+    public BuildingDefinition? Site => BuildingCatalog.Default.Find(new DefinitionId(Settlement));
 
     /// <summary><paramref name="text"/>, one of its texts or of its wishes and gifts, with its numbers.</summary>
     public string Fill(string text) => DataText.Fill(text, this);

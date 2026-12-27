@@ -12,7 +12,8 @@ namespace NexusClash.Simulation.Events.Contests;
 /// Every Side with somebody within <paramref name="Near"/> metres of one when it leaves the Map has escorted it: that is worth <paramref name="EscortRenown"/> to each, and the <paramref name="Tip"/> lies there for all of
 /// them. Whoever stops one costs its Side <paramref name="RobberRenown"/>, and its <paramref name="Chests"/> lie on the road. A wagon still on its way at the Close gets through alone.
 /// </summary>
-public sealed record EscortWagons(DefinitionId Wagon, DefinitionId Guard, int Count, int GapSeconds, int Guards, float Near, int EscortRenown, GoodAmounts Tip, int RobberRenown, GoodAmounts Chests) : ContestRules
+/// <param name="GuardReach">How far from its wagon a guard goes for whoever attacked it, in metres.</param>
+public sealed record EscortWagons(DefinitionId Wagon, DefinitionId Guard, int Count, int GapSeconds, int Guards, float Near, int EscortRenown, GoodAmounts Tip, int RobberRenown, GoodAmounts Chests, float GuardReach) : ContestRules
 {
     internal override IEnumerable<DefinitionId> Walkers => [Wagon, Guard];
 
@@ -23,7 +24,7 @@ public sealed record EscortWagons(DefinitionId Wagon, DefinitionId Guard, int Co
     internal override ContestRules WithPrize(int perMille) => this with { EscortRenown = Prize.Of(EscortRenown, perMille), Tip = Prize.Of(Tip, perMille), Chests = Prize.Of(Chests, perMille) };
 
     internal override void RequireSane(string owner, MatchModeRecord mode) =>
-        Require(mode.Events?.Open != null && Count >= 1 && GapSeconds >= 1 && Guards >= 0 && Near > 0f && EscortRenown >= 0 && RobberRenown >= 0, owner);
+        Require(mode.Events?.Open != null && Count >= 1 && GapSeconds >= 1 && Guards >= 0 && Near > 0f && EscortRenown >= 0 && RobberRenown >= 0 && GuardReach > 0f, owner);
 }
 
 /// <summary>What became of a wagon: the state of its part.</summary>
@@ -49,8 +50,6 @@ internal sealed class EscortWagonsContest(EscortWagons rules) : FieldContest
 
     /// <summary>How near its last point it is off the Map.</summary>
     private const float ExitReach = 2f;
-
-    private const float GuardReach = 14f;
 
     /// <summary>The wagons, and after them their guards, each group in the order of the wagons.</summary>
     private readonly List<EntityId> _units = [];
@@ -113,7 +112,7 @@ internal sealed class EscortWagonsContest(EscortWagons rules) : FieldContest
         {
             EntityId guard = host.SendOut(rules.Guard, Way[0]);
             _units.Add(guard);
-            host.Direct(guard, NeutralGoal.Retaliate(GuardReach, Way[0]));
+            host.Direct(guard, NeutralGoal.Retaliate(rules.GuardReach, Way[0]));
         }
     }
 
@@ -154,7 +153,7 @@ internal sealed class EscortWagonsContest(EscortWagons rules) : FieldContest
         {
             if (hasRolled)
             {
-                host.Direct(guard, NeutralGoal.Retaliate(GuardReach, place));
+                host.Direct(guard, NeutralGoal.Retaliate(rules.GuardReach, place));
             }
 
             if (host.AttackerOf(wagon) is EntityId foe)

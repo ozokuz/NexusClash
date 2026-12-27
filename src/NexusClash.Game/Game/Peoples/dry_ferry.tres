@@ -27,6 +27,7 @@ Text = "{Gifts.0.Count} boats on wheels serve your lines from one bank to the ot
 Lighter = "ferry_lighter"
 Count = 3
 Load = 10
+PutDownSeconds = 120.0
 
 [sub_resource type="Resource" id="timetable"]
 script = ExtResource("know")

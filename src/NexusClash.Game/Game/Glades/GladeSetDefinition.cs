@@ -15,7 +15,7 @@ public sealed partial class GladeSetDefinition : Resource
     [Export] public PlaceSetDefinition? Places { get; set; }
 
     /// <summary>How many cells thick the Cover is.</summary>
-    [Export] public int Ring { get; set; } = 3;
+    [Export] public int Ring { get; set; }
 
     /// <summary>How many sets a match with few Glades has.</summary>
     [Export] public int Few { get; set; }

@@ -21,10 +21,7 @@ namespace NexusClash.Simulation.Bot.Field;
 /// </summary>
 internal sealed partial class FieldEventDirector(MatchRandom random)
 {
-    private readonly Delays<(EntityId Event, int What)> _delays = new(random);
-
-    /// <summary>What it made up its mind about for the length of an event.</summary>
-    private readonly Dictionary<(EntityId Event, int What), int> _picks = [];
+    private readonly EventPicks _picks = new(random);
 
     /// <summary>How much of a Good it wants to bring in all to an event it gave its word to or found worth it.</summary>
     private readonly Dictionary<(EntityId Event, DefinitionId Good), int> _loads = [];
@@ -33,11 +30,8 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
     private readonly List<EntityId> _held = [];
     private EntityId _heldFor;
 
-    /// <summary>What it asks <see cref="_delays"/> and <see cref="_picks"/> about.</summary>
-    private const int Heeds = 0;
-    private const int Betrays = 1;
-    private const int Trusts = 2;
-    private const int Clue = 3;
+    /// <summary>What it asks <see cref="_picks"/> about besides: from here on, each clue.</summary>
+    private const int Clue = EventPicks.FirstOwn;
 
     /// <summary>Lets those go that it holds for an event that is over, or while a Storm is near that is not what they are there for.</summary>
     public void Watch(FieldDesk desk)
@@ -64,9 +58,9 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
     {
         foreach (MapEventView now in EventsOf(desk))
         {
-            if (now.Contest is FieldView view && _delays.IsDue((now.Id, Heeds), desk.Seconds, desk.Daring.LeastSeconds, desk.Daring.MostSeconds, desk.Daring.HeedPerMille))
+            if (now.Contest is FieldView view && _picks.Delays.IsDue((now.Id, EventPicks.Heeds), desk.Seconds, desk.Daring.LeastSeconds, desk.Daring.MostSeconds, desk.Daring.HeedPerMille))
             {
-                Answer(new Call(desk, desk.Mode.Events!.Get(now.Event), now, view, NearestGround(desk, now)), combat);
+                Answer(new Call(desk, desk.Mode.Events!.Get(now.Event), now, view, EventPicks.NearestGround(desk.Events!, now, desk.MetersTo) ?? desk.Home), combat);
             }
 
             if (desk.HasActed)
@@ -263,34 +257,6 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
     private static void Leave(Call call) => call.Desk.SendHome(call.Desk.UnitsAt(call.Now.Id));
 
     private static bool Say(Call call, int choice, Vector3 point = default) => call.Desk.Does(MatchOrder.ChooseAtEvent(call.Desk.Side, call.Now.Id, choice, point));
-
-    /// <summary>Whether it does <paramref name="what"/> at this event, which it draws once.</summary>
-    private bool Dares(Call call, int what, int perMille)
-    {
-        if (!_picks.TryGetValue((call.Now.Id, what), out int pick))
-        {
-            pick = random.Next(0, 1000);
-            _picks[(call.Now.Id, what)] = pick;
-        }
-
-        return pick < perMille;
-    }
-
-    private static Vector3 NearestGround(FieldDesk desk, MapEventView now)
-    {
-        Vector3 nearest = desk.Home;
-        double least = double.PositiveInfinity;
-        foreach (int index in now.Grounds)
-        {
-            EventGroundView ground = desk.Events!.Grounds[index];
-            if (desk.MetersTo(ground.Position) is double meters && meters < least)
-            {
-                (nearest, least) = (ground.Position, meters);
-            }
-        }
-
-        return nearest;
-    }
 
     /// <summary>One open event as the Bot looks at it.</summary>
     private sealed record Call(FieldDesk Desk, MapEventRecord Record, MapEventView Now, FieldView View, Vector3 Ground)
