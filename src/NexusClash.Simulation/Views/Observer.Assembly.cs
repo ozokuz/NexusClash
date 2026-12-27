@@ -23,6 +23,9 @@ public static partial class Observer
             match.LawsOfUse,
             assembly.Open == null ? [] : [.. sides.Where(side => assembly.VoteOf(side) != null && !match.IsOutOfPlay(side)).Select(side => new VoteView(side, assembly.VoteOf(side) == true))],
             [.. sides.Where(match.HasCalledAssembly)],
-            assembly.Law == null ? [] : [.. sides.Where(side => assembly.BreachesOf(side) > 0).Select(side => new BreachView(side, assembly.BreachesOf(side)))]);
+            assembly.Law == null ? [] : [.. sides.Where(side => assembly.BreachesOf(side) > 0).Select(side => new BreachView(side, assembly.BreachesOf(side)))])
+        {
+            Peoples = [.. match.Peoples.Where(people => people.Flag != null).Select(people => new PeopleVoteView(people.Event, people.Flag!.Value))],
+        };
     }
 }

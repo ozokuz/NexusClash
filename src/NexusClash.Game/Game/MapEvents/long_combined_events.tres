@@ -16,6 +16,15 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/walking_oak.tres" id="walking_oak"]
 [ext_resource type="Resource" path="res://Game/MapEvents/boar_year.tres" id="boar_year"]
 [ext_resource type="Resource" path="res://Game/MapEvents/singing_seam.tres" id="singing_seam"]
+[ext_resource type="Resource" path="res://Game/MapEvents/the_egg.tres" id="the_egg"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_hatches_at_home.tres" id="egg_hatches_at_home"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_offered_back.tres" id="egg_offered_back"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_hatches_in_crater.tres" id="egg_hatches_in_crater"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_mother_in_town.tres" id="egg_mother_in_town"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_mother_and_owners.tres" id="egg_mother_and_owners"]
+[ext_resource type="Resource" path="res://Game/MapEvents/egg_mother_at_crater.tres" id="egg_mother_at_crater"]
+[ext_resource type="Resource" path="res://Game/MapEvents/Stories/the_egg.tres" id="story_the_egg"]
+[ext_resource type="Resource" path="res://Game/Peoples/long_combined_peoples.tres" id="peoples"]
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("open_country")
@@ -81,6 +90,7 @@ LeastSpacing = 16
 script = ExtResource("1")
 Grounds = [SubResource("for_everyone"), SubResource("one_per_pair"), SubResource("for_colossus"), SubResource("for_dam")]
 Open = SubResource("open")
+Peoples = ExtResource("peoples")
 FirstSeconds = 960
 EverySeconds = 600
 RareFirstSeconds = 960
@@ -97,4 +107,5 @@ DeckSize = 20
 QuietSeconds = 10
 SmallPrizePerMille = 1000
 LargePrizePerMille = 1000
-Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather"), ExtResource("champions_ring"), ExtResource("refugee_column"), ExtResource("question_machine"), ExtResource("truce_fair"), ExtResource("walking_oak"), ExtResource("boar_year"), ExtResource("singing_seam")]
+Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather"), ExtResource("champions_ring"), ExtResource("refugee_column"), ExtResource("question_machine"), ExtResource("truce_fair"), ExtResource("walking_oak"), ExtResource("boar_year"), ExtResource("singing_seam"), ExtResource("the_egg"), ExtResource("egg_hatches_at_home"), ExtResource("egg_offered_back"), ExtResource("egg_hatches_in_crater"), ExtResource("egg_mother_in_town"), ExtResource("egg_mother_and_owners"), ExtResource("egg_mother_at_crater")]
+Stories = [ExtResource("story_the_egg")]

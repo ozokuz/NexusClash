@@ -29,15 +29,30 @@ public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<Event
     /// <summary>What one of the <see cref="SpareClaims"/> costs.</summary>
     public Credits SpareClaimPrice { get; init; }
 
+    /// <summary>The chain of events that has begun, as far as everybody knows it; null before that.</summary>
+    public StoryView? Story { get; init; }
+
     /// <summary>What events have in open country; null in a mode without that.</summary>
     public OpenCountryView? Open { get; init; }
 }
+
+/// <summary>A chain of events: what was done so far and by whom, which its next card repeats.</summary>
+/// <param name="Step">How many of its steps are over.</param>
+/// <param name="Steps">Every event that can be a step of it: whoever sees one of them open knows that there is history here.</param>
+/// <param name="Owner">In whose hands it is now; null for nobody's.</param>
+/// <param name="Unit">What of it lives on the Map between its steps; none for nothing.</param>
+/// <param name="Hungry">How many cycles that went without enough to eat.</param>
+public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId> Steps, ValueList<StoryNote> Notes, SideId? Owner, EntityId Unit, int Hungry);
 
 /// <summary>Rings, Renown and Carts of Map events in open country.</summary>
 /// <param name="Rings">For everybody.</param>
 /// <param name="Renown">What each Side has by events, in the order of the Sides, for everybody.</param>
 /// <param name="Carts">What the viewer's own Carts bring; empty for a Spectator.</param>
-public sealed record OpenCountryView(ValueList<RingView> Rings, ValueList<int> Renown, ValueList<EventCartsView> Carts);
+public sealed record OpenCountryView(ValueList<RingView> Rings, ValueList<int> Renown, ValueList<EventCartsView> Carts)
+{
+    /// <summary>At the end of how many Weather cycles each Side wins by Renown, the one that is on counted; 0 for one that isn't about to. Empty in a match that isn't won by it.</summary>
+    public ValueList<int> WinsIn { get; init; } = [];
+}
 
 /// <summary>White stones, among which nobody fights, or an arena.</summary>
 /// <param name="SecondsLeft">Until its last stone turns grey; 0 while its event is open.</param>

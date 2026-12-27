@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/moth_abbey.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/MothAbbey/moth_monk.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "moth_monk"
+DisplayName = "Moth monk"
+Description = "Copies books, eats curtains and knows what is going to happen."
+MaxHp = 100
+Speed = 1.5
+SightRange = 6.0
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")

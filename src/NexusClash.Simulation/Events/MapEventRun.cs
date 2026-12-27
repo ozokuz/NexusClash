@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Events;
 /// <summary>
 /// The Map event that is next or on. It is planned as soon as the one before it is over, and a secret until its Rumour. Before its Call it has no <see cref="Contest"/>.
 /// </summary>
-internal sealed class MapEventRun
+internal sealed class MapEventRun : EventSite
 {
     private int _id;
     private DefinitionId _event;
@@ -31,11 +31,11 @@ internal sealed class MapEventRun
         Random = random;
     }
 
-    public EntityId Id => new(_id);
-    public DefinitionId Event => _event;
+    public override EntityId Id => new(_id);
+    public override DefinitionId Event => _event;
 
     /// <summary>Its places, as numbers in <see cref="Match.GroundsForEvents"/>. It is one contest wherever one goes.</summary>
-    public List<int> Grounds { get; } = [];
+    public override List<int> Grounds { get; } = [];
 
     /// <summary>The tick in which everybody hears that it is coming.</summary>
     public long RumourAt => _rumourAt;
@@ -49,9 +49,11 @@ internal sealed class MapEventRun
     /// <summary>Has its Call and its Close come at other times than planned.</summary>
     public void Move(long callAt, long closeAt) => (_callAt, _closeAt) = (callAt, closeAt);
 
-    public MatchRandom Random { get; } = new(0);
+    public override MatchRandom Random { get; } = new(0);
 
     public Contest? Contest { get; set; }
+
+    public override ITakesDeliveries? Taker => Contest as ITakesDeliveries;
 
     public static MapEventRun Walk(IStateWalker walker, MapEventRun? run, MapEventsRecord rules)
     {

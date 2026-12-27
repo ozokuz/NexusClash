@@ -28,6 +28,9 @@ internal static class PlaceReservation
     /// <summary>How often another set is looked for when one would cut off ground.</summary>
     private const int MostCutOff = 6;
 
+    /// <summary>By how much less fair the next try for a place that comes last may be, in thousandths.</summary>
+    private const int FairnessStep = 110;
+
     /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre.</summary>
     private const int WayStep = 20;
 
@@ -35,7 +38,7 @@ internal static class PlaceReservation
     private readonly record struct Candidate(Vector3 Spot, int Way, int Unfair, int Others);
 
     /// <summary>
-    /// Where there are closed places it goes through the rules twice: at first each gets the fewest sets it needs, and then as many more as there is room for. So the places that events could also have don't
+    /// Where there are closed places it goes through the rules twice, but for those that come last (<see cref="PlaceLast"/>): at first each gets the fewest sets it needs, and then as many more as there is room for. So the places that events could also have don't
     /// take the ground of the closed ones that matter most, and those don't take the one ground that events need.
     /// </summary>
     public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
@@ -49,6 +52,11 @@ internal static class PlaceReservation
             for (int i = 0; i < all.Count; i++)
             {
                 PlaceSetRules rules = all[i];
+                if (rules.IsLast)
+                {
+                    continue;
+                }
+
                 int sets = SetsFor(draft, rules);
                 int wanted = pass == 1 ? sets : SimMath.Min(sets, rules == firstClosed ? SimMath.Max(1, rules.LeastSets) : rules.LeastSets);
                 if (wanted > placed[i])
@@ -75,7 +83,7 @@ internal static class PlaceReservation
 
     /// <summary>True when there should be some open ground for a use and there is none.</summary>
     private static bool LacksGround(MapDraft draft) =>
-        draft.Rules.Reserved.Any(rules => !rules.IsClosed && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use));
+        draft.Rules.Reserved.Any(rules => !rules.IsClosed && !rules.IsLast && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use));
 
     /// <summary>Takes sets of <paramref name="rules"/> until there are <paramref name="wanted"/> or no more fit, and says how many there are then.</summary>
     private static int Place(MapDraft draft, PlaceSetRules rules, int placed, int wanted, bool isFirstClosed)
@@ -125,7 +133,7 @@ internal static class PlaceReservation
 
         // What stands there is chosen with the match, and people walk over some of it: a set has to be fair either way.
         Ways? across = firstClosed == null ? null : Measured(draft, withClosed: false);
-        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        foreach (PlaceSetRules rules in draft.Rules.Reserved.Where(rules => !rules.IsLast))
         {
             IGrouping<int, ReservedPlace>[] sets = [.. draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set)];
             int kept = 0;
@@ -177,6 +185,49 @@ internal static class PlaceReservation
 
     /// <summary>The closed places that matter most: those of the first set the rules ask for. A crowded Map gives up all others first.</summary>
     private static PlaceSetRules? FirstClosed(MapDraft draft) => draft.Rules.Reserved.FirstOrDefault(rules => rules.IsClosed);
+
+    /// <summary>Takes the places that come last (<see cref="PlaceSetRules.IsLast"/>), on what ground is still free on a Map that is good without them.</summary>
+    public static void PlaceLast(MapDraft draft)
+    {
+        Ways? ways = null;
+        NavFootprint[] deposits = [];
+        foreach (PlaceSetRules rules in draft.Rules.Reserved.Where(rules => rules.IsLast))
+        {
+            if (ways == null)
+            {
+                ways = Measured(draft, withClosed: true);
+                deposits = [.. draft.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new NavFootprint(deposit, draft.Rules.DepositFootprint))];
+            }
+
+            float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+            List<Vector3> open = OpenSpots(draft, rules);
+            float half = rules.Cells * MapTerrain.CellSize * 0.5f;
+            open.RemoveAll(spot => Array.Exists(deposits, deposit => PlacementPreview.Overlaps(deposit, spot, reach, reach))
+                || draft.Reserved.Any(place => place.WayRound > 0f && place.Overlaps(spot, half + place.WayRound, half + place.WayRound)));
+            for (int found = 0; found < rules.Sets && FindFairSet(draft, ways, rules, open, found == 0) is List<ReservedPlace> set; found++)
+            {
+                draft.Reserve(set);
+                open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
+            }
+        }
+    }
+
+    /// <summary>The next set of <paramref name="rules"/>, as fair as the ground that is left lets it be.</summary>
+    private static List<ReservedPlace>? FindFairSet(MapDraft draft, Ways ways, PlaceSetRules rules, List<Vector3> open, bool isFirst)
+    {
+        for (int unfair = SimMath.Min(FairnessStep, rules.UnfairPerMille); ; unfair = SimMath.Min(unfair + FairnessStep, rules.UnfairPerMille))
+        {
+            if (FindSet(draft, ways, rules with { UnfairPerMille = unfair }, open, isFirst) is List<ReservedPlace> set)
+            {
+                return set;
+            }
+
+            if (unfair == rules.UnfairPerMille)
+            {
+                return null;
+            }
+        }
+    }
 
     /// <summary>True when the closed places with <paramref name="set"/> and the ways round them would leave too little for all the rest.</summary>
     private static bool CoversTooMuch(MapDraft draft, List<ReservedPlace> set, int share)

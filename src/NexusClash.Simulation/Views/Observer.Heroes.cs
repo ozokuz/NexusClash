@@ -108,6 +108,7 @@ public static partial class Observer
             | When(unit.Hurt != null, UnitConditionFlags.Hurt)
             | When(team && !unit.Post.IsNone, UnitConditionFlags.Posted)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
+            | When(unit.Side == SideId.Neutral && match.IsLadenLighter(unit.Id), UnitConditionFlags.Laden)
             | When(team && match.IsHungry(unit) && !match.IsOutOfMeals(unit), UnitConditionFlags.Hungry)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
@@ -129,7 +130,8 @@ public static partial class Observer
         | (match.SmokesFar(building) && !building.Power.IsLit ? BuildingConditionFlags.Smokes : 0)
         | (match.IsOutOfAir(building) ? BuildingConditionFlags.NoAir : 0)
         | (match.IsLearningAt(building) && match.IsManned(building) ? BuildingConditionFlags.Studies : 0)
-        | (match.IsHeldUp(building) ? BuildingConditionFlags.HeldUp : 0);
+        | (match.IsHeldUp(building) ? BuildingConditionFlags.HeldUp : 0)
+        | (match.IsLampBurning(building) ? BuildingConditionFlags.Shines : 0);
 
     /// <summary>
     /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with

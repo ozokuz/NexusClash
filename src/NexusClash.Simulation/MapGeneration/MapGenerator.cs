@@ -117,7 +117,7 @@ public static class MapGenerator
         {
             // A Map never fails for what only makes it richer, nor is it left without any ground that has to be free.
             MapGenerationResult open = Generate(settings, seed, rules with { Reserved = [.. rules.Reserved.Where(places => !places.IsClosed)] }, isLastResort: true);
-            if (best == null || open.Map?.Reserved.Count > 0)
+            if (best == null || open.Map?.Reserved.Any(place => !rules.Reserved.Any(places => places.IsLast && places.Use == place.Use)) == true)
             {
                 return open;
             }
@@ -169,6 +169,7 @@ public static class MapGenerator
         }
 
         shortage = draft.Shortage;
+        PlaceReservation.PlaceLast(draft);
         return new GeneratedMap(
             settings,
             seed,

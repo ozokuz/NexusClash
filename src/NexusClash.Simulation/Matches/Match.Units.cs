@@ -219,6 +219,7 @@ public sealed partial class Match
             _profiler?.EndSection(SimulationProfileSection.Dealings);
         }
 
+        WatchRenown();
         EvaluateVictory();
     }
 
@@ -320,6 +321,7 @@ public sealed partial class Match
             TickDelivery(unit);
             TickPost(unit);
             TickFetch(unit);
+            TickEnvoy(unit);
             TickGladeErrand(unit);
             TickSurveyParty(unit);
             TickBurden(unit);

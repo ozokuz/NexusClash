@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -9,6 +10,11 @@ public sealed partial class Match
     private OrderRejection ChooseAtEvent(SideId side, MatchOrder order)
     {
         MapEventRun? run = _event is { Contest: ITakesChoices } open && open.Id == order.Target ? open : _leftOpen is { Contest: ITakesChoices } left && left.Id == order.Target ? left : null;
+        if (PeopleOf(order.Target) is PeopleState people)
+        {
+            return ChooseAtPeople(people, side, order.Value, order.Point);
+        }
+
         if (run?.Contest is not ITakesChoices contest)
         {
             return OrderRejection.EventNotOpen;

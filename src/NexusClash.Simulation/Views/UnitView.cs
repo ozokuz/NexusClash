@@ -313,6 +313,12 @@ public enum UnitActivityKind
     /// <summary>Staying at a spot of a Map event.</summary>
     AttendingEvent = 243,
 
+    /// <summary>Staying at a settlement and speaking for its Side there.</summary>
+    StayingAsEnvoy = 247,
+
+    /// <summary>On its way to a settlement with a gift, or fetching that first.</summary>
+    MovingAsEnvoy = 248,
+
     /// <summary>On its way to an enemy Cart it is to take, or holding it up.</summary>
     TakingCart = 228,
 

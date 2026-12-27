@@ -238,7 +238,8 @@ public static partial class MatchViewCodec
             Gate = reader.ReadEnum<GladeGate>(),
             Lanes = ReadAll(reader, () => new GladeLaneView(reader.ReadSide(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadInt32(), reader.ReadBool())),
             Camps = ReadAll(reader, () => new GladeCampView(
-                reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide()) { IsByWay = reader.ReadBool() }),
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide())
+            { IsByWay = reader.ReadBool() }),
             ShutSeconds = reader.ReadSingle(),
             Forces = ReadAll(reader, () => new GladeForceView(reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32())),
             Call = reader.ReadBool()

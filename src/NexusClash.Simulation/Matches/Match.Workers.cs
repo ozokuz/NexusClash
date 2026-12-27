@@ -214,6 +214,7 @@ public sealed partial class Match
         DropDelivery(unit.Id);
         DropPost(unit.Id);
         DropFetch(unit.Id);
+        DropEnvoy(unit.Id);
         DropGladeErrand(unit.Id);
         DropSurvey(unit.Id);
         DropBurden(unit.Id);

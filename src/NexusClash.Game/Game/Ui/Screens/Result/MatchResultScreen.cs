@@ -123,6 +123,7 @@ public sealed partial class MatchResultScreen : Panel
             MatchEndReason.Surrendered when losingSide.HasValue => $"{SideNames.Of(losingSide.Value)} surrendered",
             MatchEndReason.BoughtOut => "All rivals bought out",
             MatchEndReason.ClosingBell => "Closing Bell: the highest Worth wins",
+            MatchEndReason.Renown => "The whole Map likes the winner",
             _ => "HQ destroyed",
         };
     }

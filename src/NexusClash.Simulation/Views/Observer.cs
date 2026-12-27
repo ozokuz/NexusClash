@@ -252,6 +252,7 @@ public static partial class Observer
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
             Events = MapEventsOf(match, seat),
+            Peoples = PeoplesOf(match, seat),
             Glades = GladesOf(match, side),
         };
     }
@@ -422,6 +423,14 @@ public static partial class Observer
                     break;
                 case GladeOpened or GladeAnswered:
                     if (tickEvent is GladeOpened { IsLoud: true } or GladeAnswered { IsLoud: true } || isTeam(tickEvent.Side) || seesPlace(tickEvent.Position))
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case PeopleTurned people:
+                    // What peoples think of whom is public. A complaint is between two Sides.
+                    if (people.News is not (PeopleNews.Accused or PeopleNews.CaseWon or PeopleNews.CaseLost or PeopleNews.Settled or PeopleNews.Withdrawn or PeopleNews.EnvoyRefused) || isTeam(people.Side))
                     {
                         visible.Add(tickEvent);
                     }

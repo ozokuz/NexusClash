@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/LieRoundTownDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheEgg/egg_mother.tres" id="egg_mother"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Reach = 9.0
+Scales = "steel"
+ScalesAmount = 40
+Renown = 3
+Felled = 4
+PhaseTexts = PackedStringArray("she is on her way", "she lies round the town", "she is gone")
+PartNames = PackedStringArray("The mother")
+StateTexts = PackedStringArray("comes", "lies round the town", "gone")
+Mother = ExtResource("egg_mother")
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "egg_mother_in_town"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Mother"
+RumourText = "The ground shakes a little, always in the same time. It comes closer."
+TaskText = "She comes for her child. If it ate its fill in the last cycle, and went hungry once at most, all is well."
+PrizeText = "She lies down round the town, and no Storm reaches it. In the morning {Contest.ScalesAmount} Steel worth of scales lie before the HQ, and {Contest.Renown} Renown with them. If the child is hungry she takes it, and {Contest.Felled} buildings."
+NobodyText = "She comes, whoever is there."
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 900
+Opens = 1
+Ends = 3
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 0
+RoughCost = 0
+Contest = SubResource("contest")

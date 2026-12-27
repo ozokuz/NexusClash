@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/VisitOwnersDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheEgg/egg_mother.tres" id="egg_mother"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Reach = 9.0
+LookSeconds = 6
+Apology = "meat"
+ApologyAmount = 15
+PerTrip = 5
+PhaseTexts = PackedStringArray("she walks", "she looks", "she has it")
+PartNames = PackedStringArray("The mother", "Meat", "Owner")
+StateTexts = PackedStringArray("")
+PointsText = "Meat"
+TakesGoods = true
+Mother = ExtResource("egg_mother")
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "egg_mother_and_owners"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Mother Follows the Smell"
+RumourText = "The ground shakes a little, always in the same time. It goes from door to door."
+TaskText = "She goes to everybody who had the Egg, in that order, and each loses the building nearest to her, but no HQ. Whoever has it now can say sorry with {Contest.ApologyAmount} Meat here before she comes."
+PrizeText = "Whoever says sorry in time gives back the Egg and loses nothing."
+NobodyText = "She knocks at every door."
+ScoreText = "Meat"
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 420
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 4
+RoughCost = 80
+Contest = SubResource("contest")

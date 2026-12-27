@@ -300,6 +300,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsTechnology => "You need to study something first for that",
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.InGlade => "A Glade is there: only a Camp stands in one",
+        PlacementRejection.NeedsPeople => "Nobody here wants one",
         PlacementRejection.NeedsOpenGlade => "Only inside an open Glade with something left to choose",
         PlacementRejection.NeedsEmptiedGlade => "Only inside an emptied Glade as dangerous as its description says, one in each",
         PlacementRejection.NeedsGladeLesson => "Only somebody who found it in a Glade can build that",

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_row.tscn" id="1"]
+
+[node name="PeopleRow" instance=ExtResource("1")]
+mouse_filter = 1
+
+[node name="Text" parent="." index="3"]
+clip_text = false
+autowrap_mode = 3
+text_overrun_behavior = 0

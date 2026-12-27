@@ -32,6 +32,7 @@ internal sealed class ScenarioBuilder
     private DefinitionId? _mode;
     private DefinitionId? _world;
     private DefinitionId? _firstEvent;
+    private int _eventSeed;
     private bool _fogOfWar = true;
     private (int Width, int Depth)? _flatGround;
     private DefinitionId[] _factions = [];
@@ -106,6 +107,13 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder WithFirstEvent(DefinitionId mapEvent)
     {
         _firstEvent = mapEvent;
+        return this;
+    }
+
+    /// <summary>Draws what the match has by chance, such as its Map events and its neutral peoples, from <paramref name="seed"/> instead of 0.</summary>
+    public ScenarioBuilder WithEventSeed(int seed)
+    {
+        _eventSeed = seed;
         return this;
     }
 
@@ -227,6 +235,7 @@ internal sealed class ScenarioBuilder
             Environment = _world,
             Map = map,
             FogOfWar = _fogOfWar,
+            EventSeed = _eventSeed,
             SidesKnowingEnemyHqs = Sides,
             Factions = [.. _factions],
         };

@@ -491,6 +491,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side gives answer Value at the open Map event in Target: a lever, a promise, the bell, a purchase. Some answers are about Point.</summary>
     ChooseAtEvent = 516,
+
+    /// <summary>The one Worker takes Value of the Good in Definition to the people in Target, and stays there as an envoy.</summary>
+    SendEnvoy = 530,
+
+    /// <summary>The envoy at the people in Target asks for the favour that Value says (<see cref="Peoples.FavourAsk"/>).</summary>
+    AskFavour = 531,
 }
 
 /// <summary>

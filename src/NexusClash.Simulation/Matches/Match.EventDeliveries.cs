@@ -30,8 +30,8 @@ public sealed partial class Match
 
     private bool IsDelivering(EntityId unit) => _deliveryErrands.Count > 0 && DeliveryOf(unit) != null;
 
-    /// <summary>The event <paramref name="id"/> when it takes Goods now: the open one, or one whose contest goes on after its Close.</summary>
-    private MapEventRun? TakerOf(EntityId id) => _event is { Contest: ITakesDeliveries } open && open.Id == id ? open : _leftOpen is { Contest: ITakesDeliveries } left && left.Id == id ? left : null;
+    /// <summary>The event <paramref name="id"/> when it takes Goods now: the open one, one whose contest goes on after its Close, or a neutral people.</summary>
+    private EventSite? TakerOf(EntityId id) => _event is { Taker: not null } open && open.Id == id ? open : _leftOpen is { Taker: not null } left && left.Id == id ? left : PeopleOf(id) is { Taker: not null } people ? people : null;
 
     /// <summary>The ground of the open event that <paramref name="side"/> goes to from <paramref name="from"/>: the nearest that is meant for it.</summary>
     internal ReservedPlace? GroundOfEventFor(SideId side, Vector3 from) => GroundOf(_event, side, from);
@@ -39,7 +39,7 @@ public sealed partial class Match
     /// <summary>The ground that <paramref name="unit"/> brings Goods to.</summary>
     internal ReservedPlace? GroundOfDeliveryBy(UnitState unit) => DeliveryOf(unit.Id) is DeliveryErrand errand ? GroundOf(TakerOf(errand.Event), unit.Side, unit.Position) : null;
 
-    private ReservedPlace? GroundOf(MapEventRun? run, SideId side, Vector3 from)
+    private ReservedPlace? GroundOf(EventSite? run, SideId side, Vector3 from)
     {
         ReservedPlace? nearest = null;
         foreach (int index in run?.Grounds ?? [])
@@ -59,8 +59,9 @@ public sealed partial class Match
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
         if (rejection == OrderRejection.None)
         {
-            rejection = TakerOf(order.Target)?.Contest is not ITakesDeliveries contest ? OrderRejection.EventNotOpen
+            rejection = TakerOf(order.Target)?.Taker is not ITakesDeliveries contest ? OrderRejection.EventNotOpen
                 : order.Definition is not DefinitionId good || !contest.Wants(this, good) ? OrderRejection.NotWantedThere
+                : PeopleOf(order.Target)?.IsShutTo(issuer) == true ? OrderRejection.PeopleShutGate
                 : Hosted(TakerOf(order.Target)!, () => contest.RoomFor(this, issuer, good)) < contest.LeastPerTrip ? OrderRejection.EventHasEnough
                 : !HasForEvent(issuer, good, contest.LeastPerTrip) && !units.Exists(unit => DeliveryOf(unit.Id) is { } running && running.Good == good && running.Event == order.Target) ? OrderRejection.NotEnoughGoods
                 : OrderRejection.None;
@@ -86,7 +87,7 @@ public sealed partial class Match
         return tally.Outcome();
     }
 
-    private OrderRejection SendWithGoods(UnitState unit, MapEventRun to, DefinitionId good)
+    private OrderRejection SendWithGoods(UnitState unit, EventSite to, DefinitionId good)
     {
         if (unit.Gathering == null || unit.Hero != null)
         {
@@ -112,7 +113,7 @@ public sealed partial class Match
     }
 
     /// <summary>The finished building of its Side that lies nearest the ground <paramref name="unit"/> brings Goods to, where Goods lie somewhere one that has some of <paramref name="good"/>; null without one.</summary>
-    private BuildingState? SourceFor(UnitState unit, MapEventRun to, DefinitionId good)
+    private BuildingState? SourceFor(UnitState unit, EventSite to, DefinitionId good)
     {
         BuildingState? nearest = null;
         if (GroundOf(to, unit.Side, unit.Position) is ReservedPlace ground)
@@ -138,7 +139,7 @@ public sealed partial class Match
             return;
         }
 
-        if (TakerOf(errand.Event) is not { Contest: ITakesDeliveries contest } run || Hosted(run, () => contest.RoomFor(this, unit.Side, errand.Good)) is var room && room < contest.LeastPerTrip || GroundOf(run, unit.Side, unit.Position) is not ReservedPlace ground)
+        if (TakerOf(errand.Event) is not { Taker: ITakesDeliveries contest } run || Hosted(run, () => contest.RoomFor(this, unit.Side, errand.Good)) is var room && room < contest.LeastPerTrip || GroundOf(run, unit.Side, unit.Position) is not ReservedPlace ground)
         {
             FinishDelivery(unit);
             return;

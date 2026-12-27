@@ -174,6 +174,15 @@ public static class MatchSettingsDescriptions
         ? Tooltip("Call only", "Nobody hears of a Map event before it starts.")
         : Tooltip("Rumour and Call", "A Rumour names the place of each Map event before it starts. Whoever won the last one doesn't hear it.");
 
+    public static TooltipContent Peoples(PeoplesChoice choice) => choice switch
+    {
+        PeoplesChoice.None => Tooltip("None", "Nobody else lives on the Map, and nobody wins by Renown."),
+        PeoplesChoice.LiveHere => Tooltip("Live here", $"{LivingHere} Renown is only fame."),
+        _ => Tooltip("Renown can win", $"{LivingHere} A flag gives Renown, and a Side that has enough of it, and the lead, for one whole Weather cycle wins the match. Without Map events there are none."),
+    };
+
+    private const string LivingHere = "Up to three neutral peoples live on the Map, and nobody knows before which. They want something in every Weather cycle, and fly the flag of whom they like best.";
+
     public static TooltipContent EventSeed => Tooltip(
         "Event seed",
         "Decides which Map events come, where and when. Everybody sees it when the match is over. Type one in to play the same events again on the same Map.");

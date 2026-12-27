@@ -84,16 +84,37 @@ public sealed record MapEventsRecord
     /// <summary>What events need where Goods lie somewhere and people fight; null in a mode with Stockpiles, which holds and walks none of it.</summary>
     public OpenCountryRecord? Open { get; init; }
 
+    /// <summary>The neutral peoples, which are the way to Renown beside events; null where there are none, or where a Host left them out.</summary>
+    public PeoplesRecord? Peoples { get; init; }
+
+    /// <summary>The chains of events: a match has one of them at most.</summary>
+    public ValueList<StoryRules> Stories { get; init; } = [];
+
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
     /// <summary>The cards of a match from the top, as <paramref name="eventSeed"/> shuffles them. It would tell a player what comes: only for the Host, tools and tests.</summary>
     public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed)
     {
-        MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format))];
-        MatchRandom.ForMapEvent(eventSeed, 0).Shuffle(deck);
-        return [.. deck.Take(DeckSize)];
+        HashSet<DefinitionId> steps = [.. Stories.SelectMany(story => story.Later.Append(story.First))];
+        MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format) && !steps.Contains(each.Id))];
+        var random = MatchRandom.ForMapEvent(eventSeed, 0);
+        random.Shuffle(deck);
+        StoryRules[] stories = [.. Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))))];
+        if (stories.Length == 0)
+        {
+            return [.. deck.Take(DeckSize)];
+        }
+
+        // It begins early, so that there is time for all of it, but never as the very first thing.
+        StoryRules chosen = random.Pick(stories);
+        List<MapEventRecord> cards = [.. deck.Take(DeckSize - 1)];
+        cards.Insert(SimMath.Min(random.Next(1, LatestStoryStart + 1), cards.Count), Get(chosen.First));
+        return [.. cards];
     }
+
+    /// <summary>After how many other events a story begins at the latest.</summary>
+    private const int LatestStoryStart = 3;
 
     /// <summary>The same without the events that make no sense in <paramref name="economy"/>.</summary>
     internal MapEventsRecord For(EconomyRecord economy) =>

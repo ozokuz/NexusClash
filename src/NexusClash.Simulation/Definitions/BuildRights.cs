@@ -32,6 +32,9 @@ public enum LockReason : byte
 
     /// <summary>Only an answer in a Glade teaches it (<see cref="LearnToBuild"/>).</summary>
     NeedsGlade = 4,
+
+    /// <summary>It is for a neutral people that doesn't live on this Map (<see cref="PeoplesRecord.IsForNobody"/>).</summary>
+    NeedsPeople = 10,
 }
 
 /// <summary>Whether a Side may build or make something, and what it lacks when not.</summary>

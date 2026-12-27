@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/LongWicks/wick_lamp.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/World/Peoples/LampVisuals.cs" id="lamp"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/dark_lamp.tres" id="dark"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1, 2.0, 1)
+
+[node name="CrossingLamp" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(1, 1)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/Model/SideColor")]
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+position = Vector3(0, 2.4, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="LampLight" type="OmniLight3D" parent="OperationalVisuals"]
+position = Vector3(0, 1.8, 0)
+visible = false
+light_color = Color(1, 0.82, 0.5, 1)
+light_energy = 3.0
+omni_range = 7.0
+
+[node name="LampVisuals" type="Node" parent="." node_paths=PackedStringArray("_model", "_light")]
+script = ExtResource("lamp")
+_model = NodePath("../OperationalVisuals/Model")
+_light = NodePath("../OperationalVisuals/LampLight")
+_darkLamp = ExtResource("dark")

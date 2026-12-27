@@ -132,7 +132,7 @@ public sealed partial class Match
     private bool HasDepositsThatRunOut => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady);
 
     /// <summary>All of <see cref="MatchFacts"/> that can change during a match, as one number: what was worked out from them holds until it is another.</summary>
-    private int FactsNow => (HasDepositsThatRunOut ? 1 : 0) | (_landings.Count > 0 ? 2 : 0) | (HasShocks ? 4 : 0) | (HasGlades ? 16 : 0);
+    private int FactsNow => (HasDepositsThatRunOut ? 1 : 0) | (_landings.Count > 0 ? 2 : 0) | (HasShocks ? 4 : 0) | (HasSettlements ? 8 : 0) | (HasGlades ? 16 : 0);
 
     private MatchFacts FactsFor(IReadOnlyList<FactionRecord> factions) =>
         new(Definitions, Mode, factions, Settings.Map, HasDepositsThatRunOut, _landings.Count > 0, HasShocks, _sides.Count, HasGlades, HasSettlements);
@@ -140,8 +140,8 @@ public sealed partial class Match
     /// <summary>Whether a Side can meet a Glade that a Camp answers. Where Survey parties are called nobody is at its edge or lives in it, so what is about that is of no use there.</summary>
     private bool HasGlades => GladeRules?.Camp != null && _glades.Count > 0;
 
-    /// <summary>No Map has settlements that belong to nobody yet, which hides envoys in the same way (#134).</summary>
-    private static bool HasSettlements => false;
+    /// <summary>Whether neutral peoples live on the Map, without whom nobody needs an envoy.</summary>
+    private bool HasSettlements => _peoples.Count > 0;
 
     /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
     private void SendIdleWorkersBack(SideId side)

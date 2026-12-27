@@ -103,6 +103,8 @@ public sealed partial class Match
             {
                 if (contest.HandOut(this, unit.Side, errand.Spot) is GoodAmount taken)
                 {
+                    // Where Goods lie somewhere, what an event hands out comes into the world here.
+                    _stores?.Note(GoodsFlow.Deposited, [taken]);
                     SetFetch(errand with { Load = taken, Home = NearestHomeOf(unit)?.Id ?? EntityId.None });
                 }
                 else

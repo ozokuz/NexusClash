@@ -442,6 +442,78 @@ public sealed record OfferEnded(long Tick, SideId Side, Vector3 Position, Entity
 public sealed record DealEnded(long Tick, SideId Side, Vector3 Position, EntityId Deal, SideId Other, Offers.DealEnd End, SideId? By)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>What everybody hears of a neutral people. Sent and saved: append only.</summary>
+public enum PeopleNews
+{
+    /// <summary>The Side flies its flag from now on.</summary>
+    FlagRaised = 0,
+
+    /// <summary>The Side doesn't any more.</summary>
+    FlagLowered = 1,
+
+    /// <summary>It bears the Side a grudge.</summary>
+    Grudge = 2,
+
+    /// <summary>The Side attacked it.</summary>
+    Attacked = 3,
+
+    /// <summary>Its river came back.</summary>
+    RiverBack = 4,
+
+    /// <summary>Somebody complained of the Side: only that Side hears of it, as with all that follows about complaints.</summary>
+    Accused = 5,
+
+    /// <summary>The Side was right to complain, and will be paid.</summary>
+    CaseWon = 6,
+
+    /// <summary>The Side has to pay for what it did.</summary>
+    CaseLost = 7,
+
+    /// <summary>Whoever the Side complained of has paid before the verdict.</summary>
+    Settled = 8,
+
+    /// <summary>Whoever complained of the Side took it back.</summary>
+    Withdrawn = 9,
+
+    /// <summary>The Side attacked first in a fight near a people that wants quiet.</summary>
+    Disturbed = 10,
+
+    /// <summary>It sets out for the place, to sit down between two armies there for the Side.</summary>
+    StoodUp = 11,
+
+    /// <summary>It moved into the Side's town.</summary>
+    MovedIn = 12,
+
+    /// <summary>It left the Side's town.</summary>
+    MovedOut = 13,
+
+    /// <summary>An envoy of the Side stays there now.</summary>
+    EnvoyCame = 14,
+
+    /// <summary>The envoy of the Side goes home, as somebody brought a richer gift.</summary>
+    EnvoyOutdone = 15,
+
+    /// <summary>The Side attacked them or their friends, and has no envoy there any more.</summary>
+    EnvoyThrownOut = 16,
+
+    /// <summary>The envoy of the Side came too late: one is there who brought as much.</summary>
+    EnvoyRefused = 17,
+
+    /// <summary>The envoy of the Side goes home, as a law says so.</summary>
+    EnvoyRecalled = 18,
+
+    /// <summary>Its gate is shut to the Side.</summary>
+    GateShut = 19,
+}
+
+/// <summary>The Side is about to win by Renown, or no longer.</summary>
+/// <param name="Cycles">At the end of how many Weather cycles it wins, the one that is on counted; 0 when it lost its lead.</param>
+public sealed record RenownStretch(long Tick, SideId Side, Vector3 Position, int Cycles) : TickEvent(Tick, Side, Position);
+
+/// <summary>Something happened between neutral people <paramref name="People"/> and a Side, or to that people alone.</summary>
+public sealed record PeopleTurned(long Tick, SideId Side, Vector3 Position, DefinitionId People, PeopleNews News)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>A Side changed the next Storm for everybody with its machine <paramref name="Engine"/>, which everybody hears.</summary>
 public sealed record LeverPulled(long Tick, SideId Side, Vector3 Position, EntityId Engine, Weather.WeatherLever Lever)
     : TickEvent(Tick, Side, Position);

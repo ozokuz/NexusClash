@@ -91,4 +91,7 @@ public enum PlacementRejection
 
     /// <summary>The end of a pipe goes only right beside a building of its Side that holds Goods. The number is that of <see cref="Orders.OrderRejection.CannotJoin"/>.</summary>
     NeedsHost = 736,
+
+    /// <summary>It is for a neutral people that doesn't live here. The number is that of <see cref="Orders.OrderRejection.NeedsPeople"/>.</summary>
+    NeedsPeople = 830,
 }

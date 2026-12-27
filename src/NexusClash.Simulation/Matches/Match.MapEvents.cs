@@ -126,6 +126,8 @@ public sealed partial class Match
 
         TickDeliveries();
         TickEventCountry();
+        TickPeoples();
+        TickStory();
         if (_event is not MapEventRun run || _tick < run.CallAt)
         {
             return;
@@ -135,6 +137,7 @@ public sealed partial class Match
         Contest contest = run.Contest ??= rules.Get(run.Event).Contest.Create();
         if (isCall)
         {
+            BeginStory(run);
             Hosted(run, () => contest.Open(this));
             _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
             AskForHelp(run);
@@ -180,6 +183,11 @@ public sealed partial class Match
             EventGain gain = _eventGains.GetValueOrDefault(standing.Side);
             return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims, gain.Renown + contest.RenownOf(standing.Side));
         })], shown);
+        if (!goesOn)
+        {
+            TurnStory(run);
+        }
+
         _eventGains.Clear();
         EndDeliveries();
         _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
@@ -224,6 +232,7 @@ public sealed partial class Match
     /// <summary>The Workers of each of <paramref name="group"/>, which was just bought or is out, stop what they do for the open event, and its contest hears of it.</summary>
     private void LeaveMapEvent(List<SideId> group)
     {
+        LeavePeoples(group);
         foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
         {
             if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
@@ -260,6 +269,11 @@ public sealed partial class Match
                     Hosted(run, () => contest.Leave(this, side));
                 }
             }
+
+            if (IsOutOfPlay(side))
+            {
+                _story?.Leave(this, side);
+            }
         }
     }
 
@@ -267,7 +281,18 @@ public sealed partial class Match
     private MapEventRun? PlanEvent(MapEventsRecord rules)
     {
         var random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
-        foreach (MapEventRecord record in _deck.OrderByDescending(IsBack))
+        IEnumerable<MapEventRecord> cards = _deck.OrderByDescending(TurnOf).ThenByDescending(IsBack);
+        if (StepOfStory(_playedEvents.Count) is MapEventRecord step)
+        {
+            cards = cards.Prepend(step);
+        }
+        else if (StepOfStory(int.MaxValue) is MapEventRecord later)
+        {
+            // When nothing else is left to come, the story doesn't wait for it.
+            cards = cards.Append(later);
+        }
+
+        foreach (MapEventRecord record in cards)
         {
             if (MayCome(record) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)
             {
@@ -357,7 +382,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="record"/> can be held at <paramref name="ground"/>: at the place of its own, or at any that isn't kept for one event only. Grounds of a match without a Map are for all.</summary>
     private bool IsFor(MapEventRecord record, ReservedPlace ground) =>
-        Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use && !EventRules.Catalogue.Any(other => other.Use == ground.Use));
+        !IsOfPeople(ground) && (Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use && !EventRules.Catalogue.Any(other => other.Use == ground.Use)));
 
     /// <summary>False for a place that only made sense for a Side that is out.</summary>
     private bool IsAlive(ReservedPlace ground) => ground.Sharing == PlaceSharing.Everyone || ground.For.All(side => !IsOutOfPlay(side));
@@ -424,6 +449,8 @@ public sealed partial class Match
         WalkEventSales(walker);
         WalkList<FetchErrand>(walker, _fetchErrands, errand => FetchErrand.Walk(walker, errand));
         WalkLongEvents(walker);
+        WalkPeoples(walker);
+        WalkStory(walker);
     }
 
     private MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)
