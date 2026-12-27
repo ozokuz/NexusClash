@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Hud.Shocks;
 
@@ -21,7 +22,7 @@ public static class GladeText
     {
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(config);
-        return glade.Content is { } content ? config.FindGlade(content.Id)?.DisplayName ?? content.Id.Value : $"Glade behind a {config.FindGladeCover(glade.Cover)?.DisplayName ?? glade.Cover.Value}";
+        return glade.Content is { } content ? config.FindGlade(content.Id)?.DisplayName ?? content.Id.Value : $"Glade behind {OrderRejectionText.WithArticle(config.FindGladeCover(glade.Cover)?.DisplayName ?? glade.Cover.Value)}";
     }
 
     /// <summary>What stands above it on the Map: its name once that is known, and its call; empty for a Glade nobody has been to.</summary>

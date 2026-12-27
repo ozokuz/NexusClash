@@ -67,7 +67,7 @@ public sealed partial class EconomyRowsView : VBoxContainer
         _schemesRow.Visible = own is { SchemesCanBeOff: true };
         _patentsRow.Visible = own is { PatentsCanBeOff: true };
         _shocksRow.Visible = own is { ShocksCanBeOff: true };
-        _eventsRow.Visible = own is { EventsCanChange: true } && mode!.Events != null;
+        _eventsRow.Visible = mode is { Events: not null, OwnSettings: null or { EventsCanChange: true } }; // A mode without a Market has them too.
         Visible = _lengthRow.Visible || _creditsRow.Visible || _eventsRow.Visible || ToggleRows.Any(row => row.Visible);
         if (_lengthRow.Visible)
         {
