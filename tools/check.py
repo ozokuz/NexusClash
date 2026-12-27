@@ -50,6 +50,8 @@ LINE_COUNT_ALLOWLIST: set[str] = {
     "src/NexusClash.Simulation/Orders/OrderRejection.cs",
     # Generated, never edited by hand: every shared building and recipe adds to it.
     "tests/NexusClash.Simulation.Tests/Shared/ShippedData/rules.json",
+    # Generated beside it: one line for each Resource the numbers come from.
+    "tests/NexusClash.Simulation.Tests/Shared/ShippedData/sources.txt",
 }
 PROJECT_ROOTS = ("src", "tests")
 """Folders whose C# projects (each folder holding a `*.csproj`) the checker scans."""

@@ -26,6 +26,9 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     /// </summary>
     public int EventSeed { get; init; }
 
+    /// <summary>The Centres of the Glades in the last matches of whoever makes this one, the last at the end: others come first (<see cref="Match.GladeCentres"/>). As secret as the <see cref="EventSeed"/>.</summary>
+    public IReadOnlyList<DefinitionId> UsedCentres { get; init; } = [];
+
     /// <summary>The generated Map the match is played on; its Clusters give the Deposits. None in some tests.</summary>
     public GeneratedMap? Map { get; init; }
 

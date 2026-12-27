@@ -33,6 +33,7 @@ Crew = 3
 Seconds = 120
 Price = [SubResource("bathhouse_price_0"), SubResource("bathhouse_price_1")]
 Effects = [SubResource("bathhouse_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="pipe_price_0"]
 script = ExtResource("price")
@@ -61,6 +62,7 @@ Crew = 3
 Seconds = 90
 Price = [SubResource("pipe_price_0"), SubResource("pipe_price_1")]
 Effects = [SubResource("pipe_effect_0")]
+Manner = 2
 
 [sub_resource type="Resource" id="bottle_price_0"]
 script = ExtResource("price")
@@ -92,3 +94,5 @@ Description = "Three round pools of hot water, one above the other. One of your 
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("bathhouse"), SubResource("pipe"), SubResource("bottle")]
+Tags = PackedStringArray("warm", "wet")
+Value = 2

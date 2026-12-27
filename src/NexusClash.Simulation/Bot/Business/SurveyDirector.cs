@@ -104,7 +104,7 @@ internal sealed class SurveyDirector(MatchRandom random)
             return;
         }
 
-        List<GladeRecord> contents = GladeGuess.ContentsOf(glade, rules, desk.World, desk.Format, daring);
+        List<GladeRecord> contents = GladeGuess.ContentsOf(glade, rules, desk.World, desk.Format, daring, desk.Faction);
         double seconds = call.SecondsToCall + (way * 2d) + survey.OpenSeconds + survey.TurnSeconds;
         double least = desk.HandWorth * seconds / 60d;
         double trust = (glade.Content == null ? daring.GuessPerMille : 1000) / 1000d * daring.NervePerMille / 1000d;
@@ -187,7 +187,7 @@ internal sealed class SurveyDirector(MatchRandom random)
             return;
         }
 
-        GladeRecord record = rules.Get(content.Id);
+        GladeRecord record = GladeGuess.ContentOf(content, rules, desk.Faction);
         GladeChoiceView? best = null;
         double most = 0d;
         foreach (GladeChoiceView choice in content.Choices)

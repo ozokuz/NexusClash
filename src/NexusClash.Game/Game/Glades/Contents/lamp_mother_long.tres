@@ -53,6 +53,7 @@ Seconds = 10
 HoldsToClock = true
 Price = [SubResource("warm_price_0")]
 Effects = [SubResource("warm_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="take_eggs_effect_0"]
 script = ExtResource("HandOut")
@@ -76,6 +77,7 @@ Description = "{Effects.0.Count} eggs, one in each pair of arms and at half pace
 Crew = 3
 Seconds = 20
 Effects = [SubResource("take_eggs_effect_0"), SubResource("take_eggs_effect_1")]
+Manner = 2
 
 [sub_resource type="Resource" id="leave_one_effect_0"]
 script = ExtResource("HandOut")
@@ -100,6 +102,7 @@ Description = "One of the crew carries an egg to the nearest rival's HQ. She loo
 Crew = 1
 Seconds = 15
 Effects = [SubResource("leave_one_effect_0"), SubResource("leave_one_effect_1")]
+Manner = 2
 
 [sub_resource type="Resource" id="face_effect_0"]
 script = ExtResource("GiveGoods")
@@ -185,3 +188,5 @@ ClockText = "She comes home, stands in the lane you cut, and nobody gets in or o
 AtOpen = [SubResource("open_0")]
 Choices = [SubResource("warm"), SubResource("take_eggs"), SubResource("leave_one"), SubResource("face"), SubResource("lead")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("alive", "beasts")
+Value = 2

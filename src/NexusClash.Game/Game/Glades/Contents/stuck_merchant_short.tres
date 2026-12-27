@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ReadRivalBooksDefinition.cs" id="ReadRivalBooks"]
 
 [sub_resource type="Resource" id="dig_out_price_0"]
 script = ExtResource("price")
@@ -50,6 +51,7 @@ Crew = 0
 TalksTo = "merchants"
 Price = [SubResource("dig_out_price_0")]
 Effects = [SubResource("dig_out_effect_0"), SubResource("dig_out_effect_1")]
+Manner = 1
 
 [sub_resource type="Resource" id="buy_price_0"]
 script = ExtResource("price")
@@ -111,6 +113,39 @@ Description = "The same Goods for almost nothing. For {Effects.1.Card.Seconds:mi
 Crew = 0
 Price = [SubResource("unload_price_0")]
 Effects = [SubResource("unload_effect_0"), SubResource("unload_effect_1"), SubResource("unload_effect_2")]
+Manner = 2
+
+[sub_resource type="Resource" id="read_notebook_effects_0"]
+script = ExtResource("ReadRivalBooks")
+Whose = 3
+
+[sub_resource type="Resource" id="read_notebook_effects_1_card_effects_0"]
+script = ExtResource("LowerSideCost")
+Cost = 6
+PerMille = 1100
+
+[sub_resource type="Resource" id="read_notebook_effects_1_card"]
+script = ExtResource("card")
+Id = "missing_page"
+DisplayName = "A missing page"
+Description = "You pay {Effects.0.PerMille:change} more for everything you buy."
+StatusText = "A page is missing"
+Target = 4
+Effects = [SubResource("read_notebook_effects_1_card_effects_0")]
+
+[sub_resource type="Resource" id="read_notebook_effects_1"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("read_notebook_effects_1_card")
+
+[sub_resource type="Resource" id="read_notebook"]
+script = ExtResource("choice")
+Id = "read_notebook"
+DisplayName = "Read the notebook"
+Description = "The merchant wrote down what everybody owns. You see the whole Stockpile of one rival for the rest of the match. Then a page is missing, and you pay {Effects.1.Card.Effects.0.PerMille:change} more for everything you buy from then on."
+Crew = 0
+Faction = "blackquill"
+Manner = 2
+Effects = [SubResource("read_notebook_effects_0"), SubResource("read_notebook_effects_1")]
 
 [resource]
 script = ExtResource("1")
@@ -121,4 +156,6 @@ Danger = 1
 Description = "A covered wagon, down to its axles in mud. The merchant writes down who walks past without helping."
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
-Choices = [SubResource("dig_out"), SubResource("buy"), SubResource("unload")]
+Choices = [SubResource("dig_out"), SubResource("buy"), SubResource("unload"), SubResource("read_notebook")]
+Tags = PackedStringArray("people")
+Value = 1

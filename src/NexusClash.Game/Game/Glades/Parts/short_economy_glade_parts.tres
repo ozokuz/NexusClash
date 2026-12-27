@@ -1,0 +1,231 @@
+[gd_resource type="Resource" script_class="GladePartsDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladePartsDefinition.cs" id="GladeParts"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeClashDefinition.cs" id="GladeClash"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeHintDefinition.cs" id="GladeHint"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/strange_tracks.tres" id="strange_tracks"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/sounds_twice.tres" id="sounds_twice"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/leaves_listen.tres" id="leaves_listen"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/cold_ashes.tres" id="cold_ashes"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTwistDefinition.cs" id="GladeTwist"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="Card"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MoveSharePriceDefinition.cs" id="MoveSharePrice"]
+[ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/webs_above.tres" id="webs_above"]
+[ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/pickpockets.tres" id="pickpockets"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladePrizeDefinition.cs" id="GladePrize"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfGladesDefinition.cs" id="TellOfGlades"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayWinnerDefinition.cs" id="PayWinner"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_short.tres" id="honest_bell_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/slow_hour_short.tres" id="slow_hour_short"]
+
+[sub_resource type="Resource" id="clashes_0"]
+script = ExtResource("GladeClash")
+One = "salt"
+Other = "wet"
+
+[sub_resource type="Resource" id="clashes_1"]
+script = ExtResource("GladeClash")
+One = "salt"
+Other = "plants"
+
+[sub_resource type="Resource" id="clashes_2"]
+script = ExtResource("GladeClash")
+One = "salt"
+Other = "webs"
+
+[sub_resource type="Resource" id="clashes_3"]
+script = ExtResource("GladeClash")
+One = "nest"
+Other = "webs"
+
+[sub_resource type="Resource" id="clashes_4"]
+script = ExtResource("GladeClash")
+One = "caged_storm"
+Other = "charged"
+
+[sub_resource type="Resource" id="clashes_5"]
+script = ExtResource("GladeClash")
+One = "crowd"
+Other = "robbers"
+
+[sub_resource type="Resource" id="clashes_6"]
+script = ExtResource("GladeClash")
+One = "haunted"
+Other = "dead_visitors"
+
+[sub_resource type="Resource" id="clashes_7"]
+script = ExtResource("GladeClash")
+One = "dead"
+Other = "dead_visitors"
+
+[sub_resource type="Resource" id="clashes_8"]
+script = ExtResource("GladeClash")
+One = "people"
+Other = "dead_visitors"
+
+[sub_resource type="Resource" id="hints_0"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("strange_tracks")
+Tags = PackedStringArray("visited", "lodged", "watched")
+
+[sub_resource type="Resource" id="hints_1"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("sounds_twice")
+Tags = PackedStringArray("lodged", "watched")
+
+[sub_resource type="Resource" id="hints_2"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("leaves_listen")
+Tags = PackedStringArray("lodged", "watched")
+
+[sub_resource type="Resource" id="hints_3"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("cold_ashes")
+Tags = PackedStringArray("visited", "lodged")
+
+[sub_resource type="Resource" id="twists_0"]
+script = ExtResource("GladeTwist")
+Id = "somebody_was_here"
+DisplayName = "Somebody was here"
+Description = "\"{Choice}\" is half done and costs what is left. Whoever began it ran, and didn't say why."
+Tags = PackedStringArray("visited")
+Value = 2
+BegunPercent = 50
+
+[sub_resource type="Resource" id="twists_1"]
+script = ExtResource("GladeTwist")
+Id = "wrong_stone"
+DisplayName = "Wrong stone"
+Description = "Two stones, and one lay in the grass. You counted, or you didn't."
+HasFallenStone = true
+
+[sub_resource type="Resource" id="twists_2"]
+script = ExtResource("GladeTwist")
+Id = "moved_in"
+DisplayName = "Moved in"
+Description = "Somebody else lives here too, and gets in the way until you deal with them."
+Tags = PackedStringArray("lodged")
+Value = 1
+HasTenant = true
+
+[sub_resource type="Resource" id="twists_3_forgentle_0_card_effects_0"]
+script = ExtResource("MoveSharePrice")
+PerMille = 1080
+
+[sub_resource type="Resource" id="twists_3_forgentle_0_card"]
+script = ExtResource("Card")
+Id = "kind_word"
+DisplayName = "The neighbours approve"
+Description = "Shares cost {Effects.0.PerMille:change} more."
+StatusText = "The neighbours approve"
+Target = 4
+Effects = [SubResource("twists_3_forgentle_0_card_effects_0")]
+Seconds = 120
+
+[sub_resource type="Resource" id="twists_3_forgentle_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("twists_3_forgentle_0_card")
+
+[sub_resource type="Resource" id="twists_3_forrude_0_card_effects_0"]
+script = ExtResource("MoveSharePrice")
+PerMille = 920
+
+[sub_resource type="Resource" id="twists_3_forrude_0_card"]
+script = ExtResource("Card")
+Id = "unkind_word"
+DisplayName = "The neighbours talk"
+Description = "Shares cost {Effects.0.PerMille:change} less."
+StatusText = "The neighbours talk"
+Target = 4
+Effects = [SubResource("twists_3_forrude_0_card_effects_0")]
+Seconds = 120
+
+[sub_resource type="Resource" id="twists_3_forrude_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("twists_3_forrude_0_card")
+
+[sub_resource type="Resource" id="twists_3"]
+script = ExtResource("GladeTwist")
+Id = "good_neighbours"
+DisplayName = "Good neighbours"
+Description = "A settlement lives behind the next trees and watches. What you do here, the market hears."
+Tags = PackedStringArray("watched")
+Value = 1
+ForGentle = [SubResource("twists_3_forgentle_0")]
+ForRude = [SubResource("twists_3_forrude_0")]
+GentleText = "The neighbours like it: your Shares cost {ForGentle.0.Card.Effects.0.PerMille:change} more for {ForGentle.0.Card.Seconds} seconds."
+RudeText = "The neighbours don't forget it: your Shares cost {ForRude.0.Card.Effects.0.PerMille:change} less for {ForRude.0.Card.Seconds} seconds."
+
+[sub_resource type="Resource" id="prizes_0_gives_0"]
+script = ExtResource("TellOfGlades")
+Count = 1
+
+[sub_resource type="Resource" id="prizes_0"]
+script = ExtResource("GladePrize")
+Id = "traders_map"
+DisplayName = "With every Choice"
+Description = "a Trader's map: you learn what is inside the next {Gives.0.Count} Glade."
+Value = 2
+Weight = 3
+Gives = [SubResource("prizes_0_gives_0")]
+
+[sub_resource type="Resource" id="prizes_1_gives_0"]
+script = ExtResource("PayWinner")
+Credits = 40
+
+[sub_resource type="Resource" id="prizes_1"]
+script = ExtResource("GladePrize")
+Id = "lost_purse"
+DisplayName = "With every Choice"
+Description = "a purse that nobody asks for, with {Gives.0.Credits} Credits."
+Value = 2
+Weight = 3
+Gives = [SubResource("prizes_1_gives_0")]
+
+[sub_resource type="Resource" id="prizes_2_gives_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="prizes_2"]
+script = ExtResource("GladePrize")
+Id = "lost_worker"
+DisplayName = "With every Choice"
+Description = "a lost Worker who knows a good place: {Gives.0.Claims} Claim."
+Value = 3
+Weight = 3
+Gives = [SubResource("prizes_2_gives_0")]
+
+[sub_resource type="Resource" id="prizes_3_gives_0_otherwise_0"]
+script = ExtResource("PayWinner")
+Credits = 60
+
+[sub_resource type="Resource" id="prizes_3_gives_0"]
+script = ExtResource("HandOutRelic")
+IsExtra = true
+Relics = [ExtResource("honest_bell_short"), ExtResource("slow_hour_short")]
+Otherwise = [SubResource("prizes_3_gives_0_otherwise_0")]
+
+[sub_resource type="Resource" id="prizes_3"]
+script = ExtResource("GladePrize")
+Id = "old_relic"
+DisplayName = "With every Choice"
+Description = "something wrapped in an old coat. It is a Relic, or {Gives.0.Otherwise.0.Credits} Credits for the coat when somebody has that already."
+Value = 3
+Gives = [SubResource("prizes_3_gives_0")]
+
+[resource]
+script = ExtResource("GladeParts")
+CombinedPercent = 50
+TwistPercent = 67
+FavourPercent = 25
+LeastValue = 1
+MostValue = 8
+LeastCamps = 0
+Clashes = [SubResource("clashes_0"), SubResource("clashes_1"), SubResource("clashes_2"), SubResource("clashes_3"), SubResource("clashes_4"), SubResource("clashes_5"), SubResource("clashes_6"), SubResource("clashes_7"), SubResource("clashes_8")]
+Hints = [SubResource("hints_0"), SubResource("hints_1"), SubResource("hints_2"), SubResource("hints_3")]
+Twists = [SubResource("twists_0"), SubResource("twists_1"), SubResource("twists_2"), SubResource("twists_3")]
+Tenants = [ExtResource("webs_above"), ExtResource("pickpockets")]
+Prizes = [SubResource("prizes_0"), SubResource("prizes_1"), SubResource("prizes_2"), SubResource("prizes_3")]

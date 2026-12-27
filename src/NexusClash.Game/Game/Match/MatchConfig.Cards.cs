@@ -21,7 +21,7 @@ public sealed partial class MatchConfig
             ?? AvailableModes.Select(mode => mode.Economy?.Shocks?.Cover).FirstOrDefault(cover => cover?.Id == id.Value)
             ?? AvailableEnvironments.SelectMany(world => world.Shocks).SelectMany(shock => shock.AllCards).FirstOrDefault(card => card.Id == id.Value)
             ?? AvailableModes.SelectMany(mode => mode.Events?.Catalogue ?? []).SelectMany(each => each.Cards).FirstOrDefault(card => card.Id == id.Value)
-            ?? AvailableModes.SelectMany(mode => mode.Glades?.Catalogue ?? []).SelectMany(each => each.Cards).FirstOrDefault(card => card.Id == id.Value);
+            ?? AvailableModes.SelectMany(mode => mode.Glades?.Cards ?? []).FirstOrDefault(card => card.Id == id.Value);
 
     /// <summary>The Map event <paramref name="id"/> of any Match mode; null when this build has none.</summary>
     public static MapEventDefinition? FindMapEvent(DefinitionId id) => AvailableModes.SelectMany(mode => mode.Events?.Catalogue ?? []).FirstOrDefault(each => each.Id == id.Value);

@@ -30,6 +30,7 @@ public sealed partial class GladeCard : PanelContainer
     [Export] private Label _stones = null!;
     [Export] private Label _sign = null!;
     [Export] private Label _story = null!;
+    [Export] private Label _changes = null!;
     [Export] private Label _after = null!;
     [Export] private GladeBar _unrest = null!;
     [Export] private Container _tools = null!;
@@ -82,6 +83,8 @@ public sealed partial class GladeCard : PanelContainer
     public string StonesText => _stones.Visible ? _stones.Text : string.Empty;
     public string SignText => _sign.Visible ? _sign.Text : string.Empty;
     public string Story => _story.Visible ? _story.Text : string.Empty;
+    /// <summary>What is different about it, for who knows what is inside.</summary>
+    public string Changes => _changes.Visible ? _changes.Text : string.Empty;
     public string CampHint => _campHint.Visible ? _campHint.Text : string.Empty;
     public IReadOnlyList<UiButton> OpeningButtons => _openings;
     public UiButton ListenButton => _listen;
@@ -164,10 +167,10 @@ public sealed partial class GladeCard : PanelContainer
         GladeDefinition? inside = glade.Content is GladeContentView known ? match.Config.FindGlade(known.Id) : null;
         UiKit.SetText(_title, GladeText.Title(glade, match.Config));
         UiKit.SetText(_clock, GladeText.Clock(glade));
-        Say(_stones, inside == null ? GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
-        GladeSignDefinition? sign = inside == null && glade.Sign is DefinitionId heard ? match.Config.FindGladeSign(heard) : null;
-        Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
+        Say(_stones, inside == null ? glade.HasFallenStone ? GladeText.OneStoneDown : GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
+        Say(_sign, inside == null ? GladeText.Signs(glade, match.Config) : string.Empty);
         Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);
+        Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!.Glades!, rules) : string.Empty);
         Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
 
         bool sleeps = glade.Content is { IsOver: false, Unrest: not null };
@@ -182,7 +185,7 @@ public sealed partial class GladeCard : PanelContainer
         Say(_campHint, side != null && rules.Survey == null && !glade.IsOpen && cover?.CarriesPeople == true
             ? $"People can walk in over the {cover.DisplayName}. A Cart would fall through, so no road leads in" : side != null && rules.Camp != null && glade is { IsOpen: true, Content: not { IsOver: true } } && glade.Camps.All(camp => camp.Side != side)
             ? $"Build a {match.Config.Buildings.GetDisplayName(new DefinitionId(rules.Camp!.Building))} inside, with people and what a Choice costs, to answer" : string.Empty);
-        ShowChoices(match, glade, inside);
+        ShowChoices(match, rules, glade);
         _survey.Show(glade, rules, match, side == null ? null : _input);
         _burdens.Show(glade, inside, match, side == null ? null : _input);
     }
@@ -197,7 +200,8 @@ public sealed partial class GladeCard : PanelContainer
         string clock = content.HasClockRun ? string.Empty : inside.DescribeClock();
         string burnt = content.KeepsPerMille < 1000 ? $"The fire left {content.KeepsPerMille / 10} % of everything." : string.Empty;
         string way = all.Find(content.PointsTo) is GladeView peril ? $"It points {GladeText.WayTo(glade.Position, peril.Position)}, at a Perilous Glade." : string.Empty;
-        return string.Join(' ', new[] { way, clock, burnt }.Where(text => text.Length > 0));
+        string puzzle = string.Join(' ', glade.Camps.Where(camp => camp.IsPuzzling).Select(GladeText.Puzzle));
+        return string.Join(' ', new[] { way, clock, burnt, puzzle }.Where(text => text.Length > 0));
     }
 
     private void ShowTools(MatchController match, GladesDefinition rules, GladeView glade, bool isPlaying)
@@ -244,9 +248,10 @@ public sealed partial class GladeCard : PanelContainer
         }
     }
 
-    private void ShowChoices(MatchController match, GladeView glade, GladeDefinition? inside)
+    private void ShowChoices(MatchController match, GladesDefinition rules, GladeView glade)
     {
-        GladeChoiceView[] choices = inside == null ? [] : [.. glade.Content!.Choices.Where(choice => inside.Find(choice.Id) != null)];
+        (GladeChoiceView View, GladeChoiceDefinition Definition)[] choices = glade.Content is not GladeContentView content ? []
+            : [.. content.Choices.Select(choice => (choice, rules.FindChoice(content, choice.Id))).Where(choice => choice.Item2 != null).Select(choice => (choice.choice, choice.Item2!))];
         for (int i = 0; i < Math.Max(choices.Length, _rows.Count); i++)
         {
             if (i == _rows.Count)
@@ -259,7 +264,7 @@ public sealed partial class GladeCard : PanelContainer
             UiKit.SetActive(_rows[i], i < choices.Length);
             if (i < choices.Length)
             {
-                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match, _hasRoom, _input == null ? null : _input.ForceGlade);
+                _rows[i].Show(glade, choices[i].View, choices[i].Definition, match, _hasRoom, _input == null ? null : _input.ForceGlade);
             }
         }
     }

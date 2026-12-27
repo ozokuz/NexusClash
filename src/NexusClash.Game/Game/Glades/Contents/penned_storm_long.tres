@@ -33,6 +33,7 @@ Crew = 3
 Seconds = 90
 Price = [SubResource("ground_price_0")]
 Effects = [SubResource("ground_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="run_effect_0"]
 script = ExtResource("GiveGoods")
@@ -61,6 +62,7 @@ Description = "The Storm begins now, for everybody, at {Effects.0.PerMille:permi
 Crew = 1
 Seconds = 20
 Effects = [SubResource("let_out_effect_0")]
+Manner = 2
 
 [sub_resource type="Resource" id="masts_effect_0"]
 script = ExtResource("Blast")
@@ -111,3 +113,4 @@ Prop = ExtResource("penned_storm_prop")
 ClockText = "It escapes, drifts to the tallest building nearby and stays there for {Clock.AtEnd.0.Task.Seconds} seconds. What is that near it stands still."
 Choices = [SubResource("ground"), SubResource("run"), SubResource("let_out"), SubResource("masts")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("machine", "caged_storm")

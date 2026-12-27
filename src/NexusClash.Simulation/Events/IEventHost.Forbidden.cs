@@ -51,5 +51,5 @@ internal partial interface IEventHost
 
     void RaiseRow(ContestResult result, DefinitionId building, int count, int spacing);
 
-    void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
+    void HandOutRelic(ContestResult result, Effects.HandOutRelic given);
 }

@@ -129,6 +129,7 @@ Seconds = 40
 Price = [SubResource("feed_price_0")]
 NeedsSecondLane = true
 Effects = [SubResource("feed_effect_0"), SubResource("feed_effect_1"), SubResource("feed_effect_2")]
+Manner = 1
 
 [sub_resource type="Resource" id="toll_effect_0"]
 script = ExtResource("OpenDeposit")
@@ -202,6 +203,7 @@ Crew = 0
 Seconds = 40
 Fighters = 6
 Effects = [SubResource("gate_effect_0"), SubResource("gate_effect_1"), SubResource("gate_effect_2"), SubResource("gate_effect_3"), SubResource("gate_renown")]
+Manner = 2
 
 [sub_resource type="Resource" id="clock_end_0_task"]
 script = ExtResource("task")
@@ -255,3 +257,5 @@ ClockText = "He declares war: his people stand in your lane for {Clock.AtEnd.1.W
 AtOpen = [SubResource("open_0"), SubResource("open_1")]
 Choices = [SubResource("recognise"), SubResource("feed"), SubResource("toll"), SubResource("gate")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("people", "crowd")
+Value = 1

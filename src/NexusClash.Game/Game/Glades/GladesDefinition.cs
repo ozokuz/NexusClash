@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.Cards;
+using NexusClash.Glades.Parts;
+using NexusClash.MapEvents.Effects;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Glades;
 
@@ -38,6 +43,28 @@ public sealed partial class GladesDefinition : Resource
     /// <summary>How Survey parties answer; null where a crew does.</summary>
     [Export] public GladeSurveyDefinition? Survey { get; set; }
 
+    /// <summary>What Glades are put together from; null where all of them are whole.</summary>
+    [Export] public GladePartsDefinition? Parts { get; set; }
+
+    /// <summary>All that any Glade and any part of one does.</summary>
+    public IEnumerable<EventEffectDefinition> Effects => Catalogue.SelectMany(glade => glade.Effects).Concat(Parts?.Effects ?? []);
+
+    /// <summary>The cards those play.</summary>
+    public IEnumerable<CardDefinition> Cards => Effects.SelectMany(effect => effect.Cards);
+
+    /// <summary>Every Choice there can be, whoever has it.</summary>
+    public IEnumerable<GladeChoiceDefinition> Choices => Catalogue.SelectMany(glade => glade.Choices).Concat((Parts?.Tenants ?? []).SelectMany(tenant => tenant.Choices));
+
+    /// <summary>Every sign one can learn at an edge.</summary>
+    public IEnumerable<GladeSignDefinition> Signs => Catalogue.Select(glade => glade.Sign).Concat((Parts?.Hints ?? []).Select(hint => hint.Sign)).OfType<GladeSignDefinition>();
+
+    /// <summary>The Choice <paramref name="choice"/> of <paramref name="glade"/>, or of what else lives there; null when it has none of that name.</summary>
+    public GladeChoiceDefinition? FindChoice(GladeContentView glade, DefinitionId choice)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        return Array.Find(Catalogue, each => each.Id == glade.Id.Value)?.Find(choice) ?? Array.Find(Parts?.FindTenant(glade.Parts.Tenant)?.Choices ?? [], each => each.Id == choice.Value);
+    }
+
     public GladesRecord ToRecord() => new()
     {
         Sets = [.. Array.ConvertAll(Sets, set => set.ToRecord())],
@@ -48,5 +75,6 @@ public sealed partial class GladesDefinition : Resource
         MostAtLane = MostAtLane,
         Camp = Camp?.ToRecord(),
         Survey = Survey?.ToRecord(),
+        Parts = Parts?.ToRecord(),
     };
 }

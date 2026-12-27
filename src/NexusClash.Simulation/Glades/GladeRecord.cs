@@ -20,6 +20,15 @@ public sealed record GladeRecord
     /// <summary>What stands in its middle, where several Glades of the catalogue are the same place with something else inside: only one of them is drawn, and they are as likely together as any other Glade. Null for one that is a place of its own.</summary>
     public DefinitionId? Centre { get; init; }
 
+    /// <summary>What it is like, for what goes together (<see cref="GladePartsRecord.Clashes"/>).</summary>
+    public ValueList<DefinitionId> Tags { get; init; } = [];
+
+    /// <summary>What it is worth beside others of its danger, in points.</summary>
+    public int Value { get; init; }
+
+    /// <summary>The place it is, whatever is inside: none comes twice in a match.</summary>
+    internal DefinitionId Place => Centre ?? Id;
+
     /// <summary>How many parties can answer it, where Survey parties are called; 0 for what the mode says.</summary>
     public int MostAnswers { get; init; }
 
@@ -82,6 +91,12 @@ public sealed record GladeChoiceRecord
     public int Seconds { get; init; }
 
     public ValueList<GladePriceRecord> Price { get; init; } = [];
+
+    /// <summary>The Faction that alone sees this Choice and can make it; null for one that everybody can.</summary>
+    public DefinitionId? Faction { get; init; }
+
+    /// <summary>How it looks to whoever lives beside the Glade (<see cref="GladeTwistRecord.ForGentle"/>).</summary>
+    public GladeManner Manner { get; init; }
 
     /// <summary>
     /// The least of the price a Survey party can put down for it, or all that is missing; 0 when the first has to pay all. Several Sides pay for such a Choice one after the other, whoever paid gets all of what it brings, and what was

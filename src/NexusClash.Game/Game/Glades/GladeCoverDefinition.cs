@@ -17,6 +17,12 @@ public sealed partial class GladeCoverDefinition : Resource
     /// <summary>The worlds it grows in, by id; empty for all.</summary>
     [Export] public string[] Environments { get; set; } = [];
 
+    /// <summary>What it is like, for what goes together when a Glade is put together from parts.</summary>
+    [Export] public string[] Tags { get; set; } = [];
+
+    /// <summary>What it is worth, in points.</summary>
+    [Export] public int Value { get; set; }
+
     /// <summary>The ways to open it, the plain one first.</summary>
     [Export] public GladeOpeningDefinition[] Openings { get; set; } = [];
 
@@ -41,6 +47,8 @@ public sealed partial class GladeCoverDefinition : Resource
         Environments = AuthoredIds.ToIds(Environments),
         CarriesPeople = CarriesPeople,
         HasGate = HasGate,
+        Tags = AuthoredIds.ToIds(Tags),
+        Value = Value,
         Openings = [.. Array.ConvertAll(Openings, opening => opening.ToRecord())],
     };
 }

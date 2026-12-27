@@ -30,3 +30,5 @@ DisplayName = "Rockfall"
 Openings = [SubResource("dig"), SubResource("blast")]
 Look = ExtResource("2")
 MapColor = Color(0.36, 0.34, 0.33, 1)
+Tags = PackedStringArray("stone")
+Value = 1

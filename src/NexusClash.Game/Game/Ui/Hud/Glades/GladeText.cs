@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Data;
 using NexusClash.Glades;
+using NexusClash.Glades.Parts;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -45,6 +48,64 @@ public static class GladeText
         _ => "Go to its edge to see the white stones, which tell how dangerous it is",
     }) + (leastOpenSeconds > 0 ? $". No way in takes less than {leastOpenSeconds} seconds" : string.Empty);
 
+    /// <summary>The same for a Glade with a stone that fell over: what a careless eye counts, and why it should look again.</summary>
+    public const string OneStoneDown = "One white stone stands here, and one lies in the grass. Count again";
+
+    /// <summary>What one hears and sees at its edge, and what else is odd about it.</summary>
+    public static string Signs(GladeView glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        ArgumentNullException.ThrowIfNull(config);
+        return string.Join('\n', new[] { glade.Sign, glade.Hint }.Select(sign => sign is DefinitionId id ? config.FindGladeSign(id) : null).Where(sign => sign != null).Select(sign => $"{sign!.DisplayName}: {sign.Meaning}"));
+    }
+
+    /// <summary>What is different about it, a line for each part: its Twist, what else lives there, what lies on its ground and what comes with every Choice. Empty for a Glade that is whole.</summary>
+    public static string Changes(GladeView glade, GladesView all, GladesDefinition rules)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        ArgumentNullException.ThrowIfNull(all);
+        ArgumentNullException.ThrowIfNull(rules);
+        if (glade.Content is not GladeContentView content || rules.Parts is not GladePartsDefinition parts)
+        {
+            return string.Empty;
+        }
+
+        List<string> lines = [];
+        if (parts.FindTwist(content.Parts.Twist) is GladeTwistDefinition twist)
+        {
+            string begun = content.Parts.Begun is DefinitionId choice ? rules.FindChoice(content, choice)?.DisplayName ?? choice.Value : string.Empty;
+            string where = all.Find(content.Twin) is GladeView twin ? $" It lies {WayTo(glade.Position, twin.Position)}." : string.Empty;
+            string closes = content.CloseSeconds is float left ? $" {ShockText.Clock(left)} left." : string.Empty;
+            lines.Add($"{twist.DisplayName}: {twist.Describe().Replace("{Choice}", begun, StringComparison.Ordinal)}{where}{closes}");
+        }
+
+        if (parts.FindTenant(content.Parts.Tenant) is GladeTenantDefinition tenant)
+        {
+            lines.Add(content.Answers.Any(answer => tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? $"{tenant.DisplayName}: dealt with" : $"{tenant.DisplayName}: {tenant.Describe()}");
+        }
+
+        lines.AddRange(new GladePartDefinition?[] { Array.Find(parts.Grounds, ground => ground.Id == content.Parts.Ground?.Value), Array.Find(parts.Prizes, prize => prize.Id == content.Parts.Prize?.Value) }
+            .Where(part => part != null).Select(part => $"{part!.DisplayName}: {part.Describe()}"));
+        return string.Join('\n', lines);
+    }
+
+    /// <summary>What a Camp does that only its own people understand.</summary>
+    public static string Puzzle(GladeCampView camp) => $"{SideNames.Of(camp.Side)}'s Camp works at something your people can't make out: {camp.FilledPerMille / 10} %.";
+
+    /// <summary>What <paramref name="choice"/> brings as well while somebody watches; empty when nobody does or nobody minds.</summary>
+    public static string WatchedBy(GladeChoiceDefinition choice, GladeTwistDefinition? twist)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        string text = (twist, choice.Manner) switch
+        {
+            (null, _) => string.Empty,
+            (_, GladeManner.Gentle) => twist.GentleText,
+            (_, GladeManner.Rude) => twist.RudeText,
+            _ => string.Empty,
+        };
+        return text.Length > 0 ? $" {DataText.Fill(text, twist!)}" : string.Empty;
+    }
+
     /// <summary>When it is called, or how long its clock still runs; empty without either.</summary>
     public static string Clock(GladeView glade)
     {
@@ -64,7 +125,7 @@ public static class GladeText
     };
 
     /// <summary>"5 Bread, 2 people for 20 s".</summary>
-    public static string Takes(GladeChoiceDefinition choice, ValueList<GoodAmount> price, bool hasCrew, MatchConfig config)
+    public static string Takes(GladeChoiceDefinition choice, ValueList<GoodAmount> price, int seconds, bool hasCrew, MatchConfig config)
     {
         ArgumentNullException.ThrowIfNull(choice);
         ArgumentNullException.ThrowIfNull(config);
@@ -76,11 +137,11 @@ public static class GladeText
 
         if (choice.Fighters > 0)
         {
-            parts.Add($"{choice.Fighters} {(choice.Fighters == 1 ? "fighter" : "fighters")} for {choice.Seconds} s");
+            parts.Add($"{choice.Fighters} {(choice.Fighters == 1 ? "fighter" : "fighters")} for {seconds} s");
         }
         else if (hasCrew)
         {
-            parts.Add($"{choice.Crew} {(choice.Crew == 1 ? "person" : "people")} {(choice.HoldsToClock ? "until the clock runs out" : $"for {choice.Seconds} s")}");
+            parts.Add($"{choice.Crew} {(choice.Crew == 1 ? "person" : "people")} {(choice.HoldsToClock ? "until the clock runs out" : $"for {seconds} s")}");
         }
 
         return parts.Count > 0 ? string.Join(", ", parts) : "free";
@@ -91,13 +152,13 @@ public static class GladeText
         : $"Paid so far: {string.Join(", ", choice.Payments.Select(payment => $"{(payment.Side == reader ? "you" : SideNames.Of(payment.Side))} {payment.Paid.Amount}"))} of {choice.Price.Sum(price => price.Amount)}";
 
     /// <summary>What a crew takes for <paramref name="choice"/> in the way it has learned, and what that is worth.</summary>
-    public static string ByWay(GladeChoiceDefinition choice, ValueList<GoodAmount> price, GladeWayView way, MatchConfig config)
+    public static string ByWay(GladeChoiceDefinition choice, ValueList<GoodAmount> price, int seconds, GladeWayView way, MatchConfig config)
     {
         ArgumentNullException.ThrowIfNull(choice);
         ArgumentNullException.ThrowIfNull(way);
         ArgumentNullException.ThrowIfNull(config);
-        string takes = Takes(choice, way.IsFree ? [] : price, hasCrew: true, config);
-        takes = choice.HoldsToClock ? takes : takes.Replace($"for {choice.Seconds} s", $"for {Math.Max(1, choice.Seconds * way.TimePercent / 100)} s", StringComparison.Ordinal);
+        string takes = Takes(choice, way.IsFree ? [] : price, seconds, hasCrew: true, config);
+        takes = choice.HoldsToClock ? takes : takes.Replace($"for {seconds} s", $"for {Math.Max(1, seconds * way.TimePercent / 100)} s", StringComparison.Ordinal);
         return $"{takes}, for {(way.RewardPercent < 100 ? $"{way.RewardPercent} % of" : string.Empty)} this: {choice.Describe()}".Replace(", for  this", ", for this", StringComparison.Ordinal);
     }
 
@@ -106,7 +167,7 @@ public static class GladeText
     {
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(config);
-        string name = glade.Content is { } content ? config.FindGlade(content.Id)?.Find(choice)?.DisplayName ?? choice.Value : choice.Value;
+        string name = glade.Content is { } content ? config.GladesPlayed?.FindChoice(content, choice)?.DisplayName ?? choice.Value : choice.Value;
         return $"half of \"{name}\" at {Title(glade, config)} for half its price: both crews fill one bar";
     }
 
@@ -187,7 +248,7 @@ public static class GladeText
             GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
             GladeOpened { IsLoud: true } when glade is { Content: null } => $"{who} opened a Forbidden Glade",
             GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
-            GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
+            GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.GladesPlayed?.FindChoice(content, answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
             GladeGoodsBrought brought => $"{brought.Amount} {config.Goods.GetDisplayName(brought.Good)} came to your HQ from a Glade",
             GladeAsked asked when glade != null => $"{Title(glade, config)}: {(asked.IsPaid ? "you gave" : "you had no")} {asked.Amount} {config.Goods.GetDisplayName(asked.Good)}",
             RelicRang rang when rang.Owner == reader => $"{BurdenName(rang.Relic, config)}: a rival is near",
@@ -219,6 +280,7 @@ public static class GladeText
             ForbiddenNewsKind.GiantAwake => $"{who} woke the giant. In {told.Amount} seconds it walks straight ahead, through everything on the line on the Map",
             ForbiddenNewsKind.StormsCameBack => $"The Nail of {SideNames.Of(told.Side)} is out: every Storm it kept away came down there at once",
             ForbiddenNewsKind.GladeWoke => "A Glade woke up: somebody was too loud in there",
+            ForbiddenNewsKind.CoverClosed => "The Cover of a Glade closed again behind everybody",
             ForbiddenNewsKind.GuardianHungry => $"{UnitName(told, config)} has nothing to live on at its post",
             ForbiddenNewsKind.GuardianTurned => $"{UnitName(told, config)} went without for too long and turned on you",
             ForbiddenNewsKind.CoatMoved => $"The Empty Coat works in {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName} now",

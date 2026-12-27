@@ -22,17 +22,22 @@ internal static class TestPerils
     private const string OpensSoonToo = "modes.long_combined.Glades.Sets.1.LeastOpenSeconds=0";
 
     /// <summary>A Glade with <paramref name="content"/> inside that Cyan has just cut open.</summary>
-    public static Match Opened(string content, bool fogOfWar = false, params string[] changes)
+    public static Match Opened(string content, bool fogOfWar = false, params string[] changes) => OpenedBy(null, content, fogOfWar, changes);
+
+    /// <summary>The same between two of <paramref name="faction"/>.</summary>
+    public static Match OpenedBy(DefinitionId? faction, string content, bool fogOfWar = false, params string[] changes)
     {
-        Match match = Closed(content, fogOfWar, changes);
+        Match match = ClosedFor(faction, content, fogOfWar, changes);
         TestGlades.CutIn(match, SideId.Cyan, TestGlades.Workers(match, SideId.Cyan, 3));
         TestMatches.RunTicks(match, 2);
         return match;
     }
 
-    public static Match Closed(string content, bool fogOfWar = false, params string[] changes)
+    public static Match Closed(string content, bool fogOfWar = false, params string[] changes) => ClosedFor(null, content, fogOfWar, changes);
+
+    public static Match ClosedFor(DefinitionId? faction, string content, bool fogOfWar = false, params string[] changes)
     {
-        Match match = TestGlades.BeginWith(new DefinitionId(content), fogOfWar, changes: [OpensSoon, OpensSoonToo, .. changes]);
+        Match match = TestGlades.BeginWith(new DefinitionId(content), fogOfWar, faction: faction, changes: [OpensSoon, OpensSoonToo, .. changes]);
         match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(26f, 0f, 0f));
         return match;
     }

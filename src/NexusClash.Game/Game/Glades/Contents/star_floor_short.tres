@@ -62,6 +62,7 @@ Description = "For {Effects.0.Card.Seconds:minutes} minutes you hear every forec
 Crew = 0
 Price = [SubResource("mend_price_0")]
 Effects = [SubResource("mend_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="brass_price_0"]
 script = ExtResource("price")
@@ -80,6 +81,7 @@ Description = "{Effects.0.Goods.parts} Parts."
 Crew = 0
 Price = [SubResource("brass_price_0")]
 Effects = [SubResource("brass_effect_0")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -91,3 +93,5 @@ Description = "A round stone floor with a sky of brass set into it. The instrume
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("read"), SubResource("mend"), SubResource("brass")]
+Tags = PackedStringArray("machine")
+Value = 2

@@ -31,3 +31,4 @@ Environments = PackedStringArray("forest_world")
 Openings = [SubResource("fell"), SubResource("burn")]
 Look = ExtResource("2")
 MapColor = Color(0.1, 0.27, 0.13, 1)
+Tags = PackedStringArray("plants")

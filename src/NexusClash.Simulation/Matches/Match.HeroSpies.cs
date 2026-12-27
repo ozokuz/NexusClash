@@ -16,10 +16,10 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>True while a Hero of a Side the Seat of <paramref name="seat"/> gives Orders for makes the Stockpile of <paramref name="other"/> known to it, or a shop beside the HQ of that Side does.</summary>
+    /// <summary>True while a Hero of a Side the Seat of <paramref name="seat"/> gives Orders for makes the Stockpile of <paramref name="other"/> known to it, a shop beside the HQ of that Side does, or somebody read its books.</summary>
     internal bool KnowsStockpileOf(SideId seat, SideId other)
     {
-        if (SeesThroughShopWindow(seat, other))
+        if (SeesThroughShopWindow(seat, other) || HasReadBooksOf(seat, other))
         {
             return true;
         }

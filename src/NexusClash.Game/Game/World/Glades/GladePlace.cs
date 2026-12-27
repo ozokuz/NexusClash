@@ -21,6 +21,9 @@ public sealed partial class GladePlace : Node3D
     /// <summary>The stones for each danger, the least first.</summary>
     [Export] private PackedScene[] _stoneScenes = [];
 
+    /// <summary>The stones of a Perilous Glade of which one fell over.</summary>
+    [Export] private PackedScene _oneDownScene = null!;
+
     private ValueList<int> _shownGone = [];
     private Node3D? _sign;
     private GladeGateLook? _gate;
@@ -140,7 +143,7 @@ public sealed partial class GladePlace : Node3D
         IEnumerable<Vector3> sides = [Vector3.Back, Vector3.Right, Vector3.Forward, Vector3.Left];
         foreach (Vector3 side in sides)
         {
-            Node3D stones = _stoneScenes[number - 1].Instantiate<Node3D>();
+            Node3D stones = (glade.HasFallenStone ? _oneDownScene : _stoneScenes[number - 1]).Instantiate<Node3D>();
             _stones.AddChild(stones);
             stones.Position = side * away;
             stones.Rotation = new Vector3(0f, Mathf.Atan2(side.X, side.Z), 0f);

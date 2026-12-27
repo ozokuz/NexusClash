@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Stones/one_stone.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Stones/fallen_stone.tscn" id="2"]
+
+[node name="OneStoneAndOneDown" type="Node3D"]
+
+[node name="Standing" parent="." instance=ExtResource("1")]
+position = Vector3(-0.6, 0, 0)
+
+[node name="Fallen" parent="." instance=ExtResource("2")]
+position = Vector3(0.9, 0, 0.2)
+rotation_degrees = Vector3(0, 62, 0)

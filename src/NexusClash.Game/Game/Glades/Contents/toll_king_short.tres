@@ -69,6 +69,7 @@ Description = "They thank you with {Effects.0.Goods.planks} Planks and {Effects.
 Crew = 0
 Price = [SubResource("feed_price_0")]
 Effects = [SubResource("feed_effect_0")]
+Manner = 1
 
 [resource]
 script = ExtResource("1")
@@ -81,3 +82,5 @@ Sign = ExtResource("trumpet")
 Prop = ExtResource("toll_throne_prop")
 AtOpen = [SubResource("open_0"), SubResource("open_1")]
 Choices = [SubResource("recognise"), SubResource("feed")]
+Tags = PackedStringArray("people", "crowd")
+Value = 1

@@ -78,6 +78,7 @@ DisplayName = "Tell it a lie"
 Description = "It calls the crew of your nearest rival: one of their buildings stands still for {Effects.0.Seconds} seconds."
 Crew = 0
 Effects = [SubResource("lie_effect_0")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -89,3 +90,5 @@ Description = "If you shout into it, it answers in your own voice. There is a ro
 Sign = ExtResource("voice")
 Prop = ExtResource("answering_well_prop")
 Choices = [SubResource("send_planks"), SubResource("send_metal"), SubResource("send_rations"), SubResource("lie")]
+Tags = PackedStringArray("wet", "haunted")
+Value = -1

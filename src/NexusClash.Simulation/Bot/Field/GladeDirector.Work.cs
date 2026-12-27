@@ -64,7 +64,7 @@ internal sealed partial class GladeDirector
     private bool WaitsForStorm(FieldDesk desk, GladesRecord rules, GladeView glade)
     {
         return desk.Cycle <= _begunIn + 1 && glade.Content is GladeContentView content && CampIn(desk, rules, glade) is BuildingState camp && desk.InsideOf(camp) > 0
-            && OwnCamp(glade, camp.Id)?.Choice is DefinitionId choice && rules.Get(content.Id).Find(choice)?.StormSeconds > 0;
+            && OwnCamp(glade, camp.Id)?.Choice is DefinitionId choice && GladeGuess.ContentOf(content, rules, desk.Faction).Find(choice)?.StormSeconds > 0;
     }
 
     private static GladeCampView? OwnCamp(GladeView glade, EntityId camp)
@@ -141,7 +141,7 @@ internal sealed partial class GladeDirector
     /// <summary>Works out again which Choice is best, now that it sees them, and works for that one.</summary>
     private void Answer(FieldDesk desk, GladesRecord rules, GladeView glade, GladeContentView content, BotCombatDirector combat)
     {
-        GladeRecord record = rules.Get(content.Id);
+        GladeRecord record = GladeGuess.ContentOf(content, rules, desk.Faction);
         int fighters = combat.IsHqRecallActive ? 0 : _force.Count + desk.Fighters(combat.IsInAttackGroup).Count;
         BuildingState? camp = CampIn(desk, rules, glade);
         double before = camp is { IsOperational: true } ? 0d : desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds + (desk.WayTo(glade.Position) * 2d);

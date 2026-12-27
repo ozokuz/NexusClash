@@ -31,7 +31,7 @@ public sealed class ShippedGladeCartsTests
     {
         foreach (GladeChoiceRecord? choice in ShippedGlades.Of(ShippedGlades.ShortEconomy).Get(new DefinitionId(id)).Choices.Append<GladeChoiceRecord?>(null))
         {
-            Match match = Called(id);
+            Match match = Called(id, choice?.Faction);
             EntityId glade = match.Glades[0].Id;
             TestMapEvents.RunTo(match, 61);
             if (choice != null)
@@ -55,17 +55,17 @@ public sealed class ShippedGladeCartsTests
 
             // Danger there is a cost for a while, and never a fight.
             Assert.All(match.Units.Where(unit => unit.Side != SideId.Neutral), unit => Assert.Equal(unit.MaxHp, unit.Hp));
-            ShippedGlades.Check(match, () => Called(id), choice?.Id ?? new DefinitionId("nobody"));
+            ShippedGlades.Check(match, () => Called(id, choice?.Faction), choice?.Id ?? new DefinitionId("nobody"));
             Assert.All(match.Units.Where(unit => unit.Side != SideId.Neutral), unit => Assert.Equal(unit.MaxHp, unit.Hp));
         }
     }
 
-    private static Match Called(string id)
+    private static Match Called(string id, DefinitionId? faction)
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
         MatchModeRecord mode = shipped.ModeOrDefault(ShippedGlades.ShortEconomy);
         mode = mode with { Events = null, Glades = mode.Glades! with { Catalogue = [mode.Glades!.Get(new DefinitionId(id))] } };
-        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = ShippedGlades.ShortEconomy, MapSize = new Vector2(64f, 64f), FogOfWar = true, EventSeed = 5 }, shipped.With(modes: [mode]), TestMaps.FlatPathfinder(64, 64));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = ShippedGlades.ShortEconomy, MapSize = new Vector2(64f, 64f), FogOfWar = true, EventSeed = 5, Factions = faction is DefinitionId played ? [played, played] : [] }, shipped.With(modes: [mode]), TestMaps.FlatPathfinder(64, 64));
         match.AddGlade(new Vector3(2f, 0f, 0f), new DefinitionId(id), TestGlades.Thicket, cells: 10);
         return match;
     }

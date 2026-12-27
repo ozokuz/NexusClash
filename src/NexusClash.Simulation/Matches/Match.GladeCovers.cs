@@ -218,6 +218,7 @@ public sealed partial class Match : IGladeHost
         NoteDeed(by, DeedKind.OpenGlade, what: glade.Id.Value);
         TellOfForbidden(glade);
         AddStrangeGlade(glade);
+        BeginParts(glade);
         BeginInGlade(glade, by);
         _tickEvents.Add(new GladeOpened(_tick, by, glade.Position, glade.Id, IsLoud: GladeRules!.Survey != null || glade.Danger == GladeDanger.Forbidden));
     }

@@ -26,6 +26,7 @@ Description = "Your Survey parties go {Effects.0.PerMille:change} faster for the
 Crew = 0
 Price = [SubResource("finish_price_0")]
 Effects = [SubResource("finish_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="gate_price_0"]
 script = ExtResource("price")
@@ -66,6 +67,7 @@ Description = "{Effects.0.Goods.stone} Stone."
 Crew = 0
 Price = [SubResource("sell_price_0")]
 Effects = [SubResource("sell_effect_0"), SubResource("sell_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -77,3 +79,4 @@ Description = "Two stone piers and a stack of cut blocks. The builders stopped f
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("finish"), SubResource("gate"), SubResource("sell")]
+Tags = PackedStringArray("stone")

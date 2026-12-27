@@ -11,3 +11,5 @@ Environments = PackedStringArray("mineral_planet")
 CarriesPeople = true
 Look = ExtResource("2")
 MapColor = Color(0.86, 0.83, 0.76, 1)
+Tags = PackedStringArray("salt")
+Value = 1

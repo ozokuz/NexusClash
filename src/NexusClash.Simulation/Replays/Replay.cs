@@ -53,6 +53,9 @@ public sealed record ReplayHeader(
     /// <summary>The Event seed the match was played with, which it is rebuilt from. 0 in Replays older than Event seeds.</summary>
     public int EventSeed { get; init; }
 
+    /// <summary>The Centres of Glades that whoever recorded it had in the matches before (<see cref="MatchStartSettings.UsedCentres"/>). Empty in Replays older than that.</summary>
+    public ValueList<DefinitionId> UsedCentres { get; init; } = [];
+
     /// <summary>The match's length in simulated seconds.</summary>
     public float LengthSeconds => TickRate.SecondsOf(LengthTicks);
 

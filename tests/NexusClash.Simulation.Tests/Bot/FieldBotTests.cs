@@ -2,14 +2,18 @@ using System;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Bot;
+using NexusClash.Simulation.Bot.Chances;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events.Contests;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -29,6 +33,23 @@ public sealed class FieldBotTests
         Assert.True(Until(runner, () => match.Glades[0].Answers.Count > 0, 400f), "The Bot never answered.");
 
         Assert.Equal(Cyan, match.Glades[0].Answers[0].Side);
+    }
+
+    /// <summary>What moved in, the Prize and the other parts count for a Bot once its Side sees them, and never a Choice only a rival has.</summary>
+    [Fact]
+    public void ABotJudgesTheWholeGladeWithoutTheChoicesOfOthers()
+    {
+        Match match = TestPerils.ClosedFor(TestFactions.Clankers, "old_foundry");
+        match.StageGlade(match.Glades[0].Id, new("old_foundry"), new() { Twist = new("good_neighbours"), Prize = new("field_notes") });
+        TestGlades.CutIn(match, Cyan, TestGlades.Workers(match, Cyan, 3));
+        GladeContentView known = TestPerils.Inside(match);
+
+        GladeRecord ours = GladeGuess.ContentOf(known, match.Mode.Glades!, TestFactions.Clankers);
+        GladeRecord theirs = GladeGuess.ContentOf(known, match.Mode.Glades!, ShippedElarans.Id);
+
+        Assert.Contains(ours.Choices, choice => choice.Faction == TestFactions.Clankers);
+        Assert.DoesNotContain(theirs.Choices, choice => choice.Faction != null);
+        Assert.All(theirs.Choices, choice => Assert.Contains(choice.Effects, effect => effect is GiveKnowledge));
     }
 
     /// <summary>The same Glade from outside: until it is open a Bot does the same, whatever lies in it.</summary>

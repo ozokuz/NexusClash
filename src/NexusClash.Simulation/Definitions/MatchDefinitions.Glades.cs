@@ -76,96 +76,67 @@ public sealed partial class MatchDefinitions
                 EnvironmentOrDefault(environment);
             }
 
-            HashSet<DefinitionId> choices = [];
-            foreach (GladeChoiceRecord choice in glade.Choices)
-            {
-                RequireSane(choices.Add(choice.Id) && choice is { Crew: >= 0, Seconds: >= 0, Fighters: >= 0, FightersReach: >= 0f, Times: >= 1 }
-                    && (glades.Camp == null || choice.BeatsCreatures || (choice.Seconds >= 1 && (choice.Fighters >= 1 || choice.Crew >= 1))), name);
-
-                // Where nothing can be attacked, force is no answer.
-                RequireSane(choice.IsPeaceful || (!mode.IsCombatOff && choice.Price.Count == 0), name);
-                RequireSane(choice is { StormSeconds: >= 0, MostCrew: >= 0 } && (glades.Camp != null || choice is { KeepsCrew: false, NeedsStillness: false, StormSeconds: 0, NeedsSecondLane: false, MostCrew: 0 }), name);
-                RequireSane((choice.StormSeconds == 0 || mode.Weather != null) && (!choice.NeedsStillness || glade.Clock != null) && (choice.MostCrew == 0 || choice.MostCrew >= choice.Crew), name);
-                RequireSane(!choice.HoldsToClock || (glade.Clock != null && choice.IsPeaceful && glades.Camp != null), name);
-                foreach (GladePriceRecord price in choice.Price)
-                {
-                    RequireSane(price.Amount >= 1 && price.Otherwise is null or { Amount: >= 1 }, name);
-                    RequireGood(price.Good, name);
-                    if (price.Otherwise is GoodAmount certain)
-                    {
-                        RequireGood(certain.Good, name);
-                    }
-                }
-
-                // A cart holds one Good only.
-                RequireSane(choice.LeastShare == 0 || (choice.LeastShare > 0 && glades.Survey != null && !choice.CanShare && choice.Price.Count == 1), name);
-                RequireSane(glades.Survey == null || (choice.Price.Count <= 1 && choice.Price.All(price => price.Amount <= glades.Survey.CartLoad && !(price.Otherwise?.Amount > glades.Survey.CartLoad))), name);
-            }
+            HashSet<DefinitionId> choices = [.. glade.Choices.Select(choice => choice.Id)];
+            ValidateChoices(mode, glades, glade.Choices, glade.Clock != null, name);
 
             // Every Side can answer it without fighting.
             RequireSane(glade.Choices.Any(choice => choice.IsPeaceful), name);
             RequireSane(glade.Clock is null || (glade.Clock is { Seconds: >= 0, WeatherCycles: >= 0 } clock && (glades.Survey != null || clock.Seconds + clock.WeatherCycles >= 1) && (!clock.AtStorm || mode.Weather != null) && clock.Leaves.All(choices.Contains)), name);
-            foreach (EventEffect effect in glade.AllEffects)
-            {
-                effect.RequireSane(name, mode);
-                foreach (BurdenRecord burden in effect.Burdens)
-                {
-                    burden.Relic?.RequireSane(name, mode);
-                }
-
-                RequireSane(effect.Units.All(unit => Units.Any(each => each.Id == unit && each.Hero == null)), name);
-                foreach (GoodAmount good in effect.Goods)
-                {
-                    RequireGood(good.Good, name);
-                }
-
-                if (effect is Events.Effects.OpenWay { Gate: DefinitionId gate })
-                {
-                    RequireSane(GetBuilding(gate).Gate != null, name);
-                }
-
-                if (effect is Events.Effects.SettleInGlade settle)
-                {
-                    BuildingRecord building = GetBuilding(settle.Building);
-                    RequireSane(building.WidthCells <= glade.WidthCells && building.DepthCells <= glade.DepthCells, name);
-                }
-            }
+            ValidateEffects(mode, glade.AllEffects, glade, name);
         }
+
+        ValidateParts(mode, glades);
     }
 
-    /// <summary>The Glades and Covers of <paramref name="glades"/> that are in <paramref name="world"/>; all of them when it isn't known.</summary>
-    private static GladesRecord? GladesIn(GladesRecord? glades, EnvironmentRecord? world) => glades == null || world == null ? glades : glades with
+    /// <summary>The Glades, Covers and parts of <paramref name="glades"/> that are in <paramref name="world"/>, all of them when it isn't known, with the Choices of the Factions in <paramref name="played"/>.</summary>
+    private static GladesRecord? GladesIn(GladesRecord? glades, EnvironmentRecord? world, IReadOnlySet<DefinitionId> played)
     {
-        Covers = [.. glades.Covers.Where(cover => cover.Environments.Count == 0 || cover.Environments.Contains(world.Id))],
-        Catalogue = [.. glades.Catalogue.Where(glade => glade.Environments.Count == 0 || glade.Environments.Contains(world.Id))],
-    };
+        if (glades == null)
+        {
+            return null;
+        }
+
+        bool IsThere(ValueList<DefinitionId> environments) => world == null || environments.Count == 0 || environments.Contains(world.Id);
+        ValueList<T> Local<T>(ValueList<T> parts)
+            where T : GladePartRecord => [.. parts.Where(part => IsThere(part.Environments))];
+        return glades with
+        {
+            Covers = [.. glades.Covers.Where(cover => IsThere(cover.Environments))],
+            Catalogue = [.. glades.Catalogue.Where(glade => IsThere(glade.Environments)).Select(glade =>
+                glade.Choices.All(choice => choice.Faction is not DefinitionId faction || played.Contains(faction)) ? glade : glade with { Choices = [.. glade.Choices.Where(choice => choice.Faction is not DefinitionId faction || played.Contains(faction))] })],
+            Parts = glades.Parts is GladePartsRecord parts ? parts with { Twists = Local(parts.Twists), Tenants = Local(parts.Tenants), Grounds = Local(parts.Grounds), Prizes = Local(parts.Prizes) } : null,
+        };
+    }
 
     /// <summary>What comes out of Glades and their Cover, and what a Choice costs where nobody has its first Good.</summary>
     private static IEnumerable<GoodAmount> GoodsOfGlades(GladesRecord? glades) => glades == null ? [] :
     [
         .. glades.Covers.SelectMany(cover => cover.Openings).Select(opening => opening.Gives).OfType<GoodAmount>(),
-        .. glades.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Goods),
-        .. glades.Catalogue.SelectMany(glade => glade.Choices).SelectMany(choice => choice.Price).Select(price => price.Otherwise ?? new GoodAmount(price.Good, price.Amount)),
+        .. glades.EveryEffect.SelectMany(effect => effect.Goods),
+        .. glades.EveryChoice.SelectMany(choice => choice.Price).Select(price => price.Otherwise ?? new GoodAmount(price.Good, price.Amount)),
     ];
 
     /// <summary>What stands in Glades, whether anybody may build it elsewhere or not.</summary>
     private static IEnumerable<DefinitionId> BuildingsOfGlades(GladesRecord? glades) => glades == null ? [] :
     [
         .. glades.Camp is GladeCampRecord camp ? [camp.Building] : Array.Empty<DefinitionId>(),
-        .. glades.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Buildings),
+        .. glades.EveryEffect.SelectMany(effect => effect.Buildings),
     ];
 
     /// <summary>The creatures and people that come out of Glades.</summary>
-    private static IEnumerable<DefinitionId> UnitsOfGlades(GladesRecord? glades) => glades == null ? [] : glades.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Units);
+    private static IEnumerable<DefinitionId> UnitsOfGlades(GladesRecord? glades) => glades == null ? [] : glades.EveryEffect.SelectMany(effect => effect.Units);
 
     /// <summary><paramref name="glades"/> asking only for <paramref name="goods"/>.</summary>
     private static GladesRecord? GladesWith(GladesRecord? glades, HashSet<DefinitionId> goods) => glades == null ? null : glades with
     {
         NamePrice = glades.NamePrice is GoodAmount name && goods.Contains(name.Good) ? name : null,
         Covers = [.. glades.Covers.Select(cover => cover with { Openings = [.. cover.Openings.Where(opening => opening.Price is not GoodAmount price || goods.Contains(price.Good))] })],
-        Catalogue = [.. glades.Catalogue.Select(glade => glade with { Choices = [.. glade.Choices.Select(choice => choice with { Price = [.. choice.Price.Select(price =>
-            goods.Contains(price.Good) || price.Otherwise is not GoodAmount certain ? price : new GladePriceRecord(certain.Good, certain.Amount))] })] })],
+        Catalogue = [.. glades.Catalogue.Select(glade => glade with { Choices = AskingFor(glade.Choices, goods) })],
+        Parts = glades.Parts is GladePartsRecord parts ? parts with { Tenants = [.. parts.Tenants.Select(tenant => tenant with { Choices = AskingFor(tenant.Choices, goods) })] } : null,
     };
+
+    private static ValueList<GladeChoiceRecord> AskingFor(ValueList<GladeChoiceRecord> choices, HashSet<DefinitionId> goods) => [.. choices.Select(choice => choice with { Price = [.. choice.Price.Select(price =>
+        goods.Contains(price.Good) || price.Otherwise is not GoodAmount certain ? price : new GladePriceRecord(certain.Good, certain.Amount))] })];
 
     private static void RequireSane(bool isSane, string owner)
     {

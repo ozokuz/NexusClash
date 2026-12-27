@@ -24,7 +24,7 @@ public sealed class EmptyCoatTests
     public void ItGoesWhereMostPeopleAreMissing()
     {
         Match match = TestPerils.Closed("empty_court");
-        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Cyan, 1, 1)]) { Glade = match.Glades[0] }, Coat(match));
+        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Cyan, 1, 1)]) { Glade = match.Glades[0] }, new HandOutRelic(Coat(match)));
         TestGlades.CutIn(match, Cyan, TestGlades.Workers(match, Cyan, 3));
         EntityId carrier = TestGlades.Workers(match, Cyan, 1)[0];
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.CarryBurden(Cyan, [carrier], match.Burdens[0].Id)).Rejection);

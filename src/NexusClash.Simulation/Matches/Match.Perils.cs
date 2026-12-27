@@ -219,7 +219,7 @@ public sealed partial class Match
                 return;
             }
 
-            if (work >= TicksOf(choice.Seconds) && CanStillChoose(glade, choice.Id, force.Side))
+            if (work >= TicksOf(SecondsOf(glade, choice)) && CanStillChoose(glade, choice.Id, force.Side))
             {
                 AnswerGlade(glade, choice, force.Side, partner: null);
                 glade.Forces.Clear();

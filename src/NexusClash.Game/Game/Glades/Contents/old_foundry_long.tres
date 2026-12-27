@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/KeepGuardianDefinition.cs" id="KeepGuardian"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/AskGoodsDefinition.cs" id="AskGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
 
 [sub_resource type="Resource" id="valves_price_0"]
 script = ExtResource("price")
@@ -33,6 +36,7 @@ Crew = 4
 Seconds = 90
 Price = [SubResource("valves_price_0")]
 Effects = [SubResource("valves_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="feed_price_0"]
 script = ExtResource("price")
@@ -106,6 +110,7 @@ Crew = 1
 Seconds = 20
 Price = [SubResource("burst_price_0")]
 Effects = [SubResource("burst_effect_0"), SubResource("burst_effect_1"), SubResource("burst_effect_2")]
+Manner = 2
 
 [sub_resource type="Resource" id="clock_end_0"]
 script = ExtResource("Blast")
@@ -148,6 +153,39 @@ Seconds = 60
 Price = [SubResource("lead_price_0")]
 Effects = [SubResource("lead_effect_0")]
 
+[sub_resource type="Resource" id="relieve_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "smelter"
+
+[sub_resource type="Resource" id="relieve_effects_1_parts_0_otherwise_0"]
+script = ExtResource("HoldUpBuildings")
+Whose = 0
+Count = 1
+Seconds = 60
+
+[sub_resource type="Resource" id="relieve_effects_1_parts_0"]
+script = ExtResource("AskGoods")
+Good = "metal"
+Amount = 50
+Otherwise = [SubResource("relieve_effects_1_parts_0_otherwise_0")]
+
+[sub_resource type="Resource" id="relieve_effects_1"]
+script = ExtResource("Repeat")
+On = 2
+Times = 4
+Parts = [SubResource("relieve_effects_1_parts_0")]
+
+[sub_resource type="Resource" id="relieve"]
+script = ExtResource("choice")
+Id = "relieve"
+DisplayName = "Relieve the shift"
+Description = "It checks a serial number and hands over. It is your Smelter, and never bursts. It still wants its old order: {Effects.1.Parts.0.Amount} Metal after each of the next {Effects.1.Times} Storms, for an address that is a lake now. What you don't pay holds up a building of yours for {Effects.1.Parts.0.Otherwise.0.Seconds} seconds."
+Crew = 1
+Seconds = 30
+Faction = "clankers"
+Manner = 1
+Effects = [SubResource("relieve_effects_0"), SubResource("relieve_effects_1")]
+
 [resource]
 script = ExtResource("1")
 Id = "old_foundry"
@@ -158,5 +196,7 @@ Description = "A foundry that makes plates for an order from long ago. The needl
 Sign = ExtResource("hum")
 Prop = ExtResource("old_foundry_prop")
 ClockText = "The boiler bursts: {Clock.AtEnd.0.Damage} damage within {Clock.AtEnd.0.Cells} cells, and all of the Cover burns. A rich Ore Deposit with {Clock.AtEnd.1.Yield} lies open then."
-Choices = [SubResource("valves"), SubResource("feed"), SubResource("door"), SubResource("burst"), SubResource("lead")]
+Choices = [SubResource("valves"), SubResource("feed"), SubResource("door"), SubResource("burst"), SubResource("lead"), SubResource("relieve")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("machine", "warm")
+Value = 1

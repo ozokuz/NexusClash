@@ -33,6 +33,7 @@ Crew = 3
 Seconds = 90
 Price = [SubResource("people_price_0")]
 Effects = [SubResource("people_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="cool_price_0"]
 script = ExtResource("price")
@@ -59,6 +60,7 @@ Crew = 4
 Seconds = 60
 Price = [SubResource("cool_price_0")]
 Effects = [SubResource("cool_effect_0"), SubResource("cool_effect_1")]
+Manner = 1
 
 [sub_resource type="Resource" id="engine_effect_0"]
 script = ExtResource("HandOut")
@@ -78,6 +80,7 @@ Description = "One of the crew carries it to your HQ in both arms, where it make
 Crew = 2
 Seconds = 40
 Effects = [SubResource("engine_effect_0"), SubResource("engine_effect_1")]
+Manner = 2
 
 [sub_resource type="Resource" id="push_effect_0"]
 script = ExtResource("OpenDeposit")
@@ -121,3 +124,5 @@ Prop = ExtResource("courier_ship_prop")
 ClockText = "The engine bursts: {Clock.AtEnd.0.Damage} damage within {Clock.AtEnd.0.Cells} cells. The {Clock.AtEnd.1.Count} got out in time and walk to the nearest base that isn't of who opened the Glade."
 Choices = [SubResource("people"), SubResource("cool"), SubResource("engine"), SubResource("push")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("machine", "warm", "people")
+Value = 1

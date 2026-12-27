@@ -14,7 +14,7 @@ Three rules hold everywhere:
 
 What a player sees, clicks and risks, from the first glimpse to the last crate. The numbers are in `long_combined_glades.tres` and `short_economy_glades.tres`.
 
-Built so far: how a Glade works in both modes, the Covers Thicket, Rockfall, Salt crust and Old wall, all seven Quiet Glades ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)), and all nine Perilous Glades with their creatures and clocks ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)), and all seven Forbidden Glades with the four Ruins and four Relics ([ADR 0045](../../adr/0045-a-relic-and-a-ruin-are-data-made-of-powers.md)).
+Built so far: how a Glade works in both modes, the Covers Thicket, Rockfall, Salt crust and Old wall, all seven Quiet Glades ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)), and all nine Perilous Glades with their creatures and clocks ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)), and all seven Forbidden Glades with the four Ruins and four Relics ([ADR 0045](../../adr/0045-a-relic-and-a-ruin-are-data-made-of-powers.md)). About half of the Quiet and Perilous Glades are put together from parts, with Twists ([Combining contents](#combining-contents)), and the Clankers and Blackquill have Choices of their own ([Glades and Factions](#glades-and-factions)).
 
 ### The Cover
 
@@ -494,6 +494,8 @@ Some Factions look at a Glade and see something the others don't. Each gets one 
 | Lingering | The Colony That Was You | *Move in, properly:* their Ghosts possess the ruins, and the whole dead base stands up and walks home. It takes one trip, and then it is only bricks |
 | Nullborn | Any Glade | *Eat it:* contents, danger, Deposits and all, for a lot of Void. A Rift stays behind. No reward, no Relic, no story. The other Sides find a hole where the fun was |
 
+**As it is built:** of these Factions only the Clankers and Blackquill can be played yet, and both have their Choice in both modes. The others get theirs with the Faction. The Clankers pay their old order in parts: Metal after each of four Storms, or once a minute in Short Economy. In Long Combined there are no market prices, so no merchant talks to a Blackquill that took the page.
+
 Living Factions meet their **own** people in The Colony That Was You. The ruin uses the building models the game already has, with a faded colour and holes in the roof. It is the cheapest good Glade in the list.
 
 ## Combining contents
@@ -527,6 +529,16 @@ One changed rule per Glade, shown in the panel when you open it.
 - **Wrong stone:** one of the standing stones has fallen over. You see it lying there. Count again.
 - **Moved in:** a second, smaller danger lives here too. The Weaver above the Kettle Spring. Solving one changes the other, because steam and webs don't mix.
 - **Good neighbours:** a neutral settlement lives next to it and watches. Gentle Choices give Renown, rude ones cost it.
+
+**As it is built** ([ADR 0048](../../adr/0048-a-glade-is-put-together-from-parts-by-one-set-of-rules.md)): half of all Quiet and Perilous Glades are put together, and two thirds of those have a Twist. The others are whole, as this page tells them. All numbers are in `Game/Glades/Parts/`.
+
+- **Long Combined** has all seven Twists. **Short Economy** has four: it has no Weather to wait for, no lanes that could close, and everybody goes to the same Glade, so there is no twin.
+- **Ground** is in Long Combined only. In Short Economy nobody works a Deposit without a Claim.
+- **Twins** are near the HQs of two rivals, one each. In a match of three somebody would be left over, so there are none.
+- **It closes** once. The Cover waits until nobody is in the lane. Whoever is inside then cuts a way out, or stays.
+- **Moved in** brings a weaver above, two standing dead or three hungry robbers. They slow all work down, and have Choices of their own that leave the others. Creatures of two kinds never share a Glade, so nobody moves in with the Lamp Mother.
+- **The Prize** goes to the first who answers in Long Combined, where one crew can answer often, and to every party in Short Economy.
+- **Not built:** Blue ice, Fogbank and Dune, which no world has as a Cover. So rule 2 is about Salt, which neither water nor plants stand.
 
 ### Rules that keep it sensible
 

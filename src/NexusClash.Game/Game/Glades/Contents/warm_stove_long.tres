@@ -36,6 +36,7 @@ CanShare = true
 TalksTo = "trappers"
 Price = [SubResource("gift_price_0")]
 Effects = [SubResource("gift_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="move_in_effect_0"]
 script = ExtResource("SettleInGlade")
@@ -75,6 +76,7 @@ Crew = 4
 Seconds = 60
 CanShare = true
 Effects = [SubResource("strip_effect_0"), SubResource("strip_effect_1")]
+Manner = 2
 
 [sub_resource type="Resource" id="clock"]
 script = ExtResource("clock")
@@ -93,3 +95,5 @@ Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("gift"), SubResource("move_in"), SubResource("strip")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("warm", "people")
+Value = 1

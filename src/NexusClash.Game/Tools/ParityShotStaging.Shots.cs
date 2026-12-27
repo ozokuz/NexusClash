@@ -289,6 +289,7 @@ public static partial class ParityShotStaging
         .. GladeStaging.Shots,
         .. GladeReachStaging.Shots,
         .. PerilStaging.Shots,
+        .. CombinedGladeStaging.Shots,
         .. LongEventStaging.Shots,
         .. PeoplesStaging.Shots,
         MineralPlanetStaging.SetupShot,

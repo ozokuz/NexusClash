@@ -39,6 +39,7 @@ Crew = 1
 Seconds = 180
 KeepsCrew = true
 Effects = [SubResource("names_effect_0"), SubResource("names_effect_1"), SubResource("names_effect_2")]
+Manner = 1
 
 [sub_resource type="Resource" id="work_price_0"]
 script = ExtResource("price")
@@ -61,6 +62,7 @@ Crew = 1
 Seconds = 10
 Price = [SubResource("work_price_0")]
 Effects = [SubResource("work_effect_0")]
+Manner = 2
 
 [sub_resource type="Resource" id="bury_price_0"]
 script = ExtResource("price")
@@ -91,6 +93,7 @@ Crew = 4
 Seconds = 90
 Price = [SubResource("bury_price_0")]
 Effects = [SubResource("bury_effect_0"), SubResource("bury_effect_1"), SubResource("bury_renown")]
+Manner = 1
 
 [sub_resource type="Resource" id="bell_effect_0"]
 script = ExtResource("EndRepeats")
@@ -128,6 +131,7 @@ Crew = 0
 Seconds = 30
 Fighters = 1
 Effects = [SubResource("bell_effect_0"), SubResource("bell_effect_1"), SubResource("bell_effect_2"), SubResource("bell_effect_3")]
+Manner = 2
 
 [sub_resource type="Resource" id="clock_end_0_task"]
 script = ExtResource("task")
@@ -176,3 +180,4 @@ Prop = ExtResource("roll_call_prop")
 ClockText = "With the first Storm after {Clock.Seconds} seconds the bell rings. From then on {Clock.AtEnd.0.Count} dead stand in the doors of the nearest base for {Clock.AtEnd.1.Parts.0.Task.Seconds} seconds after each Storm. They don't fight."
 Choices = [SubResource("names"), SubResource("work"), SubResource("bury"), SubResource("bell")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("dead")
