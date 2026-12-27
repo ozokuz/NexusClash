@@ -451,6 +451,7 @@ internal sealed class HostViewSync
             }
 
             deposits.RemoveAt(i);
+            _nodes.Entities.Remove(deposit);
             if (GodotObject.IsInstanceValid(deposit))
             {
                 deposit.GetParent()?.RemoveChild(deposit);

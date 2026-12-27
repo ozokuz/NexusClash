@@ -147,7 +147,7 @@ All shared recipes, for Long Combined. Numbers show proportions, not balance. Me
 4 Wood -> Sawmill -> 4 Planks + 1 Sawdust
 2 Clay + 1 Coal -> Brickworks -> 3 Bricks
 2 Clay + 2 Sawdust -> Brickworks -> 2 Bricks
-1 Slag + 1 Coal -> Brickworks -> 2 Bricks
+3 Slag + 1 Coal -> Brickworks -> 2 Bricks
 2 Ore + 2 Wood -> Smelter -> 2 Metal + 1 Slag
 2 Ore + 1 Coal -> Smelter -> 2 Metal + 1 Slag
 1 Metal + 2 Planks -> Toolmaker -> 1 Tools
@@ -185,7 +185,7 @@ All shared recipes, for Long Combined. Numbers show proportions, not balance. Me
 3 Water -> Hothouse -> 1 Herbs
 ```
 
-The Glassworks, the Steelworks and the Brickworks with Slag take as much Gas or Sulphur as Coal. A Gas rig on a vent gives 4 Gas a batch, for nothing. Without those fuels, the Mineral Planet could make no Glass and no Steel, and so no Nexus Core. Clay Bricks are only for Coal and Sawdust, as there is no Clay on that planet.
+The Glassworks, the Steelworks and the Brickworks with Slag take as much Gas or Sulphur as Coal. With Gas or Sulphur, though, the Brickworks needs only 1 Slag instead of 3, because on the Mineral Planet Slag is all there is to make Bricks from. A Gas rig on a vent gives 4 Gas a batch, for nothing. Without those fuels, the Mineral Planet could make no Glass and no Steel, and so no Nexus Core. Clay Bricks are only for Coal and Sawdust, as there is no Clay on that planet.
 
 ### What every Good is for
 
@@ -600,7 +600,7 @@ As built, Long Combined has Slag Bricks, Sawdust Bread, Charcoal, Brandy as Medi
 The heap behind the Smelter, ground up, pressed and fired again. Your Town is now made of waste, and it looks quite good.
 
 ```chain
-1 Slag + 1 Coal -> Brickworks -> 2 Bricks
+3 Slag + 1 Coal -> Brickworks -> 2 Bricks
 ```
 
 - **Instead of:** Clay.
