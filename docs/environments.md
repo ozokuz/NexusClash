@@ -88,7 +88,7 @@ Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns 
 
 ### Look at it
 
-Add the world to `Tools/WorldLookStaging.cs`, then run `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play`, `spent` (half of the Deposits used up), `cliffs` or `crystal` (a Crystal Deposit by the edge), for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--quality=low` or `high` shows another graphics quality, and `--measure=120` also prints what a frame costs.
+Add the world to `Tools/WorldLookStaging.cs`, then run `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play`, `spent` (half of the Deposits used up), `cliffs`, `high` (trees on high ground in explored Fog of war) or `crystal` (a Crystal Deposit by the edge), for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--quality=low` or `high` shows another graphics quality, and `--measure=120` also prints what a frame costs.
 
 Start with `near`, `far` and `edge`, beside the diorama of the world. Then look at `play` for whether Units, health bars and the edge of the Map are easy to see, at `cliffs`, at `map` for bare or crowded spots, and at `far` once more at Low.
 
