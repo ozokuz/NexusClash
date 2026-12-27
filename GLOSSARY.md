@@ -631,6 +631,10 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
 
+**Quick cast**:
+A setting that has the key of a **Hero** ability cast it at the cursor, *on press* or *on release*, instead of aiming it for a click. There is one value for everything; a Hero can have its own, and so can each ability.
+_Avoid_: Smart cast, instant cast
+
 **Trap**:
 What a **Hero** such as **Skitch the Taxman** lays on the ground for the first enemy **Unit** that comes near. Only its **Team** sees it until it goes off.
 _Avoid_: Mine, bomb (that sticks to a **Unit**)

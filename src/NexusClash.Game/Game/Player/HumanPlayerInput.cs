@@ -227,7 +227,7 @@ public sealed partial class HumanPlayerInput : Node
 
         if (ChoosingAbility != null && keys.IndexIn(GameActions.CommandGroups, press) is int choice and >= 0)
         {
-            return Choose(choice);
+            return Choose(choice, press);
         }
 
         if (LiveBuildKeys.IsBuilding && keys.IndexIn(GameActions.PickBuilding, press) is int building and >= 0)
@@ -247,7 +247,7 @@ public sealed partial class HumanPlayerInput : Node
             {
                 if (GameActions.OfAbility(slot) is GameAction ability && keys.Has(ability, press))
                 {
-                    return UseAbility(slot);
+                    return UseAbility(slot, press);
                 }
             }
         }

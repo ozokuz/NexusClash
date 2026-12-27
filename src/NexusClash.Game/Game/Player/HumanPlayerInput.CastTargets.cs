@@ -52,7 +52,9 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>Makes choice <paramref name="number"/>, from 1, of the ability that asks for one, then casts or aims it; false when none asks or it offers no such choice.</summary>
-    public bool Choose(int number)
+    public bool Choose(int number) => Choose(number, default);
+
+    private bool Choose(int number, Binding press)
     {
         if (ChoosingAbility is not AbilitySlot slot || SelectedHero() is not UnitView hero || AbilityOf(hero, slot) is not AbilityDefinition ability
             || number < 1 || number > ChoiceNamesOf(hero, ability).Count)
@@ -60,7 +62,7 @@ public sealed partial class HumanPlayerInput
             return false;
         }
 
-        CastOrAim(hero, slot, ability, number);
+        CastOrAim(hero, slot, ability, number, press);
         return true;
     }
 
