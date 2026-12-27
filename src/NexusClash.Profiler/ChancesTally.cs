@@ -17,7 +17,7 @@ internal sealed class ChancesTally(SideId[] sides)
     private static readonly HashSet<MatchOrderKind> _otherOrders =
     [
         MatchOrderKind.OpenGlade, MatchOrderKind.ListenAtGlade, MatchOrderKind.SendSurvey, MatchOrderKind.ForceGlade, MatchOrderKind.ChooseInGlade, MatchOrderKind.CarryBurden, MatchOrderKind.UseBurden,
-        MatchOrderKind.SendEnvoy, MatchOrderKind.AskFavour, MatchOrderKind.CallTruce, MatchOrderKind.PostGuardian, MatchOrderKind.UseRelic, MatchOrderKind.BuyClaim,
+        MatchOrderKind.SendEnvoy, MatchOrderKind.AskFavour, MatchOrderKind.CallTruce, MatchOrderKind.PostGuardian, MatchOrderKind.UseRelic, MatchOrderKind.BuyClaim, MatchOrderKind.MakeOffer,
     ];
 
     private static readonly HashSet<MatchOrderKind> _eventOrders =

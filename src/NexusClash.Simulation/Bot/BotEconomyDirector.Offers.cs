@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// How a Bot answers offers, simply: yes when it gets a little more than it gives, by <see cref="Match.ValueTo"/>, and can spare it, and to nobody who
-/// robbed it lately. Its spare places in a Shelter it gives for nothing. It makes no offers of its own, and builds no Market Post.
+/// robbed it lately. Its spare places in a Shelter it gives for nothing. The only offers it makes are about Glades (<see cref="Field.GladeDirector"/>), and it builds no Market Post.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
