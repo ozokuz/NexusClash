@@ -37,7 +37,7 @@ COLORS.update({
     "deadwood": "5f4d4c", "deadwoodlight": "75615d",
 })
 GLOW.update({"spire": "8a55f0", "spirelight": "b592ff", "spiredark": "6236c4", "splinterviolet": "a274ff",
-             "ridgecrystal": "8646f2", "ridgecrystallight": "9f5fff", "ridgecrystaldark": "6a30d8"})
+             "ridgecrystal": "7436ee", "ridgecrystallight": "8f52ff", "ridgecrystaldark": "4e20c4"})
 
 
 def shade(names, rnd, part=None, by_height=True):
