@@ -94,6 +94,9 @@ public static partial class ParityUiStaging
             case "screen_field_guide_glade_signs":
                 OpenFieldGuideAt(title, "Glade signs: two");
                 break;
+            case "screen_field_guide_odd_signs":
+                OpenFieldGuideAt(title, "Glade signs: something");
+                break;
             case "screen_field_guide_map_events":
                 OpenFieldGuideAt(title, "Map events");
                 break;

@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -228,6 +229,41 @@ public sealed class GladeHudTests
     }
 
     private Unit[] Workers(EntityId[] ids) => [.. ids.Select(id => _match.GetUnits(SideId.Cyan).Single(unit => unit.Id == id)).Where(unit => unit.Type == UnitIds.Worker)];
+
+    [TestCase]
+    public async Task ALongCardStaysAboveTheBuildBarWithItsChoicesInReach()
+    {
+        Begin("short_economy");
+        foreach (EntityId each in _match.Simulation!.GladesWith(GladeDanger.Quiet))
+        {
+            _match.Simulation.StageGlade(each, new("stuck_merchant"), new() { Twist = new("moved_in"), Tenant = new("pickpockets"), Prize = new("lost_purse"), Hint = new("strange_tracks") });
+        }
+
+        _nav.PlayerInput.PickGlade(GladeStaging.StageCall(_match, isTurn: true).Id);
+        await Frames(3);
+        AssertThat(Card.Story).IsNotEmpty();
+        AssertThat(Card.Lowest).IsLess(_nav.Hud!.BuildBar.Panel.GetGlobalRect().Position.Y);
+
+        // One of its own, as the HUD would give its card the whole room again.
+        GladeCard tight = GD.Load<PackedScene>("res://Game/Ui/Hud/Glades/glade_card.tscn").Instantiate<GladeCard>();
+        _nav.AddChild(tight);
+        tight.Lowest = tight.GlobalPosition.Y + 260f;
+        tight.Bind(_match, _nav.PlayerInput);
+        await Frames(6);
+        AssertThat(tight.Story).IsEmpty();
+        AssertThat(tight.Changes).Contains("robbers");
+        AssertThat(tight.GetGlobalRect().End.Y).IsLessEqual(tight.Lowest);
+        AssertThat(tight.Choices.Any(row => row.ChooseButton.IsVisibleInTree() && tight.GetGlobalRect().Encloses(row.ChooseButton.GetGlobalRect()))).IsTrue();
+    }
+
+    private async Task Frames(int count)
+    {
+        SceneTree tree = _host!.GetTree();
+        for (int frame = 0; frame < count; frame++)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        }
+    }
 
     private void Begin(string mode, int mapSeed = 4242)
     {

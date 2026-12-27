@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
@@ -26,10 +27,11 @@ public sealed partial class ArenaHudController
     private void MakeRoomForGlades()
     {
         _gladeCard.LookAsked += LookAt;
+        _gladeCard.TightChanged += PlaceGladeCard;
         _eventCard.ItemRectChanged += PlaceGladeCard;
         _eventCard.VisibilityChanged += PlaceGladeCard;
         _gladeCard.VisibilityChanged += PlaceEventCard;
-        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard, _weather.Board })
+        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard, _weather.Board, _ticker.Panel, _buildBar.Panel, _rivals.Panel })
         {
             panel.ItemRectChanged += PlaceGladeCard;
             panel.VisibilityChanged += PlaceGladeCard;
@@ -57,8 +59,8 @@ public sealed partial class ArenaHudController
     private void PlaceGladeCard()
     {
         bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
-        _gladeCard.CustomMinimumSize = new Vector2(isAtSide && !_offerCard.Visible ? WidthBesideWeather() : GladeCardWidth, 0f);
-        _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : _gladeCard.GetViewportRect().Size.Y - EffectsGap;
+        _gladeCard.CustomMinimumSize = new Vector2(!isAtSide ? WidthBesideRivals() : _offerCard.Visible ? GladeCardWidth : WidthBesideWeather(), 0f);
+        _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : TopOfBottomBars() - EffectsGap;
         _gladeCard.Fit();
         _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
         if (isAtSide)
@@ -71,6 +73,14 @@ public sealed partial class ArenaHudController
         Rect2 above = _eventCard.GetGlobalRect();
         MoveTo(_gladeCard, _eventCard.Visible ? new Vector2(above.Position.X, above.End.Y + EffectsGap) : BelowStockpileBar(above.Position, _gladeCard));
     }
+
+    /// <summary>Where the build bar begins, or the Market's news above it, or the edge of the screen without either.</summary>
+    private float TopOfBottomBars() => new Control[] { _ticker.Panel, _buildBar.Panel }.Where(bar => bar.IsVisibleInTree()).Select(bar => bar.GetGlobalRect().Position.Y).Append(_gladeCard.GetViewportRect().Size.Y).Min();
+
+    /// <summary>Wider only when its texts don't fit, as it lies over the middle of the Map there.</summary>
+    private float WidthBesideRivals() => _gladeCard.IsTight && _rivals.Panel.Visible
+        ? Mathf.Clamp(_rivals.Panel.GetGlobalRect().Position.X - _gladeCard.GlobalPosition.X - EffectsGap, GladeCardWidth, WideGladeCardWidth)
+        : GladeCardWidth;
 
     /// <summary>As wide as it can be without lying over the Weather's forecast, which stands at the top of the middle during an Omen.</summary>
     private float WidthBesideWeather() => _weather.Board.Visible

@@ -149,7 +149,7 @@ public static class MatchSettingsDescriptions
 
     public static TooltipContent GladeDangers(GladeDangers dangers) => dangers switch
     {
-        Simulation.Definitions.GladeDangers.OnlyQuiet => Tooltip("Only Quiet", "One white stone at every Glade. No creature comes out, and no clock runs."),
+        Simulation.Definitions.GladeDangers.OnlyQuiet => Tooltip("Only Quiet", "One white stone at every Glade. Nothing in there looks for a fight, and no clock runs."),
         Simulation.Definitions.GladeDangers.NoForbidden => Tooltip("No Forbidden", "One or two white stones. Nothing that somebody opens changes the match for everybody."),
         _ => Tooltip("All", "One, two or three white stones, and one or two Glades that change the match for everybody."),
     };

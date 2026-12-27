@@ -20,13 +20,14 @@ public sealed partial class FieldGuide
     private static Page[] WildPages() =>
     [
         new("Glades",
-            "Behind a thick Cover lie Glades, with something inside that nobody has seen for a long time. White stones at the edge say how dangerous each is. One stone: nothing in there bites. Two: something begins once it is open, and a clock runs. Three: opening it changes the whole Map, and everybody hears who did it.\n\n"
+            "Behind a thick Cover lie Glades, with something inside that nobody has seen for a long time. White stones at the edge say how dangerous each is. One stone: nothing in there looks for a fight. Two: something begins once it is open, and a clock runs. Three: opening it changes the whole Map, and everybody hears who did it.\n\n"
             + "In Long Combined, click a Glade for its card. A Worker who listens at the edge for {Colony.Glades.ListenSeconds} seconds hears a sign. Then open a lane, pitch a Camp inside, and have brought what a Choice costs. The first bar that is full wins.\n\n"
             + "In Short Economy Glades are called, one at a time. Send one party with a loaded cart. The first {Market.Glades.Survey.MostAnswers} to arrive choose in that order and pay from the cart.\n\n"
             + "You can also leave a Glade shut. Some are better that way.",
             "Glades"),
-        .. new[] { (GladeDanger.Quiet, "Glades", "one white stone", "Nothing in there bites. These tell you what to bring."), (GladeDanger.Perilous, "GladeCalled", "two white stones", "Think about who lives nearest before you open one: the clock doesn't ask who did."), (GladeDanger.Forbidden, "GladeBehindRocks", "three white stones", "No bird sings at any of them. Listen for what is there instead.") }
+        .. new[] { (GladeDanger.Quiet, "Glades", "one white stone", "Nothing in there looks for a fight. These tell you what to bring."), (GladeDanger.Perilous, "GladeCalled", "two white stones", "Think about who lives nearest before you open one: the clock doesn't ask who did."), (GladeDanger.Forbidden, "GladeBehindRocks", "three white stones", "No bird sings at any of them. Listen for what is there instead.") }
             .SelectMany(each => InParts($"Glade signs: {each.Item3}", each.Item2, $"{each.Item4} A sign belongs to the place, and rivals can hear it as well.", SignsOf(each.Item1), 4)),
+        .. InParts("Glade signs: something is different", "GladeCalled", "Some Glades aren't as they usually are. One more sign says so, and never what it is: it can mean more than one thing. Leave room in your plan.", OddSigns(), 4),
         new("What comes out of Glades",
             "A creature does one thing, and its tooltip says what. Most don't look for a fight. Some can be fed, led away or sent home, which is cheaper than an army, and a few would stay with you.\n\n"
             + "Some things take both arms to carry. A Worker brings them home slowly and drops them when hurt, and then they are anybody's.\n\n"
@@ -59,6 +60,10 @@ public sealed partial class FieldGuide
     /// <summary>What can be heard at a Glade with that many stones, each once and by name.</summary>
     private static IEnumerable<string> SignsOf(GladeDanger danger) => MatchConfig.AvailableModes.SelectMany(mode => mode.Glades?.Catalogue ?? []).Where(glade => glade.Danger == danger)
         .Select(glade => glade.Sign).OfType<GladeSignDefinition>().DistinctBy(sign => sign.Id).OrderBy(sign => sign.DisplayName, StringComparer.Ordinal).Select(sign => $"{sign.DisplayName}: {sign.Meaning}");
+
+    /// <summary>What tells that a Glade has a Twist, which never says which.</summary>
+    private static IEnumerable<string> OddSigns() => MatchConfig.AvailableModes.SelectMany(mode => mode.Glades?.Parts?.Hints ?? []).Select(hint => hint.Sign).OfType<GladeSignDefinition>()
+        .DistinctBy(sign => sign.Id).OrderBy(sign => sign.DisplayName, StringComparer.Ordinal).Select(sign => $"{sign.DisplayName}: {sign.Meaning}").Append("A stone in the grass: One white stone stands, and one lies beside it. Count again.");
 
     /// <summary>"Races: The Grain Fair, …" for each kind. Of a story only the first event is named.</summary>
     private static IEnumerable<string> EventsByKind()

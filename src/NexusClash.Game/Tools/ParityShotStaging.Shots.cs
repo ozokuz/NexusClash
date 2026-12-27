@@ -311,6 +311,7 @@ public static partial class ParityShotStaging
         "screen_field_guide_short_economy",
         "screen_field_guide_glades",
         "screen_field_guide_glade_signs",
+        "screen_field_guide_odd_signs",
         "screen_field_guide_map_events",
         "screen_field_guide_what_can_come",
         "screen_field_guide_neighbours",

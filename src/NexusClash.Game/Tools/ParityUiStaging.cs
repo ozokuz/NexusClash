@@ -72,6 +72,7 @@ public static partial class ParityUiStaging
             case "screen_field_guide_short_economy":
             case "screen_field_guide_glades":
             case "screen_field_guide_glade_signs":
+            case "screen_field_guide_odd_signs":
             case "screen_field_guide_map_events":
             case "screen_field_guide_what_can_come":
             case "screen_field_guide_neighbours":

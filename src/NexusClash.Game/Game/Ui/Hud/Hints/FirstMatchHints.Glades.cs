@@ -37,7 +37,7 @@ public sealed partial class FirstMatchHints
             if (glade is { Danger: GladeDanger danger, Content: null } && IsNew(WhiteStones))
             {
                 Explain(WhiteStones, "The first white stones",
-                    $"Old stones at the edge of a Glade say how dangerous it is, and here {((int)danger == 1 ? "stands one" : $"stand {(int)danger}")}. One: nothing in there bites. Two: something begins once it is open. Three: it changes the whole Map.{(rules.ListenSeconds > 0 ? $" Click it for its card. A Worker who listens at the edge for {rules.ListenSeconds} seconds hears more. You can also leave it shut." : string.Empty)}");
+                    $"Old stones at the edge of a Glade say how dangerous it is, and here {((int)danger == 1 ? "stands one" : $"stand {(int)danger}")}. One: nothing in there looks for a fight. Two: something begins once it is open. Three: it changes the whole Map.{(rules.ListenSeconds > 0 ? $" Click it for its card. A Worker who listens at the edge for {rules.ListenSeconds} seconds hears more. You can also leave it shut." : string.Empty)}");
             }
 
             if (rules.Camp is GladeCampDefinition camp && glade is { IsOpen: true, Content.IsOver: false } && IsNew(GladeOpen))
