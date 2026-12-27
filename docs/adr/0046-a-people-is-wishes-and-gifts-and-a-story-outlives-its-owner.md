@@ -22,7 +22,9 @@ The neutral peoples of Long Combined ([map events](../ideas/modes/map-events.md#
 
 **A story is state of the match, not of an event.** `StoryRules` makes a `Story`, which is called into being by the Call of its first event and turned by the Close of each. It says which event is next and hands its own knowledge to that event's contest (`IEventHost.StoryAs<T>`). The later steps are no cards of the **Deck**: they take the place of the next card when it is their turn, and come last when the deck runs out. `Story.Leave` tells it that a Side is out, and each story has an ending without an owner.
 
-**What a story knows and players don't, it keeps.** A view has its notes (which event, what was done, by whom) and what lies on the ground. #213's second part needs this for the Heir, who is real or not from the start.
+**What a story knows and players don't, it keeps.** A view has its notes (which event, what was done, by whom) and what lies on the ground. The Heir is real or not from the start, and only the Story knows. A clue goes into the view of the one Side whose Worker was there, and of nobody who watches.
+
+**What a story does between its events is a rule that asks the story.** Taxes, rent, a guest at the table, plots nobody may build on and Workers who are away last for cycles, not for one event. The rule they change asks the `Story`, as a rule asks a people for its gift. So the match has no list of stories, and a story that is over changes nothing.
 
 We rejected a small script for each people, with free access to the match: six of them would have been six ways to forget the Keyframe. We also rejected making the wishes Map events of their own, as a match has one event at a time and a wish is there in every cycle.
 
@@ -32,3 +34,4 @@ We rejected a small script for each people, with free access to the match: six o
 - A people that wants a Good nobody has, or lives in another world, isn't drawn.
 - A wish that has to look at the world while a cycle runs needs state of its own on `PeopleState`, as the court, the truce and the circus have.
 - A story takes one card's place in the Deck, and a match has one at most.
+- A mode decides how often it tells a story and until which card one may begin. A match too short for all three steps has none, since half a tale is worse than none.

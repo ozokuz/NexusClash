@@ -36,6 +36,9 @@ internal sealed class LongEventState(int sides)
     /// </summary>
     public int[] Renown { get; } = new int[sides];
 
+    /// <summary>Until when nobody from outside comes (<see cref="IEventHost.KeepAway"/>).</summary>
+    public long NobodyComesUntil { get; set; }
+
     public List<PeaceRing> Rings { get; } = [];
 
     /// <summary>Who stands in the white stones and is under their protection, in Unit id order.</summary>
@@ -83,6 +86,9 @@ internal sealed class LongEventState(int sides)
 
     public void Walk(IStateWalker walker)
     {
+        long until = NobodyComesUntil;
+        walker.Walk(ref until);
+        NobodyComesUntil = until;
         for (int i = 0; i < Renown.Length; i++)
         {
             walker.Walk(ref Renown[i]);

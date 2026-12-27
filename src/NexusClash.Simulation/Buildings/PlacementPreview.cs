@@ -264,7 +264,8 @@ public static class PlacementPreview
             return PlacementRejection.BlockedByBuilding;
         }
 
-        if (view.Events is MapEventsView events && events.Grounds.Any(ground => FootprintsOverlap(position, halfX, halfZ, ground.Position, ground.Size)))
+        if (view.Events is MapEventsView events
+            && (events.Grounds.Any(ground => FootprintsOverlap(position, halfX, halfZ, ground.Position, ground.Size)) || events.Story?.Plots.Any(plot => FootprintsOverlap(position, halfX, halfZ, plot.Center, plot.Size)) == true))
         {
             return PlacementRejection.BlockedByBuilding;
         }

@@ -19,13 +19,17 @@ public abstract record StoryRules(DefinitionId Id, DefinitionId First, int Least
     /// <summary>The Units that live in the match between its steps.</summary>
     internal virtual IEnumerable<DefinitionId> Units => [];
 
+    /// <summary>The buildings it puts up.</summary>
+    internal virtual IEnumerable<DefinitionId> Buildings => [];
+
     /// <summary>The story before anything happened: what a Keyframe is read into, too.</summary>
     internal abstract Story Create();
 
-    internal void RequireSane(string owner, MapEventsRecord events)
+    internal void RequireSane(string owner, MatchModeRecord mode)
     {
+        MapEventsRecord events = mode.Events!;
         HashSet<DefinitionId> cards = [First, .. Later];
-        bool isSane = LeastBetween >= 1 && MostBetween >= LeastBetween && AreNumbersSane && events.Open != null;
+        bool isSane = LeastBetween >= 1 && MostBetween >= LeastBetween && IsSaneIn(mode);
         foreach (DefinitionId card in cards)
         {
             isSane &= events.Get(card) is { Kind: MapEventKind.Chain, Returns: 0 };
@@ -37,5 +41,6 @@ public abstract record StoryRules(DefinitionId Id, DefinitionId First, int Least
         }
     }
 
-    private protected abstract bool AreNumbersSane { get; }
+    /// <summary>True when its numbers make sense and <paramref name="mode"/> has what it is about.</summary>
+    private protected abstract bool IsSaneIn(MatchModeRecord mode);
 }

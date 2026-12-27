@@ -47,7 +47,6 @@ public sealed partial class Match
         }
 
         TickRivers();
-        Foresee();
         TickCourts();
         TickTruces();
         TickShows();

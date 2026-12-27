@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_company.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_shop.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "company_shop"
+DisplayName = "Company Shop"
+Description = "Small, with a large window to the side of your HQ."
+MaxHp = 150
+FootprintCells = Vector2i(2, 2)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

@@ -271,9 +271,9 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>True over the Exchange, a landing or a ground for events. Everyone knows where they are.</summary>
+    /// <summary>True over the Exchange, a landing, a ground for events or a plot of the Company. Everyone knows where they are.</summary>
     private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
-        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)) || OverlapsEventGround(center, halfX, halfZ);
+        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)) || OverlapsEventGround(center, halfX, halfZ) || OverlapsPlot(center, halfX, halfZ);
 
     /// <summary>True for a building on posts, which shares its ground with everything but another roof.</summary>
     internal static bool IsRoof(BuildingRecord record) => record.KnowHow?.Roof != null;

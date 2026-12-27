@@ -154,6 +154,23 @@ public static partial class MatchViewCodec
         writer.Write(story.Owner ?? SideId.Neutral);
         writer.Write(story.Unit);
         writer.Write(story.Hungry);
+        WriteAll(writer, story.Sides, side =>
+        {
+            writer.Write(side.Titles);
+            writer.Write(side.TaxPaid);
+            writer.Write(side.TaxGot);
+            writer.Write(side.Hired);
+            writer.Write(side.Rent);
+        });
+        WriteAll(writer, story.Plots, plot =>
+        {
+            writer.Write(plot.Land);
+            writer.Write(plot.Center);
+            writer.Write(plot.Holder ?? SideId.Neutral);
+            writer.Write(plot.Cells);
+        });
+        writer.Write(story.HasCrowns);
+        writer.WriteOptional(story.Foreseen);
     }
 
     private static StoryView? ReadStory(PacketReader reader) => !reader.ReadBool() ? null : new StoryView(
@@ -163,7 +180,13 @@ public static partial class MatchViewCodec
         ReadAll(reader, () => new StoryNote(reader.ReadDefinitionId(), (StoryDeed)reader.ReadInt32(), SideOrNobody(reader.ReadOwner()))),
         SideOrNobody(reader.ReadOwner()),
         reader.ReadEntityId(),
-        reader.ReadInt32());
+        reader.ReadInt32())
+    {
+        Sides = ReadAll(reader, () => new StorySideView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())),
+        Plots = ReadAll(reader, () => new StoryPlotView(reader.ReadSide(), reader.ReadVector3(), SideOrNobody(reader.ReadOwner()), reader.ReadInt32())),
+        HasCrowns = reader.ReadBool(),
+        Foreseen = reader.ReadOptionalDefinitionId(),
+    };
 
     private static SideId? SideOrNobody(SideId side) => side == SideId.Neutral ? null : side;
 

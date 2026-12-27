@@ -40,7 +40,8 @@ public sealed class ProductionWebTests
             DefinitionId[] offered = [.. _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id, world).Recipes.Select(recipe => recipe.Id)];
             ProductionWeb web = WebOf(_shipped, faction, world, mode);
             IEnumerable<DefinitionId> inGlades = (mode.Glades?.Catalogue ?? []).Where(glade => glade.Environments.Count == 0 || glade.Environments.Contains(world.Id)).SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Buildings);
-            DefinitionId[] runnable = [.. web.Runnable.Union(web.RunnableIn(inGlades))];
+            IEnumerable<DefinitionId> inStories = (mode.Events?.Stories ?? []).SelectMany(story => story.Buildings);
+            DefinitionId[] runnable = [.. web.Runnable.Union(web.RunnableIn(inGlades.Concat(inStories)))];
             return offered.Except(runnable).Select(id => $"{id} can't run").Concat(runnable.Except(offered).Select(id => $"{id} is missing"));
         }));
 

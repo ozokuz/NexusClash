@@ -170,6 +170,11 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.Thanks, thanks));
         }
 
+        if (_story?.IsProud(side) == true)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Title, 1));
+        }
+
         if (_gladeThanks.Count > 0 && ThanksOf(side, isShame: true) is < 0 and int shame)
         {
             causes.Add(new MoodCause(MoodCauseKind.Shame, shame));

@@ -24,7 +24,7 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        if (events is not { DeckSize: >= 1, QuietSeconds: >= 0, ClearBeforeBellSeconds: >= 0, SmallPrizePerMille: >= 0, LargePrizePerMille: >= 0 } || events.Open is { IsSane: false } || (events.Open != null && mode.Stores == null))
+        if (events is not { DeckSize: >= 1, QuietSeconds: >= 0, ClearBeforeBellSeconds: >= 0, SmallPrizePerMille: >= 0, LargePrizePerMille: >= 0, StoryPerMille: >= 0 and <= 1000, LatestStoryStart: >= 1 } || events.Open is { IsSane: false } || (events.Open != null && mode.Stores == null))
         {
             throw new ArgumentException($"{owner} have a number that makes no sense.");
         }
@@ -32,7 +32,12 @@ public sealed partial class MatchDefinitions
         ValidatePeoples(mode, events);
         foreach (StoryRules story in events.Stories)
         {
-            story.RequireSane(owner, events);
+            story.RequireSane(owner, mode);
+            foreach (DefinitionId building in story.Buildings)
+            {
+                RequireBuilding(building, $"{owner}, with story \"{story.Id}\"");
+            }
+
             RequireSane(story.Units.All(unit => Units.Any(known => known.Id == unit && known.Hero == null)), $"{owner}, with a unit of story \"{story.Id}\",");
         }
 

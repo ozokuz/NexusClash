@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.MapEvents;
+using NexusClash.MapEvents.Stories;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -17,7 +18,7 @@ namespace NexusClash.Ui.Hud.MapEvents;
 
 /// <summary>
 /// The card of the Map event the viewer has heard of, authored in event_card.tscn: what goes round before the Call, then what to do, what that brings, what happens if nobody does and the time left, with the
-/// <see cref="ContestBoard"/> of its contest below. Once it is over it says for a while how it ended. A click on its head folds it to the head and the board. Hidden while there is nothing to say.
+/// <see cref="ContestBoard"/> of its contest below. Once it is over it says for a while how it ended, and between two steps of a chain of events how that stands. A click on its head folds it to the head and the board. Hidden while there is nothing to say.
 /// </summary>
 public sealed partial class EventCard : PanelContainer
 {
@@ -136,10 +137,35 @@ public sealed partial class EventCard : PanelContainer
         {
             ShowEvent(match, left);
         }
+        else if (events.Story is StoryView story && MatchConfig.FindStory(story.Id) is StoryDefinition words && words.StateText(story) is { Length: > 0 } state)
+        {
+            ShowStory(story, words, state);
+        }
         else
         {
             Visible = false;
         }
+    }
+
+    /// <summary>What goes on in a chain of events while no event does: its head, which unfolds to what was done.</summary>
+    private void ShowStory(StoryView story, StoryDefinition words, string state)
+    {
+        if (_definition != null || !Visible)
+        {
+            Begin(story.Steps[0]);
+            _definition = null;
+            (_shownEvent, _isFolded, _isLeftOpen) = (default, true, false);
+            Fold();
+        }
+
+        UiKit.SetText(_title, words.DisplayName);
+        UiKit.SetText(_clock, string.Empty);
+        UiKit.SetActive(_showButton, false);
+        Say(_history, string.Join(" ", story.Notes.Select(words.TextOf)));
+        Say(_task, state);
+        Say(_prize, string.Empty);
+        Say(_nobody, string.Empty);
+        Visible = true;
     }
 
     private void ShowEvent(MatchController match, MapEventView current)

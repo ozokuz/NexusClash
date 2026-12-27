@@ -4,7 +4,10 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Stories;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -18,6 +21,12 @@ public sealed partial class Match
     /// <summary>How far from a building of a sheltered town no Storm reaches yet, in metres.</summary>
     private const float ShelterReach = 20f;
 
+    /// <summary>The number of the stream that decides about the story, where no event has one.</summary>
+    private const int StoryStream = -1;
+
+    /// <summary>The first events of all chains that fit this match. It follows from the settings, so it is no state.</summary>
+    private ValueList<DefinitionId> _storiesThatFit = [];
+
     private Story? _story;
     private StoryRules? _storyRules;
 
@@ -25,6 +34,32 @@ public sealed partial class Match
     internal Story? Story => _story;
 
     internal StoryRules? StoryOfMatch => _storyRules;
+
+    /// <summary>True when all three steps of a chain get their turn before a Closing Bell, even one that begins as late as it can and waits as long as it can. A tale without an end is worse than none.</summary>
+    private bool HasTimeForStory(MapEventsRecord rules)
+    {
+        if (Mode.Economy?.Buyouts is not BuyoutRecord buyouts || rules.Stories.Count == 0)
+        {
+            return true;
+        }
+
+        int eventsBefore = rules.LatestStoryStart + (2 * (1 + rules.Stories.Max(story => story.MostBetween)));
+        int longest = rules.Catalogue.Max(each => each.StaySeconds);
+        return rules.Times.FirstSeconds + (eventsBefore * rules.Times.EverySeconds) + longest <= buyouts.ClosingBellSeconds - rules.ClearBeforeBellSeconds;
+    }
+
+    /// <summary>
+    /// Whether players have to reckon with <paramref name="card"/>. Which chain a match has, and whether it has one, is a secret until it begins: until then all that fit are named, and after that only the one that began.
+    /// </summary>
+    internal bool IsExpected(DefinitionId card)
+    {
+        if (!EventRules!.Stories.Any(story => story.First == card))
+        {
+            return _deck.Any(each => each.Id == card);
+        }
+
+        return _storyRules is StoryRules begun ? begun.First == card : _storiesThatFit.Contains(card);
+    }
 
     DefinitionId IEventHost.Event => (_hosted ?? _event)!.Event;
 
@@ -61,6 +96,52 @@ public sealed partial class Match
         return felled.Length;
     }
 
+    MatchRandom IEventHost.StoryRandom => MatchRandom.ForMapEvent(Settings.EventSeed, StoryStream);
+
+    Vector3? IEventHost.FairestSettlement
+    {
+        get
+        {
+            Vector3? fairest = null;
+            float least = float.MaxValue;
+            foreach (PeopleState people in _peoples)
+            {
+                Vector3 place = _eventGrounds[people.Ground].Position;
+                float[] ways = [.. _sides.Where(side => !IsOutOfPlay(side)).Select(((IEventHost)this).HomeOf).OfType<Vector3>().Select(home => UnitMover.FlatDistance(home, place))];
+                if (ways.Length > 0 && ways.Max() - ways.Min() is float unfair && unfair < least)
+                {
+                    // Beside its wall, not in it.
+                    (fairest, least) = (place + new Vector3(0f, 0f, (_eventGrounds[people.Ground].Size.Y * 0.5f) + 1.5f), unfair);
+                }
+            }
+
+            return fairest;
+        }
+    }
+
+    bool IEventHost.HasGood(DefinitionId good) => Definitions.HasGood(good);
+
+    void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = _tick + (weatherCycles * CycleTicks);
+
+    /// <summary>True while nobody from outside comes to trade, to ask or to give.</summary>
+    private bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;
+
+    /// <summary>
+    /// What <paramref name="cart"/> puts down after the ruler of the roads took a part of it, which lies with a supporter at once. What it brings for a deal or to an event is left alone: those were promised whole.
+    /// </summary>
+    private Haul PayRoadTax(LocalStores stores, CartState cart, Haul haul)
+    {
+        if (_story is not HeirStory heir || _offers?.DealOf(cart.Line) != null || heir.Tax(this, cart.Side, haul.Good, haul.Amount) is not (int crates, SideId to))
+        {
+            return haul;
+        }
+
+        stores.Shorten(cart.Id, crates);
+        cart.SetLoad(haul.Good, cart.Amount - crates);
+        stores.PutAway(to, GoodsContext.SideWide, haul.Good, crates);
+        return stores.HaulOf(cart.Id)!.Value;
+    }
+
     /// <summary>Has the match be where <paramref name="next"/> comes, a step of one of its stories: for tests, tools and stagings.</summary>
     public void StageStory(DefinitionId next, SideId owner, Vector3 place)
     {
@@ -68,7 +149,12 @@ public sealed partial class Match
         (_event, _planEventAt) = (null, _tick);
         if (EventRules!.Stories.Any(story => story.First == next))
         {
-            _deck = [EventRules.Get(next), .. _deck.Where(card => card.Id != next)];
+            // Planned at once where it can be: a Keyframe holds the plan, but not a deck in another order.
+            ValueList<MapEventRecord> others = [.. _deck.Where(card => card.Id != next)];
+            _deck = [EventRules.Get(next)];
+            _event = PlanEvent(EventRules);
+            _planEventAt = _event == null ? _tick : _tick + TicksOf(EventRules.Times.EverySeconds);
+            _deck = [.. _deck, .. others];
             return;
         }
 

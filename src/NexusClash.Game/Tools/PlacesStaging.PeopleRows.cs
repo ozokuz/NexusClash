@@ -47,8 +47,8 @@ internal static partial class PlacesStaging
         new(Events + "TheHeir/paper_crown.tscn", 0.8f, -2.6f, 180f),
         new(Events + "TheCompany/company_table.tscn", 7f, -6f, 180f),
         new(Events + "TheCompany/company_agent.tscn", 7f, -5.1f, 180f),
-        new(Events + "TheCompany/company_shop.tscn", 10f, -4.6f, 180f),
-        new(Events + "TheCompany/company_workshop.tscn", 6.6f, -1f, 180f),
+        new(Events + "TheCompany/company_shop.glb", 10f, -4.6f, 180f),
+        new(Events + "TheCompany/company_workshop.glb", 6.6f, -1f, 180f),
         new(Events + "TheCompany/company_plot.tscn", 6.5f, -1f, 180f),
     ];
 }

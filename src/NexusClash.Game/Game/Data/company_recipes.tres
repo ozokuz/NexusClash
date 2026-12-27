@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="RecipeCatalogResource" format=3]
+
+[ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="company_clothes"]
+script = ExtResource("2")
+Id = "company_clothes"
+Factory = "company_works"
+OutputGood = "clothes"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"cloth": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="company_clothes_economy"]
+script = ExtResource("2")
+Id = "company_clothes_economy"
+Factory = "company_works"
+OutputGood = "clothes"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"fibre": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="company_tools"]
+script = ExtResource("2")
+Id = "company_tools"
+Factory = "company_works"
+OutputGood = "tools"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"metal": 1, "planks": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[resource]
+script = ExtResource("1")
+Recipes = Array[Resource]([SubResource("company_clothes"), SubResource("company_clothes_economy"), SubResource("company_tools")])

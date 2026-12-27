@@ -63,6 +63,12 @@ public sealed class PeoplesPanelTests
         AssertThat(places.Flags[people.Id]).IsEqual(SideId.Cyan);
         AssertThat(places.Rivers.Single().Tiles).IsGreater(0);
 
+        // They light a fire once that Side is about to win by Renown.
+        AssertThat(places.Fires).IsEmpty();
+        _match.Simulation.StageRenown(SideId.Cyan, 12);
+        _match.RunTicks(2);
+        AssertThat(places.Fires).ContainsExactly(people.Id);
+
         EntityId worker = MatchStaging.SpawnUnit(_match, SideId.Cyan, _match.Definitions!.Units.First(unit => unit is { Gathering: not null, Hero: null }).Id, _match.GetHq(SideId.Cyan)!.GlobalPosition + new Vector3(6f, 0f, 6f));
         _match.RunTicks(1);
         _nav.PlayerInput.Selection.SelectSingleUnit(_match.GetUnits(SideId.Cyan).Single(unit => unit.Id == worker));

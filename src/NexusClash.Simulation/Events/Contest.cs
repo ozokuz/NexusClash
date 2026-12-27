@@ -99,14 +99,18 @@ internal interface IHasSpots
     Vector3? PlaceFor(IEventHost host, EventPost post);
 }
 
+/// <summary>A contest at which somebody leads with a bid that it pays at the end.</summary>
+internal interface IHoldsBids
+{
+    /// <summary>What the standing bids of <paramref name="side"/> may cost it.</summary>
+    Credits PromisedBy(SideId side);
+}
+
 /// <summary>A contest that Sides bid at (Match.EventBids.cs).</summary>
-internal interface ITakesBids
+internal interface ITakesBids : IHoldsBids
 {
     /// <summary>True when a bid is what one pays, so that one has to have it; false when it is what one asks for.</summary>
     bool IsPaidByBidder { get; }
-
-    /// <summary>What the standing bid of <paramref name="side"/> may cost it.</summary>
-    Credits PromisedBy(SideId side);
 
     /// <summary>Whether <paramref name="side"/> may bid <paramref name="price"/> now, or why not.</summary>
     OrderRejection MayBid(IEventHost host, SideId side, Credits price);

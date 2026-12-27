@@ -1238,6 +1238,18 @@ _Avoid_: Ability, perk, quest reward
 Three **Map events** of one match that tell one tale, such as The Egg. What was done at one decides which comes next, two or three others later, and its card repeats who did what. A Story goes on when the **Side** that began it is **Defeated** or leaves. The ideas pages call it a chain.
 _Avoid_: Quest line, campaign
 
+**Clue**:
+What a **Worker** learns in a minute about whether the Heir is real. Only its own **Side** hears it. One of the three clues of a match is wrong.
+_Avoid_: Hint, evidence, quest item
+
+**Title**:
+What the Heir gives to whoever supported them, or sells in their shop. The people of that **Side** are proud of it for a **Weather cycle**.
+_Avoid_: Rank, medal
+
+**Plot**:
+A small square of land beside an **HQ** that its **Side** sold to the Company from Elsewhere. Nobody builds on it but the Company, until it is bought back or the Company has left.
+_Avoid_: Claim, parcel, district
+
 **Promise of help**:
 A yes to a **Map event** that asks for help, or to a **Side** that pays for it. Everybody hears it. Whoever gives no help until the **Close** loses **Renown**.
 _Avoid_: Pledge, pact, alliance

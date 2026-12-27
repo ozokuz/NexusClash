@@ -6,7 +6,7 @@ import random
 
 from build_models import C, PI, SN, box, cone, human, limb, path, sheet
 from peoples_parts import K, P, peoples
-from pictures import at, ball, dyed, picture, pinned, ring, surface, without
+from pictures import at, ball, dyed, fattened, picture, pinned, ring, surface, without
 
 # --- The Egg -----------------------------------------------------------------------
 
@@ -168,8 +168,8 @@ def heir_suitcase():
 
 @peoples
 def heir_hen():
-    """The second clue, and what they leave behind. A Unit, but a small one: 0.5 high."""
-    with at(r=-0.5, s=0.75):
+    """The second clue, and what they leave behind. A Unit, but a small and round one: 0.5 high."""
+    with fattened(1.2), at(r=-0.5, s=0.75):
         picture(P["the_heir_probably"], lambda m, middle: (-0.72, 0.72, 0) if _heir(m, middle) == 2 else None)
 
 

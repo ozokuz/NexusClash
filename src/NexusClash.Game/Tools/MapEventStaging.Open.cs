@@ -26,6 +26,8 @@ internal static partial class MapEventStaging
     {
         ["auditor"] = PlayAuditor,
         ["burning_warehouse"] = PlayWarehouse,
+        ["company_bankrupt"] = PlayAuction,
+        ["company_shops"] = LookAtPlot,
         ["exhibition"] = PlayExhibition,
         [Bridge] = PlayBridge,
         ["locked_crate"] = PlayLockedCrate,
@@ -33,7 +35,32 @@ internal static partial class MapEventStaging
         ["pact_of_silence"] = PlayPact,
         ["surveyor"] = PlaySurveyor,
         ["tender"] = PlayTender,
+        ["the_company"] = PlayOffer,
     };
+
+    /// <summary>A rival signs, and the viewer still can.</summary>
+    private static Vector3 PlayOffer(MatchController match, SideId[] sides)
+    {
+        Say(match, sides[1], 1);
+        match.RunTicks(2 * TickRate.TicksPerSecond);
+        return PlacesOf(match)[0];
+    }
+
+    /// <summary>What the Company built beside the viewer's HQ.</summary>
+    private static Vector3 LookAtPlot(MatchController match, SideId[] sides)
+    {
+        match.RunTicks(4 * TickRate.TicksPerSecond);
+        return match.LastView!.Events!.Story!.Plots.First(plot => plot.Land == sides[0]).Center.ToGodot();
+    }
+
+    private static Vector3 PlayAuction(MatchController match, SideId[] sides)
+    {
+        Say(match, sides[1], 0);
+        Say(match, sides[0], 1);
+        return LookAtPlot(match, sides);
+    }
+
+    private static void Say(MatchController match, SideId side, int choice) => match.Submit(MatchOrder.ChooseAtEvent(side, match.LastView!.Events!.Current!.Id, choice, default));
 
     private static Vector3 PlayAuditor(MatchController match, SideId[] sides)
     {
