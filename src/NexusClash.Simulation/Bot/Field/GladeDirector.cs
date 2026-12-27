@@ -36,6 +36,15 @@ internal sealed partial class GladeDirector(MatchRandom random)
     private double _movedAt;
     private int _mark;
 
+    /// <summary>The Weather cycle in which it went for the Glade it is at.</summary>
+    private int _begunIn;
+
+    /// <summary>True while something hostile is there and its fighters see to that.</summary>
+    private bool _isFoughtOver;
+
+    /// <summary>How full the bars of the Camps were that it left with people inside.</summary>
+    private readonly Dictionary<EntityId, int> _left = [];
+
     /// <summary>The Glade it is at; none while it is at none.</summary>
     public EntityId Current => _glade;
 
@@ -51,6 +60,8 @@ internal sealed partial class GladeDirector(MatchRandom random)
             desk.LetGo(unit);
         }
 
+        _isFoughtOver = false;
+        LeaveCamps(desk);
         if (_glade.IsNone || desk.Glades?.Find(_glade) is not GladeView glade)
         {
             End(desk, 0d);
@@ -69,6 +80,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
             Release(desk, _crew);
         }
 
+        _isFoughtOver = true;
         if (_force.Count > 0)
         {
             return;
@@ -142,7 +154,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
         foreach (GladeView glade in glades.All)
         {
             double meters = desk.MetersTo(glade.Position);
-            if (glade.Content is { IsOver: true } || desk.Seconds < _rests.GetValueOrDefault(glade.Id) || meters > desk.Rules.ReachMeters)
+            if (glade.Content is { IsOver: true } || desk.Seconds < _rests.GetValueOrDefault(glade.Id) || _notices.IsMissed(glade.Id) || meters > desk.Rules.ReachMeters)
             {
                 continue;
             }
@@ -188,7 +200,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
 
         if (best != null && _notices.IsDue(best.Id, desk.Seconds, desk.Daring.LeastSeconds, desk.Daring.MostSeconds, desk.Daring.HeedPerMille))
         {
-            (_glade, _movedAt, _mark) = (best.Id, desk.Seconds, -1);
+            (_glade, _movedAt, _mark, _begunIn) = (best.Id, desk.Seconds, -1, desk.Cycle);
         }
     }
 

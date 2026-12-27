@@ -22,7 +22,6 @@ internal sealed partial class GladeDirector
     {
         if (glade.Content is { IsOver: true })
         {
-            TakeDown(desk, rules, glade);
             End(desk, double.PositiveInfinity);
             return;
         }
@@ -45,7 +44,7 @@ internal sealed partial class GladeDirector
         {
             (_mark, _movedAt) = (mark, desk.Seconds);
         }
-        else if (desk.Seconds - _movedAt > desk.Rules.StallSeconds / SimMath.Max(0.25d, desk.ShareOfTimeAt(glade.Position)))
+        else if (!WaitsForStorm(desk, rules, glade) && desk.Seconds - _movedAt > desk.Rules.StallSeconds / SimMath.Max(0.25d, desk.ShareOfTimeAt(glade.Position)))
         {
             End(desk, desk.Rules.RestSeconds);
             return;
@@ -59,6 +58,26 @@ internal sealed partial class GladeDirector
         {
             Answer(desk, rules, glade, content, combat);
         }
+    }
+
+    /// <summary>True while a crew sits in its Camp for an answer that only a Storm brings on, up to the end of the next one.</summary>
+    private bool WaitsForStorm(FieldDesk desk, GladesRecord rules, GladeView glade)
+    {
+        return desk.Cycle <= _begunIn + 1 && glade.Content is GladeContentView content && CampIn(desk, rules, glade) is BuildingState camp && desk.InsideOf(camp) > 0
+            && OwnCamp(glade, camp.Id)?.Choice is DefinitionId choice && GladeGuess.ContentOf(content, rules, desk.Faction).Find(choice)?.StormSeconds > 0;
+    }
+
+    private static GladeCampView? OwnCamp(GladeView glade, EntityId camp)
+    {
+        foreach (GladeCampView view in glade.Camps)
+        {
+            if (view.Building == camp)
+            {
+                return view;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>A number that is another one as soon as something went on there.</summary>
@@ -123,7 +142,7 @@ internal sealed partial class GladeDirector
     private void Answer(FieldDesk desk, GladesRecord rules, GladeView glade, GladeContentView content, BotCombatDirector combat)
     {
         GladeRecord record = GladeGuess.ContentOf(content, rules, desk.Faction);
-        int fighters = _force.Count > 0 ? int.MaxValue : combat.IsHqRecallActive ? 0 : desk.Fighters(combat.IsInAttackGroup).Count;
+        int fighters = combat.IsHqRecallActive ? 0 : _force.Count + desk.Fighters(combat.IsInAttackGroup).Count;
         BuildingState? camp = CampIn(desk, rules, glade);
         double before = camp is { IsOperational: true } ? 0d : desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds + (desk.WayTo(glade.Position) * 2d);
         GladeChoiceRecord? best = null;
@@ -168,9 +187,9 @@ internal sealed partial class GladeDirector
 
     private void Force(FieldDesk desk, GladeView glade, GladeChoiceRecord choice, BotCombatDirector combat)
     {
-        if (_force.Count == 0)
+        if (_force.Count < choice.Fighters)
         {
-            Gather(desk, desk.Fighters(combat.IsInAttackGroup), choice.Fighters, glade.Position);
+            Gather(desk, desk.Fighters(combat.IsInAttackGroup), choice.Fighters - _force.Count, glade.Position);
         }
 
         List<EntityId> idle = _force.FindAll(unit => !desk.IsBusy(unit));
@@ -218,12 +237,7 @@ internal sealed partial class GladeDirector
             return;
         }
 
-        GladeCampView? own = null;
-        foreach (GladeCampView view in glade.Camps)
-        {
-            own = view.Building == camp.Id ? view : own;
-        }
-
+        GladeCampView? own = OwnCamp(glade, camp.Id);
         if ((own?.Choice != choice.Id || own?.IsByWay != isByWay) && desk.Does(MatchOrder.ChooseInGlade(desk.Side, camp.Id, choice.Id, isByWay)))
         {
             return;
@@ -263,10 +277,10 @@ internal sealed partial class GladeDirector
         return false;
     }
 
-    /// <summary>Takes on Workers until the crew has <paramref name="count"/>.</summary>
+    /// <summary>Takes on Workers until the crew has <paramref name="count"/>, but nobody while there is a fight.</summary>
     private void Hire(FieldDesk desk, int count, Vector3 place)
     {
-        if (_crew.Count < count)
+        if (_crew.Count < count && !_isFoughtOver)
         {
             List<EntityId> hands = desk.PickHands(count - _crew.Count, place);
             _crew.AddRange(hands);
@@ -274,12 +288,43 @@ internal sealed partial class GladeDirector
         }
     }
 
-    /// <summary>A Camp is worth its Goods again once nobody needs it.</summary>
-    private static void TakeDown(FieldDesk desk, GladesRecord rules, GladeView glade)
+    /// <summary>
+    /// Sees to its Camps at Glades it isn't at any more. Nobody else lets a crew out there, so it does unless they still get on with their answer, and a Camp is worth its Goods again once its Glade is over.
+    /// </summary>
+    private void LeaveCamps(FieldDesk desk)
     {
-        if (CampIn(desk, rules, glade) is BuildingState camp)
+        if (desk.IsStormNear || desk.Glades is not GladesView glades || desk.Mode.Glades is not { Camp: GladeCampRecord } rules)
         {
-            desk.Does(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, desk.Side, camp.Id));
+            return;
+        }
+
+        foreach (GladeView glade in glades.All)
+        {
+            if (glade.Id == _glade || CampIn(desk, rules, glade) is not { IsDeconstructing: false } camp)
+            {
+                continue;
+            }
+
+            if (glade.Content is { IsOver: true })
+            {
+                desk.Does(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, desk.Side, camp.Id));
+                return;
+            }
+
+            if (desk.InsideOf(camp) == 0 || desk.ThreatsNear(glade.Position, (glade.Cells * 0.5f) + desk.Rules.FleeMeters) > 0)
+            {
+                continue;
+            }
+
+            int filled = OwnCamp(glade, camp.Id)?.FilledPerMille ?? 0;
+            bool getsOn = filled > _left.GetValueOrDefault(camp.Id, -1);
+            _left[camp.Id] = filled;
+            if (!getsOn)
+            {
+                _left.Remove(camp.Id);
+                desk.CallOut(camp);
+                return;
+            }
         }
     }
 

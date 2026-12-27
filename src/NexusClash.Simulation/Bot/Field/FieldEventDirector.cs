@@ -177,21 +177,17 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
     private bool Bring(Call call, DefinitionId good, int amount, int perTrip, double gain, bool isPromised = false)
     {
         FieldDesk desk = call.Desk;
-        int bringing = desk.HandsBringing(call.Now.Id, good);
+        List<EntityId> bringers = desk.UnitsBringing(call.Now.Id, good);
         if (amount <= 0 || desk.IsStormNear)
         {
-            if (bringing > 0)
-            {
-                desk.SendHome(desk.UnitsAt(call.Now.Id));
-            }
-
+            desk.SendHome(bringers);
             return false;
         }
 
         int trips = (amount + perTrip - 1) / perTrip;
         int hands = SimMath.Min(trips, SimMath.Max(1, call.Record.RoughWorkers));
         bool goes = isPromised || _loads.ContainsKey((call.Now.Id, good));
-        if (bringing >= hands || desk.StockOf(good) < SimMath.Min(perTrip, amount))
+        if (bringers.Count >= hands || desk.StockOf(good) < SimMath.Min(perTrip, amount))
         {
             return false;
         }
@@ -202,7 +198,7 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
             return false;
         }
 
-        List<EntityId> able = desk.PickHands(hands - bringing, desk.Home);
+        List<EntityId> able = desk.PickHands(hands - bringers.Count, desk.Home);
         if (able.Count == 0 || !desk.Does(MatchOrder.DeliverToEvent(desk.Side, able, call.Now.Id, good)))
         {
             return false;
@@ -211,6 +207,13 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
         _loads[(call.Now.Id, good)] = amount;
         return true;
     }
+
+    /// <summary>
+    /// <paramref name="amount"/> while all it brought to outdo others, <paramref name="brought"/> and that, is still worth the <paramref name="gain"/>; 0 once they made it too dear. Two that outbid each other would else
+    /// empty their stores.
+    /// </summary>
+    private static int UpTo(Call call, DefinitionId good, int amount, int brought, double gain) =>
+        call.Desk.Pays(gain, call.Desk.WorthOf(new GoodAmount(good, SimMath.Max(0, brought) + amount))) ? amount : 0;
 
     /// <summary>Has <paramref name="count"/> Workers stand at <paramref name="spot"/> for <paramref name="time"/> seconds when that <paramref name="gain"/>s more than it costs, all of them or nobody.</summary>
     private static bool Stand(Call call, int spot, Vector3 place, int count, double gain, double time, bool isAllOrNone = true)

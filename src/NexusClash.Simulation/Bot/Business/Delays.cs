@@ -27,6 +27,9 @@ internal sealed class Delays<TKey>
 
     public bool IsDue(TKey key, double now, int leastSeconds, int mostSeconds, int perMille = 1000) => now >= DueAt(key, now, leastSeconds, mostSeconds, perMille);
 
+    /// <summary>True when it saw <paramref name="key"/> before and never gets round to it.</summary>
+    public bool IsMissed(TKey key) => _due.TryGetValue(key, out double due) && double.IsPositiveInfinity(due);
+
     /// <summary>Is done with <paramref name="key"/>.</summary>
     public void Never(TKey key) => _due[key] = double.PositiveInfinity;
 

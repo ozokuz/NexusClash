@@ -321,10 +321,9 @@ internal sealed partial class FieldEventDirector
     /// <summary>A little more than the kindest rival brought since it last walked.</summary>
     private void Tend(Call call, TendWalker rules)
     {
-        if (call.View.Phase == (int)WalkerPhase.Rests)
-        {
-            BringBest(call, rules.Gifts, call.BestRival(said: true) + rules.PerTrip - SimMath.Max(0, call.Own.Said), rules.PerTrip, call.Worth);
-        }
+        // It takes whatever it is brought, also while it walks, so somebody has to say when that is enough.
+        int brought = SimMath.Max(0, call.Own.Said);
+        BringBest(call, rules.Gifts, call.View.Phase == (int)WalkerPhase.Rests ? call.BestRival(said: true) + rules.PerTrip - brought : 0, rules.PerTrip, call.Worth, brought);
     }
 
     /// <summary>A line behind a herd that is near home: it drives it into the town and catches it there.</summary>
@@ -392,7 +391,7 @@ internal sealed partial class FieldEventDirector
     {
         FieldPart heap = call.View.Parts[0];
         int wanted = heap.Side == call.Desk.Side ? 0 : SimMath.Max(rules.Least, heap.Count + 1) - call.Own.Score;
-        Bring(call, rules.Food, wanted, rules.PerTrip, call.Worth);
+        Bring(call, rules.Food, UpTo(call, rules.Food, wanted, call.Own.Score, call.Worth), rules.PerTrip, call.Worth);
     }
 
     private void Apologize(Call call, VisitOwners rules)
@@ -499,14 +498,14 @@ internal sealed partial class FieldEventDirector
         }
     }
 
-    /// <summary>Brings the one of <paramref name="goods"/> that costs it least.</summary>
-    private void BringBest(Call call, ValueList<DefinitionId> goods, int amount, int perTrip, double gain)
+    /// <summary>Brings the one of <paramref name="goods"/> that costs it least, until that and what it <paramref name="brought"/> are worth more than the <paramref name="gain"/>.</summary>
+    private void BringBest(Call call, ValueList<DefinitionId> goods, int amount, int perTrip, double gain, int brought = 0)
     {
         DefinitionId? best = null;
         double least = double.PositiveInfinity;
         foreach (DefinitionId good in goods)
         {
-            double worth = call.Desk.WorthOf(new GoodAmount(good, 1)) - (call.Desk.HandsBringing(call.Now.Id, good) > 0 ? 1e6d : 0d);
+            double worth = call.Desk.WorthOf(new GoodAmount(good, 1)) - (call.Desk.UnitsBringing(call.Now.Id, good).Count > 0 ? 1e6d : 0d);
             if (worth < least && (amount <= 0 || worth < 0d || call.Desk.CanSpare(new GoodAmount(good, amount))))
             {
                 (best, least) = (good, worth);
@@ -515,7 +514,7 @@ internal sealed partial class FieldEventDirector
 
         if (best is DefinitionId cheapest)
         {
-            Bring(call, cheapest, amount, perTrip, gain);
+            Bring(call, cheapest, UpTo(call, cheapest, amount, brought, gain), perTrip, gain);
         }
     }
 }

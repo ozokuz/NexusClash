@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Bot;
 internal sealed partial class BotEconomyDirector
 {
     /// <summary>True while one more Construction site would only take Goods and hands from those there are (<see cref="BotTuningRecord.SitesAtOnce"/>).</summary>
-    private static bool HasSitesEnough(BotWorld w) => w.Match.Stores != null && w.Buildings.Count(building => building.IsAlive && building.IsUnderConstruction) >= w.Tuning.SitesAtOnce;
+    private static bool HasSitesEnough(BotWorld w) => w.Match.Stores != null && w.Buildings.Count(building => building.IsAlive && building.IsUnderConstruction && !w.IsBuiltByCrew(building)) >= w.Tuning.SitesAtOnce;
 
     /// <summary>True while a builder has something to do at <paramref name="site"/>: Goods it can work with lie there, or it is a site that nobody but it brings any to.</summary>
     private static bool IsReadyToBuild(BotWorld w, BuildingState site) => w.Match.HasGoodsToBuild(site) || w.Match.Stores?.CircleOf(site.Id) == null;

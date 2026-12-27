@@ -115,9 +115,6 @@ internal interface IDesk
     /// <summary>Gives <paramref name="order"/> to the Worker best sent to <paramref name="place"/>; false when nobody can go or it is refused.</summary>
     bool SendWorker(Vector3 place, Func<EntityId, MatchOrder> order);
 
-    /// <summary>Has the Worker leave whatever it does there and come home.</summary>
-    void CallHome(EntityId worker);
-
     /// <summary>Has its base keep that many more of the Good for this decision, so that none of them is sold.</summary>
     void Keep(int index, int amount);
 

@@ -177,15 +177,6 @@ internal sealed class BusinessWorld : IDesk
         return true;
     }
 
-    void IDesk.CallHome(EntityId worker)
-    {
-        if (Home.Hq is BuildingState hq)
-        {
-            Does(MatchOrder.GroupMove(MatchOrderKind.Move, Home.Side, [worker], hq.Position, -1f, 0.5f));
-            _errands = null;
-        }
-    }
-
     void IDesk.Keep(int index, int amount) => Home.Keep(index, amount);
 
     bool IDesk.SendReader(Vector3 place, double seconds) => Work!.SendReader(this, place, seconds);
