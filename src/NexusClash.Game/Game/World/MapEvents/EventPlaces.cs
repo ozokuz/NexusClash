@@ -53,6 +53,13 @@ public sealed partial class EventPlaces : Node3D
                 AddChild(place);
                 place.Begin(events.Grounds[i], _matchController!);
                 _places.Add(place);
+
+                // Where a people lives stands its settlement, and no event comes there.
+                if (view.Peoples.Any(people => people.Ground == i))
+                {
+                    place.Visible = false;
+                    place.ProcessMode = ProcessModeEnum.Disabled;
+                }
             }
 
             int number = events.Current?.NumberOf(i) ?? -1;

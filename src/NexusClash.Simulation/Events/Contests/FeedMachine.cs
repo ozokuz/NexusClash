@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Peoples;
 
 namespace NexusClash.Simulation.Events.Contests;
 
@@ -87,6 +88,7 @@ internal sealed class FeedMachineContest(FeedMachine rules) : FieldContest, ITak
             Begin(host, Jammed, rules.JamSeconds);
             Parts[Dial] = Parts[Dial] with { State = Jammed, Side = side };
             Honour(host, side, -rules.JamRenown);
+            host.NoteOffence(side, OffenceKind.JammedMachine);
         }
     }
 

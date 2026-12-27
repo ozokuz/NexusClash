@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/crossing_lamp.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/LongWicks/crossing_lamp.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "crossing_lamp"
+DisplayName = "Crossing Lamp"
+Description = "A lamp post for the Long Wicks, who want one at every crossing of your roads. It burns while you bring them their Coal."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 2, "stone": 1})
+ConstructionSeconds = 4.0
+SightRange = 2.0
+BuildGroup = 9
+MaxHp = 60
+FootprintCells = Vector2i(1, 1)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

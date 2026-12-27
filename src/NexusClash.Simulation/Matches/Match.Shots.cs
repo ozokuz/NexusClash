@@ -283,6 +283,8 @@ public sealed partial class Match
             NoteHurt(attacker, unit.Side, toHp);
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
+            NoteHitOnPeople(target, attacker);
+            NoteFight(attacker, unit.Side, unit.Position);
             Carts.CartState? pulled = _fleet?.CartOf(target);
             NoteHarmOnRoad(pulled == null || toHp <= 0 ? null : attacker, unit.Side);
             if (DamageUnit(target, toHp, mayLieWounded: true))
@@ -313,6 +315,9 @@ public sealed partial class Match
             NoteHeroHits(source, building.Side);
             NoteHurt(attacker, building.Side, amount);
             ForfeitPassage(source, building.Side);
+            NoteHitOnPeople(target, attacker);
+            NoteFight(attacker, building.Side, building.Position);
+            amount = SpareSettlement(building, amount);
             NoteHarmOnRoad(ShelfOf(building) == null || amount <= 0 ? null : attacker, building.Side);
             DamageBuilding(target, amount, by: attacker, source: source);
             NoteDeedBy(attacker, building.Side, DeedKind.HaveBuildingDamaged, amount > 0 ? 1 : 0, of: attacker is SideId one ? (int)one + 1 : 0, what: target.Value);

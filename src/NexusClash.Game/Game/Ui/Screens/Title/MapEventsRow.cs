@@ -26,7 +26,7 @@ public sealed partial class MapEventsRow : HBoxContainer
     public void Display(MapEventSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        bool isChanged = settings.Pace != EventPace.Off && (settings.Prizes != EventPrizes.Normal || settings.IsCallOnly);
+        bool isChanged = settings.Pace != EventPace.Off && (settings.Prizes != EventPrizes.Normal || settings.IsCallOnly || settings.Peoples != PeoplesChoice.RenownWins);
         _button.Text = $"{MapEventText.PaceName(settings.Pace)}{(isChanged ? ", changed" : string.Empty)}...";
     }
 

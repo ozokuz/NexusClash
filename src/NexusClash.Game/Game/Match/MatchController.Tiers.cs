@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -23,6 +24,11 @@ public sealed partial class MatchController
             return new Permission(LockReason.None);
         }
 
+        if (isBuilding && Definitions.ModeOrDefault(Config.Mode).Events?.Peoples?.IsForNobody(id, view.Peoples.Select(people => people.People)) == true)
+        {
+            return new Permission(LockReason.NeedsPeople);
+        }
+
         BuildRights rights = Definitions.RightsOf(Config.FactionOf(side).Id, Config.Mode);
         if (place is Vector3 at)
         {
@@ -43,6 +49,7 @@ public sealed partial class MatchController
     {
         { Lock: LockReason.NeedsTier, Tier: int tier } => $"Needs {Config.TierNameOf(side, tier)}",
         { Lock: LockReason.NeedsTechnology, Technology: DefinitionId technology } => $"Needs {Config.TechnologyNameOf(technology)}",
+        { Lock: LockReason.NeedsPeople } => "Nobody here wants one",
         { Lock: LockReason.NotInFaction } => "Your Faction cannot build that",
         _ => null,
     };

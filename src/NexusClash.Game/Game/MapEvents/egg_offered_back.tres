@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/BuyBackDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg.tscn" id="egg"]
+
+[sub_resource type="Resource" id="egg"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("egg")
+Part = 0
+Nodes = Dictionary[String, Array]({"Ropes": Array[int]([9])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Price = "planks"
+PriceAmount = 10
+CheaperAfterSeconds = 120
+PerTrip = 5
+PhaseTexts = PackedStringArray("half of what they paid", "a quarter of what they paid", "they have packed up")
+PartNames = PackedStringArray("The Egg")
+StateTexts = PackedStringArray("")
+PointsText = "Planks"
+TakesGoods = true
+Looks = [SubResource("egg")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "egg_offered_back"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "A Very Quiet Camp"
+RumourText = "The camp of the Traders has moved to the edge of the Map, and is very quiet."
+TaskText = "The Traders would like to be rid of the Egg. The first to bring {Contest.PriceAmount} Planks has it. After {Contest.CheaperAfterSeconds} seconds half of that is enough."
+PrizeText = "The Egg, at your HQ. Its mother goes from owner to owner, and only the last can say sorry. What the others brought lies here again at the end."
+NobodyText = "The Traders keep it, and do not sleep."
+ScoreText = "Planks"
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 300
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 4
+RoughCost = 80
+Contest = SubResource("contest")

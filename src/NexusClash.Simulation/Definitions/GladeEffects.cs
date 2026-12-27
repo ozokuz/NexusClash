@@ -47,16 +47,3 @@ public sealed record RebuildGlades : CardEffect
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide, owner);
 }
-
-/// <summary>
-/// A Worker of the Side with a gift stays at a settlement and speaks for it there, until a rival brings a richer one. No rule reads this before there are settlements (#134), so it is of no use
-/// anywhere until then.
-/// </summary>
-/// <param name="Gift">How many Goods the gift has at least.</param>
-/// <param name="Favours">How many favours it can ask for: shelter in a Storm, a guide, or a gate shut to an enemy.</param>
-public sealed record SendEnvoys(int Gift, int Favours) : CardEffect
-{
-    internal override bool IsOfUse(MatchFacts match) => match.HasSettlements;
-
-    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Gift > 0 && Favours > 0, owner);
-}

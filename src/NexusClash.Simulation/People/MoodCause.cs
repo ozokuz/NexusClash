@@ -75,4 +75,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>Something done in a Glade that nobody at home is proud of.</summary>
     Shame = 19,
+
+    /// <summary>There was a show in town that everybody saw: it counts as a comfort.</summary>
+    Show = 20,
 }

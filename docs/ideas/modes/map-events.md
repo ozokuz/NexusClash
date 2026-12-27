@@ -80,11 +80,11 @@ Some Long events need enemies to stand next to each other. This is the tool that
 | Warning | Rumour and Call, or Call only | Rumour and Call |
 | Event seed | Drawn, or typed in | Drawn |
 
-If **Renown** is a Victory condition, peoples can't be turned off. Match setup says so rather than letting you find out after an hour.
+If **Renown** is a Victory condition, peoples can't be turned off. Match setup has one choice for both: *Renown can win*, *Live here* or *None*.
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
-Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)). Where they came out differently from the idea, their entry has a line *As built*.
+Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)), and so are the six neutral peoples and the first chain, The Egg ([ADR 0045](../../adr/0045-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)). Where they came out differently from the idea, their entry has a line *As built*.
 
 ## Short Economy events
 
@@ -223,7 +223,7 @@ An old warehouse is on fire. Sixty crates and a crowd with different ideas about
 
 Here people may fight about it. Each card says plainly whether it is won by **force**, by **Goods** or by **rivals helping each other**. Goods must really travel there, by Worker or by Cart, and the road is where most of these are lost. Renown numbers show proportions: 1 is small, 3 is large.
 
-As built, Long Combined has no Credits, Market or Traders yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and to have the most is the Breakthrough for The Assembly. It wins nothing until its Victory condition exists. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
+As built, Long Combined has no Credits, Market or Traders yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and to have the most is the Breakthrough for The Assembly. It wins the match too, as [Long Combined](long-combined.md#renown) says. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
 
 ### The Stalled Colossus
 
@@ -526,6 +526,7 @@ Nobody has seen one without the hood, and nobody has seen one at the same height
 - **Give:** in a Storm, Carts and people keep working on lit roads. And you see everything that moves in the light.
 - **Grudge:** a lamp that goes dark because you didn't bring the Coal. They come and stand under it, all of them, and don't say anything.
 - **The dilemma:** so does everyone else who has their liking. A lit road shows your Carts to half of the Map. And the [Moth Abbey](map-events.md#the-moth-abbey) is just over the hill, and hates every lamp of them.
+- **As built:** the lamp is a building of its own, the Crossing Lamp, which one can build only where they live. It burns in a cycle in which you brought the Coal and in the next one. Everyone they like at least a little sees what moves in the light of any lamp. Only the Side with the flag works on in a Storm, and only at its own lamps.
 
 ### The Moth Abbey
 
@@ -537,6 +538,7 @@ Moths who have given up light, with great difficulty. They copy books, eat curta
 - **Give:** the next card. The Side with their flag is told, alone, which event comes two cycles from now, and what the Storm after this one will be.
 - **Grudge:** light. One lamp is enough. They fly into it, and then they are embarrassed, and then they are angry.
 - **The dilemma:** their hill is on good land, with Coal in it, and a furnace there would pay for itself quickly. What is it worth to know the future, if you mustn't build next to it? A rival may also put up one cheap lamp beside your border. The abbey does check whose it is, but not before the next Calm.
+- **As built:** they tell the Map event after the next one and the strength and wind of the next two Storms. They look when a cycle ends, so a lamp taken away before that is forgiven.
 
 ### The Dry Ferry
 
@@ -548,6 +550,7 @@ Forty people who live in boats on dry land. The river went away in their grandmo
 - **Give:** their boats have wheels. They haul your Goods across the bed, for free, as fast as a Cart on a paved road.
 - **Grudge:** any building or road on the river bed, by you. They will knock, and explain about the river again.
 - **The dilemma:** it looks like a joke, and the best road on the Map costs you only the liking of forty mad people. But they are right. Once per match, in a Storm between the fifth cycle and the tenth, **the river comes back**, and takes everything in the bed with it. Whoever flies their flag is told one cycle before.
+- **As built:** three boats serve the lines of the Side with the flag, 10 Goods a trip, from one bank to the other. The river leaves HQs alone, and whoever stands in it is carried to the bank. Everyone reads which Storm it was, afterwards.
 
 ### The Slow Court
 
@@ -559,6 +562,7 @@ Three judges of stone, who speak about one word per minute. They are always righ
 - **Give:** justice, two cycles later. The guilty Side pays you back double what the act cost you, from its next deliveries, and loses 1 Renown. With their flag you wait for one cycle only.
 - **Grudge:** a complaint without a case. They have woken up for this. You pay instead.
 - **The dilemma:** the game remembers everything, so the truth is never in doubt, only the cost. The accused sees the complaint at once, and has two cycles to settle with you in private, for less. A case is often worth more as a threat than as a verdict. And after all, what have *you* done lately?
+- **As built:** a Side can complain once in a cycle, and only of what happened in the last 3. What cost no Goods counts as 10 Stone. The guilty pays out of its stores as soon as it has something. The accused can pay the single price until the verdict, and whoever complained can take it back.
 
 ### The Retired Regiment
 
@@ -570,6 +574,7 @@ Two hundred soldiers who agreed one morning, on both sides, to stop. They grow b
 - **Give:** once per flag, they will stand up. Point at any place on the Map. Two minutes later they march there in good order, sit down between the armies, and it is ringed with white stones for two minutes.
 - **Grudge:** a battle in the valley. It counts against the Side that attacked first, and they know very well who that was.
 - **The dilemma:** you have it only once, and everyone knows that you have it. Do you use it to save a wall that is about to fall, or keep it so that nobody dares to try? A rival who wants to get rid of it can bring the war to the valley, and let you shoot first.
+- **As built:** if there was a fight, the Side that attacked first has a grudge to live with, and nobody else has met the wish in that cycle.
 
 ### The Unpacked Circus
 
@@ -581,6 +586,9 @@ They came for one night, some years ago. They will leave as soon as everything i
 - **Give:** joy. As long as they are in town, one comfort of your people is met, without any Goods. For Factions without comforts, everyone works a little faster on the day after the show.
 - **Grudge:** an empty bench. If the crowd is too small they leave in the night, and take one Cart. It is theirs now. It has stars on it.
 - **The dilemma:** a circus is open to the public. While it plays, every Side that also likes it sees your whole town, as a guest. The clever ones will attack during the show, and the very clever ones have bought tickets.
+- **As built:** any Side without a grudge can invite them while they are in nobody's town. They stay for 3 cycles, leave as friends, and let others ask first for a cycle. Their comfort begins after a full house. A Side that has no Cart loses none.
+
+**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0045](../../adr/0045-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
 
 ## Chains of events
 
@@ -602,6 +610,8 @@ Something falls from the sky in the night. In the morning it is warm, taller tha
 | Hauled home | It hatches in your town. It eats 10 Meat per cycle, follows your Carts and sits down on roads. Rivals may lure it away with more Meat. | The mother comes in the Omen. If the child is well fed, she lies down around your town, and the Storm doesn't reach it. She leaves her scales, which are as good as 40 Steel, and you gain 3 Renown. If it is hungry, she takes it, and one district. |
 | Sold | The Traders' camp has moved to the edge, and is very quiet. They offer the Egg back at half the price, then at a quarter. | The mother follows the smell from owner to owner, in order. Each loses one building. Whoever has it at the end can still give it back, with an apology in Meat. |
 | Left alone | It hatches in the crater. For one cycle, no one wants to be the first to go near it. | She lands, looks at everyone for a long time, and takes it home. Each Side finds 10 Steel worth of scales in the crater, and gains 1 Renown. |
+
+- **As built:** there are no Credits in Long Combined, so the Traders leave 20 Planks for it, and want 10 back and later 5. Two crews of the same size pull it nowhere. The child sits down in front of a Cart, for a moment, and goes home again. The first Side that goes near it in the crater loses 1 Renown and gets no scales. If whoever has the Egg or the child is out of the match, it goes back to the crater, and the story ends as if it had been left alone.
 
 ### The Heir, Probably
 

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="NeutralPeopleDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/NeutralPeopleDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/BringGoodsDefinition.cs" id="bringgoods"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/LightCrossingsDefinition.cs" id="lightcrossings"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/WorkInLightDefinition.cs" id="workinlight"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/long_wicks.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/Flags/flag_long_wicks.tscn" id="flag"]
+
+[sub_resource type="Resource" id="wish_0"]
+script = ExtResource("bringgoods")
+Text = "{Wishes.0.Amount} Coal in each Weather cycle, at their hut"
+AnyOf = PackedStringArray("coal")
+Amount = 3
+PerTrip = 5
+
+[sub_resource type="Resource" id="wish_1"]
+script = ExtResource("lightcrossings")
+Text = "A Crossing Lamp at every crossing of your roads. It burns in a cycle in which you brought the Coal, and in the next"
+GrudgeText = "Your lamps went dark. They stood under them, all of them, and said nothing."
+Lamp = "crossing_lamp"
+Reach = 7.0
+
+[sub_resource type="Resource" id="gift_0"]
+script = ExtResource("workinlight")
+Text = "In a Storm your Carts and people keep working where your lamps burn. From a liking of {Gifts.0.SeesFrom} everybody sees what moves in the light of any lamp"
+SeesFrom = 1
+
+[resource]
+script = ExtResource("1")
+Id = "long_wicks"
+DisplayName = "The Long Wicks"
+Description = "Nobody has seen one without the hood, and nobody has seen one at the same height twice. They only want the dark to be somewhat shorter."
+Icon = ExtResource("icon")
+FlagScene = ExtResource("flag")
+FlagPlace = Vector3(1.9, 0, 1.9)
+Settlement = "long_wicks_hut"
+Folk = "long_wick"
+FolkCount = 3
+Wishes = [SubResource("wish_0"), SubResource("wish_1")]
+Gifts = [SubResource("gift_0")]
+Crates = Dictionary[String, int]({"coal": 15})

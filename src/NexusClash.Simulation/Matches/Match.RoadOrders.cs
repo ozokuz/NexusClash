@@ -134,6 +134,7 @@ public sealed partial class Match
             if (atOnce && IsRoadGroundFree(roads, cell.Cell))
             {
                 roads.Set(cell.Cell, cell.Becomes);
+                NoteRoadLaid(side, cell.Cell);
             }
             else if (!atOnce)
             {
@@ -250,6 +251,11 @@ public sealed partial class Match
 
         roads.FinishPlan(unit.Side, job.Cell, plan);
         roads.Set(job.Cell, plan.Becomes);
+        if (!plan.IsTearUp)
+        {
+            NoteRoadLaid(unit.Side, job.Cell);
+        }
+
         GoOnWithRoads(roads, unit, job.Cell);
     }
 

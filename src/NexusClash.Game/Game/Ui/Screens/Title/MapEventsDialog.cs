@@ -25,6 +25,9 @@ public sealed partial class MapEventsDialog : Panel
     [Export] private MatchDropdownRow _paceRow = null!;
     [Export] private MatchDropdownRow _prizesRow = null!;
     [Export] private MatchDropdownRow _warningRow = null!;
+
+    /// <summary>Only for a mode with neutral peoples.</summary>
+    [Export] private MatchDropdownRow _peoplesRow = null!;
     [Export] private Control _seedRow = null!;
     [Export] private LineEdit _seedEdit = null!;
     [Export] private Label _seedProblem = null!;
@@ -44,6 +47,7 @@ public sealed partial class MapEventsDialog : Panel
     public MatchDropdownRow PaceRow => _paceRow;
     public MatchDropdownRow PrizesRow => _prizesRow;
     public MatchDropdownRow WarningRow => _warningRow;
+    public MatchDropdownRow PeoplesRow => _peoplesRow;
     public Control SeedRow => _seedRow;
     public LineEdit SeedEdit => _seedEdit;
     public UiButton CloseButton => _closeButton;
@@ -59,6 +63,8 @@ public sealed partial class MapEventsDialog : Panel
         _prizesRow.SetDescriptions(index => MatchSettingsDescriptions.EventPrizes(_prizes[index]));
         _warningRow.SetItems(["Rumour and Call", "Call only"]);
         _warningRow.SetDescriptions(index => MatchSettingsDescriptions.EventWarning(isCallOnly: index == 1));
+        _peoplesRow.SetItems(["Renown can win", "Live here", "None"]);
+        _peoplesRow.SetDescriptions(index => MatchSettingsDescriptions.Peoples((PeoplesChoice)index));
         UiKit.AddTooltip(_seedEdit, MatchSettingsDescriptions.EventSeed);
     }
 
@@ -79,6 +85,8 @@ public sealed partial class MapEventsDialog : Panel
         _paceRow.Select(Array.IndexOf(_paces, settings.Pace));
         _prizesRow.Select(Array.IndexOf(_prizes, settings.Prizes));
         _warningRow.Select(settings.IsCallOnly ? 1 : 0);
+        _peoplesRow.Visible = events.Peoples != null;
+        _peoplesRow.Select((int)(settings.Pace == EventPace.Off ? PeoplesChoice.None : settings.Peoples));
         MapEventDefinition[] cards = [.. events.Catalogue.Where(each => each.ToRecord().Fits(environment, format))];
         _deckNote.Text = settings.Pace == EventPace.Off ? "Map events are off." : MapEventText.DeckNote(cards.Length, events.DeckSize);
         if (!_shownDeck.SequenceEqual(cards))
@@ -94,6 +102,7 @@ public sealed partial class MapEventsDialog : Panel
         _paceRow.SetReadOnly(readOnly);
         _prizesRow.SetReadOnly(readOnly);
         _warningRow.SetReadOnly(readOnly);
+        _peoplesRow.SetReadOnly(readOnly);
         _seedRow.Visible = !readOnly;
     }
 
@@ -102,6 +111,8 @@ public sealed partial class MapEventsDialog : Panel
     private void OnPrizesChosen(int index) => SettingsChosen?.Invoke(_settings with { Prizes = _prizes[index] });
 
     private void OnWarningChosen(int index) => SettingsChosen?.Invoke(_settings with { IsCallOnly = index == 1 });
+
+    private void OnPeoplesChosen(int index) => SettingsChosen?.Invoke(_settings with { Peoples = (PeoplesChoice)index });
 
     private void OnSeedChanged(string text)
     {

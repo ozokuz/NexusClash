@@ -71,6 +71,8 @@ public static class StatusText
             UnitActivityKind.DeliveringToEvent => cargo != null ? $"Bringing {cargo} to a Map event" : "Fetching Goods for a Map event",
             UnitActivityKind.MovingToEvent => cargo != null ? $"Carrying {cargo} home from a Map event" : "Going to a Map event",
             UnitActivityKind.AttendingEvent => "Staying at a Map event",
+            UnitActivityKind.MovingAsEnvoy => $"Taking {cargo} to a settlement as your envoy",
+            UnitActivityKind.StayingAsEnvoy => "Speaking for you at a settlement",
             UnitActivityKind.WaitingInLine => "Waiting for its turn at the Trader",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
             UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",

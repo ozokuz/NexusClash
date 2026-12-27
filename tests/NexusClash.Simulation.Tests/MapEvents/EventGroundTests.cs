@@ -18,6 +18,9 @@ public sealed class EventGroundTests
     /// <summary>The same as for the landings of Traders (<c>ShippedEconomyMapTests</c>): the Exchange stands on a Map once it is made, and may lengthen the way of one Side.</summary>
     private const float LeastShare = 0.55f;
 
+    /// <summary>Neutral peoples get what ground is left over (<see cref="PlaceSetRules.IsLast"/>), so the Map can only be as fair to them as that allows. Their place is no event: what they want is brought over many cycles.</summary>
+    private const float LeastShareToPeoples = 0.3f;
+
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
     public static TheoryData<string, string, MatchFormat> ModesWorldsAndFormats()
@@ -61,13 +64,14 @@ public sealed class EventGroundTests
                 _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id),
                 new DotRecastPathfinder(map.Terrain));
             string name = $"{c.Preset}, seed {c.Seed}";
-            Assert.True(match.GroundsForEvents.Count > 0, $"{worldId}, {format}, {name} has no ground.");
+            Assert.True(match.GroundsForEvents.Count > match.Peoples.Count, $"{worldId}, {format}, {name} has no ground.");
             int sets = 0;
             float least = 1f;
             foreach (IGrouping<int, ReservedPlace> set in match.GroundsForEvents.GroupBy(ground => ground.Set))
             {
                 float share = ShareOf(match, format, set, name);
-                Assert.True(share >= LeastShare, $"{worldId}, {format}, {name}: the shortest way to {set.First().Use} for {set.First().Sharing} is {share:P0} of the longest.");
+                bool isOfPeople = match.Peoples.Any(people => ReferenceEquals(match.GroundsForEvents[people.Ground], set.First()));
+                Assert.True(share >= (isOfPeople ? LeastShareToPeoples : LeastShare), $"{worldId}, {format}, {name}: the shortest way to {(isOfPeople ? "a people" : set.First().Use)} for {set.First().Sharing} is {share:P0} of the longest.");
                 least = Math.Min(least, share);
                 sets++;
             }

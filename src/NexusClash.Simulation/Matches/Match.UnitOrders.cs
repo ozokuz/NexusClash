@@ -348,6 +348,9 @@ public sealed partial class Match
                 return _roads is Roads.RoadNetwork roads && BuildGrid.TryCellAt(order.Point, out int x, out int z) && SendToRoads(roads, unit.Side, [unit], roads.IndexOf(x, z));
             case UnitOrderKind.DeliverToEvent:
                 return TakerOf(order.Target) is { } taker && order.Definition is DefinitionId brought && SendWithGoods(unit, taker, brought) == OrderRejection.None;
+            case UnitOrderKind.SendEnvoy:
+                return PeopleOf(order.Target) is { } hosts && order.Definition is DefinitionId gift && MaySendEnvoy(unit.Side, hosts, new GoodAmount(gift, order.Spot)) == OrderRejection.None
+                    && SendEnvoy(unit, hosts, new GoodAmount(gift, order.Spot)) == OrderRejection.None;
             case UnitOrderKind.AttendEvent:
                 return SpotsOf(order.Target) is { Contest: IHasSpots spots } attended && Hosted(attended, () => spots.MayGoTo(this, unit.Side, order.Spot)) == OrderRejection.None && SendToSpot(unit, attended, order.Spot) == OrderRejection.None;
             case UnitOrderKind.FetchFromEvent:

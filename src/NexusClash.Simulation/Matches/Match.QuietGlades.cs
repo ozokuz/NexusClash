@@ -22,7 +22,7 @@ public sealed partial class Match
     /// <summary>How many of the next Storms <paramref name="side"/> knows, whatever the phase.</summary>
     internal int StormsKnownTo(SideId side)
     {
-        int most = 0;
+        int most = GiftOf<Peoples.Gifts.SeeAhead>(side)?.Storms ?? 0;
         foreach (StormReader reader in _stormReaders)
         {
             most = reader.Side == side ? SimMath.Max(most, reader.Storms) : most;

@@ -149,6 +149,7 @@ public sealed partial class Match
                     FollowWeather();
                 }
 
+                BringRiversBack();
                 break;
             default:
                 EndCycle(weather);
@@ -185,6 +186,8 @@ public sealed partial class Match
         RobCellars();
         MoveCoats();
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
+        JudgePeoples();
+        _story?.EndCycle(this);
     }
 
     internal Vector3 HqPlaceOf(SideId side)

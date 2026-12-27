@@ -200,7 +200,7 @@ public sealed partial class Match
             return true;
         }
 
-        if (_buildingsById.TryGetValue(id, out BuildingState? building) && building.IsAlive)
+        if (_buildingsById.TryGetValue(id, out BuildingState? building) && building.IsAlive && !IsLaidLow(building))
         {
             shape = new TargetShape(building.Side, building.Position, true, building.Footprint, 0f);
             return true;

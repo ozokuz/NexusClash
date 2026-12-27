@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_child.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_child_legs_a.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_child_legs_b.glb" id="4"]
+[ext_resource type="Script" path="res://Game/World/Glades/WalkingLegs.cs" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="hit"]
 radius = 0.6
@@ -12,7 +13,7 @@ height = 1.5
 [node name="EggChild" instance=ExtResource("1")]
 
 [node name="MoveToTarget" parent="." index="0"]
-_radius = 0.55
+_radius = 0.25
 _height = 1.5
 
 [node name="HitBody" parent="." index="1"]
@@ -43,3 +44,9 @@ position = Vector3(0, 0.8, 0)
 
 [node name="Model" parent="Visuals/LegsB" instance=ExtResource("4")]
 position = Vector3(0, -0.8, 0)
+
+[node name="Walking" type="Node" parent="." node_paths=PackedStringArray("_legsA", "_legsB")]
+script = ExtResource("5")
+_legsA = NodePath("../Visuals/LegsA")
+_legsB = NodePath("../Visuals/LegsB")
+_stride = 1.1

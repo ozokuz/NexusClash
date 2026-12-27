@@ -151,6 +151,7 @@ public sealed partial class Match
         if (isFirst)
         {
             _offers!.Of(side, unit.Side).HasCrossed = true;
+            NoteBorderBroken(unit.Side);
         }
 
         ref long quiet = ref CustomsOf(side)!.QuietAbout(unit.Side);

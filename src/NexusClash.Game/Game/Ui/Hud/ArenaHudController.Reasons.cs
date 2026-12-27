@@ -15,7 +15,7 @@ public sealed partial class ArenaHudController
     [Export] private AlarmList _alarms = null!;
 
     private const float PlentyOfRoom = 60f;
-    private const int ButtonsInARow = 5;
+    private const int ButtonsInARow = 6;
     private const int ButtonsWhenFolded = 3;
 
     private Vector2 _alarmsCorner;

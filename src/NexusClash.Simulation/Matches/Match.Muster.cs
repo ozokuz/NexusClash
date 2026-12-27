@@ -104,6 +104,11 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.DeliverToEvent, unit.Position, errand.Event, stopping, errand.Good);
         }
 
+        if (EnvoyErrandOf(unit.Id) is { } envoy)
+        {
+            return new QueuedOrder(UnitOrderKind.SendEnvoy, unit.Position, envoy.People, stopping, envoy.Good) { Spot = envoy.Amount };
+        }
+
         if (_event is { } open && FetchOf(unit.Id) is { } fetch)
         {
             return new QueuedOrder(UnitOrderKind.FetchFromEvent, unit.Position, open.Id, stopping) { Spot = fetch.Spot };

@@ -16,6 +16,7 @@ public sealed partial record MatchSettings
     private const string EventPaceKey = "event_pace";
     private const string EventPrizesKey = "event_prizes";
     private const string EventCallOnlyKey = "event_call_only";
+    private const string PeoplesKey = "peoples";
 
     /// <summary>What the Host picked for a mode with an economy. Another mode leaves it alone, so that going there and back loses nothing.</summary>
     public EconomySettings Economy { get; init; } = new();
@@ -38,6 +39,7 @@ public sealed partial record MatchSettings
         file.SetValue(section, EventPaceKey, (int)economy.Events.Pace);
         file.SetValue(section, EventPrizesKey, (int)economy.Events.Prizes);
         file.SetValue(section, EventCallOnlyKey, economy.Events.IsCallOnly);
+        file.SetValue(section, PeoplesKey, (int)economy.Events.Peoples);
     }
 
     /// <summary>Reads what <see cref="WriteEconomy"/> saved; as in the mode where there is nothing, or a number no match can have.</summary>
@@ -57,6 +59,7 @@ public sealed partial record MatchSettings
                 Pace = (EventPace)(ReadOptional(file, section, EventPaceKey) ?? 0),
                 Prizes = (EventPrizes)(ReadOptional(file, section, EventPrizesKey) ?? 0),
                 IsCallOnly = ReadBool(file, section, EventCallOnlyKey, false),
+                Peoples = (PeoplesChoice)(ReadOptional(file, section, PeoplesKey) ?? 0),
             },
         };
         return saved.IsSound ? saved : new EconomySettings();

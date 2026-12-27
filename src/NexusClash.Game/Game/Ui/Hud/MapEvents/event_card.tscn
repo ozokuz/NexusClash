@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/EventCard.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
 
-[node name="EventCard" type="PanelContainer" node_paths=PackedStringArray("_head", "_icon", "_title", "_clock", "_showButton", "_lines", "_task", "_prize", "_nobody", "_scroll", "_boardRoot")]
+[node name="EventCard" type="PanelContainer" node_paths=PackedStringArray("_head", "_icon", "_title", "_clock", "_showButton", "_lines", "_history", "_task", "_prize", "_nobody", "_scroll", "_boardRoot")]
 visible = false
 custom_minimum_size = Vector2(430, 0)
 offset_left = 393.0
@@ -18,6 +18,7 @@ _title = NodePath("Margin/Content/Top/Head/Line/Title")
 _clock = NodePath("Margin/Content/Top/Head/Line/Clock")
 _showButton = NodePath("Margin/Content/Top/Show")
 _lines = NodePath("Margin/Content/Lines")
+_history = NodePath("Margin/Content/Lines/History")
 _task = NodePath("Margin/Content/Lines/Task")
 _prize = NodePath("Margin/Content/Lines/Prize")
 _nobody = NodePath("Margin/Content/Lines/Nobody")
@@ -108,6 +109,12 @@ text = "Show"
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
+
+[node name="History" type="Label" parent="Margin/Content/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
 
 [node name="Task" type="Label" parent="Margin/Content/Lines"]
 layout_mode = 2

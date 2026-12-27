@@ -100,7 +100,7 @@ public sealed partial class Match
         int seconds = FoldSecondsOf(building.Side);
         if (seconds > 0 && CheckNewPlace(building, fold.To) == OrderRejection.None)
         {
-            if (!TryClearPlace(building, fold.To))
+            if (!TryClearPlace(building.Side, Definitions.GetBuilding(building.Definition), fold.To))
             {
                 if (fold.TicksWaited < seconds * TickRate.TicksPerSecond)
                 {
@@ -119,8 +119,6 @@ public sealed partial class Match
     }
 
     /// <summary>Finds places for the Team's idle Units on the new ground; false when anybody else stands there, or one has nowhere to go.</summary>
-    private bool TryClearPlace(BuildingState building, BuildPlacement placement) => TryClearPlace(building.Side, Definitions.GetBuilding(building.Definition), placement);
-
     private bool TryClearPlace(SideId side, BuildingRecord record, BuildPlacement placement)
     {
         Vector2 half = BuildGrid.FootprintOf(record, placement.Rotation) * 0.5f;

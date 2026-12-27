@@ -27,6 +27,8 @@ public sealed partial class EventCard : PanelContainer
     [Export] private Label _clock = null!;
     [Export] private UiButton _showButton = null!;
     [Export] private Container _lines = null!;
+    /// <summary>What was done at the steps before, for an event that is one of a chain.</summary>
+    [Export] private Label _history = null!;
     [Export] private Label _task = null!;
     [Export] private Label _prize = null!;
     [Export] private Label _nobody = null!;
@@ -54,6 +56,7 @@ public sealed partial class EventCard : PanelContainer
 
     public string Title => _title.Text;
     public string Clock => _clock.Text;
+    public string History => _history.Visible ? _history.Text : string.Empty;
     public string Task => _task.Visible ? _task.Text : string.Empty;
     public string Prize => _prize.Visible ? _prize.Text : string.Empty;
     public string Nobody => _nobody.Visible ? _nobody.Text : string.Empty;
@@ -89,7 +92,7 @@ public sealed partial class EventCard : PanelContainer
     public override void _Ready() => UiKit.AddTooltip(_head, () => new TooltipContent
     {
         Title = _title.Text,
-        Body = $"{string.Join("\n", new[] { Task, Prize, Nobody }.Where(line => line.Length > 0))}\n\nClick to {(_isFolded ? "read" : "fold")} it.".Trim(),
+        Body = $"{string.Join("\n", new[] { History, Task, Prize, Nobody }.Where(line => line.Length > 0))}\n\nClick to {(_isFolded ? "read" : "fold")} it.".Trim(),
     });
 
     public void Bind(MatchController? match, HumanPlayerInput? input)
@@ -158,6 +161,7 @@ public sealed partial class EventCard : PanelContainer
         _clock.ThemeTypeVariation = (current.IsOpen ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallBold).Variation;
         UiKit.SetActive(_showButton, current.Grounds.Count > 0);
         bool isOpen = current.IsOpen;
+        Say(_history, MapEventText.History(_shown!.Events!.Story, current.Event));
         Say(_task, _definition == null ? string.Empty : _definition.Fill(isOpen ? _definition.TaskText : _definition.RumourText));
         Say(_prize, _definition == null || !isOpen ? string.Empty : _definition.Fill(_definition.PrizeText));
         Say(_nobody, _definition == null || !isOpen ? string.Empty : MapEventText.IfNobody(_definition));
@@ -188,6 +192,7 @@ public sealed partial class EventCard : PanelContainer
         UiKit.SetText(_clock, "over");
         _clock.ThemeTypeVariation = UiTextStyle.SmallMuted.Variation;
         UiKit.SetActive(_showButton, false);
+        Say(_history, MapEventText.History(_shown?.Events?.Story, last.Event));
         Say(_task, MapEventText.End(last, _definition));
         Say(_prize, last.Contest == null ? string.Empty : _definition?.Contest?.EndText(last.Contest, match.Config) ?? string.Empty);
         Say(_nobody, last.Sides.Count == 0 && _definition != null ? _definition.Fill(_definition.NobodyText) : string.Empty);
