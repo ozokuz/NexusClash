@@ -497,7 +497,7 @@ The p95 of `long_4` was between 2.6 and 5.8 from Map to Map. `profile_sim.py` no
 It was the stage. Every army sets off in the first tick, and measuring began after 10 s. On some Maps the armies stood by then. On others a crowd was still pushing into its places, and in a crowd each Unit has many neighbours to
 avoid. After 30 s the p95 is 1.8 to 1.9 on the three Maps we measured without other work beside, so the Long scenarios now settle for 30 s. **Numbers from before can't be compared with these**, p95 and longest ticks least of all.
 
-A crowd like that is still something players make, by sending 40 Units to one place. It costs 1.5 a tick more for a few seconds, which is some late frames at 4x and none at 1x.
+A crowd like that is still something players make, by sending 40 Units to one place. It costs about 1.3 a tick more for a few seconds, which is some late frames at 4x and none at 1x.
 
 Two more things were found on the way:
 
