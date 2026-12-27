@@ -323,7 +323,18 @@ internal static class PlaceReservation
     private static Candidate[]? PickMatching(List<Candidate>[] candidates, int way, int spacing)
     {
         // As far from everybody else as the worst placed of them can have it.
-        int others = candidates.Min(list => list.Where(each => SimMath.Abs(each.Way - way) <= WayStep).Select(each => each.Others).DefaultIfEmpty(0).Max());
+        int others = int.MaxValue;
+        foreach (List<Candidate> list in candidates)
+        {
+            int furthest = 0;
+            foreach (Candidate each in list)
+            {
+                furthest = SimMath.Abs(each.Way - way) <= WayStep ? SimMath.Max(furthest, each.Others) : furthest;
+            }
+
+            others = SimMath.Min(others, furthest);
+        }
+
         var set = new Candidate[candidates.Length];
         for (int i = 0; i < candidates.Length; i++)
         {
@@ -331,7 +342,7 @@ internal static class PlaceReservation
             foreach (Candidate each in candidates[i])
             {
                 int off = (2 * SimMath.Abs(each.Way - way)) + SimMath.Abs(each.Others - others);
-                if (off < nearest && !set.Take(i).Any(other => FlatDistanceSquared(other.Spot, each.Spot) < spacing * spacing))
+                if (off < nearest && !IsNearAny(set.AsSpan(0, i), each.Spot, spacing))
                 {
                     set[i] = each;
                     nearest = off;
@@ -345,6 +356,19 @@ internal static class PlaceReservation
         }
 
         return set;
+    }
+
+    private static bool IsNearAny(ReadOnlySpan<Candidate> taken, Vector3 spot, int spacing)
+    {
+        foreach (Candidate each in taken)
+        {
+            if (FlatDistanceSquared(each.Spot, spot) < spacing * spacing)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>How unlike the places of a set are to those they are for, in thousandths: by the ways to them, by how far everybody else has, and by how unlike each is in itself. How far others have counts half for what is closed, as nobody just walks in.</summary>
@@ -362,16 +386,35 @@ internal static class PlaceReservation
         _ => [[.. draft.Sides]],
     };
 
+    /// <summary>Where a place of <paramref name="rules"/> could stand now: on good ground, and clear of the HQs and of all places that are taken.</summary>
     private static List<Vector3> OpenSpots(MapDraft draft, PlaceSetRules rules)
+    {
+        float half = rules.Cells * MapTerrain.CellSize * 0.5f;
+        float reach = half + (rules.ClearCells * MapTerrain.CellSize);
+        NavFootprint[] blocked = [.. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)), .. draft.Reserved.Select(place => place.Footprint)];
+        Vector3[] hqs = [.. draft.Sides.Select(draft.HqPosition)];
+        float fromHq = rules.IsClosed ? draft.Rules.BuildableAreaRadius + half : 0f;
+        List<Vector3> spots = [];
+        foreach (Vector3 spot in draft.GroundFor(rules, () => GoodGround(draft, rules)))
+        {
+            if (!Array.Exists(hqs, hq => FlatDistanceSquared(hq, spot) < fromHq * fromHq)
+                && !Array.Exists(blocked, other => PlacementPreview.Overlaps(other, spot, reach, reach))
+                && !draft.Reserved.Any(place => IsNear(place, spot, rules)))
+            {
+                spots.Add(spot);
+            }
+        }
+
+        return spots;
+    }
+
+    private static List<Vector3> GoodGround(MapDraft draft, PlaceSetRules rules)
     {
         MapTerrain terrain = draft.Terrain;
         BuildGrid grid = new(terrain.CellsX, terrain.CellsZ, terrain.Origin);
         Vector2 size = new(rules.Cells * MapTerrain.CellSize);
         float reach = (size.X * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
-        NavFootprint[] blocked = [.. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)), .. draft.Reserved.Select(place => place.Footprint)];
         List<Vector3> spots = [];
-        Vector3[] hqs = [.. draft.Sides.Select(draft.HqPosition)];
-        float fromHq = rules.IsClosed ? draft.Rules.BuildableAreaRadius + (size.X * 0.5f) : 0f;
 
         // Every other cell is near enough, and a quarter of the work.
         for (int z = 0; z < terrain.CellsZ; z += 2)
@@ -379,9 +422,7 @@ internal static class PlaceReservation
             for (int x = 0; x < terrain.CellsX; x += 2)
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
-                if (!Array.Exists(hqs, hq => FlatDistanceSquared(hq, spot) < fromHq * fromHq)
-                    && (rules.IsClosed ? IsOpenForClosed(draft, spot, size.X * 0.5f, reach, blocked) : OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, blocked))
-                    && !draft.Reserved.Any(place => IsNear(place, spot, rules)))
+                if (rules.IsClosed ? IsGroundForClosed(draft, spot, size.X * 0.5f, reach) : OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, []))
                 {
                     spots.Add(spot);
                 }
@@ -394,9 +435,8 @@ internal static class PlaceReservation
     /// <summary>
     /// The same for what will be closed: it stands on level ground, with the cells round it from which people get in, and the rest of the way round it is free, but may climb.
     /// </summary>
-    private static bool IsOpenForClosed(MapDraft draft, Vector3 spot, float half, float reach, NavFootprint[] blocked) =>
-        draft.Terrain.IsAreaWalkable(spot, reach, reach) && draft.Terrain.IsLevelArea(spot, half + MapTerrain.CellSize, half + MapTerrain.CellSize) && !draft.Terrain.IsNearRamp(spot, half, half, draft.Rules.RampBuildClearance)
-        && !Array.Exists(blocked, other => PlacementPreview.Overlaps(other, spot, reach, reach));
+    private static bool IsGroundForClosed(MapDraft draft, Vector3 spot, float half, float reach) =>
+        draft.Terrain.IsAreaWalkable(spot, reach, reach) && draft.Terrain.IsLevelArea(spot, half + MapTerrain.CellSize, half + MapTerrain.CellSize) && !draft.Terrain.IsNearRamp(spot, half, half, draft.Rules.RampBuildClearance);
 
     private static bool IsNear(ReservedPlace place, Vector3 spot, PlaceSetRules rules) => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing;
 
@@ -410,11 +450,13 @@ internal static class PlaceReservation
 
         private readonly MapDraft _draft;
         private readonly IReadOnlyList<GroundDistanceField> _fields;
+        private readonly SideId[][] _teams;
 
         public Ways(MapDraft draft, IReadOnlyList<GroundDistanceField> fields)
         {
             _draft = draft;
             _fields = fields;
+            _teams = [.. draft.Sides.GroupBy(side => MatchFormats.TeamOf(draft.Rules.Format, side)).Select(team => team.ToArray())];
             BetweenRivals = int.MaxValue;
             foreach (SideId side in draft.Sides)
             {
@@ -463,7 +505,7 @@ internal static class PlaceReservation
         /// <summary>Each two Teams that have no third between them, as all their Sides; none with two Teams, or when that would give one Team more neighbours than another.</summary>
         public List<SideId[]> Neighbours()
         {
-            SideId[][] teams = [.. _draft.Sides.GroupBy(side => MatchFormats.TeamOf(_draft.Rules.Format, side)).Select(team => team.ToArray())];
+            SideId[][] teams = _teams;
             if (teams.Length < 3)
             {
                 return [];
@@ -491,17 +533,19 @@ internal static class PlaceReservation
         /// <summary>How far everybody has to <paramref name="spot"/>, or to the nearest side of what is closed and <paramref name="solid"/> metres wide there; null when somebody has no way.</summary>
         private Candidate? Judge(Vector3 spot, SideId[] slot, float solid)
         {
-            List<int> cells = [];
+            // It is asked for thousands of spots, so nothing is allocated here.
+            Span<int> cells = stackalloc int[_sideways.Length];
+            int count = 0;
             float reach = solid > 0f ? (solid + MapTerrain.CellSize) * 0.5f : 0f;
             foreach (Vector3 away in solid > 0f ? _sideways : _here)
             {
                 if (_draft.Terrain.TryWorldToCell(spot + (away * reach), out int x, out int z))
                 {
-                    cells.Add(_draft.Terrain.Index(x, z));
+                    cells[count++] = _draft.Terrain.Index(x, z);
                 }
             }
 
-            if (cells.Count == 0)
+            if (count == 0)
             {
                 return null;
             }
@@ -509,17 +553,25 @@ internal static class PlaceReservation
             int shortest = int.MaxValue;
             int longest = 0;
             int others = int.MaxValue;
-            foreach (IGrouping<TeamId, SideId> team in _draft.Sides.GroupBy(side => MatchFormats.TeamOf(_draft.Rules.Format, side)))
+            foreach (SideId[] team in _teams)
             {
                 // Of partners the nearer one counts, but in a place for one Side only its own way does.
-                SideId[] concerned = [.. team.Where(slot.Contains)];
-                int way = (concerned.Length > 0 ? concerned : [.. team]).Min(side => cells.Min(cell => _fields[(int)side].CostAt(cell)));
+                bool isConcerned = IsAnyOf(team, slot);
+                int way = GroundDistanceField.Unreachable;
+                foreach (SideId side in team)
+                {
+                    for (int i = 0; i < count && (!isConcerned || Array.IndexOf(slot, side) >= 0); i++)
+                    {
+                        way = SimMath.Min(way, _fields[(int)side].CostAt(cells[i]));
+                    }
+                }
+
                 if (way == GroundDistanceField.Unreachable)
                 {
                     return null;
                 }
 
-                if (concerned.Length > 0)
+                if (isConcerned)
                 {
                     shortest = SimMath.Min(shortest, way);
                     longest = SimMath.Max(longest, way);
@@ -531,6 +583,19 @@ internal static class PlaceReservation
             }
 
             return new Candidate(spot, longest, Unlike(shortest, longest), others == int.MaxValue ? int.MaxValue / 2 : others);
+        }
+
+        private static bool IsAnyOf(SideId[] team, SideId[] slot)
+        {
+            foreach (SideId side in team)
+            {
+                if (Array.IndexOf(slot, side) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private int Between(SideId[] team, SideId[] other) => team.Min(side => other.Min(rival => Between(side, rival)));
