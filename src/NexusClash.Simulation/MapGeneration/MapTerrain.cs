@@ -152,7 +152,6 @@ public sealed partial class MapTerrain
     public float EdgeDistanceMeters(int index) => EdgeDistanceCost(index) * CellSize / GroundDistanceField.StraightCost;
 
     /// <summary>The cells an XZ rectangle touches, as inclusive grid ranges (possibly beyond the grid).</summary>
-    /// <summary>The first and last cells an XZ rectangle touches, which may lie off the grid.</summary>
     internal void CellRange(Vector3 center, float halfX, float halfZ, out int minX, out int maxX, out int minZ, out int maxZ)
     {
         Vector2 origin = Origin;
