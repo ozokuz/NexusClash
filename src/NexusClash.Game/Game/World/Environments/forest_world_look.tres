@@ -45,8 +45,8 @@ shader_parameter/haze = Color(0.1254902, 0.1764706, 0.21176471, 1)
 [sub_resource type="Resource" id="land_decoration_1"]
 script = ExtResource("land_piece")
 Piece = "GrassPatch"
-PerHundred = 26
-Scale = Vector2(1.0, 1.7)
+PerHundred = 48
+Scale = Vector2(1.1, 1.9)
 Reach = 0.45
 Clump = 0.75
 ClumpSize = 7.0
@@ -56,8 +56,8 @@ Tint = Color(0.72, 0.74, 0.62, 1)
 [sub_resource type="Resource" id="land_decoration_2"]
 script = ExtResource("land_piece")
 Piece = "GrassTall"
-PerHundred = 22
-Scale = Vector2(1.0, 1.8)
+PerHundred = 46
+Scale = Vector2(1.1, 1.7)
 Reach = 0.35
 Clump = 0.9
 ClumpSize = 7.0
@@ -68,8 +68,8 @@ Tint = Color(0.72, 0.74, 0.62, 1)
 [sub_resource type="Resource" id="land_decoration_3"]
 script = ExtResource("land_piece")
 Piece = "GrassShort"
-PerHundred = 14
-Scale = Vector2(1.0, 1.5)
+PerHundred = 20
+Scale = Vector2(1.0, 1.6)
 Reach = 0.5
 Clump = 0.4
 ClumpSize = 5.0
@@ -79,7 +79,7 @@ Tint = Color(0.72, 0.74, 0.62, 1)
 [sub_resource type="Resource" id="land_decoration_4"]
 script = ExtResource("land_piece")
 Piece = "FlowersPale"
-PerHundred = 5
+PerHundred = 8
 Scale = Vector2(0.8, 1.15)
 Reach = 0.35
 Clump = 0.95
@@ -89,7 +89,7 @@ LitAsGround = 0.5
 [sub_resource type="Resource" id="land_decoration_5"]
 script = ExtResource("land_piece")
 Piece = "FlowersBlue"
-PerHundred = 4
+PerHundred = 7
 Scale = Vector2(0.8, 1.15)
 Reach = 0.35
 Clump = 0.95
@@ -99,10 +99,10 @@ LitAsGround = 0.5
 [sub_resource type="Resource" id="land_decoration_6"]
 script = ExtResource("land_piece")
 Piece = "Bush"
-PerHundred = 4
-Scale = Vector2(0.8, 1.5)
+PerHundred = 9
+Scale = Vector2(0.9, 1.7)
 Reach = 0.5
-Clump = 0.6
+Clump = 0.5
 ClumpSize = 9.0
 Sheltered = 0.85
 CastsShadow = true
@@ -110,8 +110,8 @@ CastsShadow = true
 [sub_resource type="Resource" id="land_decoration_7"]
 script = ExtResource("land_piece")
 Piece = "BushLow"
-PerHundred = 5
-Scale = Vector2(0.8, 1.5)
+PerHundred = 10
+Scale = Vector2(0.9, 1.7)
 Reach = 0.4
 Clump = 0.6
 ClumpSize = 9.0
@@ -121,8 +121,8 @@ CastsShadow = true
 [sub_resource type="Resource" id="land_decoration_8"]
 script = ExtResource("land_piece")
 Piece = "Stump"
-PerHundred = 0.5
-Scale = Vector2(0.8, 1.1)
+PerHundred = 1.6
+Scale = Vector2(0.9, 1.25)
 Reach = 0.4
 Clump = 0.3
 Sheltered = 0.5
@@ -214,7 +214,7 @@ CastsShadow = true
 [sub_resource type="Resource" id="land_scenery_6"]
 script = ExtResource("land_piece")
 Piece = "Bush"
-PerHundred = 12
+PerHundred = 20
 Scale = Vector2(1.0, 2.0)
 Reach = 0.5
 Clump = 0.4
@@ -225,7 +225,7 @@ CastsShadow = true
 [sub_resource type="Resource" id="land_scenery_7"]
 script = ExtResource("land_piece")
 Piece = "BushLow"
-PerHundred = 10
+PerHundred = 18
 Scale = Vector2(1.0, 2.0)
 Reach = 0.4
 Clump = 0.4
@@ -256,9 +256,9 @@ CastsShadow = true
 
 [sub_resource type="Resource" id="land"]
 script = ExtResource("land_look")
-Ground = PackedColorArray(0.184, 0.298, 0.149, 1, 0.227, 0.353, 0.169, 1, 0.275, 0.408, 0.192, 1, 0.329, 0.459, 0.220, 1, 0.392, 0.490, 0.243, 1, 0.439, 0.447, 0.247, 1)
+Ground = PackedColorArray(0.169, 0.278, 0.149, 1, 0.204, 0.329, 0.169, 1, 0.247, 0.380, 0.188, 1, 0.298, 0.424, 0.212, 1, 0.357, 0.455, 0.231, 1, 0.408, 0.420, 0.231, 1)
 Worn = PackedColorArray(0.384, 0.282, 0.188, 1, 0.439, 0.329, 0.227, 1, 0.498, 0.380, 0.267, 1, 0.553, 0.431, 0.298, 1)
-Cliffs = PackedColorArray(0.416, 0.353, 0.271, 1, 0.478, 0.416, 0.322, 1, 0.522, 0.478, 0.400, 1, 0.561, 0.525, 0.455, 1)
+Cliffs = PackedColorArray(0.341, 0.286, 0.227, 1, 0.384, 0.329, 0.263, 1, 0.427, 0.376, 0.310, 1, 0.459, 0.420, 0.357, 1)
 PatchSize = 9.0
 Scatter = 0.34
 FacetContrast = 0.1

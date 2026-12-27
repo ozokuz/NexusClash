@@ -18,20 +18,20 @@ MODELS.clear()  # Those of roster_mineral.py have a file of their own.
 
 COLORS.update({
     "fir": "2f5240", "firlight": "3d664b", "firdark": "24402f",
-    "oak": "3f6b38", "oaklight": "557f3d", "oakdark": "2f5433", "oaklime": "7c9a3c", "oakdeep": "4a5a2c",
+    "oak": "315a37", "oaklight": "416d41", "oakdark": "26472f", "oaklime": "76963a", "oakdeep": "3f4d28",
     "amber": "b9772c", "amberlight": "cf9138", "amberdark": "8a5526",
     "trunk": "4f3a2a", "trunklight": "664b35", "cut": "c49a66",
     "blade": "6d8a3e", "bladelight": "8fa84c", "bladedark": "4d6b35",
-    "shrub": "44703a", "shrublight": "5b8740", "shrubdark": "35582f",
+    "shrub": "3a6438", "shrublight": "4d783d", "shrubdark": "2d4e2d",
     "petalwhite": "efe9d6", "petalyellow": "e6c04a", "petalblue": "8f9bd8", "capred": "b5503f",
-    "granite": "7b8285", "granitelight": "979d9c", "granitedark": "565d64", "lichen": "66793f", "lichenlight": "7f9048",
+    "granite": "7b8285", "granitelight": "979d9c", "granitedark": "565d64", "lichen": "56683c", "lichenlight": "697a43",
     "orerock": "59616c", "orerocklight": "747d87", "orerockdark": "404852", "oregold": "d9923a", "oregoldlight": "f0b95c",
     "geode": "3a3446", "geodelight": "524a62",
     "petrified": "94685a", "petrifiedlight": "aa7d6b", "petrifieddark": "6f4b42", "petricut": "cdb092", "petriheart": "b5563f",
     "scree": "6c6577", "screelight": "857e90", "screedark": "474150",
     "deadwood": "5f4d4c", "deadwoodlight": "75615d",
 })
-GLOW.update({"spire": "8a55f0", "spirelight": "b592ff", "spiredark": "6236c4", "splinterviolet": "7a4fd0", "splintercyan": "3fa6bd"})
+GLOW.update({"spire": "8a55f0", "spirelight": "b592ff", "spiredark": "6236c4", "splinterviolet": "a274ff", "splintercyan": "62e0f2"})
 
 
 def shade(names, rnd, part=None, by_height=True):
