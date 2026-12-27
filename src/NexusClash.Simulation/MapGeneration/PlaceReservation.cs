@@ -438,19 +438,48 @@ internal static class PlaceReservation
         float reach = half + (rules.ClearCells * MapTerrain.CellSize);
         NavFootprint[] blocked = [.. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)), .. draft.Reserved.Select(place => place.Footprint)];
         Vector3[] hqs = [.. draft.Sides.Select(draft.HqPosition)];
+        Vector3[] taken = [.. draft.Reserved.Select(place => place.Position)];
         float fromHq = rules.IsClosed ? draft.Rules.BuildableAreaRadius + half : 0f;
         List<Vector3> spots = [];
         foreach (Vector3 spot in draft.GroundFor(rules, () => GoodGround(draft, rules)))
         {
-            if (!Array.Exists(hqs, hq => FlatDistanceSquared(hq, spot) < fromHq * fromHq)
-                && !Array.Exists(blocked, other => PlacementPreview.Overlaps(other, spot, reach, reach))
-                && !draft.Reserved.Any(place => IsNear(place, spot, rules)))
+            if (IsFree(spot))
             {
                 spots.Add(spot);
             }
         }
 
         return spots;
+
+        // Plain loops: this is asked for every spot of the Map, for every kind of place and every choice of HQs.
+        bool IsFree(Vector3 spot)
+        {
+            foreach (Vector3 hq in hqs)
+            {
+                if (FlatDistanceSquared(hq, spot) < fromHq * fromHq)
+                {
+                    return false;
+                }
+            }
+
+            foreach (Vector3 other in taken)
+            {
+                if (FlatDistanceSquared(other, spot) < rules.LeastSpacing * rules.LeastSpacing)
+                {
+                    return false;
+                }
+            }
+
+            foreach (NavFootprint other in blocked)
+            {
+                if (PlacementPreview.Overlaps(other, spot, reach, reach))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
     }
 
     /// <summary>Every spot whose ground could hold a place of <paramref name="rules"/> on the bare Map. All round what will be closed people walk, so there it may climb but for the cells from which they get in.</summary>
