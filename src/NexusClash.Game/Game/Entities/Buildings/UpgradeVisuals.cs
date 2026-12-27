@@ -14,8 +14,8 @@ public sealed partial class UpgradeVisuals : Node3D
 {
     private const string ScenePath = "res://Game/Entities/Buildings/upgrade_visuals.tscn";
 
-    [Export] private Node3D _scaffold = null!;
-    [Export] private Node3D _band = null!;
+    [Export] private FootprintRing _scaffold = null!;
+    [Export] private FootprintRing _band = null!;
     [Export] private Node3D _bigger = null!;
     [Export] private Node3D _cleaner = null!;
 
@@ -33,13 +33,13 @@ public sealed partial class UpgradeVisuals : Node3D
     /// <summary>True while it can be told from afar which of the two it is.</summary>
     public bool Shows(UpgradeKind kind) => (kind == UpgradeKind.Bigger ? _bigger : _cleaner).Visible;
 
-    /// <summary>Puts the visuals round a building of <paramref name="footprint"/>. Scaffold and band are authored for a footprint of one metre.</summary>
+    /// <summary>Puts the visuals round a building of <paramref name="footprint"/>.</summary>
     public static UpgradeVisuals Create(Node3D building, Vector2 footprint)
     {
         UpgradeVisuals visuals = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<UpgradeVisuals>();
         building.AddChild(visuals);
-        visuals._scaffold.Scale = new Vector3(footprint.X, 1f, footprint.Y);
-        visuals._band.Scale = new Vector3(footprint.X, 1f, footprint.Y);
+        visuals._scaffold.Lay(footprint);
+        visuals._band.Lay(footprint);
         Vector3 corner = new((footprint.X * 0.5f) - visuals._fromEdge, 0f, visuals._fromEdge - (footprint.Y * 0.5f));
         visuals._cleaner.Position = corner;
         visuals._bigger.Position = corner with { X = -corner.X };
