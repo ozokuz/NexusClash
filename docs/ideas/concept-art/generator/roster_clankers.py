@@ -5,8 +5,9 @@ game's camera sees roofs and, at the start of a match, backs, so each has its ow
 cog with a head on it, a gantry over a line of Robots, a furnace, a row of shells.
 """
 
+import bmesh
 import bpy
-from build_models import C, COLORS, GLOW, PI, SN, ball, box, circle, cone, disc, limb, mat, model, path, ring
+from build_models import C, COLORS, GLOW, PI, SN, ball, box, circle, cone, limb, mat, model, path, ring
 from mathutils import Vector
 
 # These are final: build_models.py has muted its own already.
@@ -14,22 +15,37 @@ COLORS.update({
     "plate": "7b8388", "platedark": "565e65", "roof": "3b4148", "belt": "1f2024", "brass": "a07c3a", "copper": "8a5238",
     "firebrick": "6b483b", "soot": "2f2c2d", "ore": "6b5638", "hazard": "a87a2c", "shelltip": "7a3026",
 })
-# A mesh of its own, which goes dark without power.
-GLOW.update({"lamp_blue": "3f9fc0", "lamp_amber": "e8871c", "lamp_red": "d0350f"})
+# A lamp_ becomes a mesh of its own, which goes dark without power. Pale, so that no light looks like a Side's colour.
+GLOW.update({"lamp_pale": "bfb08a", "glow_pale": "bfb08a", "lamp_amber": "e8871c", "lamp_red": "d0350f"})
 
 
 # --- Parts
-def extrude(m, outline, x0, x1):
-    """A solid with the outline [(y, z), ...], which runs round against the clock seen from +x, between x0 and x1."""
-    n = len(outline)
-    points = [(x, y, z) for x in (x0, x1) for y, z in outline]
-    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))]
+def solid(m, near, far):
+    """A solid between two outlines of as many points. The game draws only the outside of a face, so all are turned out."""
+    n = len(near)
+    faces = [tuple(range(n)), tuple(range(n, 2 * n))]
     faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    me = bpy.data.meshes.new("extrude")
-    me.from_pydata([Vector(p) for p in points], [], faces)
-    o = bpy.data.objects.new("extrude", me)
+    me = bpy.data.meshes.new("solid")
+    me.from_pydata([Vector(p) for p in (*near, *far)], [], faces)
+    whole = bmesh.new()
+    whole.from_mesh(me)
+    bmesh.ops.recalc_face_normals(whole, faces=whole.faces)
+    whole.to_mesh(me)
+    whole.free()
+    o = bpy.data.objects.new("solid", me)
     bpy.context.scene.collection.objects.link(o)
     me.materials.append(mat(m))
+
+
+def extrude(m, outline, x0, x1):
+    """A solid with the outline [(y, z), ...] between x0 and x1."""
+    solid(m, *([(x, y, z) for y, z in outline] for x in (x0, x1)))
+
+
+def vault(m, x, z, r, y0, y1, n=8):
+    """Half a barrel that lies along y."""
+    arc = [(x + r * C(i * PI / n), z + r * SN(i * PI / n)) for i in range(n + 1)]
+    solid(m, *([(a, y, b) for a, b in arc] for y in (y0, y1)))
 
 
 def cog(m, x, y, z, r, h, teeth=12, tooth=0.2):
@@ -55,7 +71,7 @@ def rivets(x, y, z, length, n, turned=False, m="platedark"):
         ball(m, (x, y + d, z) if turned else (x + d, y, z), 0.035, sub=1)
 
 
-def slits(x, y, z, n, w=0.16, h=0.3, gap=0.28, turned=False, m="lamp_blue"):
+def slits(x, y, z, n, w=0.16, h=0.3, gap=0.28, turned=False, m="lamp_pale"):
     """Lit slits in dark frames on a wall that faces along y, or along x if turned."""
     whole = n * gap + 0.1
     box("dark", (x, y, z), (0.07, whole, h + 0.16) if turned else (whole, 0.07, h + 0.16))
@@ -122,7 +138,7 @@ def robot(x, y, z, stage, k=1.0):
     head(x, y, z + 0.68 * k, 0.3 * k)
 
 
-def head(x, y, z, w, eye="glow_blue"):
+def head(x, y, z, w, eye="glow_pale"):
     """A Robot's head, `w` wide, that stands on z and looks to the front."""
     cone("dark", (x, y, z + w * 0.07), w * 0.34, w * 0.34, w * 0.16, n=8)
     box("steel", (x, y, z + w * 0.48), (w, w * 0.86, w * 0.7), top=0.9)
@@ -218,7 +234,7 @@ def clankers_robot_factory():
         extrude("roof", [(low - 0.05, 1.56), (high + 0.04, 2.13), (high + 0.04, 2.21), (low - 0.05, 1.64)], x0 - 0.06, x1 + 0.06)
         box("side_color", ((x0 + x1) / 2, high + 0.0, 2.2), (x1 - x0 + 0.16, 0.16, 0.09))
         for j in range(3):
-            box("lamp_blue", (x0 + 0.42 + j * 0.61, high + 0.02, 1.8), (0.5, 0.05, 0.4))
+            box("lamp_pale", (x0 + 0.42 + j * 0.61, high + 0.02, 1.8), (0.5, 0.05, 0.4))
         for x in (x0 + 0.115, x0 + 0.725, x0 + 1.335, x1 - 0.115):
             box("dark", (x, high + 0.03, 1.8), (0.09, 0.07, 0.48))
         # Ribs between the bays.
@@ -320,21 +336,23 @@ def clankers_metal_factory():
     for px, py, t in circle(7, 1.0, 0.2):
         box("platedark", (x + px, y + py, 0.95), (0.12, 0.14, 0.66), rot=(0, -0.13, t))
     ring("copper", (x, y, 1.02), 1.26, 0.09, n=18)
-    # Its mouth: a rim in the Side's colour round the fire.
+    # Its mouth: a broad collar in the Side's colour round the fire.
     cone("roof", (x, y, 2.12), 0.72, 0.88, 0.3, n=14)
-    ring("side_color", (x, y, 2.28), 0.84, 0.075, n=18)
-    cone("lamp_red", (x, y, 2.26), 0.7, 0.7, 0.04, n=14)
-    ball("lamp_amber", (x, y, 2.26), (0.42, 0.42, 0.1), sub=2)
+    cone("side_color", (x, y, 2.25), 1.0, 0.96, 0.14, n=14)
+    cone("roof", (x, y, 2.3), 0.72, 0.7, 0.08, n=14)
+    cone("lamp_red", (x, y, 2.33), 0.62, 0.62, 0.04, n=14)
+    ball("lamp_amber", (x, y, 2.33), (0.38, 0.38, 0.08), sub=2)
     # The stoves, with the pipe that brings them the gas.
     for sy in (1.38, 0.62):
         cone("plate", (1.34, sy, 1.12), 0.36, 0.36, 1.8, n=12)
-        ball("plate", (1.34, sy, 2.02), (0.36, 0.36, 0.26))
+        ball("side_color", (1.34, sy, 2.02), (0.37, 0.37, 0.27))
         for z in (0.5, 1.2, 1.9):
             cone("platedark", (1.34, sy, z), 0.385, 0.385, 0.09, n=12)
         slits(1.34, sy - 0.35, 0.8, 1, w=0.14, h=0.16, m="lamp_amber")
-    path("copper", [(x + 0.5, y + 0.5, 2.3), (0.35, 1.05, 2.62), (1.34, 1.0, 2.5), (1.34, 1.0, 1.5)], 0.12, n=8)
+    path("copper", [(x + 0.58, y + 0.5, 2.2), (0.35, 1.05, 2.62), (1.34, 1.0, 2.5), (1.34, 1.0, 1.5)], 0.12, n=8)
     path("copper", [(1.34, 0.4, 0.5), (1.1, 0.1, 0.5), (0.8, 0.3, 0.9)], 0.1, n=7)
     stack(0.52, 1.6, 0.2, 3.1, 0.2)
+    cone("side_color", (0.52, 1.6, 2.4), 0.225, 0.22, 0.24, n=10)
     # The hoist: a skip of ore on rails from the bin up to the mouth.
     a, b = Vector((-1.6, -1.45, 0.5)), Vector((-0.78, -0.12, 2.42))
     aside = Vector((0.85, -0.52, 0)) * 0.2
@@ -370,7 +388,8 @@ def clankers_metal_factory():
     insulator(1.6, -0.55, 1.52)
     extrude("roof", [(-1.36, 1.2), (-0.36, 1.5), (-0.36, 1.58), (-1.36, 1.28)], 0.12, 1.88)
     extrude("side_color", [(-1.42, 1.17), (-1.28, 1.21), (-1.28, 1.33), (-1.42, 1.29)], 0.1, 1.9)
-    for i, (ix, iz) in enumerate(((1.4, 0.3), (1.64, 0.3), (1.52, 0.42))):
+    extrude("side_color", [(-1.3, 1.27), (-0.36, 1.55), (-0.36, 1.61), (-1.3, 1.33)], 0.72, 1.28)  # A stripe over the roof.
+    for ix, iz in ((1.4, 0.3), (1.64, 0.3), (1.52, 0.42)):
         box("steel", (ix, -1.73, iz), (0.2, 0.3, 0.12), top=0.8)
 
 
@@ -408,20 +427,6 @@ def clankers_munitions_factory():
     # A blast wall at each end of the row.
     for s in (1, -1):
         box("side_color", (1.72 * s, -1.12, 0.62), (0.09, 0.7, 0.44))
-
-
-def vault(m, x, z, r, y0, y1, n=8):
-    """Half a barrel that lies along y."""
-    arc = [(r * C(i * PI / n), r * SN(i * PI / n)) for i in range(n + 1)]
-    points = [(x + a, y, z + b) for y in (y0, y1) for a, b in arc]
-    k = n + 1
-    me = bpy.data.meshes.new("vault")
-    faces = [tuple(range(k)), tuple(range(k, 2 * k))[::-1], (0, k, 2 * k - 1, k - 1)]
-    faces += [(i + 1, i, k + i, k + i + 1)[::-1] for i in range(n)]
-    me.from_pydata([Vector(p) for p in points], [], faces)
-    o = bpy.data.objects.new("vault", me)
-    bpy.context.scene.collection.objects.link(o)
-    me.materials.append(mat(m))
 
 
 def shell(x, y, z, r, h, banded=True):

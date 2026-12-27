@@ -167,8 +167,8 @@ public sealed class BuildingSceneTests
             Building turret = ArenaBuilder.CreateBuildingNode("PTurret", new Vector3(20f, 0f, 0f), SideId.Cyan, BuildingIds.Turret, config, root);
             Building metalFactory = ArenaBuilder.CreateBuildingNode("AMetal", new Vector3(30f, 0f, 0f), SideId.Orange, BuildingIds.MetalFactory, config, root, startUnderConstruction: true);
 
-            MeshInstance3D? playerBody = playerHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body");
-            MeshInstance3D? orangeBody = orangeHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body");
+            MeshInstance3D? playerBody = playerHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Model/SideColor");
+            MeshInstance3D? orangeBody = orangeHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Model/SideColor");
             MeshInstance3D? orangeCore = metalFactory.ConstructionVisuals!.GetNodeOrNull<MeshInstance3D>("Core");
 
             AssertThat(playerBody).IsNotNull();
