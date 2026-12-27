@@ -27,7 +27,7 @@ GLOW["lamp_calm"] = "6fd6a4"
 GLOW["lamp_omen"] = "ffb03a"
 GLOW["lamp_storm"] = "ff4a30"
 COLORS.update({
-    # The trees of the Forest World, likewise.
+    # The trees of the Forest World, whose scenes are made in Godot.
     "treetrunk": "764c2a", "treeleaf": "3a7e46", "treeshoot": "5c9450",
     "limewash": "cfcbbe", "limedark": "a9a698", "healgreen": "3f7f5c", "blanket": "7f9298",
     "pavingdark": "5d6066", "sod": "4c5a33", "sodrock": "5b585c", "bell": "9a7040",
