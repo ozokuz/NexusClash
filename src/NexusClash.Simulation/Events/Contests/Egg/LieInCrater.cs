@@ -38,11 +38,17 @@ public enum EggPhase
     Moves = 1,
     Home = 2,
     Sold = 3,
+
+    /// <summary>Nobody pulls any more and its time is up: it hatches where it lies.</summary>
+    LeftAlone = 4,
 }
 
 /// <summary>The Egg and the ropes round it. A Side's score is 1 for whoever took it.</summary>
 internal sealed class LieInCraterContest(LieInCrater rules) : FieldContest, IHasSpots, ITakesChoices
 {
+    /// <summary>The event closed while it was on its way: it goes on for as long as somebody pulls.</summary>
+    private bool _isLate;
+
     public bool TakesFighters => true;
 
     public override bool IsDecided => Phase >= (int)EggPhase.Home;
@@ -76,12 +82,16 @@ internal sealed class LieInCraterContest(LieInCrater rules) : FieldContest, IHas
     public override void Tick(IEventHost host)
     {
         EggStory story = host.StoryAs<EggStory>();
-        if (IsDecided || host.PlaceOf(story.Unit) is not Vector3 egg)
+        if (IsDecided)
         {
             return;
         }
 
-        SideId? puller = PullerAt(host, egg, out int crew);
+        // Nobody pulls or sells one that somebody broke: there is only the shell where it fell.
+        int crew = 0;
+        Vector3? found = host.PlaceOf(story.Unit);
+        Vector3 egg = found ?? Parts[0].Place;
+        SideId? puller = found == null ? null : PullerAt(host, egg, out crew);
         SideId? before = Parts[0].Side;
         Parts[0] = Parts[0] with { Place = egg, Side = puller, Count = crew, State = puller != null ? (int)EggPhase.Moves : Phase };
         if (puller is not SideId side || host.HomeOf(side) is not Vector3 home)
@@ -90,6 +100,12 @@ internal sealed class LieInCraterContest(LieInCrater rules) : FieldContest, IHas
             {
                 host.Direct(story.Unit, NeutralGoal.Stand(egg));
                 Turn(host, EggPhase.Lies);
+            }
+
+            // Two that pull as hard as each other are still at it.
+            if (_isLate && crew < rules.Crew)
+            {
+                LeaveAlone(host);
             }
 
             return;
@@ -123,12 +139,19 @@ internal sealed class LieInCraterContest(LieInCrater rules) : FieldContest, IHas
 
     public override void Close(IEventHost host)
     {
-        if (!IsDecided)
+        _isLate = GoesOn;
+        if (!IsDecided && !_isLate)
         {
-            EggStory story = host.StoryAs<EggStory>();
-            story.LeaveAlone();
-            story.Note(host.Event, StoryDeed.EggLeftAlone);
+            LeaveAlone(host);
         }
+    }
+
+    private void LeaveAlone(IEventHost host)
+    {
+        EggStory story = host.StoryAs<EggStory>();
+        story.LeaveAlone();
+        story.Note(host.Event, StoryDeed.EggLeftAlone);
+        Turn(host, EggPhase.LeftAlone);
     }
 
     private void Turn(IEventHost host, EggPhase phase)
@@ -144,7 +167,5 @@ internal sealed class LieInCraterContest(LieInCrater rules) : FieldContest, IHas
         Score(side, 1);
     }
 
-    protected override void WalkMore(IStateWalker walker)
-    {
-    }
+    protected override void WalkMore(IStateWalker walker) => walker.Walk(ref _isLate);
 }

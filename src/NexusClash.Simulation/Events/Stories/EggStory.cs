@@ -87,6 +87,9 @@ internal sealed class EggStory(EggStoryRules rules) : Story
 
     public override SideId? Owner => Fate == EggFate.Hauled || (Fate == EggFate.Sold && !_unit.IsNone) ? Owners[^1] : null;
 
+    /// <summary>It went back to its crater since its owner is out, and its mother, who was on her way already, took it from there.</summary>
+    public override bool IsOver => Fate is EggFate.Hauled or EggFate.LeftAlone && _unit.IsNone;
+
     public override DefinitionId? Next => (Step, Fate) switch
     {
         (1, EggFate.Hauled) => rules.Hatches.Hauled,

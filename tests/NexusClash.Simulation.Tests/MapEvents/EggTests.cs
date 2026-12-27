@@ -210,4 +210,79 @@ public sealed class EggTests
         Close(match);
         Assert.Equal(3, Told(match).Step);
     }
+
+    /// <summary>Its time is up while it is on its way, so it goes on; then nobody pulls it any more, or there is nothing left to pull.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnEggThatNobodyHaulsAnyMoreAfterItsTimeHatchesWhereItLies(bool isBroken)
+    {
+        Match match = Begin();
+        Reach(match, "crater");
+        EntityId[] crew = TestLongEvents.Units(match, Orange, 3, TestLongEvents.Middle + new Vector3(0f, 0f, 4f));
+        Assert.True(TestMatches.RunUntil(match, () => match.CurrentEvent!.CloseAt - match.Tick < 4 * TickRate.TicksPerSecond, 120f));
+        TestLongEvents.Attend(match, Orange, LieInCrater.Ropes, crew);
+        Close(match);
+        Assert.NotNull(match.LeftOpenEvent);
+        Assert.Empty(Told(match).Notes);
+
+        if (isBroken)
+        {
+            TestDamage.Destroy(match, Told(match).Unit, by: Cyan);
+        }
+        else
+        {
+            TestMatches.Order(match, Orange, MatchOrder.GroupMove(MatchOrderKind.Move, Orange, crew, new Vector3(30f, 0f, 20f), 1f, 0f));
+        }
+
+        TestLongEvents.Run(match, 2f);
+        Assert.Null(match.LeftOpenEvent);
+        Assert.Equal(new StoryNote(new("crater"), StoryDeed.EggLeftAlone, null), Assert.Single(Told(match).Notes));
+        Reach(match, "near");
+    }
+
+    /// <summary>The HQ of its owner falls at the end of the very tick before the one in which a rival puts food down.</summary>
+    [Fact]
+    public void FoodForAChildWhoseOwnerIsJustOutIsNotTaken()
+    {
+        Match timed = Fed();
+        Assert.True(TestMatches.RunUntil(timed, () => timed.CurrentEvent!.Contest!.Result(timed).Standings.Count > 0, 60f), "Nobody brought any.");
+
+        Match match = Fed();
+        EntityId home = match.Buildings.First(building => building.Side == Orange).Id;
+        while (match.Tick < timed.Tick - 2)
+        {
+            match.Step();
+        }
+
+        TestDamage.QueueDestroy(match, home, by: Cyan);
+        match.Step();
+        Assert.True(match.IsDefeated(Orange));
+        TestLongEvents.Run(match, 20f);
+        Assert.Null(Told(match).Owner);
+        Assert.Null(match.FindGoodsError());
+
+        static Match Fed()
+        {
+            Match match = TestLongEvents.Begin(Events, format: MatchFormat.FreeForAllFour, grounds: [TestLongEvents.Middle]);
+            match.StageStory(new("lured"), Orange, TestLongEvents.Middle);
+            Reach(match, "lured");
+            Vector3 beside = TestLongEvents.Middle + new Vector3(-10f, 0f, 0f);
+            TestLongEvents.Depot(match, Cyan, beside, new GoodAmount(_meat, 4));
+            TestLongEvents.Deliver(match, Cyan, _meat, TestLongEvents.Units(match, Cyan, 1, beside + new Vector3(0f, 0f, 3f)));
+            return match;
+        }
+    }
+
+    [Fact]
+    public void AMotherWhoseWayWasForNothingComesOnlyOnce()
+    {
+        Match match = TestLongEvents.Begin(Events, format: MatchFormat.FreeForAllFour, grounds: [TestLongEvents.Middle]);
+        match.StageStory(new("thankful"), Orange, TestLongEvents.Middle);
+        Reach(match, "thankful");
+        TestMatches.Order(match, Orange, MatchOrder.Surrender(Orange));
+        TestLongEvents.Run(match, 2f);
+        Assert.Equal(StoryDeed.MotherTookChildHome, LastDeed(match));
+        Assert.Equal(3, Told(match).Step);
+    }
 }
