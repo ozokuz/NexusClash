@@ -14,7 +14,7 @@ namespace NexusClash.Tests.Shared;
 /// <summary>
 /// Test-project autoload that gives Controls the game's Theme and installs the per-process Map and
 /// base navmesh caches for Godot tests. Godot applies <c>gui/theme/custom</c> only at engine start,
-/// before gdUnit4 mounts the game, so the test runtime has no project theme.
+/// before gdUnit4 mounts the game, so the test runtime has no project theme. The buses of the game's sounds are the same case.
 /// </summary>
 public sealed partial class GameThemeInstaller : Node
 {
@@ -25,6 +25,7 @@ public sealed partial class GameThemeInstaller : Node
     public override void _EnterTree()
     {
         InstallTestCaches();
+        AudioServer.SetBusLayout(GD.Load<AudioBusLayout>(GameProjectSettings.Get("audio/buses/default_bus_layout").AsString()));
 
         Theme gameTheme = GameProjectSettings.LoadTheme();
         Theme defaultTheme = ThemeDB.GetDefaultTheme();

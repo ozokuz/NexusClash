@@ -1,11 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Match;
 
 namespace NexusClash.App;
 
 /// <summary>
-/// App-lifetime autoload storing player settings (master volume, UI scale, quality, fullscreen) the Host's last Match settings and their presets, the hints already shown and the player's key bindings,
+/// App-lifetime autoload storing what the player set (<see cref="GameSetting"/>), the Host's last Match settings and their presets, the hints already shown and the player's key bindings,
 /// persisted via Godot ConfigFile at user://settings.cfg.
 /// </summary>
 public sealed partial class GameSettings : Node
@@ -15,51 +17,26 @@ public sealed partial class GameSettings : Node
     private const string SectionName = "settings";
     private const string MatchSettingsSectionName = "match_settings";
 
-    public const string MasterVolumeKey = "master_volume";
-    public const string UiScaleKey = "ui_scale";
-    public const string QualityKey = "quality";
-    public const string FullscreenKey = "fullscreen";
-
-    public const float DefaultMasterVolume = 0.8f;
-    public const float DefaultUiScale = 1.0f;
-    public const float MinUiScale = 0.75f;
-    public const float MaxUiScale = 1.5f;
-    public const QualityPreset DefaultQuality = QualityPreset.Medium;
-    public const bool DefaultFullscreen = true;
-
+    /// <summary>Every setting and what puts it into effect.</summary>
+    private readonly List<(GameSetting Setting, Action? Apply)> _settings = [];
     private string _settingsPath = DefaultSettingsPath;
     private bool _loaded;
-    private float _masterVolume = DefaultMasterVolume;
-    private float _uiScale = DefaultUiScale;
-    private QualityPreset _quality = DefaultQuality;
-    private bool _fullscreen = DefaultFullscreen;
     private MatchSettings _matchSettings = MatchSettings.Default;
     private PresetLibrary _presets = PresetLibrary.BuiltIn;
 
+    public GameSettings()
+    {
+        AddVideo();
+        AddAudio();
+        AddGame();
+        _bindings.Changed += SaveBindings;
+    }
+
     public event Action? Changed;
-    public event Action<QualityPreset>? QualityChanged;
 
     public string SettingsPath => _settingsPath;
 
-    public float MasterVolume
-    {
-        get { EnsureLoaded(); return _masterVolume; }
-    }
-
-    public float UiScale
-    {
-        get { EnsureLoaded(); return _uiScale; }
-    }
-
-    public QualityPreset Quality
-    {
-        get { EnsureLoaded(); return _quality; }
-    }
-
-    public bool Fullscreen
-    {
-        get { EnsureLoaded(); return _fullscreen; }
-    }
+    private Window? Root => Engine.IsEditorHint() ? null : ((IsInsideTree() ? GetTree() : Engine.GetMainLoop()) as SceneTree)?.Root;
 
     /// <summary>The Host's last Match settings, restored when Match setup opens.</summary>
     public MatchSettings MatchSettings
@@ -97,28 +74,26 @@ public sealed partial class GameSettings : Node
 
     public void Reload()
     {
+        _windowBeforeTrial = null;
         ConfigFile cfg = new();
         Error err = cfg.Load(_settingsPath);
         if (err == Error.Ok)
         {
-            _masterVolume = Mathf.Clamp((float)cfg.GetValue(SectionName, MasterVolumeKey, DefaultMasterVolume), 0f, 1f);
-            _uiScale = Mathf.Clamp((float)cfg.GetValue(SectionName, UiScaleKey, DefaultUiScale), MinUiScale, MaxUiScale);
-            int savedQuality = (int)cfg.GetValue(SectionName, QualityKey, (int)DefaultQuality);
-            _quality = Enum.IsDefined(typeof(QualityPreset), savedQuality) ? (QualityPreset)savedQuality : DefaultQuality;
-            _fullscreen = (bool)cfg.GetValue(SectionName, FullscreenKey, DefaultFullscreen);
             _matchSettings = MatchSettings.ReadFrom(cfg, MatchSettingsSectionName);
             _presets = PresetLibrary.ReadFrom(cfg);
         }
         else
         {
-            _masterVolume = DefaultMasterVolume;
-            _uiScale = DefaultUiScale;
-            _quality = DefaultQuality;
-            _fullscreen = DefaultFullscreen;
             _matchSettings = MatchSettings.Default;
             _presets = PresetLibrary.BuiltIn;
         }
 
+        foreach ((GameSetting setting, _) in _settings)
+        {
+            setting.ReadFrom(cfg, SectionName);
+        }
+
+        ReadOldFullscreen(cfg);
         ReadHints(cfg);
         ReadUsedCentres(cfg);
         _loaded = true;
@@ -128,46 +103,10 @@ public sealed partial class GameSettings : Node
     public void ApplyAll()
     {
         EnsureLoaded();
-        ApplyVolume();
-        ApplyUiScale();
-        ApplyQuality();
-        ApplyFullscreen();
-    }
-
-    public void SetMasterVolume(float volume)
-    {
-        EnsureLoaded();
-        _masterVolume = Mathf.Clamp(volume, 0f, 1f);
-        Save();
-        ApplyVolume();
-        Changed?.Invoke();
-    }
-
-    public void SetUiScale(float scale)
-    {
-        EnsureLoaded();
-        _uiScale = Mathf.Clamp(scale, MinUiScale, MaxUiScale);
-        Save();
-        ApplyUiScale();
-        Changed?.Invoke();
-    }
-
-    public void SetQuality(QualityPreset preset)
-    {
-        EnsureLoaded();
-        _quality = preset;
-        Save();
-        ApplyQuality();
-        Changed?.Invoke();
-    }
-
-    public void SetFullscreen(bool on)
-    {
-        EnsureLoaded();
-        _fullscreen = on;
-        Save();
-        ApplyFullscreen();
-        Changed?.Invoke();
+        foreach (Action apply in _settings.Select(each => each.Apply).OfType<Action>().Distinct())
+        {
+            apply();
+        }
     }
 
     /// <summary>
@@ -199,23 +138,30 @@ public sealed partial class GameSettings : Node
         Changed?.Invoke();
     }
 
-    public static int VolumePercent(float volume)
+    private void Add(GameSetting setting, Action? apply = null)
     {
-        return Mathf.RoundToInt(Mathf.Clamp(volume, 0f, 1f) * 100f);
-    }
-
-    public static int UiScalePercent(float scale)
-    {
-        return Mathf.RoundToInt(Mathf.Clamp(scale, MinUiScale, MaxUiScale) * 100f);
+        _settings.Add((setting, apply));
+        setting.Changed += () =>
+        {
+            Save();
+            apply?.Invoke();
+            Changed?.Invoke();
+        };
     }
 
     private void Save()
     {
+        if (_windowBeforeTrial != null)
+        {
+            return;
+        }
+
         ConfigFile cfg = new();
-        cfg.SetValue(SectionName, MasterVolumeKey, _masterVolume);
-        cfg.SetValue(SectionName, UiScaleKey, _uiScale);
-        cfg.SetValue(SectionName, QualityKey, (int)_quality);
-        cfg.SetValue(SectionName, FullscreenKey, _fullscreen);
+        foreach ((GameSetting setting, _) in _settings)
+        {
+            setting.WriteTo(cfg, SectionName);
+        }
+
         _matchSettings.WriteTo(cfg, MatchSettingsSectionName);
         _presets.WriteTo(cfg);
         WriteHints(cfg);
@@ -232,58 +178,9 @@ public sealed partial class GameSettings : Node
         }
     }
 
-    private void ApplyVolume()
+    private T Loaded<T>(T setting) where T : GameSetting
     {
-        int masterIdx = AudioServer.GetBusIndex("Master");
-        if (masterIdx < 0)
-        {
-            return;
-        }
-
-        if (_masterVolume <= 0.0001f)
-        {
-            AudioServer.SetBusMute(masterIdx, true);
-        }
-        else
-        {
-            AudioServer.SetBusMute(masterIdx, false);
-            AudioServer.SetBusVolumeDb(masterIdx, Mathf.LinearToDb(_masterVolume));
-        }
-    }
-
-    private void ApplyUiScale()
-    {
-        if (Engine.IsEditorHint())
-        {
-            return;
-        }
-
-        SceneTree? tree = IsInsideTree() ? GetTree() : Engine.GetMainLoop() as SceneTree;
-        if (tree?.Root != null)
-        {
-            tree.Root.ContentScaleFactor = _uiScale;
-        }
-    }
-
-    private void ApplyQuality()
-    {
-        QualityChanged?.Invoke(_quality);
-    }
-
-    private void ApplyFullscreen()
-    {
-        if (DisplayServer.GetName() == "headless" || Engine.IsEditorHint())
-        {
-            return;
-        }
-
-        DisplayServer.WindowMode targetMode = _fullscreen
-            ? DisplayServer.WindowMode.Fullscreen
-            : DisplayServer.WindowMode.Windowed;
-
-        if (DisplayServer.WindowGetMode() != targetMode)
-        {
-            DisplayServer.WindowSetMode(targetMode);
-        }
+        EnsureLoaded();
+        return setting;
     }
 }

@@ -11,8 +11,6 @@ public sealed partial class GameSettings
     private readonly ControlBindings _bindings = new();
     private bool _isReadingBindings;
 
-    public GameSettings() => _bindings.Changed += SaveBindings;
-
     /// <summary>What does each action. A change is saved at once.</summary>
     public ControlBindings Bindings
     {

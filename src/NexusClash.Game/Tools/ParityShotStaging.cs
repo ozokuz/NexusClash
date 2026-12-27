@@ -58,15 +58,19 @@ public static partial class ParityShotStaging
         var settings = GameSettings.From(null);
         settings?.UseSettingsPath(settingsPath);
         settings?.Reload();
-        settings?.SetFullscreen(false);
+        if (settings != null)
+        {
+            settings.WindowMode.Value = GameWindowMode.Windowed;
+        }
+
         foreach (string hint in FirstMatchHints.All)
         {
             settings?.SetHintSeen(hint);
         }
 
-        if (System.Enum.TryParse(quality, ignoreCase: true, out QualityPreset preset))
+        if (settings != null && System.Enum.TryParse(quality, ignoreCase: true, out QualityPreset preset))
         {
-            settings?.SetQuality(preset);
+            settings.Quality.Value = preset;
         }
     }
 

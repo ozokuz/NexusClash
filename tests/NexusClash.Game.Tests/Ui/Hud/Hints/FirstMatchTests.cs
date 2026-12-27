@@ -53,8 +53,18 @@ public sealed class FirstMatchTests
         EndMatch();
 
         // The next match, after a restart of the game.
-        GameSettings.From(null)!.Reload();
+        GameSettings settings = GameSettings.From(null)!;
+        settings.Reload();
         AssertThat(PlayThroughTheMoments().Any(title => title.Length > 0)).IsFalse();
+        EndMatch();
+
+        // Whoever turned hints off gets none, and all of them once they are back.
+        settings.ForgetHints();
+        settings.Hints.Value = false;
+        AssertThat(PlayThroughTheMoments().Any(title => title.Length > 0)).IsFalse();
+        EndMatch();
+        settings.Hints.Value = true;
+        AssertThat(PlayThroughTheMoments().All(title => title.Length > 0)).IsTrue();
     }
 
     /// <summary>Of a Scheme that is still to be found the player hears nothing, as a hint would give it away.</summary>

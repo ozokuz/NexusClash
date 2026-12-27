@@ -47,7 +47,7 @@ public sealed class FactionPickerTests
     [AfterTest]
     public void TearDown()
     {
-        GameSettings.From(null)!.SetUiScale(GameSettings.DefaultUiScale);
+        GameSettings.From(null)!.UiScale.Reset();
         LanTestHelper.CleanupLanAndUi(_titleHost);
         _factions?.Dispose();
         _isolatedSettings?.Dispose();
@@ -269,7 +269,7 @@ public sealed class FactionPickerTests
         Vector2I headlessSize = Tree.Root.Size;
         using var restoreWindow = new Defer(() => Tree.Root.Size = headlessSize);
         Tree.Root.Size = new Vector2I(1280, 720);
-        GameSettings.From(null)!.SetUiScale(uiScale);
+        GameSettings.From(null)!.UiScale.Value = uiScale;
         Setup.ChooseFormat(MatchFormat.FreeForAllFour);
         await Frames();
         AssertThat(Tree.Root.GetVisibleRect().Size.IsEqualApprox(new Vector2(1280f, 720f) / uiScale)).IsTrue();
