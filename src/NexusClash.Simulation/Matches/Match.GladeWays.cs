@@ -38,6 +38,9 @@ public sealed partial class Match
         }
 
         PushCover(_glades.IndexOf(glade));
+
+        // Whoever sees it done gives no Order for the gate any more, not even in this tick.
+        LookIntoGlade(glade);
         for (int along = 0; along < way.Cells; along++)
         {
             LayFound(roads, way.At(along), open.Road);

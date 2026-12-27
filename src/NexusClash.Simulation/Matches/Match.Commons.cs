@@ -88,7 +88,7 @@ public sealed partial class Match
 
     /// <summary>For how many people <paramref name="commons"/> cares, as views show it: worked out with the rest of the mood, once a second and not for every view.</summary>
     internal int ShownPeopleNear(BuildingState commons) =>
-        MoodOf(commons.Side) is SideMood mood ? (mood.Near ??= ByIdOf(PeopleNearCommons(commons.Side).Near)).Find(near => near.Commons == commons.Id).People : 0;
+        MoodOf(commons.Side) is SideMood mood ? (mood.Near ?? ByIdOf(PeopleNearCommons(commons.Side).Near)).Find(near => near.Commons == commons.Id).People : 0;
 
     private static List<(EntityId Commons, int People)> ByIdOf(List<(BuildingState Commons, int People)> near) => near.ConvertAll(one => (one.Commons.Id, one.People));
 
