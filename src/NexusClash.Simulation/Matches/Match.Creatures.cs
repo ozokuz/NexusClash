@@ -311,6 +311,7 @@ public sealed partial class Match
         if (beatenBy != SideId.Neutral && !isAnyLeft && ContentOf(glade).Choices.FirstOrDefault(choice => choice.BeatsCreatures && CanStillChoose(glade, choice.Id, beatenBy)) is GladeChoiceRecord beaten)
         {
             AnswerGlade(glade, beaten, beatenBy, partner: null);
+            DropGoneChoices(glade);
         }
     }
 

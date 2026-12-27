@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Effects;
 
 namespace NexusClash.Simulation.Glades;
 
@@ -139,6 +140,9 @@ public sealed record GladeTenantRecord : GladePartRecord
 
     /// <summary>What every other Choice brings as well while it lives there.</summary>
     public ValueList<EventEffect> Bothers { get; init; } = [];
+
+    /// <summary>True for creatures that any answer drives off, also one that leaves the other Choices.</summary>
+    internal bool GoesWithAnyAnswer => Bothers.Any(effect => effect is DirectCreatures);
 
     /// <summary>How long a crew takes for every other Choice while it lives there, in hundredths of the usual time.</summary>
     public int TimePercent { get; init; } = 100;

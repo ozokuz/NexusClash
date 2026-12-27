@@ -63,7 +63,7 @@ internal static class GladeGuess
 
     private static WholeGlade WholeOf(GladeContentView known, GladesRecord rules, DefinitionId faction) => WholeGlade.Of(rules.Get(known.Id), known.Parts, rules.Parts, own => own == faction);
 
-    private static bool IsRidOfTenant(GladeContentView known, WholeGlade whole) => whole.Tenant == null || HasAnswer(known, whole, isTenants: true);
+    private static bool IsRidOfTenant(GladeContentView known, WholeGlade whole) => whole.Tenant is not { } tenant || (tenant.GoesWithAnyAnswer && known.Answers.Count > 0) || HasAnswer(known, whole, isTenants: true);
 
     private static bool HasAnswer(GladeContentView known, WholeGlade whole, bool isTenants)
     {

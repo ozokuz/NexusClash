@@ -54,34 +54,38 @@ public sealed class FieldBotTests
         Assert.All(theirs.Choices, choice => Assert.Contains(choice.Effects, effect => effect is GiveKnowledge));
     }
 
-    /// <summary>A Bot reckons with the same times as the card shows, and with a Prize only until somebody has it. A tenant that is dealt with costs nobody anything.</summary>
-    [Fact]
-    public void ABotReckonsWithWhatIsLeftOfTheParts()
+    /// <summary>A Bot reckons with the same times as the card shows, and with a Prize only until somebody has it. A tenant that is dealt with costs nobody anything, and creatures go after any answer.</summary>
+    [Theory]
+    [InlineData("two_dead", "walk_them_home")]
+    [InlineData("weaver_above", "read")]
+    public void ABotReckonsWithWhatIsLeftOfTheParts(string tenant, string choice)
     {
         Match match = TestPerils.Closed("star_floor");
-        match.StageGlade(match.Glades[0].Id, new("star_floor"), new() { Twist = new("moved_in"), Tenant = new("two_dead"), Ground = new("crystal_and_water"), Prize = new("field_notes") });
+        match.StageGlade(match.Glades[0].Id, new("star_floor"), new() { Twist = new("moved_in"), Tenant = new(tenant), Ground = new("crystal_and_water"), Prize = new("field_notes") });
         TestGlades.CutIn(match, Cyan, TestGlades.Workers(match, Cyan, 1));
         GladeChoiceRecord slow = AsShown("read");
-        Assert.Contains(slow.Effects, effect => effect is GiveKnowledge);
-
-        (EntityId camp, _) = TestPerils.Begin(match, "walk_them_home", 3);
-        TestPerils.WaitForAnswer(match, "walk_them_home", 200f);
-        Assert.True(slow.Seconds > AsShown("read").Seconds);
-        Assert.Contains(AsShown("read").Effects, effect => effect is GiveKnowledge);
-
         int gifts = Gifts();
-        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Cyan, camp, new("read")));
-        TestGlades.Crew(match, Cyan, camp, TestGlades.Workers(match, Cyan, 2));
-        TestPerils.WaitForAnswer(match, "read", 300f);
-        Assert.Equal(gifts - 1, Gifts());
+
+        (EntityId camp, _) = TestPerils.Begin(match, choice, 3);
+        TestPerils.WaitForAnswer(match, choice, 200f);
+        Assert.True(slow.Seconds > AsShown("read").Seconds);
+        Assert.Equal(choice == "read" ? gifts - 1 : gifts, Gifts());
+
+        if (choice != "read")
+        {
+            Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Cyan, camp, new("read")));
+            TestGlades.Crew(match, Cyan, camp, TestGlades.Workers(match, Cyan, 2));
+            TestPerils.WaitForAnswer(match, "read", 300f);
+            Assert.Equal(gifts - 1, Gifts());
+        }
 
         GladeRecord Known() => GladeGuess.ContentOf(TestPerils.Inside(match), match.Mode.Glades!, ShippedElarans.Id);
         int Gifts() => Known().Find(new("read"))!.Effects.Count(effect => effect is GiveKnowledge);
         GladeChoiceRecord AsShown(string id)
         {
-            GladeChoiceRecord choice = Known().Find(new(id))!;
-            Assert.Equal(TestPerils.Inside(match).Choices.Single(each => each.Id == choice.Id).Seconds, choice.Seconds);
-            return choice;
+            GladeChoiceRecord known = Known().Find(new(id))!;
+            Assert.Equal(TestPerils.Inside(match).Choices.Single(each => each.Id == known.Id).Seconds, known.Seconds);
+            return known;
         }
     }
 

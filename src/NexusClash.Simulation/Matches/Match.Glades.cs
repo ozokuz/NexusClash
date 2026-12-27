@@ -294,7 +294,13 @@ public sealed partial class Match
             standings.Add(new ContestStanding(other, 1, 1));
         }
 
+        bool wasRid = IsRidOfTenant(glade);
         glade.Answers.Add(new GladeAnswer(choice.Id, side, partner, way != null));
+        if (!wasRid && IsRidOfTenant(glade))
+        {
+            KeepBarsAsFull(glade);
+        }
+
         int perMille = glade.KeepsPerMille / (together == null ? standings.Count : 1);
         EventEffect[] effects = [.. EffectsNow(glade, choice)];
         foreach (EventEffect effect in way is { RewardPercent: < 100 } ? effects.Where(effect => !effect.IsLostByForce).Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : effects)

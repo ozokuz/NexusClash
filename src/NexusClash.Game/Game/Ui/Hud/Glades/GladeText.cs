@@ -80,7 +80,7 @@ public static class GladeText
 
         if (parts.FindTenant(content.Parts.Tenant) is GladeTenantDefinition tenant)
         {
-            lines.Add(content.Answers.Any(answer => tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? $"{tenant.DisplayName}: dealt with" : $"{tenant.DisplayName}: {tenant.Describe()}");
+            lines.Add(content.Answers.Any(answer => tenant.GoesWithAnyAnswer || tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? $"{tenant.DisplayName}: dealt with" : $"{tenant.DisplayName}: {tenant.Describe()}");
         }
 
         lines.AddRange(new GladePartDefinition?[] { Array.Find(parts.Grounds, ground => ground.Id == content.Parts.Ground?.Value), Array.Find(parts.Prizes, prize => prize.Id == content.Parts.Prize?.Value) }
