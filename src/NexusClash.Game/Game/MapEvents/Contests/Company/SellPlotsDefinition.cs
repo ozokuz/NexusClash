@@ -36,7 +36,7 @@ public sealed partial class SellPlotsDefinition : FieldContestDefinition
     /// <summary>The phase in which only whose land it was can buy.</summary>
     private const int ToOwner = 0;
 
-    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Beside {SideNames.Of(side)}'s HQ" : base.PartName(part, number, count, match);
+    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Near {SideNames.Of(side)}" : base.PartName(part, number, count, match);
 
     public override string PartText(FieldPart part, int number, MatchController match) => part.State == OnSale ? PriceText(part.Most, part.Good?.Value ?? string.Empty, match) : base.PartText(part, number, match);
 

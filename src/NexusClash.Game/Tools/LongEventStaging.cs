@@ -55,8 +55,8 @@ internal static partial class LongEventStaging
         ["egg_offered_back"] = (match, place) => BringTo(match, place, "planks", 5, "planks", 5, 20),
         ["cracked_dam"] = (match, place) => BringTo(match, place, "stone", 25, "stone", 10, 40),
         ["heir_and_envoys"] = (match, place) => MeetWhoComes(match, place, 30),
-        ["heir_and_host"] = (match, place) => MeetWhoComes(match, place, 40),
-        ["heir_crowned"] = (match, place) => MeetWhoComes(match, place, 5),
+        ["heir_and_host"] = (match, place) => MeetWhoComes(match, place, 15),
+        ["heir_crowned"] = SeeCoronation,
         ["heir_finds_host"] = MeetHeir,
         ["heir_judged"] = (match, place) => MeetWhoComes(match, place, 30),
         ["heir_opens_shop"] = (match, place) => BringTo(match, place, "planks", 6, "planks", 2, 25),
@@ -186,7 +186,7 @@ internal static partial class LongEventStaging
 
     private static Vector3 PlaceOf(MatchController match) => match.LastView!.Events!.Grounds[EventIn(match)!.Grounds[0]].Position.ToGodot();
 
-    private static void RunUntil(MatchController match, Func<bool> isThere, int seconds) => GladeStaging.RunUntil(match, isThere, seconds);
+    public static void RunUntil(MatchController match, Func<bool> isThere, int seconds) => GladeStaging.RunUntil(match, isThere, seconds);
 
     /// <summary>So many of <paramref name="unit"/> near <paramref name="place"/>, each Side on its own edge.</summary>
     private static EntityId[] People(MatchController match, SideId side, Vector3 place, int count, DefinitionId? unit = null) =>

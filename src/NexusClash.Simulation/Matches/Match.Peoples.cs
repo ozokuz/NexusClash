@@ -108,6 +108,9 @@ public sealed partial class Match : IPeopleHost
         RaiseFlag(PeopleRules!, state);
     }
 
+    /// <summary>Gives <paramref name="side"/> so much Renown more. For staging.</summary>
+    public void StageRenown(SideId side, int renown) => AddRenown(side, renown);
+
     private bool TrySettle(NeutralPeopleRecord record, Vector3 position)
     {
         BuildingRecord settlement = Definitions.GetBuilding(record.Settlement);

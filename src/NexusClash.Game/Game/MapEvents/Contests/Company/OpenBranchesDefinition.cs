@@ -15,7 +15,7 @@ public sealed partial class OpenBranchesDefinition : FieldContestDefinition
 
     public override ContestRules ToRecord() => new OpenBranches(IsTown);
 
-    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Beside {SideNames.Of(side)}'s HQ" : base.PartName(part, number, count, match);
+    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Near {SideNames.Of(side)}" : base.PartName(part, number, count, match);
 
     public override string PartText(FieldPart part, int number, MatchController match) => !IsTown ? "a small shop, with a large window" : part.Count > 0 ? "a workshop, with Workers from next door" : "a workshop";
 }

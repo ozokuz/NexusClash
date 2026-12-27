@@ -30,10 +30,11 @@ public sealed partial class SellWorkshopsDefinition : FieldContestDefinition
     /// <summary>What a workshop is once it is sold.</summary>
     private const int IsSold = 1;
 
-    private static string BesideHq(FieldPart workshop, MatchController match) =>
-        match.LastView?.Events?.Story?.Plots.Where(plot => plot.Center == workshop.Place).Select(plot => $"{SideNames.Of(plot.Land)}'s HQ").FirstOrDefault() ?? "an HQ";
+    /// <summary>Beside whose HQ it is.</summary>
+    private static string NextDoor(FieldPart workshop, MatchController match) =>
+        match.LastView?.Events?.Story?.Plots.Where(plot => plot.Center == workshop.Place).Select(plot => SideNames.Of(plot.Land)).FirstOrDefault() ?? "nobody";
 
-    public override string PartName(FieldPart part, int number, int count, MatchController match) => $"The workshop beside {BesideHq(part, match)}";
+    public override string PartName(FieldPart part, int number, int count, MatchController match) => $"Near {NextDoor(part, match)}";
 
     public override string PartText(FieldPart part, int number, MatchController match) => part.Side is not SideId side ? "no bid yet"
         : $"{(part.State == IsSold ? "sold to" : "leads:")} {SideNames.Of(side)} with {PriceText(part.Count, StartGood, match)}";
@@ -48,7 +49,7 @@ public sealed partial class SellWorkshopsDefinition : FieldContestDefinition
         .Select(each => new FieldAnswerDefinition
         {
             Title = "Bid",
-            Text = $"{PriceText(each.part.Most, StartGood, match)} for the one beside {BesideHq(each.part, match)}",
+            Text = $"{PriceText(each.part.Most, StartGood, match)} for the one near {NextDoor(each.part, match)}",
             Button = "Bid",
             Hint = StartGood.Length > 0 ? "They are given at once, and come back when somebody bids more." : "They are promised at once, and paid when the workshop is yours.",
             Value = each.number,

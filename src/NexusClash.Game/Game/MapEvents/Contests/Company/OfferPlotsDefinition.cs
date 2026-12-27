@@ -31,7 +31,7 @@ public sealed partial class OfferPlotsDefinition : FieldContestDefinition
     private const int IsFree = 0;
     private const int IsSigned = 1;
 
-    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Beside {SideNames.Of(side)}'s HQ" : base.PartName(part, number, count, match);
+    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Near {SideNames.Of(side)}" : base.PartName(part, number, count, match);
 
     public override string PartText(FieldPart part, int number, MatchController match) => number == 0 ? $"{PriceText(Price, PriceGood, match)} for {(IsLastPlot ? "one plot, whoever signs first" : "a plot, to each Side")}" : base.PartText(part, number, match);
 

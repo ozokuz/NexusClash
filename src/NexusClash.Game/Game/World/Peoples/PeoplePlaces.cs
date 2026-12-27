@@ -22,7 +22,7 @@ public sealed partial class PeoplePlaces : Node3D
     [Export] private PackedScene _fireScene = null!;
 
     /// <summary>Where that is, from the flag.</summary>
-    [Export] private Vector3 _firePlace = new(1.6f, 0f, 0.8f);
+    [Export] private Vector3 _firePlace = new(1.3f, 0f, -0.6f);
 
     private readonly Dictionary<EntityId, Drawn> _drawn = [];
 

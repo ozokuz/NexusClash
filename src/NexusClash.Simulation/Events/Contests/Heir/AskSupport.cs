@@ -71,7 +71,7 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
         IReadOnlyList<Vector3> way = host.WayAcross(place);
         Vector3 suitcase = AlongFrom(host, place, way[0]);
         Vector3 hen = AlongFrom(host, place, way[^1]);
-        Vector3 nurse = host.OpenPlaceNear(host.FairestSettlement ?? hen + (hen - place));
+        Vector3 nurse = host.PlaceWithinReach(host.FairestSettlement ?? hen + (hen - place), place);
         Parts.AddRange([new FieldPart(suitcase), new FieldPart(hen), new FieldPart(nurse)]);
         host.StoryAs<HeirStory>().Arrive(host, place, hen);
         host.SendOut(rules.Nurse, nurse);
@@ -81,7 +81,7 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
     {
         Vector3 way = end - place;
         float length = way.Length();
-        return host.OpenPlaceNear(length < 1f ? place : place + (way * SimMath.Min(1f, rules.ClueDistance / length)));
+        return host.PlaceWithinReach(length < 1f ? place : place + (way * SimMath.Min(1f, rules.ClueDistance / length)), place);
     }
 
     public OrderRejection MayChoose(IEventHost host, SideId side, int choice, Vector3 point) =>
