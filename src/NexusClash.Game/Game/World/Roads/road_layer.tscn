@@ -4,9 +4,14 @@
 [ext_resource type="PackedScene" path="res://Game/World/Roads/dirt_road_pieces.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/paved_road_pieces.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/rail_bed_pieces.tscn" id="4"]
+[ext_resource type="Script" uid="uid://b4w12k5oumjxi" path="res://Game/World/Land/GroundMark.cs" id="5"]
 
-[node name="RoadLayer" type="Node3D"]
+[node name="RoadLayer" type="Node3D" node_paths=PackedStringArray("_mark")]
 script = ExtResource("1")
 _dirt = ExtResource("2")
 _paved = ExtResource("3")
 _railBed = ExtResource("4")
+_mark = NodePath("Mark")
+
+[node name="Mark" type="Node3D" parent="."]
+script = ExtResource("5")

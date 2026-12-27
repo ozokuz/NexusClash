@@ -16,13 +16,13 @@ public sealed partial class CoverGround : MeshInstance3D
     /// <summary>How far over the ground it is drawn.</summary>
     [Export] private float _lift = 0.06f;
 
+    /// <summary>Presses down what grows under it.</summary>
+    [Export] private GroundMark _mark = null!;
+
     private readonly HashSet<int> _cells = [];
-    private readonly GroundMark _mark = new();
 
     /// <summary>The cells drawn now, as <see cref="CoverMap"/> counts them.</summary>
     public IReadOnlySet<int> Cells => _cells;
-
-    public override void _Ready() => AddChild(_mark);
 
     /// <summary>Draws <paramref name="cells"/> of <paramref name="map"/> on <paramref name="terrain"/>; none hides it.</summary>
     public void Draw(IEnumerable<int> cells, CoverMap map, MapTerrain? terrain)

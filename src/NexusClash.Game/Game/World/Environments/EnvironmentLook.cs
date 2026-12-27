@@ -22,7 +22,7 @@ public sealed partial class EnvironmentLook : Resource
 
     /// <summary>
     /// What the ground, its Cliffs and the land beyond are drawn with. The mesh has no texture coordinates; with a <see cref="Land"/>, each
-    /// corner has the colour of its facet, and in its alpha how far it hasn't faded (land.tres shows both).
+    /// corner has the colour of its facet, and in its alpha how far it hasn't faded (land.gdshader shows both).
     /// </summary>
     [Export] public Material? Ground { get; set; }
 

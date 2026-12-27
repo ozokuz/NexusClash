@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/World/Cover/LeeOverlay.cs" id="1"]
 [ext_resource type="Script" path="res://Game/World/Cover/CoverGround.cs" id="2"]
 [ext_resource type="Shader" path="res://Game/World/Cover/lee.gdshader" id="3"]
+[ext_resource type="Script" uid="uid://b4w12k5oumjxi" path="res://Game/World/Land/GroundMark.cs" id="4"]
 
 [sub_resource type="ShaderMaterial" id="covered"]
 render_priority = 1
@@ -39,22 +40,34 @@ _gained = NodePath("Gained")
 _shared = NodePath("Shared")
 _outline = SubResource("outline")
 
-[node name="Ground" type="MeshInstance3D" parent="."]
+[node name="Ground" type="MeshInstance3D" parent="." node_paths=PackedStringArray("_mark")]
 visible = false
 material_override = SubResource("covered")
 cast_shadow = 0
 script = ExtResource("2")
+_mark = NodePath("Mark")
 
-[node name="Gained" type="MeshInstance3D" parent="."]
+[node name="Mark" type="Node3D" parent="Ground"]
+script = ExtResource("4")
+
+[node name="Gained" type="MeshInstance3D" parent="." node_paths=PackedStringArray("_mark")]
 visible = false
 material_override = SubResource("gained")
 cast_shadow = 0
 script = ExtResource("2")
 _lift = 0.08
+_mark = NodePath("Mark")
 
-[node name="Shared" type="MeshInstance3D" parent="."]
+[node name="Mark" type="Node3D" parent="Gained"]
+script = ExtResource("4")
+
+[node name="Shared" type="MeshInstance3D" parent="." node_paths=PackedStringArray("_mark")]
 visible = false
 material_override = SubResource("shared")
 cast_shadow = 0
 script = ExtResource("2")
 _lift = 0.08
+_mark = NodePath("Mark")
+
+[node name="Mark" type="Node3D" parent="Shared"]
+script = ExtResource("4")

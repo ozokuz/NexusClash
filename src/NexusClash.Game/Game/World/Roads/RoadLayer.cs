@@ -36,6 +36,8 @@ public sealed partial class RoadLayer : Node3D
     [Export] private PackedScene _dirt = null!;
     [Export] private PackedScene _paved = null!;
     [Export] private PackedScene _railBed = null!;
+    /// <summary>Presses down what grows under the roads while they are only shown.</summary>
+    [Export] private GroundMark _mark = null!;
     /// <summary>What everything here is drawn in; null for the pieces' own look.</summary>
     [Export] private Material? _look;
     /// <summary>How far over the ground it is drawn, so that what is planned shows over what lies there.</summary>
@@ -43,7 +45,6 @@ public sealed partial class RoadLayer : Node3D
 
     private readonly Dictionary<(RoadKind Kind, string Piece), Batch> _batches = [];
     private readonly Dictionary<RoadKind, Material?> _covers = [];
-    private readonly GroundMark _mark = new();
 
     /// <summary>How many cells are drawn now, by piece.</summary>
     public IReadOnlyDictionary<(RoadKind Kind, string Piece), int> Shown => _batches.Where(batch => batch.Value.Count > 0).ToDictionary(batch => batch.Key, batch => batch.Value.Count);
@@ -66,8 +67,6 @@ public sealed partial class RoadLayer : Node3D
             }
         }
     }
-
-    public override void _Ready() => AddChild(_mark);
 
     /// <summary>Draws <paramref name="cover"/> over every road of <paramref name="kind"/> here, as mud over Dirt; null takes it off again.</summary>
     public void Cover(RoadKind kind, Material? cover)
