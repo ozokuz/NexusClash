@@ -207,7 +207,8 @@ public static class GladeText
             : burden.IsAtWork ? $"{name} ({whose}): works"
             : burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"
             : !burden.At.IsNone ? $"{name} ({whose}): at a building"
-            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried" : $"{name}: lies there";
+            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried"
+            : burden.IsFetched ? $"{name}: somebody of yours is on the way to it" : $"{name}: lies there";
     }
 
     /// <summary>"Orange: 20 Bread, on its way".</summary>

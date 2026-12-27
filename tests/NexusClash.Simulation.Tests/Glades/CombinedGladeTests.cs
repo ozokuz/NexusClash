@@ -228,6 +228,23 @@ public sealed class CombinedGladeTests
         Assert.Null(match.Glades[1].CampAt(camp)!.Choice);
     }
 
+    [Fact]
+    public void NothingIsDoneInATwinForWhoeverIsOutOfTheMatch()
+    {
+        GladeParts parts = new() { Twist = new("twins"), Prize = _notes, Hint = new("sounds_twice") };
+        Match match = Staged("answering_well", parts);
+        EntityId other = match.AddGlade(new Vector3(6f, 0f, 22f), new("answering_well"), TestGlades.Rockfall);
+        match.StageGlade(other, new("answering_well"), parts);
+        match.StageTwins(match.Glades[0].Id, other);
+        match.Glades[1].Open(match.Tick, Orange);
+        TestMatches.Order(match, Orange, MatchOrder.Surrender(Orange));
+        TestMatches.RunTicks(match, 2);
+
+        match.Glades[0].Answers.Add(new GladeAnswer(new("send_planks"), Cyan, null));
+        TestMatches.RunTicks(match, 2);
+        Assert.Empty(match.Glades[1].Answers);
+    }
+
     /// <summary>A crew inside cuts where its player pointed, and not where it happens to stand.</summary>
     [Fact]
     public void FromInsideTheLaneIsWhereOneSaid()

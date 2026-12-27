@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.People;
 
@@ -12,6 +13,20 @@ public readonly record struct MoodCause(MoodCauseKind Kind, int Steps, Definitio
 {
     /// <summary>For <see cref="MoodCauseKind.NeedMissing"/> what they want.</summary>
     public NeedKind Wants { get; init; }
+
+    internal static MoodCause Walk(IStateWalker walker, MoodCause cause)
+    {
+        (int kind, int steps, DefinitionId? good, int amount) = ((int)cause.Kind, cause.Steps, cause.Good, cause.Amount);
+        (int outOf, int need, int wants) = (cause.OutOf, (int)cause.Need, (int)cause.Wants);
+        walker.Walk(ref kind);
+        walker.Walk(ref steps);
+        walker.Walk(ref good);
+        walker.Walk(ref amount);
+        walker.Walk(ref outOf);
+        walker.Walk(ref need);
+        walker.Walk(ref wants);
+        return new MoodCause((MoodCauseKind)kind, steps, good, amount, outOf, (TierNeedKind)need) { Wants = (NeedKind)wants };
+    }
 }
 
 /// <summary>What can move a mood. Sent over LAN: append only, and give each its words in the game's MoodText.</summary>

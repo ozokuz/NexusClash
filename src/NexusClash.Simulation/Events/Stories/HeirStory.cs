@@ -346,6 +346,8 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
             return;
         }
 
+        // What they told their host is no word for the next one.
+        _foreseen = wasHost ? null : _foreseen;
         if (Supporters.Count > 0)
         {
             // A guest whose host is gone moves on to the next who believed in them.

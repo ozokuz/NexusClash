@@ -51,9 +51,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What <paramref name="side"/> believes of the gate of <paramref name="glade"/>, once it sees that it was shut again.</summary>
+    /// <summary>What <paramref name="side"/> believes of the gate of <paramref name="glade"/>, once it sees that it was shut again or broken.</summary>
     private void LookAtGate(GladeState glade, SideId side, bool[] known)
     {
+        if (glade.IsGateBroken && !glade.IsGateBrokenTo(side) && glade.Gate.Any(cell => Fog.CellAt(side, glade.Screen.CenterOf(cell)) == VisibilityState.Visible))
+        {
+            glade.NoteGateBrokenTo(side);
+        }
+
         if (glade.Gate.Count > 0 && glade.Screen[glade.Gate[0]] && !glade.IsGateBroken && glade.Gate.Any(cell => known[cell] && Fog.CellAt(side, glade.Screen.CenterOf(cell)) == VisibilityState.Visible))
         {
             NoteGate(glade, known, isOpen: false);
@@ -115,7 +120,7 @@ public sealed partial class Match
     {
         // By what its Side knows: who hasn't seen that a rival shut or opened the gate isn't told so.
         bool isKnownOpen = glade.KnownCuts[(int)unit.Side] is bool[] known && glade.Gate.Any(gone => known[gone]);
-        if (glade.Gate.Count == 0 || (glade.IsGateBroken && isKnownOpen))
+        if (glade.Gate.Count == 0 || glade.IsGateBrokenTo(unit.Side))
         {
             return OrderRejection.NoGateThere;
         }

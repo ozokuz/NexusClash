@@ -30,6 +30,7 @@ internal sealed class GladeState
     private bool _hasCentre = true;
     private bool _hasWay;
     private bool _isGateBroken;
+    private int _gateBrokenTo;
     private int _shutCuts;
     private long _shutUntil;
     private bool _needsCreature;
@@ -87,6 +88,11 @@ internal sealed class GladeState
 
     /// <summary>True once some of the gate was taken down with the Cover: nobody shuts it any more.</summary>
     public bool IsGateBroken { get => _isGateBroken; set => _isGateBroken = value; }
+
+    /// <summary>True once <paramref name="side"/> has seen that nobody can shut the gate again.</summary>
+    public bool IsGateBrokenTo(SideId side) => (_gateBrokenTo & (1 << (int)side)) != 0;
+
+    public void NoteGateBrokenTo(SideId side) => _gateBrokenTo |= 1 << (int)side;
 
     /// <summary>True while there is a gate that somebody opened.</summary>
     public bool IsGateOpen => Gate.Count > 0 && !_isGateBroken && !Screen[Gate[0]];
@@ -243,6 +249,7 @@ internal sealed class GladeState
         walker.Walk(ref _hasCentre);
         walker.Walk(ref _hasWay);
         walker.Walk(ref _isGateBroken);
+        walker.Walk(ref _gateBrokenTo);
         walker.Walk(ref _shutCuts);
         walker.Walk(ref _shutUntil);
         walker.Walk(ref _needsCreature);

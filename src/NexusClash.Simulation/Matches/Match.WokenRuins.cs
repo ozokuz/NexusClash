@@ -8,10 +8,10 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>True when <paramref name="side"/> knows <paramref name="glade"/> to be a place for <paramref name="rebuilt"/>, and nobody has built there yet.</summary>
-    private bool CanWakeIn(SideId side, GladeState glade, Rebuilt rebuilt) => glade.IsOver && glade.Danger == rebuilt.Danger && KnowsOpen(side, glade) && KnowsContent(side, glade)
+    private bool CanWakeIn(SideId side, GladeState glade, Rebuilt rebuilt) => (glade.IsOver || GladeSites.IsLeftTo(side, glade.Answers, ContentOf(glade))) && glade.Danger == rebuilt.Danger && KnowsOpen(side, glade) && KnowsContent(side, glade)
         && !_buildings.Exists(building => building.IsAlive && Definitions.GetBuilding(building.Definition).Ruin is Rebuilt && glade.Screen.CellAt(building.Position) >= 0 && (!Fog.Enabled || AreAllies(side, building.Side) || Fog.HasDiscovered(side, building.Id)));
 
-    /// <summary>Whatever stood in the middle of the Glade makes way for it.</summary>
+    /// <summary>Whatever stood in the middle of the Glade makes way for it, and nobody chooses there any more.</summary>
     private void NoteWoken(BuildingState building)
     {
         if (Definitions.GetBuilding(building.Definition).Ruin is not Rebuilt)
@@ -24,6 +24,11 @@ public sealed partial class Match
         {
             _glades[index].HasCentre = false;
             PushCover(index);
+        }
+
+        if (index >= 0 && !_glades[index].IsOver)
+        {
+            EndGlade(_glades[index]);
         }
     }
 
