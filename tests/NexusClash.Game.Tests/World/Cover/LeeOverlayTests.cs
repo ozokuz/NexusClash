@@ -104,5 +104,11 @@ public sealed class LeeOverlayTests
         AssertThat(planted.GrowthStep).IsEqual(TreeStep.SaplingPlanted);
         AssertThat(_match.LastView!.TryGetDeposit(planted.Id, out DepositView? shown)).IsTrue();
         AssertThat(_nav.PlayerInput.DepositHintFor(shown)).StartsWith("Planted wood");
+
+        // A paused Replay that jumps to a keyframe draws it again without another tick.
+        _match.RestoreKeyframe(_match.CaptureKeyframe());
+        AssertThat(_match.Deposits.Count).IsEqual(before + 1);
+        AssertThat(_match.TryGetDeposit(planted.Id, out Deposit? again)).IsTrue();
+        AssertThat(again!.IsInsideTree()).IsTrue();
     }
 }
