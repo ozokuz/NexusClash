@@ -17,7 +17,7 @@ public sealed record SlowTick(long Tick, double Ms, IReadOnlyList<double> Sectio
 
 /// <summary>
 /// Immutable summary of a profiled simulation run: per-tick latency percentiles, allocations and
-/// exclusive per-subsystem breakdowns.
+/// exclusive per-subsystem breakdowns. <paramref name="SlowestSectionMs"/> is what a tick of the slowest 5 % spends on each section, by its number.
 /// </summary>
 public sealed record SimulationProfileSnapshot(
     int TickCount,
@@ -32,4 +32,5 @@ public sealed record SimulationProfileSnapshot(
     long TotalMeasuredAllocatedBytes,
     double AllocatedBytesPerTick,
     IReadOnlyList<SimulationSectionStats> Sections,
-    IReadOnlyList<SlowTick> SlowestTicks);
+    IReadOnlyList<SlowTick> SlowestTicks,
+    IReadOnlyList<double> SlowestSectionMs);

@@ -4,12 +4,14 @@ using System.Linq;
 using NexusClash.Data;
 using NexusClash.Glades;
 using NexusClash.Glades.Parts;
+using NexusClash.MapEvents.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud.Weather;
@@ -60,10 +62,10 @@ public static class GladeText
     }
 
     /// <summary>What is different about it, a line for each part: its Twist, what else lives there, what lies on its ground and what comes with every Choice. Empty for a Glade that is whole.</summary>
-    public static string Changes(GladeView glade, GladesView all, GladesDefinition rules)
+    public static string Changes(GladeView glade, MatchView view, GladesDefinition rules)
     {
         ArgumentNullException.ThrowIfNull(glade);
-        ArgumentNullException.ThrowIfNull(all);
+        ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(rules);
         if (glade.Content is not GladeContentView content || rules.Parts is not GladePartsDefinition parts)
         {
@@ -74,16 +76,30 @@ public static class GladeText
         if (parts.FindTwist(content.Parts.Twist) is GladeTwistDefinition twist)
         {
             string begun = content.Parts.Begun is DefinitionId half ? rules.FindChoice(content, half)?.DisplayName ?? half.Value : string.Empty;
-            string where = all.Find(content.Twin) is GladeView twin ? $" It lies {WayTo(glade.Position, twin.Position)}." : string.Empty;
+            string where = view.Glades!.Find(content.Twin) is GladeView twin ? $" It lies {WayTo(glade.Position, twin.Position)}." : string.Empty;
             string closes = content.CloseSeconds is float left ? $" {ShockText.Clock(left)} left." : string.Empty;
             string text = parts.FindTenant(content.Parts.Tenant) is GladeTenantDefinition tenant
                 ? $"{tenant.DisplayName}. {(content.Answers.Any(answer => tenant.GoesWithAnyAnswer || tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? "Dealt with" : tenant.Describe())}" : twist.Describe();
-            lines.Add($"{twist.DisplayName}: {text.Replace("{Choice}", begun, StringComparison.Ordinal)}{where}{closes}");
+            lines.Add($"{twist.DisplayName}: {text.Replace("{Choice}", begun, StringComparison.Ordinal)}{where}{closes}{NeighbourOf(glade, view, twist)}");
         }
 
         lines.AddRange(new GladePartDefinition?[] { Array.Find(parts.Grounds, ground => ground.Id == content.Parts.Ground?.Value), Array.Find(parts.Prizes, prize => prize.Id == content.Parts.Prize?.Value) }
             .Where(part => part != null).Select(part => $"{part!.DisplayName}: {part.Describe()}"));
         return string.Join('\n', lines);
+    }
+
+    /// <summary>" It is The Dry Ferry, north of here. ...": which people watches, and what it makes of that; empty for a Twist that nobody watches and in a match without peoples.</summary>
+    private static string NeighbourOf(GladeView glade, MatchView view, GladeTwistDefinition twist)
+    {
+        if (twist.ForGentle.OfType<ImpressNeighboursDefinition>().FirstOrDefault() is not { } gentle || twist.ForRude.OfType<ImpressNeighboursDefinition>().FirstOrDefault() is not { } rude || view.Events is not { } events)
+        {
+            return string.Empty;
+        }
+
+        System.Numerics.Vector3[] homes = [.. view.Peoples.Select(people => events.Grounds[people.Ground].Position)];
+        return Neighbours.NearestTo(glade.Position, homes) is >= 0 and int nearest
+            ? $" It is {MatchConfig.GetPeopleDisplayName(view.Peoples[nearest].People)}, {WayTo(glade.Position, homes[nearest])} of here: a gentle answer raises their liking by {gentle.Liking}, a rude one lowers it by {-rude.Liking}. A grudge stays a grudge."
+            : string.Empty;
     }
 
     /// <summary>What a Camp does that only its own people understand.</summary>
@@ -169,16 +185,15 @@ public static class GladeText
     }
 
     /// <summary>Why nobody of the viewer's Side can choose it; empty when somebody can.</summary>
-    public static string Blocked(OrderRejection why, GladeChoiceDefinition choice) => why switch
+    public static string Blocked(OrderRejection why) => why switch
     {
         OrderRejection.None => string.Empty,
-        OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
         OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
+        OrderRejection.StormIsOn => "Not before the Storm is over",
         OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
         OrderRejection.NoPatentLeft => "No Patent is left",
-        OrderRejection.KeepsEnough => "You keep as many guardians as you can",
-        OrderRejection.CannotBreakIn => "Nobody gets that with a Crowbar",
+        OrderRejection.TheyWontTalk or OrderRejection.KeepsEnough or OrderRejection.CannotBreakIn => OrderRejectionText.Format(MatchOrderKind.ChooseInGlade, why),
         OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };
@@ -208,7 +223,8 @@ public static class GladeText
             : burden.IsAtWork ? $"{name} ({whose}): works"
             : burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"
             : !burden.At.IsNone ? $"{name} ({whose}): at a building"
-            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried" : $"{name}: lies there";
+            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried"
+            : burden.IsFetched ? $"{name}: somebody of yours is on the way to it" : $"{name}: lies there";
     }
 
     /// <summary>"Orange: 20 Bread, on its way".</summary>

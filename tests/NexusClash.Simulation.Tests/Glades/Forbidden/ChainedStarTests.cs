@@ -21,7 +21,7 @@ public sealed class ChainedStarTests
     private const SideId Cyan = SideId.Cyan;
     private const SideId Orange = SideId.Orange;
 
-    /// <summary>It goes to the tallest building and burns what lies on its way, and then it is gone.</summary>
+    /// <summary>It goes to the tallest building and burns what lies on its way, and then it is gone. It never burns down an HQ, not even one that hardly stands.</summary>
     [Fact]
     public void ALooseStarBurnsItsWayToTheTallestBuilding()
     {
@@ -34,9 +34,10 @@ public sealed class ChainedStarTests
         Assert.Equal(StarKind.Adrift, Assert.Single(match.StarsInSight()).Kind);
 
         Assert.True(TestMatches.RunUntil(match, () => below.Hp < below.MaxHp, 60f), "It burned nobody below it.");
+        hq.TakeDamage(hq.Hp - 2, 0f);
         Assert.True(TestMatches.RunUntil(match, () => !match.StarsInSight().Any(), 180f), "It never burned out.");
         Assert.Equal(beside.MaxHp, beside.Hp);
-        Assert.True(hq.Hp < hq.MaxHp && hq.IsAlive);
+        Assert.True(hq.IsAlive);
     }
 
     /// <summary>The spark keeps the Storm off whoever carries it, burns where its carrier dies, and gives power where it lies. Everybody sees it all the time.</summary>

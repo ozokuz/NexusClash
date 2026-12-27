@@ -17,7 +17,7 @@ public sealed class BoarYearTests
     private static readonly DefinitionId _berries = new("berries");
     private static readonly DefinitionId _meat = new("meat");
     private static readonly TurnHerd _herd = new(
-        TestLongEvents.Rover, Count: 2, _berries, EatSeconds: 6, SharePerMille: 500, BareSeconds: 60, Line: 2, DriveMetres: 30f, DriveSeconds: 5, HomeRadius: 16f, CatchSeconds: 2, [new GoodAmount(_meat, 60)], [new GoodAmount(_meat, 4)]);
+        TestLongEvents.Rover, Count: 2, _berries, EatSeconds: 6, SharePerMille: 500, BareSeconds: 60, Line: 2, DriveMetres: 30f, DriveSeconds: 5, HomeRadius: 16f, CatchSeconds: 2, [new GoodAmount(_meat, 60)], [new GoodAmount(_meat, 4)], RunSeconds: 40);
 
     [Fact]
     public void ItEatsHalfOfAllThereIsAndLeaves()

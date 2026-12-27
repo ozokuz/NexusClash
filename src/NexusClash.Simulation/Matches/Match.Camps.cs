@@ -78,6 +78,7 @@ public sealed partial class Match
         choice.Faction is DefinitionId faction && faction != FactionOf(side).Id ? OrderRejection.InvalidOrder
         : !CanStillChoose(glade, choice.Id, side) ? OrderRejection.ChoiceGone
         : choice.TalksTo is DefinitionId people && _gladeGrudges.Exists(grudge => grudge.Side == side && grudge.People == people) ? OrderRejection.TheyWontTalk
+        : IsStormOn && WaitsOutStorm(choice) ? OrderRejection.StormIsOn
         : choice.NeedsSecondLane && !HasSecondLane(glade) ? OrderRejection.NeedsSecondLane
         : choice.Effects.Select(effect => effect.Check(this, side)).FirstOrDefault(why => why != OrderRejection.None);
 
@@ -85,8 +86,8 @@ public sealed partial class Match
     private void ChooseAt(GladeState glade, GladeCamp camp, DefinitionId? choice, bool byWay = false)
     {
         LeavePartner(glade, camp);
-        camp.Choose(choice, byWay);
         BuildingState building = _buildingsById[camp.Building];
+        camp.Choose(choice, byWay, ContentOf(glade).Find(choice) is GladeChoiceRecord chosen ? ScarceTo(building.Side, chosen) : null);
         FitTrays(building);
     }
 

@@ -21,6 +21,8 @@ public sealed record LieRoundTown(DefinitionId Mother, float Reach, GoodAmount S
 
     internal override Contest Create() => new LieRoundTownContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Scales = Prize.Of(Scales, perMille), Renown = Prize.Of(Renown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Weather: not null } && Reach > 0f && Scales.Amount >= 1 && Renown >= 0 && Felled >= 0, owner);
 }
@@ -36,9 +38,6 @@ public enum MotherPhase
 /// <summary>She walks from the middle of the Map, and looks once she is there. Until then everything can still go well.</summary>
 internal sealed class LieRoundTownContest(LieRoundTown rules) : FieldContest
 {
-    /// <summary>How far before the HQ the scales lie, in metres.</summary>
-    private const float BeforeHq = 5f;
-
     private EntityId _mother;
 
     public override bool IsDecided => Phase == (int)MotherPhase.Gone;
@@ -122,7 +121,7 @@ internal sealed class LieRoundTownContest(LieRoundTown rules) : FieldContest
 
         if (host.HomeOf(owner) is Vector3 home)
         {
-            host.Lay([rules.Scales], host.OpenPlaceNear(home + new Vector3(0f, 0f, BeforeHq)));
+            host.LayBeforeHq([rules.Scales], home);
         }
 
         Honour(host, owner, rules.Renown);

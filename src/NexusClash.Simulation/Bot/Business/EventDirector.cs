@@ -17,23 +17,16 @@ namespace NexusClash.Simulation.Bot.Business;
 /// </summary>
 internal sealed partial class EventDirector(MatchRandom random)
 {
-    /// <summary>One for each thing it could do at an event: when it gets round to that, or never.</summary>
-    private readonly Delays<(EntityId Event, int What)> _delays = new(random);
-
-    /// <summary>What it made up its mind about for the length of an event.</summary>
-    private readonly Dictionary<(EntityId Event, int What), int> _picks = [];
+    private readonly EventPicks _picks = new(random);
 
     /// <summary>The Goods it needs for an event, or must not sell for one.</summary>
     private readonly Dictionary<int, int> _kept = [];
 
     private double _nextOrderAt;
 
-    /// <summary>What it asks <see cref="_delays"/> and <see cref="_picks"/> about.</summary>
-    private const int Heeds = 0;
-    private const int Picks = 1;
-    private const int Betrays = 2;
-    private const int Trusts = 3;
-    private const int Lasts = 4;
+    /// <summary>What it asks <see cref="_picks"/> about besides.</summary>
+    private const int Picks = EventPicks.FirstOwn;
+    private const int Lasts = EventPicks.FirstOwn + 1;
     private const int Offers = 1000;
 
     /// <summary>Has its base keep what it needs for the event, before anything is sold.</summary>
@@ -60,13 +53,13 @@ internal sealed partial class EventDirector(MatchRandom random)
 
         BotDaringRecord daring = desk.Character.Daring;
         if (events.Current is not { Contest: ContestView contest } now
-            || !_delays.IsDue((now.Id, Heeds), desk.Seconds, daring.LeastSeconds, daring.MostSeconds, daring.HeedPerMille))
+            || !_picks.Delays.IsDue((now.Id, EventPicks.Heeds), desk.Seconds, daring.LeastSeconds, daring.MostSeconds, daring.HeedPerMille))
         {
             return;
         }
 
         MapEventRecord record = rules.Get(now.Event);
-        Call call = new(desk, values, record, now, NearestGround(desk, events, now));
+        Call call = new(desk, values, record, now, EventPicks.NearestGround(events, now, desk.MetersTo));
         switch (contest, record.Contest)
         {
             case (FillHoldsView view, FillHolds holds):
@@ -140,21 +133,6 @@ internal sealed partial class EventDirector(MatchRandom random)
         }
     }
 
-    private static Vector3? NearestGround(IDesk desk, MapEventsView events, MapEventView now)
-    {
-        Vector3? nearest = null;
-        double least = double.PositiveInfinity;
-        foreach (int index in now.Grounds)
-        {
-            if (index < events.Grounds.Count && desk.MetersTo(events.Grounds[index].Position) is double meters && meters < least)
-            {
-                (nearest, least) = (events.Grounds[index].Position, meters);
-            }
-        }
-
-        return nearest;
-    }
-
     /// <summary>True when it is ready to give another Order there: nobody does everything at once.</summary>
     private bool IsReady(IDesk desk) => desk.Seconds >= _nextOrderAt;
 
@@ -168,20 +146,6 @@ internal sealed partial class EventDirector(MatchRandom random)
         _nextOrderAt = call.Desk.Seconds + call.Daring.PauseSeconds;
         return true;
     }
-
-    /// <summary>Something it draws once for each event: a number from 0 up to <paramref name="end"/>.</summary>
-    private int PickOf(Call call, int what, int end)
-    {
-        if (!_picks.TryGetValue((call.Now.Id, what), out int pick))
-        {
-            pick = random.Next(0, SimMath.Max(1, end));
-            _picks.Add((call.Now.Id, what), pick);
-        }
-
-        return pick;
-    }
-
-    private bool Dares(Call call, int what, int perMille) => PickOf(call, what, 1000) < perMille;
 
     private bool IsMine(IDesk desk, SideId? side) => side is SideId one && Ploys.HasOneTeam(desk.View, one, desk.Seat);
 }

@@ -70,7 +70,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
 
         GladeAnswer[] answers = [.. glade.Content!.Answers.Where(each => each.Choice == choice.Id)];
         bool isLeft = answers.Length < definition.Times && choice.Blocked == OrderRejection.None && !glade.Content.IsOver;
-        string chosen = answers.Length == 0 ? choice.Blocked == OrderRejection.None ? GladeText.Paid(choice, side) : GladeText.Blocked(choice.Blocked, definition)
+        string chosen = answers.Length == 0 ? choice.Blocked == OrderRejection.None ? GladeText.Paid(choice, side) : GladeText.Blocked(choice.Blocked)
             : $"Chosen by {string.Join(", ", answers.Select(given => given.Side).Distinct().Select(given => given == side ? "you" : SideNames.Of(given)))}{(definition.Times > 1 ? $" ({answers.Length} of {definition.Times})" : string.Empty)}";
         string note = isLeft ? string.Empty : chosen;
         if (note.Length == 0 && turn is SurveyPartyView at && !CanPay(at, choice, definition.LeastShare))
@@ -113,7 +113,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
             UiKit.AddTooltip(_byWay, new TooltipContent
             {
                 Title = technology.DisplayName,
-                Body = isPossible ? $"{GladeText.ByWay(definition, choice.Price, choice.Seconds, way!, _match.Config)}\n\n{technology.Describe()}" : GladeText.Blocked(choice.BlockedByWay, definition),
+                Body = isPossible ? $"{GladeText.ByWay(definition, choice.Price, choice.Seconds, way!, _match.Config)}\n\n{technology.Describe()}" : GladeText.Blocked(choice.BlockedByWay),
             });
         }
     }

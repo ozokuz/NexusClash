@@ -42,7 +42,7 @@ States = Array[int]([0])
 [sub_resource type="Resource" id="answer_1"]
 script = ExtResource("FieldAnswerDefinition")
 Title = "The letter"
-Text = "{Price} Planks, for the first"
+Text = "{Price:prize} Planks, for the first"
 Button = "Sign"
 Hint = "The plot beside your HQ belongs to the Company then. You are paid at once, and nobody else can sign any more."
 Value = 1
@@ -67,7 +67,7 @@ Icon = ExtResource("icon")
 Prop = ExtResource("prop")
 DisplayName = "A Better Offer"
 RumourText = "Somebody in a very clean coat is back, and smiles more than before."
-TaskText = "The Company offers {Contest.Price} Planks now, but only for one plot. Whoever signs first gets it."
+TaskText = "The Company offers {Contest.Price:prize} Planks now, but only for one plot. Whoever signs first gets it."
 PrizeText = "The {Contest.Price} Planks, at once. Those who never sign anything may find that somebody noticed."
 NobodyText = "It smiles, and leaves its table where it is."
 StaySeconds = 180

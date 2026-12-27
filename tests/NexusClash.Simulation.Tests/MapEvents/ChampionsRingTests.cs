@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Tests.MapEvents;
 /// <summary>The Champions' Ring: Heroes settle something among themselves, and none of them dies of it.</summary>
 public sealed class ChampionsRingTests
 {
-    private static readonly LastInRing _ring = new(Radius: 5f, RingSeconds: 60, LeastSeconds: 10, WinRenown: 2, StayRenown: 1, SilentSeconds: 60);
+    private static readonly LastInRing _ring = new(Radius: 5f, RingSeconds: 60, LeastSeconds: 10, WinRenown: 2, StayRenown: 1, SilentSeconds: 60, GraceSeconds: 4, ThrownBy: 2.5f);
 
     [Fact]
     public void TheLastOneInTheRingWinsAndTheBeatenOneIsThrownOutAlive()

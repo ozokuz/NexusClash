@@ -26,12 +26,20 @@ public sealed record VisitOwners(DefinitionId Mother, float Reach, int LookSecon
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Events?.Open != null && Reach > 0f && LookSeconds >= 1 && Apology.Amount >= 1 && PerTrip >= 1, owner);
 }
 
+/// <summary>What the mother in a <see cref="VisitOwners"/> does.</summary>
+public enum SearchPhase
+{
+    Walks = 0,
+    Looks = 1,
+    Over = 2,
+}
+
 /// <summary>Its parts are the mother, with whom she goes to, the heap of meat, and then the owners in their order, with what each lost. A Side's score is the meat it brought.</summary>
 internal sealed class VisitOwnersContest(VisitOwners rules) : FieldContest, ITakesDeliveries
 {
-    private const int Walks = 0;
-    private const int Looks = 1;
-    private const int Over = 2;
+    private const int Walks = (int)SearchPhase.Walks;
+    private const int Looks = (int)SearchPhase.Looks;
+    private const int Over = (int)SearchPhase.Over;
 
     private const int Heap = 1;
     private const int FirstOwner = 2;

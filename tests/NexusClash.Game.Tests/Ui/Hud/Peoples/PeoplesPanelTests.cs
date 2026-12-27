@@ -52,12 +52,13 @@ public sealed class PeoplesPanelTests
         PeopleView people = Show("dry_ferry");
         AssertThat(Panel.Title).IsEqual("The Dry Ferry");
         AssertThat(Panel.Tabs.Count(tab => tab.Visible)).IsEqual(_match.LastView!.Peoples.Count);
-        AssertThat(Row("Cyan").Value).IsEqual("0/5");
+        PeoplesRecord rules = _match.Simulation!.Mode.Events!.Peoples!;
+        AssertThat(Row("Cyan").Value).IsEqual($"0/{rules.MostLiking}");
 
-        _match.Simulation!.StageLiking(people.Id, SideId.Cyan, 4);
+        _match.Simulation.StageLiking(people.Id, SideId.Cyan, rules.FlagLiking);
         _match.RunTicks(1);
         Panel._Process(0.0);
-        AssertThat(Row("Cyan").Value).IsEqual("4/5");
+        AssertThat(Row("Cyan").Value).IsEqual($"{rules.FlagLiking}/{rules.MostLiking}");
         AssertThat(Row("Flag").Text).Contains("Cyan");
         PeoplePlaces places = _nav.FindChildren("PeoplePlaces", owned: false).OfType<PeoplePlaces>().Single();
         AssertThat(places.Flags[people.Id]).IsEqual(SideId.Cyan);
@@ -65,7 +66,7 @@ public sealed class PeoplesPanelTests
 
         // They light a fire once that Side is about to win by Renown.
         AssertThat(places.Fires).IsEmpty();
-        _match.Simulation.StageRenown(SideId.Cyan, 12);
+        _match.Simulation.StageRenown(SideId.Cyan, rules.Victory!.Renown);
         _match.RunTicks(2);
         AssertThat(places.Fires).ContainsExactly(people.Id);
 
@@ -79,10 +80,12 @@ public sealed class PeoplesPanelTests
 
         // Whoever knows how sends the same Worker as an envoy.
         _match.Simulation.StageTechnologies(SideId.Cyan, new DefinitionId("envoys"));
-        _match.Simulation.StageGoods(_match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("tools"), 6)]);
+        _match.RunTicks(1);
+        int gift = _match.EffectOf<SendEnvoys>(SideId.Cyan)!.Gift;
+        _match.Simulation.StageGoods(_match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("tools"), gift)]);
         _match.RunTicks(1);
         Panel._Process(0.0);
-        Panel.Rows.First(row => row.Text == "takes them 6 Tools").Button.InvokeClick();
+        Panel.Rows.First(row => row.Text == $"takes them {gift} Tools").Button.InvokeClick();
         _match.RunTicks(2);
         AssertThat(_match.LastView!.Units.Single(unit => unit.Id == worker).Detail?.Activity.Kind).IsEqual(UnitActivityKind.MovingAsEnvoy);
     }

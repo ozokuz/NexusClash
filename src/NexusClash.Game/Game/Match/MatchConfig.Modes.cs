@@ -57,6 +57,14 @@ public sealed partial class MatchConfig
     /// <summary>That mode as this match plays it, with what the Host changed.</summary>
     public MatchModeRecord PlayedModeRecord => AsPlayed(ModesOf(_rules ?? LoadDefaultRules()).First(mode => mode.Id == PlayedMode.Value));
 
+    /// <summary>What the prizes of Map events are worth in this match, in thousandths of what their cards say.</summary>
+    public int PrizePerMille => (Economy.Events.Prizes, FindMode(PlayedMode)?.Events) switch
+    {
+        (EventPrizes.Small, { } events) => events.SmallPrizePerMille,
+        (EventPrizes.Large, { } events) => events.LargePrizePerMille,
+        _ => 1000,
+    };
+
     private MatchModeRecord AsPlayed(MatchModeDefinition mode) => GladesRecord.Apply(Economy.Apply(mode.ToRecord()), Glades, GladeDangers);
 
     /// <summary>What the Factions as played were worked out for.</summary>

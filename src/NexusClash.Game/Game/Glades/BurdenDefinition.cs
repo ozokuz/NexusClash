@@ -20,7 +20,7 @@ public sealed partial class BurdenDefinition : Resource
     [Export] public string UseText { get; set; } = string.Empty;
 
     /// <summary>The share of its pace its carrier has left.</summary>
-    [Export(PropertyHint.Range, "0.1,1,0.05")] public float Pace { get; set; } = 0.5f;
+    [Export(PropertyHint.Range, "0.1,1,0.05")] public float Pace { get; set; }
 
     /// <summary>The Goods it gives when it is used at home, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> Gives { get; set; } = new();

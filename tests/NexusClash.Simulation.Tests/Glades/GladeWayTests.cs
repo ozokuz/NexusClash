@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
@@ -69,6 +71,41 @@ public sealed class GladeWayTests
         Assert.Null(restored.FindGoodsError());
     }
 
+    /// <summary>It may do without its second Choice: it wakes a Ruin there, or is out of the match. Until then nobody else has anything to do there.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ACarefulSideThatWantsNoMoreLeavesTheGladeOver(bool builds)
+    {
+        Match match = Quietly("courier_ship");
+        (EntityId camp, _) = ByWay(match, "people", 3);
+        TestPerils.WaitForAnswer(match, "people", 200f);
+        Assert.False(TestPerils.Inside(match).IsOver);
+        if (builds)
+        {
+            DefinitionId fort = new("ruin_fort");
+            match.StageTechnologies(Cyan, _readTheEdge, _carefulHands, new DefinitionId("waking_the_ruins"));
+            match.StageTechnologies(Orange, new DefinitionId("waking_the_ruins"));
+            TestMatches.Order(match, Cyan, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Cyan, camp));
+            Assert.True(TestMatches.RunUntil(match, () => !match.TryGetBuilding(camp, out _), 60f));
+            foreach (SideId side in new[] { Orange, Cyan })
+            {
+                TestMatches.SetGoods(match, side, [new GoodAmount(TestColonies.Planks, 200), new GoodAmount(TestColonies.Stone, 200)]);
+                OrderRejection shown = OrderRejections.From(PlacementPreview.Check(TestDeals.Seen(match, side), match.Definitions, match.Settings, side, fort, TestGlades.Middle).Rejection);
+                OrderRejection told = TestMatches.Place(match, side, fort, TestGlades.Middle).Rejection;
+                Assert.Equal(side == Cyan ? OrderRejection.None : OrderRejection.NeedsEmptiedGlade, told);
+                Assert.Equal(told, shown);
+            }
+        }
+        else
+        {
+            TestMatches.Order(match, Cyan, MatchOrder.Surrender(Cyan));
+        }
+
+        TestMatches.RunTicks(match, 2);
+        Assert.True(match.Glades[0].IsOver);
+    }
+
     [Fact]
     public void ACarefulCrewThatLeavesLosesItsWork()
     {
@@ -93,11 +130,17 @@ public sealed class GladeWayTests
         TestGlades.Crew(worked, Orange, camp, crew);
         Assert.True(TestMatches.RunUntil(worked, () => TestPerils.Inside(worked) is { IsAsleep: false, SecondsLeft: not null }, 5f));
 
-        Match hit = Quietly("weaver");
+        Match hit = Quietly("weaver", fogOfWar: true);
         UnitState weaver = TestPerils.TheOnly(hit, "weaver");
         EntityId fighter = hit.SpawnUnit(Cyan, TestPerils.Guard, weaver.Position + new Vector3(-2f, 0f, 0f));
         TestMatches.Order(hit, Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, Cyan, [fighter], weaver.Id));
-        Assert.True(TestMatches.RunUntil(hit, () => TestPerils.Inside(hit) is { IsAsleep: false, SecondsLeft: not null }, 20f));
+        List<TickEvent> events = [];
+        Assert.True(TestMatches.RunUntil(hit, () => TestPerils.Inside(hit) is { IsAsleep: false, SecondsLeft: not null }, 20f, events));
+
+        // Whoever opened it is told that it woke, and no rival who is far away.
+        ForbiddenNews woke = Assert.Single(events.OfType<ForbiddenNews>(), news => news.Kind == ForbiddenNewsKind.GladeWoke);
+        Assert.Single(Observer.FilterEvents([woke], null, hit, Viewer.Of(Cyan)));
+        Assert.Empty(Observer.FilterEvents([woke], null, hit, Viewer.Of(Orange)));
     }
 
     /// <summary>Within seconds, for nothing and for half; then she is after the nearest colony, her clock goes on, and nobody in a Glade talks to that Side any more.</summary>
@@ -150,9 +193,9 @@ public sealed class GladeWayTests
     private static int NumberOf(Match match, DefinitionId technology) => match.ResearchOf(Cyan)!.Tree.NumberOf(technology)!.Value;
 
     /// <summary>A Glade that Cyan has cut open after it learned Careful Hands.</summary>
-    private static Match Quietly(string content)
+    private static Match Quietly(string content, bool fogOfWar = false)
     {
-        Match match = TestPerils.Closed(content);
+        Match match = TestPerils.Closed(content, fogOfWar);
         match.StageTechnologies(Cyan, _readTheEdge, _carefulHands);
         TestGlades.CutIn(match, Cyan, TestGlades.Workers(match, Cyan, 3));
         TestMatches.RunTicks(match, 2);

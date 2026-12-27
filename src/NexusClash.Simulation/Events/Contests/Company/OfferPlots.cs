@@ -18,7 +18,20 @@ public sealed record OfferPlots(Payment Price, int Cells, bool IsLastPlot = fals
 
     internal override Contest Create() => new OfferPlotsContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Price = Prize.Of(Price, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Price.IsSaneIn(mode) && Cells >= 3, owner);
+}
+
+/// <summary>What becomes of the plot beside an HQ in an <see cref="OfferPlots"/>.</summary>
+public enum PlotState
+{
+    Free = 0,
+
+    Signed = 1,
+
+    /// <summary>Beside that HQ there is no room for one.</summary>
+    NoRoom = 2,
 }
 
 /// <summary>Its first part is the table, and each of the others the plot beside one HQ. A Side has a point when it signed.</summary>
@@ -28,11 +41,11 @@ internal sealed class OfferPlotsContest(OfferPlots rules) : FieldContest, ITakes
     public const int Sign = 1;
 
     /// <summary>What a plot is.</summary>
-    public const int Free = 0;
-    public const int Signed = 1;
+    public const int Free = (int)PlotState.Free;
+    public const int Signed = (int)PlotState.Signed;
 
     /// <summary>Beside that HQ there is no room for one.</summary>
-    public const int NoRoom = 2;
+    public const int NoRoom = (int)PlotState.NoRoom;
 
     public override bool IsDecided => rules.IsLastPlot ? Plots.Any(plot => plot.State == Signed) : Plots.Any(plot => plot.State == Signed) && Plots.All(plot => plot.State != Free);
 
@@ -48,7 +61,7 @@ internal sealed class OfferPlotsContest(OfferPlots rules) : FieldContest, ITakes
         }
     }
 
-    private FieldPart Survey(IEventHost host, SideId side) => host.FindPlot(side, rules.Cells) is Vector3 plot ? new FieldPart(plot, Free, side) : new FieldPart(host.HomeOf(side) ?? host.Places[0], NoRoom, side);
+    private FieldPart Survey(IEventHost host, SideId side) => host.FindPlot(side, rules.Cells, host.StoryAs<CompanyStory>().PlotReach) is Vector3 plot ? new FieldPart(plot, Free, side) : new FieldPart(host.HomeOf(side) ?? host.Places[0], NoRoom, side);
 
     public override void Tick(IEventHost host)
     {

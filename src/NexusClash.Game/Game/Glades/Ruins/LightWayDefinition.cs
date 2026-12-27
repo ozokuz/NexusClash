@@ -8,10 +8,13 @@ namespace NexusClash.Glades.Ruins;
 [GlobalClass]
 public sealed partial class LightWayDefinition : RuinDefinition
 {
-    [Export] public int Cells { get; set; } = 13;
+    [Export] public int Cells { get; set; }
 
     /// <summary>How many times their pace people walk there.</summary>
-    [Export] public float Pace { get; set; } = 3f;
+    [Export] public float Pace { get; set; }
 
-    public override RuinRecord ToRecord() => new LightWay(Cells, Mathf.RoundToInt(Pace * 1000f));
+    /// <summary>How far beside the line from lamp to lamp somebody is still in their light, in metres.</summary>
+    [Export] public float LightReach { get; set; }
+
+    public override RuinRecord ToRecord() => new LightWay(Cells, Mathf.RoundToInt(Pace * 1000f), LightReach);
 }

@@ -16,7 +16,7 @@ public sealed class MothAbbeyTests
     private static readonly NeutralPeopleRecord _abbey = TestPeoples.Plain with
     {
         Id = new("moth_folk"),
-        Wishes = [new BringGoods([TestLongEvents.Planks], 5, 5), new KeepDark([TestPeoples.Lamp], 14f)],
+        Wishes = [new BringGoods([TestLongEvents.Planks], 5, 5), new KeepDark(14f)],
         Gifts = [new SeeAhead(2)],
     };
 
@@ -31,6 +31,9 @@ public sealed class MothAbbeyTests
         TestPeoples.EndCycle(match);
         Assert.Equal((2, 0), (TestPeoples.Liking(match, SideId.Cyan).Liking, TestPeoples.Liking(match, SideId.Cyan).GrudgeCycles));
         Assert.Equal((0, 3), (TestPeoples.Liking(match, SideId.Orange).Liking, TestPeoples.Liking(match, SideId.Orange).GrudgeCycles));
+
+        // A clamp has no chimney, but it glows for days.
+        Assert.True(ShippedDefinitions.Create().GetBuilding(new("charcoal_clamp")).IsBright);
     }
 
     [Fact]

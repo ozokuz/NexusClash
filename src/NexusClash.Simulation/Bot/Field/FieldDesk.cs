@@ -21,12 +21,6 @@ namespace NexusClash.Simulation.Bot.Field;
 /// </summary>
 internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharacterRecord level, FieldSight sight, HashSet<EntityId> abroad, double seconds) : IValuer
 {
-    /// <summary>How much longer than the straight line a way on foot is, roughly.</summary>
-    private const double RoundAbout = 1.3d;
-
-    /// <summary>How much farther away one with its hands full counts, in metres: it is seldom any use abroad.</summary>
-    private const float FullHandsMeters = 80f;
-
     private readonly List<UnitState> _free = [];
     private bool _isCounted;
     private int _people;
@@ -182,7 +176,7 @@ internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, Bo
         int most = SimMath.Min(count, FreeHands);
         foreach (UnitState unit in _free)
         {
-            near.Add((BotWorld.HorizontalDistance(unit.Position, place) + (unit.Gathering!.HasCargo ? FullHandsMeters : 0f), unit.Id));
+            near.Add((BotWorld.HorizontalDistance(unit.Position, place) + (unit.Gathering!.HasCargo ? Rules.FullHandsMeters : 0f), unit.Id));
         }
 
         near.Sort((a, b) => a.Meters != b.Meters ? a.Meters.CompareTo(b.Meters) : a.Unit.CompareTo(b.Unit));
@@ -250,7 +244,7 @@ internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, Bo
             }
         }
 
-        double back = (nearest * RoundAbout / WorkerSpeed * 2d) + air.SpareSeconds;
+        double back = (nearest * Rules.WayPerMille / 1000d / WorkerSpeed * 2d) + air.SpareSeconds;
         return back * 100d >= air.TankSeconds * (double)air.TooFarPercent ? 0d : (air.TankSeconds - back) / (air.TankSeconds + air.FillSeconds);
     }
 

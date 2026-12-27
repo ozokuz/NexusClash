@@ -13,9 +13,9 @@ public sealed partial class PassStarOnDefinition : EventEffectDefinition
 {
     /// <summary>What the star does for whoever has it. How long is up to the card.</summary>
     [Export] public CardDefinition? Card { get; set; }
-    [Export] public int Hands { get; set; } = 3;
+    [Export] public int Hands { get; set; }
     [Export] public int Price { get; set; }
-    [Export] public int FallsPerMille { get; set; } = 1000;
+    [Export] public int FallsPerMille { get; set; }
     [Export] public int Fine { get; set; }
 
     public override IEnumerable<CardDefinition> Cards => Card == null ? [] : [Card];

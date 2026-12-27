@@ -13,6 +13,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.MapEvents;
@@ -50,7 +51,7 @@ public sealed class CompanyTests
             Stories =
             [
                 new CompanyStoryRules(new("company"), new("asks"), 1, 1, agent, new CompanyCards(new("town"), new("shops"), new("last_plot")), new CompanyCards(new("bankrupt"), new("plots_sold"), new("gone")),
-                    Cells, _workshop, _works, _shop, 5, 2, one.WithAmount(1), 10),
+                    Cells, _workshop, _works, _shop, 5, 2, one.WithAmount(1), 10, PlotReach: 16, LongestWay: 40, WorkersKept: 2),
             ],
         };
     }
@@ -326,12 +327,46 @@ public sealed class CompanyTests
         Assert.DoesNotContain(hired, match.IsUnitIdle);
     }
 
+    /// <summary>The bell calls those on their way too. When it is over they go on.</summary>
+    [Fact]
+    public void WhoeverHidesOnTheWayToTheCompanyGoesOnAfterwards()
+    {
+        Match match = BeginLong();
+        TestWeather.AddShelter(match, new Vector3(-24f, 0f, 24f));
+        TestLongEvents.Units(match, Cyan, 4, new Vector3(-20f, 0f, 20f));
+        match.StageStory(new("town"), Cyan, TestLongEvents.Middle);
+        ReachLong(match, "town");
+        match.StageWeather(WeatherPhase.Omen, 60f, match.Weather!.Number);
+        TestWeather.RingAndWait(match);
+        Assert.NotEmpty(Told(match).Plots);
+        Assert.Equal(2, Told(match).Sides[(int)Cyan].Hired);
+        match.StageWeather(WeatherPhase.Calm, 200f, match.Weather!.Number);
+        TestWeather.AllClear(match);
+        Assert.True(TestMatches.RunUntil(match, () => WorkersOf(match, Cyan) == 2, 60f), "Those it hired never got there.");
+    }
+
+    /// <summary>An Order names a workshop by its number, so the others keep theirs.</summary>
+    [Fact]
+    public void AWorkshopGoesWithWhoeverLeavesAndTheOthersKeepTheirNumbers()
+    {
+        Match match = BeginLong(MatchFormat.FreeForAllThree);
+        match.StageStory(new("bankrupt"), Cyan, TestLongEvents.Middle);
+        ReachLong(match, "bankrupt");
+        Vector3 second = Part(match, 1).Place;
+        TestMatches.Order(match, Cyan, MatchOrder.Surrender(Cyan));
+        TestLongEvents.Run(match, 1f);
+        Assert.Equal(((int)WorkshopState.Gone, second), (Part(match, 0).State, Part(match, 1).Place));
+        Assert.Equal(OrderRejection.TooLateThere, Say(match, Orange, 0));
+        Close(match);
+        Assert.Null(match.FindGoodsError());
+    }
+
     /// <summary>The edge is that of the Map being played, however large it is.</summary>
     [Fact]
     public void ThereIsRoomForAPlotBesideEveryHqOfALargeMap()
     {
         IEventHost host = ScenarioBuilder.OnGeneratedMap(1, MatchFormat.FreeForAllFour).Build().Match;
 
-        Assert.All(host.Sides, side => Assert.NotNull(host.FindPlot(side, 6)));
+        Assert.All(host.Sides, side => Assert.NotNull(host.FindPlot(side, 6, 16)));
     }
 }

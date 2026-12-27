@@ -134,7 +134,9 @@ def format_report(report: dict[str, Any]) -> str:
             key=lambda s: float(s["totalMs"]),
             reverse=True,
         )
+        slowest = scenario.get("slowestSectionMs", {})
         section_headers = ["Subsystem", "Total ms", "ms/tick", "%", "Calls", "Alloc/tick"]
+        section_headers.append("In slowest 5 %")
         section_rows: list[list[str]] = []
         pct_sum = 0.0
         for section in sections:
@@ -148,14 +150,15 @@ def format_report(report: dict[str, Any]) -> str:
                     f"{pct:.1f}%",
                     str(section["calls"]),
                     format_bytes(float(section["allocatedBytesPerTick"])),
+                    f"{slowest[section['name']]:.4f}" if slowest else "",
                 ]
             )
         unaccounted = max(0.0, 100.0 - pct_sum)
         if unaccounted >= 0.1:
             section_rows.append(
-                ["(unaccounted/overhead)", "", "", f"{unaccounted:.1f}%", "", ""]
+                ["(unaccounted/overhead)", "", "", f"{unaccounted:.1f}%", "", "", ""]
             )
-        lines.append(render_table(section_headers, section_rows, right_align={1, 2, 3, 4, 5}))
+        lines.append(render_table(section_headers, section_rows, right_align={1, 2, 3, 4, 5, 6}))
         lines.extend(format_slow_ticks(scenario.get("slowestTicks", [])))
 
     return "\n".join(lines)

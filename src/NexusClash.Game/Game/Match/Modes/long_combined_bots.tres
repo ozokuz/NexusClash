@@ -16,6 +16,9 @@ BuildingPerMille = 1000
 YieldPerMille = 200
 RivalPerMille = 400
 LongestMinutes = 10
+HomePeople = 4
+MostRepeats = 3
+HintPerMille = 250
 
 [sub_resource type="Resource" id="easy_daring"]
 script = ExtResource("3")
@@ -106,3 +109,12 @@ KeptBeds = 1
 CloseRenownPerMille = 2500
 Levels = Array[Resource]([SubResource("easy"), SubResource("normal"), SubResource("hard")])
 Usual = "normal"
+WayPerMille = 1300
+FightersWayPerMille = 1200
+FullHandsMeters = 80.0
+CrowdSeconds = 15
+LeastCuttingSeconds = 30
+HandlingSeconds = 5
+MostBuilders = 2
+HeroHpPerMille = 750
+DrivePerMille = 800

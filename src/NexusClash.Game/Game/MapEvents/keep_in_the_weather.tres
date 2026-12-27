@@ -32,6 +32,8 @@ PointsText = "inside"
 SaidTexts = PackedStringArray("", "there when it broke")
 Looks = [SubResource("keep")]
 Board = ExtResource("board")
+BanditReach = 6.0
+BanditChase = 14.0
 
 [resource]
 script = ExtResource("1")

@@ -48,6 +48,7 @@ Does = "stand in line behind it"
 Answers = [SubResource("drive")]
 Looks = [SubResource("bare")]
 Board = ExtResource("board")
+RunSeconds = 40
 
 [resource]
 script = ExtResource("1")

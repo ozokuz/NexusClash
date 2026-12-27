@@ -42,9 +42,10 @@ public sealed record ShareGoods(int Cells, int EverySeconds, int GonePerMille) :
 }
 
 /// <summary>One lamp of a row. Between two that burn and stand within <paramref name="Cells"/> cells of each other everybody walks at <paramref name="PacePerMille"/> thousandths of their pace, whoever feeds them.</summary>
-public sealed record LightWay(int Cells, int PacePerMille) : RuinRecord
+/// <param name="LightReach">How far beside the line from lamp to lamp somebody is still in their light, in metres.</param>
+public sealed record LightWay(int Cells, int PacePerMille, float LightReach) : RuinRecord
 {
-    internal override bool IsSane => Cells >= 1 && PacePerMille >= 1000;
+    internal override bool IsSane => Cells >= 1 && PacePerMille >= 1000 && LightReach > 0f;
 }
 
 /// <summary>

@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class TakeChairDefinition : EventEffectDefinition
 {
-    [Export] public int Seconds { get; set; } = 60;
+    [Export] public int Seconds { get; set; }
 
     public override EventEffect ToRecord() => new TakeChair(Seconds);
 }

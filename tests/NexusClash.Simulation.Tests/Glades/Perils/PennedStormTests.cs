@@ -15,13 +15,18 @@ public sealed class PennedStormTests
 {
     private const SideId Cyan = SideId.Cyan;
 
-    /// <summary>Whoever lets it out has the Storm begin for everybody.</summary>
+    /// <summary>Whoever lets it out has the Storm begin for everybody. In a Storm that would be for nothing, so nobody can begin with it, and whoever has begun waits.</summary>
     [Fact]
     public void LettingItOutBringsTheStorm()
     {
         Match match = TestPerils.Opened("penned_storm");
         match.StageWeather(WeatherPhase.Calm);
-        TestPerils.Begin(match, "let_out", 1);
+        (EntityId camp, _) = TestPerils.Begin(match, "let_out", 1);
+        match.StageWeather(WeatherPhase.Storm, 40f);
+        TestMatches.RunTicks(match, 30 * TickRate.TicksPerSecond);
+        Assert.Empty(match.Glades[0].Answers);
+        Assert.Equal(OrderRejection.StormIsOn, TestGlades.Seen(match, Cyan).Content!.Choices.Single(choice => choice.Id.Value == "let_out").Blocked);
+        match.StageWeather(WeatherPhase.Calm, 300f, number: 2);
         TestPerils.WaitForAnswer(match, "let_out", 30f);
         Assert.Equal(WeatherPhase.Storm, match.Weather!.Phase);
     }

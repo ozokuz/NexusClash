@@ -91,3 +91,4 @@ Prop = ExtResource("courier_ship_prop")
 Choices = [SubResource("people"), SubResource("engine"), SubResource("cargo")]
 Tags = PackedStringArray("machine", "warm", "people")
 Value = 1
+MostAnswers = 3

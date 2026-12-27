@@ -9,7 +9,7 @@ namespace NexusClash.Peoples.Gifts;
 public sealed partial class BringJoyDefinition : PeopleGiftDefinition
 {
     /// <summary>How fast those work who know no comforts, as a share of their own speed.</summary>
-    [Export] public float WorkSpeed { get; set; } = 1f;
+    [Export] public float WorkSpeed { get; set; }
 
     /// <summary>From which liking on another Side sees the town during a show.</summary>
     [Export] public int GuestLiking { get; set; }

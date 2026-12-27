@@ -23,22 +23,40 @@ public sealed record MendDam(
 
     public override bool AsksForHelp => true;
 
+    internal override (ValueList<DefinitionId> Goods, int PerTrip) Helps => ([Good], PerTrip);
+
     internal override Contest Create() => new MendDamContest(this);
+
+    internal override ContestRules WithPrize(int perMille) => this with { MendRenown = Prize.Of(MendRenown, perMille) };
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Cracks >= 2 && Apart > 0f && Amount >= 1 && PerTrip >= 1 && LeastHelp >= 1 && MendRenown >= 0 && FloodRadius > 0f && Damage >= 0 && MudSeconds >= 1 && MudFactor is > 0f and <= 1f && FreshCount >= 0, owner);
 }
 
+/// <summary>How the dam of a <see cref="MendDam"/> is.</summary>
+public enum DamPhase
+{
+    /// <summary>It still can be mended.</summary>
+    Leaks = 0,
+
+    Holds = 1,
+
+    /// <summary>The water is in the valley.</summary>
+    Flooded = 2,
+
+    Dry = 3,
+}
+
 /// <summary>Its parts are the cracks: state 1 for one that is mended.</summary>
 internal sealed class MendDamContest(MendDam rules) : FieldContest, ITakesDeliveries, IAsksForHelp
 {
-    private const int Leaks = 0;
-    private const int Holds = 1;
-    private const int Flooded = 2;
-    private const int Dry = 3;
+    private const int Leaks = (int)DamPhase.Leaks;
+    private const int Holds = (int)DamPhase.Holds;
+    private const int Flooded = (int)DamPhase.Flooded;
+    private const int Dry = (int)DamPhase.Dry;
     private const int Mended = 1;
 
-    /// <summary>How far apart the points are at which the water does what it does, in metres.</summary>
+    /// <summary>How far apart the points are at which the water does what it does, in metres. How fine the flood is reckoned, and no tuning.</summary>
     private const float FloodStep = 3f;
 
     public override bool IsDecided => Phase is Holds or Dry;

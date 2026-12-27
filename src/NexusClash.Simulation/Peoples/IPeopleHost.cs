@@ -1,3 +1,4 @@
+using System;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -8,6 +9,9 @@ internal interface IPeopleHost
 {
     /// <summary>The Weather cycle that is on, from 1.</summary>
     int Cycle { get; }
+
+    /// <summary>True while no people gives anything.</summary>
+    bool GivesNothing { get; }
 
     /// <summary>True for two Sides of different Teams that are both in the match.</summary>
     bool AreRivals(SideId one, SideId other);
@@ -36,8 +40,8 @@ internal interface IPeopleHost
     /// <summary>How many finished buildings of the kind <paramref name="building"/> <paramref name="side"/> has.</summary>
     int CountOf(SideId side, DefinitionId building);
 
-    /// <summary>How many finished buildings of <paramref name="kinds"/> <paramref name="side"/> has within <paramref name="range"/> metres of the settlement of <paramref name="people"/>.</summary>
-    int CountNear(PeopleState people, SideId side, ValueList<DefinitionId> kinds, float range);
+    /// <summary>How many finished buildings that <paramref name="counts"/> says yes to <paramref name="side"/> has within <paramref name="range"/> metres of the settlement of <paramref name="people"/>.</summary>
+    int CountNear(PeopleState people, SideId side, Func<BuildingRecord, bool> counts, float range);
 
     /// <summary>How many crossings of roads are <paramref name="side"/>'s, and how many of those have a finished <paramref name="lamp"/> of its own within <paramref name="reach"/> metres.</summary>
     (int Crossings, int Lit) CrossingsOf(SideId side, DefinitionId lamp, float reach);

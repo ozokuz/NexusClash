@@ -37,7 +37,7 @@ public sealed record LevyGoods(int PerMille) : EventEffect
         }
     }
 
-    internal override EventEffect WithPrize(int perMille) => new LevyGoods(SimMath.Min(1000, PerMille * perMille / 1000));
+    internal override EventEffect WithPrize(int perMille) => new LevyGoods(SimMath.Min(1000, Prize.Of(PerMille, perMille)));
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(PerMille is >= 1 and <= 1000, owner);
 }

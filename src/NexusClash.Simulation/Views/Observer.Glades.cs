@@ -14,6 +14,9 @@ public static partial class Observer
     /// <summary>The Glades, Map events and peoples as they are in <see cref="Observe(Match, Viewer)"/>, for a Bot, which needs nothing else of that.</summary>
     internal static Bot.Field.FieldSight LookAround(Match match, SideId side) => new(GladesOf(match, side), MapEventsOf(match, side), PeoplesOf(match, side));
 
+    /// <summary>The Map events alone.</summary>
+    internal static MapEventsView? LookAtEvents(Match match, SideId side) => MapEventsOf(match, side);
+
     private static GladesView? GladesOf(Match match, SideId? side) => match.Mode.Glades is not GladesRecord rules
         ? null
         : new GladesView(
@@ -34,6 +37,7 @@ public static partial class Observer
                 RestSeconds = match.RelicOf(burden) == null ? 0f : SimMath.Max(0f, SecondsUntil(match, burden.ReadyAt)),
                 IsBeingStolen = match.IsBeingStolenFor(side, burden),
                 IsWrapped = match.KnowsOfWrap(side, burden),
+                IsFetched = match.IsFetchedFor(side, burden),
             })],
             Cases = side is SideId victim ? [.. match.CasesOf(victim).Select(found => new CourtCaseView(found.By, found.Amount))] : [],
             ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
@@ -69,7 +73,7 @@ public static partial class Observer
         {
             Hint = side is not SideId hearer || match.KnowsSign(hearer, glade) ? glade.Parts.Hint : null,
             HasFallenStone = (side is not SideId counter || match.KnowsDanger(counter, glade)) && match.WholeOf(glade).Twist?.HasFallenStone == true,
-            Gate = glade.Gate.Count == 0 ? GladeGate.None : !glade.Gate.Any(gone.Contains) ? GladeGate.Shut : glade.IsGateBroken ? GladeGate.Broken : GladeGate.Open,
+            Gate = glade.Gate.Count == 0 ? GladeGate.None : !glade.Gate.Any(gone.Contains) ? GladeGate.Shut : (side is SideId passer ? glade.IsGateBrokenTo(passer) : glade.IsGateBroken) ? GladeGate.Broken : GladeGate.Open,
             Lanes = glade.Lanes.Count == 0 ? [] : [.. glade.Lanes.Where(lane => lane.Front != null && (side is not SideId mine || match.AreAllies(mine, lane.Side)))
                 .Select(lane => new GladeLaneView(lane.Side, lane.Opening, [.. lane.Cells.Skip(lane.Next)], lane.Next, lane.IsPaid))],
             Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp, side))] : [],
@@ -85,7 +89,7 @@ public static partial class Observer
     {
         GladeRecord content = match.ContentOf(glade);
         ValueList<GladeChoiceView> choices = [.. content.Choices.Where(choice => side is not SideId reader || match.IsKnownTo(reader, choice)).Select(choice => new GladeChoiceView(
-            choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
+            choice.Id, match.PriceFor(glade, choice, side), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
         {
             Seconds = match.SecondsOf(glade, choice),
             Lesson = side is SideId pupil ? match.LessonOf(pupil, choice) : null,

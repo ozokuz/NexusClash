@@ -9,8 +9,8 @@ namespace NexusClash.MapEvents.Effects;
 public sealed partial class SendGiantDefinition : EventEffectDefinition
 {
     [Export] public bool IsTurned { get; set; }
-    [Export] public int Damage { get; set; } = 120;
-    [Export] public int WarnSeconds { get; set; } = 60;
+    [Export] public int Damage { get; set; }
+    [Export] public int WarnSeconds { get; set; }
 
     public override EventEffect ToRecord() => new SendGiant(IsTurned, Damage, WarnSeconds);
 }

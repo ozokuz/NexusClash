@@ -23,5 +23,11 @@ public sealed partial class LastInRingDefinition : FieldContestDefinition
     /// <summary>For how long a beaten Hero uses no abilities.</summary>
     [Export] public int SilentSeconds { get; set; }
 
-    public override ContestRules ToRecord() => new LastInRing(Radius, RingSeconds, LeastSeconds, WinRenown, StayRenown, SilentSeconds);
+    /// <summary>For how long one may be out of the ring before it has left it, in seconds: somebody may push it.</summary>
+    [Export] public int GraceSeconds { get; set; }
+
+    /// <summary>How far outside one lands that is thrown out, in metres.</summary>
+    [Export] public float ThrownBy { get; set; }
+
+    public override ContestRules ToRecord() => new LastInRing(Radius, RingSeconds, LeastSeconds, WinRenown, StayRenown, SilentSeconds, GraceSeconds, ThrownBy);
 }

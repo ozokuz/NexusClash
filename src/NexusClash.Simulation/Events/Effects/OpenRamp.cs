@@ -17,7 +17,7 @@ public sealed record OpenRamp(int Toll) : EventEffect
         }
     }
 
-    internal override EventEffect WithPrize(int perMille) => new OpenRamp((int)((long)Toll * perMille / 1000));
+    internal override EventEffect WithPrize(int perMille) => new OpenRamp(Prize.Of(Toll, perMille));
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Economy != null && mode.Events?.ClosedRamp != null && Toll >= 0, owner);
 }

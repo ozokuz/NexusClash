@@ -14,6 +14,8 @@ Two dozen **Map events** are planned for two **Match modes**. They differ in wha
 
 **Everything that is drawn comes from the Event seed.** Each event has a stream of its own, so nothing else in the match changes what comes. The seed isn't in `MatchSettings`, because a Guest gets those. It is in the view only once the match is over.
 
+**Small and large prizes scale the record, not the pay.** The Host's setting goes through every contest and effect once, before the match starts (`WithPrize`). Each says itself which of its numbers are a prize, so the card shows what is really paid. What an event asks for or takes stays as it is, and so does what can't be halved.
+
 **The ground is kept by the Map generator, by a rule others can use.** A mode adds `PlaceSetRules` to `MapGenerationRules.Reserved`: how large, how far apart, and for whom each place has to be fair (everybody, one Side each, or each pair of neighbours). `PlaceReservation` measures the ways on foot. A Map that can't keep a place is tried again a few times, and then the best one is taken. Without reserved places the generator does what it did before, draw for draw.
 
 **Fair is measured before anything stands there.** Buildings and the **Exchange** come later and can make a way longer.

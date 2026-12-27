@@ -135,7 +135,8 @@ public sealed class ShippedLongEventsTests
         DefinitionId mapEvent = new(id);
         MapEventsRecord events = ShippedDefinitions.Create().ModeOrDefault(_mode).Events!;
         DefinitionId world = events.Get(mapEvent).Environments.FirstOrDefault(LargeLongMatch.Forest);
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(seed).InMode(_mode).InWorld(world).WithFactions(ShippedElarans.Id, ShippedElarans.Id)
+        MatchFormat format = events.Get(mapEvent).Formats.FirstOrDefault(MatchFormat.OneVsOne);
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(seed, format).InMode(_mode).InWorld(world).WithFactions([.. MatchFormats.Sides(format).Select(_ => ShippedElarans.Id)])
             .AtTier(SideId.Cyan, LongTiers.Capital).AtTier(SideId.Orange, LongTiers.Town);
         if (!events.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent)))
         {

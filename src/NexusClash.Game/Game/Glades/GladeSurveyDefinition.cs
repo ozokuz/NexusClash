@@ -26,7 +26,7 @@ public sealed partial class GladeSurveyDefinition : Resource
     [Export] public int TurnSeconds { get; set; }
 
     /// <summary>How many parties get to choose.</summary>
-    [Export] public int MostAnswers { get; set; } = 1;
+    [Export] public int MostAnswers { get; set; }
 
     /// <summary>The most Goods on one cart.</summary>
     [Export] public int CartLoad { get; set; }

@@ -17,9 +17,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How long a load lies where it was put down, in seconds.</summary>
-    private const float PutDownSeconds = 60f;
-
     /// <summary>In Unit id order.</summary>
     private readonly List<FetchErrand> _fetchErrands = [];
 
@@ -184,7 +181,7 @@ public sealed partial class Match
                     return;
                 }
 
-                DropPile(load.Good, carrier.Position, load.Amount, PutDownSeconds);
+                DropPile(load.Good, carrier.Position, load.Amount, EventRules!.PutDownSeconds);
             }
         }
     }

@@ -17,7 +17,7 @@ public sealed record PayEverybody(int Amount) : EventEffect
         }
     }
 
-    internal override EventEffect WithPrize(int perMille) => new PayEverybody((int)((long)Amount * perMille / 1000));
+    internal override EventEffect WithPrize(int perMille) => new PayEverybody(Prize.Of(Amount, perMille));
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Economy != null && Amount >= 1, owner);
 }

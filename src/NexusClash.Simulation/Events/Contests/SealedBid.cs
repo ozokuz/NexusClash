@@ -29,6 +29,8 @@ public sealed record SealedBid(ValueList<LotContent> Contents, int Tests, int Te
 
     internal override bool CanOpen(IEventHost host) => Contents.All(content => host.Trades(content.Good));
 
+    internal override ContestRules WithPrize(int perMille) => this with { Contents = [.. Contents.Select(content => content with { Amount = Prize.Of(content.Amount, perMille) })] };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) =>
         Require(mode.Economy != null && Contents.Count > 0 && Contents.All(content => content.Amount >= 1) && Tests is >= 1 and <= 8 && TestSeconds >= 1 && LeastBid >= 1, owner);
 

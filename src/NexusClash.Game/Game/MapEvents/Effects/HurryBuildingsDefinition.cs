@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class HurryBuildingsDefinition : EventEffectDefinition
 {
-    [Export] public int PerMille { get; set; } = 3000;
+    [Export] public int PerMille { get; set; }
 
     public override EventEffect ToRecord() => new HurryBuildings(PerMille);
 }

@@ -197,6 +197,12 @@ public sealed record BotTuningRecord
     /// <summary>How many Workers the Bot sends to a Map event where it promised to help.</summary>
     public int HelpWorkers { get; init; }
 
+    /// <summary>How many times as many Workers as it sends a Bot has to have before it promises any.</summary>
+    public int WorkersPerHelper { get; init; }
+
+    /// <summary>The loads of a Good a Bot has to have before it promises some of it.</summary>
+    public int HelpLoadsToSpare { get; init; }
+
     /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
     public int FoodWarnings { get; init; }
 

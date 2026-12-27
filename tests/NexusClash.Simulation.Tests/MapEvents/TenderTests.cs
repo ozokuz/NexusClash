@@ -85,6 +85,27 @@ public sealed class TenderTests
         Assert.Equal(2, match.CardsInPlay.Count);
     }
 
+    /// <summary>A partner that brought something and is out by the end is paid nothing: whoever finished the job has all of it.</summary>
+    [Fact]
+    public void APartnerThatIsOutTakesNoShareOfThePay()
+    {
+        Match match = TestMapEvents.OnFlatGround(_events, MatchFormat.TwoVsTwo);
+        SideId partner = MatchFormats.Sides(MatchFormat.TwoVsTwo).First(side => side != SideId.Cyan && match.AreAllies(side, SideId.Cyan));
+        EntityId[] own = TestMapEvents.Workers(match, SideId.Cyan, 1);
+        EntityId[] theirs = TestMapEvents.Workers(match, partner, 2);
+        TestMapEvents.RunTo(match, TestMapEvents.FirstCall + 1);
+        Bid(match, SideId.Cyan, 100);
+        TestMapEvents.RunTo(match, TestMapEvents.FirstCall + OfferSeconds + 2);
+        TestMapEvents.Deliver(match, partner, ShippedGoods.Wood, theirs);
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+        TestMatches.Order(match, partner, MatchOrder.Surrender(partner));
+        TestMatches.RunTicks(match, 2);
+        Credits[] before = [TestLand.CreditsOf(match, SideId.Cyan), TestLand.CreditsOf(match, partner)];
+        TestMapEvents.Deliver(match, SideId.Cyan, ShippedGoods.Ore, own);
+        Assert.True(TestMatches.RunUntil(match, () => match.LastEvent != null, DeliverSeconds));
+        Assert.Equal([before[0] + Credits.Of(100), before[1]], new[] { SideId.Cyan, partner }.Select(side => TestLand.CreditsOf(match, side)));
+    }
+
     private static Match Create() => TestMapEvents.OnFlatGround(_events);
 
     private static Match Open(out EntityId[] cyan, out EntityId[] orange)

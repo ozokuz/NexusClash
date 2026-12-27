@@ -11,7 +11,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class StirSleeperDefinition : EventEffectDefinition
 {
-    [Export] public int PerMille { get; set; } = 100;
+    [Export] public int PerMille { get; set; }
     [Export] public int QuietPerMinute { get; set; }
 
     /// <summary>What happens to whoever wakes it.</summary>

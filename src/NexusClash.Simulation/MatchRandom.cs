@@ -22,6 +22,12 @@ public sealed class MatchRandom
 
     private const ulong GladeSeedSalt = 0x476C616465524E47UL;
 
+    private const ulong GladeLookSeedSalt = 0x476C6164654C4F4FUL;
+
+    private const ulong SurveySeedSalt = 0x537572766579524EUL;
+
+    private const ulong StorySeedSalt = 0x53746F7279524E47UL;
+
     private const ulong GladePartSeedSalt = 0x476C61646550414EUL;
 
     private const ulong GroundSeedSalt = 0x47726F756E644E47UL;
@@ -58,8 +64,17 @@ public sealed class MatchRandom
     /// </summary>
     internal static MatchRandom ForMapEvent(int eventSeed, int number) => new(eventSeed, MapEventSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
 
-    /// <summary>Starts a stream of its own for the Glades: from the Event seed for what is inside, which is a secret, and from the Map seed for what everybody may see from outside.</summary>
-    internal static MatchRandom ForGlades(int seed) => new(seed, GladeSeedSalt);
+    /// <summary>Starts a stream of its own for what is inside the Glades. It comes from the Event seed, which is a secret.</summary>
+    internal static MatchRandom ForGlades(int eventSeed) => new(eventSeed, GladeSeedSalt);
+
+    /// <summary>Starts a stream of its own for what everybody may see of the Glades from outside. It comes from the Map seed, so that it tells nothing about what is inside.</summary>
+    internal static MatchRandom ForGladeLooks(int mapSeed) => new(mapSeed, GladeLookSeedSalt);
+
+    /// <summary>Starts a stream of its own for the order in which Glades are called, from the Event seed.</summary>
+    internal static MatchRandom ForSurveys(int eventSeed) => new(eventSeed, SurveySeedSalt);
+
+    /// <summary>Starts a stream of its own for what the chain of Map events decides where no event has a stream, from the Event seed.</summary>
+    internal static MatchRandom ForStory(int eventSeed) => new(eventSeed, StorySeedSalt);
 
     /// <summary>Starts a stream of its own for the parts that Glades are put together from, from the Event seed: which Centres come doesn't change with them.</summary>
     internal static MatchRandom ForGladeParts(int eventSeed) => new(eventSeed, GladePartSeedSalt);

@@ -57,7 +57,7 @@ public sealed partial class GladeCard : PanelContainer
     private DefinitionId _openingsOf;
     private bool _isWide;
     private bool _hasRoom = true;
-    private (EntityId Glade, float Lowest, float Top) _tightAt;
+    private (EntityId Glade, int Choices, int Answers, float Lowest, float Top) _tightAt;
     private int _framesTooTall;
 
     /// <summary>Raised when the camera shall go there.</summary>
@@ -157,10 +157,10 @@ public sealed partial class GladeCard : PanelContainer
 
     private float RoomForChoices() => Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
 
-    /// <summary>Leaves the story out once the card was too tall for two frames, as texts wrap only a frame after they changed, and tries it whole again for another Glade or at another place.</summary>
+    /// <summary>Leaves the story out once the card was too tall for two frames, as texts wrap only a frame after they changed, and tries it whole again for another Glade, at another place, or once somebody can choose more or less there.</summary>
     private void FindTightness()
     {
-        (EntityId, float, float) place = (Glade?.Id ?? EntityId.None, Lowest, GlobalPosition.Y);
+        (EntityId, int, int, float, float) place = (Glade?.Id ?? EntityId.None, _rows.Count(row => row.Visible && row.ChooseButton.Visible), Glade?.Content?.Answers.Count ?? 0, Lowest, GlobalPosition.Y);
         _framesTooTall = !IsTight && _choices.GetCombinedMinimumSize().Y > RoomForChoices() ? _framesTooTall + 1 : 0;
         if (IsTight ? place == _tightAt : _framesTooTall < 2)
         {
@@ -205,7 +205,7 @@ public sealed partial class GladeCard : PanelContainer
         Say(_stones, inside == null ? glade.HasFallenStone ? GladeText.OneStoneDown : GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
         Say(_sign, inside == null ? GladeText.Signs(glade, match.Config) : string.Empty);
         Say(_story, _hasRoom && !IsTight && inside != null ? inside.Description : string.Empty);
-        Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!.Glades!, rules) : string.Empty);
+        Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!, rules) : string.Empty);
         Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
 
         bool sleeps = glade.Content is { IsOver: false, Unrest: not null };

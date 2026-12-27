@@ -15,10 +15,10 @@ public abstract partial class StoryDefinition : Resource
     [Export] public MapEventDefinition? First { get; set; }
 
     /// <summary>How many other events come between two steps, at least.</summary>
-    [Export] public int LeastBetween { get; set; } = 2;
+    [Export] public int LeastBetween { get; set; }
 
     /// <summary>The same at most.</summary>
-    [Export] public int MostBetween { get; set; } = 3;
+    [Export] public int MostBetween { get; set; }
 
     public abstract StoryRules ToRecord();
 

@@ -16,26 +16,34 @@ namespace NexusClash.Simulation.Events.Contests;
 /// </summary>
 public sealed record FeedMachine(GoodAmount Food, int PerTrip, int AnswerSeconds, GoodAmount Jam, int JamSeconds, int JamRenown, int KnowledgePercent) : ContestRules
 {
-    /// <summary>The state of its dial while it chews on what jams it.</summary>
-    internal const int JammedState = 2;
-
     internal override bool CanOpen(IEventHost host) => host.IdeasToLearn.Count > 0;
 
     internal override bool CanBeMet(IReadOnlySet<DefinitionId> goods) => goods.Contains(Food.Good);
 
     internal override Contest Create() => new FeedMachineContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { KnowledgePercent = SimMath.Min(100, Prize.Of(KnowledgePercent, perMille)) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Tiers: not null } && Food.Amount >= 1 && PerTrip >= 1 && AnswerSeconds >= 1 && Jam.Amount >= 1 && Jam.Good != Food.Good && JamSeconds >= 1 && JamRenown >= 0 && KnowledgePercent is > 0 and <= 100, owner);
+}
+
+/// <summary>What a <see cref="FeedMachine"/> does.</summary>
+public enum MachinePhase
+{
+    Waits = 0,
+    Thinks = 1,
+    Jammed = 2,
+    Sleeps = 3,
 }
 
 /// <summary>Its parts are the dial, with what it explains in place of a Good and whom it works for, and the two funnels, for food and for what jams it. A Side's score is how much it put in, and what it said, that it knows the answer.</summary>
 internal sealed class FeedMachineContest(FeedMachine rules) : FieldContest, ITakesDeliveries
 {
-    private const int Waits = 0;
-    private const int Thinks = 1;
-    private const int Jammed = FeedMachine.JammedState;
-    private const int Sleeps = 3;
+    private const int Waits = (int)MachinePhase.Waits;
+    private const int Thinks = (int)MachinePhase.Thinks;
+    private const int Jammed = (int)MachinePhase.Jammed;
+    private const int Sleeps = (int)MachinePhase.Sleeps;
 
     private const int Dial = 0;
     private const int Funnel = 1;

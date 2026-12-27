@@ -42,7 +42,7 @@ States = Array[int]([0])
 [sub_resource type="Resource" id="answer_1"]
 script = ExtResource("FieldAnswerDefinition")
 Title = "The letter"
-Text = "{Price} Credits for your plot"
+Text = "{Price:prize} Credits for your plot"
 Button = "Sign"
 Hint = "The plot beside your HQ belongs to the Company then. You are paid at once, and can not build there any more."
 Value = 1
@@ -66,7 +66,7 @@ Icon = ExtResource("icon")
 Prop = ExtResource("prop")
 DisplayName = "The Company from Elsewhere"
 RumourText = "Somebody in a very clean coat carries a table across the Map."
-TaskText = "A polite firm would like to buy a very small piece of your land. It offers each Side the same: {Contest.Price} Credits for a plot of {Contest.Cells} x {Contest.Cells} cells next to its HQ. You sign from where you are, everybody sees who did, and nothing takes it back."
+TaskText = "A polite firm would like to buy a very small piece of your land. It offers each Side the same: {Contest.Price:prize} Credits for a plot of {Contest.Cells} x {Contest.Cells} cells next to its HQ. You sign from where you are, everybody sees who did, and nothing takes it back."
 PrizeText = "The {Contest.Price} Credits, at once. Nobody builds on the plot after that but the Company. What it does there depends on how many sign."
 NobodyText = "It asks again later."
 StaySeconds = 75

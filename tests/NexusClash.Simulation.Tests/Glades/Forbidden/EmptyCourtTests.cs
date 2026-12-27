@@ -18,7 +18,7 @@ public sealed class EmptyCourtTests
     private const SideId Cyan = SideId.Cyan;
     private const SideId Orange = SideId.Orange;
 
-    /// <summary>Orange destroyed a building before anybody opened the court, which nobody can tell while it is closed. It pays what that was made of, once, and only as far as it has it.</summary>
+    /// <summary>Orange destroyed a building before anybody opened the court, which nobody can tell while it is closed. It pays what that was made of, once, and only as far as it has it. A Cover that was burned down takes nothing of that.</summary>
     [Fact]
     public void WhoeverDidHarmPaysItBack()
     {
@@ -29,9 +29,12 @@ public sealed class EmptyCourtTests
         EntityId hq = match.Buildings.First(building => building.Side == Orange).Id;
         match.StageGoods(hq, StoreRole.Depot, [cost with { Amount = cost.Amount + 5 }]);
         int before = match.Goods.Available(Orange, GoodsContext.SideWide, cost.Good);
+        int paid = match.Goods.Available(Cyan, GoodsContext.SideWide, cost.Good);
 
+        match.Glades[0].KeepsPerMille = 500;
         TestGlades.Answer(match, new("case"));
 
+        Assert.Equal(paid + cost.Amount, match.Goods.Available(Cyan, GoodsContext.SideWide, cost.Good));
         Assert.DoesNotContain(match.Buildings, building => building.Id == camp);
         Assert.Equal(before - cost.Amount, match.Goods.Available(Orange, GoodsContext.SideWide, cost.Good));
         Assert.Equal(OrderRejection.NobodyToSue, TestGlades.Seen(match, Cyan).Content!.Choices[0].Blocked);

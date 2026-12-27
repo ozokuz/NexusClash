@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class KeepCrewDefinition : EventEffectDefinition
 {
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
 
     public override EventEffect ToRecord() => new KeepCrew(Count);
 }

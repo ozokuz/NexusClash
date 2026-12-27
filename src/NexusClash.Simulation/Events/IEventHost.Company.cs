@@ -21,8 +21,8 @@ internal partial interface IEventHost
     /// <summary>Whose purse <paramref name="side"/> pays out of: its owner's when it was bought.</summary>
     SideId PurseOf(SideId side);
 
-    /// <summary>The middle of the free, level ground of <paramref name="cells"/> by <paramref name="cells"/> that is nearest to the HQ of <paramref name="side"/>; null without any close by.</summary>
-    Vector3? FindPlot(SideId side, int cells);
+    /// <summary>The middle of the free, level ground of <paramref name="cells"/> by <paramref name="cells"/> that is nearest to the HQ of <paramref name="side"/>; null without any that begins within <paramref name="reach"/> cells of it.</summary>
+    Vector3? FindPlot(SideId side, int cells, int reach);
 
     /// <summary>True while nothing stands on such ground at <paramref name="center"/> and nobody staked it.</summary>
     bool IsPlotFree(Vector3 center, int cells);
@@ -39,12 +39,12 @@ internal partial interface IEventHost
     /// <summary>Takes a neutral <paramref name="building"/> down without a trace; nothing for none.</summary>
     void TakeDown(EntityId building);
 
-    /// <summary>Calls up to <paramref name="count"/> Workers of <paramref name="side"/> away from what they do, idle ones and those near <paramref name="at"/> first. Two are left to it.</summary>
-    IReadOnlyList<CompanyHand> Hire(SideId side, Vector3 at, int count);
+    /// <summary>Calls up to <paramref name="count"/> Workers of <paramref name="side"/> away from what they do, idle ones and those near <paramref name="at"/> first. <paramref name="kept"/> are left to it.</summary>
+    IReadOnlyList<CompanyHand> Hire(SideId side, Vector3 at, int count, int kept);
 
-    /// <summary>Has <paramref name="worker"/> walk to <paramref name="building"/>, where it goes in and is no Unit of the match any more. Whoever finds no way for long is let in all the same.</summary>
+    /// <summary>Has <paramref name="worker"/> walk to <paramref name="building"/>, where it goes in and is no Unit of the match any more. One that is late (<paramref name="isLate"/>) is let in all the same.</summary>
     /// <returns>True once it is inside.</returns>
-    bool GoInto(EntityId worker, EntityId building, int seconds);
+    bool GoInto(EntityId worker, EntityId building, bool isLate);
 
     /// <summary>A <paramref name="worker"/> of <paramref name="side"/> comes out of <paramref name="building"/>, or stands at its HQ when that is gone.</summary>
     void BringBack(SideId side, DefinitionId worker, EntityId building);

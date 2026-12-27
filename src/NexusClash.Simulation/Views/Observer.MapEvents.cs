@@ -43,6 +43,7 @@ public static partial class Observer
                 [.. open.Carts.Where(carts => seat is SideId player && match.Control.MayOrder(player, carts.Side)).Select(carts => new EventCartsView(carts.Side, carts.Event, carts.Good, carts.Count))])
             {
                 WinsIn = match.RenownRule == null ? [] : [.. MatchFormats.Sides(match.Settings.Format).Select(match.RenownWinsIn)],
+                NobodyComesFor = match.NobodyComes ? SecondsUntil(match, open.NobodyComesUntil) : 0f,
             },
         };
     }

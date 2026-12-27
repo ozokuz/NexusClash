@@ -23,6 +23,16 @@ public sealed record SellWorkshops(Payment Start, int Step, int LastCallSeconds)
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Start.IsSaneIn(mode) && Step >= 1 && LastCallSeconds >= 1, owner);
 }
 
+/// <summary>What became of a workshop in a <see cref="SellWorkshops"/>.</summary>
+public enum WorkshopState
+{
+    ForSale = 0,
+    Sold = 1,
+
+    /// <summary>The Side beside whose HQ it stood is out of the match, and it went with that.</summary>
+    Gone = 2,
+}
+
 /// <summary>
 /// Its parts are the workshops: Side is whoever leads, Count its bid and Most what the next one has to be. One bids by naming the number of the part. Goods are given with the bid and come back when it is topped; Credits are only
 /// promised.
@@ -32,8 +42,9 @@ internal sealed class SellWorkshopsContest(SellWorkshops rules) : FieldContest, 
     private const int LastCall = 1;
     private const int Over = 2;
 
-    /// <summary>What a workshop is once it is sold.</summary>
-    public const int IsSold = 1;
+    private const int ForSale = (int)WorkshopState.ForSale;
+    private const int IsSold = (int)WorkshopState.Sold;
+    private const int Gone = (int)WorkshopState.Gone;
 
     /// <summary>Beside whose HQ each part is.</summary>
     private readonly List<SideId> _lands = [];
@@ -55,14 +66,14 @@ internal sealed class SellWorkshopsContest(SellWorkshops rules) : FieldContest, 
 
     public override void Tick(IEventHost host)
     {
-        if (Parts.Count == 0 || IsPhaseOver(host))
+        if (Parts.TrueForAll(lot => lot.State == Gone) || IsPhaseOver(host))
         {
             Begin(host, Over);
         }
     }
 
     public OrderRejection MayChoose(IEventHost host, SideId side, int choice, Vector3 point) => choice < 0 || choice >= Parts.Count ? OrderRejection.NotAChoiceThere
-        : IsDecided ? OrderRejection.TooLateThere
+        : IsDecided || Parts[choice].State != ForSale ? OrderRejection.TooLateThere
         : Parts[choice].Side is SideId leader && host.TeamOf(leader) == host.TeamOf(side) ? OrderRejection.NoBidsNow
         : host.MayPay(side, rules.Start.WithAmount(Parts[choice].Most));
 
@@ -89,15 +100,20 @@ internal sealed class SellWorkshopsContest(SellWorkshops rules) : FieldContest, 
         }
     }
 
-    public Credits PromisedBy(SideId side) => rules.Start.Goods != null ? default : Credits.Of(Parts.Where(lot => lot.State != IsSold && lot.Side == side).Sum(lot => lot.Count));
+    public Credits PromisedBy(SideId side) => rules.Start.Goods != null ? default : Credits.Of(Parts.Where(lot => lot.State == ForSale && lot.Side == side).Sum(lot => lot.Count));
 
-    public override int HeldOf(SideId side, DefinitionId good) => rules.Start.Goods is GoodAmount goods && goods.Good == good ? Parts.Where(lot => lot.State != IsSold && lot.Side == side).Sum(lot => lot.Count) : 0;
+    public override int HeldOf(SideId side, DefinitionId good) => rules.Start.Goods is GoodAmount goods && goods.Good == good ? Parts.Where(lot => lot.State == ForSale && lot.Side == side).Sum(lot => lot.Count) : 0;
 
     public override void Close(IEventHost host)
     {
         CompanyStory story = host.StoryAs<CompanyStory>();
         for (int i = 0; i < Parts.Count; i++)
         {
+            if (Parts[i].State == Gone)
+            {
+                continue;
+            }
+
             if (Parts[i].Side is not SideId buyer)
             {
                 story.GiveUp(host, _lands[i]);
@@ -121,7 +137,7 @@ internal sealed class SellWorkshopsContest(SellWorkshops rules) : FieldContest, 
 
     public override void Leave(IEventHost host, SideId side)
     {
-        for (int i = Parts.Count - 1; i >= 0; i--)
+        for (int i = 0; i < Parts.Count; i++)
         {
             // One that was bought pays out of its owner's purse from now on, who bids for itself.
             if (Parts[i].Side == side)
@@ -132,9 +148,9 @@ internal sealed class SellWorkshopsContest(SellWorkshops rules) : FieldContest, 
 
             if (_lands[i] == side && host.IsOut(side))
             {
+                // The others keep their numbers: an Order that is on its way names the same one.
                 LetGo(host, Parts[i]);
-                Parts.RemoveAt(i);
-                _lands.RemoveAt(i);
+                Parts[i] = Parts[i] with { State = Gone, Side = null, Count = 0 };
             }
         }
     }

@@ -15,8 +15,9 @@ namespace NexusClash.Simulation.Events.Contests;
 /// A line of <paramref name="Line"/> Workers of one Side at the herd turns it: that Side says where to, up to <paramref name="DriveMetres"/> away, once every <paramref name="DriveSeconds"/>. A herd that ate in the colony of a Side,
 /// within <paramref name="HomeRadius"/> of its HQ, is caught there once that Side's line stands behind it for <paramref name="CatchSeconds"/>, which leaves the <paramref name="Catch"/>. A beast that is killed leaves <paramref name="Carcass"/>.
 /// </summary>
+/// <param name="RunSeconds">How long it runs at most when it can't get to where it is driven, in seconds.</param>
 public sealed record TurnHerd(
-    DefinitionId Beast, int Count, DefinitionId Food, int EatSeconds, int SharePerMille, int BareSeconds, int Line, float DriveMetres, int DriveSeconds, float HomeRadius, int CatchSeconds, GoodAmounts Catch, GoodAmounts Carcass) : ContestRules
+    DefinitionId Beast, int Count, DefinitionId Food, int EatSeconds, int SharePerMille, int BareSeconds, int Line, float DriveMetres, int DriveSeconds, float HomeRadius, int CatchSeconds, GoodAmounts Catch, GoodAmounts Carcass, int RunSeconds) : ContestRules
 {
     /// <summary>The answer that sends it to a place.</summary>
     public const int Drive = 0;
@@ -32,8 +33,10 @@ public sealed record TurnHerd(
 
     internal override Contest Create() => new TurnHerdContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Catch = Prize.Of(Catch, perMille), Carcass = Prize.Of(Carcass, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
-        mode.Events?.Open != null && Count >= 1 && EatSeconds >= 1 && SharePerMille is >= 1 and <= 1000 && BareSeconds >= 1 && Line >= 1 && DriveMetres > 0f && DriveSeconds >= 1 && HomeRadius > 0f && CatchSeconds >= 1, owner);
+        mode.Events?.Open != null && Count >= 1 && EatSeconds >= 1 && SharePerMille is >= 1 and <= 1000 && BareSeconds >= 1 && Line >= 1 && DriveMetres > 0f && DriveSeconds >= 1 && HomeRadius > 0f && CatchSeconds >= 1 && RunSeconds >= 1, owner);
 }
 
 /// <summary>What the herd does: the phase, and the state of its own part, which is the first. The others are what it ate bare.</summary>
@@ -50,9 +53,6 @@ public enum HerdPhase
 internal sealed class TurnHerdContest(TurnHerd rules) : FieldContest, IHasSpots, ITakesChoices
 {
     private const float Arrival = 2.5f;
-
-    /// <summary>How long it runs at most when it can't get to where it is driven, in seconds.</summary>
-    private const int RunSeconds = 40;
 
     /// <summary>How far the beasts of the herd stand from its middle, in metres.</summary>
     private const float Spread = 1.4f;
@@ -86,7 +86,7 @@ internal sealed class TurnHerdContest(TurnHerd rules) : FieldContest, IHasSpots,
     private static Vector3 OffsetOf(int number)
     {
         float turn = number * 2.4f;
-        return number == 0 ? default : new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * Spread;
+        return number == 0 ? default : SimMath.Direction(turn) * Spread;
     }
 
     private void Turn(IEventHost host, HerdPhase phase, int seconds = 0)
@@ -224,7 +224,7 @@ internal sealed class TurnHerdContest(TurnHerd rules) : FieldContest, IHasSpots,
         _isFed = false;
         Score(side, 1);
         Parts[0] = Parts[0] with { Side = side };
-        Turn(host, HerdPhase.Runs, RunSeconds);
+        Turn(host, HerdPhase.Runs, rules.RunSeconds);
         Send(host, host.OpenPlaceNear(host.OnGround(to)));
     }
 

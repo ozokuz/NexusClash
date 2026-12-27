@@ -34,6 +34,9 @@ public sealed partial class EscortWagonsDefinition : FieldContestDefinition
     /// <summary>What lies on the road once one is stopped.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> Chests { get; set; } = new();
 
+    /// <summary>How far from its wagon a guard goes for whoever attacked it, in metres.</summary>
+    [Export] public float GuardReach { get; set; }
+
     public override ContestRules ToRecord() => new EscortWagons(
-        new DefinitionId(Wagon?.Id ?? string.Empty), new DefinitionId(Guard?.Id ?? string.Empty), Count, GapSeconds, Guards, Near, EscortRenown, AuthoredGoods.ToAmounts(Tip), RobberRenown, AuthoredGoods.ToAmounts(Chests));
+        new DefinitionId(Wagon?.Id ?? string.Empty), new DefinitionId(Guard?.Id ?? string.Empty), Count, GapSeconds, Guards, Near, EscortRenown, AuthoredGoods.ToAmounts(Tip), RobberRenown, AuthoredGoods.ToAmounts(Chests), GuardReach);
 }

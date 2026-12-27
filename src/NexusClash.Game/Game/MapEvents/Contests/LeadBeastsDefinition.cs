@@ -39,10 +39,16 @@ public sealed partial class LeadBeastsDefinition : ContestDefinition
     /// <summary>How near an HQ one has to be to be home, in metres.</summary>
     [Export] public float HomeReach { get; set; }
 
+    /// <summary>How far about one wanders that nobody feeds, in metres.</summary>
+    [Export] public float HerdRadius { get; set; }
+
+    /// <summary>How long one stands before it wanders on, in seconds.</summary>
+    [Export] public float PauseSeconds { get; set; }
+
     public override ContestRules ToRecord() =>
-        new LeadBeasts(new DefinitionId(Beast?.Id ?? string.Empty), Count, SpreadRadius, AuthoredIds.ToIds(Foods), Meal, MealSeconds, Load, LeastPrice, MostPrice, HomeReach);
+        new LeadBeasts(new DefinitionId(Beast?.Id ?? string.Empty), Count, SpreadRadius, AuthoredIds.ToIds(Foods), Meal, MealSeconds, Load, LeastPrice, MostPrice, HomeReach, HerdRadius, PauseSeconds);
 
     /// <summary>What everybody's crates held.</summary>
     public override string EndText(ContestView contest, MatchConfig config) => contest is not LeadBeastsView view || view.Beasts.All(beast => !beast.IsHome) ? string.Empty
-        : $"In the crates: {string.Join(", ", view.Beasts.Where(beast => beast is { IsHome: true, Load: not null }).GroupBy(beast => beast.Load!.Value).Select(load => $"{load.Count() * Load} {config.Goods.GetDisplayName(load.Key)}"))}.";
+        : $"In the crates: {string.Join(", ", view.Beasts.Where(beast => beast is { IsHome: true, Load: not null }).GroupBy(beast => beast.Load!.Value).Select(load => $"{load.Count() * Prize.Of(Load, config.PrizePerMille)} {config.Goods.GetDisplayName(load.Key)}"))}.";
 }

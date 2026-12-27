@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Peoples.Gifts;
@@ -68,6 +69,13 @@ public sealed class LongWicksTests
         TestKeyframes.AssertPlaysOn(match, () => TestPeoples.Begin(true, _wicks), each => TestLongEvents.Run(each, 8f));
         Assert.Equal(match.GetUnit(lit).MaxHp, match.GetUnit(lit).Hp);
         Assert.True(match.GetUnit(dark).Hp < match.GetUnit(dark).MaxHp);
+
+        // While nobody comes it is a lamp like any other.
+        int whole = match.GetUnit(lit).Hp;
+        ((IEventHost)match).KeepAway(1);
+        TestLongEvents.Run(match, 8f);
+        Assert.True(match.GetUnit(lit).Hp < whole);
+        Assert.False(match.Fog.IsVisibleTo(SideId.Orange, lit));
     }
 
     /// <summary>The lamp is there for them alone: where they don't live nobody can place one.</summary>

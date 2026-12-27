@@ -76,9 +76,12 @@ public sealed partial class FieldBoard : RowsBoard
         return new EventRowText(words.PartName(part, number, view.Parts.Count, match), text, value, part.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null, part.Side, isDone, button);
     }
 
-    private static IEnumerable<EventRowText> AnswersOf(MapEventView mapEvent, FieldView view, FieldContestDefinition words, MatchController match, HumanPlayerInput input) =>
-        words.AnswersFor(view, match).Select(answer => new EventRowText(answer.Title, DataText.Fill(answer.Text, words), Button: new EventRowButton(
-            answer.Button, DataText.Fill(answer.Hint, words), () => input.AnswerAtEvent(mapEvent.Id, answer))));
+    private static IEnumerable<EventRowText> AnswersOf(MapEventView mapEvent, FieldView view, FieldContestDefinition words, MatchController match, HumanPlayerInput input)
+    {
+        string Filled(string text) => DataText.Fill(text, words, prizePerMille: match.Config.PrizePerMille);
+        return words.AnswersFor(view, match).Select(answer => new EventRowText(Filled(answer.Title), Filled(answer.Text), Button: new EventRowButton(
+            answer.Button, Filled(answer.Hint), () => input.AnswerAtEvent(mapEvent.Id, answer))));
+    }
 
     /// <summary>A row for each Good that a road could bring: one more Cart with each press, and none any more after the last.</summary>
     private static IEnumerable<EventRowText> CartsOf(MapEventView mapEvent, FieldContestDefinition words, FieldView view, MatchController match, HumanPlayerInput input)

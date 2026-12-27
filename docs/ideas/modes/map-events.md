@@ -80,6 +80,8 @@ Some Long events need enemies to stand next to each other. This is the tool that
 | Warning | Rumour and Call, or Call only | Rumour and Call |
 | Event seed | Drawn, or typed in | Drawn |
 
+As built, small prizes are half and large ones half as much again. That changes Goods, Credits and Renown an event pays, and what a promise or a sale there is worth. Claims, medals, new Deposits and the steps of a chain stay as they are.
+
 If **Renown** is a Victory condition, peoples can't be turned off. Match setup has one choice for both: *Renown can win*, *Live here* or *None*.
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
@@ -292,7 +294,7 @@ Sixty people come down the road with handcarts, from a place that had one Storm 
 - **Reward:** 1 Renown for every 10 people who arrive, and each of them brings 1 Parts as a present. Living Factions get their next arrivals much sooner too. The Unit cap still counts.
 - **If nobody answers:** they walk on into the Storm. Nobody loses anything that can be counted. For two cycles no neutral people will ask anyone for anything, and no Trader comes.
 - **The dilemma:** promise 40 and you have the Renown of a saint, 40 cold beds to build, and a Storm in six minutes. A broken promise costs twice what a kept one gives. Promise 10, and someone else becomes the saint.
-- **As built:** a promise is for 10, 20 or 40 people. If nobody answers, they walk on and nothing else happens, because no other people ask for anything yet.
+- **As built:** a promise is for 10, 20 or 40 people. If nobody answers, no Map event comes for two Weather cycles, and the peoples keep their gifts for as long.
 
 ### The Question Machine
 
@@ -318,7 +320,7 @@ For one Calm the Traders put up stalls inside a ring of white stones, and leave 
 - **Reward:** Credits and whatever you trade for, including things your Faction can't make. The Side that sold the most kinds of Goods gets 1 Renown.
 - **If nobody answers:** a very sad fair with four Traders buying from each other. No Traders next cycle.
 - **The dilemma:** the ring protects the fair, not the road. Your best Carts must pass through somebody's land, twice, and the second time they carry the money. Rivals also read your stall like a letter: now they know that you have Steel.
-- **As built:** it pays in tokens. They buy what lies on the tables, both the merchants' wares and what rivals brought. Merchants bring 5 of 12 possible wares. Left tokens become Rations. The 1 Renown needs at least 5 pieces of a kind.
+- **As built:** it pays in tokens. They buy what lies on the tables, both the merchants' wares and what rivals brought. Merchants bring 5 of 12 possible wares. Left tokens become Rations. The 1 Renown needs at least 5 pieces of a kind. If nobody answers, no Map event comes for one Weather cycle, and the peoples keep their gifts for as long.
 
 ### The Cracked Dam
 
@@ -360,7 +362,7 @@ Something under the ground likes the taste of traffic.
 - **Reward:** it leaves for good. Each drum crew gets 1 Renown, and the last hole is full of Ore for everyone.
 - **If nobody answers:** it eats again next cycle, the busiest road once more. It never touches buildings. It doesn't have to.
 - **The dilemma:** the owner of the busiest road is usually winning, and now needs a favour from people who are losing. They will want something for it. The clever victim sends its Carts the long way round for a while, until somebody else's road is the busiest.
-- **As built:** it comes up 75 seconds after the Call and then every 10 minutes. It is full after 3 meals and leaves. It asks for help with an offer.
+- **As built:** it comes up 75 seconds after the Call and then every 10 minutes. It is full after 3 meals and leaves. It asks for help with an offer. In 1v1 it is in no deck.
 
 ## World events
 
@@ -542,7 +544,7 @@ Moths who have given up light, with great difficulty. They copy books, eat curta
 - **Give:** the next card. The Side with their flag is told, alone, which event comes two cycles from now, and what the Storm after this one will be.
 - **Grudge:** light. One lamp is enough. They fly into it, and then they are embarrassed, and then they are angry.
 - **The dilemma:** their hill is on good land, with Coal in it, and a furnace there would pay for itself quickly. What is it worth to know the future, if you mustn't build next to it? A rival may also put up one cheap lamp beside your border. The abbey does check whose it is, but not before the next Calm.
-- **As built:** they tell the Map event after the next one and the strength and wind of the next two Storms. They look when a cycle ends, so a lamp taken away before that is forgiven.
+- **As built:** they tell the Map event after the next one and the strength and wind of the next two Storms. They look when a cycle ends, so a lamp taken away before that is forgiven. Every lamp, every watch fire, every charcoal clamp and every building with a chimney is light.
 
 ### The Dry Ferry
 
@@ -592,7 +594,7 @@ They came for one night, some years ago. They will leave as soon as everything i
 - **The dilemma:** a circus is open to the public. While it plays, every Side that also likes it sees your whole town, as a guest. The clever ones will attack during the show, and the very clever ones have bought tickets.
 - **As built:** any Side without a grudge can invite them while they are in nobody's town. They stay for 3 cycles, leave as friends, and let others ask first for a cycle. Their comfort begins after a full house. A Side that has no Cart loses none.
 
-**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
+**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. Only what one does in a [Glade that has them as neighbours](glades.md#twists) moves their liking at once, by 1. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
 
 ## Chains of events
 
@@ -676,4 +678,4 @@ The Barge, the Wagon and the Champions' Ring would also work in Short Combat, wh
 - **Is one event per Weather cycle too much in Long Combined?** I suggest starting with it, and letting every fourth cycle be empty if test matches feel busy. A free Calm is also a gift.
 - **How secret should the deck be?** I suggest showing the 20 cards but not their order. Showing nothing is more exciting once, and unfair to new players ever after.
 - **Does "the winner hears it last" feel like a punishment?** It must be tried. If players dislike it, I would drop it and keep the other four rules, which work in silence.
-- **Do shared events work in 1v1, where helping your rival is never good in total?** Two Keys and the Dam do, as both sides avoid the same loss or share the same prize. The Road Eater doesn't, since one Team can't be made to rescue the other. I suggest leaving it out of the 1v1 deck.
+- **Do shared events work in 1v1, where helping your rival is never good in total?** Two Keys and the Dam do, as both sides avoid the same loss or share the same prize. The Road Eater doesn't, since one Team can't be made to rescue the other. So it is left out of the 1v1 deck.

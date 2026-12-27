@@ -28,10 +28,10 @@ public sealed partial class GladePartsDefinition : Resource
     [Export] public int MostValue { get; set; }
 
     /// <summary>How many Choices fit on the card.</summary>
-    [Export] public int MostChoices { get; set; } = 6;
+    [Export] public int MostChoices { get; set; }
 
     /// <summary>How many Camps have to find room.</summary>
-    [Export] public int LeastCamps { get; set; } = 2;
+    [Export] public int LeastCamps { get; set; }
 
     [Export] public GladeClashDefinition[] Clashes { get; set; } = [];
     [Export] public GladeHintDefinition[] Hints { get; set; } = [];

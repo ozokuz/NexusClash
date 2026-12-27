@@ -44,8 +44,11 @@ public sealed partial class TurnHerdDefinition : FieldContestDefinition
     /// <summary>What one that is killed leaves.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> Carcass { get; set; } = new();
 
+    /// <summary>How long it runs at most when it can't get to where it is driven, in seconds.</summary>
+    [Export] public int RunSeconds { get; set; }
+
     public override ContestRules ToRecord() => new TurnHerd(new DefinitionId(Beast?.Id ?? string.Empty), Count, new DefinitionId(Food), EatSeconds, SharePerMille, BareSeconds, Line, DriveMetres, DriveSeconds, HomeRadius, CatchSeconds,
-        AuthoredGoods.ToAmounts(Catch), AuthoredGoods.ToAmounts(Carcass));
+        AuthoredGoods.ToAmounts(Catch), AuthoredGoods.ToAmounts(Carcass), RunSeconds);
 
     public override string PartText(FieldPart part, int number, MatchController match) => number == TurnHerd.Herd ? base.PartText(part, number, match) : "nothing is left there for now";
 

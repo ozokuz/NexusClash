@@ -121,6 +121,6 @@ Danger = 3
 Sign = ExtResource("light_under_cover")
 FootprintCells = Vector2i(4, 4)
 Prop = ExtResource("star_prop")
-ClockText = "The last chain breaks, and it drifts to the tallest building near here"
+ClockText = "The last chain breaks, and it drifts to the tallest building near here."
 Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2"), SubResource("choices_3")]
 Clock = SubResource("clock")

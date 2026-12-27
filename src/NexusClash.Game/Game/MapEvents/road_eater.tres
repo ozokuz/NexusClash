@@ -59,6 +59,7 @@ SaidTexts = PackedStringArray("", "will help", "broke its word")
 Does = "beat the drum"
 Looks = [SubResource("worm"), SubResource("drum1"), SubResource("drum2"), SubResource("drum3"), SubResource("cracks")]
 Board = ExtResource("board")
+UpSeconds = 8
 
 [resource]
 script = ExtResource("1")
@@ -75,6 +76,7 @@ Kind = 3
 RumourSeconds = 60
 StaySeconds = 300
 StaysOpen = true
+Formats = Array[int]([1, 2, 3])
 Places = Array[int]([0, 2])
 MostPlaces = 3
 LeastPlaces = 1

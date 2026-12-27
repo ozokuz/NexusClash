@@ -9,7 +9,7 @@ namespace NexusClash.Glades.Openings;
 public sealed partial class CutLaneDefinition : GladeOpeningDefinition
 {
     /// <summary>How long one Worker takes for a cell, in seconds.</summary>
-    [Export] public int SecondsPerCell { get; set; } = 1;
+    [Export] public int SecondsPerCell { get; set; }
 
     /// <summary>The Good each cell gives; empty for none.</summary>
     [Export] public string YieldGood { get; set; } = string.Empty;

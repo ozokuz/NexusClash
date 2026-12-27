@@ -102,3 +102,4 @@ Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("sur
 Stories = [ExtResource("story_the_company")]
 StoryPerMille = 500
 LatestStoryStart = 1
+PutDownSeconds = 60.0

@@ -10,7 +10,7 @@ namespace NexusClash.Glades.Ruins;
 public sealed partial class RebuiltDefinition : RuinDefinition
 {
     [Export] public GladeDanger Danger { get; set; } = GladeDanger.Quiet;
-    [Export] public int TakenPercent { get; set; } = 30;
+    [Export] public int TakenPercent { get; set; }
 
     public override RuinRecord ToRecord() => new Rebuilt(Danger, TakenPercent);
 }

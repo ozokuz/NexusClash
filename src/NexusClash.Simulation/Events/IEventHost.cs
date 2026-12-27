@@ -76,6 +76,9 @@ internal partial interface IEventHost
     /// <summary>Where <paramref name="walker"/> is; null once it left.</summary>
     Vector3? PlaceOf(EntityId walker);
 
+    /// <summary>True for one that is in a building now, such as a Worker in a Shelter: it comes out again.</summary>
+    bool IsInside(EntityId walker);
+
     /// <summary>Takes <paramref name="walker"/> out of the match.</summary>
     void SendAway(EntityId walker);
 
@@ -122,6 +125,9 @@ internal partial interface IEventHost
 
     /// <summary><paramref name="people"/> never talk to <paramref name="side"/> again.</summary>
     void TurnAway(SideId side, DefinitionId people);
+
+    /// <summary>Every neutral people on the Map bears <paramref name="side"/> a grudge, for as long as after an attack.</summary>
+    void OffendPeoples(SideId side);
 
     /// <summary>Sends <paramref name="count"/> neutral <paramref name="unit"/> that belong to the Glade of <paramref name="result"/> from <paramref name="from"/>, each with <paramref name="task"/>.</summary>
     void SendCreatures(ContestResult result, DefinitionId unit, int count, GladePoint from, CreatureTask task);

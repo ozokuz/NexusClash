@@ -8,9 +8,9 @@ namespace NexusClash.Glades.Ruins;
 [GlobalClass]
 public sealed partial class TurnStormsDefinition : RuinDefinition
 {
-    [Export] public int Cells { get; set; } = 15;
-    [Export] public int LongerSeconds { get; set; } = 60;
-    [Export] public int BurstPercent { get; set; } = 40;
+    [Export] public int Cells { get; set; }
+    [Export] public int LongerSeconds { get; set; }
+    [Export] public int BurstPercent { get; set; }
 
     public override RuinRecord ToRecord() => new TurnStorms(Cells, LongerSeconds, BurstPercent);
 }

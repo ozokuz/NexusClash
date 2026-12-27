@@ -966,6 +966,9 @@ public enum OrderRejection : ushort
     /// <summary>The envoy has asked for all it could.</summary>
     NoFavourLeft = 844,
 
+    /// <summary>Nobody from outside comes for a while, so no people gives anything.</summary>
+    PeopleGiveNothing = 845,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 
@@ -975,7 +978,7 @@ public enum OrderRejection : ushort
     /// <summary>Somebody has held this Storm back, which works once.</summary>
     HeldBackAlready = 738,
 
-    /// <summary>The Storm is on, and nobody can change it any more.</summary>
+    /// <summary>The Storm is on: nobody can change it any more, or it would be for nothing.</summary>
     StormIsOn = 739,
 
     /// <summary>The building needs all its power for that and doesn't get it.</summary>

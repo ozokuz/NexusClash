@@ -61,9 +61,18 @@ public sealed partial class CompanyStoryDefinition : StoryDefinition
     [Export] public string RentGood { get; set; } = string.Empty;
     [Export] public int RentSeconds { get; set; }
 
+    /// <summary>How far from the HQ a plot begins at most, in cells.</summary>
+    [Export] public int PlotReach { get; set; }
+
+    /// <summary>How long somebody it hired looks for the way there, in seconds.</summary>
+    [Export] public int LongestWay { get; set; }
+
+    /// <summary>How many Workers a Side keeps, however many it hires.</summary>
+    [Export] public int WorkersKept { get; set; }
+
     public override StoryRules ToRecord() => new CompanyStoryRules(new DefinitionId(Id), IdOf(First), LeastBetween, MostBetween, new DefinitionId(Agent?.Id ?? string.Empty),
         new CompanyCards(IdOf(TownOpens), IdOf(ShopsOpen), IdOf(BetterOffer)), new CompanyCards(IdOf(Bankrupt), IdOf(PlotsSold), IdOf(Leaves)), PlotCells, IdOf(Workshop), IdOf(Works), IdOf(Shop), WorkSeconds, Hands,
-        RentGood.Length == 0 ? new Payment(Rent) : new Payment(0, new GoodAmount(new DefinitionId(RentGood), Rent)), RentSeconds);
+        RentGood.Length == 0 ? new Payment(Rent) : new Payment(0, new GoodAmount(new DefinitionId(RentGood), Rent)), RentSeconds, PlotReach, LongestWay, WorkersKept);
 
     private static DefinitionId IdOf(BuildingDefinition? building) => new(building?.Id ?? string.Empty);
 

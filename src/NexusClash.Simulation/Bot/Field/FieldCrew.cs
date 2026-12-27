@@ -10,9 +10,6 @@ namespace NexusClash.Simulation.Bot.Field;
 /// <summary>Workers of a Bot that do one thing far from home and nothing else until it lets them go. They put up a building there themselves, as no hauler comes this far.</summary>
 internal sealed class FieldCrew
 {
-    /// <summary>More than these don't get a building up any sooner, as most of that time goes on the way.</summary>
-    private const int MostBuilders = 2;
-
     /// <summary>Who is in it, in the order they were taken on.</summary>
     public List<EntityId> Units { get; } = [];
 
@@ -84,7 +81,7 @@ internal sealed class FieldCrew
     /// <summary>Brings <paramref name="site"/> what it is built of and builds it, with <paramref name="count"/> of them at most.</summary>
     public void Raise(FieldDesk desk, BuildingState site, int count)
     {
-        Hire(desk, SimMath.Max(1, SimMath.Min(count, MostBuilders)), site.Position);
+        Hire(desk, SimMath.Max(1, SimMath.Min(count, desk.Rules.MostBuilders)), site.Position);
         if (!Units.Exists(unit => desk.IsCarryingTo(unit, site.Id)) && Supply(desk, site.Id))
         {
             return;

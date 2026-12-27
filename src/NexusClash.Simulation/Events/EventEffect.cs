@@ -43,6 +43,9 @@ public abstract record EventEffect
     /// <summary>True when a crew that breaks in simply goes without it, whatever else the Choice brings.</summary>
     internal virtual bool IsLostByForce => false;
 
+    /// <summary>True when it does nothing while a Storm is on: a Choice with it waits until that is over.</summary>
+    internal virtual bool WaitsOutStorm => false;
+
     /// <summary>True when it is about what stands in the middle of the Glade, so that nobody has it once that is gone.</summary>
     internal virtual bool NeedsMiddle => false;
 
@@ -51,7 +54,7 @@ public abstract record EventEffect
 
     internal abstract void Apply(IEventHost host, ContestResult result);
 
-    /// <summary>The same with what it brings beyond the plain price at <paramref name="perMille"/> thousandths. One without a prize stays as it is.</summary>
+    /// <summary>The same with what it brings at <paramref name="perMille"/> thousandths, where Goods are paid for only what goes beyond their price. One without a prize, or with one that lasts, such as a Claim, stays as it is.</summary>
     internal virtual EventEffect WithPrize(int perMille) => this;
 
     /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Claims: then the event isn't in its deck, and a Glade does without the effect.</summary>

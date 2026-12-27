@@ -18,3 +18,4 @@ MaxHp = 60
 FootprintCells = Vector2i(1, 1)
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
+GivesLight = true

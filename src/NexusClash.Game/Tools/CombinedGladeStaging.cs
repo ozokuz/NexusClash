@@ -33,6 +33,7 @@ internal static class CombinedGladeStaging
         [ShotPrefix + "begun"] = ("star_floor", "old_wall", new() { Twist = new("somebody_was_here"), Begun = new("mend"), Prize = new("old_relic"), Ground = new("crystal_and_water"), Hint = new("cold_ashes") }),
         [ShotPrefix + "closes"] = ("quiet_herd", "thicket", new() { Twist = new("it_closes"), Prize = new("lost_worker"), Ground = new("coal_hill"), Hint = new("leaves_listen") }),
         [ShotPrefix + "storm"] = ("warm_stove", "thicket", new() { Twist = new("storm_only"), Prize = _notes, Hint = new("hair_on_end") }),
+        [ShotPrefix + "neighbours"] = ("star_floor", "thicket", new() { Twist = new("good_neighbours"), Prize = _notes, Hint = new("leaves_listen") }),
         [FactionShot] = ("old_foundry", "thicket", new() { Twist = new("good_neighbours"), Prize = _notes, Hint = new("leaves_listen") }),
     };
 

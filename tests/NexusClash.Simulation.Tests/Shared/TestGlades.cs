@@ -41,7 +41,7 @@ internal static class TestGlades
         CutIn(match, SideId.Cyan, crew);
         EntityId camp = AddCamp(match, SideId.Cyan);
         Assert.Equal(OrderRejection.None, Choose(match, SideId.Cyan, camp, choice));
-        foreach (GoodAmount price in match.PriceOf(asked))
+        foreach (GoodAmount price in match.PriceFor(match.Glades[0], asked, SideId.Cyan))
         {
             Bring(match, camp, price.Good, price.Amount);
         }

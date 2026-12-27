@@ -18,12 +18,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far from a building of a sheltered town no Storm reaches yet, in metres.</summary>
-    private const float ShelterReach = 20f;
-
-    /// <summary>The number of the stream that decides about the story, where no event has one.</summary>
-    private const int StoryStream = -1;
-
     /// <summary>The first events of all chains that fit this match. It follows from the settings, so it is no state.</summary>
     private ValueList<DefinitionId> _storiesThatFit = [];
 
@@ -96,7 +90,7 @@ public sealed partial class Match
         return felled.Length;
     }
 
-    MatchRandom IEventHost.StoryRandom => MatchRandom.ForMapEvent(Settings.EventSeed, StoryStream);
+    MatchRandom IEventHost.StoryRandom => MatchRandom.ForStory(Settings.EventSeed);
 
     Vector3? IEventHost.FairestSettlement
     {
@@ -121,17 +115,17 @@ public sealed partial class Match
 
     bool IEventHost.HasGood(DefinitionId good) => Definitions.HasGood(good);
 
-    void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = _tick + (weatherCycles * CycleTicks);
+    void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = SimMath.Max(_long.NobodyComesUntil, _tick + (weatherCycles * CycleTicks));
 
-    /// <summary>True while nobody from outside comes to trade, to ask or to give.</summary>
-    private bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;
+    /// <summary>True while nobody from outside comes to trade, to ask or to give (<see cref="IEventHost.KeepAway"/>).</summary>
+    internal bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;
 
     /// <summary>
     /// What <paramref name="cart"/> puts down after the ruler of the roads took a part of it, which lies with a supporter at once. What it brings for a deal or to an event is left alone: those were promised whole.
     /// </summary>
     private Haul PayRoadTax(LocalStores stores, CartState cart, Haul haul)
     {
-        if (_story is not HeirStory heir || _offers?.DealOf(cart.Line) != null || heir.Tax(this, cart.Side, haul.Good, haul.Amount) is not (int crates, SideId to))
+        if (_story is not Story story || _offers?.DealOf(cart.Line) != null || story.Tax(this, cart.Side, haul.Good, haul.Amount) is not (int crates, SideId to))
         {
             return haul;
         }
@@ -208,7 +202,7 @@ public sealed partial class Match
 
     /// <summary>True in and around a town that something larger than a Storm lies round.</summary>
     private bool IsInShelteredTown(Vector3 place, SideId side) =>
-        _story?.Sheltered is SideId owner && AreAllies(owner, side) && _buildings.Exists(building => building.Side == owner && building.IsAlive && DistanceToEdge(building, place) <= ShelterReach);
+        _story?.Sheltered is (SideId owner, float reach) && AreAllies(owner, side) && _buildings.Exists(building => building.Side == owner && building.IsAlive && DistanceToEdge(building, place) <= reach);
 
     private void WalkStory(IStateWalker walker)
     {

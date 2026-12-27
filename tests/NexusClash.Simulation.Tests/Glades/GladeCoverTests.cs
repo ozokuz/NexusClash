@@ -178,6 +178,27 @@ public sealed class GladeCoverTests
         Assert.Equal(OrderRejection.NoGateThere, Shut(match, SideId.Orange, TestGlades.Workers(match, SideId.Orange, 1)));
     }
 
+    /// <summary>Cyan opened the gate and went away. That a rival broke it is news that Cyan has to go and see.</summary>
+    [Fact]
+    public void NobodyIsToldOfABrokenGateBeforeTheySeeIt()
+    {
+        Match match = TestGlades.Begin(fogOfWar: true, cover: new DefinitionId("old_wall"));
+        EntityId[] cyan = TestGlades.Workers(match, SideId.Cyan, 1);
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(_tools, 1)]);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, cyan, new DefinitionId("gate")));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 60f));
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+        Send(match, cyan[0], new Vector3(-28f, 0f, 0f));
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+        match.Glades[0].IsGateBroken = true;
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+        Assert.Equal((GladeGate.Broken, GladeGate.Open), (TestGlades.Seen(match).Gate, TestGlades.Seen(match, SideId.Cyan).Gate));
+
+        Send(match, cyan[0], TestGlades.Edge(SideId.Cyan));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match, SideId.Cyan).Gate == GladeGate.Broken, 30f));
+        Assert.Equal(OrderRejection.NoGateThere, Shut(match, SideId.Cyan, cyan));
+    }
+
     private static OrderRejection Shut(Match match, SideId side, EntityId[] workers) =>
         TestMatches.Order(match, side, MatchOrder.ShutGladeGate(side, workers, TestGlades.Seen(match).Id)).Rejection;
 

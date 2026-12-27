@@ -13,33 +13,46 @@ namespace NexusClash.Simulation.Events.Contests;
 /// its time is up. The Team that is alone in it then has won: <paramref name="WinRenown"/> for each of its Sides in there. Every other Side that didn't leave gets <paramref name="StayRenown"/>. Both are worth as much more each time
 /// nobody came.
 /// </summary>
-public sealed record LastInRing(float Radius, int RingSeconds, int LeastSeconds, int WinRenown, int StayRenown, int SilentSeconds) : ContestRules
+/// <param name="GraceSeconds">For how long one may be out of the ring before it has left it, in seconds: somebody may push it.</param>
+/// <param name="ThrownBy">How far outside one lands that is thrown out, in metres.</param>
+public sealed record LastInRing(float Radius, int RingSeconds, int LeastSeconds, int WinRenown, int StayRenown, int SilentSeconds, int GraceSeconds, float ThrownBy) : ContestRules
 {
     /// <summary>The one thing to say here.</summary>
     public const int RingBell = 0;
 
     internal override Contest Create() => new LastInRingContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { WinRenown = Prize.Of(WinRenown, perMille), StayRenown = Prize.Of(StayRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
-        mode is { Events.Open: not null, IsCombatOff: false } && Radius > 0f && RingSeconds >= 1 && LeastSeconds >= 0 && LeastSeconds < RingSeconds && WinRenown >= 0 && StayRenown >= 0 && SilentSeconds >= 0, owner);
+        mode is { Events.Open: not null, IsCombatOff: false } && Radius > 0f && RingSeconds >= 1 && LeastSeconds >= 0 && LeastSeconds < RingSeconds && WinRenown >= 0 && StayRenown >= 0 && SilentSeconds >= 0 && GraceSeconds >= 0 && ThrownBy > 0f, owner);
+}
+
+/// <summary>How far a <see cref="LastInRing"/> is.</summary>
+public enum RingPhase
+{
+    On = 0,
+    Over = 1,
+}
+
+/// <summary>What has become of the Hero of a Side in a <see cref="LastInRing"/>: what that Side said, in the view.</summary>
+public enum HeroInRing
+{
+    Fights = 1,
+    Beaten = 2,
+    Left = 3,
 }
 
 /// <summary>Its one part is the ring: how many Heroes are in it, and whose alone it is. What a Side said tells how it stands.</summary>
 internal sealed class LastInRingContest(LastInRing rules) : FieldContest, ITakesChoices
 {
-    private const int IsOn = 0;
-    private const int IsOver = 1;
+    private const int IsOn = (int)RingPhase.On;
+    private const int IsOver = (int)RingPhase.Over;
 
     /// <summary>What has become of a Side: its Hero is in the ring, was beaten, or left.</summary>
-    private const int Fights = 1;
-    private const int Beaten = 2;
-    private const int Left = 3;
-
-    /// <summary>For how long one may be out of the ring before it has left it, in seconds: somebody may push it.</summary>
-    private const int GraceSeconds = 4;
-
-    /// <summary>How far outside one lands that is thrown out, in metres.</summary>
-    private const float ThrownBy = 2.5f;
+    private const int Fights = (int)HeroInRing.Fights;
+    private const int Beaten = (int)HeroInRing.Beaten;
+    private const int Left = (int)HeroInRing.Left;
 
     private readonly List<EntityId> _heroes = [];
     private readonly List<SideId> _owners = [];
@@ -88,7 +101,7 @@ internal sealed class LastInRingContest(LastInRing rules) : FieldContest, ITakes
 
         for (int i = _heroes.Count - 1; i >= 0; i--)
         {
-            if (host.SideOf(_heroes[i]) != _owners[i] || host.Tick - _seenAt[i] > GraceSeconds * TickRate.TicksPerSecond)
+            if (host.SideOf(_heroes[i]) != _owners[i] || host.Tick - _seenAt[i] > rules.GraceSeconds * TickRate.TicksPerSecond)
             {
                 Remove(host, i, Left);
             }
@@ -116,7 +129,7 @@ internal sealed class LastInRingContest(LastInRing rules) : FieldContest, ITakes
         _owners.RemoveAt(index);
         _seenAt.RemoveAt(index);
         _out.Add(hero);
-        host.ThrowOut(hero, Parts[0].Place, rules.Radius + ThrownBy, why == Beaten ? rules.SilentSeconds : 0);
+        host.ThrowOut(hero, Parts[0].Place, rules.Radius + rules.ThrownBy, why == Beaten ? rules.SilentSeconds : 0);
         if (!_owners.Contains(owner))
         {
             Set(Of(owner) with { Said = why });

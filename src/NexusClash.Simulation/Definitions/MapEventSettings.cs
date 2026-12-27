@@ -76,12 +76,7 @@ public sealed record MapEventSettings
             return mode with { Events = null };
         }
 
-        int prize = Prizes switch
-        {
-            EventPrizes.Small => events.SmallPrizePerMille,
-            EventPrizes.Large => events.LargePrizePerMille,
-            _ => 1000,
-        };
+        int prize = events.PerMilleOf(Prizes);
         MapEventsRecord kept = events.Without(LeavesOut);
         return mode with
         {

@@ -127,7 +127,7 @@ internal sealed partial class EventDirector
 
         // By normal price, the finest first, and in the order of the Market where two cost the same.
         goods.Sort((a, b) => call.Desk.GoodAt(b).Price != call.Desk.GoodAt(a).Price ? call.Desk.GoodAt(b).Price.CompareTo(call.Desk.GoodAt(a).Price) : a.CompareTo(b));
-        Bring(call, goods[PickOf(call, Picks, SimMath.Min(goods.Count, rivals + 2))], rules.Amount);
+        Bring(call, goods[_picks.PickOf(call.Now.Id, Picks, SimMath.Min(goods.Count, rivals + 2))], rules.Amount);
     }
 
     private static bool HasShown(IDesk desk, ShowInSecretView view)
@@ -182,7 +182,7 @@ internal sealed partial class EventDirector
         double floor = ((cost * (1000 + call.Desk.Rules.EventMarginPerMille) / 1000d) + call.LabourOf(seconds)) / SimMath.Max(0.5d, call.Nerve);
         double most = BusinessWorld.ToDouble(view.MostNext);
         if (!IsMine(call.Desk, view.Side) && most >= floor && seconds / SimMath.Max(1, call.Daring.MostHands) < rules.DeliverSeconds && cost <= call.Desk.QuickPurse
-            && _delays.IsDue((call.Now.Id, Offers + (int)view.MostNext.Whole), call.Desk.Seconds, call.Desk.Rules.AnswerLeastSeconds, call.Desk.Rules.AnswerMostSeconds))
+            && _picks.Delays.IsDue((call.Now.Id, Offers + (int)view.MostNext.Whole), call.Desk.Seconds, call.Desk.Rules.AnswerLeastSeconds, call.Desk.Rules.AnswerMostSeconds))
         {
             call.Desk.Does(MatchOrder.BidAtEvent(call.Desk.Seat, call.Now.Id, view.MostNext));
         }
@@ -191,7 +191,7 @@ internal sealed partial class EventDirector
     /// <summary>Has less of the counted Good than anybody else as the time runs out, if it can sell that much.</summary>
     private void Shed(Call call, HoldLeastView view)
     {
-        if (view.Good is not DefinitionId counted || call.Desk.IndexOf(counted) is not (>= 0 and int good) || call.Now.SecondsLeft > call.Desk.Rules.EventLastSeconds + PickOf(call, Lasts, call.Desk.Rules.EventLastSeconds))
+        if (view.Good is not DefinitionId counted || call.Desk.IndexOf(counted) is not (>= 0 and int good) || call.Now.SecondsLeft > call.Desk.Rules.EventLastSeconds + _picks.PickOf(call.Now.Id, Lasts, call.Desk.Rules.EventLastSeconds))
         {
             return;
         }
@@ -237,8 +237,8 @@ internal sealed partial class EventDirector
 
         int spare = call.Desk.SpareOf(good);
         _kept[good] = call.Desk.StockOf(call.Desk.Seat, good) + rules.LatelySeconds;
-        bool isLate = view.Steps > PickOf(call, Lasts, rules.Steps.Count);
-        if (!isLate || !Dares(call, Betrays, call.Daring.DeceitPerMille) || spare <= 0)
+        bool isLate = view.Steps > _picks.PickOf(call.Now.Id, Lasts, rules.Steps.Count);
+        if (!isLate || !_picks.Dares(call.Now.Id, EventPicks.Betrays, call.Daring.DeceitPerMille) || spare <= 0)
         {
             return;
         }

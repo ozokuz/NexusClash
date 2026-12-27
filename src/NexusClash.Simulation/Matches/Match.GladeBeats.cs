@@ -160,7 +160,7 @@ public sealed partial class Match
 
     private void TickCalled(UnitState unit, GladeState glade)
     {
-        if (!IsAtGround(unit, MiddleOf(glade), unit.Mover.IsMoving ? 0f : ForceReach) && StepTowards(unit, MiddleOf(glade)) == null)
+        if (!IsAtGround(unit, MiddleOf(glade), unit.Mover.IsMoving ? 0f : GladeRules!.ForceReach) && StepTowards(unit, MiddleOf(glade)) == null)
         {
             FinishGladeErrand(unit);
         }

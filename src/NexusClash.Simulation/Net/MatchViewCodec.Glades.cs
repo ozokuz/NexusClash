@@ -62,6 +62,7 @@ public static partial class MatchViewCodec
             writer.Write(burden.RestSeconds);
             writer.Write(burden.IsBeingStolen);
             writer.Write(burden.IsWrapped);
+            writer.Write(burden.IsFetched);
         });
         WriteAll(writer, glades.Cases, found =>
         {
@@ -109,6 +110,7 @@ public static partial class MatchViewCodec
                 RestSeconds = reader.ReadSingle(),
                 IsBeingStolen = reader.ReadBool(),
                 IsWrapped = reader.ReadBool(),
+                IsFetched = reader.ReadBool(),
             }),
             Cases = ReadAll(reader, () => new CourtCaseView(reader.ReadSide(), reader.ReadInt32())),
             ChairSeconds = Known(reader.ReadSingle()),

@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("GladeSign")
 Id = "warm_ground"
-DisplayName = "No birds, and warm ground"
-Meaning = "No bird sings here. The ground is warm, as if something had just been poured."
+DisplayName = "Warm ground"
+Meaning = "Snow does not stay here, and mist rises between the leaves."

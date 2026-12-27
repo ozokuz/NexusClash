@@ -26,8 +26,8 @@ public sealed partial class DeckCardRow : PanelContainer
     /// <summary>True when it shows an event that was already played.</summary>
     public bool IsOver => _over.Visible;
 
-    /// <summary>Puts a row for each of <paramref name="events"/> in <paramref name="list"/>, in place of what it held. Those in <paramref name="isOver"/> are marked as played.</summary>
-    public static void List(Container list, IEnumerable<MapEventDefinition> events, Func<MapEventDefinition, bool> isOver)
+    /// <summary>Puts a row for each of <paramref name="events"/> in <paramref name="list"/>, in place of what it held, with prizes of <paramref name="prizePerMille"/> thousandths. Those in <paramref name="isOver"/> are marked as played.</summary>
+    public static void List(Container list, IEnumerable<MapEventDefinition> events, int prizePerMille, Func<MapEventDefinition, bool> isOver)
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(events);
@@ -42,17 +42,17 @@ public sealed partial class DeckCardRow : PanelContainer
         {
             DeckCardRow row = UiKit.InstantiateScene<DeckCardRow>(ScenePath);
             list.AddChild(row);
-            row.Display(each, isOver(each));
+            row.Display(each, prizePerMille, isOver(each));
         }
     }
 
-    private void Display(MapEventDefinition each, bool isOver)
+    private void Display(MapEventDefinition each, int prizePerMille, bool isOver)
     {
         _icon.Texture = each.Icon;
         _name.Text = each.DisplayName;
         _over.Visible = isOver;
-        _task.Text = $"{each.Fill(each.TaskText)} {each.NeedsText}".TrimEnd();
-        _prize.Text = each.Fill(each.PrizeText);
+        _task.Text = $"{each.FillAsPlayed(each.TaskText, prizePerMille)} {each.NeedsText}".TrimEnd();
+        _prize.Text = MapEventText.PrizeOf(each, prizePerMille);
         _nobody.Text = MapEventText.IfNobody(each);
         Modulate = isOver ? _overTint : Colors.White;
     }

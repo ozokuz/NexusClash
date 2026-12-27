@@ -1,5 +1,9 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Glades;
@@ -31,6 +35,9 @@ internal static class GladeSites
             : hasCamp ? PlacementRejection.BuildingLimitReached
             : PlacementRejection.None;
     }
+
+    /// <summary>True when nobody but <paramref name="side"/> has anything left to choose there, as it went about its first Choice carefully. It may do without the rest and build on the Glade.</summary>
+    public static bool IsLeftTo(SideId side, IEnumerable<GladeAnswer> answers, GladeRecord content) => answers.Any(answer => answer.IsByWay && answer.Side == side && content.Find(answer.Choice)?.LeavesOthers != true);
 
     private static bool IsInside(CoverScreen screen, NavFootprint? centre, Vector3 center, float halfX, float halfZ)
     {

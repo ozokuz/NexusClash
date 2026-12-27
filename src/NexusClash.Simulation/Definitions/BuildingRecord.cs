@@ -139,6 +139,12 @@ public sealed record BuildingRecord
     /// <summary>True for a building everybody sees on the Map wherever they are, through every Fog.</summary>
     public bool ShinesForAll { get; init; }
 
+    /// <summary>True for a building without a chimney that gives light all the same, such as a lamp.</summary>
+    public bool GivesLight { get; init; }
+
+    /// <summary>True for whatever one sees from afar at night: something burns in it, or it shines.</summary>
+    public bool IsBright => HasChimney || BurnsByItself || GivesLight || ShinesForAll;
+
     /// <summary>What it changes where it stands, as a Ruin out of a Glade; null for any other building.</summary>
     public RuinRecord? Ruin { get; init; }
 

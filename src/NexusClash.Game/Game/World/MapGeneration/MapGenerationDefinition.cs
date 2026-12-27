@@ -69,6 +69,19 @@ public sealed partial class MapGenerationDefinition : Resource
     [Export] public int ObstacleCellsPerShape { get; set; }
     [Export] public int ObstacleClearanceCells { get; set; }
     [Export] public double ObstacleMiddleBandSharpness { get; set; }
+    [Export] public int NeighbourPerMille { get; set; }
+    [Export] public int NearerPerMille { get; set; }
+    [Export] public int MostClosedPerMille { get; set; }
+    [Export] public int MostCutOff { get; set; }
+    [Export] public int FairnessStepPerMille { get; set; }
+    [Export] public int ClosedSiteTries { get; set; }
+    [Export] public int ClosedTries { get; set; }
+    [Export] public int WiderHillsPercent { get; set; }
+    [Export] public int MostWiderHills { get; set; }
+    [Export] public float OpenMiddleRadius { get; set; }
+    [Export] public int HqRingAtPerMille { get; set; }
+    [Export] public int HqRingPerMille { get; set; }
+    [Export] public int MiddleRoomPerMille { get; set; }
 
     /// <summary>The Obstacle footprints (X × height × Z, in metres) the generator draws from.</summary>
     [Export] public Vector3[] ObstacleShapes { get; set; } = [];
@@ -136,6 +149,19 @@ public sealed partial class MapGenerationDefinition : Resource
             ObstacleCellsPerShape = ObstacleCellsPerShape,
             ObstacleClearanceCells = ObstacleClearanceCells,
             ObstacleMiddleBandSharpness = ObstacleMiddleBandSharpness,
+            NeighbourPerMille = NeighbourPerMille,
+            NearerPerMille = NearerPerMille,
+            MostClosedPerMille = MostClosedPerMille,
+            MostCutOff = MostCutOff,
+            FairnessStepPerMille = FairnessStepPerMille,
+            ClosedSiteTries = ClosedSiteTries,
+            ClosedTries = ClosedTries,
+            WiderHillsPercent = WiderHillsPercent,
+            MostWiderHills = MostWiderHills,
+            OpenMiddleRadius = OpenMiddleRadius,
+            HqRingAtPerMille = HqRingAtPerMille,
+            HqRingPerMille = HqRingPerMille,
+            MiddleRoomPerMille = MiddleRoomPerMille,
             ObstacleShapes = Array.AsReadOnly(ObstacleShapes.Select(shape => shape.ToNumerics()).ToArray()),
             HqFootprint = System.Numerics.Vector2.Zero,
             InteractionReach = 0f,

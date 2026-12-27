@@ -33,5 +33,11 @@ public sealed partial class HoldKeepDefinition : FieldContestDefinition
     /// <summary>How much they take off each.</summary>
     [Export] public int Crate { get; set; }
 
-    public override ContestRules ToRecord() => new HoldKeep(Radius, DryPlaces, HoldRenown, AuthoredGoods.ToAmounts(Toll), TollSeconds, new DefinitionId(Bandit?.Id ?? string.Empty), Bandits, RobRadius, Crate);
+    /// <summary>How far from the keep bandits go for people, in metres.</summary>
+    [Export] public float BanditReach { get; set; }
+
+    /// <summary>How far they follow them, in metres.</summary>
+    [Export] public float BanditChase { get; set; }
+
+    public override ContestRules ToRecord() => new HoldKeep(Radius, DryPlaces, HoldRenown, AuthoredGoods.ToAmounts(Toll), TollSeconds, new DefinitionId(Bandit?.Id ?? string.Empty), Bandits, RobRadius, Crate, BanditReach, BanditChase);
 }

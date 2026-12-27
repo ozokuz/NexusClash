@@ -19,8 +19,11 @@ namespace NexusClash.Simulation.Events.Stories;
 /// <param name="WorkSeconds">How often a workshop of the Company makes something, one recipe after the other.</param>
 /// <param name="Hands">How many Workers of each Side it hires.</param>
 /// <param name="Rent">What a shop pays every <paramref name="RentSeconds"/>.</param>
+/// <param name="PlotReach">How far from the HQ a plot begins at most, in cells.</param>
+/// <param name="LongestWay">How long somebody it hired looks for the way there, in seconds.</param>
+/// <param name="WorkersKept">How many Workers a Side keeps, however many it hires.</param>
 public sealed record CompanyStoryRules(
-    DefinitionId Id, DefinitionId First, int LeastBetween, int MostBetween, DefinitionId Agent, CompanyCards Then, CompanyCards Last, int PlotCells, DefinitionId Workshop, DefinitionId Works, DefinitionId Shop, int WorkSeconds, int Hands, Payment Rent, int RentSeconds)
+    DefinitionId Id, DefinitionId First, int LeastBetween, int MostBetween, DefinitionId Agent, CompanyCards Then, CompanyCards Last, int PlotCells, DefinitionId Workshop, DefinitionId Works, DefinitionId Shop, int WorkSeconds, int Hands, Payment Rent, int RentSeconds, int PlotReach, int LongestWay, int WorkersKept)
     : StoryRules(Id, First, LeastBetween, MostBetween)
 {
     public override IEnumerable<DefinitionId> Later => [.. Then.All, .. Last.All];
@@ -31,7 +34,7 @@ public sealed record CompanyStoryRules(
 
     internal override Story Create() => new CompanyStory(this);
 
-    private protected override bool IsSaneIn(MatchModeRecord mode) => PlotCells >= 3 && WorkSeconds >= 1 && Hands >= 0 && RentSeconds >= 1 && Rent.IsSaneIn(mode);
+    private protected override bool IsSaneIn(MatchModeRecord mode) => PlotCells >= 3 && WorkSeconds >= 1 && Hands >= 0 && RentSeconds >= 1 && PlotReach >= 0 && LongestWay >= 0 && WorkersKept >= 0 && Rent.IsSaneIn(mode);
 }
 
 /// <summary>One card for each thing the Sides can have answered.</summary>
@@ -63,6 +66,9 @@ internal readonly record struct CompanyHand(SideId Side, DefinitionId Definition
 /// <summary>Who sold their land, what stands on it and who works there. All of it can be seen.</summary>
 internal sealed class CompanyStory(CompanyStoryRules rules) : Story
 {
+    /// <summary>How far from the HQ a plot begins at most, in cells.</summary>
+    public int PlotReach => rules.PlotReach;
+
     private int _fate;
     private EntityId _agent;
     private int _seconds;
@@ -83,6 +89,10 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
     public List<SideId> Signers { get; } = [];
 
     public List<CompanyHand> Hands { get; } = [];
+
+    public override (ValueList<Vector3> Centers, int Cells) Grounds => ([.. Plots.Select(plot => plot.Center)], rules.PlotCells);
+
+    public override IEnumerable<DefinitionId> WorkersAway(SideId side) => Hands.Where(hand => hand.Side == side && hand.Unit.IsNone).Select(hand => hand.Definition);
 
     public override (EntityId Unit, int Hungry) Seen => (_agent, 0);
 
@@ -109,7 +119,7 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
         Arrive(host, place);
         foreach (SideId side in host.Sides.Where(side => next == cards.AllSigned || (next == cards.SomeSigned && side == owner)))
         {
-            if (host.FindPlot(side, rules.PlotCells) is Vector3 plot)
+            if (host.FindPlot(side, rules.PlotCells, rules.PlotReach) is Vector3 plot)
             {
                 Buy(rules.First, side, plot);
             }
@@ -174,7 +184,7 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
             Plots[i] = plot with { Building = host.Erect(isTown ? rules.Workshop : rules.Shop, plot.Center) };
             if (isTown)
             {
-                Hands.AddRange(host.Hire(plot.Land, plot.Center, rules.Hands));
+                Hands.AddRange(host.Hire(plot.Land, plot.Center, rules.Hands, rules.WorkersKept));
             }
         }
     }
@@ -182,10 +192,10 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
     public CompanyPlot? PlotOf(SideId land) => Plots.FindIndex(plot => plot.Land == land) is >= 0 and int index ? Plots[index] : null;
 
     /// <summary>True for a Worker on the way to its new job.</summary>
-    public bool IsHired(EntityId unit) => Hands.Exists(hand => hand.Unit == unit);
+    public override bool IsHired(EntityId unit) => Hands.Exists(hand => hand.Unit == unit);
 
     /// <summary>True when whoever looks for <paramref name="viewer"/> sees through a shop window what lies in the Stockpile of <paramref name="land"/>.</summary>
-    public bool ShowsStockpile(SideId land, System.Func<SideId, bool> viewer) =>
+    public override bool ShowsStockpile(SideId land, System.Func<SideId, bool> viewer) =>
         Fate == CompanyFate.SomeSigned && PlotOf(land) is { Building.IsNone: false } plot && (plot.Holder is not SideId holder || viewer(holder));
 
     /// <summary>Those who worked for it stand before its door again.</summary>
@@ -247,8 +257,9 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
         for (int i = Hands.Count - 1; i >= 0; i--)
         {
             CompanyHand hand = Hands[i];
-            if (hand.Unit.IsNone)
+            if (hand.Unit.IsNone || (PlotOf(hand.Side) != null && host.IsInside(hand.Unit)))
             {
+                // At work already, or in a Shelter until the Storm is over: then it goes on.
                 continue;
             }
 
@@ -258,7 +269,7 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
             }
             else
             {
-                Hands[i] = host.GoInto(hand.Unit, plot.Building, hand.Seconds) ? hand with { Unit = EntityId.None } : hand with { Seconds = hand.Seconds + 1 };
+                Hands[i] = host.GoInto(hand.Unit, plot.Building, isLate: hand.Seconds >= rules.LongestWay) ? hand with { Unit = EntityId.None } : hand with { Seconds = hand.Seconds + 1 };
             }
         }
 

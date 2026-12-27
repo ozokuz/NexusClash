@@ -51,7 +51,7 @@ public sealed class HeirTests
 
     /// <summary>A match in which the Heir is what <paramref name="isReal"/> says: whether they are lies in the Event seed.</summary>
     private static Match Begin(bool isReal, MatchFormat format = MatchFormat.OneVsOne) =>
-        TestLongEvents.Begin(Events, format: format, eventSeed: Enumerable.Range(1, 60).First(seed => MatchRandom.ForMapEvent(seed, -1).Next(0, 2) == 0 == isReal), grounds: [TestLongEvents.Middle]);
+        TestLongEvents.Begin(Events, format: format, eventSeed: Enumerable.Range(1, 60).First(seed => MatchRandom.ForStory(seed).Next(0, 2) == 0 == isReal), grounds: [TestLongEvents.Middle]);
 
     private static void Reach(Match match, string step)
     {
@@ -108,7 +108,7 @@ public sealed class HeirTests
     {
         Match match = Begin(isReal: true);
         Reach(match, "asks");
-        for (int clue = AskSupportContest.FirstClue; clue < AskSupportContest.FirstClue + 3; clue++)
+        for (int clue = AskSupport.FirstClue; clue < AskSupport.FirstClue + 3; clue++)
         {
             Assert.Equal(OrderRejection.None, TestLongEvents.Attend(match, Cyan, clue, TestLongEvents.Units(match, Cyan, 1, TestLongEvents.Seen<FieldView>(match, null).Parts[clue].Place)));
         }
@@ -125,7 +125,7 @@ public sealed class HeirTests
         Assert.DoesNotContain(Told(match).Notes, note => note.Deed is StoryDeed.HeirWasReal or StoryDeed.HeirWasFraud);
     }
 
-    private static IEnumerable<FieldPart> Clues(Match match, SideId? viewer) => TestLongEvents.Seen<FieldView>(match, viewer).Parts.Skip(AskSupportContest.FirstClue);
+    private static IEnumerable<FieldPart> Clues(Match match, SideId? viewer) => TestLongEvents.Seen<FieldView>(match, viewer).Parts.Skip(AskSupport.FirstClue);
 
     [Fact]
     public void ARealRulerTaxesEveryRoadForGood()

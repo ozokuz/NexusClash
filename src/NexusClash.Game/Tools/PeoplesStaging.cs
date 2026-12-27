@@ -42,7 +42,7 @@ internal static class PeoplesStaging
         match.Simulation!.StageLiking(people.Id, SideId.Orange, 1);
         if (shotId == FireShot)
         {
-            match.Simulation.StageRenown(SideId.Cyan, 12);
+            match.Simulation.StageRenown(SideId.Cyan, match.Simulation.Mode.Events!.Peoples!.Victory!.Renown);
         }
 
         if (shotId == EnvoyShot)

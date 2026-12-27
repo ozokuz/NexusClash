@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class SettleCaseDefinition : EventEffectDefinition
 {
-    [Export] public int WithinSeconds { get; set; } = 600;
+    [Export] public int WithinSeconds { get; set; }
     [Export] public int PerMille { get; set; } = 1000;
 
     public override EventEffect ToRecord() => new SettleCase(WithinSeconds, PerMille);

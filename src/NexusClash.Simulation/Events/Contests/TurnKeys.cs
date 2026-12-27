@@ -27,16 +27,25 @@ public sealed record TurnKeys(float Apart, float StonesRadius, int WindowSeconds
 
     internal override Contest Create() => new TurnKeysContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Crates = Prize.Of(Crates, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Apart > 0f && StonesRadius > Apart * 0.5f && WindowSeconds >= 1 && Crates.Count > 0 && Count >= 2 && Count % 2 == 0 && MoreEachTime % 2 == 0 && LeftForOther >= 0 && LeftForOther < Count
         && BothGrab >= 0 && BothGrab * 2 <= Count, owner);
 }
 
+/// <summary>Whether the vault of a <see cref="TurnKeys"/> is open.</summary>
+public enum VaultPhase
+{
+    Shut = 0,
+    Open = 1,
+}
+
 /// <summary>Its parts are the two locks: state 1 while the key is turned, by the Side of the part.</summary>
 internal sealed class TurnKeysContest(TurnKeys rules) : FieldContest, IHasSpots, ITakesChoices
 {
-    private const int Shut = 0;
-    private const int IsOpen = 1;
+    private const int Shut = (int)VaultPhase.Shut;
+    private const int IsOpen = (int)VaultPhase.Open;
     private const int Turned = 1;
 
     private readonly List<long> _turnedAt = [];

@@ -12,7 +12,7 @@ namespace NexusClash.Glades.Relics;
 public sealed partial class PlayOnGoodDefinition : RelicPowerDefinition
 {
     [Export] public CardDefinition? Card { get; set; }
-    [Export] public int EverySeconds { get; set; } = 240;
+    [Export] public int EverySeconds { get; set; }
 
     public override IEnumerable<CardDefinition> Cards => Card == null ? [] : [Card];
 

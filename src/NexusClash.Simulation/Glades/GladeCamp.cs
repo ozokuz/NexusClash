@@ -14,6 +14,7 @@ internal sealed class GladeCamp
     private long _leftAt;
     private int _partner;
     private bool _isByWay;
+    private DefinitionId? _scarce;
 
     private GladeCamp()
     {
@@ -41,9 +42,13 @@ internal sealed class GladeCamp
     /// <summary>True when its crew works in the way a technology of its Side taught it (<see cref="AddGladeWay"/>).</summary>
     public bool IsByWay => _isByWay;
 
+    /// <summary>What its Side had least of as it chose, where the Choice asks for that (<see cref="GladePriceRecord.Scarcest"/>).</summary>
+    public DefinitionId? Scarce => _scarce;
+
     /// <summary>Begins anew for <paramref name="choice"/>.</summary>
-    public void Choose(DefinitionId? choice, bool byWay = false)
+    public void Choose(DefinitionId? choice, bool byWay = false, DefinitionId? scarce = null)
     {
+        _scarce = scarce;
         _isByWay = byWay;
         _choice = choice;
         _work = 0;
@@ -60,6 +65,7 @@ internal sealed class GladeCamp
         walker.Walk(ref camp._leftAt);
         walker.Walk(ref camp._partner);
         walker.Walk(ref camp._isByWay);
+        walker.Walk(ref camp._scarce);
         return camp;
     }
 }
