@@ -85,7 +85,7 @@ public sealed partial class Match
 
         List<GladeAnswer> closing = GladeRules!.Survey != null ? [] : glade.Answers.FindAll(answer => answer.Choice != choice && content.Find(answer.Choice)?.LeavesOthers != true);
         return closing.Count == 0 || (closing.TrueForAll(answer => answer.IsByWay && answer.Side == closing[0].Side) && (side == null || side == closing[0].Side)
-            && GladeWayOf(closing[0].Side) is AddGladeWay way && closing.Count < way.Choices
+            && !IsOutOfPlay(closing[0].Side) && GladeWayOf(closing[0].Side) is AddGladeWay way && closing.Count < way.Choices
             && (glade.HasCentre || content.Find(choice)?.Effects.Any(effect => effect.NeedsMiddle) != true));
     }
 

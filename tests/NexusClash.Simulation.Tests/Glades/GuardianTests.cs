@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
@@ -69,6 +70,7 @@ public sealed class GuardianTests
         TestKeyframes.AssertPlaysOn(match, () => TestPerils.Closed("weaver", changes: EatsOften), each => TestMatches.RunTicks(each, 25 * TickRate.TicksPerSecond));
     }
 
+    /// <summary>Its Side is warned, and no rival hears that nothing holds the post any more.</summary>
     [Fact]
     public void AHungryGuardianTurnsOnWhatItHeld()
     {
@@ -78,7 +80,11 @@ public sealed class GuardianTests
         match.StageWeather(WeatherPhase.Calm, 60f);
         Assert.True(TestMatches.RunUntil(match, () => TestDeals.Seen(match, Cyan).Glades!.Guardians.Single().SecondsLeft != null, 60f), "It never went hungry.");
         Assert.Empty(TestDeals.Seen(match, Orange).Glades!.Guardians);
-        Assert.True(TestMatches.RunUntil(match, () => TestDeals.Seen(match, Cyan).Glades!.Guardians.Count == 0, 1500f), "It never turned.");
+        List<TickEvent> events = [];
+        Assert.True(TestMatches.RunUntil(match, () => TestDeals.Seen(match, Cyan).Glades!.Guardians.Count == 0, 1500f, events), "It never turned.");
+        ForbiddenNews[] HeardBy(SideId side) => [.. Observer.FilterEvents(events.OfType<ForbiddenNews>(), null, match, Viewer.Of(side)).OfType<ForbiddenNews>()];
+        Assert.Contains(HeardBy(Cyan), news => news.Kind == ForbiddenNewsKind.GuardianTurned);
+        Assert.Empty(HeardBy(Orange));
         int before = match.GetBuilding(hq).Hp;
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(hq).Hp < before, 60f), "It never attacked the HQ.");
     }

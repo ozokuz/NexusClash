@@ -53,9 +53,10 @@ public sealed partial class Match
     }
 
     /// <summary>What was put down for Choices that nobody finished comes home.</summary>
-    private void ReturnPayments(GladeState glade)
+    /// <param name="of">Whose; null for everybody's.</param>
+    private void ReturnPayments(GladeState glade, List<SideId>? of = null)
     {
-        foreach (GladePayment payment in glade.Payments.FindAll(payment => !IsAnswered(glade, payment.Choice)))
+        foreach (GladePayment payment in glade.Payments.FindAll(payment => !IsAnswered(glade, payment.Choice) && of?.Contains(payment.Side) != false))
         {
             GiveBack(payment.Side, payment.Paid, glade.Position);
             glade.Payments.Remove(payment);
