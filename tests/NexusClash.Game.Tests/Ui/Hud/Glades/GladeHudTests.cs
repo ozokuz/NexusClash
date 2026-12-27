@@ -132,6 +132,24 @@ public sealed class GladeHudTests
         AssertThat(gift.Bars.Single().Text).Contains($"with {SideNames.Of(SideId.Orange)}");
     }
 
+    /// <summary>A Side whose crews learned another way has a button for it on each Choice, and Choices that take a technology are shown to it.</summary>
+    [TestCase]
+    public void TechnologiesAboutGladesHaveTheirButtons()
+    {
+        Begin("long_combined", mapSeed: 4247);
+        _match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("careful_hands"), new DefinitionId("tame_guardians"));
+        EntityId nest = OpenPerilous("lamp_mother", out EntityId[] crew);
+        GladeStaging.StageCamp(_match, SideId.Cyan, GladeStaging.NearestTo(_match, SideId.Cyan, GladeDanger.Perilous), crew);
+        _nav.PlayerInput.PickGlade(nest);
+        Play(1);
+        AssertThat(Card.Choices.Any(row => row.ChoiceName == "Lead her home")).IsTrue();
+        GladeChoiceRow slow = Card.Choices.First(row => row.WayButton is { Visible: true, Disabled: false });
+        slow.WayButton.InvokeClick();
+        Play(1);
+        AssertThat(_match.LastView!.Glades!.Find(nest)!.Camps.Single().IsByWay).IsTrue();
+        AssertThat(slow.WayButton.Visible).IsFalse();
+    }
+
     [TestCase]
     public void InShortEconomyTheCardSendsAPartyWithALoadThatChoosesWhenItsTurnComes()
     {

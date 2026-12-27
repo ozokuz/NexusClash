@@ -174,9 +174,9 @@ class CheckCliTests(unittest.TestCase):
                 "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
                 " --settings .runsettings --no-build"
             ),
-            14,  # seven shards, each echoed when started and by the fake dotnet
+            18,  # nine shards, each echoed when started and by the fake dotnet
         )
-        self.assertIn("All 7 gdUnit4 shards passed", result.stdout)
+        self.assertIn("All 9 gdUnit4 shards passed", result.stdout)
 
     def test_a_full_pass_stamps_the_tree_for_status(self) -> None:
         self.stub("godot")

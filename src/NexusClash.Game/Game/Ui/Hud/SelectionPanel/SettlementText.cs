@@ -15,12 +15,12 @@ public static class SettlementText
     /// <summary>One line for each thing there is to say; empty for a building with nothing of that.</summary>
     public static string Of(BuildingView building, MatchController match)
     {
+        List<string> lines = [.. GuardianText.At(building, match)];
         if (building.KnowHow is not KnowHowView now)
         {
-            return string.Empty;
+            return string.Join("\n", lines);
         }
 
-        List<string> lines = [];
         if (now.Rations is int step && match.Config.TechnologyEffect<SetRationsDefinition>() is SetRationsDefinition rations && step < rations.Steps.Length)
         {
             lines.Add($"Rations: {rations.Steps[step].DisplayName}");

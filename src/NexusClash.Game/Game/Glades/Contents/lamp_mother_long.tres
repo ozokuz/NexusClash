@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/KeepGuardianDefinition.cs" id="KeepGuardian"]
 
 [sub_resource type="Resource" id="open_0_task"]
 script = ExtResource("task")
@@ -44,6 +45,7 @@ Task = SubResource("warm_effect_0_task")
 [sub_resource type="Resource" id="warm"]
 script = ExtResource("choice")
 Id = "warm"
+TalksTo = "creatures"
 DisplayName = "Keep the eggs warm"
 Description = "The crew stays until she is back. Then she lets you be, and guards this Glade against everybody else."
 Crew = 2
@@ -136,6 +138,40 @@ Seconds = 210
 Leaves = PackedStringArray("face")
 AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1")]
 
+[sub_resource type="Resource" id="lead_price_0"]
+script = ExtResource("price")
+Good = "meat"
+Amount = 12
+OtherwiseGood = "rations"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="lead_meal"]
+script = ExtResource("price")
+Good = "meat"
+Amount = 6
+OtherwiseGood = "rations"
+OtherwiseAmount = 6
+
+[sub_resource type="Resource" id="lead_effect_0"]
+script = ExtResource("KeepGuardian")
+Unit = "lamp_mother"
+Meal = SubResource("lead_meal")
+MealSeconds = 300
+Radius = 9.0
+Reach = 16.0
+
+[sub_resource type="Resource" id="lead"]
+script = ExtResource("choice")
+Id = "lead"
+TalksTo = "creatures"
+DisplayName = "Lead her home"
+Description = "The crew keeps the eggs warm until she is back, and she follows them home. She holds one post for you, and eats {Effects.0.Meal.Amount} Meat or Rations there every {Effects.0.MealSeconds} seconds."
+Crew = 2
+Seconds = 10
+HoldsToClock = true
+Price = [SubResource("lead_price_0")]
+Effects = [SubResource("lead_effect_0")]
+
 [resource]
 script = ExtResource("1")
 Id = "lamp_mother"
@@ -147,5 +183,5 @@ Sign = ExtResource("tracks")
 Prop = ExtResource("mother_nest_prop")
 ClockText = "She comes home, stands in the lane you cut, and nobody gets in or out for {Clock.AtEnd.1.WeatherCycles} Weather cycle, unless somebody beats her. A lane from another side is free."
 AtOpen = [SubResource("open_0")]
-Choices = [SubResource("warm"), SubResource("take_eggs"), SubResource("leave_one"), SubResource("face")]
+Choices = [SubResource("warm"), SubResource("take_eggs"), SubResource("leave_one"), SubResource("face"), SubResource("lead")]
 Clock = SubResource("clock")

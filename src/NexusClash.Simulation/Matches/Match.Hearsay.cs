@@ -3,6 +3,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Research;
 using NexusClash.Simulation.Units;
 
@@ -33,6 +34,7 @@ public sealed partial class Match
         TechnologySet shown = tree.OpenersOf(unit.Definition);
         shown = _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Kind: RobotErrandKind.Fetch, Home.IsNone: false } ? shown.Or(tree.With<RescueWounded>()) : shown;
         shown = CarriesAlong(unit) ? shown.Or(tree.With<CarryAlong>()) : shown;
+        shown = _gladeErrands.Count > 0 && GladeErrandOf(unit.Id) is { Kind: GladeErrandKind.Listen, Work: > 0 } ? shown.Or(tree.With<ReadClosedGlades>().And(ResearchOf(unit.Side)!.Known)) : shown;
         if (_fleet?.CartOf(unit.Id) is not CartState cart)
         {
             return shown;

@@ -10,6 +10,8 @@ public sealed record DeliverGoods(DefinitionId Good, int Amount, int EverySecond
 {
     internal override IEnumerable<GoodAmount> Goods => [new GoodAmount(Good, Amount)];
 
+    internal override EventEffect Broken(int percent) => this with { Amount = PartOf(Amount, percent) };
+
     internal override void Apply(IEventHost host, ContestResult result) => host.Deliver(result, this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && Amount >= 1 && EverySeconds >= 1 && Times >= 0, owner);

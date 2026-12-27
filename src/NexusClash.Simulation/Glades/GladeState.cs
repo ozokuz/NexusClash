@@ -34,6 +34,9 @@ internal sealed class GladeState
     private long _shutUntil;
     private bool _needsCreature;
     private int _verses;
+    private int _harmed;
+    private bool _isAsleep;
+    private bool _isRoused;
 
     public GladeState(EntityId id, CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int sides)
     {
@@ -89,6 +92,9 @@ internal sealed class GladeState
     /// <summary>The Choices somebody gave, and who, in the order they did.</summary>
     public List<GladeAnswer> Answers { get; } = [];
 
+    /// <summary>What Survey parties put down for Choices that Sides pay for together, in the order they did (<see cref="GladeChoiceRecord.LeastShare"/>).</summary>
+    public List<GladePayment> Payments { get; } = [];
+
     /// <summary>What a Choice still gives here, in thousandths: less once the inside burnt.</summary>
     public int KeepsPerMille { get => _keepsPerMille; set => _keepsPerMille = value; }
 
@@ -107,6 +113,12 @@ internal sealed class GladeState
 
     /// <summary>True once there is nothing left to choose.</summary>
     public bool IsOver { get => _isOver; set => _isOver = value; }
+
+    /// <summary>True while it is open and doesn't know it: its clock doesn't run and nothing that opening it brings has begun (Match.GladeCrews.cs).</summary>
+    public bool IsAsleep { get => _isAsleep; set => _isAsleep = value; }
+
+    /// <summary>True once somebody broke into it: its clock goes on after the last answer.</summary>
+    public bool IsRoused { get => _isRoused; set => _isRoused = value; }
 
     /// <summary>When it is called for Survey parties, and when everybody hears of that; null in a mode without them. The match works both out when it begins, so they are no state.</summary>
     public long? CallAt { get; set; }
@@ -183,6 +195,11 @@ internal sealed class GladeState
 
     public void NoteOpenTo(SideId side) => _knownOpen |= Bit(side);
 
+    /// <summary>True when somebody of <paramref name="side"/> was hurt in it since it was opened.</summary>
+    public bool WasHarmed(SideId side) => Has(_harmed, side);
+
+    public void NoteHarmed(SideId side) => _harmed |= Bit(side);
+
     /// <summary>Puts <paramref name="content"/> inside, for whoever stages a match.</summary>
     public void Stage(DefinitionId content) => _content = content;
 
@@ -215,6 +232,9 @@ internal sealed class GladeState
         walker.Walk(ref _shutUntil);
         walker.Walk(ref _needsCreature);
         walker.Walk(ref _verses);
+        walker.Walk(ref _harmed);
+        walker.Walk(ref _isAsleep);
+        walker.Walk(ref _isRoused);
         Match.WalkList<GladeBeat>(walker, Beats, beat => GladeBeat.Walk(walker, beat));
         Match.WalkList<GladeForce>(walker, Forces, force => GladeForce.Walk(walker, force));
         Match.WalkList(walker, Cuts, cell =>
@@ -247,11 +267,12 @@ internal sealed class GladeState
         Match.WalkList<GladeLane>(walker, Lanes, lane => GladeLane.Walk(walker, lane));
         Match.WalkList<GladeCamp>(walker, Camps, camp => GladeCamp.Walk(walker, camp));
         Match.WalkList<GladeAnswer>(walker, Answers, answer => GladeAnswer.Walk(walker, answer));
+        Match.WalkList<GladePayment>(walker, Payments, payment => GladePayment.Walk(walker, payment));
     }
 }
 
-/// <summary>What <paramref name="Side"/> chose in a Glade, by itself or with <paramref name="Partner"/>.</summary>
-public readonly record struct GladeAnswer(DefinitionId Choice, SideId Side, SideId? Partner)
+/// <summary>What <paramref name="Side"/> chose in a Glade, by itself or with <paramref name="Partner"/>, and whether <paramref name="IsByWay"/> it had learned (<see cref="AddGladeWay"/>).</summary>
+public readonly record struct GladeAnswer(DefinitionId Choice, SideId Side, SideId? Partner, bool IsByWay = false)
 {
     internal static GladeAnswer Walk(IStateWalker walker, GladeAnswer answer)
     {
@@ -260,7 +281,9 @@ public readonly record struct GladeAnswer(DefinitionId Choice, SideId Side, Side
         int partner = answer.Partner is SideId other ? (int)other : int.MinValue;
         walker.Walk(ref choice);
         walker.Walk(ref side);
+        bool isByWay = answer.IsByWay;
         walker.Walk(ref partner);
-        return new GladeAnswer(choice, (SideId)side, partner == int.MinValue ? null : (SideId)partner);
+        walker.Walk(ref isByWay);
+        return new GladeAnswer(choice, (SideId)side, partner == int.MinValue ? null : (SideId)partner, isByWay);
     }
 }

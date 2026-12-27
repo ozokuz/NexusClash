@@ -53,6 +53,15 @@ public enum ForbiddenNewsKind
 
     /// <summary>The Empty Coat left a building of the other Side and works in one of the Side now.</summary>
     CoatMoved = 15,
+
+    /// <summary>A Glade that the Side opened quietly woke up after all.</summary>
+    GladeWoke = 16,
+
+    /// <summary>The guardian that is the thing, which the Side keeps, has nothing to eat.</summary>
+    GuardianHungry = 17,
+
+    /// <summary>It went hungry for too long and is nobody's any more.</summary>
+    GuardianTurned = 18,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

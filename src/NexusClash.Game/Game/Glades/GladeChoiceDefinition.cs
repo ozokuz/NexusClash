@@ -25,6 +25,9 @@ public sealed partial class GladeChoiceDefinition : Resource
     [Export] public int Seconds { get; set; }
     [Export] public GladePriceDefinition[] Price { get; set; } = [];
 
+    /// <summary>The least a Survey party can put down for it, where Sides pay the price together; 0 when the first has to pay all.</summary>
+    [Export] public int LeastShare { get; set; }
+
     /// <summary>On when two Sides can give this answer together.</summary>
     [Export] public bool CanShare { get; set; }
 
@@ -78,6 +81,7 @@ public sealed partial class GladeChoiceDefinition : Resource
         Crew = Crew,
         Seconds = Seconds,
         Price = [.. Array.ConvertAll(Price, price => price.ToRecord())],
+        LeastShare = LeastShare,
         CanShare = CanShare,
         Times = Times,
         HoldsToClock = HoldsToClock,

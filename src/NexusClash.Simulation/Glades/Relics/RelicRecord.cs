@@ -1,5 +1,6 @@
 using System;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Glades.Relics;
 
@@ -12,6 +13,12 @@ public sealed record RelicRecord
 
     /// <summary>How long somebody of another Side stands at the building before they have it, in seconds.</summary>
     public int StealSeconds { get; init; }
+
+    /// <summary>How long somebody of another Side needs to wrap it up where it sits, in seconds; 0 when that is no use. Wrapped up it doesn't work, and its owner isn't told.</summary>
+    public int WrapSeconds { get; init; }
+
+    /// <summary>What it is wrapped in, out of the HQ of whoever does it.</summary>
+    public GoodAmount? WrapPrice { get; init; }
 
     /// <summary>What it costs where nobody can steal it but anybody can buy one that is for sale, in Credits.</summary>
     public int SalePrice { get; init; }
@@ -33,7 +40,7 @@ public sealed record RelicRecord
 
     internal void RequireSane(string owner, MatchModeRecord mode)
     {
-        if (Powers.Count == 0 || StealSeconds < 0 || SalePrice < 0 || (mode.Glades?.Survey != null && SalePrice == 0))
+        if (Powers.Count == 0 || StealSeconds < 0 || WrapSeconds < 0 || WrapPrice is { Amount: < 1 } || SalePrice < 0 || (mode.Glades?.Survey != null && SalePrice == 0))
         {
             throw new ArgumentException($"A Relic of {owner} does nothing, or has a number that makes no sense.");
         }

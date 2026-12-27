@@ -3,7 +3,7 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Cards.Effects;
 
-/// <summary>What guards a Glade can be led home and kept. It does nothing before there are Glades.</summary>
+/// <summary>What guards a Glade can be led home and kept, by the Choices that have a <see cref="NexusClash.MapEvents.Effects.KeepGuardianDefinition"/>.</summary>
 [GlobalClass]
 public sealed partial class KeepGuardiansDefinition : CardEffectDefinition
 {

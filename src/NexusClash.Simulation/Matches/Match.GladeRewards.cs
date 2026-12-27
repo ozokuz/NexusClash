@@ -47,7 +47,7 @@ public sealed partial class Match
     void IEventHost.TellOfGlades(ContestResult result, SideId side, int count, bool waitsForCalm) =>
         _gladeNews.Add(new GladeNews(side, count, result.Glade?.Position ?? HqPlaceOf(side), waitsForCalm && _weather != null));
 
-    void IEventHost.SettleInGlade(ContestResult result, SideId side, DefinitionId building)
+    void IEventHost.SettleInGlade(ContestResult result, SideId side, DefinitionId building, int healthPercent)
     {
         if (result.Glade is not GladeState glade || CentreOf(glade) is not NavFootprint centre)
         {
@@ -56,7 +56,11 @@ public sealed partial class Match
 
         glade.HasCentre = false;
         PushCover(_glades.IndexOf(glade));
-        CreateBuilding(side, Definitions.GetBuilding(building), BuildGrid.Near(Definitions.GetBuilding(building), centre.Center), underConstruction: false);
+        BuildingState settled = CreateBuilding(side, Definitions.GetBuilding(building), BuildGrid.Near(Definitions.GetBuilding(building), centre.Center), underConstruction: false);
+        if (healthPercent < 100)
+        {
+            DealDamage(settled.Id, settled.Hp - SimMath.Max(1, settled.Hp * healthPercent / 100), EntityId.None);
+        }
     }
 
     void IEventHost.LeaveGuest(SideId side, DefinitionId guest, int moodSteps) => _gladeGuests.Add(new GladeGuest(side, guest, moodSteps));

@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -214,15 +215,10 @@ public sealed partial class Match : IGladeHost
     private void OpenGlade(GladeState glade, SideId by)
     {
         glade.Open(_tick, by);
+        NoteDeed(by, DeedKind.OpenGlade, what: glade.Id.Value);
         TellOfForbidden(glade);
-        StartGladeClock(glade);
-        if (ContentOf(glade).AtOpen.Count > 0)
-        {
-            // Whoever comes in needs the way that has just come free.
-            Pathfinder.ApplyChanges();
-            ApplyInGlade(glade, ContentOf(glade).AtOpen, winner: null);
-        }
-
+        AddStrangeGlade(glade);
+        BeginInGlade(glade, by);
         _tickEvents.Add(new GladeOpened(_tick, by, glade.Position, glade.Id, IsLoud: GladeRules!.Survey != null || glade.Danger == GladeDanger.Forbidden));
     }
 
@@ -310,15 +306,16 @@ public sealed partial class Match : IGladeHost
     private PlacementRejection CheckGlades(SideId side, DefinitionId building, Vector3 center, float halfX, float halfZ)
     {
         bool isCamp = IsCamp(building);
+        var rebuilt = Definitions.GetBuilding(building).Ruin as Rebuilt;
         foreach (GladeState glade in _glades)
         {
-            if (GladeSites.Check(glade.Screen, isCamp, KnowsOpen(side, glade) && !glade.IsOver, CampOf(glade, side) != null, CentreOf(glade), center, halfX, halfZ) is PlacementRejection answer)
+            if (GladeSites.Check(glade.Screen, isCamp, KnowsOpen(side, glade) && !glade.IsOver, CampOf(glade, side) != null, CentreOf(glade), center, halfX, halfZ, rebuilt == null ? null : CanWakeIn(side, glade, rebuilt)) is PlacementRejection answer)
             {
                 return answer;
             }
         }
 
-        return isCamp ? PlacementRejection.NeedsOpenGlade : PlacementRejection.None;
+        return isCamp ? PlacementRejection.NeedsOpenGlade : rebuilt != null ? PlacementRejection.NeedsEmptiedGlade : PlacementRejection.None;
     }
 
     /// <summary>How many Workers stand near enough to the front of lane number <paramref name="number"/> to work there. In a narrow lane those behind hand on what the first takes away.</summary>

@@ -13,6 +13,15 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Grudges">The kinds of people that don't talk to the viewer's Side any more; empty for a Spectator.</param>
 public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestView> Guests, ValueList<DefinitionId> Grudges)
 {
+    /// <summary>The way beside the plain one in which crews of the viewer's Side can deal with a Glade; null while they know none.</summary>
+    public GladeWayView? Way { get; init; }
+
+    /// <summary>True when Workers of the viewer's Side hear all that is inside a closed Glade.</summary>
+    public bool HearsAll { get; init; }
+
+    /// <summary>The guardians of Glades that the viewer's Team keeps; all of them for a Spectator.</summary>
+    public ValueList<GuardianView> Guardians { get; init; } = [];
+
     /// <summary>What was taken out of a Glade and lies or is carried where the viewer knows of it.</summary>
     public ValueList<GladeBurdenView> Burdens { get; init; } = [];
 
@@ -50,6 +59,16 @@ public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestVi
         return null;
     }
 }
+
+/// <summary>What <paramref name="Technology"/> taught the crews of a Side (<see cref="AddGladeWay"/>).</summary>
+public sealed record GladeWayView(DefinitionId Technology, int TimePercent, int Choices, int RewardPercent, bool IsFree, bool Wakes);
+
+/// <summary>A guardian that <paramref name="Side"/> keeps.</summary>
+/// <param name="Post">The building it holds.</param>
+/// <param name="Meal">What it eats at a time; null for one that lives on power.</param>
+/// <param name="Power">How much power it wants.</param>
+/// <param name="SecondsLeft">Until it turns on its post if nobody feeds it; null while it isn't hungry.</param>
+public readonly record struct GuardianView(EntityId Unit, DefinitionId Definition, SideId Side, EntityId Post, GoodAmount? Meal, int Power, float? SecondsLeft);
 
 /// <summary>Somebody from a Glade on the steps of <paramref name="Side"/>'s HQ.</summary>
 public readonly record struct GladeGuestView(SideId Side, DefinitionId Guest);
@@ -110,6 +129,9 @@ public sealed record GladeContentView(
     /// <summary>The Perilous Glade that what is inside shows the way to; none when it shows none.</summary>
     public EntityId PointsTo { get; init; }
 
+    /// <summary>True while it is open and doesn't know it: its clock stands until somebody is loud there.</summary>
+    public bool IsAsleep { get; init; }
+
     /// <summary>How near to waking what sleeps there is, in thousandths; null when nothing does.</summary>
     public int? Unrest { get; init; }
 }
@@ -117,7 +139,17 @@ public sealed record GladeContentView(
 /// <summary>A Choice as it is on this Map.</summary>
 /// <param name="Price">What it costs for a Side alone.</param>
 /// <param name="Blocked">Why the viewer's Side can't choose it whatever it brings; none when it can.</param>
-public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmount> Price, OrderRejection Blocked);
+public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmount> Price, OrderRejection Blocked)
+{
+    /// <summary>The same for the way its crews have learned (<see cref="GladesView.Way"/>).</summary>
+    public OrderRejection BlockedByWay { get; init; }
+
+    /// <summary>The technology it would teach the viewer's Side now, or make cheaper; null for none.</summary>
+    public DefinitionId? Lesson { get; init; }
+
+    /// <summary>Who put down how much for it so far, where Sides pay together (<see cref="GladeChoiceRecord.LeastShare"/>).</summary>
+    public ValueList<GladePayment> Payments { get; init; } = [];
+}
 
 /// <summary>An answer by force that is being given.</summary>
 /// <param name="FilledPerMille">How far it is.</param>
@@ -142,6 +174,9 @@ public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, En
 
     /// <summary>True while somebody of another Side takes it out of its building.</summary>
     public bool IsBeingStolen { get; init; }
+
+    /// <summary>True for a Relic that doesn't work as the viewer's Team wrapped it up. Its owner isn't told, so this never says so to them.</summary>
+    public bool IsWrapped { get; init; }
 }
 
 /// <summary>A lane somebody is opening.</summary>
@@ -155,7 +190,11 @@ public readonly record struct GladeLaneView(SideId Side, DefinitionId Opening, V
 /// <param name="Crew">How many work there.</param>
 /// <param name="Needs">What has to lie there for the rest of the bar.</param>
 /// <param name="Partner">The Side it shares its Choice with.</param>
-public readonly record struct GladeCampView(EntityId Building, SideId Side, DefinitionId? Choice, int FilledPerMille, int Crew, ValueList<GoodAmount> Needs, SideId? Partner);
+public readonly record struct GladeCampView(EntityId Building, SideId Side, DefinitionId? Choice, int FilledPerMille, int Crew, ValueList<GoodAmount> Needs, SideId? Partner)
+{
+    /// <summary>True when its crew works in the way it has learned.</summary>
+    public bool IsByWay { get; init; }
+}
 
 /// <summary>A Glade that is called for Survey parties.</summary>
 /// <param name="SecondsToCall">Until parties set off; 0 from then on.</param>

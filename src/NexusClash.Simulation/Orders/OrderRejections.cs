@@ -81,6 +81,7 @@ public static class OrderRejections
         LockReason.None => OrderRejection.None,
         LockReason.NeedsTier => OrderRejection.NeedsTier,
         LockReason.NeedsTechnology => OrderRejection.NeedsTechnology,
+        LockReason.NeedsGlade => OrderRejection.NeedsGladeLesson,
         _ => OrderRejection.BuildingNotInFaction,
     };
 
@@ -96,6 +97,8 @@ public static class OrderRejections
         PlacementRejection.HeapsLieEmpty => OrderRejection.HeapsLieEmpty,
         PlacementRejection.NeedsTier => OrderRejection.NeedsTier,
         PlacementRejection.NeedsTechnology => OrderRejection.NeedsTechnology,
+        PlacementRejection.NeedsEmptiedGlade => OrderRejection.NeedsEmptiedGlade,
+        PlacementRejection.NeedsGladeLesson => OrderRejection.NeedsGladeLesson,
         PlacementRejection.NeedsUsedUpDeposit => OrderRejection.NeedsUsedUpDeposit,
         PlacementRejection.NeedsDriveSpot => OrderRejection.NeedsDriveSpot,
         PlacementRejection.NeedsHighGround => OrderRejection.NeedsHighGround,
@@ -118,6 +121,8 @@ public static class OrderRejections
         OrderRejection.HeapsLieEmpty => PlacementRejection.HeapsLieEmpty,
         OrderRejection.NeedsTier => PlacementRejection.NeedsTier,
         OrderRejection.NeedsTechnology => PlacementRejection.NeedsTechnology,
+        OrderRejection.NeedsEmptiedGlade => PlacementRejection.NeedsEmptiedGlade,
+        OrderRejection.NeedsGladeLesson => PlacementRejection.NeedsGladeLesson,
         OrderRejection.NeedsUsedUpDeposit => PlacementRejection.NeedsUsedUpDeposit,
         OrderRejection.NeedsDriveSpot => PlacementRejection.NeedsDriveSpot,
         OrderRejection.NeedsHighGround => PlacementRejection.NeedsHighGround,

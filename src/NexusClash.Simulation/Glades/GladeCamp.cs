@@ -13,6 +13,7 @@ internal sealed class GladeCamp
     private int _work;
     private long _leftAt;
     private int _partner;
+    private bool _isByWay;
 
     private GladeCamp()
     {
@@ -37,9 +38,13 @@ internal sealed class GladeCamp
     /// <summary>The Camp it shares its Choice with, whose bar is the same; none when it works for itself.</summary>
     public EntityId Partner { get => new(_partner); set => _partner = value.Value; }
 
+    /// <summary>True when its crew works in the way a technology of its Side taught it (<see cref="AddGladeWay"/>).</summary>
+    public bool IsByWay => _isByWay;
+
     /// <summary>Begins anew for <paramref name="choice"/>.</summary>
-    public void Choose(DefinitionId? choice)
+    public void Choose(DefinitionId? choice, bool byWay = false)
     {
+        _isByWay = byWay;
         _choice = choice;
         _work = 0;
         _leftAt = 0;
@@ -54,6 +59,7 @@ internal sealed class GladeCamp
         walker.Walk(ref camp._work);
         walker.Walk(ref camp._leftAt);
         walker.Walk(ref camp._partner);
+        walker.Walk(ref camp._isByWay);
         return camp;
     }
 }

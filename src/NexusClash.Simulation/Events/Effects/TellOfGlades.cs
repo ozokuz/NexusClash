@@ -6,6 +6,8 @@ namespace NexusClash.Simulation.Events.Effects;
 /// <param name="WaitsForCalm">True when it is told as the next Calm begins, in a world with Storms.</param>
 public sealed record TellOfGlades(int Count, bool WaitsForCalm) : EventEffect
 {
+    internal override EventEffect Broken(int percent) => this with { Count = PartOf(Count, percent) };
+
     internal override void Apply(IEventHost host, ContestResult result)
     {
         foreach (SideId side in result.Winners)

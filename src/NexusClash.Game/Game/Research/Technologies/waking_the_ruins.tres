@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/waking_the_ruins.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/RebuildGladesDefinition.cs" id="3"]
 [ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="open"]
 
 [sub_resource type="Resource" id="deed_1"]
 script = ExtResource("deed")
@@ -14,16 +15,20 @@ Amount = 3
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
 
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("open")
+Content = PackedStringArray("ruin_well", "ruin_garden", "ruin_fort", "ruin_machine")
+
 [resource]
 script = ExtResource("1")
 Id = "waking_the_ruins"
 DisplayName = "Waking the Ruins"
-Description = "You can build an emptied Glade up again: as a well or a garden, a small fort, or a machine that makes a rare Good out of nothing."
+Description = "You can build on emptied Glades: a well or a garden in a Quiet one, a fort that sees far in a Perilous one, and in a Forbidden one a machine that makes Instruments out of nothing. Whoever brings one down has it."
 Icon = ExtResource("2")
 Branch = 3
 Tier = 2
-Knowledge = 150
+Knowledge = 225
 Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
 Needs = PackedStringArray("sounding_line")
 Breakthrough = [SubResource("deed_1")]
-Effects = [SubResource("effect_1")]
+Effects = [SubResource("effect_1"), SubResource("effect_2")]

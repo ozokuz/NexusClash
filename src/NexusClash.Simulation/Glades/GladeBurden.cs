@@ -56,6 +56,15 @@ internal readonly record struct GladeBurden(EntityId Id, DefinitionId Kind, Enti
     /// <summary>True for a Relic that anybody may buy.</summary>
     public bool IsForSale { get; init; }
 
+    /// <summary>True while <see cref="Carrier"/> comes to wrap it up, or to look at it at home, and not to take it.</summary>
+    public bool IsBeingWrapped { get; init; }
+
+    /// <summary>Who wrapped it up so that it doesn't work; Neutral while nobody did.</summary>
+    public SideId WrappedBy { get; init; } = SideId.Neutral;
+
+    /// <summary>The same with nobody who carries it, takes it or wraps it.</summary>
+    public GladeBurden LeftAlone() => this with { Carrier = EntityId.None, IsHeld = false, LiftAt = 0, IsBeingWrapped = false };
+
     public static GladeBurden Walk(IStateWalker walker, GladeBurden burden)
     {
         int id = burden.Id.Value;
@@ -84,6 +93,9 @@ internal readonly record struct GladeBurden(EntityId Id, DefinitionId Kind, Enti
         walker.Walk(ref readyAt);
         walker.Walk(ref otherReadyAt);
         walker.Walk(ref isForSale);
+        (bool isBeingWrapped, int wrappedBy) = (burden.IsBeingWrapped, (int)burden.WrappedBy);
+        walker.Walk(ref isBeingWrapped);
+        walker.Walk(ref wrappedBy);
         return new GladeBurden(new EntityId(id), kind, new EntityId(glade), (SideId)side, new EntityId(carrier), isHeld, position, new EntityId(to), isThere, hatchesAt)
         {
             Since = since,
@@ -91,6 +103,8 @@ internal readonly record struct GladeBurden(EntityId Id, DefinitionId Kind, Enti
             ReadyAt = readyAt,
             OtherReadyAt = otherReadyAt,
             IsForSale = isForSale,
+            IsBeingWrapped = isBeingWrapped,
+            WrappedBy = (SideId)wrappedBy,
         };
     }
 }

@@ -8,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -107,6 +108,12 @@ public sealed partial class GladeBurdens : VBoxContainer
         else if (burden.Side != own && !isTraded && !match.AreAllies(own, burden.Side))
         {
             AddButton($"Steal it ({relic.StealSeconds} s)", definition, () => input.CarryHome(burden.Id));
+        }
+
+        if (relic.WrapSeconds > 0 && !isTraded && !burden.IsWrapped)
+        {
+            string price = relic.WrapPrice is GladePriceDefinition wrap ? $"{match.Config.Goods.Format([new GoodAmount(new DefinitionId(wrap.Good), wrap.Amount)])}, " : string.Empty;
+            AddButton(match.AreAllies(own, burden.Side) ? "Look at it" : $"Wrap it up ({price}{relic.WrapSeconds} s)", definition, () => input.WrapRelic(burden.Id));
         }
     }
 
