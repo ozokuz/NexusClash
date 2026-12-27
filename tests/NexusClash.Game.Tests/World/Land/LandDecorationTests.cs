@@ -113,10 +113,11 @@ public sealed class LandDecorationTests
         AssertThat(land.Flattened.Any()).IsFalse();
     }
 
-    [TestCase]
-    public void EarthIsBareOnlyWhereTheViewerSawADepositUsedUpAndNoLongerBeforeThat()
+    [TestCase("forest_world")]
+    [TestCase("mineral_planet")]
+    public void EarthIsBareOnlyWhereTheViewerSawADepositUsedUpAndNoLongerBeforeThat(string world)
     {
-        StartMatch(4242);
+        StartMatch(4242, world);
         MatchController match = _host!.FindChild("MatchController", owned: false) as MatchController ?? throw new InvalidOperationException("No match.");
         SpentEarth earth = _host.FindChild("SpentEarth", owned: false) as SpentEarth ?? throw new InvalidOperationException("No bare earth.");
         DepositView seen = match.LastView!.Deposits.First(deposit => deposit.IsVisible);
