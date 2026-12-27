@@ -47,16 +47,15 @@ internal static class PlaceReservation
         PlaceSetRules? firstClosed = FirstClosed(draft);
         IReadOnlyList<PlaceSetRules> all = draft.Rules.Reserved;
         int[] placed = new int[all.Count];
+
+        // At first what everybody shares, the strictest of them first: only the middle is about as far from all, and the others have far more ground to choose from.
+        int[] inTurn = [.. Enumerable.Range(0, all.Count).Where(i => !all[i].IsLast)];
+        int[] firstInTurn = firstClosed == null ? [] : [.. inTurn.OrderBy(i => all[i].Sharing == PlaceSharing.Everyone ? all[i].UnfairPerMille : PerMille)];
         for (int pass = firstClosed == null ? 1 : 0; pass < 2; pass++)
         {
-            for (int i = 0; i < all.Count; i++)
+            foreach (int i in pass == 0 ? firstInTurn : inTurn)
             {
                 PlaceSetRules rules = all[i];
-                if (rules.IsLast)
-                {
-                    continue;
-                }
-
                 int sets = SetsFor(draft, rules);
                 int wanted = pass == 1 ? sets : SimMath.Min(sets, rules == firstClosed ? SimMath.Max(1, rules.LeastSets) : rules.LeastSets);
                 if (wanted > placed[i])
@@ -72,6 +71,7 @@ internal static class PlaceReservation
             }
         }
 
+        draft.MissingClosed = inTurn.Count(i => all[i].IsClosed && placed[i] < SimMath.Min(all[i].LeastSets, SetsFor(draft, all[i])));
         if (draft.NeedsClosed && LacksGround(draft))
         {
             failure = "There is no fair ground of a kind that has to be free.";
@@ -289,6 +289,11 @@ internal static class PlaceReservation
         {
             Candidate chosen = candidates[0][0];
             float furthest = -1f;
+            if (isFirst && !rules.IsClosed && LeavingRoom(draft, ways, rules, slots[0], candidates[0]) is Candidate leaving)
+            {
+                candidates[0] = [leaving];
+            }
+
             foreach (Candidate each in candidates[0])
             {
                 float away = isFirst ? 0f : draft.Reserved.Where(place => place.Use == rules.Use).Min(place => FlatDistanceSquared(place.Position, each.Spot));
@@ -317,6 +322,46 @@ internal static class PlaceReservation
         int number = draft.NextReservedSet;
         return best == null ? null
             : [.. best.Select((spot, i) => new ReservedPlace(rules.Use, number, rules.Sharing, [.. slots[i]], draft.Terrain.OnGround(spot), new Vector2(rules.Cells * MapTerrain.CellSize), rules.IsClosed ? rules.ClearCells * MapTerrain.CellSize : 0f))];
+    }
+
+    /// <summary>
+    /// The one of <paramref name="open"/> that leaves the fairest room for the closed place everybody shares: both want the middle, and the second to come would find it taken. The two are as fair together
+    /// as each one's rules let them be. Null when the Map needs no such closed place, or has it, or has no room for both.
+    /// </summary>
+    private static Candidate? LeavingRoom(MapDraft draft, Ways ways, PlaceSetRules rules, SideId[] everybody, List<Candidate> open)
+    {
+        PlaceSetRules? closed = draft.Rules.Reserved.FirstOrDefault(other => other.IsClosed && other.Sharing == PlaceSharing.Everyone && other.LeastSets > 0);
+        if (closed == null || draft.Reserved.Any(place => place.Use == closed.Use))
+        {
+            return null;
+        }
+
+        Candidate[] others = [.. ways.Judge(OpenSpots(draft, closed), everybody, closed, ways.BetweenRivals * closed.LeastWayPerMille / PerMille, ways.BetweenRivals * closed.MostWayPerMille / PerMille).OrderBy(each => each.Unfair)];
+        float apart = SimMath.Max(closed.LeastSpacing, rules.LeastSpacing);
+        float half = rules.Cells * MapTerrain.CellSize * 0.5f;
+        float reach = ((closed.Cells * 0.5f) + closed.ClearCells) * MapTerrain.CellSize;
+        Candidate? best = null;
+        int bestShare = int.MaxValue;
+        foreach (Candidate each in open)
+        {
+            foreach (Candidate other in others)
+            {
+                int share = SimMath.Max(each.Unfair * PerMille / SimMath.Max(1, rules.UnfairPerMille), other.Unfair * PerMille / SimMath.Max(1, closed.UnfairPerMille));
+                if (share >= bestShare)
+                {
+                    break;
+                }
+
+                if (FlatDistanceSquared(each.Spot, other.Spot) >= apart * apart && !PlacementPreview.FootprintsOverlap(each.Spot, half, half, other.Spot, new Vector2(reach * 2f)))
+                {
+                    best = each;
+                    bestShare = share;
+                    break;
+                }
+            }
+        }
+
+        return best;
     }
 
     /// <summary>One candidate of each list whose way is about <paramref name="way"/> and which everybody else is about as far from, in the lists' order; null when two would be too near each other.</summary>

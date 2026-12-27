@@ -96,6 +96,9 @@ public sealed record MapGenerationRules
     /// <summary>How many HQs to place: one per Side of <see cref="Format"/>.</summary>
     public int HqCount => MatchFormats.SideCount(Format);
 
+    /// <summary>How much of the ground a Map has for two Sides each further Side adds, in percent; 0 where a Map is as big for four as for two.</summary>
+    public int GroundPerMoreSidePercent { get; init; }
+
     /// <summary>The places Maps keep free for what the match puts on them; none in a mode that needs none.</summary>
     public ValueList<PlaceSetRules> Reserved { get; init; } = [];
 
@@ -319,6 +322,23 @@ public sealed record MapGenerationRules
         }
 
         return $"Too small for four HQs: a {settings.Shape} Map needs Width and Depth of at least {least} m.";
+    }
+
+    /// <summary>How big a Map of these <paramref name="settings"/> really gets with this <see cref="Format"/>: what is chosen is its size for two Sides (<see cref="GroundPerMoreSidePercent"/>), and none gets bigger than <see cref="MaxMapSide"/>.</summary>
+    public MapSettings Grown(MapSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        int more = GroundPerMoreSidePercent * SimMath.Max(0, HqCount - 2);
+        if (more == 0)
+        {
+            return settings;
+        }
+
+        float longer = SimMath.Sqrt(1f + (more / 100f));
+        return settings with { Width = Longer(settings.Width), Depth = Longer(settings.Depth) };
+
+        // An even number of cells, so that the middle lies as it does on every ready-made Map.
+        int Longer(int side) => SimMath.Max(side, SimMath.Min(MaxMapSide, (int)SimMath.Round(side * longer / 2f) * 2));
     }
 
     /// <summary>The least Width and Depth, in metres, of a <paramref name="shape"/> Map for four Sides.</summary>

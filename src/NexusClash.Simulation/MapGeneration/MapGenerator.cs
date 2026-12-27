@@ -58,18 +58,37 @@ public static class MapGenerator
     /// <summary>Places the HQs and takes the places that are kept free. Where the same hills leave no fair room it moves the HQs, which costs far less than another Map.</summary>
     private static bool TryPlaceHqs(MapDraft draft, MapRandom random, out MapFailure failure)
     {
-        int tries = draft.NeedsClosed ? SiteTries : 1;
-        do
+        (int Missing, int[] Hqs, ReservedPlace[] Places)? best = null;
+        failure = MapFailure.None;
+        for (int tries = draft.NeedsClosed ? SiteTries : 1; tries > 0; tries--)
         {
             draft.ReleaseAll();
             if (!HqPlacement.TryPlace(draft, random, out failure))
             {
-                return false;
+                break;
+            }
+
+            if (PlaceReservation.TryPlace(draft, random, out failure) && (best == null || draft.MissingClosed < best.Value.Missing))
+            {
+                if (draft.MissingClosed == 0)
+                {
+                    return true;
+                }
+
+                best = (draft.MissingClosed, [.. draft.HqCells], [.. draft.Reserved]);
             }
         }
-        while (!PlaceReservation.TryPlace(draft, random, out failure) && --tries > 0);
 
-        return failure == MapFailure.None;
+        if (best is not { } found)
+        {
+            return false;
+        }
+
+        draft.SetHqs(found.Hqs);
+        draft.ReleaseAll();
+        draft.Reserve(found.Places);
+        failure = MapFailure.None;
+        return true;
     }
 
     public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules) => Generate(settings, seed, rules, isLastResort: false);
@@ -144,7 +163,8 @@ public static class MapGenerator
     {
         bool hasClosed = rules.Reserved.Any(places => places.IsClosed);
         int calm = isLastResort ? MostCalm : hasClosed ? SimMath.Min(MostCalm, attempt / TriesForClosed) : 0;
-        MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random))
+        MapSettings grown = rules.Grown(settings);
+        MapDraft draft = new(grown, rules, MapOutline.Rasterize(grown, rules, random))
         {
             // All of them in the first quarter of the tries, two thirds of the ground in the next, and then a third.
             ClosedPerMille = 1000 * SimMath.Max(1, 3 - (attempt * 4 / budget)) / 3,

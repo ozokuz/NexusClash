@@ -92,13 +92,17 @@ public sealed record MatchModeRecord
     /// <summary>The Glades; null when there are none.</summary>
     public GladesRecord? Glades { get; init; }
 
+    /// <summary>How much more ground its Maps have for each Side beyond two (<see cref="MapGeneration.MapGenerationRules.GroundPerMoreSidePercent"/>).</summary>
+    public int GroundPerMoreSidePercent { get; init; }
+
     /// <summary>How Bots play the mode when it is won on the Market; null when they fight.</summary>
     public BusinessBotRecord? BusinessBot { get; init; }
 
-    /// <summary><paramref name="rules"/> for a Map this mode is played on: with the places it keeps free for something. The same ones when it needs none.</summary>
+    /// <summary><paramref name="rules"/> for a Map this mode is played on: with its places that are kept free for something and its ground for more Sides.</summary>
     public MapGeneration.MapGenerationRules ApplyTo(MapGeneration.MapGenerationRules rules)
     {
         System.ArgumentNullException.ThrowIfNull(rules);
+        rules = rules with { GroundPerMoreSidePercent = GroundPerMoreSidePercent };
         if (Events == null && Glades == null)
         {
             return rules;
