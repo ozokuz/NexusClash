@@ -71,6 +71,9 @@ public sealed partial class MarketPanelView : Node
     }
 
     /// <summary>Shows the Market in <paramref name="match"/>'s views from now on.</summary>
+    /// <summary>Knows whether the key that takes the keys counts now.</summary>
+    public HumanPlayerInput? PlayerInput { get; set; }
+
     public void Bind(MatchController? match)
     {
         _match = match;
@@ -148,30 +151,31 @@ public sealed partial class MarketPanelView : Node
         {
             _goodPanel.StopTyping();
         }
-        else if (@event is InputEventKey { Pressed: true } key && HandleKey(key.Keycode, key.ShiftPressed, key.Echo))
+        else if (@event is InputEventKey or InputEventMouseButton && @event.IsPressed()
+            && HandleKey(Binding.Of(@event), ControlBindings.Current.IsHeld(GameActions.AddModifier, @event), @event.IsEcho()))
         {
             GetViewport().SetInputAsHandled();
         }
     }
 
     /// <summary>
-    /// What <paramref name="key"/> does on the Market; false when it is no key of the Market's. M takes the keys and gives them back.
-    /// Then Up and Down pick a Good, Left sells and Right buys one of it, or ten with Shift, and Enter goes to its lines.
+    /// What <paramref name="press"/> does on the Market; false when it is nothing of the Market's. <see cref="GameActions.ToggleMarket"/> takes the keys and gives them back.
+    /// Then Up and Down pick a Good, Left sells and Right buys one of it, or ten with <paramref name="addHeld"/>, and Enter goes to its lines.
     /// </summary>
-    public bool HandleKey(Key key, bool shiftHeld, bool isEcho = false)
+    public bool HandleKey(Binding press, bool addHeld, bool isEcho = false)
     {
         if (_goodPanel.IsTyping)
         {
             // Everything else is for the field. Enter starts the line and is done with it.
-            if (key == Key.Escape)
+            if (press == Key.Escape)
             {
                 _goodPanel.StopTyping();
             }
 
-            return key == Key.Escape;
+            return press == Key.Escape;
         }
 
-        if (key == ControlBindings.ToggleMarket && !isEcho)
+        if (!isEcho && ControlBindings.Current.Has(GameActions.ToggleMarket, press) && PlayerInput?.IsLive(GameActions.ToggleMarket) != false)
         {
             if (_hasKeys)
             {
@@ -191,8 +195,8 @@ public sealed partial class MarketPanelView : Node
             return false;
         }
 
-        int amount = shiftHeld ? MarketGoodPanel.Many : MarketGoodPanel.Few;
-        switch (key)
+        int amount = addHeld ? MarketGoodPanel.Many : MarketGoodPanel.Few;
+        switch (press.Key)
         {
             case Key.Up:
                 PickNext(-1);

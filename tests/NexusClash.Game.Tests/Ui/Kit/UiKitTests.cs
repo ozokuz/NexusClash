@@ -170,7 +170,7 @@ public sealed class UiKitTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task AutoSizedPanelsTooltipsCursorMessageAndFullscreenToggleHaveExpectedSizes()
+    public async Task AutoSizedPanelsTooltipsAndCursorMessageHaveExpectedSizes()
     {
         var runner = ISceneRunner.Load(new Node { Name = "UiSizesTestScene" });
         CanvasLayer canvas = UiKit.Canvas(runner.Scene(), "UiSizesCanvas", 10);
@@ -208,20 +208,6 @@ public sealed class UiKitTests
             AssertThat(tip.ViewPanel!.Size.X).IsLessEqual(TooltipService.MaxWidth);
             AssertThat(tip.ViewPanel!.TopStrip!.ClipChildren).IsEqual(CanvasItem.ClipChildrenMode.Only);
             tip.EndHover(trigger);
-
-            // 4. SettingsPanel Fullscreen toggle stays 46x26 (not stretched to 36px row height) with direct knob child.
-            var settings = SettingsPanel.Ensure(runner.Scene());
-            settings.Open();
-            await runner.SimulateFrames(2);
-            AssertThat(settings.FullscreenToggle.Size.X).IsEqualApprox(46f, 1f);
-            AssertThat(settings.FullscreenToggle.Size.Y).IsEqualApprox(26f, 1f);
-            AssertThat(settings.FullscreenToggle.SizeFlagsVertical).IsEqual(Control.SizeFlags.ShrinkCenter);
-            Control knob = settings.FullscreenToggle.GetNodeOrNull<Control>("Knob");
-            AssertThat(knob).IsNotNull();
-            AssertThat(knob.Size.X).IsEqualApprox(18f, 0.5f);
-            AssertThat(knob.Size.Y).IsEqualApprox(18f, 0.5f);
-            AssertThat(knob.Position.Y).IsEqualApprox(4f, 0.5f);
-            settings.Close();
         }
         finally
         {

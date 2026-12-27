@@ -174,18 +174,15 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventKey key && key.Pressed && !key.Echo)
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
         {
-            if (key.Keycode == Key.Escape)
-            {
-                HandleEscapePressed();
-                GetViewport()?.SetInputAsHandled();
-            }
-            else if (key.Keycode == Key.F3)
-            {
-                ToggleDebugMenu();
-                GetViewport()?.SetInputAsHandled();
-            }
+            HandleEscapePressed();
+            GetViewport()?.SetInputAsHandled();
+        }
+        else if (ControlBindings.Current.IsPress(GameActions.ToggleDebugMenu, @event))
+        {
+            ToggleDebugMenu();
+            GetViewport()?.SetInputAsHandled();
         }
     }
 
@@ -238,7 +235,7 @@ public sealed partial class MatchFlowController : CanvasLayer
 
         if (SettingsPanel.Find(this) is SettingsPanel settings && settings.IsOpen)
         {
-            settings.Close();
+            settings.GoBack();
             return;
         }
 
@@ -274,7 +271,7 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        if (_currentScreen == MatchFlowScreen.Playing && _playerInput?.CancelAim() == true)
+        if (_currentScreen == MatchFlowScreen.Playing && _playerInput?.StepBack() == true)
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             return;
@@ -573,6 +570,10 @@ public sealed partial class MatchFlowController : CanvasLayer
         _defeatScreen.Root.Visible = next == MatchFlowScreen.Defeat;
         _interruptedScreen.Root.Visible = next == MatchFlowScreen.Interrupted;
         RefreshPauseCard();
+        if (_pauseMenu.ResumeButton.IsVisibleInTree())
+        {
+            _pauseMenu.ResumeButton.GrabFocus();
+        }
 
         if (applyTimeScale)
         {

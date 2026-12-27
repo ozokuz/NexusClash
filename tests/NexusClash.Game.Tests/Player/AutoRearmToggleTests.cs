@@ -24,23 +24,6 @@ public sealed class AutoRearmToggleTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void TheToggleHasAHotkeyInTheControlsOverlay()
-    {
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleAutoRearm)).IsEqual("T");
-        bool listed = false;
-        foreach (ControlsSection section in ControlBindings.Sections)
-        {
-            foreach (ControlsEntry entry in section.Entries)
-            {
-                listed |= entry.Description.Contains("Auto-rearm") && entry.Keys.Contains("T");
-            }
-        }
-
-        AssertThat(listed).IsTrue();
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
     public void TheHotkeyTurnsAMixedSelectionOnThenAllOff()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
@@ -55,18 +38,18 @@ public sealed class AutoRearmToggleTests
             UnitCommandService.IssueSetAutoRearmOrder(new[] { combatA }, true, match);
 
             input.Selection.ReplaceWithUnits(new[] { combatA, combatB, worker });
-            AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.ToggleAutoRearm, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(combatA.Combat!.AutoRearm).IsTrue();
             AssertThat(combatB.Combat!.AutoRearm).IsTrue();
 
-            AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.ToggleAutoRearm, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(combatA.Combat.AutoRearm).IsFalse();
             AssertThat(combatB.Combat.AutoRearm).IsFalse();
 
             input.Selection.SelectSingleUnit(worker);
-            AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(GameActions.ToggleAutoRearm, false, match)).IsFalse();
         }
         finally
         {

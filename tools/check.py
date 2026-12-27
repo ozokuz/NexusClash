@@ -65,6 +65,42 @@ PASCAL_CS_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*$")
 ASSET_SUFFIXES = {".tscn", ".tres", ".png", ".svg", ".webp", ".gdshader", ".shader"}
 ROOT_NAMESPACE_RE = re.compile(r"<RootNamespace>\s*([\w.]+)\s*</RootNamespace>")
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+([\w.]+)", re.MULTILINE)
+RAW_INPUT_RE = re.compile(
+    r"(?<![\w.])(?:Godot\.)?(?P<name>Key\.[A-Z]\w*|MouseButton\.[A-Z]\w*|MouseButtonMask\.\w+)(?!\w)"
+    r"|(?P<call>\bInputMap\b|\bInput\.(?:Is\w*(?:Key|Action|MouseButton)\w*Pressed|GetVector|GetAxis)\b"
+    r"|\.(?:Shift|Ctrl|Alt|Meta)Pressed\b)"
+)
+"""A key or button named in code, or a device asked past the player's bindings."""
+FIXED_INPUTS = {"Key.None", "Key.Escape", "MouseButton.Left", "MouseButton.Right"}
+"""What no player can rebind, so any file may name it."""
+_DIALOG_KEYS = {"Key.Up", "Key.Down", "Key.Left", "Key.Right", "Key.Enter", "Key.KpEnter"}
+_GAME = "src/NexusClash.Game/Game"
+DIALOG_INPUTS = {
+    f"{_GAME}/Ui/Dialogs/Controls/ControlsGuide.cs": _DIALOG_KEYS
+    | {"MouseButton.WheelUp", "MouseButton.WheelDown"},
+    f"{_GAME}/Ui/Hud/Market/MarketPanelView.cs": _DIALOG_KEYS,
+    f"{_GAME}/Ui/Hud/Research/ResearchScreen.Keys.cs": _DIALOG_KEYS,
+    f"{_GAME}/Ui/Screens/Title/FactionPickerView.cs": _DIALOG_KEYS | {"Key.Pageup", "Key.Pagedown"},
+    f"{_GAME}/Ui/Screens/Title/JoinMatchDialog.cs": _DIALOG_KEYS,
+}
+"""Dialogs and screens that move by the arrows and Enter, and the guide that tells of them."""
+BINDING_FILES = {
+    f"{_GAME}/Player/{name}.cs"
+    for name in ("Binding", "ControlBindings", "GameActions", "KeyboardLayout")
+}
+"""The table of actions and what reads the devices for it: the only files that name any input."""
+KEY_NAME_RE = re.compile(
+    r"\b(?:WASD|Ctrl|Alt|F(?:[1-9]|1[0-2]))\b|\b(?:[Mm]iddle|[Ss]ide) mouse\b|\bMMB\b"
+    r"|\bShift\s?[+-]|\b(?:[Pp]ress|[Hh]old|[Tt]ap|[Uu]se)\s(?:the\s)?(?:[A-Z]|Shift|Space|Tab|Home)\b(?!')"
+    r"|^(?:[A-Z]|Shift|Space|Home)$|\s\((?:[B-HJ-Z]|Shift|Space|Tab|Home)\)"
+)
+"""A key that the player can rebind, written out in a text."""
+CODE_TEXT_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+AUTHORED_TEXT_RE = re.compile(
+    r"^(?:text|placeholder_text|tooltip_text|\w*(?:Text|Description|Body|Hint|Answer))"
+    r' = (?:Array\[String\]\(\[|PackedStringArray\()?"((?:[^"\\]|\\.)*)"',
+    re.MULTILINE,
+)
 SLOW_STAGE_SECONDS = 120
 STAMPS_DIR = "nexusclash-check-stamps"
 """The folder under the git common directory holding one `<tree>.json` stamp per passing run."""
@@ -325,6 +361,62 @@ def _check_csharp_file(project: Project, relative_path: str) -> bool:
     return passed
 
 
+def check_raw_input(relative_paths: list[str]) -> bool:
+    """Keep keys and buttons out of the game code: the table has what the player can rebind."""
+    print("Checking that only the table of actions names keys and buttons", flush=True)
+    passed = True
+    for relative_path in relative_paths:
+        path = ROOT / relative_path
+        if (
+            not relative_path.startswith(f"{_GAME}/")
+            or not relative_path.endswith(".cs")
+            or relative_path in BINDING_FILES
+            or not path.is_file()
+        ):
+            continue
+        allowed = FIXED_INPUTS | DIALOG_INPUTS.get(relative_path, set())
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            for match in RAW_INPUT_RE.finditer(line.split("//")[0]):
+                if match["name"] not in allowed:
+                    print(
+                        f"{relative_path}:{lineno}: '{match.group(0)}' is no fixed input; "
+                        "add an action to GameActions and ask ControlBindings"
+                    )
+                    passed = False
+    return passed
+
+
+def check_key_names(relative_paths: list[str]) -> bool:
+    """Keep the names of keys out of what the player reads: they are wrong once one is rebound."""
+    print("Checking that no text names a key by hand", flush=True)
+    passed = True
+    for relative_path in relative_paths:
+        path = ROOT / relative_path
+        is_code = relative_path.endswith(".cs")
+        if (
+            not relative_path.startswith(f"{_GAME}/")
+            or not (is_code or relative_path.endswith((".tscn", ".tres")))
+            or relative_path in BINDING_FILES
+            or not path.is_file()
+        ):
+            continue
+        content = path.read_text(encoding="utf-8")
+        for text in (CODE_TEXT_RE if is_code else AUTHORED_TEXT_RE).finditer(content):
+            line_start = content.rfind("\n", 0, text.start()) + 1
+            if is_code and "//" in content[line_start : text.start()]:
+                continue
+            # A lone letter in code is a name or a format, not a key cap.
+            name = KEY_NAME_RE.search(text[1])
+            if name and not (is_code and len(text[1]) == 1):
+                lineno = content.count("\n", 0, text.start()) + 1
+                print(
+                    f"{relative_path}:{lineno}: '{name.group(0)}' names a key; write "
+                    "{key:<id of its action>} and show it with UiKeyedText or KeyText.Fill"
+                )
+                passed = False
+    return passed
+
+
 def build_test_projects(godot_tests: bool) -> bool:
     """Build what the later stages test, one project after another: they share their obj folders."""
     commands = build_commands("all" if godot_tests else "simulation")
@@ -531,6 +623,14 @@ def main() -> int:
         (
             "C# standards",
             lambda: check_csharp_standards(projects) if projects is not None else False,
+        ),
+        (
+            "raw input",
+            lambda: check_raw_input(relative_paths) if relative_paths is not None else False,
+        ),
+        (
+            "key names",
+            lambda: check_key_names(relative_paths) if relative_paths is not None else False,
         ),
         ("shipped numbers", lambda: check_shipped_data(ROOT)),
     ]

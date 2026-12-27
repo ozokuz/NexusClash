@@ -35,6 +35,8 @@ public sealed partial class BorderViews : MultiMeshInstance3D
         {
             _matchController.ViewUpdated += Draw;
         }
+
+        SidePaletteResource.Default.ColoursChanged += Recolour;
     }
 
     public override void _ExitTree()
@@ -42,6 +44,17 @@ public sealed partial class BorderViews : MultiMeshInstance3D
         if (_matchController != null)
         {
             _matchController.ViewUpdated -= Draw;
+        }
+
+        SidePaletteResource.Default.ColoursChanged -= Recolour;
+    }
+
+    private void Recolour()
+    {
+        Shown = [];
+        if (_matchController?.LastView is MatchView view)
+        {
+            Draw(view);
         }
     }
 

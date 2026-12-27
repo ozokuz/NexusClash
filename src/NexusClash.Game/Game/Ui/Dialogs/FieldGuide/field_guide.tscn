@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Dialogs/FieldGuide/FieldGuide.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
 
 [node name="FieldGuide" type="CanvasLayer" node_paths=PackedStringArray("_screen", "_card", "_title", "_body", "_pageCount", "_screenshot", "_previous", "_next", "_closeButton")]
 process_mode = 3
@@ -93,12 +94,14 @@ theme_type_variation = &"PageTitleLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="PageBody" type="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy"]
+[node name="PageBody" type="RichTextLabel" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PageBodyLabel"
-vertical_alignment = 1
-autowrap_mode = 3
+theme_type_variation = &"KeyedTextPage"
+script = ExtResource("keyed")
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="PageNavigation" type="HBoxContainer" parent="FieldGuideScreen/Center/Card/Margin/Content"]
 layout_mode = 2

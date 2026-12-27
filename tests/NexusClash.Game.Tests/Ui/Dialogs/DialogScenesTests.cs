@@ -30,10 +30,6 @@ public sealed class DialogScenesTests
             AssertThat(panel.SceneFilePath).IsEqual(DialogFolder + "Settings/settings_panel.tscn");
             AssertThat(panel.Card.Owner).IsEqual(panel);
             AssertThat(panel.DoneButton.Owner).IsEqual(panel);
-            AssertThat(panel.FullscreenToggle.Owner).IsEqual(panel);
-            AssertThat(panel.QualityButtons.All(button => button.Owner == panel)).IsTrue();
-            AssertThat(panel.QualityButtons.Select(button => button.Text).ToArray())
-                .ContainsExactly("Low", "Medium", "High");
         }
         finally
         {

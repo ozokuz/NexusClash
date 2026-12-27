@@ -179,10 +179,10 @@ public sealed class CrewInputTests
         Building tower = Place(Elarans.ArcaneTower);
         Unit mage = SpawnMage();
         Select(mage);
-        _input.HandleRightClickTarget(_host, mage.GlobalPosition + new Vector3(1f, 0f, 1f), shiftHeld: false);
+        _input.HandleRightClickTarget(_host, mage.GlobalPosition + new Vector3(1f, 0f, 1f), addHeld: false);
         RightClick(tower, shift: true);
         _match.RunTicks(1);
-        _input.HandleRightClickTarget(_host, mage.GlobalPosition, shiftHeld: true);
+        _input.HandleRightClickTarget(_host, mage.GlobalPosition, addHeld: true);
 
         AssertThat(_refusals.Single()).IsEqual(UnitCommandService.QueueAfterLoopingOrderRefusal);
         AssertThat(RunUntil(() => InsideOf(tower) == 1)).IsTrue();
@@ -246,7 +246,7 @@ public sealed class CrewInputTests
 
     private void Refresh() => _panel.Refresh(_input.Selection, _match.GetSide(SideId.Cyan), _match);
 
-    private void RightClick(Building building, bool shift = false) => _input.HandleRightClickTarget(building, building.GlobalPosition, shiftHeld: shift);
+    private void RightClick(Building building, bool shift = false) => _input.HandleRightClickTarget(building, building.GlobalPosition, addHeld: shift);
 
     private bool IsInside(EntityId id) => _match.Simulation!.UnitsInside.Any(unit => unit.Id == id);
 

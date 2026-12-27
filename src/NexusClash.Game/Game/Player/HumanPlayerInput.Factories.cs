@@ -1,7 +1,5 @@
-using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
-using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Lan;
 
 namespace NexusClash.Player;
@@ -25,34 +23,13 @@ public sealed partial class HumanPlayerInput
         return building.ProductionBuilding;
     }
 
-    /// <summary>Queues the Unit <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Unit.</summary>
-    private bool QueueUnitOnSelectedFactory(Key key, MatchController match)
+    /// <summary>Queues the Unit in <paramref name="place"/> among those <paramref name="factory"/> makes; false when it makes no such Unit.</summary>
+    private bool QueueUnitOn(ProductionBuilding factory, int place, MatchController match) =>
+        IsReadyForOrders() && factory.ProducedIn(match) is var produced && place < produced.Count && factory.EnqueueUnit(produced[place], match);
+
+    private bool TogglePauseOn(ProductionBuilding factory, MatchController match)
     {
-        var lan = LanSession.From(this);
-        if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
-        {
-            return false;
-        }
-
-        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.ProducedIn(match), out DefinitionId type))
-        {
-            return false;
-        }
-
-        return factory.EnqueueUnit(type, match);
-    }
-
-    private bool TogglePauseOnSelectedFactory(MatchController match)
-    {
-        var lan = LanSession.From(this);
-        if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
-        {
-            return false;
-        }
-
-        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null)
+        if (!IsReadyForOrders())
         {
             return false;
         }
@@ -60,4 +37,7 @@ public sealed partial class HumanPlayerInput
         factory.TogglePaused(match);
         return true;
     }
+
+    /// <summary>False while a LAN match still waits for its players.</summary>
+    private bool IsReadyForOrders() => LanSession.From(this) is not { IsLanMatch: true, IsGameplayReady: false };
 }

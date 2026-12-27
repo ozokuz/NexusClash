@@ -67,7 +67,7 @@ public sealed partial class ArenaHudController
     private void PlaceOnceAroundMarket()
     {
         Control list = _market.Panel;
-        _notice.Lift = _ticker.Panel.Visible ? _ticker.Panel.Size.Y + MarketGap : 0f;
+        PlaceInputMode();
         MoveTo(_idleFinderRoot, list.Visible
             ? new Vector2(_topLeftButtons.Position.X + _topLeftButtons.GetCombinedMinimumSize().X + MarketGap, _topLeftButtons.Position.Y)
             : _idleFinderSpot);

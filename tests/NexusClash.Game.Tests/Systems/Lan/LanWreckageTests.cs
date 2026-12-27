@@ -92,7 +92,7 @@ public sealed class LanWreckageTests
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         input.Selection.SelectSingleUnit(drawn!);
-        input.HandleRightClickTarget(piles.Visuals[pile].HitBody, piles.Visuals[pile].GlobalPosition, shiftHeld: false);
+        input.HandleRightClickTarget(piles.Visuals[pile].HitBody, piles.Visuals[pile].GlobalPosition, addHeld: false);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.GatherPile);
         AssertThat(received.Target).IsEqual(pile);

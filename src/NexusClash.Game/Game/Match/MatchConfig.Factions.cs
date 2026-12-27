@@ -56,7 +56,7 @@ public sealed partial class MatchConfig
         List<DefinitionId> buildable = [];
         foreach (DefinitionId id in PlayedFactionOf(side).Buildings)
         {
-            if (Buildings.Find(id) is { Buildable: true } building && (building.Group != BuildGroup.Glades || Glades != GladeAmount.Off))
+            if (IsBuildable(id))
             {
                 buildable.Add(id);
             }
@@ -64,6 +64,22 @@ public sealed partial class MatchConfig
 
         return buildable;
     }
+
+    /// <summary>Whether <see cref="BuildMenuOf"/> has anything for <paramref name="side"/>, without making it: cheap enough for every frame.</summary>
+    public bool HasBuildMenu(SideId side)
+    {
+        foreach (DefinitionId id in PlayedFactionOf(side).Buildings)
+        {
+            if (IsBuildable(id))
+            {
+                return true;
+            }
+        }
+
+        return Roads != null;
+    }
+
+    private bool IsBuildable(DefinitionId id) => Buildings.Find(id) is { Buildable: true } building && (building.Group != BuildGroup.Glades || Glades != GladeAmount.Off);
 
     /// <summary>What <paramref name="side"/> can place, with the road tools of a mode that has roads, and the keys that pick it.</summary>
     public BuildMenu BuildMenuOf(SideId side)

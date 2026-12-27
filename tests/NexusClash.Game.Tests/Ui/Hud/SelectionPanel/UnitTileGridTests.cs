@@ -91,12 +91,12 @@ public sealed class UnitTileGridTests
             input.Selection.ReplaceWithUnits(new List<Unit> { worker, combatA, combatB });
             view.Refresh(input.Selection, side, match);
 
-            view.Tiles.Tile(1).Click(shiftHeld: true);
+            view.Tiles.Tile(1).Click(addHeld: true);
             AssertThat(input.Selection.SelectedUnits.Count).IsEqual(2);
             AssertThat(new List<Unit>(input.Selection.SelectedUnits).Contains(combatA)).IsFalse();
             AssertThat(view.Tiles.TileCount).IsEqual(2);
 
-            view.Tiles.Tile(1).Click(shiftHeld: false);
+            view.Tiles.Tile(1).Click(addHeld: false);
             AssertThat(input.Selection.SelectedUnits.Count).IsEqual(1);
             AssertThat(input.Selection.SelectedUnits[0]).IsSame(combatB);
         }

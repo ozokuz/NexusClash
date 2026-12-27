@@ -74,13 +74,13 @@ public sealed class LanRetrainTests
         AssertThat(guest.TryGetUnit(worker, out Unit? drawn)).IsTrue();
         AssertThat(guest.TryGetBuilding(yard, out Building? drawnYard)).IsTrue();
         input.Selection.SelectSingleUnit(drawn!);
-        input.HandleHotkey(Key.Key1, shiftHeld: false, guest, ctrlHeld: true);
+        input.HandleHotkey(Key.Key1, addHeld: false, guest, attackMoveHeld: true);
 
         // The Guest's own click sends the Host the Order.
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         panel.RetrainButtons.Single(button => button.Type == UnitIds.CombatRobot).Button.InvokeClick();
-        input.HandleRightClickTarget(drawnYard, drawnYard!.GlobalPosition, shiftHeld: false);
+        input.HandleRightClickTarget(drawnYard, drawnYard!.GlobalPosition, addHeld: false);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.Retrain);
         AssertThat(received.Target).IsEqual(yard);
@@ -91,7 +91,7 @@ public sealed class LanRetrainTests
         input._Process(0.0);
         AssertThat(guest.TryGetUnit(worker, out _)).IsFalse();
         AssertThat(input.Selection.HasUnitSelection).IsFalse();
-        AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, guest)).IsFalse();
+        AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, guest)).IsFalse();
         input.Selection.SelectSingleBuilding(drawnYard);
         AssertThat(panel.DetailsLabel.Text).Contains("Inside 1/2");
         SideState side = guest.GetSide(SideId.Orange);
@@ -102,7 +102,7 @@ public sealed class LanRetrainTests
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, after);
         AssertThat(guest.TryGetUnit(worker, out Unit? fighter)).IsTrue();
         AssertThat(fighter!.Type).IsEqual(UnitIds.CombatRobot);
-        AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, guest)).IsTrue();
+        AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, guest)).IsTrue();
         AssertThat(input.Selection.SelectedUnitIds.ToArray()).IsEqual(new[] { worker });
     }
 

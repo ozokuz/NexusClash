@@ -48,6 +48,7 @@ internal static class UiTestHelper
         {
             settings.UseSettingsPath(previousPath);
             settings.Reload();
+            settings.ApplyAll();
             DeleteUserFile(testPath);
         }
     }

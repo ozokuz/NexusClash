@@ -49,7 +49,7 @@ public sealed class OrderQueueTests
 
             foreach (Vector3 point in points)
             {
-                input.HandleRightClickTarget(root, point, shiftHeld: true);
+                input.HandleRightClickTarget(root, point, addHeld: true);
             }
             match.RunTicks(1);
 
@@ -81,12 +81,12 @@ public sealed class OrderQueueTests
             input.Selection.SelectSingleUnit(worker);
             Vector3[] points = ThreePointsNear(match, worker.GlobalPosition);
 
-            input.HandleRightClickTarget(root, points[0], shiftHeld: true);
-            input.HandleRightClickTarget(root, points[1], shiftHeld: true);
+            input.HandleRightClickTarget(root, points[0], addHeld: true);
+            input.HandleRightClickTarget(root, points[1], addHeld: true);
             match.RunTicks(1);
             AssertThat(worker.SimulationState!.Queue.Count).IsEqual(1);
 
-            input.HandleRightClickTarget(root, points[2], shiftHeld: false);
+            input.HandleRightClickTarget(root, points[2], addHeld: false);
             match.RunTicks(1);
             AssertThat(worker.SimulationState!.Queue.Count).IsEqual(0);
         }
@@ -120,10 +120,10 @@ public sealed class OrderQueueTests
 
             // A Worker already working a Station refuses a queued Order after it.
             input.Selection.SelectSingleUnit(gatherer);
-            input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: false);
+            input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, addHeld: false);
             match.RunTicks(1);
             AssertThat(gatherer.Worker!.AssignedStation).IsSame(station);
-            input.HandleRightClickTarget(root, points[0], shiftHeld: true);
+            input.HandleRightClickTarget(root, points[0], addHeld: true);
             match.RunTicks(1);
             AssertThat(gatherer.SimulationState!.Queue.Count).IsEqual(0);
             AssertThat(gatherer.Worker.AssignedStation).IsSame(station);
@@ -131,12 +131,12 @@ public sealed class OrderQueueTests
 
             // Assign to Station can be queued last, but nothing after it.
             input.Selection.SelectSingleUnit(queuer);
-            input.HandleRightClickTarget(root, points[1], shiftHeld: true);
-            input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: true);
+            input.HandleRightClickTarget(root, points[1], addHeld: true);
+            input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, addHeld: true);
             match.RunTicks(1);
             AssertThat(queuer.SimulationState!.Queue.Count).IsEqual(1);
             AssertThat(queuer.SimulationState!.Queue.Entries[0].Kind).IsEqual(UnitOrderKind.AssignWorker);
-            input.HandleRightClickTarget(root, points[2], shiftHeld: true);
+            input.HandleRightClickTarget(root, points[2], addHeld: true);
             match.RunTicks(1);
             AssertThat(queuer.SimulationState!.Queue.Count).IsEqual(1);
             AssertThat(refusedAtCursor.Count).IsEqual(2);
@@ -165,11 +165,11 @@ public sealed class OrderQueueTests
             Unit combat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
             input.Selection.SelectSingleUnit(combat);
             Vector3[] points = ThreePointsNear(match, combat.GlobalPosition);
-            input.HandleRightClickTarget(root, points[2], shiftHeld: false);
+            input.HandleRightClickTarget(root, points[2], addHeld: false);
             match.RunTicks(1);
             AssertThat(combat.Mover!.IsMoving).IsTrue();
 
-            AssertThat(input.HandleHotkey(ControlBindings.RearmCombatUnits, shiftHeld: true, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.RearmCombatUnits, addHeld: true, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(combat.SimulationState!.Queue.Count).IsEqual(1);
             AssertThat(combat.SimulationState!.Queue.Entries[0].Kind).IsEqual(UnitOrderKind.Rearm);

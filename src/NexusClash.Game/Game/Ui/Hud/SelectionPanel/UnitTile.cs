@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Units;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -13,7 +14,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>
 /// One Unit's tile on the multi-Unit Info card, authored in unit_tile.tscn: the Unit's icon
 /// with mini bars for HP, Magazine (Combat units) and Cargo (Workers), plus the Auto-rearm
-/// indicator (the Good its weapon fires), shown while a Combat unit has Auto-rearm on. A click selects only this Unit; a Shift+click removes it.
+/// indicator (the Good its weapon fires), shown while a Combat unit has Auto-rearm on. A click selects only this Unit; one with <see cref="GameActions.AddModifier"/> held removes it.
 /// </summary>
 public sealed partial class UnitTile : Button
 {
@@ -33,7 +34,7 @@ public sealed partial class UnitTile : Button
     private float _magazineFraction;
     private float _cargoFraction;
 
-    /// <summary>Raised with this tile and whether Shift was held when it was clicked.</summary>
+    /// <summary>Raised with this tile and whether <see cref="GameActions.AddModifier"/> was held when it was clicked.</summary>
     public event Action<UnitTile, bool>? Clicked;
 
     /// <summary>The bound Unit's id; none when unbound.</summary>
@@ -47,20 +48,20 @@ public sealed partial class UnitTile : Button
 
     public override void _Ready()
     {
-        Pressed += () => Click(Input.IsKeyPressed(Key.Shift));
+        Pressed += () => Click(ControlBindings.Current.IsHeld(GameActions.AddModifier));
         UiKit.AddTooltip(this, () => new TooltipContent
         {
             Title = _unitName,
-            Body = "Click to select only this Unit.\nShift+click to remove it from the selection."
+            Body = $"Click to select only this Unit.{(ControlBindings.Current.Label(GameActions.AddModifier) is { Length: > 0 } key ? $"\n{key}+click to remove it from the selection." : string.Empty)}"
         });
     }
 
-    /// <summary>Clicks the tile as the player would, with or without Shift held.</summary>
-    public void Click(bool shiftHeld)
+    /// <summary>Clicks the tile as the player would, with or without <see cref="GameActions.AddModifier"/> held.</summary>
+    public void Click(bool addHeld)
     {
         if (!_unitId.IsNone)
         {
-            Clicked?.Invoke(this, shiftHeld);
+            Clicked?.Invoke(this, addHeld);
         }
     }
 

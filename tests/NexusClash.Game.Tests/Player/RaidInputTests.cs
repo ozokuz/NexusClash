@@ -65,11 +65,11 @@ public sealed class RaidInputTests
         _input.Selection.SelectSingleUnit(raider);
         AssertThat(_input.RaidHintFor(mill, mill.GlobalPosition)).IsEqual($"Alt+right-click to rob the {mill.DisplayName}");
 
-        _input.HandleRightClickTarget(mill, mill.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(mill, mill.GlobalPosition, addHeld: false);
         _match.RunTicks(1);
         AssertThat(_match.Simulation!.GetUnit(raider.Id).Weapon!.Order).IsEqual(CombatOrder.Attacking);
 
-        _input.HandleRightClickTarget(mill, mill.GlobalPosition, shiftHeld: false, altHeld: true);
+        _input.HandleRightClickTarget(mill, mill.GlobalPosition, addHeld: false, otherHeld: true);
         AssertThat(RunUntil(() => _match.Simulation.GetUnit(raider.Id).Stolen != null)).IsTrue();
         _match.RunTicks(1);
         AssertThat(raider.CarriedLoad!.Good!.Value).IsEqual(_planks);
@@ -106,7 +106,7 @@ public sealed class RaidInputTests
         _input.Selection.SelectSingleUnit(fighter);
         AssertThat(_input.PileHintFor(crate)).Contains("Right-click to pick up 3 Planks");
 
-        _input.HandleRightClickTarget(crate.HitBody, crate.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(crate.HitBody, crate.GlobalPosition, addHeld: false);
         AssertThat(RunUntil(() => _match.Simulation.GetUnit(fighter.Id).Stolen != null)).IsTrue();
         AssertThat(_refusals).IsEmpty();
     }

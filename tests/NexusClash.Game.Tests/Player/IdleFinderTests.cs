@@ -16,7 +16,7 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Player;
 
-/// <summary>I cycles through Idle Units one at a time and centers the camera; Shift+I selects all of them.</summary>
+/// <summary>The Idle finder's key cycles through Idle Units one at a time and centers the camera; adding selects all of them.</summary>
 [TestSuite]
 public sealed class IdleFinderTests
 {
@@ -37,19 +37,19 @@ public sealed class IdleFinderTests
             RtsCameraController camera = arena.CameraController;
             (Unit a, Unit b) = SpawnTwoIdleCombatRobots(match);
 
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.FindIdleUnits, addHeld: false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(selection.SelectedUnits.Count).IsEqual(1);
             AssertThat(selection.SelectedUnits[0]).IsEqual(a);
             AssertThat(camera.FocusPoint.X).IsEqualApprox(a.GlobalPosition.X, 0.01f);
             AssertThat(camera.FocusPoint.Z).IsEqualApprox(a.GlobalPosition.Z, 0.01f);
 
-            input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match);
+            input.HandleHotkey(GameActions.FindIdleUnits, addHeld: false, match);
             match.RunTicks(1);
             AssertThat(selection.SelectedUnits[0]).IsEqual(b);
             AssertThat(camera.FocusPoint.X).IsEqualApprox(b.GlobalPosition.X, 0.01f);
 
-            input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match);
+            input.HandleHotkey(GameActions.FindIdleUnits, addHeld: false, match);
             match.RunTicks(1);
             AssertThat(selection.SelectedUnits[0]).IsEqual(a);
         }
@@ -75,7 +75,7 @@ public sealed class IdleFinderTests
             SelectionManager selection = input.Selection;
             (Unit a, Unit b) = SpawnTwoIdleCombatRobots(match);
 
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: true, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.FindIdleUnits, addHeld: true, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(selection.SelectedUnits.Count).IsEqual(2);
             AssertThat(selection.SelectedUnits.Contains(a)).IsTrue();
@@ -103,9 +103,9 @@ public sealed class IdleFinderTests
             KeepStartingUnitsBusy(match);
             input.Selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
 
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(GameActions.FindIdleUnits, addHeld: false, match)).IsFalse();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: true, match)).IsFalse();
+            AssertThat(input.HandleHotkey(GameActions.FindIdleUnits, addHeld: true, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.Selection.SelectedUnits.Count).IsEqual(1);
         }

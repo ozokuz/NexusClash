@@ -80,12 +80,7 @@ public sealed partial class SelectionPanelView
         button.Name = $"Choice_{number}";
         _choiceRow.AddChild(button);
         button.Text = text;
-        Key key = ControlBindings.ChoiceKey(number);
-        if (button.Badge is UiHotkeyBadge badge)
-        {
-            badge.Visible = key != Key.None;
-            badge.Key = key != Key.None ? ControlBindings.KeyLabel(key) : string.Empty;
-        }
+        button.Badge?.ShowAction(GameActions.OfChoice(number));
 
         if (!CostOfChoice(number).IsEmpty)
         {

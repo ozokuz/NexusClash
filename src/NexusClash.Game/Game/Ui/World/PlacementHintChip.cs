@@ -2,6 +2,7 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Player;
 using NexusClash.Ui.Kit;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Match;
@@ -30,7 +31,7 @@ public sealed partial class PlacementHintChip : Node
     [Export] private Label _actionLabel = null!;
     [Export] private Control _line = null!;
     [Export] private Control _keys = null!;
-    [Export] private Label _firstKeyLabel = null!;
+    [Export] private UiHotkeyBadge _firstKeyBadge = null!;
     [Export] private Label _firstKeyMeaningLabel = null!;
     [Export] private Label _detailLabel = null!;
     private string _buildingName = string.Empty;
@@ -42,7 +43,7 @@ public sealed partial class PlacementHintChip : Node
     public string BuildingName => _buildingName;
     public string ActionText => _detailLabel.Text.Length > 0 ? $"{_actionLabel.Text} · {_detailLabel.Text}" : _actionLabel.Text;
     public Color ActionColor => _actionLabel != null ? _actionLabel.GetThemeColor("font_color") : Colors.Transparent;
-    public string PlainText => $"Placing {_buildingName} · {ActionText} · Shift keep placing · Esc cancel";
+    public string PlainText => $"Placing {_buildingName} · {ActionText} · {_firstKeyBadge.Key} {_firstKeyMeaningLabel.Text} · {FixedInputs.Escape} cancel";
 
     /// <summary>Adds the authored placement hint chip (placement_hint_chip.tscn), hidden.</summary>
     public static PlacementHintChip Create(Node parent, string name = "PlacementHint")
@@ -66,7 +67,7 @@ public sealed partial class PlacementHintChip : Node
 
         UiKit.SetText(_buildingNameLabel, _buildingName);
 
-        ShowFirstKey("Shift", "keep placing");
+        ShowFirstKey(GameActions.AddModifier, "keep placing");
         bool waiting = _missingGoods.Length > 0;
         UiKit.SetText(_placingPrefixLabel, isMove ? "Moving" : "Placing");
         UiKit.SetText(_actionLabel, isMove ? MoveText : setsStake ? StakeText : waiting ? $"waiting for {_missingGoods}" : ReadyText);
@@ -88,7 +89,7 @@ public sealed partial class PlacementHintChip : Node
         _buildingName = tool;
         _missingGoods = missing;
         UiKit.SetText(_buildingNameLabel, tool);
-        ShowFirstKey("R", "turn at the other corner");
+        ShowFirstKey(GameActions.RotatePlacement, "turn at the other corner");
         UiKit.SetText(_actionLabel, missing.Length > 0 ? $"needs {missing} more" : DrawText);
         UiKit.SetText(_detailLabel, road);
         _detailLabel.Visible = road.Length > 0;
@@ -100,13 +101,21 @@ public sealed partial class PlacementHintChip : Node
     public void ShowCartTool(string tool, string how, string effect)
     {
         ShowRoad(tool, string.Empty, effect);
-        ShowFirstKey("RMB", "put it down");
+        _firstKeyBadge.Key = FixedInputs.RightClick;
+        _firstKeyBadge.Visible = true;
+        ShowFirstKeyMeaning("put it down");
         UiKit.SetText(_actionLabel, how);
     }
 
-    private void ShowFirstKey(string key, string meaning)
+    private void ShowFirstKey(GameAction action, string meaning)
     {
-        UiKit.SetText(_firstKeyLabel, key);
+        _firstKeyBadge.ShowAction(action);
+        ShowFirstKeyMeaning(meaning);
+    }
+
+    private void ShowFirstKeyMeaning(string meaning)
+    {
+        UiKit.SetActive(_firstKeyMeaningLabel, _firstKeyBadge.Visible);
         UiKit.SetText(_firstKeyMeaningLabel, meaning);
     }
 

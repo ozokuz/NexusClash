@@ -48,13 +48,11 @@ public sealed partial class AbilityButton : Node
         _ability = ability;
         Slot = slot;
         _icon.Texture = ability.Icon;
-        Key key = ControlBindings.AbilityKey(slot);
-        _badge.Visible = key != Key.None;
-        _badge.Key = key != Key.None ? ControlBindings.KeyLabel(key) : string.Empty;
-        UiKit.AddTooltip(_button, new TooltipContent
+        _badge.ShowAction(GameActions.OfAbility(slot));
+        UiKit.AddTooltip(_button, () => new TooltipContent
         {
             Title = ability.DisplayName,
-            Hotkey = key != Key.None ? ControlBindings.KeyLabel(key) : null,
+            Hotkey = ControlBindings.Current.Label(GameActions.OfAbility(slot)),
             Body = $"{ability.Describe(pace)}\n{KindText(ability)}",
         });
     }

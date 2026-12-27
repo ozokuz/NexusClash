@@ -35,8 +35,8 @@ public sealed class UnitCatalogTests
     [TestCase]
     public void AUnitsQueueKeyIsThatOfItsPlaceInTheList()
     {
-        AssertThat(ControlBindings.QueueUnitKey(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.Z);
-        AssertThat(ControlBindings.QueueUnitKey(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.X);
+        AssertThat(GameActions.For(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot], GameActions.QueueUnit)).IsSame(GameActions.QueueWorker);
+        AssertThat(GameActions.For(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot], GameActions.QueueUnit)).IsSame(GameActions.QueueCombatUnit);
     }
 
     [TestCase]

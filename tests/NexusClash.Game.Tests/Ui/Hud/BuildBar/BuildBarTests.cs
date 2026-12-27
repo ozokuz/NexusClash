@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -90,7 +91,6 @@ public sealed class BuildBarTests
                 BuildCard card = bar.Cards[i];
                 AssertThat(card.Type).IsEqual(buildables[i]);
                 AssertThat(card.Button.Name.ToString()).IsEqual($"BuildBtn_{buildables[i]}");
-                AssertThat(card.Badge.Key).IsEqual("1234567890"[i].ToString());
                 AssertThat(card.Preview.Texture).IsEqual(BuildPreviewSet.Get(buildables[i]));
                 AssertThat(card.CostRow).IsNotNull();
             }
@@ -151,26 +151,22 @@ public sealed class BuildBarTests
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(hud.PlacementHint.IsVisible).IsFalse();
 
-            // B then 1-7 pick/switch/cancel, Esc cancel, Shift keep placing, ignored while paused
+            // In building mode 1-7 pick/switch/cancel, Esc cancel, Shift keep placing, ignored while paused
             match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
+            input.HandleHotkey(GameActions.BuildingMode, false, match);
             AssertThat(input.HandleHotkey(Key.Key3, false, match)).IsTrue();
             AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.CrystalStation);
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
             AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.Turret);
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
 
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key1, false, match)).IsTrue();
             flow.HandleEscapePressed();
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(flow.IsPaused).IsFalse();
 
             flow.PauseMatch();
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key1, false, match)).IsFalse();
             AssertThat(placement.IsPlacing).IsFalse();
             flow.ResumeMatch();
@@ -181,7 +177,7 @@ public sealed class BuildBarTests
             BuildCard metalCard = bar.CardFor(BuildingIds.MetalFactory)!;
             TooltipContent? tip = metalCard.Tooltip.GetContent();
             AssertThat(tip!.Title).IsEqual("Metal Factory");
-            AssertThat(tip.Hotkey).IsEqual("B 4");
+            AssertThat(tip.Hotkey).IsEqual("4");
             AssertThat(tip.Warning).IsEqual($"Need {metalCost.Ore} more Ore");
 
             match.AddGoods(SideId.Cyan, ShippedGoods.Ore, metalCost.Ore);
@@ -240,7 +236,7 @@ public sealed class BuildBarTests
                 (longCombined with { Environment = world, Factions = [new(faction.Id), new(faction.Id)] }).ApplyTo(config, MatchConfig.LoadDefaultRules());
                 IReadOnlyList<BuildPage> pages = config.BuildMenuOf(SideId.Cyan).Pages;
                 string[] titles = [.. pages.Select(page => page.Title)];
-                if (pages.Count > ControlBindings.PickBuilding.Length || titles.Any(title => title.Length == 0 || title.Any(char.IsDigit)))
+                if (pages.Count > GameActions.PickBuilding.Count || titles.Any(title => title.Length == 0 || title.Any(char.IsDigit)))
                 {
                     wrong.Add($"{faction.Id} in {world}: {string.Join(", ", pages.Select(page => $"{page.Title} {page.Buildings.Count}"))}");
                 }
@@ -250,10 +246,10 @@ public sealed class BuildBarTests
         AssertThat(string.Join("\n", wrong)).IsEmpty();
     }
 
-    /// <summary>Short Economy has more buildings than there are keys, so B is followed by the number of a page.</summary>
+    /// <summary>Short Economy has more buildings than there are keys, so in building mode a page comes first, and Escape goes back one step at a time.</summary>
     [TestCase]
     [RequireGodotRuntime]
-    public void WithMoreBuildingsThanKeysBThenAPageThenAKeyPicksOne()
+    public void WithMoreBuildingsThanKeysAPageComesFirstAndEscapeStepsBack()
     {
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
@@ -269,23 +265,75 @@ public sealed class BuildBarTests
             string[] keys = card.Tooltip.GetContent()!.Hotkey!.Split(' ');
             AssertThat(keys.Length).IsEqual(3);
 
-            AssertThat(input.HandleHotkey(ControlBindings.BuildMenu, false, match)).IsTrue();
+            UiHotkeyBadge tab = UiTestHelper.FindAllOfType<UiHotkeyBadge>(bar.Tabs[bar.Tabs.Count - 1])[0];
+            AssertThat(tab.Visible || card.Badge.Visible).IsFalse();
+            AssertThat(nav.Hud.InputMode.ModeText).IsEqual("Combat mode");
+
+            AssertThat(input.HandleHotkey(GameActions.BuildingMode, false, match)).IsTrue();
+            AssertThat(nav.Hud.InputMode.ModeText).IsEqual("Building mode");
+            AssertThat(tab.Visible && !card.Badge.Visible).IsTrue();
             AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(keys[1]), false, match)).IsTrue();
             AssertThat(card.Button.Visible).IsTrue();
+            AssertThat(!tab.Visible && card.Badge.Visible).IsTrue();
             AssertThat(bar.CardFor(BuildingIds.Hq)!.Button.Visible).IsFalse();
             AssertThat(nav.Arena.PlacementController.IsPlacing).IsFalse();
             AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(keys[2]), false, match)).IsTrue();
             AssertThat(nav.Arena.PlacementController.ActiveBuildingType).IsEqual(glassworks);
+            AssertThat(card.Tooltip.GetContent()!.Hotkey).IsEqual(keys[2]);
 
-            // The page that shows doesn't matter to the keys.
+            MatchFlowController flow = nav.MatchFlow!;
+            flow.HandleEscapePressed();
+            AssertThat(nav.Arena.PlacementController.IsPlacing).IsFalse();
+            AssertThat(input.BuildKeys.OpenPage).IsNotNull();
+            flow.HandleEscapePressed();
+            AssertThat(input.BuildKeys).IsEqual(new BuildKeys(true, null));
+            flow.HandleEscapePressed();
+            AssertThat(input.BuildKeys.IsBuilding || flow.IsPaused).IsFalse();
+            flow.HandleEscapePressed();
+            AssertThat(flow.IsPaused).IsTrue();
+            flow.ResumeMatch();
+
+            // The page that shows doesn't matter to the keys of combat mode; in building mode a click opens it for the numbers.
             bar.Tabs[0].InvokeClick();
             AssertThat(bar.CardFor(BuildingIds.Hq)!.Button.Visible).IsTrue();
             AssertThat(card.Tooltip.GetContent()!.Hotkey).IsEqual(string.Join(' ', keys));
+            input.ToggleBuildingMode();
+            bar.Tabs[0].InvokeClick();
+            AssertThat(input.BuildKeys.OpenPage).IsEqual(0);
         }
         finally
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
             TestSceneRoutes.Reset();
+        }
+    }
+
+    /// <summary>A click on the HUD must not take the keys along: Tab, Space and Enter would else go to the button.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task TheModeKeyReachesTheGameAfterAClickOnTheHud()
+    {
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
+        try
+        {
+            await nav.ToSignal(nav.GetTree(), SceneTree.SignalName.ProcessFrame);
+            Viewport viewport = nav.GetViewport();
+            UiButton button = nav.Hud!.BuildBar.Cards[0].Button;
+            Vector2 at = button.GetGlobalRect().GetCenter();
+            viewport.PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, inLocalCoords: true);
+            foreach (bool pressed in new[] { true, false })
+            {
+                viewport.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = pressed, Position = at, GlobalPosition = at }, inLocalCoords: true);
+            }
+
+            AssertThat(nav.PlacementController.IsPlacing).IsTrue();
+            AssertThat(viewport.GuiGetFocusOwner()).IsNull();
+            viewport.PushInput(new InputEventKey { Keycode = Key.Tab, PhysicalKeycode = Key.Tab, Pressed = true });
+            AssertThat(nav.PlayerInput.BuildKeys.IsBuilding).IsTrue();
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
     }
 }

@@ -45,9 +45,7 @@ public sealed partial class UnitQueueButton : Node
         _icon.Texture = UiIcons.Unit(unit);
         _name.Text = unit.DisplayName;
         _costRow.SetCost(default);
-        Key hotkey = ControlBindings.QueueUnitKey(Type, produced);
-        _badge.Visible = hotkey != Key.None;
-        _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
+        _badge.ShowAction(GameActions.For(Type, produced, GameActions.QueueUnit));
         _tooltip = tooltip;
         UiKit.AddTooltip(_button, tooltip!);
     }

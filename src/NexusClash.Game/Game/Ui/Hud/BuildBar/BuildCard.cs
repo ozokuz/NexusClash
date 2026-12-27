@@ -15,7 +15,7 @@ namespace NexusClash.Ui.Hud.BuildBar;
 
 /// <summary>
 /// One square card of the build bar, authored in build_card.tscn: the rendered preview,
-/// the B-digit hotkey badge, the live cost row and the teal ring while placing. The script binds
+/// the badge with the key that picks it now, the live cost row and the teal ring while placing. The script binds
 /// the card's building to the authored nodes and reports clicks.
 /// </summary>
 public sealed partial class BuildCard : Node
@@ -63,29 +63,26 @@ public sealed partial class BuildCard : Node
     public bool IsActive { get; private set; }
 
     /// <summary>Binds the card to a road tool, as <paramref name="tool"/> shows it.</summary>
-    public void Bind(DefinitionId type, RoadToolDefinition? tool, BuildMenu menu, Func<GoodAmounts?> available)
+    public void Bind(DefinitionId type, RoadToolDefinition? tool, Func<TooltipContent> tooltip)
     {
         Type = type;
-        Bind(tool?.Picture, tool?.DisplayName ?? string.Empty, menu, available);
+        Bind(tool?.Picture, tool?.DisplayName ?? string.Empty, tooltip);
     }
 
-    /// <summary>Binds the preview, last hotkey in <paramref name="menu"/> and tooltip of the card's building.</summary>
-    public void Bind(BuildingDefinition building, Texture2D? preview, BuildMenu menu, Func<GoodAmounts?> available)
+    /// <summary>Binds the preview and <paramref name="tooltip"/> of the card's building.</summary>
+    public void Bind(BuildingDefinition building, Texture2D? preview, Func<TooltipContent> tooltip)
     {
         Type = building.DefinitionId;
-        Bind(preview, building.DisplayName, menu, available);
+        Bind(preview, building.DisplayName, tooltip);
     }
 
-    private void Bind(Texture2D? texture, string name, BuildMenu menu, Func<GoodAmounts?> available)
+    private void Bind(Texture2D? texture, string name, Func<TooltipContent> tooltip)
     {
         _preview.Texture = texture;
         _preview.Visible = texture != null;
         _fallbackName.Visible = texture == null;
         _fallbackName.Text = name;
-        Key hotkey = menu.KeyOf(Type);
-        _badge.Visible = hotkey != Key.None;
-        _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
-        Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));
+        Tooltip = UiKit.AddTooltip(_button, tooltip);
     }
 
     /// <summary>Makes the card <paramref name="width"/> wide; a narrow one shows its cost smaller so that its cost still fits.</summary>

@@ -17,7 +17,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Carrying from the local player, in a Match mode without a Stockpile: a right-click on an own Construction site has the selected Workers
-/// bring what it lacks before they build, and Alt with a right-click has them carry Goods to a building, or away from a Station.
+/// bring what it lacks before they build, and <see cref="GameActions.OtherOrderModifier"/> with a right-click has them carry Goods to a building, or away from a Station.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -37,19 +37,19 @@ public sealed partial class HumanPlayerInput
         }
 
         return !building.IsUnderConstruction && TryFindEndsOfCarry(shown, out _, out EntityId from)
-            ? from.IsNone ? $"Alt+right-click to carry Goods to the {building.DisplayName}" : $"Alt+right-click to carry Goods away from the {building.DisplayName}"
+            ? OtherClickTo($"carry Goods {(from.IsNone ? "to" : "away from")} the {building.DisplayName}")
             : string.Empty;
     }
 
     /// <summary>Takes a right-click on the own <paramref name="building"/> as a Carry Order; false when it means something else.</summary>
-    private bool TryRightClickCarry(Building building, bool altHeld, bool queued)
+    private bool TryRightClickCarry(Building building, bool otherHeld, bool queued)
     {
         if (!GoodsLieInStores || building.Shown is not BuildingView shown || RefusalToGiveOrders() != null || CarriersOf(queued) is not { Count: > 0 } carriers)
         {
             return false;
         }
 
-        if (!altHeld && !LacksGoodsThereAre(shown))
+        if (!otherHeld && !LacksGoodsThereAre(shown))
         {
             return false;
         }

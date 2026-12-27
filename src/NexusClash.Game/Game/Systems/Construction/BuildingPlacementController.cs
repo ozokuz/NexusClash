@@ -18,8 +18,8 @@ namespace NexusClash.Systems.Construction;
 
 /// <summary>
 /// Manages the player's building placement preview, live validation feedback,
-/// left-click confirmation, Shift multi-place, and right-click / Esc cancellation.
-/// The ghost snaps to the Build grid cells under the cursor, turns a quarter with R and stands
+/// left-click confirmation, <see cref="GameActions.AddModifier"/> multi-place, and right-click / Esc cancellation.
+/// The ghost snaps to the Build grid cells under the cursor, turns a quarter with <see cref="GameActions.RotatePlacement"/> and stands
 /// over a local grid overlay tinting each cell free or blocked (ADR 0014).
 /// </summary>
 public sealed partial class BuildingPlacementController : Node
@@ -166,18 +166,10 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        if (@event is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
         {
-            if (keyEvent.Keycode == Key.Escape)
-            {
-                CancelPlacement();
-                GetViewport()?.SetInputAsHandled();
-            }
-            else if (keyEvent.Keycode == ControlBindings.RotatePlacement)
-            {
-                RotatePlacement();
-                GetViewport()?.SetInputAsHandled();
-            }
+            CancelPlacement();
+            GetViewport()?.SetInputAsHandled();
             return;
         }
 
@@ -216,7 +208,7 @@ public sealed partial class BuildingPlacementController : Node
                 }
                 else
                 {
-                    TryConfirmPlacement(mouseButton.Position, mouseButton.ShiftPressed);
+                    TryConfirmPlacement(mouseButton.Position, ControlBindings.Current.IsHeld(GameActions.AddModifier, mouseButton));
                 }
 
                 viewport?.SetInputAsHandled();
@@ -236,7 +228,7 @@ public sealed partial class BuildingPlacementController : Node
         }
     }
 
-    /// <summary>Turns the ghost a quarter turn and re-validates it where it stands (the R key).</summary>
+    /// <summary>Turns the ghost a quarter turn and re-validates it where it stands.</summary>
     public void RotatePlacement()
     {
         if (!_isPlacing)
@@ -381,7 +373,7 @@ public sealed partial class BuildingPlacementController : Node
 
     /// <summary>
     /// A placement click at <paramref name="groundPoint"/> (cursor at <paramref name="screenPos"/>),
-    /// as if the pointer were there; <paramref name="keepPlacing"/> = Shift held. For
+    /// as if the pointer were there; <paramref name="keepPlacing"/> = <see cref="GameActions.AddModifier"/> held. For
     /// verifiers; the game uses the mouse.
     /// </summary>
     public bool TryConfirmPlacementAt(Vector3 groundPoint, Vector2 screenPos, bool keepPlacing = false)
@@ -447,7 +439,7 @@ public sealed partial class BuildingPlacementController : Node
             NexusClashAudio.PlayCue(this, AudioCue.Build);
             if (keepPlacing)
             {
-                // Shift: stay in placement mode; the next preview update re-validates
+                // Keep placing: stay in placement mode; the next preview update re-validates
                 // (the spot just taken now reads "Blocked by building").
                 PlacementModeChanged?.Invoke(true, _activeBuildingType);
             }
@@ -473,7 +465,7 @@ public sealed partial class BuildingPlacementController : Node
 
     /// <summary>
     /// Applies the outcome of a LAN Guest's placement order, or of anyone's Order to set a stake or move a building, as the match gave it.
-    /// Accepted clears placement mode (unless Shift-kept); refused shows the cursor
+    /// Accepted clears placement mode (unless kept); refused shows the cursor
     /// reason, leaves the Stockpile intact, and keeps the placement preview active.
     /// </summary>
     public void ApplyPlacementOutcome(PlacementValidationResult result, bool keepPlacing)

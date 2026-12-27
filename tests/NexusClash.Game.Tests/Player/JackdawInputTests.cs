@@ -63,7 +63,7 @@ public sealed class JackdawInputTests
     public void HeSwingsToABuildingButNotToOpenGround()
     {
         Building factory = AddEnemy(_spot + new Vector3(0f, 0f, 6f), isFinished: true);
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         _input.ConfirmAim(null, _spot, Vector2.Zero);
         AssertThat(_refusals.Single()).IsEqual("Aim at a building in sight or a Cliff edge");
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.FirstCombat);
@@ -84,7 +84,7 @@ public sealed class JackdawInputTests
         Refresh();
         AssertThat(_panel.DetailsLabel.Text).Contains("On guard");
 
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         _input.ConfirmAim(site, default, Vector2.Zero);
         AssertThat(_refusals.Single()).IsEqual("Pick a finished building");
         _input.ConfirmAim(factory, default, Vector2.Zero);
@@ -107,9 +107,9 @@ public sealed class JackdawInputTests
         return _match.GetBuildings(SideId.Orange).Single(building => building.Id == id);
     }
 
-    private void Press(Key key)
+    private void Press(GameAction key)
     {
-        _input.HandleHotkey(key, shiftHeld: false, _match);
+        _input.HandleHotkey(key, addHeld: false, _match);
         _match.RunTicks(2);
         Refresh();
     }

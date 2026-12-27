@@ -91,12 +91,12 @@ public sealed class BatteryInputTests
 
         _input.Selection.SelectSingleUnit(first);
         AssertThat(_input.RobotHintFor(friend)).StartsWith("Right-click to give");
-        _input.HandleRightClickTarget(friend, friend.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(friend, friend.GlobalPosition, addHeld: false);
         AssertThat(RunUntil(() => !Battery(friend).IsFlat)).IsTrue();
 
         _input.Selection.ReplaceWithUnits([first, second]);
         AssertThat(_input.RobotHintFor(enemy)).StartsWith("Alt+right-click to carry");
-        _input.HandleRightClickTarget(enemy, enemy.GlobalPosition, shiftHeld: false, altHeld: true);
+        _input.HandleRightClickTarget(enemy, enemy.GlobalPosition, addHeld: false, otherHeld: true);
         AssertThat(RunUntil(() => !_match.TryGetUnit(enemy.Id, out _))).IsTrue();
         AssertThat(_refusals).IsEmpty();
     }

@@ -96,7 +96,7 @@ public sealed class OrderQueueReplayTests
             Vector3[] points = OrderQueueTests.ThreePointsNear(match, worker.GlobalPosition);
             for (int i = 0; i < QueuedOrders; i++)
             {
-                nav.PlayerInput.HandleRightClickTarget(nav, points[i % points.Length], shiftHeld: true);
+                nav.PlayerInput.HandleRightClickTarget(nav, points[i % points.Length], addHeld: true);
             }
 
             while (match.CurrentTick < MatchSeconds * Second && !match.HasMatchEnded)

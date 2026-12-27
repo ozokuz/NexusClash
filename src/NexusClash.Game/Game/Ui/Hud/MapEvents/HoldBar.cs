@@ -25,6 +25,10 @@ public sealed partial class HoldBar : Control
         }
     }
 
+    public override void _EnterTree() => SidePaletteResource.Default.ColoursChanged += QueueRedraw;
+
+    public override void _ExitTree() => SidePaletteResource.Default.ColoursChanged -= QueueRedraw;
+
     public override void _Draw()
     {
         if (_hold is not HoldView hold)

@@ -5,8 +5,8 @@ using NexusClash.Entities;
 namespace NexusClash.Ui.World;
 
 /// <summary>
-/// Lightweight world-space health bar rendered over selected or damaged visible Units,
-/// Buildings, and Construction sites. Authored in world_health_bar.tscn and instanced at
+/// Lightweight world-space health bar rendered over visible Units, Buildings, and Construction sites
+/// that the player's <see cref="HealthBarRule"/> asks for. Authored in world_health_bar.tscn and instanced at
 /// each entity's HealthBarAnchor.
 /// </summary>
 public sealed partial class WorldHealthBar : Node3D
@@ -22,6 +22,7 @@ public sealed partial class WorldHealthBar : Node3D
     [Export] private float _barHeight = 0.16f;
     [Export] private float _borderPadding = 0.05f;
 
+    private GameSettings? _settings;
     private SideEntity? _entity;
     private float _barWidth = 1.3f;
     private bool _isVisible;
@@ -46,6 +47,8 @@ public sealed partial class WorldHealthBar : Node3D
     {
         return _barRoot != null && node != null && (node == _barRoot || _barRoot.IsAncestorOf(node));
     }
+
+    public override void _EnterTree() => _settings = GameSettings.From(this);
 
     public override void _Ready()
     {
@@ -137,13 +140,21 @@ public sealed partial class WorldHealthBar : Node3D
         return null;
     }
 
-    private static bool ShouldBeVisible(SideEntity? owner)
+    /// <summary>Whether <paramref name="settings"/> ask for a bar over <paramref name="owner"/>, once it is in sight.</summary>
+    public static bool IsAskedFor(SideEntity owner, GameSettings? settings) => settings?.HealthBars.Value switch
+    {
+        HealthBarRule.Always => true,
+        HealthBarRule.WhenSelected => owner.IsSelected,
+        _ => owner.IsSelected || owner.IsDamaged
+    };
+
+    private bool ShouldBeVisible(SideEntity? owner)
     {
         return owner != null
             && GodotObject.IsInstanceValid(owner)
             && owner.IsAlive
             && owner.IsVisibleToPlayer
-            && (owner.IsSelected || owner.IsDamaged)
+            && IsAskedFor(owner, _settings)
             && owner.Visible;
     }
 

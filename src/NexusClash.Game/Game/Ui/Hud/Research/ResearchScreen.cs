@@ -25,10 +25,10 @@ public sealed partial class ResearchScreen : PanelContainer
     [Export] private Container _tabsRoot = null!;
     [Export] private PackedScene _tabScene = null!;
     [Export] private UiButton _hallButton = null!;
-    [Export] private Label _keys = null!;
+    [Export] private UiKeyedText _keys = null!;
 
     /// <summary>What the keys do for whoever only reads this tree; the scene has what they do for its player.</summary>
-    private const string ReadersKeys = "Arrows: pick    Tab: next Side    Esc: close";
+    private const string ReadersKeys = "Arrows: pick    {key:research_next_side}: next Side    Esc: close";
 
     private readonly List<UiButton> _tabs = [];
     private string _playersKeys = string.Empty;
@@ -68,14 +68,14 @@ public sealed partial class ResearchScreen : PanelContainer
 
     public override void _Ready()
     {
-        _playersKeys = _keys.Text;
+        _playersKeys = _keys.Source;
         _board.Picked += number => Pick(number);
         _board.Resized += ShowAgain;
-        UiKit.AddTooltip(_details.QueueButton, new TooltipContent
+        UiKit.AddTooltip(_details.QueueButton, () => new TooltipContent
         {
             Title = "What comes next",
-            Hotkey = ControlBindings.KeyLabel(Key.Space),
-            Body = "Every hall that has finished takes the first of the queue. Move one with Shift and the left and right keys.",
+            Hotkey = ControlBindings.Current.Label(GameActions.QueueTechnology),
+            Body = KeyText.Fill("Every hall that has finished takes the first of the queue. Move one with {key:modifier_add} and the left and right arrow keys."),
         });
     }
 
@@ -116,6 +116,7 @@ public sealed partial class ResearchScreen : PanelContainer
         _hall = hall;
         _side = _match!.ControlledSide ?? _side;
         _isOpen = true;
+        AddToGroup(UiGroups.OpenResearch);
         HoldKeyboard(true);
         Refresh();
         Opened?.Invoke();
@@ -124,6 +125,7 @@ public sealed partial class ResearchScreen : PanelContainer
     public void Close()
     {
         _isOpen = false;
+        RemoveFromGroup(UiGroups.OpenResearch);
         _question = null;
         HoldKeyboard(false);
         UiKit.SetActive(this, false);
@@ -176,7 +178,7 @@ public sealed partial class ResearchScreen : PanelContainer
         UiKit.SetActive(_hallButton, halls.Length > 1);
         _hallButton.Text = $"Hall {Array.FindIndex(halls, each => each.Id == hall?.Id) + 1} of {halls.Length}";
         UiKit.SetText(_now, NowOf(tree, side.Research.Notes));
-        UiKit.SetText(_keys, isPlayer ? _playersKeys : ReadersKeys);
+        _keys.Source = isPlayer ? _playersKeys : ReadersKeys;
     }
 
     /// <summary>Connected in research_screen.tscn.</summary>

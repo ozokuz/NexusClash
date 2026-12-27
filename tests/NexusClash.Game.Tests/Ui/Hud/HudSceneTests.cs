@@ -1,3 +1,4 @@
+using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -41,7 +42,7 @@ public sealed class HudSceneTests
         }
 
         AssertThat(panels).ContainsExactly(
-            "FlowView", "StandstillSigns", "StockpileBar", "SpectatorPanel", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
+            "FlowView", "StandstillSigns", "StockpileBar", "SpectatorPanel", "InputMode", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
             "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "MarketPanel", "Ticker", "DealsPanel", "EffectsList", "RivalsPanel", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "EventCard", "GladeCard", "EventDeckPanel", "PeoplesPanel", "AssemblyCard", "ResearchScreen", "CursorMessage", "CursorHint", "NoticeLine", "HqAlertBanner", "TheftNotice", "NewsNotice", "BuyoutNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
     }
 
@@ -187,8 +188,8 @@ public sealed class HudSceneTests
                 AssertThat(factory.Slot(i).Name.ToString()).IsEqual($"Slot_{i}");
             }
 
-            AssertThat(factory.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual("Z");
-            AssertThat(factory.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual("X");
+            AssertThat(factory.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueWorker));
+            AssertThat(factory.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueCombatUnit));
             AssertThat(factory.ProductionPauseButton.Badge!.Key).IsEqual("P");
         }
         finally

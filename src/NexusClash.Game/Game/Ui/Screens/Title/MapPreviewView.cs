@@ -108,6 +108,10 @@ public sealed partial class MapPreviewView : Control
         }
     }
 
+    public override void _EnterTree() => SidePaletteResource.Default.ColoursChanged += QueueRedraw;
+
+    public override void _ExitTree() => SidePaletteResource.Default.ColoursChanged -= QueueRedraw;
+
     public override void _Process(double delta)
     {
         if (_task != null && _task.IsCompleted)
@@ -138,11 +142,11 @@ public sealed partial class MapPreviewView : Control
 
         foreach (System.Numerics.Vector3 extraHq in map.ExtraHqs)
         {
-            DrawHq(extraHq.ToGodot(), MapColor("enemy"), area, areaMin, areaSize, scale);
+            DrawHq(extraHq.ToGodot(), MinimapView.MarkerColor(this, isFriend: false), area, areaMin, areaSize, scale);
         }
 
-        DrawHq(map.GetHqPosition(SideId.Orange).ToGodot(), MapColor("enemy"), area, areaMin, areaSize, scale);
-        DrawHq(map.GetHqPosition(SideId.Cyan).ToGodot(), MapColor("player"), area, areaMin, areaSize, scale);
+        DrawHq(map.GetHqPosition(SideId.Orange).ToGodot(), MinimapView.MarkerColor(this, isFriend: false), area, areaMin, areaSize, scale);
+        DrawHq(map.GetHqPosition(SideId.Cyan).ToGodot(), MinimapView.MarkerColor(this, isFriend: true), area, areaMin, areaSize, scale);
     }
 
     private void DrawHq(Vector3 world, Color tint, Rect2 area, Vector2 areaMin, Vector2 areaSize, float scale)

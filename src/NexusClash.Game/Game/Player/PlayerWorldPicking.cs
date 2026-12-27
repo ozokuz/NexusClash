@@ -23,7 +23,7 @@ internal static class PlayerWorldPicking
         SideId? selectableSide,
         SelectionManager selection,
         Vector2 screenPos,
-        bool shiftHeld)
+        bool addHeld)
     {
         if (mainCamera == null)
         {
@@ -35,7 +35,7 @@ internal static class PlayerWorldPicking
             Unit? hitUnit = FindAncestor<Unit>(hitNode);
             if (hitUnit != null && hitUnit.IsAlive && IsSelectable(hitUnit, selectableSide))
             {
-                if (shiftHeld)
+                if (addHeld)
                 {
                     selection.ToggleUnit(hitUnit);
                 }
@@ -49,7 +49,7 @@ internal static class PlayerWorldPicking
             Building? hitBuilding = FindAncestor<Building>(hitNode);
             if (hitBuilding != null && hitBuilding.IsAlive && IsSelectable(hitBuilding, selectableSide))
             {
-                if (!shiftHeld)
+                if (!addHeld)
                 {
                     selection.SelectSingleBuilding(hitBuilding);
                 }
@@ -57,7 +57,7 @@ internal static class PlayerWorldPicking
             }
         }
 
-        if (!shiftHeld)
+        if (!addHeld)
         {
             selection.Clear();
         }
@@ -75,7 +75,7 @@ internal static class PlayerWorldPicking
         List<Unit> boxCandidates,
         Vector2 startScreenPos,
         Vector2 endScreenPos,
-        bool shiftHeld)
+        bool addHeld)
     {
         if (mainCamera == null)
         {
@@ -113,7 +113,7 @@ internal static class PlayerWorldPicking
             }
         }
 
-        if (shiftHeld)
+        if (addHeld)
         {
             selection.AddUnits(boxCandidates);
         }

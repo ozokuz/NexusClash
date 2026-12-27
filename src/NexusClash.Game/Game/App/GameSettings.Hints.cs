@@ -12,6 +12,11 @@ public sealed partial class GameSettings
 
     private readonly SortedSet<string> _seenHints = new(StringComparer.Ordinal);
 
+    public bool HasSeenAnyHint
+    {
+        get { EnsureLoaded(); return _seenHints.Count > 0; }
+    }
+
     public bool HasSeenHint(string hint)
     {
         EnsureLoaded();
@@ -33,6 +38,7 @@ public sealed partial class GameSettings
         EnsureLoaded();
         _seenHints.Clear();
         Save();
+        Changed?.Invoke();
     }
 
     private void ReadHints(ConfigFile cfg)
