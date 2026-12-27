@@ -66,7 +66,7 @@ public sealed partial class Match
     }
 
     /// <summary>Opens a closed Glade with <paramref name="content"/> in it from all sides, for a profiler that wants it awake.</summary>
-    internal void StageOpenGlade(EntityId glade, DefinitionId content)
+    public void StageOpenGlade(EntityId glade, DefinitionId content)
     {
         StageGlade(glade, content);
         GladeState closed = FindGlade(glade)!;

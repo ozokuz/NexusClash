@@ -14,7 +14,9 @@ a Guest that has a town, against the budget of 1 MiB a second; in the "storm" sc
 Guest rings the bell with too few places, some of its people are outside in the Storm, and Host and
 Guest must agree on every tick of it that both wrote down; in the "research" scenario the Guest
 studies, hears of its Breakthrough, goes one way at a fork and is refused the other, and Host and
-Guest must agree in the same way on all that it knows of both Sides' research. Every
+Guest must agree in the same way on all that it knows of both Sides' research; in the "glades"
+scenario the Guest answers a Glade and sells Goods at a Map event, and both must agree on all that
+it knows of Glades and events. Every
 scenario but "version" also checks that Host and Guest generated the same Map.
 """
 
@@ -75,6 +77,7 @@ def main() -> None:
             "long-combined",
             "storm",
             "research",
+            "glades",
         ],
     )
     parser.add_argument("--host-faction", default="blackquill", help='for the "factions" scenario')
@@ -156,7 +159,9 @@ def main() -> None:
             deadline = time.monotonic() + args.timeout
             try:
                 while time.monotonic() < deadline:
-                    if host_proc.poll() is not None and guest_proc.poll() is not None:
+                    codes = (host_proc.poll(), guest_proc.poll())
+                    # Once one of them failed the other would only wait for it.
+                    if None not in codes or any(codes):
                         break
                     time.sleep(0.25)
             finally:
@@ -209,7 +214,7 @@ def main() -> None:
             )
 
         print(f"[LanLoopback] Host and Guest generated the same Map ({host_map}).")
-        if args.scenario in ("storm", "research"):
+        if args.scenario in ("storm", "research", "glades"):
             shared = compare_accounts(host_result["accounts"], guest_result["accounts"])
             print(f"[LanLoopback] Host and Guest agree on all {shared} ticks both wrote down.")
         print(f"[LanLoopback] HOST PASS: {host_result.get('message')}")
