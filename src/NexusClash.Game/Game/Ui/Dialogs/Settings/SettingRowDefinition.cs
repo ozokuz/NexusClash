@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.App;
+using NexusClash.Player;
 
 namespace NexusClash.Ui.Dialogs.Settings;
 
@@ -12,8 +13,26 @@ public abstract record SettingRowDefinition(string Label, GameSetting? Setting)
     /// <summary>A line under the label; empty for none.</summary>
     public string Note { get; init; } = string.Empty;
 
+    /// <summary>The heading it stands under with those before and after it that have the same; empty for none.</summary>
+    public string Section { get; init; } = string.Empty;
+
+    public Texture2D? Icon { get; init; }
+
+    /// <summary>Rows that fold open under it.</summary>
+    public IReadOnlyList<SettingRowDefinition> Details { get; init; } = [];
+
     /// <summary>Whether the setting does anything now.</summary>
     public Func<bool> IsEnabled { get; init; } = () => true;
+
+    /// <summary>Whether it is as if the player never touched it.</summary>
+    public Func<bool> IsDefault { get; init; } = () => Setting?.IsDefault ?? true;
+
+    /// <summary>Back to the default.</summary>
+    public Action Reset { get; init; } = () => Setting?.Reset();
+
+    /// <summary>Whether a player who types <paramref name="text"/> looks for this. One letter is a key, as it is in half of all names.</summary>
+    public virtual bool IsFoundBy(string text) =>
+        text.Length > 1 && (Label.Contains(text, StringComparison.CurrentCultureIgnoreCase) || Section.Contains(text, StringComparison.CurrentCultureIgnoreCase));
 }
 
 /// <summary>A slider in percent.</summary>
@@ -35,7 +54,7 @@ public sealed record SwitchRow(string Label, SwitchSetting Switch) : SettingRowD
 /// <param name="Options">What it offers now, in words.</param>
 /// <param name="Picked">Which of them is set.</param>
 /// <param name="Pick">Sets one.</param>
-public sealed record ChoiceRow(string Label, GameSetting Setting, Func<IReadOnlyList<string>> Options, Func<int> Picked, Action<int> Pick) : SettingRowDefinition(Label, Setting)
+public sealed record ChoiceRow(string Label, GameSetting? Setting, Func<IReadOnlyList<string>> Options, Func<int> Picked, Action<int> Pick) : SettingRowDefinition(Label, Setting)
 {
     /// <summary>Whether the colours of the Sides show beside it.</summary>
     public bool ShowsSideColours { get; init; }
@@ -51,3 +70,12 @@ public sealed record ChoiceRow(string Label, GameSetting Setting, Func<IReadOnly
 
 /// <summary>A button that does something once.</summary>
 public sealed record ActionRow(string Label, string Button, Action Press) : SettingRowDefinition(Label, null);
+
+/// <summary>What does an action of the player. <see cref="BindingRow"/> draws it.</summary>
+public sealed record BindRow(GameAction Action, ControlBindings Bindings) : SettingRowDefinition(Action.Name, null)
+{
+    public override bool IsFoundBy(string text) =>
+        base.IsFoundBy(text) || Bindings.Of(Action).Any(binding => text.Length > 1
+            ? binding.Label.StartsWith(text, StringComparison.CurrentCultureIgnoreCase)
+            : binding.Label.Equals(text, StringComparison.CurrentCultureIgnoreCase));
+}

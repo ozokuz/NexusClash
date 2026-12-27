@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="KeyButton" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[editable path="."]

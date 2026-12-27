@@ -52,7 +52,7 @@ public sealed partial class RtsCameraController
         if (_isDragHeld)
         {
             // Scrolling up turns the view right.
-            ApplyRotationDelta(-steps * _scrollRotateDegrees);
+            ApplyRotationDelta(-steps * _scrollRotateDegrees * RotateFactor);
         }
         else
         {

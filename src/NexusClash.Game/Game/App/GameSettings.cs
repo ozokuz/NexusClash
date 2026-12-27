@@ -29,6 +29,7 @@ public sealed partial class GameSettings : Node
         AddVideo();
         AddAudio();
         AddGame();
+        AddCamera();
         AddQuickCast();
         _bindings.Changed += SaveBindings;
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Ui.Kit;
@@ -7,11 +8,18 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Dialogs.Settings;
 
 /// <summary>
-/// One row of the Settings screen, authored in setting_row.tscn: a label with a note, one of four controls, the value and a button back to the default.
+/// One row of the Settings screen, authored in setting_row.tscn: a label with a note, one of four controls, the value and a button back to the default,
+/// and before them one that folds its details open.
 /// Which control it shows follows from its <see cref="SettingRowDefinition"/>.
 /// </summary>
-public sealed partial class SettingRow : PanelContainer
+public sealed partial class SettingRow : SettingsLine
 {
+    public const string ScenePath = "res://Game/Ui/Dialogs/Settings/setting_row.tscn";
+    private const float IndentWidth = 18f;
+
+    [Export] private Control _indent = null!;
+    [Export] private UiButton _fold = null!;
+    [Export] private TextureRect _icon = null!;
     [Export] private Label _label = null!;
     [Export] private Label _note = null!;
     [Export] private HSlider _slider = null!;
@@ -29,16 +37,25 @@ public sealed partial class SettingRow : PanelContainer
     private bool _isDragging;
 
     public GameSetting? Setting => _definition.Setting;
-    public string LabelText => _label.Text;
+    /// <summary>Raised when the player folds the details open or shut; the page does it.</summary>
+    public event Action? FoldPressed;
+
+    public override string LabelText => _label.Text;
     public string ValueText => _value.Text;
     public HSlider Slider => _slider;
     public OptionButton Choice => _choice;
     public UiButton Switch => _switch;
     public UiButton Action => _action;
     public UiButton ResetButton => _reset;
+    public UiButton FoldButton => _fold;
 
-    /// <summary>What takes the keyboard here.</summary>
-    public Control Control => _definition switch
+    public override Control Control => IsEnabled || !_fold.Visible ? Setter : _fold;
+
+    public override IReadOnlyList<Control> Stops =>
+        [.. ((IEnumerable<Control>)[_fold, .. IsEnabled ? [Setter] : (Control[])[], _reset]).Where(stop => stop.Visible)];
+
+    /// <summary>What sets it.</summary>
+    private Control Setter => _definition switch
     {
         SliderRow => _slider,
         ChoiceRow => _choice,
@@ -46,12 +63,13 @@ public sealed partial class SettingRow : PanelContainer
         _ => _action
     };
 
-    /// <summary>Whether the keyboard can stop here.</summary>
-    public bool IsEnabled => Control.FocusMode != FocusModeEnum.None;
+    /// <summary>Whether the setting does anything now.</summary>
+    public bool IsEnabled => Setter.FocusMode != FocusModeEnum.None;
 
     /// <summary>Shows <paramref name="definition"/> from now on.</summary>
     /// <param name="change">Runs each change the player makes.</param>
-    public void Bind(SettingRowDefinition definition, Action<Action> change)
+    /// <param name="depth">Under how many others it is folded.</param>
+    public void Bind(SettingRowDefinition definition, Action<Action> change, int depth)
     {
         _definition = definition;
         _change = change;
@@ -60,8 +78,14 @@ public sealed partial class SettingRow : PanelContainer
         _note.Visible = definition.Note.Length > 0;
         foreach (Control control in new Control[] { _slider, _choice, _switch, _action })
         {
-            control.Visible = control == Control;
+            control.Visible = control == Setter;
         }
+
+        _indent.Visible = depth > 0;
+        _indent.CustomMinimumSize = new Vector2(depth * IndentWidth, 0f);
+        _icon.Visible = definition.Icon != null;
+        _icon.Texture = definition.Icon;
+        _fold.Visible = definition.Details.Count > 0;
 
         _colours.Visible = definition is ChoiceRow { ShowsSideColours: true };
         _value.Visible = !_colours.Visible;
@@ -81,10 +105,10 @@ public sealed partial class SettingRow : PanelContainer
     }
 
     /// <summary>Shows what is set now.</summary>
-    public void Refresh()
+    public override void Refresh()
     {
         bool isEnabled = _definition.IsEnabled();
-        Control.FocusMode = isEnabled ? FocusModeEnum.All : FocusModeEnum.None;
+        Setter.FocusMode = isEnabled ? FocusModeEnum.All : FocusModeEnum.None;
         switch (_definition)
         {
             case SliderRow slider:
@@ -109,7 +133,7 @@ public sealed partial class SettingRow : PanelContainer
         }
 
         // The keyboard goes back to the control when the button it was on goes away.
-        bool canReset = Setting is { IsDefault: false };
+        bool canReset = _definition is not ActionRow && !_definition.IsDefault();
         if (!canReset && _reset.HasFocus())
         {
             Control.GrabFocus();
@@ -117,6 +141,9 @@ public sealed partial class SettingRow : PanelContainer
 
         UiKit.SetActive(_reset, canReset);
     }
+
+    /// <summary>Says whether the details show.</summary>
+    public void ShowFold(bool isOpen) => _fold.Text = isOpen ? "–" : "+";
 
     private void ShowPercent(double percent) => UiKit.SetText(_value, $"{percent:0}%");
 
@@ -208,10 +235,14 @@ public sealed partial class SettingRow : PanelContainer
     private void OnResetPressed()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        _change(() => Setting?.Reset());
+        _change(_definition.Reset);
     }
 
-    /// <summary>Marks the row while the keyboard is on it.</summary>
-    private void OnFocusChanged() =>
-        ThemeTypeVariation = Control.HasFocus(ignoreHiddenFocus: true) || _reset.HasFocus(ignoreHiddenFocus: true) ? UiStyles.ListRowMarked : UiStyles.ListRow;
+    private void OnFoldPressed()
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        FoldPressed?.Invoke();
+    }
+
+    private void OnFocusChanged() => ShowMark(Stops.Any(stop => stop.HasFocus(ignoreHiddenFocus: true)));
 }

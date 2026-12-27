@@ -35,13 +35,16 @@ public sealed partial class SettingsPanel : CanvasLayer
     [Export] private ScrollContainer _scroll = null!;
     /// <summary>In the order of <see cref="SettingsTab"/>, as the pages are.</summary>
     [Export] private UiButton[] _tabButtons = [];
-    [Export] private VBoxContainer[] _pages = [];
+    [Export] private SettingsPage[] _pages = [];
+    /// <summary>For the Controls tab, which is far longer than the others.</summary>
+    [Export] private Control _searchRow = null!;
+    [Export] private LineEdit _search = null!;
+    [Export] private Label _nothingFound = null!;
     [Export] private UiButton _resetTabButton = null!;
     [Export] private UiButton _doneButton = null!;
     [Export] private KeepWindowPrompt _keepPrompt = null!;
-    [Export] private PackedScene _rowScene = null!;
+    [Export] private BindingPrompt _bindingPrompt = null!;
 
-    private readonly Dictionary<SettingsTab, List<SettingRow>> _rows = [];
     private GameSettings? _settings;
     private Control? _focusBefore;
     private bool _isOpen;
@@ -55,17 +58,32 @@ public sealed partial class SettingsPanel : CanvasLayer
     public UiButton ResetTabButton => _resetTabButton;
     public UiButton DoneButton => _doneButton;
     public KeepWindowPrompt KeepPrompt => _keepPrompt;
+    public BindingPrompt BindingPrompt => _bindingPrompt;
+    public LineEdit SearchField => _search;
 
     /// <summary>Returns the scene's panel, instancing settings_panel.tscn under <paramref name="parent"/> the first time.</summary>
     public static SettingsPanel Ensure(Node parent) => UiGroups.Ensure<SettingsPanel>(parent, UiGroups.SettingsPanel, ScenePath);
 
     public UiButton TabButton(SettingsTab tab) => _tabButtons[(int)tab];
 
-    /// <summary>The rows of <paramref name="tab"/> from top to bottom.</summary>
-    public IReadOnlyList<SettingRow> RowsOf(SettingsTab tab) => _rows[tab];
+    /// <summary>The page of <paramref name="tab"/>, with its rows.</summary>
+    public SettingsPage PageOf(SettingsTab tab)
+    {
+        SettingsPage page = _pages[(int)tab];
+        if (!page.IsFilled && _settings != null)
+        {
+            page.Fill(SettingsRows.Of(tab, _settings), Change, _bindingPrompt);
+            page.Arranged += LinkFocus;
+        }
+
+        return page;
+    }
+
+    /// <summary>The rows of <paramref name="tab"/> that set something with a control of their own, from top to bottom.</summary>
+    public IReadOnlyList<SettingRow> RowsOf(SettingsTab tab) => [.. PageOf(tab).Lines.OfType<SettingRow>()];
 
     /// <summary>The row that sets <paramref name="setting"/>.</summary>
-    public SettingRow RowOf(GameSetting setting) => _rows.Values.SelectMany(rows => rows).First(row => row.Setting == setting);
+    public SettingRow RowOf(GameSetting setting) => Enum.GetValues<SettingsTab>().SelectMany(RowsOf).First(row => row.Setting == setting);
 
     public override void _EnterTree()
     {
@@ -74,24 +92,21 @@ public sealed partial class SettingsPanel : CanvasLayer
         {
             _settings = settings;
             _settings.Changed += Refresh;
+            _settings.Bindings.Changed += Refresh;
         }
     }
 
     public override void _Ready()
     {
         _keepPrompt.Answered += EndTrial;
+        _bindingPrompt.Opened += () => LetKeyboardIn(false);
+        _bindingPrompt.Closed += (row, place) =>
+        {
+            LetKeyboardIn(true);
+            row.TakeFocus(place);
+        };
         foreach (SettingsTab tab in Enum.GetValues<SettingsTab>())
         {
-            _rows[tab] = [];
-            foreach (SettingRowDefinition definition in _settings == null ? [] : SettingsRows.Of(tab, _settings))
-            {
-                SettingRow row = _rowScene.Instantiate<SettingRow>();
-                row.Name = definition.Label.Replace(" ", string.Empty, StringComparison.Ordinal);
-                _pages[(int)tab].AddChild(row);
-                row.Bind(definition, Change);
-                _rows[tab].Add(row);
-            }
-
             TabButton(tab).Pressed += () => ShowTab(tab, withSound: true);
         }
 
@@ -104,15 +119,27 @@ public sealed partial class SettingsPanel : CanvasLayer
         if (_settings != null)
         {
             _settings.Changed -= Refresh;
+            _settings.Bindings.Changed -= Refresh;
             _settings.EndTrial(keepsWindow: false);
             _settings = null;
         }
     }
 
-    /// <summary>The arrows beside each other in the tabs go to the next one.</summary>
+    /// <summary>The arrows beside each other in the tabs go to the next one, and long pages have keys of their own.</summary>
     public override void _Input(InputEvent @event)
     {
-        if (!_isOpen || _keepPrompt.IsOpen || !TabButton(Tab).HasFocus())
+        if (!_isOpen || _keepPrompt.IsOpen || _bindingPrompt.IsOpen || ControlsOverlay.IsOpenIn(this))
+        {
+            return;
+        }
+
+        if (HandlePageKey(@event))
+        {
+            GetViewport()?.SetInputAsHandled();
+            return;
+        }
+
+        if (!TabButton(Tab).HasFocus())
         {
             return;
         }
@@ -155,12 +182,16 @@ public sealed partial class SettingsPanel : CanvasLayer
     public void Open() => SetOpen(true);
     public void Close() => SetOpen(false);
 
-    /// <summary>What Esc does: puts a changed window back, or closes the screen.</summary>
+    /// <summary>What Esc does: puts a changed window back, leaves a key as it is, or closes the screen.</summary>
     public void GoBack()
     {
         if (_keepPrompt.IsOpen)
         {
             _keepPrompt.Answer(false);
+        }
+        else if (_bindingPrompt.IsOpen)
+        {
+            _bindingPrompt.Cancel();
         }
         else
         {
@@ -176,6 +207,9 @@ public sealed partial class SettingsPanel : CanvasLayer
         }
 
         Tab = tab;
+        PageOf(tab);
+        _searchRow.Visible = tab == SettingsTab.Controls;
+        SearchFor(string.Empty);
         for (int i = 0; i < _pages.Length; i++)
         {
             bool isShown = i == (int)tab;
@@ -202,11 +236,13 @@ public sealed partial class SettingsPanel : CanvasLayer
         if (open)
         {
             _focusBefore = GetViewport()?.GuiGetFocusOwner();
+            SearchFor(string.Empty);
             Refresh();
         }
         else
         {
             _keepPrompt.Answer(false);
+            _bindingPrompt.Cancel();
         }
 
         _screenRoot.Visible = open;
@@ -230,7 +266,7 @@ public sealed partial class SettingsPanel : CanvasLayer
         change();
         if (_settings.IsWindowTried)
         {
-            _center.FocusBehaviorRecursive = Control.FocusBehaviorRecursiveEnum.Disabled;
+            LetKeyboardIn(false);
             _keepPrompt.Open();
         }
         else
@@ -239,9 +275,47 @@ public sealed partial class SettingsPanel : CanvasLayer
         }
     }
 
+    /// <summary>Takes the keyboard from everything under a question, or gives it back.</summary>
+    private void LetKeyboardIn(bool isFree) =>
+        _center.FocusBehaviorRecursive = isFree ? Control.FocusBehaviorRecursiveEnum.Inherited : Control.FocusBehaviorRecursiveEnum.Disabled;
+
+    /// <summary>Page up and down on a long page, and Escape in the search, which first empties it. False for anything else.</summary>
+    private bool HandlePageKey(InputEvent input)
+    {
+        int turn = input.IsActionPressed("ui_page_down", allowEcho: true) ? 1 : input.IsActionPressed("ui_page_up", allowEcho: true) ? -1 : 0;
+        if (turn != 0)
+        {
+            return PageOf(Tab).TurnPage(turn);
+        }
+
+        if (!_search.HasFocus() || _search.Text.Length == 0 || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+        {
+            return false;
+        }
+
+        SearchFor(string.Empty);
+        return true;
+    }
+
+    private void SearchFor(string text)
+    {
+        if (_search.Text != text)
+        {
+            _search.Text = text;
+        }
+
+        SettingsPage page = PageOf(Tab);
+        if (page.Search != text)
+        {
+            page.Search = text;
+        }
+
+        _nothingFound.Visible = page.ShownLines.Count == 0;
+    }
+
     private void EndTrial(bool keeps)
     {
-        _center.FocusBehaviorRecursive = Control.FocusBehaviorRecursiveEnum.Inherited;
+        LetKeyboardIn(true);
         _settings?.EndTrial(keeps);
         Refresh();
         if (_isOpen)
@@ -257,12 +331,9 @@ public sealed partial class SettingsPanel : CanvasLayer
             return;
         }
 
-        foreach (SettingRow row in _rows.Values.SelectMany(rows => rows))
-        {
-            row.Refresh();
-        }
-
-        _resetTabButton.Interactable = _rows[Tab].Any(row => row.Setting is { IsDefault: false });
+        SettingsPage page = PageOf(Tab);
+        page.Refresh();
+        _resetTabButton.Interactable = !page.IsDefault;
         _resetTabButton.FocusMode = _resetTabButton.Interactable ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
         LinkFocus();
     }
@@ -272,34 +343,24 @@ public sealed partial class SettingsPanel : CanvasLayer
     {
         Control above = TabButton(Tab);
         Stay(above, Side.Top);
-        foreach (SettingRow row in _rows[Tab].Where(row => row.IsEnabled))
+        if (_searchRow.Visible)
         {
-            Link(above, row.Control);
-            Stay(row.Control, Side.Left);
-            row.Control.FocusNeighborRight = row.Control.GetPathTo(row.ResetButton.Visible ? row.ResetButton : row.Control);
-            row.ResetButton.FocusNeighborLeft = row.ResetButton.GetPathTo(row.Control);
-            row.ResetButton.FocusNeighborTop = row.ResetButton.GetPathTo(above);
-            Stay(row.ResetButton, Side.Right);
-            above = row.Control;
+            SettingsPage.Lead(above, Side.Bottom, _search);
+            SettingsPage.Lead(_search, Side.Top, above);
+            above = _search;
         }
 
-        Link(above, _doneButton);
-        _resetTabButton.FocusNeighborTop = _resetTabButton.GetPathTo(above);
-        _resetTabButton.FocusNeighborRight = _resetTabButton.GetPathTo(_doneButton);
-        _doneButton.FocusNeighborLeft = _doneButton.GetPathTo(_resetTabButton.Interactable ? _resetTabButton : _doneButton);
+        Control last = PageOf(Tab).LinkFocus(above, _doneButton);
+        SettingsPage.Lead(_resetTabButton, Side.Top, last);
+        SettingsPage.Lead(_resetTabButton, Side.Right, _doneButton);
+        SettingsPage.Lead(_doneButton, Side.Left, _resetTabButton.Interactable ? _resetTabButton : _doneButton);
         Stay(_doneButton, Side.Right);
         Stay(_doneButton, Side.Bottom);
         Stay(_resetTabButton, Side.Left);
         Stay(_resetTabButton, Side.Bottom);
     }
 
-    private static void Link(Control above, Control below)
-    {
-        above.FocusNeighborBottom = above.GetPathTo(below);
-        below.FocusNeighborTop = below.GetPathTo(above);
-    }
-
-    private static void Stay(Control control, Side side) => control.SetFocusNeighbor(side, control.GetPathTo(control));
+    private static void Stay(Control control, Side side) => SettingsPage.Lead(control, side, control);
 
     /// <summary>The same size for every tab, or what the screen leaves. Connected to the screen's resizes.</summary>
     private void FitCardToScreen()
@@ -322,16 +383,16 @@ public sealed partial class SettingsPanel : CanvasLayer
     private void OnResetTabPressed()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        Change(() =>
-        {
-            foreach (SettingRow row in _rows[Tab])
-            {
-                row.Setting?.Reset();
-            }
-        });
+        Change(PageOf(Tab).Reset);
         if (!_keepPrompt.IsOpen)
         {
             _doneButton.GrabFocus();
         }
+    }
+
+    private void OnSearchChanged(string text)
+    {
+        SearchFor(text);
+        _scroll.ScrollVertical = 0;
     }
 }

@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Ui.Kit;
@@ -10,7 +11,7 @@ namespace NexusClash.Player;
 /// at 30 m, and centered on the selection, or on the local HQ when nothing is selected (the Map centre for a Spectator). It aims at a point on the base ground level, so it
 /// keeps its height over Cliffs and only zoom moves it up or down. The player turns it around that
 /// point by keys or by scrolling while dragging, and back to the <see cref="StartHeading"/>. Panning follows the current heading.
-/// What moves it is in <see cref="GameActions"/>.
+/// What moves it is in <see cref="GameActions"/>, and the player's own speeds, which multiply those of the scene, in <see cref="GameSettings"/>.
 /// </summary>
 public sealed partial class RtsCameraController : Camera3D
 {
@@ -36,6 +37,10 @@ public sealed partial class RtsCameraController : Camera3D
     private float _currentZoomDistance;
     private float _startHeadingDegrees = StartHeading.Fallback;
     private float _headingDegrees = StartHeading.Fallback;
+
+    private GameSettings? Settings => GameSettings.From(this);
+    private bool IsEdgePanEnabled => _edgePanEnabled && Settings?.EdgePanning.Value != false;
+    private float RotateFactor => Settings?.RotateSpeed.Value ?? 1f;
 
     public float PitchDegrees => _pitchDegrees;
     /// <summary>The way the camera faces now, in compass degrees (0° along +Z, 90° along +X).</summary>
@@ -171,7 +176,7 @@ public sealed partial class RtsCameraController : Camera3D
         right.Y = 0f;
         right = right.Normalized();
 
-        Vector3 move = (right * inputDirection.X + forward * inputDirection.Y).Normalized() * (_panSpeed * deltaTime);
+        Vector3 move = (right * inputDirection.X + forward * inputDirection.Y).Normalized() * (_panSpeed * (Settings?.PanSpeed.Value ?? 1f) * deltaTime);
         _focusPoint = ClampFocus(_focusPoint + move);
         ApplyTransform();
     }
@@ -203,7 +208,7 @@ public sealed partial class RtsCameraController : Camera3D
         }
 
         EnsureCameraConfigured();
-        _currentZoomDistance = Mathf.Clamp(_currentZoomDistance - scrollUnits * _zoomSpeed, _minZoomDistance, _maxZoomDistance);
+        _currentZoomDistance = Mathf.Clamp(_currentZoomDistance - scrollUnits * _zoomSpeed * (Settings?.ZoomSpeed.Value ?? 1f), _minZoomDistance, _maxZoomDistance);
         ApplyTransform();
     }
 
@@ -213,7 +218,7 @@ public sealed partial class RtsCameraController : Camera3D
     /// </summary>
     public Vector2 ComputeEdgePanDirection(Vector2 mousePosition, Vector2 viewportSize)
     {
-        if (!_edgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
+        if (!IsEdgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
         {
             return Vector2.Zero;
         }
@@ -260,7 +265,7 @@ public sealed partial class RtsCameraController : Camera3D
         Vector2 panInput = IsKeyboardTaken ? Vector2.Zero
             : new Vector2(keys.Axis(GameActions.PanLeft, GameActions.PanRight), keys.Axis(GameActions.PanDown, GameActions.PanUp));
 
-        if (panInput.LengthSquared() <= 0.0001f && _edgePanEnabled && DisplayServer.GetName() != "headless")
+        if (panInput.LengthSquared() <= 0.0001f && IsEdgePanEnabled && DisplayServer.GetName() != "headless")
         {
             Viewport viewport = GetViewport();
             if (viewport != null && DisplayServer.WindowIsFocused())
@@ -288,7 +293,7 @@ public sealed partial class RtsCameraController : Camera3D
         float turn = ControlBindings.Current.Axis(GameActions.RotateRight, GameActions.RotateLeft);
         if (Mathf.Abs(turn) > 0.0001f)
         {
-            ApplyRotationDelta(turn * _rotateSpeedDegrees * deltaTime);
+            ApplyRotationDelta(turn * _rotateSpeedDegrees * RotateFactor * deltaTime);
         }
     }
 

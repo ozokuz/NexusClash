@@ -22,6 +22,9 @@ public readonly record struct Binding
 
     public bool IsWheel => Button is MouseButton.WheelUp or MouseButton.WheelDown or MouseButton.WheelLeft or MouseButton.WheelRight;
 
+    /// <summary>A key that is mostly held to change what another does, such as Shift.</summary>
+    public bool IsModifier => Key is Key.Shift or Key.Ctrl or Key.Alt or Key.Meta;
+
     public static implicit operator Binding(Key key) => new(key, MouseButton.None);
 
     public static implicit operator Binding(MouseButton button) => new(Key.None, button);
