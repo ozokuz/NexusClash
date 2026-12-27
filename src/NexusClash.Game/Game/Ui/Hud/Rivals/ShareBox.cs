@@ -38,6 +38,10 @@ public sealed partial class ShareBox : Button
         }
     }
 
+    public override void _EnterTree() => SidePaletteResource.Default.ColoursChanged += QueueRedraw;
+
+    public override void _ExitTree() => SidePaletteResource.Default.ColoursChanged -= QueueRedraw;
+
     public override void _Draw()
     {
         var box = new Rect2(Vector2.Zero, Size);

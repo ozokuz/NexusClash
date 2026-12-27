@@ -159,15 +159,16 @@ public sealed partial class CombatTracer : Node3D
 
     private static StandardMaterial3D GetMaterial(SideId side, bool isMiss)
     {
-        if (_materials.TryGetValue((side, isMiss), out StandardMaterial3D? material))
-        {
-            return material;
-        }
-
         SideLookDefinition look = SidePaletteResource.Default.Of(side);
         Color colour = isMiss ? look.MissTracerColour : look.TracerColour;
-        material = CreateUnlitMaterial($"{side}{(isMiss ? "Miss" : string.Empty)}Tracer", colour);
-        _materials[(side, isMiss)] = material;
+        if (!_materials.TryGetValue((side, isMiss), out StandardMaterial3D? material))
+        {
+            material = CreateUnlitMaterial($"{side}{(isMiss ? "Miss" : string.Empty)}Tracer", colour);
+            _materials[(side, isMiss)] = material;
+        }
+
+        // The player may have chosen other colours since.
+        material.AlbedoColor = colour;
         return material;
     }
 

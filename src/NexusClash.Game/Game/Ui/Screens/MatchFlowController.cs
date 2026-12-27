@@ -235,7 +235,7 @@ public sealed partial class MatchFlowController : CanvasLayer
 
         if (SettingsPanel.Find(this) is SettingsPanel settings && settings.IsOpen)
         {
-            settings.Close();
+            settings.GoBack();
             return;
         }
 
@@ -570,6 +570,10 @@ public sealed partial class MatchFlowController : CanvasLayer
         _defeatScreen.Root.Visible = next == MatchFlowScreen.Defeat;
         _interruptedScreen.Root.Visible = next == MatchFlowScreen.Interrupted;
         RefreshPauseCard();
+        if (_pauseMenu.ResumeButton.IsVisibleInTree())
+        {
+            _pauseMenu.ResumeButton.GrabFocus();
+        }
 
         if (applyTimeScale)
         {

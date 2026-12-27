@@ -87,6 +87,7 @@ public sealed partial class NexusClashAudio : Node
                 float clamped = Mathf.Clamp(volumeScale, 0.0001f, 1f);
                 player.VolumeDb = Mathf.LinearToDb(clamped) + _libraryVolumeDb;
                 player.Stream = _clips[index];
+                player.Bus = AudioBuses.Of(cue);
                 player.Play();
             }
         }
@@ -134,7 +135,6 @@ public sealed partial class NexusClashAudio : Node
                 AudioStreamPlayer player = new()
                 {
                     Name = $"Speaker_{i}",
-                    Bus = "Master",
                     ProcessMode = ProcessModeEnum.Always
                 };
                 AddChild(player);

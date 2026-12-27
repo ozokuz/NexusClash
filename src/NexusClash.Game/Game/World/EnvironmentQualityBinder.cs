@@ -5,7 +5,7 @@ namespace NexusClash.World;
 
 /// <summary>
 /// Subscribes an active WorldEnvironment + DirectionalLight3D pair to
-/// GameSettings.QualityChanged so quality preset changes apply live
+/// GameSettings.GraphicsChanged so quality and shadow changes apply live
 /// and unsubscribes cleanly when exiting the scene tree.
 /// </summary>
 public sealed partial class EnvironmentQualityBinder : Node
@@ -19,7 +19,7 @@ public sealed partial class EnvironmentQualityBinder : Node
     {
         if (_subscribed && _settings != null && settingsOverride != null && settingsOverride != _settings)
         {
-            _settings.QualityChanged -= OnQualityChanged;
+            _settings.GraphicsChanged -= OnGraphicsChanged;
             _subscribed = false;
         }
 
@@ -36,11 +36,11 @@ public sealed partial class EnvironmentQualityBinder : Node
             if (IsInsideTree() && !_subscribed)
             {
                 _settings = active;
-                _settings.QualityChanged += OnQualityChanged;
+                _settings.GraphicsChanged += OnGraphicsChanged;
                 _subscribed = true;
             }
 
-            ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, active.Quality);
+            ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, active.Quality.Value, active.ShownShadows);
         }
     }
 
@@ -49,13 +49,13 @@ public sealed partial class EnvironmentQualityBinder : Node
         _settings ??= GameSettings.From(this);
         if (!_subscribed && _settings != null)
         {
-            _settings.QualityChanged += OnQualityChanged;
+            _settings.GraphicsChanged += OnGraphicsChanged;
             _subscribed = true;
         }
 
         if (_worldEnvironment != null && _directionalLight != null && _settings != null)
         {
-            ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, _settings.Quality);
+            ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, _settings.Quality.Value, _settings.ShownShadows);
         }
     }
 
@@ -63,19 +63,19 @@ public sealed partial class EnvironmentQualityBinder : Node
     {
         if (_subscribed && _settings != null)
         {
-            _settings.QualityChanged -= OnQualityChanged;
+            _settings.GraphicsChanged -= OnGraphicsChanged;
             _subscribed = false;
         }
     }
 
-    private void OnQualityChanged(QualityPreset preset)
+    private void OnGraphicsChanged()
     {
-        if (_worldEnvironment == null || !GodotObject.IsInstanceValid(_worldEnvironment) ||
+        if (_settings == null || _worldEnvironment == null || !GodotObject.IsInstanceValid(_worldEnvironment) ||
             _directionalLight == null || !GodotObject.IsInstanceValid(_directionalLight))
         {
             return;
         }
 
-        ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, preset);
+        ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, _settings.Quality.Value, _settings.ShownShadows);
     }
 }

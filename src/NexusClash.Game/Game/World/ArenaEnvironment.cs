@@ -83,72 +83,36 @@ public static class ArenaEnvironmentBuilder
     }
 
     /// <summary>
-    /// Configures SSAO, Glow, and DirectionalLight3D shadow quality/distance
-    /// according to the active QualityPreset.
+    /// Configures SSAO and Glow according to <paramref name="preset"/>, and the shadow of the DirectionalLight3D
+    /// according to <paramref name="shadows"/>.
     /// </summary>
-    public static void ApplyQuality(WorldEnvironment? worldEnv, DirectionalLight3D? light, QualityPreset preset)
+    public static void ApplyQuality(WorldEnvironment? worldEnv, DirectionalLight3D? light, QualityPreset preset, ShadowQuality shadows)
     {
-        Godot.Environment? env = worldEnv != null && GodotObject.IsInstanceValid(worldEnv)
-            ? worldEnv.Environment
-            : null;
-        light = light != null && GodotObject.IsInstanceValid(light) ? light : null;
-
-        switch (preset)
+        if (worldEnv != null && GodotObject.IsInstanceValid(worldEnv) && worldEnv.Environment is Godot.Environment env)
         {
-            case QualityPreset.Low:
-                if (env != null)
-                {
-                    env.SsaoEnabled = false;
-                    env.GlowEnabled = false;
-                }
-                if (light != null)
-                {
-                    light.ShadowEnabled = true;
-                    light.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal;
-                    light.DirectionalShadowMaxDistance = 96f;
-                    light.DirectionalShadowBlendSplits = false;
-                    light.ShadowBlur = 0.5f;
-                }
-                break;
+            bool isHigh = preset == QualityPreset.High;
+            env.SsaoEnabled = preset != QualityPreset.Low;
+            env.GlowEnabled = preset != QualityPreset.Low;
+            if (preset != QualityPreset.Low)
+            {
+                env.SsaoRadius = isHigh ? 0.75f : 0.5f;
+                env.SsaoIntensity = isHigh ? 1.5f : 1.2f;
+                env.GlowIntensity = isHigh ? 0.65f : 0.5f;
+            }
+        }
 
-            case QualityPreset.High:
-                if (env != null)
-                {
-                    env.SsaoEnabled = true;
-                    env.SsaoRadius = 0.75f;
-                    env.SsaoIntensity = 1.5f;
-                    env.GlowEnabled = true;
-                    env.GlowIntensity = 0.65f;
-                }
-                if (light != null)
-                {
-                    light.ShadowEnabled = true;
-                    light.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits;
-                    light.DirectionalShadowMaxDistance = 220f;
-                    light.DirectionalShadowBlendSplits = true;
-                    light.ShadowBlur = 2.0f;
-                }
-                break;
-
-            case QualityPreset.Medium:
-            default:
-                if (env != null)
-                {
-                    env.SsaoEnabled = true;
-                    env.SsaoRadius = 0.5f;
-                    env.SsaoIntensity = 1.2f;
-                    env.GlowEnabled = true;
-                    env.GlowIntensity = 0.5f;
-                }
-                if (light != null)
-                {
-                    light.ShadowEnabled = true;
-                    light.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits;
-                    light.DirectionalShadowMaxDistance = ShadowMaxDistance;
-                    light.DirectionalShadowBlendSplits = true;
-                    light.ShadowBlur = 1.5f;
-                }
-                break;
+        if (light != null && GodotObject.IsInstanceValid(light))
+        {
+            bool isSimple = shadows == ShadowQuality.Low;
+            light.ShadowEnabled = shadows != ShadowQuality.Off;
+            light.DirectionalShadowMode = isSimple ? DirectionalLight3D.ShadowMode.Orthogonal : DirectionalLight3D.ShadowMode.Parallel4Splits;
+            light.DirectionalShadowBlendSplits = !isSimple;
+            (light.DirectionalShadowMaxDistance, light.ShadowBlur) = shadows switch
+            {
+                ShadowQuality.Low => (96f, 0.5f),
+                ShadowQuality.High => (220f, 2f),
+                _ => (ShadowMaxDistance, 1.5f)
+            };
         }
     }
 

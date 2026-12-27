@@ -682,7 +682,11 @@ Path markers show where the player's selected Units are heading: the path of the
 
 ## Screens, graphics and sound
 
-The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings hold the master volume, UI scale, graphics quality and fullscreen.
+The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings also open from the pause menu. They have a tab each for Video, Audio and Game, and every setting can be reset alone or with its whole tab. They apply at once. A new window mode or window size goes back after 15 seconds unless the player keeps it.
+
+- **Video:** window mode, the size of the window when windowed, FPS limit, Vsync, quality, shadows (from the quality unless chosen), anti-aliasing and render scale.
+- **Audio:** the volumes of everything, music, effects and the interface, and silence while the game is in the background. The game has no music yet.
+- **Game:** UI scale, Team colours (standard, or colour-blind ones whose Sides also differ in brightness), when health bars show, and hints.
 
 **Match setup** holds the Match mode, the Environment, the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the settings only the chosen Match mode has, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. The tooltips of the Match mode and the Environment describe them. A setting that means nothing in the chosen mode is hidden and does nothing. Picking another Environment or Match mode changes which Clusters the Map settings offer and the preview shows. The Map settings scroll when an Environment has more Raw resources than fit. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 

@@ -28,7 +28,7 @@ namespace NexusClash.Tests.Ui.Screens;
 /// <summary>
 /// GdUnit4 port of the game-flow parts of Unity's GameFlowAndStressVerifier:
 /// Pause/Esc priority, Restart/Quit confirmation, Victory/Defeat screens + Stockpile summary,
-/// F3 debug menu, Settings panel persistence, WorldHealthBar, Minimap, and all 9 audio cues.
+/// F3 debug menu, WorldHealthBar, Minimap, and all 9 audio cues.
 /// </summary>
 [TestSuite]
 public sealed class GameFlowTests
@@ -56,6 +56,7 @@ public sealed class GameFlowTests
             flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Paused);
             AssertThat(flow.IsPauseScreenVisible).IsTrue();
+            AssertThat(flow.PauseResumeButton!.HasFocus()).IsTrue();
             AssertThat(Engine.TimeScale).IsEqualApprox(0.0, 0.001);
 
             // Pause menu confirmation for Restart & Quit
@@ -199,65 +200,6 @@ public sealed class GameFlowTests
         finally
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
-        }
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public void SettingsPanelAppliesAndPersistsAcrossReload()
-    {
-        GameSettings settings = GameSettings.From(null)!;
-        string tempPath = Path.Combine(Path.GetTempPath(), $"nexusclash_settings_test_{Guid.NewGuid():N}.cfg");
-        settings.UseSettingsPath(tempPath);
-        settings.Reload();
-
-        var tree = (SceneTree)Engine.GetMainLoop();
-        Node3D host = new() { Name = "SettingsTestHost" };
-        tree.Root.AddChild(host);
-        try
-        {
-            var panel = SettingsPanel.Ensure(host);
-            panel.Open();
-            AssertThat(panel.QualityButtons.Length).IsEqual(3);
-
-            panel.VolumeSlider.Value = 35;
-            AssertThat(panel.VolumeValueLabel.Text).IsEqual("35%");
-            AssertThat(settings.MasterVolume).IsEqualApprox(0.35f, 0.01f);
-
-            panel.UiScaleSlider.Value = 125;
-            AssertThat(panel.UiScaleValueLabel.Text).IsEqual("125%");
-            AssertThat(settings.UiScale).IsEqualApprox(1.25f, 0.01f);
-            AssertThat(tree.Root.ContentScaleFactor).IsEqualApprox(1.25f, 0.01f);
-
-            panel.QualityButtons[(int)QualityPreset.High].InvokeClick();
-            AssertThat(settings.Quality).IsEqual(QualityPreset.High);
-            AssertThat(panel.QualityButtons[(int)QualityPreset.High].BaseColor).IsEqual(UiTheme.PrimaryButtonBg);
-
-            panel.FullscreenToggle.InvokeClick();
-            AssertThat(settings.Fullscreen).IsFalse();
-
-            // Simulate restart
-            settings.Reload();
-            settings.ApplyAll();
-            AssertThat(settings.MasterVolume).IsEqualApprox(0.35f, 0.01f);
-            AssertThat(settings.UiScale).IsEqualApprox(1.25f, 0.01f);
-            AssertThat(tree.Root.ContentScaleFactor).IsEqualApprox(1.25f, 0.01f);
-            AssertThat(settings.Quality).IsEqual(QualityPreset.High);
-            AssertThat(settings.Fullscreen).IsFalse();
-
-            panel.DoneButton.InvokeClick();
-            AssertThat(panel.IsOpen).IsFalse();
-        }
-        finally
-        {
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-            settings.UseSettingsPath(null);
-            settings.Reload();
-            settings.ApplyAll();
-            if (File.Exists(tempPath))
-            {
-                File.Delete(tempPath);
-            }
         }
     }
 }

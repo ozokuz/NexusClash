@@ -33,32 +33,25 @@ public sealed class GameSettingsTests
             }
 
             settings.Reload();
-            AssertThat(settings.MasterVolume).IsEqualApprox(GameSettings.DefaultMasterVolume, 0.001f);
-            AssertThat(settings.UiScale).IsEqualApprox(GameSettings.DefaultUiScale, 0.001f);
-            AssertThat(settings.Quality).IsEqual(GameSettings.DefaultQuality);
-            AssertThat(settings.Fullscreen).IsEqual(GameSettings.DefaultFullscreen);
+            AssertThat(settings.MasterVolume.IsDefault && settings.UiScale.IsDefault && settings.Quality.IsDefault).IsTrue();
 
-            settings.SetMasterVolume(0.35f);
-            settings.SetUiScale(1.25f);
-            settings.SetQuality(QualityPreset.Low);
-            settings.SetFullscreen(false);
+            settings.MasterVolume.Value = 0.35f;
+            settings.UiScale.Value = 1.25f;
+            settings.Quality.Value = QualityPreset.Low;
             settings.AddUsedCentres([new("orchard"), new("weaver")]);
             settings.AddUsedCentres([new("orchard")]);
 
             settings.Reload();
             AssertThat(string.Join(" ", settings.UsedCentres.Select(centre => centre.Value))).IsEqual("weaver orchard");
-            AssertThat(settings.MasterVolume).IsEqualApprox(0.35f, 0.001f);
-            AssertThat(settings.UiScale).IsEqualApprox(1.25f, 0.001f);
-            AssertThat(settings.Quality).IsEqual(QualityPreset.Low);
-            AssertThat(settings.Fullscreen).IsFalse();
-            AssertThat(GameSettings.VolumePercent(0.35f)).IsEqual(35);
-            AssertThat(GameSettings.UiScalePercent(1.25f)).IsEqual(125);
+            AssertThat(settings.MasterVolume.Value).IsEqualApprox(0.35f, 0.001f);
+            AssertThat(settings.UiScale.Percent).IsEqual(125);
+            AssertThat(settings.Quality.Value).IsEqual(QualityPreset.Low);
 
             // Clamping bounds
-            settings.SetUiScale(3.0f);
-            AssertThat(settings.UiScale).IsEqualApprox(GameSettings.MaxUiScale, 0.001f);
-            settings.SetUiScale(0.1f);
-            AssertThat(settings.UiScale).IsEqualApprox(GameSettings.MinUiScale, 0.001f);
+            settings.UiScale.Value = 3.0f;
+            AssertThat(settings.UiScale.Value).IsEqualApprox(settings.UiScale.Max, 0.001f);
+            settings.UiScale.Value = 0.1f;
+            AssertThat(settings.UiScale.Value).IsEqualApprox(settings.UiScale.Min, 0.001f);
         }
         finally
         {
@@ -72,6 +65,63 @@ public sealed class GameSettingsTests
         }
     }
 
+    [TestCase(true, GameWindowMode.Borderless)]
+    [TestCase(false, GameWindowMode.Windowed)]
+    [RequireGodotRuntime]
+    public void AFileOfAnOlderGameKeepsItsValues(bool fullscreen, GameWindowMode expected)
+    {
+        const string Path = "user://test_settings_old_248.cfg";
+        using System.IDisposable isolated = UiTestHelper.UseIsolatedSettings(Path);
+        using (var file = FileAccess.Open(Path, FileAccess.ModeFlags.Write))
+        {
+            file.StoreString($"[settings]\n\nmaster_volume=0.45\nui_scale=1.2\nquality=2\nfullscreen={(fullscreen ? "true" : "false")}\n");
+        }
+
+        GameSettings settings = GameSettings.From(null)!;
+        settings.Reload();
+        AssertThat(settings.WindowMode.Value).IsEqual(expected);
+        AssertThat(settings.MasterVolume.Percent).IsEqual(45);
+        AssertThat(settings.UiScale.Percent).IsEqual(120);
+        AssertThat(settings.Quality.Value).IsEqual(QualityPreset.High);
+        AssertThat(settings.ShownShadows).IsEqual(ShadowQuality.High);
+
+        // Once saved it says so in its own words, and an own choice comes before the quality.
+        settings.Shadows.Value = ShadowQuality.Off;
+        settings.Quality.Value = QualityPreset.Low;
+        settings.Reload();
+        AssertThat(settings.WindowMode.Value).IsEqual(expected);
+        AssertThat(settings.ShownShadows).IsEqual(ShadowQuality.Off);
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EachBusHasItsOwnVolumeAndTheBackgroundIsSilentOnlyWhenAsked()
+    {
+        using System.IDisposable isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_audio_248.cfg");
+        GameSettings settings = GameSettings.From(null)!;
+        int effects = AudioServer.GetBusIndex(AudioBuses.Of(AudioCue.Shoot));
+        int ui = AudioServer.GetBusIndex(AudioBuses.Of(AudioCue.UiClick));
+        int music = AudioServer.GetBusIndex(AudioBuses.Music);
+        foreach (int bus in new[] { effects, ui, music })
+        {
+            AssertThat(bus).IsGreater(0);
+            AssertThat(AudioServer.GetBusSend(bus).ToString()).IsEqual(AudioBuses.Master.ToString());
+        }
+
+        settings.EffectsVolume.Value = 0f;
+        settings.MusicVolume.Value = 0.5f;
+        AssertThat(AudioServer.IsBusMute(effects)).IsTrue();
+        AssertThat(AudioServer.IsBusMute(ui)).IsFalse();
+        AssertThat(AudioServer.GetBusVolumeDb(music)).IsLess(AudioServer.GetBusVolumeDb(ui));
+
+        settings.Notification((int)Node.NotificationApplicationFocusOut);
+        AssertThat(AudioServer.IsBusMute(0)).IsFalse();
+        settings.MuteInBackground.Value = true;
+        AssertThat(AudioServer.IsBusMute(0)).IsTrue();
+        settings.Notification((int)Node.NotificationApplicationFocusIn);
+        AssertThat(AudioServer.IsBusMute(0)).IsFalse();
+    }
+
     [TestCase]
     [RequireGodotRuntime]
     public void GameSettingsStandInIsIsolatedFromAutoload()
@@ -80,8 +130,8 @@ public sealed class GameSettingsTests
         AssertThat(autoload).IsNotNull();
 
         string standInPath = "user://test_settings_standin_70.cfg";
-        float autoloadVolumeBefore = autoload!.MasterVolume;
-        QualityPreset autoloadQualityBefore = autoload.Quality;
+        float autoloadVolumeBefore = autoload!.MasterVolume.Value;
+        QualityPreset autoloadQualityBefore = autoload.Quality.Value;
         GameSettings standIn = new() { Name = "TestSettingsStandIn" };
         try
         {
@@ -92,13 +142,13 @@ public sealed class GameSettingsTests
             }
 
             standIn.Reload();
-            standIn.SetMasterVolume(0.15f);
-            standIn.SetQuality(QualityPreset.High);
+            standIn.MasterVolume.Value = 0.15f;
+            standIn.Quality.Value = QualityPreset.High;
 
-            AssertThat(standIn.MasterVolume).IsEqualApprox(0.15f, 0.001f);
-            AssertThat(standIn.Quality).IsEqual(QualityPreset.High);
-            AssertThat(autoload.MasterVolume).IsEqualApprox(autoloadVolumeBefore, 0.001f);
-            AssertThat(autoload.Quality).IsEqual(autoloadQualityBefore);
+            AssertThat(standIn.MasterVolume.Value).IsEqualApprox(0.15f, 0.001f);
+            AssertThat(standIn.Quality.Value).IsEqual(QualityPreset.High);
+            AssertThat(autoload.MasterVolume.Value).IsEqualApprox(autoloadVolumeBefore, 0.001f);
+            AssertThat(autoload.Quality.Value).IsEqual(autoloadQualityBefore);
         }
         finally
         {
@@ -176,7 +226,7 @@ public sealed class GameSettingsTests
                 }
             };
             standIn.SetMatchSettings(chosen);
-            standIn.SetMasterVolume(0.4f);
+            standIn.MasterVolume.Value = 0.4f;
 
             GameSettings restarted = new() { Name = "MatchSettingsRestarted" };
             try
@@ -188,7 +238,7 @@ public sealed class GameSettingsTests
                 standIn.SetMatchSettings(chosen with { MapSeed = 777 });
                 restarted.Reload();
                 AssertThat(restarted.MatchSettings).IsEqual(chosen);
-                AssertThat(restarted.MasterVolume).IsEqualApprox(0.4f, 0.001f);
+                AssertThat(restarted.MasterVolume.Value).IsEqualApprox(0.4f, 0.001f);
             }
             finally
             {

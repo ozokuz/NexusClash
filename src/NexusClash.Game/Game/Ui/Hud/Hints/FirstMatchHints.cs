@@ -95,7 +95,17 @@ public sealed partial class FirstMatchHints : Node
 
     public override void _Process(double delta)
     {
-        if (IsVisible && (_secondsLeft -= (float)delta) <= 0f)
+        if (!IsVisible)
+        {
+            return;
+        }
+
+        if (GameSettings.From(this) is { Hints.Value: false })
+        {
+            _waiting.Clear();
+            Next();
+        }
+        else if ((_secondsLeft -= (float)delta) <= 0f)
         {
             Next();
         }
@@ -185,7 +195,7 @@ public sealed partial class FirstMatchHints : Node
                 : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you.");
     }
 
-    private bool IsNew(string hint) => _match is { IsSpectating: false, EffectsSuppressed: false } && GameSettings.From(this)?.HasSeenHint(hint) == false;
+    private bool IsNew(string hint) => _match is { IsSpectating: false, EffectsSuppressed: false } && GameSettings.From(this) is { Hints.Value: true } settings && !settings.HasSeenHint(hint);
 
     private void Explain(string hint, string title, string text)
     {
