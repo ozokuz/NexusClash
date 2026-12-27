@@ -32,7 +32,7 @@ internal sealed class BotJams
             {
                 _walkers.Remove(unit.Id);
             }
-            else if (!_walkers.TryGetValue(unit.Id, out var last) || BotWorld.HorizontalDistance(last.Place, unit.Position) > Step)
+            else if (!_walkers.TryGetValue(unit.Id, out (Vector3 Place, long Since) last) || BotWorld.HorizontalDistance(last.Place, unit.Position) > Step)
             {
                 _walkers[unit.Id] = (unit.Position, w.Match.Tick);
             }

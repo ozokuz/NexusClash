@@ -31,9 +31,9 @@ internal static class ColonyMatches
         Match match = BalanceMatches.CreateMatch(job);
         SideId[] sides = [.. MatchFormats.Sides(job.Format)];
         ChancesTally chances = new(sides);
-        var refused = Array.ConvertAll(sides, _ => new Dictionary<string, int>());
-        var workers = Array.ConvertAll(sides, _ => new List<int>());
-        var fighters = Array.ConvertAll(sides, _ => new List<int>());
+        Dictionary<string, int>[] refused = Array.ConvertAll(sides, _ => new Dictionary<string, int>());
+        List<int>[] workers = Array.ConvertAll(sides, _ => new List<int>());
+        List<int>[] fighters = Array.ConvertAll(sides, _ => new List<int>());
         WatchedBots bots = new([.. sides.Select((side, seat) => new MatchBot(side, character: job.Characters is { } characters ? new DefinitionId(characters[seat]) : null))], chances, refused, job.Trace);
         MatchRunner runner = new(match, [bots], record: false);
         long begin = Stopwatch.GetTimestamp();

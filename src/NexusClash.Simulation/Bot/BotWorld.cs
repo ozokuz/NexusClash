@@ -36,9 +36,9 @@ internal sealed partial class BotWorld
     }
 
     /// <summary>Those that something else than the usual work of a base has the say over: a crew at a Glade, a post at a Map event, a crowd at a show.</summary>
-    public IReadOnlySet<EntityId> Abroad { get; init; } = EmptyAbroad;
+    public IReadOnlySet<EntityId> Abroad { get; init; } = _emptyAbroad;
 
-    private static readonly System.Collections.Frozen.FrozenSet<EntityId> EmptyAbroad = System.Collections.Frozen.FrozenSet<EntityId>.Empty;
+    private static readonly System.Collections.Frozen.FrozenSet<EntityId> _emptyAbroad = System.Collections.Frozen.FrozenSet<EntityId>.Empty;
 
     /// <summary>True for one of its own that nobody at home gives any work.</summary>
     public bool IsAbroad(EntityId unit) => Abroad.Contains(unit) || Match.IsAtMapEvent(unit) || Match.IsAtGlade(unit);
