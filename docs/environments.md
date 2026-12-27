@@ -41,7 +41,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
    - **PatchSize** is how wide patches of one colour are. **Scatter** mixes neighbouring colours, and **FacetContrast** makes facets of one colour differ.
    - **WornReach** is how far from an HQ the earth is worn, **SpentReach** how far round a used-up Deposit it is bare (0 for not at all), **BareShare** how much of the open ground is bare, and **CratersPerThousand** and **CraterRadius** set the craters.
 2. Set the land beyond the Map. **Rim** and **RimWidth** are the colours and the width of the strip that shows where the Map ends, and **Beyond** the colours further out. **Rise**, **RiseReach**, **RidgeHeight** and **RidgeSize** shape it. It never rises steeper than the camera looks down, or higher than Fog of war covers. Keep **Width** at 92 or more: the camera sees that far. **HazeFrom** and **HazeTo** say where the land fades.
-3. Make a scene with one child for each model and set it as **Pieces**, as `ForestWorld/forest_pieces.tscn`. The game draws each kind in batches and puts the colours of its materials into the mesh, so use plain colours. What has an emission glows, most at its tip.
+3. [Make the models](#models-of-the-land). Then make a scene with one child for each and set it as **Pieces**, as `ForestWorld/forest_pieces.tscn`. The game draws each kind in batches and puts the colours of its materials into the mesh, so use plain colours. What has an emission glows, most at its tip.
 4. List what lies on the Map in **Decoration** and what stands beyond it in **Scenery**, each a `LandPieceDefinition`:
    - **Piece** is the name of the child. Changing it, or **PerHundred**, moves what is placed; adding a kind moves no other.
    - **PerHundred** is how many there are on 100 square metres where it grows best, **Scale** its least and greatest size, and **Tint** multiplies its colours.
@@ -50,8 +50,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
    - **OnWornEarth** lets it lie round an HQ as well. Only give it to what is low.
    - **Beyond** is how far from the edge scenery stands.
    - **LitAsGround** is for grass, whose blades would flicker. **CastsShadow** costs the most, so leave it off for what is small.
-   - **Glow** makes what glows in it glow more or less. **LightColor**, **LightEnergy** and **LightReach** let scenery near the Map light the rocks round it, with one light for all that stand within that reach. The first light of a world costs about 0.8 ms a frame on an Intel laptop, however few there are; Low graphics quality has none.
-
+   - **Glow** makes what glows in it glow more or less. **LightColor**, **LightEnergy** and **LightReach** let scenery near the Map light the rocks round it, with one light for all that stand within that reach. The first light of a world costs about 0.8 ms a frame on an Intel laptop, however few there are, so only High graphics quality has them. The crystals have to look right without.
 5. List what lies together in **Groups**, each a `LandGroupDefinition`, such as a thicket or a field of scree. What is in **Decoration** lies all over the Map, so keep that sparse and put most of what there is into groups.
    - **PerThousand** is how many there are on 1000 square metres, **Radius** how far they reach and **Stretch** how much longer than wide they are at most. The rim is always ragged.
    - **AroundGoods** puts one round each Cluster of those Goods, as undergrowth round trees. **Radius** is then how far it goes on past the Deposits.
@@ -61,15 +60,21 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
 
 A slanting Cliff is drawn as a line, not as the stair of its cells, and its foot stands out a little (`World/Land/CliffLine.cs`). It strays less than half a metre from where the simulation has it.
 
-Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. Where a Deposit glows, as Crystal does, keep what glows on the Map far smaller, and what glows beyond it of another shape. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone. On Low graphics quality less of it is drawn.
+Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. Where a Deposit glows, as Crystal does, keep what glows on the Map far smaller, and what glows beyond it of another shape. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone.
 
 What is drawn flat on the ground and has to be seen, such as the lee or the cells of a building in hand, has a `World/Land/GroundMark.cs` among its children and tells it which ground it covers. Decoration there lies flat for as long as the mark is visible. A new mark that fills an area needs one too; a thin line or ring is clear enough without.
 
 The bare earth of **SpentReach** follows what the player saw last (`World/Land/SpentEarth.cs`), so it gives nothing away in Fog of war, and it goes when the Deposit comes back.
 
-### Trees
+### Models of the land
 
-The grown trees in `Entities/Deposits/Models/wood_*.glb` are as large as they stand in the game, so draw them at scale 1. `life_size` in `roster_land.py` sets how large that is:
+They come from Blender, by a script, so that a world can be made again:
+
+1. Add each model to `docs/ideas/concept-art/generator/roster_land.py` with the colours it needs, and run `rosters.py` there, whose first lines say how. That writes `land.blend`. Model it as large as it is in the game. Use few faces, as thousands are drawn: 40 to 180 for a plant or stones, up to 600 for rocks. Flat facets and plain colours are the look.
+2. List it in `tools/model_table.py`, with where its `.glb` goes, such as `World/Environments/ForestWorld/fern`.
+3. Run `uv run tools/export_models.py land`. It needs Blender and the Git LFS files, and checks the sizes.
+
+**Trees.** The grown trees in `Entities/Deposits/Models/wood_*.glb` are as large as they stand in the game, so draw them at scale 1. `life_size` in `roster_land.py` sets how large that is:
 
 | Model | High | Crown wide | Triangles | Materials |
 |---|---|---|---|---|
@@ -81,7 +86,27 @@ The grown trees in `Entities/Deposits/Models/wood_*.glb` are as large as they st
 
 Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns touch. Each is one mesh, and `LandPieces` joins its materials into one, so that a batch of a kind is one draw call. `wood_deposit.tscn` undoes the scale that a Deposit gives its prop for its footprint, so a Deposit with another footprint needs another scale there. The steps of a growing tree in `Entities/Deposits/Growth/` are drawn about 1.5 times their size in the file: a half-grown one is 3 m high, half of a grown tree.
 
-Look at the result with `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play`, `spent` (half of the Deposits used up), `cliffs` or `crystal` (a Crystal Deposit by the edge), for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--measure=120` also prints what a frame costs.
+### Look at it
+
+Add the world to `Tools/WorldLookStaging.cs`, then run `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play`, `spent` (half of the Deposits used up), `cliffs` or `crystal` (a Crystal Deposit by the edge), for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--quality=low` or `high` shows another graphics quality, and `--measure=120` also prints what a frame costs.
+
+Start with `near`, `far` and `edge`, beside the diorama of the world. Then look at `play` for whether Units, health bars and the edge of the Map are easy to see, at `cliffs`, at `map` for bare or crowded spots, and at `far` once more at Low.
+
+### What the graphics quality does
+
+The game does this for every world by itself (`LandDecoration.Level`):
+
+| | Low | Medium | High |
+|---|---|---|---|
+| **Decoration**, **Groups**, and **Scenery** without **CastsShadow** | 35 % | 75 % | all |
+| **Scenery** with **CastsShadow** | all | all | all |
+| It casts shadows as far beyond the edge as | 10 m | 10 m | 22 m |
+| Lights of scenery | no | no | yes |
+| Glow | no | yes | stronger |
+| Shade in corners (SSAO) | no | coarse | fine |
+| Shadows of the sun, unless the player chose others | one step, to 96 m | four steps, to 160 m | four steps, to 220 m, softer |
+
+So give **CastsShadow** to all that closes the land off, such as trees and large rocks, and leave it off what may get thinner. A group has to look right with a third of its pieces, which its **Ground** helps with. In a frame of the Forest World most of what the land costs is triangles, so save there first: in models that are drawn often, and in **PerHundred**.
 
 ## Deposits for a Match mode
 
