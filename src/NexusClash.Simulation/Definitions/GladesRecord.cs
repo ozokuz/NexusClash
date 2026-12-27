@@ -54,6 +54,9 @@ public sealed record GladesRecord
     /// <summary>What Glades can be put together from beside those of the <see cref="Catalogue"/>; null when they all stay as they were made.</summary>
     public GladePartsRecord? Parts { get; init; }
 
+    /// <summary>The worst that one can be in this match, as everybody reads in its settings.</summary>
+    public GladeDanger MostDanger => Sets.Count == 0 ? GladeDanger.Forbidden : Sets.Max(set => set.Danger);
+
     /// <summary>Every Choice there can be in one.</summary>
     internal IEnumerable<GladeChoiceRecord> EveryChoice => Catalogue.SelectMany(glade => glade.Choices).Concat(Parts?.Choices ?? []);
 

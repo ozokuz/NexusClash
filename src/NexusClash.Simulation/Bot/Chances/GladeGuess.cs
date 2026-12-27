@@ -19,9 +19,10 @@ internal static class GladeGuess
         }
 
         List<GladeRecord> possible = [];
+        GladeDanger most = rules.MostDanger;
         foreach (GladeRecord content in rules.Catalogue)
         {
-            if (content.Fits(environment, format) && (glade.Danger == null || content.Danger == glade.Danger) && (!daring.ReadsSigns || glade.Sign == null || content.Sign == glade.Sign))
+            if (content.Fits(environment, format) && (glade.Danger == null ? content.Danger <= most : content.Danger == glade.Danger) && (!daring.ReadsSigns || glade.Sign == null || content.Sign == glade.Sign))
             {
                 possible.Add(WholeGlade.Of(content, default, rules.Parts, own => own == faction).Content);
             }
@@ -58,8 +59,8 @@ internal static class GladeGuess
     /// <summary>What a Side keeps of <paramref name="gain"/>: less where a rival has the same place and gets all that is done here as well, once it knows of that.</summary>
     public static double KeptOf(double gain, GladeContentView? known, IValuer values) => known is { Twin.IsNone: false } ? gain * (1d - (values.Guesses.RivalPerMille / 1000d)) : gain;
 
-    /// <summary>True when it dares go into <paramref name="glade"/>; one whose stones it can't count it takes for the worst.</summary>
-    public static bool Dares(GladeView glade, BotDaringRecord daring) => (glade.Danger ?? GladeDanger.Forbidden) <= daring.MostDanger;
+    /// <summary>True when it dares go into <paramref name="glade"/>; one whose stones it can't count it takes for the worst there can be.</summary>
+    public static bool Dares(GladeView glade, GladesRecord rules, BotDaringRecord daring) => (glade.Danger ?? rules.MostDanger) <= daring.MostDanger;
 
     private static WholeGlade WholeOf(GladeContentView known, GladesRecord rules, DefinitionId faction) => WholeGlade.Of(rules.Get(known.Id), known.Parts, rules.Parts, own => own == faction);
 

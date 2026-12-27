@@ -122,6 +122,21 @@ public sealed class FieldBotTests
         Assert.Contains(Cyan, new SideId?[] { given.Side, given.Partner });
     }
 
+    /// <summary>The Host's settings are for everybody to read: where no Glade is worse than quiet, one whose stones nobody has seen is quiet as well.</summary>
+    [Fact]
+    public void ACarefulBotCountsOnWhatTheSettingsLeaveOut()
+    {
+        Match match = TestColonies.BeginWith(all => all);
+        GladesRecord all = match.Mode.Glades!;
+        GladesRecord quiet = all.With(GladeDangers.OnlyQuiet);
+        GladeView unseen = new(new EntityId(1), Vector3.Zero, 14, 3, TestGlades.Thicket, Danger: null, Sign: null, Content: null, Gone: [], IsOpen: false);
+        BotDaringRecord careful = new() { MostDanger = GladeDanger.Quiet };
+
+        Assert.False(GladeGuess.Dares(unseen, all, careful));
+        Assert.True(GladeGuess.Dares(unseen, quiet, careful));
+        Assert.All(GladeGuess.ContentsOf(unseen, quiet, match.Definitions.Environments[0].Id, MatchFormat.OneVsOne, careful, TestFactions.Clankers), glade => Assert.Equal(GladeDanger.Quiet, glade.Danger));
+    }
+
     /// <summary>The same Glade from outside: until it is open a Bot does the same, whatever lies in it.</summary>
     [Fact]
     public void ABotKnowsNoMoreOfAGladeThanItsSide()

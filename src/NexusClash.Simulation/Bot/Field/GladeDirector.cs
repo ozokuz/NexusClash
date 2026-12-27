@@ -155,14 +155,14 @@ internal sealed partial class GladeDirector(MatchRandom random)
             if (glade.Danger == null || (desk.Daring.ReadsSigns && glade.Sign == null && !_heardOut.Contains(glade.Id) && glade.Content == null && rules.ListenSeconds > 0))
             {
                 // One walk tells how many stones there are, and those who know the signs hear more.
-                (unheard, nearest) = meters < nearest && (glade.Danger == null || GladeGuess.Dares(glade, desk.Daring)) ? (glade, meters) : (unheard, nearest);
+                (unheard, nearest) = meters < nearest && (glade.Danger == null || GladeGuess.Dares(glade, rules, desk.Daring)) ? (glade, meters) : (unheard, nearest);
                 if (glade.Danger == null)
                 {
                     continue;
                 }
             }
 
-            if (!GladeGuess.Dares(glade, desk.Daring))
+            if (!GladeGuess.Dares(glade, rules, desk.Daring))
             {
                 continue;
             }
