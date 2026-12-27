@@ -24,7 +24,7 @@ public sealed partial class EventDeckPanel : PanelContainer
 
     private MatchController? _match;
     private HumanPlayerInput? _input;
-    private int _shownPlayed = -1;
+    private (int Played, int Deck) _shown = (-1, -1);
 
     public bool IsOpen => Visible;
 
@@ -38,7 +38,7 @@ public sealed partial class EventDeckPanel : PanelContainer
     public void Bind(MatchController? match, HumanPlayerInput? input)
     {
         (_match, _input) = (match, input);
-        _shownPlayed = -1;
+        _shown = (-1, -1);
         Visible = false;
     }
 
@@ -74,14 +74,14 @@ public sealed partial class EventDeckPanel : PanelContainer
         }
 
         int left = events.Deck.Count(card => !events.Played.Contains(card));
-        string note = left == 0 ? events.Open != null ? "Every card was played. One that nobody answered may still come again." : "Every card was played. No more events come." : left == 1 ? "One card is still to come." : $"{left} of {events.Deck.Count} still to come, in an order nobody knows.";
+        string note = left == 0 ? events.Open != null ? "Every card was played. One that nobody answered may still come again." : "Every card was played. No more events come." : left == 1 ? "One card can still come." : $"{left} of {events.Deck.Count} can still come, in an order nobody knows.";
         UiKit.SetText(_note, $"{note} {MapEventText.Renown(events)}".Trim());
-        if (events.Played.Count == _shownPlayed)
+        if ((events.Played.Count, events.Deck.Count) == _shown)
         {
             return;
         }
 
-        _shownPlayed = events.Played.Count;
+        _shown = (events.Played.Count, events.Deck.Count);
         DeckCardRow.List(_list, events.Deck.Select(MatchConfig.FindMapEvent).OfType<MapEventDefinition>(), each => events.Played.Contains(new DefinitionId(each.Id)));
     }
 

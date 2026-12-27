@@ -7,7 +7,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Views;
 
 /// <summary>The Map events as a viewer knows them; a match without any has none of this.</summary>
-/// <param name="Deck">Which events can come, by their ids in the order of the mode's catalogue: that is no hint of when.</param>
+/// <param name="Deck">Which events can come, by their ids in the order of the mode's catalogue: that is no hint of when. Every chain that fits is among them until one begins, as nobody knows which it is, or whether there is one.</param>
 /// <param name="Grounds">The places kept free for events, which everybody knows from the start.</param>
 /// <param name="Played">Those that are over, in the order they came.</param>
 /// <param name="Current">The event that is coming or open; null while the viewer has heard of none.</param>

@@ -25,7 +25,7 @@ public static partial class Observer
             ? new MapEventView(run.Id, run.Event, [.. run.Grounds], SecondsUntil(match, run.Contest == null ? run.CallAt : run.CloseAt), run.Contest?.View(match, seat))
             : null;
         return new MapEventsView(
-            [.. rules.Catalogue.Select(each => each.Id).Where(id => match.EventDeck.Any(card => card.Id == id))],
+            [.. rules.Catalogue.Select(each => each.Id).Where(match.IsExpected)],
             [.. match.GroundsForEvents.Select(ground => new EventGroundView(ground.Position, (int)(ground.Size.X / Buildings.BuildGrid.CellSize), (int)(ground.Size.Y / Buildings.BuildGrid.CellSize)))],
             [.. match.PlayedEvents],
             current,

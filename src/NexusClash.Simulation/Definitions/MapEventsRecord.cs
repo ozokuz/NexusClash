@@ -107,7 +107,7 @@ public sealed record MapEventsRecord
         MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format) && !steps.Contains(each.Id))];
         var random = MatchRandom.ForMapEvent(eventSeed, 0);
         random.Shuffle(deck);
-        StoryRules[] stories = [.. Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))))];
+        StoryRules[] stories = [.. StoriesFor(environment, format)];
         if (!hasTimeForStory || stories.Length == 0 || random.Next(0, 1000) >= StoryPerMille)
         {
             return [.. deck.Take(DeckSize)];
@@ -119,6 +119,10 @@ public sealed record MapEventsRecord
         cards.Insert(SimMath.Min(random.Next(1, LatestStoryStart + 1), cards.Count), Get(chosen.First));
         return [.. cards];
     }
+
+    /// <summary>The chains all of whose events there can be on <paramref name="environment"/> in <paramref name="format"/>.</summary>
+    public IEnumerable<StoryRules> StoriesFor(DefinitionId environment, MatchFormat format) =>
+        Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))));
 
     /// <summary>The same without the events that make no sense in <paramref name="economy"/>.</summary>
     internal MapEventsRecord For(EconomyRecord economy) =>

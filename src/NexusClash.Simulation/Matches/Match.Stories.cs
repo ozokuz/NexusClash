@@ -45,6 +45,20 @@ public sealed partial class Match
         return rules.Times.FirstSeconds + (eventsBefore * rules.Times.EverySeconds) + longest <= buyouts.ClosingBellSeconds - rules.ClearBeforeBellSeconds;
     }
 
+    /// <summary>
+    /// Whether players have to reckon with <paramref name="card"/>. Which chain a match has, and whether it has one, is a secret until it begins: until then all that fit are named, and after that only the one that began.
+    /// </summary>
+    internal bool IsExpected(DefinitionId card)
+    {
+        MapEventsRecord rules = EventRules!;
+        if (!rules.Stories.Any(story => story.First == card))
+        {
+            return _deck.Any(each => each.Id == card);
+        }
+
+        return _storyRules is StoryRules begun ? begun.First == card : HasTimeForStory(rules) && rules.StoriesFor(Environment.Id, Settings.Format).Any(story => story.First == card);
+    }
+
     DefinitionId IEventHost.Event => (_hosted ?? _event)!.Event;
 
     T IEventHost.StoryAs<T>() => (T)_story!;
@@ -133,11 +147,12 @@ public sealed partial class Match
         (_event, _planEventAt) = (null, _tick);
         if (EventRules!.Stories.Any(story => story.First == next))
         {
-            // Planned at once and not put into the deck, which a Keyframe doesn't hold.
-            ValueList<MapEventRecord> deck = _deck;
+            // Planned at once where it can be: a Keyframe holds the plan, but not a deck in another order.
+            ValueList<MapEventRecord> others = [.. _deck.Where(card => card.Id != next)];
             _deck = [EventRules.Get(next)];
-            (_event, _planEventAt) = (PlanEvent(EventRules), _tick + TicksOf(EventRules.Times.EverySeconds));
-            _deck = deck;
+            _event = PlanEvent(EventRules);
+            _planEventAt = _event == null ? _tick : _tick + TicksOf(EventRules.Times.EverySeconds);
+            _deck = [.. _deck, .. others];
             return;
         }
 

@@ -26,15 +26,17 @@ def owned(faction: str, folder: str, widths: dict[str, float]) -> tuple[Model, .
     )
 
 
-def people(faction: str, folder: str, *names: str) -> tuple[Model, ...]:
+def people(
+    faction: str, folder: str, *names: str, width: float = UNIT_WIDTH, reach: float = UNIT_WIDTH / 2
+) -> tuple[Model, ...]:
     """Who belongs to no Side and is the size of a Unit in play, whatever a creature's gear is."""
     return tuple(
         Model(
             f"{faction}_{name}",
             f"{folder}/{name}",
-            UNIT_WIDTH,
+            width,
             has_side_color=False,
-            body_reach=UNIT_WIDTH / 2,
+            body_reach=reach,
         )
         for name in names
     )
@@ -319,7 +321,8 @@ EVENT_CHAINS: tuple[Model, ...] = (
         | {"egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
     ),
     *people("peoples", f"{EVENTS}/TheEgg", "egg", "egg_child", "egg_mother"),
-    *people("peoples", f"{EVENTS}/TheHeir", "heir", "heir_hen", "old_nurse", "envoy"),
+    *people("peoples", f"{EVENTS}/TheHeir", "heir", "old_nurse", "envoy"),
+    *people("peoples", f"{EVENTS}/TheHeir", "heir_hen", width=0.3, reach=0.17),
     *props(
         "peoples",
         f"{EVENTS}/TheHeir",
