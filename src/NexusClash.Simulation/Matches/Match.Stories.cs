@@ -117,8 +117,8 @@ public sealed partial class Match
 
     void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = SimMath.Max(_long.NobodyComesUntil, _tick + (weatherCycles * CycleTicks));
 
-    /// <summary>True while nobody from outside comes to trade, to ask or to give.</summary>
-    private bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;
+    /// <summary>True while nobody from outside comes to trade, to ask or to give (<see cref="IEventHost.KeepAway"/>).</summary>
+    internal bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;
 
     /// <summary>
     /// What <paramref name="cart"/> puts down after the ruler of the roads took a part of it, which lies with a supporter at once. What it brings for a deal or to an event is left alone: those were promised whole.

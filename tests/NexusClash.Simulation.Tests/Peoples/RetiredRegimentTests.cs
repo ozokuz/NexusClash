@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Peoples;
@@ -63,6 +64,13 @@ public sealed class RetiredRegimentTests
 
         // Another flag, another time.
         match.StageLiking(people, SideId.Orange, 4);
+        Assert.True(TestPeoples.Seen(match, SideId.Orange).Truce!.IsReady);
+
+        // While nobody comes they stay at home.
+        ((IEventHost)match).KeepAway(1);
+        Assert.False(TestPeoples.Seen(match, SideId.Orange).Truce!.IsReady);
+        Assert.Equal(OrderRejection.PeopleGiveNothing, Send(match, SideId.Orange, people, place));
+        TestLongEvents.Run(match, TestDeals.Seen(match, SideId.Orange).Events!.Open!.NobodyComesFor + 0.1f);
         Assert.Equal(OrderRejection.None, Send(match, SideId.Orange, people, place));
     }
 

@@ -25,7 +25,7 @@ public sealed partial class Match
         {
             if (people.Stage is { WasFull: true } stage && stage.Host == side)
             {
-                return people.Gift<BringJoy>();
+                return GiftFrom<BringJoy>(people);
             }
         }
 
@@ -226,7 +226,7 @@ public sealed partial class Match
 
         foreach (PeopleState people in _peoples)
         {
-            if (people.Stage is not { IsShow: true, Host: SideId host } || people.Gift<BringJoy>() is not BringJoy joy || !HasGuest(people, viewer, joy.GuestLiking))
+            if (people.Stage is not { IsShow: true, Host: SideId host } || GiftFrom<BringJoy>(people) is not BringJoy joy || !HasGuest(people, viewer, joy.GuestLiking))
             {
                 continue;
             }

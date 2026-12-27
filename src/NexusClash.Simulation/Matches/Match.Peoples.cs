@@ -43,14 +43,9 @@ public sealed partial class Match : IPeopleHost
     internal T? GiftOf<T>(SideId side)
         where T : PeopleGift
     {
-        if (NobodyComes)
-        {
-            return null;
-        }
-
         foreach (PeopleState people in _peoples)
         {
-            if (people.Flag == side && people.Gift<T>() is T gift)
+            if (people.Flag == side && GiftFrom<T>(people) is T gift)
             {
                 return gift;
             }
@@ -58,6 +53,12 @@ public sealed partial class Match : IPeopleHost
 
         return null;
     }
+
+    /// <summary>What <paramref name="people"/> gives now of the kind <typeparamref name="T"/>. While nobody comes it gives nothing, so every rule about a gift asks here; what was begun before goes on.</summary>
+    internal T? GiftFrom<T>(PeopleState people)
+        where T : PeopleGift => NobodyComes ? null : people.Gift<T>();
+
+    bool IPeopleHost.GivesNothing => NobodyComes;
 
     /// <summary>Deals the peoples to the places the Map keeps for them.</summary>
     private void OpenPeoples(GeneratedMap map)

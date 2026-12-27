@@ -90,6 +90,7 @@ public static partial class MatchViewCodec
                 writer.Write(carts.Count);
             });
             WriteAll(writer, open.WinsIn, writer.Write);
+            writer.Write(open.NobodyComesFor);
         }
     }
 
@@ -130,6 +131,7 @@ public static partial class MatchViewCodec
                 ReadAll(reader, () => new EventCartsView(reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32())))
             {
                 WinsIn = ReadAll(reader, reader.ReadInt32),
+                NobodyComesFor = reader.ReadSingle(),
             },
         };
     }

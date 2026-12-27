@@ -21,12 +21,12 @@ public static partial class Observer
         [.. MatchFormats.Sides(match.Settings.Format).Select(side => LikingOf(match, people, side, seat))],
         people.IsRobbed)
     {
-        Foreseen = HasFlag(match, people, seat) ? people.Foreseen : null,
+        Foreseen = HasFlag(match, people, seat) && !match.NobodyComes ? people.Foreseen : null,
         Envoy = people.Envoy is Envoy envoy ? new EnvoyView(envoy.Side, envoy.Unit, envoy.Good, envoy.Amount, envoy.FavoursLeft) : null,
         Favours = [.. people.Favours.Select(favour => new FavourView(favour.Kind, favour.For, favour.Against == SideId.Neutral ? null : favour.Against, favour.Until + 1 - match.WeatherCycle))],
         Court = people.Court is Court court ? CourtOf(match, people, court, seat) : null,
         Truce = people.Valley is Valley valley && people.Gift<StandBetween>() != null
-            ? new TruceView(people.Flag != null && !valley.HasStood, valley.ComesAt > 0 ? valley.Place : null, SecondsUntil(match, valley.ComesAt), SecondsUntil(match, valley.LeavesAt))
+            ? new TruceView(people.Flag != null && !valley.HasStood && !match.NobodyComes, valley.ComesAt > 0 ? valley.Place : null, SecondsUntil(match, valley.ComesAt), SecondsUntil(match, valley.LeavesAt))
             : null,
         Stage = people.Stage is Stage stage && people.Record.WishOf<FillHouse>() is FillHouse house ? StageOf(match, stage, house, seat) : null,
         River = people.River is RiverBed river ? new RiverView(river.From, river.To, river.Width, match.IsRiverBack(people), people.RiverCameIn, ComingOf(match, people, seat)) : null,
@@ -50,7 +50,7 @@ public static partial class Observer
         bool isOwn(SideId side) => seat is not SideId player || match.Control.MayOrder(player, side);
         return new CourtView(
             seat is SideId viewer ? [.. court.OpenTo(match, viewer)] : [.. court.Offences],
-            [.. court.Cases.Where(each => isOwn(each.By) || isOwn(each.Offence.By)).Select(each => new CaseView(each, SimMath.Max(1, each.Cycle + court.WaitOf(people, each.By) - match.WeatherCycle)))],
+            [.. court.Cases.Where(each => isOwn(each.By) || isOwn(each.Offence.By)).Select(each => new CaseView(each, SimMath.Max(1, each.Cycle + court.WaitOf(match, people, each.By) - match.WeatherCycle)))],
             [.. court.Debts.Where(debt => isOwn(debt.From) || isOwn(debt.To))]);
     }
 
@@ -74,7 +74,7 @@ public static partial class Observer
 
     /// <summary>When the river comes back is a secret of the match. Only the Side with the flag hears it, and that late; a Spectator, who might tell, doesn't.</summary>
     private static int ComingOf(Match match, PeopleState people, SideId? seat) =>
-        HasFlag(match, people, seat) && people.Gift<KnowRiver>() is KnowRiver known && people.RiverCycle > 0 && people.RiverCycle <= match.WeatherCycle + known.Cycles
+        HasFlag(match, people, seat) && match.GiftFrom<KnowRiver>(people) is KnowRiver known && people.RiverCycle > 0 && people.RiverCycle <= match.WeatherCycle + known.Cycles
             ? people.RiverCycle
             : 0;
 }
