@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Roads;
+using NexusClash.World.Land;
 
 namespace NexusClash.World.Roads;
 
@@ -42,6 +43,7 @@ public sealed partial class RoadLayer : Node3D
 
     private readonly Dictionary<(RoadKind Kind, string Piece), Batch> _batches = [];
     private readonly Dictionary<RoadKind, Material?> _covers = [];
+    private readonly GroundMark _mark = new();
 
     /// <summary>How many cells are drawn now, by piece.</summary>
     public IReadOnlyDictionary<(RoadKind Kind, string Piece), int> Shown => _batches.Where(batch => batch.Value.Count > 0).ToDictionary(batch => batch.Key, batch => batch.Value.Count);
@@ -64,6 +66,8 @@ public sealed partial class RoadLayer : Node3D
             }
         }
     }
+
+    public override void _Ready() => AddChild(_mark);
 
     /// <summary>Draws <paramref name="cover"/> over every road of <paramref name="kind"/> here, as mud over Dirt; null takes it off again.</summary>
     public void Cover(RoadKind kind, Material? cover)
@@ -109,6 +113,7 @@ public sealed partial class RoadLayer : Node3D
     public void Draw(ReadOnlySpan<byte> codes, IEnumerable<int> shown, RoadCells cells, BuildGrid grid, MapTerrain? terrain)
     {
         Dictionary<(RoadKind Kind, string Piece), List<float>> placed = [];
+        List<TakenGround> ground = [];
         foreach (int cell in shown)
         {
             RoadCell road = new(codes[cell]);
@@ -123,8 +128,12 @@ public sealed partial class RoadLayer : Node3D
                 placed[(road.Kind, piece)] = places = [];
             }
 
-            Add(places, PlaceOf(grid.CellCenter(cell % grid.CellsX, cell / grid.CellsX).ToGodot(), turns, terrain));
+            Vector3 middle = grid.CellCenter(cell % grid.CellsX, cell / grid.CellsX).ToGodot();
+            Add(places, PlaceOf(middle, turns, terrain));
+            ground.Add(new TakenGround(new Vector2(middle.X, middle.Z), Vector2.One * BuildGrid.CellSize));
         }
+
+        _mark.Ground = ground;
 
         foreach (((RoadKind Kind, string Piece) key, Batch batch) in _batches)
         {

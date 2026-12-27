@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Entities.Buildings;
+using NexusClash.World.Land;
 
 namespace NexusClash.Systems.Construction;
 
@@ -19,10 +21,12 @@ public sealed class BuildGridOverlay
 
     private readonly List<MeshInstance3D> _tiles = new();
     private readonly List<BuildGridOverlayCell> _shown = new();
+    private readonly GroundMark _mark = new();
 
     public BuildGridOverlay()
     {
         Root = new Node3D { Name = "BuildGridOverlay", TopLevel = true };
+        Root.AddChild(_mark);
     }
 
     /// <summary>The node holding the tiles; add it to the scene beside the ghost.</summary>
@@ -34,6 +38,11 @@ public sealed class BuildGridOverlay
     /// <summary>Draws <paramref name="cells"/>, hiding any tiles left over from a larger footprint.</summary>
     public void Show(IReadOnlyList<BuildGridOverlayCell> cells)
     {
+        if (!_shown.SequenceEqual(cells))
+        {
+            _mark.Ground = [.. cells.Select(cell => new TakenGround(new Vector2(cell.Center.X, cell.Center.Z), Vector2.One))];
+        }
+
         _shown.Clear();
         _shown.AddRange(cells);
         while (_tiles.Count < cells.Count)

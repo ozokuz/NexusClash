@@ -14,7 +14,7 @@ namespace NexusClash.World.Land;
 
 /// <summary>
 /// Draws what lies and grows on the Map and beyond it (<see cref="LandPlan"/>), one MultiMesh for each kind and part of the Map. On the Map it makes way for whatever the
-/// viewer knows to be built, laid or planted later, and comes back when that is gone, as when a Replay goes back.
+/// viewer knows to be built, laid or planted later, and comes back when that is gone, as when a Replay goes back. Under a <see cref="GroundMark"/> it lies flat.
 /// </summary>
 public sealed partial class LandDecoration : Node3D
 {
@@ -28,15 +28,21 @@ public sealed partial class LandDecoration : Node3D
     /// <summary>How long and wide the squares are that pieces are looked up by, in metres.</summary>
     private const float Bucket = 6f;
 
+    /// <summary>How high something is while a mark lies over it, for its own height: lower than any mark.</summary>
+    private const float Pressed = 0.05f;
+
     /// <summary>How much room a building keeps round it, so that nobody has to walk through a bush to its door.</summary>
     private const float BuildingClearance = 0.4f;
 
     private readonly List<LandPiece> _pieces = [];
     private readonly List<(MultiMesh Batch, int Number)> _drawnBy = [];
     private readonly List<int> _covers = [];
+    private readonly List<int> _marks = [];
     private readonly Dictionary<Vector2I, List<int>> _near = [];
     private readonly List<MultiMesh> _onMap = [];
     private HashSet<TakenGround> _taken = [];
+    private HashSet<TakenGround> _marked = [];
+    private List<IReadOnlyList<TakenGround>> _markedBy = [];
     private int _seen;
     private RoadsView? _roads;
     private float _longestReach;
@@ -45,6 +51,9 @@ public sealed partial class LandDecoration : Node3D
 
     /// <summary>What stands on the Map now, without what made way.</summary>
     public IEnumerable<LandPiece> Shown => _pieces.Where((_, i) => _covers[i] == 0);
+
+    /// <summary>What of it lies flat now, as a mark shows over it.</summary>
+    public IEnumerable<LandPiece> Flattened => _pieces.Where((_, i) => _covers[i] == 0 && _marks[i] > 0);
 
     /// <param name="hqSize">How large the ground of an HQ is.</param>
     public static LandDecoration Create(GeneratedMap map, LandLook look, LandShape shape, Material? material, Vector2 hqSize)
@@ -111,6 +120,7 @@ public sealed partial class LandDecoration : Node3D
             _pieces.Add(piece);
             _drawnBy.Add((batch, number));
             _covers.Add(0);
+            _marks.Add(0);
             _longestReach = Mathf.Max(_longestReach, piece.Reach);
             if (number == 0)
             {
@@ -156,18 +166,42 @@ public sealed partial class LandDecoration : Node3D
         }
 
         (_seen, _roads) = (seen, view.Roads);
-        HashSet<TakenGround> taken = [.. TakenIn(view)];
-        foreach (TakenGround ground in taken.Except(_taken))
+        Change(ref _taken, [.. TakenIn(view)], _covers);
+    }
+
+    public override void _Process(double delta)
+    {
+        // Marks come and go between two views, and some follow the mouse.
+        List<IReadOnlyList<TakenGround>> marks = [];
+        foreach (Node node in GetTree().GetNodesInGroup(GroundMark.Group))
         {
-            Cover(ground, 1);
+            if (node is GroundMark { Ground.Count: > 0 } mark && mark.IsVisibleInTree())
+            {
+                marks.Add(mark.Ground);
+            }
         }
 
-        foreach (TakenGround ground in _taken.Except(taken))
+        if (!marks.SequenceEqual(_markedBy))
         {
-            Cover(ground, -1);
+            _markedBy = marks;
+            Change(ref _marked, [.. marks.SelectMany(ground => ground)], _marks);
+        }
+    }
+
+    /// <summary>Counts what is new in <paramref name="after"/> in and what is gone out, in <paramref name="counts"/>.</summary>
+    private void Change(ref HashSet<TakenGround> before, HashSet<TakenGround> after, List<int> counts)
+    {
+        foreach (TakenGround ground in after.Except(before))
+        {
+            Count(ground, 1, counts);
         }
 
-        _taken = taken;
+        foreach (TakenGround ground in before.Except(after))
+        {
+            Count(ground, -1, counts);
+        }
+
+        before = after;
     }
 
     /// <summary>Changes whenever something of <see cref="TakenIn"/> may have, but for the roads.</summary>
@@ -233,8 +267,8 @@ public sealed partial class LandDecoration : Node3D
         static TakenGround Ground(System.Numerics.Vector3 middle, Vector2 size) => new(new Vector2(middle.X, middle.Z), size);
     }
 
-    /// <summary>Counts <paramref name="ground"/> in or out for every piece that reaches it. A piece is drawn while nothing covers it.</summary>
-    private void Cover(TakenGround ground, int change)
+    /// <summary>Counts <paramref name="ground"/> in or out for every piece that reaches it. A piece is drawn while nothing covers it, and lies flat while a mark does.</summary>
+    private void Count(TakenGround ground, int change, List<int> counts)
     {
         Vector2 reach = (ground.Size * 0.5f) + (Vector2.One * _longestReach);
         Vector2I low = BucketOf(ground.Middle.X - reach.X, ground.Middle.Y - reach.Y);
@@ -251,9 +285,9 @@ public sealed partial class LandDecoration : Node3D
                         continue;
                     }
 
-                    bool wasShown = _covers[i] == 0;
-                    _covers[i] += change;
-                    if (wasShown != (_covers[i] == 0))
+                    bool wasFree = counts[i] == 0;
+                    counts[i] += change;
+                    if (wasFree != (counts[i] == 0))
                     {
                         Draw(i);
                     }
@@ -267,7 +301,8 @@ public sealed partial class LandDecoration : Node3D
         (MultiMesh batch, int number) = _drawnBy[i];
         LandPiece piece = _pieces[i];
         Vector3 middle = new((Mathf.Floor(piece.Position.X / MapPart) + 0.5f) * MapPart, 0f, (Mathf.Floor(piece.Position.Z / MapPart) + 0.5f) * MapPart);
-        Transform3D place = _covers[i] == 0 ? PlaceOf(piece) : new Transform3D(Basis.FromScale(Vector3.Zero), piece.Position);
+        Transform3D place = PlaceOf(piece);
+        place.Basis = _covers[i] > 0 ? Basis.FromScale(Vector3.Zero) : _marks[i] > 0 ? Basis.FromScale(new Vector3(1f, Pressed, 1f)) * place.Basis : place.Basis;
         batch.SetInstanceTransform(number, place.Translated(-middle));
     }
 

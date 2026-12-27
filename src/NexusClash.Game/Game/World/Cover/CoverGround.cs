@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Simulation.Cover;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.World.Land;
 
 namespace NexusClash.World.Cover;
 
@@ -15,9 +17,12 @@ public sealed partial class CoverGround : MeshInstance3D
     [Export] private float _lift = 0.06f;
 
     private readonly HashSet<int> _cells = [];
+    private readonly GroundMark _mark = new();
 
     /// <summary>The cells drawn now, as <see cref="CoverMap"/> counts them.</summary>
     public IReadOnlySet<int> Cells => _cells;
+
+    public override void _Ready() => AddChild(_mark);
 
     /// <summary>Draws <paramref name="cells"/> of <paramref name="map"/> on <paramref name="terrain"/>; none hides it.</summary>
     public void Draw(IEnumerable<int> cells, CoverMap map, MapTerrain? terrain)
@@ -63,6 +68,26 @@ public sealed partial class CoverGround : MeshInstance3D
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         Mesh = mesh;
+        _mark.Ground = Rows(map);
+    }
+
+    /// <summary>The cells as strips along x, which are fewer.</summary>
+    private List<TakenGround> Rows(CoverMap map)
+    {
+        List<TakenGround> rows = [];
+        foreach (int first in _cells.Where(cell => cell % map.CellsX == 0 || !_cells.Contains(cell - 1)))
+        {
+            int length = 1;
+            while ((first + length) % map.CellsX != 0 && _cells.Contains(first + length))
+            {
+                length++;
+            }
+
+            Vector3 middle = map.CenterOf(first).ToGodot();
+            rows.Add(new TakenGround(new Vector2(middle.X + ((length - 1) * 0.5f), middle.Z), new Vector2(length, 1f)));
+        }
+
+        return rows;
     }
 
     /// <summary>Hides it.</summary>
