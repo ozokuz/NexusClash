@@ -105,7 +105,7 @@ CastsShadow = true
 [sub_resource type="Resource" id="land_scenery_1"]
 script = ExtResource("land_piece")
 Piece = "RocksLow"
-PerHundred = 2.6
+PerHundred = 3.4
 Scale = Vector2(0.4, 1.8)
 Reach = 1.4
 Tint = Color(0.8, 0.78, 0.82, 1)
@@ -141,7 +141,7 @@ CastsShadow = true
 [sub_resource type="Resource" id="land_scenery_4"]
 script = ExtResource("land_piece")
 Piece = "Boulder"
-PerHundred = 12
+PerHundred = 16
 Scale = Vector2(0.8, 2.2)
 Reach = 0.45
 Tint = Color(0.82, 0.76, 0.84, 1)
@@ -182,9 +182,9 @@ Clump = 0.75
 ClumpSize = 11.0
 Beyond = Vector2(3.0, 45.0)
 CastsShadow = true
-Glow = 1.6
+Glow = 2.3
 LightColor = Color(0.55, 0.25, 1, 1)
-LightEnergy = 3.0
+LightEnergy = 4.0
 LightReach = 9.0
 
 [sub_resource type="Resource" id="land_scenery_8"]
@@ -198,9 +198,9 @@ Clump = 0.75
 ClumpSize = 11.0
 Beyond = Vector2(3.0, 45.0)
 CastsShadow = true
-Glow = 1.6
+Glow = 2.3
 LightColor = Color(0.55, 0.25, 1, 1)
-LightEnergy = 3.0
+LightEnergy = 4.0
 LightReach = 9.0
 
 [sub_resource type="Resource" id="land_group_scree_1"]
@@ -248,7 +248,7 @@ Pieces = [SubResource("land_group_scree_1"), SubResource("land_group_scree_2"), 
 script = ExtResource("land_piece")
 Clump = 0.0
 Piece = "ScreeFine"
-PerHundred = 12
+PerHundred = 16
 Scale = Vector2(0.7, 1.2)
 Reach = 0.5
 Tint = Color(0.82, 0.76, 0.84, 1)
@@ -277,7 +277,7 @@ Roughness = 0.1
 SpentReach = 2.1
 WornReach = 7.5
 BareShare = 0.05
-CratersPerThousand = 11.0
+CratersPerThousand = 8.0
 CraterRadius = Vector2(0.8, 3.4)
 Rim = PackedColorArray(0.169, 0.149, 0.196, 1, 0.200, 0.176, 0.231, 1, 0.235, 0.208, 0.267, 1)
 Beyond = PackedColorArray(0.161, 0.141, 0.192, 1, 0.200, 0.176, 0.235, 1, 0.239, 0.212, 0.278, 1, 0.282, 0.251, 0.325, 1)

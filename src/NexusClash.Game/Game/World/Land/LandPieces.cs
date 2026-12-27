@@ -13,7 +13,7 @@ namespace NexusClash.World.Land;
 internal sealed class LandPieces : IDisposable
 {
     /// <summary>How much of its glow a crystal has at its foot, for that at its tip.</summary>
-    private const float GlowAtFoot = 0.3f;
+    private const float GlowAtFoot = 0.12f;
 
     private readonly Node? _library;
     private readonly Material? _material;
