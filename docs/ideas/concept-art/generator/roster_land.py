@@ -2,12 +2,13 @@
 
 They belong to no Faction. The shapes and colours are those of the dioramas docs/ideas/modes/art/environments/
 forest_world.webp and mineral_planet.webp, a little lighter, as the game has to stay readable. The Deposits are modelled
-on 1.3 m, which their scene scales to its footprint, and the crowns of trees reach over it. Everything else is as large
-as in the game. What only decorates the Map stays under half a metre, so that nobody takes it for something that blocks, and has no
+on 1.3 m, which their scene scales to its footprint. Everything else is as large as in the game, and so are grown trees,
+whose crowns reach over their Deposit. What only decorates the Map stays under half a metre, so that nobody takes it for something that blocks, and has no
 berries, cut wood or ore on it, so that nobody sends a Worker there.
 """
 
 import random
+from contextlib import contextmanager
 
 import bmesh
 import bpy
@@ -100,29 +101,44 @@ def oak(seed, crowns, h=2.3, width=0.8):
 
 # --- Deposits -----------------------------------------------------------------------------------------------------------
 
+@contextmanager
+def life_size(k):
+    """Makes what is modelled inside it `k` times as large. Grown trees are drawn small and end up as large as they stand in the game."""
+    before = set(bpy.data.objects)
+    yield
+    for o in set(bpy.data.objects) - before:
+        o.location *= k
+        o.scale *= k
+
+
 @model(None)
 def land_wood_fir():
-    fir(3)
+    with life_size(2.4):
+        fir(3)
 
 
 @model(None)
 def land_wood_fir_slim():
-    fir(8, h=3.0, width=0.62, tiers=6)
+    with life_size(2.3):
+        fir(8, h=3.0, width=0.62, tiers=6)
 
 
 @model(None)
 def land_wood_oak():
-    oak(4, (OAK, OAK, DEEP, OAK, LIME))
+    with life_size(3.0):
+        oak(4, (OAK, OAK, DEEP, OAK, LIME))
 
 
 @model(None)
 def land_wood_oak_low():
-    oak(9, (OAK, LIME, OAK, DEEP, OAK), h=2.05, width=0.86)
+    with life_size(2.9):
+        oak(9, (OAK, LIME, OAK, DEEP, OAK), h=2.05, width=0.86)
 
 
 @model(None)
 def land_wood_oak_amber():
-    oak(12, (DEEP, AMBER, OAK, AMBER, DEEP), h=2.15, width=0.82)
+    with life_size(2.8):
+        oak(12, (DEEP, AMBER, OAK, AMBER, DEEP), h=2.15, width=0.82)
 
 
 # --- Trees that are not grown yet --------------------------------------------------------------------------------------
@@ -201,7 +217,7 @@ def land_tree_young():
 
 @model(None)
 def land_tree_half_grown():
-    small_oak(3, 1.6, ((0, 0, 1.22, 0.31), (0.27, 0.12, 0.98, 0.25), (-0.23, 0.18, 0.95, 0.24), (-0.08, -0.28, 0.98, 0.24)), (OAK, LIME, OAK, OAK))
+    small_oak(3, 1.96, ((0, 0, 1.49, 0.38), (0.33, 0.15, 1.2, 0.31), (-0.28, 0.22, 1.16, 0.29), (-0.1, -0.34, 1.2, 0.29)), (OAK, LIME, OAK, OAK))
 
 
 @model(None)
@@ -222,7 +238,7 @@ def land_fir_young():
 
 @model(None)
 def land_fir_half_grown():
-    small_fir(6, 1.7, 0.42, 4, FIR)
+    small_fir(6, 2.1, 0.52, 4, FIR)
 
 
 def nugget(rnd, at, r):

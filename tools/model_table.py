@@ -500,9 +500,10 @@ MODELS: tuple[Model, ...] = (
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
         for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
     ),
-    # land.blend: what the land of both worlds is made of. Crowns reach over their Deposits.
+    # land.blend: what the land of both worlds is made of. Grown trees are as large as in the game, and their crowns
+    # reach over their Deposits.
     *(
-        prop(f"land_{look}", f"Entities/Deposits/Models/{look}", widest=2.0)
+        prop(f"land_{look}", f"Entities/Deposits/Models/{look}", widest=4.4)
         for look in (
             "wood_fir",
             "wood_fir_slim",
@@ -513,7 +514,7 @@ MODELS: tuple[Model, ...] = (
     ),
     prop("land_tree_stump", "Entities/Deposits/Growth/tree_stump", widest=1.05),
     *(
-        prop(f"land_{tree}_{step}", f"Entities/Deposits/Growth/{tree}_{step}", widest=1.3)
+        prop(f"land_{tree}_{step}", f"Entities/Deposits/Growth/{tree}_{step}", widest=1.5)
         for tree in ("tree", "fir")
         for step in ("sapling", "sapling_planted", "young", "half_grown")
     ),

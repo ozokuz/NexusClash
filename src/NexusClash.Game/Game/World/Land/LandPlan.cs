@@ -141,7 +141,7 @@ public static class LandPlan
                     continue;
                 }
 
-                placed.Add(new LandPiece(definition, new Vector3(place.X, ground - (0.06f * fitting), place.Y), yaw, fitting, distance));
+                placed.Add(new LandPiece(definition, new Vector3(place.X, ground - (Mathf.Max(0.06f, height * 0.025f) * fitting), place.Y), yaw, fitting, distance));
             }
         }
 
