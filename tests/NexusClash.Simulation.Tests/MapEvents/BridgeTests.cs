@@ -60,7 +60,8 @@ public sealed class BridgeTests
         Assert.True(LengthOf(match, foot, top) < around);
 
         // Cyan pays for both of its buildings, and has a quarter of that back.
-        EntityId[] houses = [match.AddBuilding(SideId.Cyan, _house, top + new Vector3(3f, 0f, 0f)), match.AddBuilding(SideId.Cyan, _house, top - new Vector3(3f, 0f, 0f))];
+        var inward = Vector3.Normalize((top - foot) with { Y = 0f });
+        EntityId[] houses = [match.AddBuilding(SideId.Cyan, _house, top + (inward * 3f)), match.AddBuilding(SideId.Cyan, _house, top + (inward * 7f))];
         Assert.All(houses, house => Assert.True(match.IsTolled(match.Buildings.Single(building => building.Id == house).Position)));
         Assert.Equal((Credits.Of(-45), Credits.Of(45)), SettleOnce(match));
     }
