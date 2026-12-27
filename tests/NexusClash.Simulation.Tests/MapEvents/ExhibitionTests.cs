@@ -1,4 +1,7 @@
+using System;
 using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
@@ -7,6 +10,7 @@ using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
@@ -83,9 +87,49 @@ public sealed class ExhibitionTests
         Assert.True(TestLand.CreditsOf(match, SideId.Orange) <= before);
     }
 
-    private static Match Open(MatchFormat format)
+    /// <summary>Each Bot has drawn one of many Goods to show. For a while it can afford only a few of them, and once it has Credits and Workers again it shows one after all.</summary>
+    [Fact]
+    public void BotsThatCanAffordLessForAWhileStillShowSomething()
     {
-        Match match = TestMapEvents.OnFlatGround(_events, format);
+        SideId[] sides = [.. MatchFormats.Sides(MatchFormat.FreeForAllFour)];
+        MapEventRecord worthwhile = _events.Catalogue[0] with { RoughWorth = 100000, RoughWorkers = 1 };
+        Match match = Open(MatchFormat.FreeForAllFour, _events with { Catalogue = [worthwhile] }, HeedEverything);
+        MatchRunner runner = new(match, [.. sides.Select(side => new MatchBot(side))], record: false);
+        foreach (SideId side in sides)
+        {
+            match.BooksOf(side)!.Receive(Credits.Of(10000));
+            match.AddBuilding(side, TestMatches.Hq, new Vector3(side is SideId.Cyan or SideId.Lime ? -24f : 24f, 0f, side is SideId.Cyan or SideId.Orange ? -24f : 24f));
+        }
+
+        runner.Run(4 * TickRate.TicksPerSecond);
+        foreach (SideId side in sides)
+        {
+            SideBooks books = match.BooksOf(side)!;
+            books.Owe(books.Credits);
+            books.Receive(new Credits(match.EarnedBy(side, ShippedGoods.Wood, 5).Hundredths * 2));
+        }
+
+        runner.Run(4 * TickRate.TicksPerSecond);
+        Assert.Empty(Seen(match, null).Crates);
+        foreach (SideId side in sides)
+        {
+            match.BooksOf(side)!.Receive(Credits.Of(10000));
+            TestMapEvents.Workers(match, side, 2);
+        }
+
+        runner.Run(20 * TickRate.TicksPerSecond);
+        Assert.Equal(sides, match.LastEvent?.Sides.Select(share => share.Side).Order());
+    }
+
+    private static MatchModeRecord HeedEverything(MatchModeRecord mode)
+    {
+        BusinessBotRecord bot = ShippedDefinitions.Create().ModeOrDefault(TestBots.Mode).BusinessBot!;
+        return mode.Economy == null ? mode : mode with { BusinessBot = bot with { Characters = [.. bot.Characters.Select(each => each with { Daring = new BotDaringRecord { MostHands = 1 } })] } };
+    }
+
+    private static Match Open(MatchFormat format, MapEventsRecord? events = null, Func<MatchModeRecord, MatchModeRecord>? edit = null)
+    {
+        Match match = TestMapEvents.OnFlatGround(events ?? _events, format, with: from => from.With(modes: [.. from.Modes.Select(edit ?? (same => same))]));
         TestMapEvents.RunTo(match, TestMapEvents.FirstCall + 1);
         return match;
     }

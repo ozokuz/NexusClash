@@ -178,7 +178,8 @@ internal sealed partial class EventDirector(MatchRandom random)
             _picks.Add((call.Now.Id, what), pick);
         }
 
-        return pick;
+        // What it chose from may have grown shorter since.
+        return SimMath.Min(pick, SimMath.Max(1, end) - 1);
     }
 
     private bool Dares(Call call, int what, int perMille) => PickOf(call, what, 1000) < perMille;
