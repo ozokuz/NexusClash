@@ -26,8 +26,8 @@ internal static class ManyDeposits
     private static readonly DefinitionId _site = new("wood_station");
     private static readonly Vector3 _hq = new(-60f, 0f, 0f);
 
-    /// <summary>Declares it with <paramref name="count"/> trees in <paramref name="mode"/>. One in 40 is felled from the start, and all of those are due to come back in the same tick <paramref name="returnSeconds"/> later.</summary>
-    public static ScenarioBuilder Declare(DefinitionId mode, int count, int seed, float returnSeconds = 40f) => ScenarioBuilder.OnGeneratedMap(seed)
+    /// <summary>Declares it with <paramref name="count"/> trees in <paramref name="mode"/>. One in 40 is felled from the start, and all of those are due to come back in the same tick <paramref name="returnSeconds"/> later. <paramref name="marchers"/> Units of each Side march.</summary>
+    public static ScenarioBuilder Declare(DefinitionId mode, int count, int seed, float returnSeconds = 40f, int marchers = Marchers) => ScenarioBuilder.OnGeneratedMap(seed)
         .OnFlatGround(Side, Side)
         .InMode(mode)
         .InWorld(LargeLongMatch.Forest)
@@ -45,8 +45,8 @@ internal static class ManyDeposits
         })
         .ForEachSide((builder, side) => builder
             .WithStation(side, ShippedGoods.Wood, workers: 4)
-            .WithUnits(side, _worker, Marchers, loaded: false))
-        .WithDriver(() => new Bustle());
+            .WithUnits(side, _worker, marchers, loaded: false))
+        .WithDriver(() => new Bustle(marchers));
 
     private static Vector3 HqOf(SideId side) => side == SideId.Cyan ? _hq : -_hq;
 
@@ -78,8 +78,18 @@ internal static class ManyDeposits
         }
     }
 
+    /// <summary>Fells <paramref name="count"/> standing trees at once, as far apart as they go, others in every <paramref name="round"/>.</summary>
+    public static void FellAtOnce(Match match, int count, int round)
+    {
+        int apart = match.Deposits.Count / count;
+        for (int i = 0; i < count; i++)
+        {
+            match.ExtractFromDeposit(match.Deposits[(i * apart) + 1 + (round % (apart - 1))].Id, int.MaxValue);
+        }
+    }
+
     /// <summary>Marches those who have no work there and back, and asks about a few sites in every tick, as a Bot or a player's cursor does.</summary>
-    private sealed class Bustle : IOrderSource
+    private sealed class Bustle(int marchers) : IOrderSource
     {
         private const int SitesPerTick = 4;
         private const int MarchTicks = 5 * TickRate.TicksPerSecond;
@@ -103,9 +113,9 @@ internal static class ManyDeposits
                 if (match.Tick % MarchTicks == 0)
                 {
                     // The Workers of the Station were there before them.
-                    EntityId[] marchers = [.. match.Units.Where(unit => unit.Side == side).Select(unit => unit.Id).TakeLast(Marchers)];
+                    EntityId[] walking = [.. match.Units.Where(unit => unit.Side == side).Select(unit => unit.Id).TakeLast(marchers)];
                     float ahead = match.Tick / MarchTicks % 2 == 0 ? 0.6f : 0.9f;
-                    sink.Submit(side, MatchOrder.GroupMove(MatchOrderKind.Move, side, marchers, hq * ahead, 1.6f, 0.5f));
+                    sink.Submit(side, MatchOrder.GroupMove(MatchOrderKind.Move, side, walking, hq * ahead, 1.6f, 0.5f));
                 }
             }
         }

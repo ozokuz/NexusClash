@@ -88,6 +88,12 @@ public static partial class BuiltInScenarios
         ManyTrees("deposits_2000", LargeLongMatch.Mode, 2000),
         ManyTrees("deposits_100_economy", ManyDeposits.ShortEconomy, 100),
         ManyTrees("deposits_2000_economy", ManyDeposits.ShortEconomy, 2000),
+        new ProfileScenario(
+            "falling_trees",
+            "2 Sides of 100 marching Units in Short Combat, where 24 of 2000 trees far apart fall in one tick, every 5 s",
+            DefaultTicks: 900,
+            DefaultSeed: StageScenarios.DefaultSeed,
+            Run: (ticks, warmup, seed) => RunFallingTrees(ticks, warmup, seed)),
         .. LongMatches(),
     ];
 
@@ -97,6 +103,20 @@ public static partial class BuiltInScenarios
         string description = $"2 Sides of 16 marching Units, 4 Workers and constant looks for a site among {count} trees, in {mode.Value}";
         return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
             ExecuteMeasured(name, description, seed, ticks, Math.Max(warmup, 900), 0, 0, ManyDeposits.Declare(mode, count, seed).Build().Runner, onTick: null));
+    }
+
+    private static ScenarioReport RunFallingTrees(int ticks, int warmup, int seed)
+    {
+        const int Every = 5 * TickRate.TicksPerSecond;
+        MatchRunner runner = ManyDeposits.Declare(new DefinitionId("short_combat"), 2000, seed, marchers: 100).Build().Runner;
+        return ExecuteMeasured("falling_trees", "2 Sides of 100 marching Units in Short Combat, 24 of 2000 trees fall at once", seed, ticks, Math.Max(warmup, 300), 0, 0, runner, onTick: tick =>
+        {
+            // Between two of the Orders to march, while everybody walks.
+            if (tick % Every == Every / 2)
+            {
+                ManyDeposits.FellAtOnce(runner.Match, count: 24, round: tick / Every);
+            }
+        });
     }
 
     private static ScenarioReport RunBotMatch(
