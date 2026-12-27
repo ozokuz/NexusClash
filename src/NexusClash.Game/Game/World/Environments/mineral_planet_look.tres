@@ -1,10 +1,13 @@
-[gd_resource type="Resource" script_class="EnvironmentLook" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnvironmentLook" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://Game/World/Environments/EnvironmentLook.cs" id="1"]
-[ext_resource type="Material" path="res://Game/World/Environments/MineralPlanet/regolith.tres" id="2"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_low.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_deep.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_wide.tscn" id="5"]
+[ext_resource type="Script" path="res://Game/World/Environments/LandLook.cs" id="land_look"]
+[ext_resource type="Script" path="res://Game/World/Environments/LandPieceDefinition.cs" id="land_piece"]
+[ext_resource type="Shader" path="res://Game/World/Land/land.gdshader" id="land_shader"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/mineral_pieces.tscn" id="land_pieces"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_low.tscn" id="land_rocks_low"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_deep.tscn" id="land_rocks_deep"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_wide.tscn" id="land_rocks_wide"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter_rock.tscn" id="shelter_rock"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/shelter_rock.png" id="picture_shelter_rock"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_vault_rock.tscn" id="archive_rock"]
@@ -39,18 +42,195 @@ glow_blend_mode = 0
 [sub_resource type="StandardMaterial3D" id="obstacles"]
 albedo_color = Color(0.25, 0.23, 0.29, 1)
 
+[sub_resource type="ShaderMaterial" id="land_ground"]
+shader = ExtResource("land_shader")
+shader_parameter/haze = Color(0.012, 0.011, 0.022, 1)
+
+[sub_resource type="Resource" id="land_decoration_1"]
+script = ExtResource("land_piece")
+Piece = "Scree"
+PerHundred = 9
+Scale = Vector2(0.7, 1.5)
+Reach = 0.5
+Clump = 0.6
+ClumpSize = 6.0
+
+[sub_resource type="Resource" id="land_decoration_2"]
+script = ExtResource("land_piece")
+Piece = "ScreeFine"
+PerHundred = 14
+Scale = Vector2(0.7, 1.5)
+Reach = 0.5
+Clump = 0.5
+ClumpSize = 5.0
+
+[sub_resource type="Resource" id="land_decoration_3"]
+script = ExtResource("land_piece")
+Piece = "Boulder"
+PerHundred = 2.5
+Scale = Vector2(0.7, 1.6)
+Reach = 0.45
+Clump = 0.4
+ClumpSize = 8.0
+Sheltered = 0.5
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_decoration_4"]
+script = ExtResource("land_piece")
+Piece = "SplintersViolet"
+PerHundred = 2.0
+Scale = Vector2(0.8, 1.5)
+Reach = 0.2
+Clump = 0.85
+ClumpSize = 7.0
+Sheltered = 0.2
+
+[sub_resource type="Resource" id="land_decoration_5"]
+script = ExtResource("land_piece")
+Piece = "SplintersCyan"
+PerHundred = 1.6
+Scale = Vector2(0.8, 1.4)
+Reach = 0.2
+Clump = 0.85
+ClumpSize = 5.0
+Sheltered = 0.2
+
+[sub_resource type="Resource" id="land_decoration_6"]
+script = ExtResource("land_piece")
+Piece = "FallenTrunk"
+PerHundred = 0.5
+Scale = Vector2(0.9, 1.3)
+Reach = 0.9
+Clump = 0.3
+Sheltered = 0.3
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_decoration_7"]
+script = ExtResource("land_piece")
+Piece = "DeadStub"
+PerHundred = 0.6
+Scale = Vector2(0.9, 1.3)
+Reach = 0.3
+Clump = 0.4
+Sheltered = 0.5
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_scenery_1"]
+script = ExtResource("land_piece")
+Piece = "RocksLow"
+PerHundred = 2.6
+Scale = Vector2(0.4, 1.8)
+Reach = 1.4
+Clump = 0.6
+ClumpSize = 12.0
+Beyond = Vector2(1.0, 60.0)
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_scenery_2"]
+script = ExtResource("land_piece")
+Piece = "RocksDeep"
+PerHundred = 1.6
+Scale = Vector2(0.5, 2.2)
+Reach = 2.4
+Clump = 0.6
+ClumpSize = 12.0
+Beyond = Vector2(3.0, 60.0)
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_scenery_3"]
+script = ExtResource("land_piece")
+Piece = "RocksWide"
+PerHundred = 1.6
+Scale = Vector2(0.5, 2.2)
+Reach = 2.4
+Clump = 0.6
+ClumpSize = 12.0
+Beyond = Vector2(3.0, 60.0)
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_scenery_4"]
+script = ExtResource("land_piece")
+Piece = "Boulder"
+PerHundred = 12
+Scale = Vector2(0.8, 2.2)
+Reach = 0.45
+Clump = 0.4
+ClumpSize = 6.0
+Beyond = Vector2(0.5, 16.0)
+CastsShadow = true
+
+[sub_resource type="Resource" id="land_scenery_5"]
+script = ExtResource("land_piece")
+Piece = "Scree"
+PerHundred = 14
+Scale = Vector2(0.9, 1.8)
+Reach = 0.5
+Clump = 0.4
+ClumpSize = 6.0
+Beyond = Vector2(0.4, 12.0)
+
+[sub_resource type="Resource" id="land_scenery_6"]
+script = ExtResource("land_piece")
+Piece = "SplintersViolet"
+PerHundred = 2
+Scale = Vector2(0.9, 1.8)
+Reach = 0.2
+Clump = 0.8
+ClumpSize = 7.0
+Beyond = Vector2(1.0, 20.0)
+
+[sub_resource type="Resource" id="land_scenery_7"]
+script = ExtResource("land_piece")
+Piece = "SplintersCyan"
+PerHundred = 1.5
+Scale = Vector2(0.9, 1.8)
+Reach = 0.2
+Clump = 0.8
+ClumpSize = 5.0
+Beyond = Vector2(1.0, 20.0)
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("land_look")
+Ground = SubResource("land_ground")
+Land = SubResource("land")
+Worn = PackedColorArray(0.353, 0.314, 0.345, 1, 0.400, 0.361, 0.384, 1, 0.443, 0.404, 0.424, 1, 0.482, 0.447, 0.463, 1)
+Cliffs = PackedColorArray(0.235, 0.212, 0.271, 1, 0.290, 0.263, 0.333, 1, 0.341, 0.314, 0.392, 1, 0.392, 0.361, 0.439, 1)
+PatchSize = 9.0
+Scatter = 0.5
+FacetContrast = 0.09
+Relief = 0.8
+Roughness = 0.11
+WornReach = 7.5
+BareShare = 0.05
+CratersPerThousand = 9.0
+CraterRadius = Vector2(0.7, 3.0)
+Rim = PackedColorArray(0.224, 0.200, 0.255, 1, 0.267, 0.239, 0.302, 1, 0.302, 0.275, 0.341, 1)
+Beyond = PackedColorArray(0.208, 0.188, 0.247, 1, 0.247, 0.224, 0.290, 1, 0.290, 0.263, 0.337, 1, 0.329, 0.302, 0.376, 1)
+RimWidth = 1.6
+Width = 92.0
+Rise = 1.0
+RiseReach = 6.0
+RidgeHeight = 7.5
+RidgeSize = 24.0
+HazeFrom = 22.0
+HazeTo = 66.0
+Pieces = ExtResource("land_pieces")
+Decoration = [SubResource("land_decoration_1"), SubResource("land_decoration_2"), SubResource("land_decoration_3"), SubResource("land_decoration_4"), SubResource("land_decoration_5"), SubResource("land_decoration_6"), SubResource("land_decoration_7")]
+Scenery = [SubResource("land_scenery_1"), SubResource("land_scenery_2"), SubResource("land_scenery_3"), SubResource("land_scenery_4"), SubResource("land_scenery_5"), SubResource("land_scenery_6"), SubResource("land_scenery_7")]
+
 [resource]
 script = ExtResource("1")
 Atmosphere = SubResource("atmosphere")
 SunColor = Color(1, 0.95, 0.87, 1)
 SunEnergy = 1.6
 SunRotationDegrees = Vector3(-44, -60, 0)
-Ground = ExtResource("2")
+Ground = SubResource("land_ground")
+Land = SubResource("land")
 Obstacles = SubResource("obstacles")
 ObstacleScenes = Dictionary[Vector3, PackedScene]({
-Vector3(3, 2, 3): ExtResource("3"),
-Vector3(3, 3, 7): ExtResource("4"),
-Vector3(7, 3, 3): ExtResource("5")
+Vector3(3, 2, 3): ExtResource("land_rocks_low"),
+Vector3(3, 3, 7): ExtResource("land_rocks_deep"),
+Vector3(7, 3, 3): ExtResource("land_rocks_wide")
 })
 BuildingScenes = Dictionary[String, PackedScene]({
 "archive_vault": ExtResource("archive_rock"),

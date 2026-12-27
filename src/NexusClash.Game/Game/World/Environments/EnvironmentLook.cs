@@ -20,16 +20,21 @@ public sealed partial class EnvironmentLook : Resource
     [Export] public float SunEnergy { get; set; } = 1f;
     [Export] public Vector3 SunRotationDegrees { get; set; }
 
-    /// <summary>The ground, its Cliffs and its edge. The mesh has no texture coordinates, so textures need triplanar mapping.</summary>
+    /// <summary>
+    /// What the ground, its Cliffs and the land beyond are drawn with. The mesh has no texture coordinates; with a <see cref="Land"/>, each
+    /// corner has the colour of its facet, and in its alpha how far it hasn't faded (land.tres shows both).
+    /// </summary>
     [Export] public Material? Ground { get; set; }
+
+    /// <summary>The facets of the ground, what lies and grows on it, and the land beyond the Map; null for a bare Map that ends where it ends.</summary>
+    [Export] public LandLook? Land { get; set; }
 
     /// <summary>What an Obstacle without a scene in <see cref="ObstacleScenes"/> is made of; it is drawn as a box.</summary>
     [Export] public Material? Obstacles { get; set; }
 
     /// <summary>
     /// The scene of each Obstacle by its size (X, height, Z), one of the shapes in match_rules.tres. Its
-    /// origin is the middle of the Obstacle's base. The ground has a hole of that size there, so the scene
-    /// fills it, unless its model covers all of it.
+    /// origin is the middle of the Obstacle's base. With a <see cref="Land"/> the ground goes on under it; without one there is a hole of that size.
     /// </summary>
     [Export] public Godot.Collections.Dictionary<Vector3, PackedScene> ObstacleScenes { get; set; } = new();
 

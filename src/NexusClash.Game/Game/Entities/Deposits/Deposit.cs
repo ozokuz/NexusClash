@@ -40,6 +40,9 @@ public sealed partial class Deposit : Node3D
     /// <summary>From how much of its Yield on a young one looks like the second and the third step, not like a sapling.</summary>
     [Export] private Vector2 _growthSteps = new(0.17f, 0.25f);
 
+    /// <summary>Models to take the place of the one in the prop, so that trees next to each other differ; none to keep that one.</summary>
+    [Export] private PackedScene[] _otherModels = [];
+
     /// <summary>What stays where a Deep Pit fell in on it.</summary>
     [Export] private PackedScene? _fallenIn;
 
@@ -165,6 +168,16 @@ public sealed partial class Deposit : Node3D
         _prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
         _appearanceScale = Mathf.Clamp(scaleMultiplier, 0.75f, 1.25f);
         UpdatePropScale();
+        if (_otherModels.Length > 0)
+        {
+            // The turn is as good as luck, and every player draws the same one from the Map seed.
+            Node old = _prop.GetNode("Model");
+            _prop.RemoveChild(old);
+            old.Free();
+            Node model = _otherModels[Mathf.PosMod((int)(yawDegrees * 97f), _otherModels.Length)].Instantiate();
+            model.Name = "Model";
+            _prop.AddChild(model);
+        }
     }
 
     /// <summary>Sizes the prop to the footprint, times the per-Deposit appearance variation.</summary>

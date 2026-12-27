@@ -1,0 +1,58 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/grass_patch.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/grass_tall.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/grass_short.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/flowers_pale.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/flowers_blue.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/bush.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/bush_low.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/stump.glb" id="8"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/branch.glb" id="9"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/stones.glb" id="10"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/mushrooms.glb" id="11"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/rocks_low.glb" id="12"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/rocks_deep.glb" id="13"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_fir.glb" id="14"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_fir_slim.glb" id="15"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak.glb" id="16"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_low.glb" id="17"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_amber.glb" id="18"]
+
+[node name="ForestPieces" type="Node3D"]
+
+[node name="GrassPatch" parent="." instance=ExtResource("1")]
+
+[node name="GrassTall" parent="." instance=ExtResource("2")]
+
+[node name="GrassShort" parent="." instance=ExtResource("3")]
+
+[node name="FlowersPale" parent="." instance=ExtResource("4")]
+
+[node name="FlowersBlue" parent="." instance=ExtResource("5")]
+
+[node name="Bush" parent="." instance=ExtResource("6")]
+
+[node name="BushLow" parent="." instance=ExtResource("7")]
+
+[node name="Stump" parent="." instance=ExtResource("8")]
+
+[node name="Branch" parent="." instance=ExtResource("9")]
+
+[node name="Stones" parent="." instance=ExtResource("10")]
+
+[node name="Mushrooms" parent="." instance=ExtResource("11")]
+
+[node name="RocksLow" parent="." instance=ExtResource("12")]
+
+[node name="RocksDeep" parent="." instance=ExtResource("13")]
+
+[node name="Fir" parent="." instance=ExtResource("14")]
+
+[node name="FirSlim" parent="." instance=ExtResource("15")]
+
+[node name="Oak" parent="." instance=ExtResource("16")]
+
+[node name="OakLow" parent="." instance=ExtResource("17")]
+
+[node name="OakAmber" parent="." instance=ExtResource("18")]

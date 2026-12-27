@@ -12,6 +12,7 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.World.Environments;
+using NexusClash.World.Land;
 using NexusClash.World.MapGeneration;
 
 namespace NexusClash.World;
@@ -52,7 +53,8 @@ public static class ArenaBuilder
         ArenaEnvironmentResult environment = ArenaEnvironmentBuilder.Build(arenaRoot, look);
 
         // 1. The Map's ground (the match's pathfinder builds its navmesh from the same terrain)
-        var ground = MapGround.Create(map.Terrain, look.Ground);
+        LandShape? shape = look.Land == null ? null : new LandShape(map.Terrain, look.Land, LandPlan.SeedOf(map));
+        var ground = MapGround.Create(map.Terrain, look.Ground, shape == null ? null : new LandMesh(map, look.Land!, shape));
         arenaRoot.AddChild(ground);
 
         // 2. Static terrain. Blocked cells are already holes in the terrain's navmesh.
@@ -127,6 +129,14 @@ public static class ArenaBuilder
         RockRemoval rocks = new() { Name = "RockRemoval" };
         terrainRoot.AddChild(rocks);
         rocks.Follow(matchController);
+        if (shape != null)
+        {
+            Vector2 hqSize = config.Buildings.Find(config.FactionOf(SideId.Cyan).Hq)!.FootprintSize;
+            var decoration = LandDecoration.Create(map, look.Land!, shape, look.Ground, hqSize);
+            arenaRoot.AddChild(decoration);
+            decoration.Follow(matchController);
+        }
+
         foreach (Building hq in extraHqs)
         {
             matchController.ConfigureHq(hq.Side, hq);

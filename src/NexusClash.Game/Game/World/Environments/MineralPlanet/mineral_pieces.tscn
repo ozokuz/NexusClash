@@ -1,0 +1,34 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/scree.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/scree_fine.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/boulder.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/splinters_violet.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/splinters_cyan.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/fallen_trunk.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/dead_stub.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_low.glb" id="8"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_deep.glb" id="9"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_wide.glb" id="10"]
+
+[node name="MineralPieces" type="Node3D"]
+
+[node name="Scree" parent="." instance=ExtResource("1")]
+
+[node name="ScreeFine" parent="." instance=ExtResource("2")]
+
+[node name="Boulder" parent="." instance=ExtResource("3")]
+
+[node name="SplintersViolet" parent="." instance=ExtResource("4")]
+
+[node name="SplintersCyan" parent="." instance=ExtResource("5")]
+
+[node name="FallenTrunk" parent="." instance=ExtResource("6")]
+
+[node name="DeadStub" parent="." instance=ExtResource("7")]
+
+[node name="RocksLow" parent="." instance=ExtResource("8")]
+
+[node name="RocksDeep" parent="." instance=ExtResource("9")]
+
+[node name="RocksWide" parent="." instance=ExtResource("10")]

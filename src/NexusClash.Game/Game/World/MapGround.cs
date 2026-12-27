@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.World.Environments;
+using NexusClash.World.Land;
 
 namespace NexusClash.World;
 
@@ -9,7 +11,8 @@ namespace NexusClash.World;
 /// The ground of a generated Map: stepped tops at each cell's Elevation level, sloped Ramps,
 /// Cliff walls wherever ground drops to a lower neighbour, and sides falling away at the Map
 /// edge. The walkable tops and Ramps come from the simulation's <see cref="WalkableGround"/>, which
-/// is also the pathfinder's navmesh source; the walls here are only drawn and collided with.
+/// is also the pathfinder's navmesh source; the walls here are only drawn and collided with. What is
+/// drawn of it comes from the Environment's <see cref="LandLook"/> (<see cref="LandMesh"/>), or is this same plain shape without one.
 /// </summary>
 public sealed partial class MapGround : StaticBody3D
 {
@@ -18,7 +21,9 @@ public sealed partial class MapGround : StaticBody3D
 
     private const float WallEpsilon = 0.001f;
 
-    public static MapGround Create(MapTerrain terrain, Material? material)
+    /// <param name="material">What all of it is drawn with.</param>
+    /// <param name="land">How it is drawn; null for its plain shape.</param>
+    public static MapGround Create(MapTerrain terrain, Material? material, LandMesh? land = null)
     {
         MapGround ground = new() { Name = "Ground" };
         List<Vector3> faces = new();
@@ -33,14 +38,33 @@ public sealed partial class MapGround : StaticBody3D
         List<Vector3> solid = new(faces);
         AddWalls(terrain, solid, surface);
 
-        ArrayMesh mesh = surface.Commit();
-        ground.AddChild(new MeshInstance3D { Name = "GroundMesh", Mesh = mesh, MaterialOverride = material });
+        ArrayMesh plain = surface.Commit();
+        Node3D drawn = land == null ? new MeshInstance3D { Mesh = plain, MaterialOverride = material } : Draw(land, material);
+        drawn.Name = "GroundMesh";
+        ground.AddChild(drawn);
         ground.AddChild(new CollisionShape3D
         {
             Name = "CollisionShape3D",
             Shape = new ConcavePolygonShape3D { Data = solid.ToArray(), BackfaceCollision = true }
         });
         return ground;
+    }
+
+    private static Node3D Draw(LandMesh land, Material? material)
+    {
+        Node3D drawn = new();
+        foreach (LandMesh.Part part in land.Build())
+        {
+            drawn.AddChild(new MeshInstance3D
+            {
+                Mesh = part.Mesh,
+                MaterialOverride = material,
+                // Only one side of a Cliff is drawn, but the sun may stand behind it.
+                CastShadow = part.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.DoubleSided : GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+
+        return drawn;
     }
 
     /// <summary>
@@ -76,11 +100,11 @@ public sealed partial class MapGround : StaticBody3D
         MapTerrain terrain, List<Vector3> solid, SurfaceTool surface, int x, int z, int nx, int nz, Vector2 a, Vector2 b)
     {
         int index = terrain.Index(x, z);
-        float topA = CornerHeight(terrain, index, a);
-        float topB = CornerHeight(terrain, index, b);
+        float topA = HeightAt(terrain, index, a);
+        float topB = HeightAt(terrain, index, b);
         bool neighbourInside = terrain.IsInside(nx, nz);
-        float footA = neighbourInside ? CornerHeight(terrain, terrain.Index(nx, nz), a) : -EdgeDrop;
-        float footB = neighbourInside ? CornerHeight(terrain, terrain.Index(nx, nz), b) : -EdgeDrop;
+        float footA = neighbourInside ? HeightAt(terrain, terrain.Index(nx, nz), a) : -EdgeDrop;
+        float footB = neighbourInside ? HeightAt(terrain, terrain.Index(nx, nz), b) : -EdgeDrop;
         if (topA <= footA + WallEpsilon && topB <= footB + WallEpsilon)
         {
             return;
@@ -94,7 +118,7 @@ public sealed partial class MapGround : StaticBody3D
     }
 
     /// <summary>The ground height of cell <paramref name="index"/> at one of its corners.</summary>
-    private static float CornerHeight(MapTerrain terrain, int index, Vector2 corner)
+    internal static float HeightAt(MapTerrain terrain, int index, Vector2 corner)
     {
         MapRamp? ramp = terrain.RampAt(index);
         return ramp == null ? terrain.CellHeight(index) : ramp.HeightAt(terrain, new System.Numerics.Vector3(corner.X, 0f, corner.Y));
