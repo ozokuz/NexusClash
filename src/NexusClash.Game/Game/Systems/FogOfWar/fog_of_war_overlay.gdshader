@@ -8,6 +8,7 @@ uniform float unexplored_alpha : hint_range(0.0, 1.0) = 0.98;
 uniform float explored_alpha : hint_range(0.0, 1.0) = 0.56;
 uniform vec2 fog_origin = vec2(-48.0, -48.0);
 uniform vec2 fog_size = vec2(96.0, 96.0);
+uniform float fog_top = 10.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -33,8 +34,8 @@ void fragment() {
 	vec4 world = INV_VIEW_MATRIX * vec4(view.xyz, 1.0);
 	vec3 world_pos = world.xyz;
 
-	// Only fog arena geometry (ground, static obstacles, deposits, buildings)
-	if (world_pos.y < -1.5 || world_pos.y > 10.0) {
+	// Only what stands on the ground (static obstacles, deposits, buildings), not what hangs in the sky.
+	if (world_pos.y < -1.5 || world_pos.y > fog_top) {
 		discard;
 	}
 

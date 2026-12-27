@@ -1,9 +1,11 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
@@ -12,6 +14,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
@@ -28,6 +31,29 @@ namespace NexusClash.Tests.Systems.FogOfWar;
 [TestSuite]
 public sealed class FogOfWarTests
 {
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheFogCoversTheTallestTreeAlsoOnTheHighestGround()
+    {
+        MatchSettings settings = MatchSettings.Default with { MapSeed = 86 };
+        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ElevationLevels = 3, ElevationCoverage = 35 } });
+        ArenaBuildResult arena = UiTestHelper.CreateMatchScene(out Node3D host).Arena!;
+        try
+        {
+            arena.FogOfWar.ExploreWholeMap();
+            float highest = arena.Map.Terrain.MaxLevel * MapTerrain.LevelHeight;
+            float tallest = arena.MatchController.Deposits.Max(deposit => deposit.DrawnHeight);
+
+            AssertThat(arena.Map.Terrain.MaxLevel).IsGreater(1);
+            AssertThat(tallest).IsGreater(0f);
+            AssertThat(arena.FogOfWar.FogMaterial!.GetShaderParameter("fog_top").AsSingle()).IsGreater(highest + tallest);
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+
     [TestCase]
     [RequireGodotRuntime]
     public async Task HiddenEntitiesAreNotDrawnSeenOnesAreAndAFoundDepositStaysDrawn()

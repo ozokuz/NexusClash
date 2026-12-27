@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Systems.FogOfWar;
 using NexusClash.World.Environments;
 
 namespace NexusClash.World.Land;
@@ -11,8 +12,8 @@ namespace NexusClash.World.Land;
 /// </summary>
 public sealed class LandShape
 {
-    /// <summary>Nothing beyond the Map stands higher: Fog of war covers no more than this.</summary>
-    public const float Ceiling = 9.6f;
+    /// <summary>How far below the top of the Fog of war everything beyond the Map ends, in metres.</summary>
+    private const float UnderFog = 0.4f;
 
     /// <summary>How long the facets furthest out are, in cells.</summary>
     public const int CoarseStep = 4;
@@ -31,6 +32,7 @@ public sealed class LandShape
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(look);
         (_terrain, _look, _seed) = (terrain, look, seed);
+        Ceiling = FogOfWarSystem.TopOver(terrain) - UnderFog;
         int width = Math.Max(CoarseStep, Mathf.CeilToInt(look.Width));
         Margin = new Vector2I(FillUp(width, terrain.CellsX), FillUp(width, terrain.CellsZ));
         CellsX = terrain.CellsX + (2 * Margin.X);
@@ -39,6 +41,9 @@ public sealed class LandShape
         _base = new float[_distance.Length];
         Measure();
     }
+
+    /// <summary>Nothing beyond the Map stands higher, so that Fog of war covers all of it.</summary>
+    public float Ceiling { get; }
 
     /// <summary>How many cells it carries on on either side, along x and z.</summary>
     public Vector2I Margin { get; }

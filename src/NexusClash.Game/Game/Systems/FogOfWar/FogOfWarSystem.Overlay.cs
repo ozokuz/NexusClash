@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
@@ -7,6 +8,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
@@ -15,6 +17,19 @@ namespace NexusClash.Systems.FogOfWar;
 
 public sealed partial class FogOfWarSystem
 {
+    /// <summary>How far the Fog reaches over the highest ground of a Map: over the tallest tree or building on it.</summary>
+    private const float OverHighestGround = 8f;
+
+    /// <summary>No Fog ends lower, as the land beyond a flat Map rises that far.</summary>
+    private const float LeastTop = 10f;
+
+    /// <summary>How high the Fog covers what stands on a Map, in metres. Above it hangs what everybody sees, such as a Trader's skyship on its way down.</summary>
+    public static float TopOver(MapTerrain terrain)
+    {
+        ArgumentNullException.ThrowIfNull(terrain);
+        return Mathf.Max(LeastTop, (terrain.MaxLevel * MapTerrain.LevelHeight) + OverHighestGround);
+    }
+
     private void CreateOverlayVisual()
     {
         _fogImage = Image.CreateEmpty(_gridWidth, _gridHeight, useMipmaps: false, Image.Format.R8);
@@ -42,6 +57,7 @@ public sealed partial class FogOfWarSystem
         _fogMaterial.SetShaderParameter("explored_alpha", _exploredAlpha);
         _fogMaterial.SetShaderParameter("fog_origin", _arenaOrigin);
         _fogMaterial.SetShaderParameter("fog_size", _arenaSize);
+        _fogMaterial.SetShaderParameter("fog_top", _match?.Map is { } map ? TopOver(map.Terrain) : LeastTop);
 
         _fogVolumeMesh = new MeshInstance3D
         {

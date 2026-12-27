@@ -134,7 +134,7 @@ public static class LandPlan
                 }
 
                 float ground = shape.HeightAt(place);
-                float room = Mathf.Min((distance * SightSlope) + SightSlack - (ground - LowestLevel(map.Terrain, shape, place, distance)), LandShape.Ceiling - ground);
+                float room = Mathf.Min((distance * SightSlope) + SightSlack - (ground - LowestLevel(map.Terrain, shape, place, distance)), shape.Ceiling - ground);
                 float fitting = Mathf.Min(scale, room / height);
                 if (fitting < definition.Scale.X * 0.6f || distance < definition.Reach * fitting)
                 {
