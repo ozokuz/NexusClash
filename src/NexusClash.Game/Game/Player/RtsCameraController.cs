@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Ui.Kit;
@@ -6,17 +7,16 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Player;
 
 /// <summary>
-/// The 55° perspective RTS camera: 50° FOV, WASD/Arrows + edge pan, scroll zoom 14..56 m starting
-/// at 30 m, Space to center once on the selection, or on the local HQ when nothing is selected (the Map centre for a Spectator). It aims at a point on the base ground level, so it
+/// The 55° perspective RTS camera: 50° FOV, panned by keys, the screen edges or dragging the ground, zoom 14..56 m starting
+/// at 30 m, and centered on the selection, or on the local HQ when nothing is selected (the Map centre for a Spectator). It aims at a point on the base ground level, so it
 /// keeps its height over Cliffs and only zoom moves it up or down. The player turns it around that
-/// point by dragging with the middle mouse button or holding comma/period, and Home turns it back to
-/// the <see cref="StartHeading"/>. Panning follows the current heading.
+/// point by keys or by scrolling while dragging, and back to the <see cref="StartHeading"/>. Panning follows the current heading.
+/// What moves it is in <see cref="GameActions"/>, and the player's own speeds, which multiply those of the scene, in <see cref="GameSettings"/>.
 /// </summary>
 public sealed partial class RtsCameraController : Camera3D
 {
     [Export] private float _pitchDegrees = 55f;
     [Export] private float _rotateSpeedDegrees = 120f;
-    [Export] private float _dragRotateDegreesPerPixel = 0.3f;
     [Export] private float _fieldOfView = 50f;
 
     [Export] private float _panSpeed = 32f;
@@ -38,11 +38,15 @@ public sealed partial class RtsCameraController : Camera3D
     private float _startHeadingDegrees = StartHeading.Fallback;
     private float _headingDegrees = StartHeading.Fallback;
 
+    private GameSettings? Settings => GameSettings.From(this);
+    private bool IsEdgePanEnabled => _edgePanEnabled && Settings?.EdgePanning.Value != false;
+    private float RotateFactor => Settings?.RotateSpeed.Value ?? 1f;
+
     public float PitchDegrees => _pitchDegrees;
     /// <summary>The way the camera faces now, in compass degrees (0° along +Z, 90° along +X).</summary>
     public float HeadingDegrees => _headingDegrees;
 
-    /// <summary>The way the camera faced when the match started; Home turns it back here.</summary>
+    /// <summary>The way the camera faced when the match started; the reset turns it back here.</summary>
     public float StartHeadingDegrees => _startHeadingDegrees;
     public float FieldOfView => _fieldOfView;
     public float MinZoomDistance => _minZoomDistance;
@@ -54,7 +58,6 @@ public sealed partial class RtsCameraController : Camera3D
 
     public override void _Ready()
     {
-        ControlBindings.EnsureInputMapActions();
         EnsureCameraConfigured();
         ApplyTransform();
     }
@@ -98,29 +101,29 @@ public sealed partial class RtsCameraController : Camera3D
         float dt = (float)delta;
         HandlePan(dt);
         HandleRotate(dt);
-        HandleCenterOnHq();
+        HandleCenter();
+        HandleDrag();
         ApplyTransform();
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseMotion motion && (motion.ButtonMask & MouseButtonMask.Middle) != 0)
+        ControlBindings keys = ControlBindings.Current;
+        if (keys.IsPress(GameActions.DragCamera, @event))
         {
-            // Dragging right turns the view right, like looking around.
-            ApplyRotationDelta(-motion.Relative.X * _dragRotateDegreesPerPixel);
-            return;
+            BeginDrag(@event);
         }
-
-        if (@event is InputEventMouseButton mouseButton && mouseButton.Pressed)
+        else if (ZoomStepsOf(@event) is float steps and not 0f)
         {
-            if (mouseButton.ButtonIndex == MouseButton.WheelUp)
-            {
-                ApplyZoomDelta(1f);
-            }
-            else if (mouseButton.ButtonIndex == MouseButton.WheelDown)
-            {
-                ApplyZoomDelta(-1f);
-            }
+            ZoomOrTurn(steps);
+        }
+        else if (keys.IsPress(GameActions.CenterCamera, @event))
+        {
+            _isCenterPressed = true;
+        }
+        else if (!UiGroups.IsKeyboardTaken(this) && keys.IsPress(GameActions.ResetHeading, @event))
+        {
+            ResetHeading();
         }
     }
 
@@ -131,6 +134,8 @@ public sealed partial class RtsCameraController : Camera3D
 
     public void CenterOn(Vector3 worldPosition)
     {
+        // The view goes elsewhere: a drag goes on from the ground that is under the cursor there.
+        _grabbedPoint = null;
         _focusPoint = ClampFocus(new Vector3(worldPosition.X, 0f, worldPosition.Z));
         ApplyTransform();
     }
@@ -156,7 +161,7 @@ public sealed partial class RtsCameraController : Camera3D
         }
     }
 
-    /// <summary>The HQ Space centers on when nothing is selected: see <see cref="PickNearerOrOtherHq"/>.</summary>
+    /// <summary>The HQ the camera centers on when nothing is selected: see <see cref="PickNearerOrOtherHq"/>.</summary>
     private Node3D? PickHqToCenter(MatchController? match)
     {
         return PickNearerOrOtherHq(match) ?? match?.LocalHq;
@@ -175,7 +180,7 @@ public sealed partial class RtsCameraController : Camera3D
         right.Y = 0f;
         right = right.Normalized();
 
-        Vector3 move = (right * inputDirection.X + forward * inputDirection.Y).Normalized() * (_panSpeed * deltaTime);
+        Vector3 move = (right * inputDirection.X + forward * inputDirection.Y).Normalized() * (_panSpeed * (Settings?.PanSpeed.Value ?? 1f) * deltaTime);
         _focusPoint = ClampFocus(_focusPoint + move);
         ApplyTransform();
     }
@@ -207,7 +212,7 @@ public sealed partial class RtsCameraController : Camera3D
         }
 
         EnsureCameraConfigured();
-        _currentZoomDistance = Mathf.Clamp(_currentZoomDistance - scrollUnits * _zoomSpeed, _minZoomDistance, _maxZoomDistance);
+        _currentZoomDistance = Mathf.Clamp(_currentZoomDistance - scrollUnits * _zoomSpeed * (Settings?.ZoomSpeed.Value ?? 1f), _minZoomDistance, _maxZoomDistance);
         ApplyTransform();
     }
 
@@ -217,7 +222,7 @@ public sealed partial class RtsCameraController : Camera3D
     /// </summary>
     public Vector2 ComputeEdgePanDirection(Vector2 mousePosition, Vector2 viewportSize)
     {
-        if (!_edgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
+        if (!IsEdgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
         {
             return Vector2.Zero;
         }
@@ -254,13 +259,17 @@ public sealed partial class RtsCameraController : Camera3D
 
     private void HandlePan(float deltaTime)
     {
-        Vector2 panInput = IsKeyboardTaken ? Vector2.Zero : Input.GetVector(
-            ControlBindings.ActionCameraPanLeft,
-            ControlBindings.ActionCameraPanRight,
-            ControlBindings.ActionCameraPanDown,
-            ControlBindings.ActionCameraPanUp);
+        // The hand on the ground, or what is followed, says where the view is.
+        if (IsDragging || IsFollowing)
+        {
+            return;
+        }
 
-        if (panInput.LengthSquared() <= 0.0001f && _edgePanEnabled && DisplayServer.GetName() != "headless")
+        ControlBindings keys = ControlBindings.Current;
+        Vector2 panInput = UiGroups.IsKeyboardTaken(this) ? Vector2.Zero
+            : new Vector2(keys.Axis(GameActions.PanLeft, GameActions.PanRight), keys.Axis(GameActions.PanDown, GameActions.PanUp));
+
+        if (panInput.LengthSquared() <= 0.0001f && IsEdgePanEnabled && DisplayServer.GetName() != "headless")
         {
             Viewport viewport = GetViewport();
             if (viewport != null && DisplayServer.WindowIsFocused())
@@ -275,33 +284,17 @@ public sealed partial class RtsCameraController : Camera3D
         }
     }
 
-    /// <summary>True while a part of the HUD has the keyboard, so the camera leaves its keys alone.</summary>
-    private bool IsKeyboardTaken => GetTree().GetFirstNodeInGroup(UiGroups.KeyboardHolder) != null;
-
     private void HandleRotate(float deltaTime)
     {
-        if (IsKeyboardTaken)
+        if (UiGroups.IsKeyboardTaken(this))
         {
             return;
         }
 
-        float turn = Input.GetAxis(ControlBindings.ActionCameraRotateRight, ControlBindings.ActionCameraRotateLeft);
+        float turn = ControlBindings.Current.Axis(GameActions.RotateRight, GameActions.RotateLeft);
         if (Mathf.Abs(turn) > 0.0001f)
         {
-            ApplyRotationDelta(turn * _rotateSpeedDegrees * deltaTime);
-        }
-
-        if (Input.IsActionJustPressed(ControlBindings.ActionCameraResetHeading))
-        {
-            ResetHeading();
-        }
-    }
-
-    private void HandleCenterOnHq()
-    {
-        if (!IsKeyboardTaken && Input.IsActionJustPressed(ControlBindings.ActionCameraCenterHq))
-        {
-            CenterOnSelectionOrHq();
+            ApplyRotationDelta(turn * _rotateSpeedDegrees * RotateFactor * deltaTime);
         }
     }
 

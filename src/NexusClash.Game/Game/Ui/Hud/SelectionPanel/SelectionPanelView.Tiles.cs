@@ -6,7 +6,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// The multi-Unit tiles of the selection panel: a click on a Unit's tile selects only that
-/// Unit, a Shift+click removes it from the selection.
+/// Unit, a click with <see cref="Player.GameActions.AddModifier"/> removes it from the selection.
 /// </summary>
 public sealed partial class SelectionPanelView
 {
@@ -14,7 +14,7 @@ public sealed partial class SelectionPanelView
 
     public UnitTileGrid Tiles => _unitTiles;
 
-    private void OnUnitTileClicked(EntityId unit, bool shiftHeld)
+    private void OnUnitTileClicked(EntityId unit, bool addHeld)
     {
         if (_selection == null || !_selection.Contains(unit))
         {
@@ -22,7 +22,7 @@ public sealed partial class SelectionPanelView
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (shiftHeld)
+        if (addHeld)
         {
             _selection.RemoveUnit(unit);
         }

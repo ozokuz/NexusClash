@@ -6,8 +6,8 @@ using NexusClash.Match;
 namespace NexusClash.Player;
 
 /// <summary>
-/// Command group hotkeys: Ctrl+digit sets, Shift+digit adds, digit recalls. The digits pick buildings only
-/// right after B (see HandleHotkey).
+/// Command group hotkeys: a group's key recalls it, saves it with <see cref="GameActions.AttackMoveModifier"/> held and adds to it with <see cref="GameActions.AddModifier"/>.
+/// The same keys pick buildings in building mode (see HandleHotkey).
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -16,21 +16,21 @@ public sealed partial class HumanPlayerInput
     private int _lastRecalledGroup = -1;
     private ulong _lastRecallMsec;
 
-    /// <summary>A second press of the same digit within this many seconds also centers the camera on the group.</summary>
+    /// <summary>A second press of the same key within this many seconds also centers the camera on the group.</summary>
     [Export] private float _doubleTapSeconds = 0.4f;
 
     public CommandGroups CommandGroups => _commandGroups;
 
-    private bool HandleCommandGroupKey(int index, bool shiftHeld, bool ctrlHeld, MatchController match)
+    private bool HandleCommandGroupKey(int index, bool addHeld, bool attackMoveHeld, MatchController match)
     {
         List<Unit> selected = OwnSelectedUnits();
-        if (ctrlHeld)
+        if (attackMoveHeld)
         {
             _commandGroups.Set(index, selected);
             return true;
         }
 
-        if (shiftHeld)
+        if (addHeld)
         {
             if (selected.Count == 0)
             {

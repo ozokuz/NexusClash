@@ -74,7 +74,7 @@ public sealed class VexarraInputTests
         AssertThat(small).IsLess(_vexarra.DrawnSize);
         AssertThat(_vexarra.DrawnSize).IsEqual(1f);
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.SecondCombat);
         _input.ConfirmAim(null, _spot + new Vector3(6f, 0f, 0f), Vector2.Zero);
         _match.RunTicks(2);
@@ -92,7 +92,7 @@ public sealed class VexarraInputTests
         Vector3 hidden = Enumerable.Range(0, 32).Select(i => _vexarra.GlobalPosition + (Vector3.Forward.Rotated(Vector3.Up, Mathf.Tau * i / 32f) * 13.5f))
             .First(point => !_match.FogOfWar!.IsVisibleToPlayer(point));
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _input.ConfirmAim(null, hidden, Vector2.Zero);
 
         AssertThat(refusals.Single()).IsEqual("Target not visible");
@@ -105,20 +105,20 @@ public sealed class VexarraInputTests
         MatchStaging.SetGoods(_match, SideId.Cyan, [.. new[] { "wood", "ore", "crystal", "metal" }.Select(good => new GoodAmount(new DefinitionId(good), 100))]);
         Building nest = UiTestHelper.PlacePlayerBuilding(_match, HeroIds.VolcanoNest);
         MatchStaging.FinishConstruction(nest);
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         _input.ConfirmAim(null, _spot + new Vector3(5f, 0f, 0f), Vector2.Zero);
         _match.RunTicks(2);
         AbilityAreaVisual fire = _nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Values.Single();
         AssertThat(Mathf.Abs(fire.Rotation.Y - (Mathf.Pi * 0.5f))).IsLess(0.05f);
 
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         Deposit deposit = _match.Deposits.First(each => _input.WhyNoTarget(_input.Aim!.Value.Hero, _input.Aim.Value.Ability, each, default) == null);
         _input.ConfirmAim(deposit, default, Vector2.Zero);
         _match.RunTicks(2);
         _input.Selection.SelectSingleBuilding(nest);
         Refresh();
         AssertThat(_panel.HeroHomeText).IsEqual($"Vexarra, the Waking Dream is back in {ShippedAbilities.WholeSeconds(ShippedAbilities.Effect<FetchFromDeposit>(HeroIds.Vexarra).AwaySeconds)} s");
-        Press(Key.H);
+        Press(GameActions.SelectHero);
         AssertThat(_refusals.Single()).IsEqual($"Your Hero is back in {ShippedAbilities.WholeSeconds(ShippedAbilities.Effect<FetchFromDeposit>(HeroIds.Vexarra).AwaySeconds)} s");
     }
 
@@ -132,9 +132,9 @@ public sealed class VexarraInputTests
         AssertThat(_panel.DetailsLabel.Text).Contains("Smells Ore at Orange");
     }
 
-    private void Press(Key key)
+    private void Press(GameAction key)
     {
-        _input.HandleHotkey(key, shiftHeld: false, _match);
+        _input.HandleHotkey(key, addHeld: false, _match);
         _match.RunTicks(2);
         Refresh();
     }

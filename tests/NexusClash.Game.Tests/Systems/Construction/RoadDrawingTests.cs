@@ -88,7 +88,7 @@ public sealed class RoadDrawingTests
             Unit idle = workers.First(unit => !IsOnRoad(unit));
             input.Selection.SelectSingleUnit(idle);
             AssertThat(input.RoadHintAt(from)).IsNotEmpty();
-            input.HandleRightClickTarget(match, from, shiftHeld: false);
+            input.HandleRightClickTarget(match, from, addHeld: false);
             match.RunTicks(2);
             AssertThat(IsOnRoad(idle)).IsTrue();
         }

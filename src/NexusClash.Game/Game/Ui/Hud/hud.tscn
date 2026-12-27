@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/hq_alert_banner.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/placement_hint_chip.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/InputMode/input_mode.tscn" id="input_mode"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/spectator_panel.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Playback/playback_bar.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
@@ -47,7 +48,7 @@
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_eventCard", "_gladeCard", "_eventDeck", "_eventsButton", "_research", "_researchButton", "_assemblyCard", "_peoples", "_peoplesButton")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_inputMode", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_eventCard", "_gladeCard", "_eventDeck", "_eventsButton", "_research", "_researchButton", "_assemblyCard", "_peoples", "_peoplesButton")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -57,6 +58,7 @@ _topLeftButtons = NodePath("ArenaHUD/TopLeftButtons")
 _matchTimer = NodePath("ArenaHUD/MatchTimer")
 _matchTimerText = NodePath("ArenaHUD/MatchTimer/Margin/Content/MatchTimerText")
 _buildBar = NodePath("ArenaHUD/BuildBar/BuildBarLogic")
+_inputMode = NodePath("ArenaHUD/InputMode/InputModeLogic")
 _placementHint = NodePath("ArenaHUD/PlacementHint/PlacementHintLogic")
 _selectionView = NodePath("ArenaHUD/SelectionPanel/SelectionPanelLogic")
 _minimapView = NodePath("ArenaHUD/Minimap/Content/Markers")
@@ -128,6 +130,7 @@ _board = NodePath("../ArenaHUD/StormBoard")
 layout_mode = 3
 anchor_right = 1.0
 anchor_bottom = 1.0
+focus_behavior_recursive = 1
 mouse_filter = 2
 
 [node name="FlowView" parent="ArenaHUD" instance=ExtResource("flow")]
@@ -148,6 +151,9 @@ layout_mode = 1
 
 [node name="SpectatorPanel" parent="ArenaHUD" instance=ExtResource("13")]
 layout_mode = 1
+
+[node name="InputMode" parent="ArenaHUD" instance=ExtResource("input_mode")]
+layout_mode = 0
 
 [node name="BuildBar" parent="ArenaHUD" instance=ExtResource("3")]
 layout_mode = 1

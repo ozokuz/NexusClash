@@ -5,10 +5,10 @@ with the Faction's. deposits.blend holds most Deposits, mineral.blend the Obstac
 Planet, land.blend Wood, Ore, Crystal and what lies and grows on the land of both worlds,
 production.blend the production buildings all Factions share, logistics.blend what Long Combined
 hauls and powers with, colony.blend what its people live by and research.blend what it studies with
-and what its technologies build, which are nobody's. tiers.blend holds the HQs of its four Tiers.
-What Glades, Map events and neutral peoples are made of is in model_table_places.py. A model from
-another .blend names that file. Add a line per model to MODELS; its target is relative to
-src/NexusClash.Game/Game, without the ending.
+and what its technologies build, which are nobody's. tiers.blend holds the HQs of its four Tiers,
+shared.blend the Stations, sites and piles of every Faction. What Glades, Map events and neutral
+peoples are made of is in model_table_places.py. A model from another .blend names that file. Add a
+line per model to MODELS; its target is relative to src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations
@@ -272,10 +272,36 @@ MODELS: tuple[Model, ...] = (
     building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),
     building("clankers_blast_dock", "Heroes/BlastDock/blast_dock", 4, 3.8),
     building("clankers_drop_turret", "Heroes/FieldTurret/field_turret", 2, 1.6, head_above=0.45),
+    # From roster_clankers.py.
+    building("clankers_hq", "Entities/Buildings/Hq/hq", 4),
+    building("clankers_robot_factory", "Entities/Buildings/RobotFactory/robot_factory", 4),
+    building("clankers_metal_factory", "Entities/Buildings/MetalFactory/metal_factory", 4),
+    building(
+        "clankers_munitions_factory", "Entities/Buildings/MunitionsFactory/munitions_factory", 4
+    ),
+    building("clankers_turret", "Entities/Buildings/Turret/turret", 2, head_above=1.08),
+    unit("clankers_worker", "Entities/Units/Worker/worker"),
+    unit("clankers_combat_robot", "Entities/Units/CombatRobot/combat_robot"),
     hero("elarans_captain_maren", "Heroes/MarenVale/maren_vale", body_reach=0.36),
     hero("elarans_archmage_ysolde", "Heroes/YsoldeTarn/ysolde_tarn", body_reach=0.36),
     building("elarans_captains_quarters", "Heroes/CaptainsQuarters/captains_quarters", 4, 3.8),
     building("elarans_mana_spire", "Heroes/ManaSpire/mana_spire", 4, 3.8),
+    # From roster_elarans.py.
+    building("elarans_hq", "Entities/Buildings/ElaranHq/elaran_hq", 4),
+    building("elarans_house", "Entities/Buildings/House/house", 3),
+    building("elarans_house_roof", "Entities/Buildings/House/house_roof", 3),
+    prop("elarans_house_chimney", "Entities/Buildings/House/house_chimney"),
+    building("elarans_house_upper_floor", "Entities/Buildings/House/house_upper_floor", 3),
+    prop("elarans_house_stove", "Entities/Buildings/House/house_stove", widest=3.05),
+    building("elarans_barracks", "Entities/Buildings/Barracks/barracks", 4),
+    building("elarans_smelter", "Entities/Buildings/Smelter/smelter", 4),
+    building("elarans_well", "Entities/Buildings/ManaWell/mana_well", 4),
+    building(
+        "elarans_arcane_tower", "Entities/Buildings/ArcaneTower/arcane_tower", 2, head_above=2.6
+    ),
+    unit("elarans_worker", "Entities/Units/HumanWorker/human_worker"),
+    unit("elarans_guard", "Entities/Units/Guard/guard"),
+    unit("elarans_mage", "Entities/Units/Mage/mage"),
     unit("snaggletooths_worker", "Entities/Units/GoblinWorker/goblin_worker"),
     unit("snaggletooths_stabber", "Entities/Units/Stabber/stabber"),
     unit("snaggletooths_boomer", "Entities/Units/Boomer/boomer"),
@@ -560,8 +586,6 @@ MODELS: tuple[Model, ...] = (
     # colony.blend: what the people of Long Combined live by.
     building("colony_granary", "Entities/Buildings/Granary/granary", 4),
     prop("colony_granary_stock", "Entities/Buildings/Granary/granary_stock"),
-    building("colony_house_upper_floor", "Entities/Buildings/House/house_upper_floor", 3),
-    prop("colony_house_stove", "Entities/Buildings/House/house_stove", widest=3.05),
     building("colony_shelter", "Entities/Buildings/Shelter/shelter", 4),
     building("colony_shelter_bigger", "Entities/Buildings/Shelter/shelter_bigger", 4),
     building("colony_shelter_rock", "Entities/Buildings/Shelter/shelter_rock", 4),
@@ -744,6 +768,23 @@ MODELS: tuple[Model, ...] = (
     building("research_envoy_flag", "Entities/Signs/envoy_flag", 2),
     building("research_marque_hook", "Entities/Signs/marque_hook", 1),
     prop("research_parcel_gift", "Entities/Parcels/parcel_gift", widest=0.36),
+    # shared.blend: what every Faction shares, first of all the Clankers and Elarans.
+    building("shared_wood_station", "Entities/Buildings/ResourceStation/wood_station", 3),
+    building("shared_ore_station", "Entities/Buildings/ResourceStation/ore_station", 3),
+    building("shared_crystal_station", "Entities/Buildings/ResourceStation/crystal_station", 3),
+    building("shared_any_good_station", "Entities/Buildings/ResourceStation/any_good_station", 3),
+    prop("shared_site_floor", "Entities/Buildings/ConstructionSite/site_floor", widest=1.0),
+    prop("shared_site_wall_bay", "Entities/Buildings/ConstructionSite/site_wall_bay", widest=1.2),
+    Model("shared_site_frame", "Entities/Buildings/ConstructionSite/site_frame", 1.1),
+    Model("shared_scaffold_bay", "Entities/Buildings/ConstructionSite/scaffold_bay", 2.2),
+    prop("shared_band_bay", "Entities/Buildings/Upgrades/band_bay", widest=1.2),
+    prop("shared_pallet", "Entities/Parcels/pallet", widest=0.9),
+    prop("shared_pile", "Entities/Piles/pile"),
+    building("shared_waste_marks", "Entities/Buildings/WasteHeap/waste_marks", 1),
+    prop("shared_waste_load", "Entities/Buildings/WasteHeap/waste_load", widest=1.0),
+    building("shared_charcoal_clamp", "Entities/Buildings/CharcoalClamp/charcoal_clamp", 2),
+    prop("shared_wire_post", "World/Power/wire_post"),
+    prop("shared_bird", "World/Glades/QuietHerd/bird", widest=1.1),
 )
 
 

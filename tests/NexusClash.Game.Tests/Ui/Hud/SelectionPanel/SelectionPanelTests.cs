@@ -123,8 +123,8 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.ChipText).IsEqual("IDLE");
             AssertThat(factoryView.RingCenterText).IsEqual("idle");
             AssertThat(factoryView.ProductionPauseButton!.Badge!.Key).IsEqual("P");
-            AssertThat(factoryView.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual("Z");
-            AssertThat(factoryView.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual("X");
+            AssertThat(factoryView.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueWorker));
+            AssertThat(factoryView.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueCombatUnit));
 
             // Queue blocked unit -> Waiting + amber ring + note
             factoryView.QueueButton(UnitIds.CombatRobot).Button.InvokeClick();

@@ -130,9 +130,7 @@ theme_type_variation = &"HudSmallButton"
 
 [node name="HotkeyBadge" parent="Buttons/Queue/Content" index="0"]
 visible = true
-
-[node name="Key" parent="Buttons/Queue/Content/HotkeyBadge" index="0"]
-text = "Space"
+_actionId = "research_queue"
 
 [node name="Label" parent="Buttons/Queue/Content" index="1"]
 offset_left = 0.0

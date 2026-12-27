@@ -35,8 +35,8 @@ public sealed class UnitCatalogTests
     [TestCase]
     public void AUnitsQueueKeyIsThatOfItsPlaceInTheList()
     {
-        AssertThat(ControlBindings.QueueUnitKey(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.Z);
-        AssertThat(ControlBindings.QueueUnitKey(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.X);
+        AssertThat(GameActions.For(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot], GameActions.QueueUnit)).IsSame(GameActions.QueueWorker);
+        AssertThat(GameActions.For(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot], GameActions.QueueUnit)).IsSame(GameActions.QueueCombatUnit);
     }
 
     [TestCase]
@@ -71,7 +71,7 @@ public sealed class UnitCatalogTests
             AssertThat(built.DisplayName).IsEqual("Scout");
             AssertThat(built.MaxHp).IsEqual(55);
             AssertThat(built.IsCombatUnit).IsTrue();
-            AssertThat(built.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")).IsNotNull();
+            AssertThat(built.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")).IsNotNull();
             AssertThat(match.LastView!.TryGetUnit(built.Id, out _)).IsTrue();
 
             input.Selection.SelectSingleUnit(built);

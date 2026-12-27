@@ -9,7 +9,7 @@ using NexusClash.Simulation.Orders;
 namespace NexusClash.Systems.Orders;
 
 /// <summary>
-/// The Order queue: an order given with Shift joins each Unit's queue (a Unit with nothing to do
+/// The Order queue: an order given with <see cref="Player.GameActions.AddModifier"/> joins each Unit's queue (a Unit with nothing to do
 /// starts it at once). It is submitted like any other order; the Orders a Unit later takes off its
 /// own queue follow inside the match and are never submitted again.
 /// </summary>

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -19,7 +20,7 @@ public sealed partial class BuildBarView
         card.Refresh(ShownPrice(prices, available)?.Goods ?? [], available, affordable, activeType == card.Type, goods: match?.Config.Goods, neededTier: LockOf(match, side, card.Type));
     }
 
-    private static TooltipContent RoadTooltip(DefinitionId tool, GoodAmounts? available, MatchController? match)
+    private static TooltipContent RoadTooltip(DefinitionId tool, GoodAmounts? available, MatchController? match, BuildKeys keys)
     {
         if (match == null || RoadTools.ShownAs(tool, match.Config) is not RoadToolDefinition shown)
         {
@@ -38,7 +39,7 @@ public sealed partial class BuildBarView
         return new TooltipContent
         {
             Title = shown.DisplayName,
-            Hotkey = match.Config.BuildMenuOf(match.LocalSide).LabelOf(tool),
+            Hotkey = match.Config.BuildMenuOf(match.LocalSide).LabelOf(tool, keys),
             Body = string.Join("\n", body),
             Cost = ShownPrice(prices, available)?.Goods ?? [],
             Available = available,

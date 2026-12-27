@@ -280,7 +280,7 @@ public abstract partial class SideEntity : Node3D
     {
         if (_worldHealthBar == null || !GodotObject.IsInstanceValid(_worldHealthBar))
         {
-            if (!IsAlive || !_isVisibleToPlayer || (!_isSelected && !IsDamaged))
+            if (!IsAlive || !_isVisibleToPlayer || !WorldHealthBar.IsAskedFor(this, App.GameSettings.From(this)))
             {
                 return;
             }

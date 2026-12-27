@@ -8,7 +8,7 @@ using NexusClash.Simulation.Definitions;
 namespace NexusClash.Player;
 
 /// <summary>
-/// The Idle finder: I selects the next Idle Unit and centers the camera on it, Shift+I selects all
+/// The Idle finder: <see cref="GameActions.FindIdleUnits"/> selects the next Idle Unit and centers the camera on it, with <see cref="GameActions.AddModifier"/> it selects all
 /// Idle Units, and the HUD's Idle counts select the Idle Units of one type. Local UI only.
 /// </summary>
 public sealed partial class HumanPlayerInput

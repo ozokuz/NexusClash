@@ -11,7 +11,7 @@ using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
 
-/// <summary>Right-click Orders given with Shift join the selected Units' Order queues.</summary>
+/// <summary>Right-click Orders given with <see cref="GameActions.AddModifier"/> join the selected Units' Order queues.</summary>
 public sealed partial class HumanPlayerInput
 {
     /// <summary>Raised when an Order is refused where the player clicked, with that screen position.</summary>

@@ -40,34 +40,34 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
             + "The Host picks a Faction for every Seat in Match setup, and each has a page of its own in this guide. "
             + "Most start with an HQ, a few Workers and a Stockpile of {OpeningGoods.wood} Wood, {OpeningGoods.ore} Ore, {OpeningGoods.crystal} Crystal and 0 Metal.\n\n"
-            + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
+            + "Pan with {key:camera_pan_up} {key:camera_pan_left} {key:camera_pan_down} {key:camera_pan_right} or at the edges of the screen, and zoom with {key:camera_zoom_in} and {key:camera_zoom_out}. Hold {keys:camera_drag} to drag the view with the mouse, or to rotate it by scrolling. Press {key:camera_center_hq} to center on your selection, or your HQ when nothing is selected, and hold it to follow. Explore to reveal enemies in current friendly sight.",
             "Arena"),
         new("Match modes and worlds",
-            "Match setup asks for a Match mode and an Environment. In Short Combat you gather, build an army and destroy every enemy HQ. In Short Economy nobody fights: you trade, and buy the other Sides out. It has a page of its own in this guide. Long Combined is a match about a colony and its roads; it has several pages here. It isn’t finished, so only the debug menu (F3) starts it.\n\n"
+            "Match setup asks for a Match mode and an Environment. In Short Combat you gather, build an army and destroy every enemy HQ. In Short Economy nobody fights: you trade, and buy the other Sides out. It has a page of its own in this guide. Long Combined is a match about a colony and its roads; it has several pages here. It isn’t finished, so only the debug menu ({key:toggle_debug_menu}) starts it.\n\n"
             + "The Environment is the world the match takes place in, and decides which Deposits its Map has. The Forest World has Wood, Ore and Crystal. On the Mineral Planet petrified trees stand where Wood would, and Workers need longer to cut them.\n\n"
             + "The Mineral Planet also has Gas Vents. In Short Combat nobody gathers from them, but a building that makes Metal or Scrap may stand on one if it covers it whole. There it needs no Wood to run. The placement preview shows what it would make.",
             "MineralPlanet"),
         new("Select Units and give orders",
             "Left-click a friendly Unit or building to select it. Drag a box to select several Units. "
-            + "Hold Shift to add to your selection, or Shift-click a Unit to toggle it.\n\n"
+            + "Hold {key:modifier_add} to add to your selection, or to toggle the Unit you click.\n\n"
             + "Right-click the ground or the Minimap to move selected Units. Right-click a building or enemy to give an order based on the target. "
-            + "Hold Shift while you right-click to queue the order after the current one; an order without Shift replaces them all. "
+            + "Hold {key:modifier_add} while you right-click to queue the order after the current one; an order without it replaces them all. "
             + "Nothing can be queued after Assign to Station or Crew, since those last until told otherwise.",
             "Orders"),
         new("Find Units again",
-            "Press Ctrl and a digit to save the selection as a Command group, Shift and the digit to add to it, and the digit to select it again. Press the digit twice to center the camera on the group.\n\n"
-            + "The Idle counts at the top left show Units with nothing to do; click one to select them. Press I to jump to the next Idle Unit, or Shift+I to select them all.\n\n"
-            + "Press F1 any time during play for the Controls reference.",
+            "In combat mode the keys {key:command_group_1} to {key:command_group_0} are your Command groups. Hold {key:modifier_attack_move} and press one to save the selection there, or {key:modifier_add} to add to it. Press the key alone to select the group again, and twice to center the camera on it.\n\n"
+            + "The Idle counts at the top left show Units with nothing to do; click one to select them. Press {key:find_idle_units} to jump to the next Idle Unit, and hold {key:modifier_add} with it to select them all.\n\n"
+            + "Press {key:toggle_controls} any time during play for the Controls reference.",
             "Orders"),
         new("Place and build your first Stations",
-            "Build a Wood Station (B 1), then an Ore Station (B 2). Pick them from the Build bar, or press B and the digit, and place each near matching Deposits in friendly sight. "
+            "Build a Wood Station, then an Ore Station. Click them in the Build bar, or press {key:building_mode} for building mode and then the key on the card. Place each near matching Deposits in friendly sight. "
             + "Left-click a valid preview to spend Wood and Ore and place the site. Esc cancels placement.\n\n"
             + "Select Workers and right-click a friendly Construction site to start or resume work. Extra Workers speed it up.\n\n"
             + "Waiting for Worker means nobody is in reach. The site keeps its progress and damage while work is paused.",
             "Construction"),
         new("Assign to Station or Deliver Cargo",
             "Select Workers and right-click a finished friendly Resource Station to Assign to Station. They repeatedly gather from nearby Deposits and unload into the Stockpile. Split the opening Workers between Wood and Ore.\n\n"
-            + "Alt-right-click a finished friendly Station to Deliver Cargo once. Workers with matching cargo unload and go idle.\n\n"
+            + "Hold {key:modifier_other_order} and right-click a finished friendly Station to Deliver Cargo once. Workers with matching cargo unload and go idle.\n\n"
             + "When you switch a Worker to a different resource, it unloads its current cargo at the closest reachable matching Station before starting the new job.",
             "StationOrders"),
         new("Factories with several recipes",
@@ -85,7 +85,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "There is no Stockpile: every Good lies somewhere, and somebody has to carry it. The numbers at the top are your totals. The HQ and Depots hold a mix, up to a limit for each Good.\n\n"
             + "A factory works from its In-tray and puts what it makes in its Out-tray. A Station has only an Out-tray. When that is full, the work stops. Select it to choose Lean, Normal or Hoard trays: more lasts longer, but is lost if the building falls.\n\n"
             + "Placing a building is free, but its Goods have to be brought to the site. The last short walk sorts itself out: idle Workers near an HQ or Depot become its haulers and serve every building in its circle. An Order takes a hauler away until it is idle there again.\n\n"
-            + "To help by hand, right-click a site with Workers: they bring what it lacks, then build. Alt-right-click a building to only carry Goods.",
+            + "To help by hand, right-click a site with Workers: they bring what it lacks, then build. Hold {key:modifier_other_order} and right-click a building to only carry Goods.",
             "Construction"),
         new("Long Combined: the first minutes",
             "1. Place a Station for Wood (on the Mineral Planet for Petrified Wood) and one for Ore close to the HQ, and give each a Worker or two. Leave two Workers idle: they haul.\n\n"
@@ -103,7 +103,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "A building that stands still has one small sign. Amber wants something from you. Grey will pass, or you wanted it so: a Station that says full only means that the HQ has enough.\n\n"
             + "Select the building to read the whole reason, from what is missing to who should bring it. Show moves the camera there, and a button such as Add a hauler does what would help. The list at the left counts the causes; click one to go there.\n\n"
             + "The most common ones: no idle Worker to haul, no road for Robots, no crew inside, an Out-tray nobody empties, or a building in no Depot’s circle.\n\n"
-            + "Hold F for the flow view. Buildings turn grey, Goods become dots on the roads, and crossings turn yellow and red where Carts wait.",
+            + "Hold {key:show_flow} for the flow view. Buildings turn grey, Goods become dots on the roads, and crossings turn yellow and red where Carts wait.",
             "LongStandstill"),
         new("Long Combined: roads",
             "Roads are on the Logistics page of the build bar. Drag one from door to door; Workers lay it piece by piece.\n\n"
@@ -125,7 +125,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Long Combined: food and raids",
             "Fighters of the living Factions carry a Pack with {Colony.Supply.Meals} meals and eat one every {Colony.Supply.MealSeconds:minutes} minutes. A hungry one attacks slowly and doesn’t recover. They fill it at the HQ or a Depot. For a long fight build a Front Depot near it, and send shots and food there with a Line.\n\n"
             + "Buildings mend only with Goods: Planks, Bricks or Metal.\n\n"
-            + "Any fighter can steal. Alt-right-click an enemy building or Cart: each takes an armful and carries it home slowly. A notice tells you who is robbed; click it to go there. A thief who dies drops its load as a crate.\n\n"
+            + "Any fighter can steal. Hold {key:modifier_other_order} and right-click an enemy building or Cart: each takes an armful and carries it home slowly. A notice tells you who is robbed; click it to go there. A thief who dies drops its load as a crate.\n\n"
             + "Crates also lie where a building or Cart was destroyed. Haulers fetch those near them, and anybody can by right-click. After {Colony.Stores.CrateSeconds:minutes} minutes they are gone.",
             "LongRaid"),
         new("Long Combined: waste and faster work",
@@ -166,7 +166,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "There is no Wood: Petrified Wood takes its place.",
             "LongAir"),
         new("Long Combined: research",
-            "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press K for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
+            "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press {key:toggle_research} for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
             + "The crew makes Knowledge out of its time. When that is enough, haulers bring the Goods it costs, and you know it. What you know is never lost, but if the hall falls, all notes in it are.\n\n"
             + "Most Technologies name a deed, such as to lose Units in a Storm. Once you did it, you have the Breakthrough: what is left to pay costs {Colony.Research.BreakthroughPerMille:permille} less. Deeds count from the first minute, so read them early.\n\n"
             + "Some Technologies are a fork. Begin one, and the other is closed to you for good, with all that needs it. The screen asks you first.",
@@ -220,7 +220,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Below that panel stands what affects your buildings, and for how long. Click an entry to go there; the Info panel says how to end it. A Watchman guards against the next one.",
             "Schemes"),
         new("Auctions, Patents and shocks",
-            "After a while, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. G bids what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"
+            "After a while, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. Press {key:bid} to bid what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"
             + "A Patent is a rule for its owner alone, until the end or until its owner is bought. Hold the mouse over its icon in the panel at the top to read it. Its owner can offer you a licence for Credits.\n\n"
             + "A shock slows some Stations and moves prices for everyone. The forecast names it a while before. Pay to read whether it will be mild or hard, and sell Goods or stock up on what you use in time. What you buy at a moved price sells for no more than it cost.\n\n"
             + "Select a Station that it would slow to put Cover on it for a few Goods. It then works through the shock.",
@@ -232,17 +232,17 @@ public sealed partial class FieldGuide : CanvasLayer
     [
         new("Heroes",
             "Build one of your Faction’s Hero buildings and its Hero arrives there. You can have one Hero and one Hero building at a time. A Hero needs no Ammo, Mana or room under the Unit cap.\n\n"
-            + "Press H to select your Hero. Z and X use its combat abilities and C its support ability; two more are always on. If an ability needs a target, left-click to cast it, or right-click to cancel.\n\n"
+            + "Press {key:select_hero} to select your Hero. {key:hero_first_combat} and {key:hero_second_combat} are its combat abilities and {key:hero_support} its support ability; two more are always on. If an ability needs a target, left-click to cast it, or right-click to cancel. With quick cast, in the Controls tab of the Settings, the key alone casts it at the cursor.\n\n"
             + "Right-click the Hero building with a hurt Hero to heal {HeroHomeHealPerSecond} HP per second inside.\n\n"
             + "A dead Hero comes back for free after {HeroRespawnSeconds} seconds if its building stands. Select the building to pay for Revive Now instead; the price falls as the time runs down.",
             "Heroes"),
         new("Attack and rearm",
             "Workers only attack when ordered. Select them and right-click a visible enemy Unit or building, including a Construction site. They fight in melee, without spending Ammo or Mana.\n\n"
-            + "New Combat units that shoot start with empty Magazines. Select them and press R, or right-click the building that makes what they fire, such as a Munitions Factory or Mana Well, to Rearm from the Stockpile. Melee fighters need no Rearming.\n\n"
-            + "A Combat unit whose Magazine runs empty stops. Turn on Auto-rearm (T, or the button on the selection panel) and it rearms by itself, then carries on with its orders.",
+            + "New Combat units that shoot start with empty Magazines. Select them and press {key:rearm_combat_units}, or right-click the building that makes what they fire, such as a Munitions Factory or Mana Well, to Rearm from the Stockpile. Melee fighters need no Rearming.\n\n"
+            + "A Combat unit whose Magazine runs empty stops. Turn on Auto-rearm with {key:toggle_auto_rearm} or the button on the selection panel, and it rearms by itself, then carries on with its orders.",
             "Combat"),
         new("Attack-move",
-            "Ctrl-right-click the ground or the Minimap to Attack-move. Combat units fight visible enemies in range on the way (Combat units first, then Turrets and Arcane Towers, Workers and other buildings), then carry on to the point; Workers just move. "
+            "Hold {key:modifier_attack_move} and right-click the ground or the Minimap to Attack-move. Combat units fight visible enemies in range on the way (Combat units first, then Turrets and Arcane Towers, Workers and other buildings), then carry on to the point; Workers just move. "
             + "A Combat unit whose Magazine runs empty on an Attack-move stops and waits, unless Auto-rearm is on: then it rearms and carries on to the point.",
             "Combat"),
         new("Recover near HQ",
@@ -255,7 +255,7 @@ public sealed partial class FieldGuide : CanvasLayer
     [Export] private Control _screen = null!;
     [Export] private UiPanel _card = null!;
     [Export] private Label _title = null!;
-    [Export] private Label _body = null!;
+    [Export] private UiKeyedText _body = null!;
     [Export] private Label _pageCount = null!;
     [Export] private TextureRect _screenshot = null!;
     [Export] private UiButton _previous = null!;
@@ -272,7 +272,7 @@ public sealed partial class FieldGuide : CanvasLayer
     public bool IsOpen => _screen != null && _screen.Visible;
     public UiPanel Card => _card;
     public Label PageTitleLabel => _title;
-    public Label PageBodyLabel => _body;
+    public UiKeyedText PageBodyLabel => _body;
     public TextureRect ScreenshotRect => _screenshot;
     public UiButton PreviousButton => _previous;
     public UiButton NextButton => _next;
@@ -387,7 +387,7 @@ public sealed partial class FieldGuide : CanvasLayer
         _pageIndex = index;
         Page page = _pages[index];
         _title.Text = page.Title;
-        _body.Text = page.Body;
+        _body.Source = page.Body;
         _pageCount.Text = $"{index + 1} / {_pages.Count}";
         _screenshot.Texture = page.Picture ?? UiIcons.LoadTexture(ImageFolder + page.Image.ToSnakeCase() + ".png");
         _screenshot.Visible = _screenshot.Texture != null;

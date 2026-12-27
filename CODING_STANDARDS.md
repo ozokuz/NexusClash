@@ -31,7 +31,8 @@ Run `uv run tools/check.py` before every PR. It runs:
 - `dotnet format --verify-no-changes` with the `.editorconfig` style rules and analyzers,
 - Ruff linting and the `tools/tests/` unit tests,
 - per project, for every project under `src/` and `tests/`: the 600-line limit, folder and namespace naming, PascalCase C# filenames, snake_case Godot asset names,
-- mechanical C# rules: sealed classes, XML `<summary>` on top-level types outside tests, and no non-`%` string paths in `GetNode` in Godot code.
+- mechanical C# rules: sealed classes, XML `<summary>` on top-level types outside tests, and no non-`%` string paths in `GetNode` in Godot code,
+- no key, mouse button or modifier named in the game code outside the table of actions and the few fixed inputs that `tools/check.py` lists.
 
 The source checks run first, then the build; the rest runs side by side against that build. Each stage prints its time and is flagged SLOW past 120 s; treat a slow stage as a bug to fix, not a cost to route around. A passing run stamps the tree it checked, and `check.py --status [REV]` reports whether a full run passed on that tree.
 
@@ -119,7 +120,7 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Kit/        theme.tres and its StyleBoxes in Theme/Common, Hud and Screens,
                 Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
-    Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
+    Hud/        TopStrip/ Minimap/ InputMode/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
                 Schemes/ Auctions/ Shocks/ Effects/ Weather/ Mood/ Trade/ Flow/ IdleFinder/ Reasons/ RuleStates/
                 Research/ Statecraft/ MapEvents/ Glades/ Peoples/
                 Hints/ Playback/ Spectator/
@@ -145,6 +146,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 - Wire nodes with typed `[Export]` references or fall back to `%UniqueName`. Author children in the scene instead of constructing them in `_Ready`. Keep string paths out of `GetNode` calls.
 - Initialize required `[Export]` node fields with `= null!`, since Godot injects them.
 - Use `[Signal]` for connections a scene or UI author would make in the editor. Use C# events for notifications between game code (never inside simulation state).
+- Input for something the player does goes through `Player/GameActions.cs`, the table of actions with their defaults, and `ControlBindings`, which knows what the player changed. Text never names a key that can be changed: write `{key:select_hero}`, with the id of the action (in an interpolated string `{KeyText.Of(GameActions.SelectHero)}`), and show it with a `UiKeyedText`, which makes it a key cap and follows changes, or with `KeyText.Fill` where only plain text goes. Write the sentence so that it also holds for "(no key)", or leave that part out when `ControlBindings.Current.Label(action)` is empty. A key cap uses `UiHotkeyBadge.ShowAction`, or its `_actionId` in a scene. What is fixed (Esc, Enter, the arrows, left- and right-click) may be written out. A new action says in which `InputContext` it listens, so that it can only share a key where both are never active together.
 - Give services a scene lifetime: autoloads for app-lifetime services and match-scene nodes for match-lifetime services. Reach match services through `[Export]` or a group.
 
 ### Review focus

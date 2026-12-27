@@ -41,7 +41,7 @@ public sealed class PlayerHelpTests
             while (true)
             {
                 string pageTitle = guide.PageTitleLabel.Text;
-                string body = guide.PageBodyLabel.Text;
+                string body = guide.PageBodyLabel.PlainText;
                 AssertThat(seenPages.Add(pageTitle)).IsTrue();
                 AssertThat(string.IsNullOrWhiteSpace(body)).IsFalse();
                 AssertThat(guide.ScreenshotRect.Texture).IsNotNull();
@@ -63,14 +63,14 @@ public sealed class PlayerHelpTests
                 "Objective:", "destroy the enemy HQ", "losing your own HQ",
                 "0 Metal", "without a crew",
                 "Scrap", "Crank", "Stabbers", "Boomers", "Boss Grizzik", "Auntie Fizz", "Warmother Ursha", "Weakness:", "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
-                "Wood Station (B 1), then an Ore Station (B 2)", "Command group", "Left-click a valid preview",
+                "Wood Station, then an Ore Station", "Command group", "Left-click a valid preview",
                 "right-click a friendly Construction site", "Waiting for Worker",
                 "Assign to Station", "right-click a finished friendly Resource Station",
-                "Alt-right-click", "Deliver Cargo", "Hold Shift while you right-click to queue", "matching cargo", "go idle",
+                "Hold Alt and right-click", "Deliver Cargo", "Hold Shift while you right-click to queue", "matching cargo", "go idle",
                 "melee", "right-click a visible enemy", "only attack when ordered",
-                "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
+                "Hold Ctrl and right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now", $"{rules.HeroHomeHealPerSecond:0} HP per second", $"after {rules.HeroRespawnSeconds:0} seconds", $"within {rules.UnitHqHealRange:0} m of their own HQ", $"{rules.UnitHqHealPerSecond:0} HP per second after {rules.RecoveryDelaySeconds:0} seconds", "regain HP"
+                "idle Units", "Press H to select your Hero", "Revive Now", $"{rules.HeroHomeHealPerSecond:0} HP per second", $"after {rules.HeroRespawnSeconds:0} seconds", $"within {rules.UnitHqHealRange:0} m of their own HQ", $"{rules.UnitHqHealPerSecond:0} HP per second after {rules.RecoveryDelaySeconds:0} seconds", "regain HP"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();

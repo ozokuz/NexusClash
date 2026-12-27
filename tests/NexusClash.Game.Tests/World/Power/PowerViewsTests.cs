@@ -97,7 +97,7 @@ public sealed class PowerViewsTests
         AssertThat(generator.PowerVisuals.IsSmoking).IsFalse();
         HumanPlayerInput input = _nav.PlayerInput;
         input.Selection.ReplaceWithUnits([.. _match.GetUnits(SideId.Cyan).Where(unit => _match.Definitions!.GetUnit(unit.Type).CanBuild).Take(2)]);
-        input.HandleRightClickTarget(generator, generator.GlobalPosition, shiftHeld: false);
+        input.HandleRightClickTarget(generator, generator.GlobalPosition, addHeld: false);
         _match.RunTicks(2);
         ColdStartView start = generator.Shown!.Power!.Detail!.ColdStart!;
         AssertThat(start.Workers + start.Coming).IsEqual(2);

@@ -107,7 +107,7 @@ public sealed class EnvironmentGraphicsTests
         {
             settings.UseSettingsPath(tempPath);
             settings.Reload();
-            settings.SetQuality(QualityPreset.Medium);
+            settings.Quality.Value = QualityPreset.Medium;
 
             arena = ArenaBuilder.BuildArena(host, initializeMatch: false);
             await runner.SimulateFrames(1);
@@ -124,7 +124,7 @@ public sealed class EnvironmentGraphicsTests
             float mediumBlur = sun.ShadowBlur;
 
             // Low disables SSAO & Glow and reduces shadow quality/distance
-            settings.SetQuality(QualityPreset.Low);
+            settings.Quality.Value = QualityPreset.Low;
             AssertThat(env.SsaoEnabled).IsFalse();
             AssertThat(env.GlowEnabled).IsFalse();
             AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Orthogonal);
@@ -133,7 +133,7 @@ public sealed class EnvironmentGraphicsTests
             AssertThat(sun.ShadowBlur).IsLess(mediumBlur);
 
             // High enables SSAO & Glow with higher shadow distance and blur
-            settings.SetQuality(QualityPreset.High);
+            settings.Quality.Value = QualityPreset.High;
             AssertThat(env.SsaoEnabled).IsTrue();
             AssertThat(env.GlowEnabled).IsTrue();
             AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel4Splits);
@@ -141,10 +141,17 @@ public sealed class EnvironmentGraphicsTests
             AssertThat(sun.DirectionalShadowBlendSplits).IsTrue();
             AssertThat(sun.ShadowBlur).IsGreater(mediumBlur);
 
+            // An own choice of shadows comes before that of the quality
+            settings.Shadows.Value = ShadowQuality.Off;
+            AssertThat(sun.ShadowEnabled).IsFalse();
+            AssertThat(env.SsaoEnabled).IsTrue();
+            settings.Shadows.Reset();
+
             // Returning to Medium restores defaults
-            settings.SetQuality(QualityPreset.Medium);
+            settings.Quality.Value = QualityPreset.Medium;
             AssertThat(env.SsaoEnabled).IsTrue();
             AssertThat(env.GlowEnabled).IsTrue();
+            AssertThat(sun.ShadowEnabled).IsTrue();
             AssertThat(sun.DirectionalShadowMaxDistance).IsEqualApprox(ArenaEnvironmentBuilder.ShadowMaxDistance, 0.1f);
         }
         finally

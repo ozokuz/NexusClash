@@ -21,7 +21,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Tests.Match;
 
 /// <summary>
-/// A Side may build one more HQ: placement does not begin for a third, B then 0 picks it, and a LAN
+/// A Side may build one more HQ: placement does not begin for a third, building mode has a key for it, and a LAN
 /// Guest draws the second HQ as its own building. The HQ rules themselves are covered by the simulation
 /// tests (PlacementTests, HqDestructionVictoryTests).
 /// </summary>
@@ -39,6 +39,9 @@ public sealed class SecondHqTests
         match.RegisterBuilding(hq);
         return hq;
     }
+
+    /// <summary>From combat mode: the key of building mode, then that of <paramref name="pick"/>.</summary>
+    private static string KeysOf(GameAction pick) => $"{ControlBindings.Current.Label(GameActions.BuildingMode)} {ControlBindings.Current.Label(pick)}";
 
     private static async Task<ArenaBuildResult> StartArenaAsync(ISceneRunner runner)
     {
@@ -73,7 +76,7 @@ public sealed class SecondHqTests
     }
 
     [TestCase]
-    public async Task BThenZeroPicksTheHqWhileTheOtherPicksKeepTheirKeys()
+    public async Task TheHqHasTheTenthKeyAndTheOtherPicksKeepTheirs()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
         ArenaBuildResult arena = await StartArenaAsync(runner);
@@ -81,11 +84,12 @@ public sealed class SecondHqTests
         {
             MatchController match = arena.MatchController;
             await runner.SimulateFrames(1);
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.WoodStation, match.Config.BuildableBy(SideId.Cyan))).IsEqual("B 1");
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.Hq, match.Config.BuildableBy(SideId.Cyan))).IsEqual("B 0");
+            BuildMenu menu = match.Config.BuildMenuOf(SideId.Cyan);
+            AssertThat(menu.LabelOf(BuildingIds.WoodStation)).IsEqual(KeysOf(GameActions.PickBuilding[0]));
+            AssertThat(menu.LabelOf(BuildingIds.Hq)).IsEqual(KeysOf(GameActions.PickBuilding[9]));
 
-            arena.PlayerInput.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            arena.PlayerInput.HandleHotkey(Key.Key0, shiftHeld: false, match);
+            arena.PlayerInput.HandleHotkey(GameActions.BuildingMode, addHeld: false, match);
+            arena.PlayerInput.HandleHotkey(GameActions.PickBuilding[9], addHeld: false, match);
 
             AssertThat(arena.PlacementController.IsPlacing).IsTrue();
             AssertThat(arena.PlacementController.ActiveBuildingType).IsEqual(BuildingIds.Hq);

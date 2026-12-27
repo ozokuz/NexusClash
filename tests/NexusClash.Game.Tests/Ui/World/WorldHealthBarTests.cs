@@ -1,6 +1,8 @@
 using System;
 using GdUnit4;
 using Godot;
+using NexusClash.Tests.Shared;
+using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -132,6 +134,36 @@ public sealed class WorldHealthBarTests
         {
             host.GetParent()?.RemoveChild(host);
             host.Free();
+        }
+    }
+
+    [TestCase(HealthBarRule.WhenSelected, false, false, true)]
+    [TestCase(HealthBarRule.WhenDamaged, false, true, true)]
+    [TestCase(HealthBarRule.Always, true, true, true)]
+    [RequireGodotRuntime]
+    public void ThePlayerChoosesWhenBarsShow(HealthBarRule rule, bool whole, bool damaged, bool selected)
+    {
+        using System.IDisposable isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_health_bars_248.cfg");
+        BuildingDefinition definition = BuildingCatalog.Default.Find(BuildingIds.Hq)!;
+        Building hq = definition.Scene!.Instantiate<Building>();
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(hq);
+        try
+        {
+            hq.InitializeEntity(SideId.Cyan, definition.DisplayName, 100, definition.SightRange);
+            GameSettings.From(null)!.HealthBars.Value = rule;
+            hq.WorldHealthBar!._Process(0.0);
+            AssertThat(hq.WorldHealthBar.IsVisible).IsEqual(whole);
+            MatchStaging.Damage(hq, 10);
+            AssertThat(hq.WorldHealthBar.IsVisible).IsEqual(damaged);
+            hq.SetSelected(true);
+            AssertThat(hq.WorldHealthBar.IsVisible).IsEqual(selected);
+            hq.SetVisibleToPlayer(false);
+            AssertThat(hq.WorldHealthBar.IsVisible).IsFalse();
+        }
+        finally
+        {
+            hq.GetParent().RemoveChild(hq);
+            hq.Free();
         }
     }
 

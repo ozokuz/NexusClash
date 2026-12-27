@@ -105,6 +105,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
         MakeRoomForMarket();
+        MakeRoomForInputMode();
         MakeRoomForRivals();
         MakeRoomForDeals();
         MakeRoomForEffects();
@@ -128,13 +129,13 @@ public sealed partial class ArenaHudController : CanvasLayer
         UiKit.AddTooltip(_hudPauseButton, new TooltipContent
         {
             Title = "Pause",
-            Hotkey = "Esc",
+            Hotkey = FixedInputs.Escape,
             Body = "Pause the match, restart or quit to the title."
         });
-        UiKit.AddTooltip(_hudControlsButton, new TooltipContent
+        UiKit.AddTooltip(_hudControlsButton, () => new TooltipContent
         {
             Title = "Controls",
-            Hotkey = ControlBindings.KeyLabel(ControlBindings.ToggleControls),
+            Hotkey = ControlBindings.Current.Label(GameActions.ToggleControls),
             Body = "Show all keys and mouse controls."
         });
     }
@@ -296,7 +297,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
-            _boundInput.BuildPageOpened -= _buildBar.ShowPage;
+            UnbindInputMode();
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
@@ -305,11 +306,13 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         _boundInput = input;
+        _flow.PlayerInput = input;
+        _market.PlayerInput = input;
         if (_boundInput != null)
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;
             _boundInput.SelectionBoxHidden += HideSelectionBox;
-            _boundInput.BuildPageOpened += _buildBar.ShowPage;
+            BindInputMode();
             _boundInput.OrderRefused += RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
             BindSelection(_boundInput.Selection);
@@ -496,6 +499,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
             UnbindHero();
+            UnbindInputMode();
         }
 
         if (_placementController != null)

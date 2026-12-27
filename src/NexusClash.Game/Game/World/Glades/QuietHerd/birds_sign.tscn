@@ -1,13 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/World/Glades/ModelParticles.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/bird.glb" id="2"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-
-[sub_resource type="PrismMesh" id="mesh"]
-material = SubResource("material")
-size = Vector3(1, 0.35, 0.3)
 
 [sub_resource type="Gradient" id="fade"]
 offsets = PackedFloat32Array(0, 0.2, 1)
@@ -33,9 +32,11 @@ color_ramp = SubResource("fade_ramp")
 [node name="Float" type="GPUParticles3D" parent="."]
 position = Vector3(0, 3.4, 0)
 cast_shadow = 0
+material_override = SubResource("material")
 amount = 16
 lifetime = 5.0
 preprocess = 5.0
 visibility_aabb = AABB(-8, -3, -8, 16, 12, 16)
 process_material = SubResource("float")
-draw_pass_1 = SubResource("mesh")
+script = ExtResource("1")
+_model = ExtResource("2")

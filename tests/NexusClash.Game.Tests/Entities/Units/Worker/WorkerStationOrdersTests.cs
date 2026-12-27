@@ -83,7 +83,7 @@ public sealed class WorkerStationOrdersTests
             Unit worker = match.GetUnits(SideId.Cyan)[0];
             input.Selection.SelectSingleUnit(worker);
 
-            input.IssueResourceStationRightClickForLocalPlayer(input.Selection.SelectedUnits, station, altHeld: false);
+            input.IssueResourceStationRightClickForLocalPlayer(input.Selection.SelectedUnits, station, otherHeld: false);
             match.RunTicks(1);
 
             AssertThat(worker.Worker!.AssignedStation).IsSame(station);
@@ -111,7 +111,7 @@ public sealed class WorkerStationOrdersTests
             input.Selection.SelectSingleUnit(carrying);
             input.Selection.AddUnits([empty]);
 
-            input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: false, altHeld: true);
+            input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, addHeld: false, otherHeld: true);
             match.RunTicks(1);
 
             AssertThat(carrying.Worker!.AssignedStation).IsSame(station);

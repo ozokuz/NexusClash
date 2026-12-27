@@ -23,6 +23,10 @@ NexusClashAudio="*res://Game/App/NexusClashAudio.cs"
 LanSession="*res://Game/Systems/Lan/LanSession.cs"
 TooltipService="*res://Game/Ui/Kit/TooltipService.cs"
 
+[audio]
+
+buses/default_bus_layout="res://Game/App/Audio/bus_layout.tres"
+
 [display]
 
 window/size/viewport_width=1280

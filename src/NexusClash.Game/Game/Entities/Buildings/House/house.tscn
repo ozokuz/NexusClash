@@ -1,22 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
-[ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
-[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/stone.tres" id="3"]
-[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/plaster.tres" id="4"]
-[ext_resource type="PrismMesh" path="res://Game/Entities/Buildings/Meshes/unit_prism.tres" id="5"]
-[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="6"]
-[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/wood_accent.tres" id="7"]
-[ext_resource type="Script" path="res://Game/Entities/Buildings/House/HomeVisuals.cs" id="8"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_upper_floor.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_stove.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_roof.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_chimney.glb" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/House/HomeVisuals.cs" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_upper_floor.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_stove.tscn" id="7"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(3, 3, 3)
 
 [node name="House" node_paths=PackedStringArray("_sideMaterialSlots", "_home") instance=ExtResource("1")]
 _footprintSize = Vector2(3, 3)
-_sideMaterialSlots = [NodePath("OperationalVisuals/Roof"), NodePath("OperationalVisuals/UpperFloor/Model/SideColor")]
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/Roof/SideColor"), NodePath("OperationalVisuals/UpperFloor/Model/SideColor")]
 _home = NodePath("HomeVisuals")
 
 [node name="CollisionShape3D" parent="HitBody" index="0"]
@@ -25,44 +22,20 @@ shape = SubResource("BoxShape3D_hit")
 [node name="HealthBarAnchor" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
 
-[node name="Plinth" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(2.8, 0, 0, 0, 0.2, 0, 0, 0, 2.8, 0, 0.1, 0)
-material_override = ExtResource("3")
-mesh = ExtResource("2")
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
 
-[node name="Walls" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(1.9, 0, 0, 0, 1.05, 0, 0, 0, 2.2, 0, 0.72, 0)
-material_override = ExtResource("4")
-mesh = ExtResource("2")
+[node name="Roof" parent="OperationalVisuals" instance=ExtResource("3")]
 
-[node name="Roof" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(2.5, 0, 0, 0, 1.15, 0, 0, 0, 2.6, 0, 1.82, 0)
-material_override = ExtResource("6")
-mesh = ExtResource("5")
+[node name="Chimney" parent="OperationalVisuals" instance=ExtResource("4")]
 
-[node name="Door" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.5, 0, 0, 0, 0.75, 0, 0, 0, 0.1, -0.35, 0.58, 1.12)
-material_override = ExtResource("7")
-mesh = ExtResource("2")
-
-[node name="Window" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.42, 0, 0, 0, 0.38, 0, 0, 0, 0.1, 0.45, 0.8, 1.12)
-material_override = ExtResource("7")
-mesh = ExtResource("2")
-
-[node name="Chimney" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.36, 0, 0, 0, 1.1, 0, 0, 0, 0.36, 0.62, 2.05, -0.6)
-material_override = ExtResource("3")
-mesh = ExtResource("2")
-
-[node name="UpperFloor" parent="OperationalVisuals" instance=ExtResource("9")]
+[node name="UpperFloor" parent="OperationalVisuals" instance=ExtResource("6")]
 visible = false
 
-[node name="Stove" parent="OperationalVisuals" instance=ExtResource("10")]
+[node name="Stove" parent="OperationalVisuals" instance=ExtResource("7")]
 visible = false
 
 [node name="HomeVisuals" type="Node" parent="." node_paths=PackedStringArray("_roof", "_chimney", "_upperFloor", "_stove", "_healthBarAnchor")]
-script = ExtResource("8")
+script = ExtResource("5")
 _roof = NodePath("../OperationalVisuals/Roof")
 _chimney = NodePath("../OperationalVisuals/Chimney")
 _upperFloor = NodePath("../OperationalVisuals/UpperFloor")

@@ -70,7 +70,7 @@ public sealed class SkarnInputTests
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual("");
 
         float step = ShippedAbilities.Effect<Rhythm>(HeroIds.Skarn).StepBonus;
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).IsLit).IsTrue();
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).BonusText).IsEqual("");
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual(ShippedAbilities.Bonus(step));
@@ -81,13 +81,13 @@ public sealed class SkarnInputTests
         _match.RunTicks(1);
         AssertThat(_refusals.Single()).IsEqual("Stop drumming first");
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual("");
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Skarn, AbilitySlot.SecondCombat));
         AssertThat(ButtonOf(AbilitySlot.Support).BonusText).IsEqual(ShippedAbilities.Bonus(2f * step));
         AssertThat(IconsOf(enemy)).IsEqual("Silenced");
 
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).IsLit).IsFalse();
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Skarn, AbilitySlot.FirstCombat));
     }
@@ -96,12 +96,12 @@ public sealed class SkarnInputTests
     public void TheMootRaisesAHornWhereHeStands()
     {
         AbilityAreas areas = _nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas");
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         AssertThat(_refusals.Single()).IsEqual("Nothing here for that ability");
 
         _match.SpawnUnit(SideId.Cyan, Orcs.Cleaver, _spot + new Vector3(5f, 0f, 0f));
         _match.RunTicks(1);
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
 
         AssertThat(ButtonOf(AbilitySlot.Support).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Skarn, AbilitySlot.Support));
         AbilityAreaVisual horn = areas.Visuals.Values.Single();
@@ -111,9 +111,9 @@ public sealed class SkarnInputTests
     private static string IconsOf(Unit unit) =>
         string.Join(' ', unit.GetNode<UnitConditionIcons>("Visuals/HealthBarAnchor/ConditionIcons").GetChildren().OfType<Sprite3D>().Where(icon => icon.Visible).Select(icon => icon.Name));
 
-    private void Press(Key key)
+    private void Press(GameAction key)
     {
-        _input.HandleHotkey(key, shiftHeld: false, _match);
+        _input.HandleHotkey(key, addHeld: false, _match);
         _match.RunTicks(2);
         Refresh();
     }

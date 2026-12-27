@@ -226,10 +226,13 @@ public sealed partial class MatchController : Node
         {
             AddToGroup(GroupName);
         }
+
+        SidePaletteResource.Default.ColoursChanged += RefreshViewBetweenTicks;
     }
 
     public override void _ExitTree()
     {
+        SidePaletteResource.Default.ColoursChanged -= RefreshViewBetweenTicks;
         UnsubscribeLanSession();
         RememberGlades();
     }

@@ -88,7 +88,7 @@ public sealed class LanStealingTests
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         input.Selection.SelectSingleUnit(thief!);
-        input.HandleRightClickTarget(target, target!.GlobalPosition, shiftHeld: false);
+        input.HandleRightClickTarget(target, target!.GlobalPosition, addHeld: false);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.Steal);
         AssertThat(received.Target).IsEqual(cyanHqId);
@@ -136,7 +136,7 @@ public sealed class LanStealingTests
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         nav.PlayerInput.Selection.SelectSingleUnit(raider!);
-        nav.PlayerInput.HandleRightClickTarget(guest, target.Position.ToGodot(), shiftHeld: false, altHeld: true);
+        nav.PlayerInput.HandleRightClickTarget(guest, target.Position.ToGodot(), addHeld: false, otherHeld: true);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.Steal);
         AssertThat(received.Target).IsEqual(cyanHq);

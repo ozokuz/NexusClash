@@ -66,7 +66,7 @@ public sealed class CorvinaInputTests
     [TestCase]
     public void HerCrowsCircleAndAnotherCastSendsThemOnWhileTheirCooldownRuns()
     {
-        CastAt(Key.X, AbilitySlot.SecondCombat, _spot + new Vector3(3f, 0f, 0f));
+        CastAt(GameActions.HeroSecondCombat, AbilitySlot.SecondCombat, _spot + new Vector3(3f, 0f, 0f));
         AbilityAreaVisual flock = _nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Values.Single();
         float angle = flock.GetNode<Node3D>("Flock").Rotation.Y;
         flock._Process(0.1);
@@ -74,14 +74,14 @@ public sealed class CorvinaInputTests
         Select();
         AssertThat(CrowsButton().CooldownText).IsEmpty();
 
-        CastAt(Key.X, AbilitySlot.SecondCombat, _spot + new Vector3(-3f, 0f, 0f));
+        CastAt(GameActions.HeroSecondCombat, AbilitySlot.SecondCombat, _spot + new Vector3(-3f, 0f, 0f));
         _match.RunTicks(TickRate.TicksPerSecond);
         AssertThat(_match.Simulation!.AbilityAreas.Single().Position.X).IsEqualApprox(_spot.X - 3f, 0.1f);
 
         _match.RunTicks(10 * TickRate.TicksPerSecond);
         Select();
         AssertThat(CrowsButton().CooldownText).IsNotEmpty();
-        _input.HandleHotkey(Key.X, shiftHeld: false, _match);
+        _input.HandleHotkey(GameActions.HeroSecondCombat, addHeld: false, _match);
         AssertThat(_input.AimedAbility).IsNull();
         AssertThat(_refusals.Single()).StartsWith("Murder of Crows is ready in ");
     }
@@ -97,7 +97,7 @@ public sealed class CorvinaInputTests
         Select();
         AssertThat(_panel.DetailsLabel.Text).Contains("Orange has ").Contains(" Wood");
 
-        _input.HandleHotkey(Key.C, shiftHeld: false, _match);
+        _input.HandleHotkey(GameActions.HeroSupport, addHeld: false, _match);
         _input.ConfirmAim(site, Vector3.Zero, Vector2.Zero);
         AssertThat(_refusals.Single()).IsEqual("Pick a finished building");
         AssertThat(factory.ConditionIcon!.Visible).IsFalse();
@@ -146,9 +146,9 @@ public sealed class CorvinaInputTests
 
     private AbilityButton CrowsButton() => _panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat);
 
-    private void CastAt(Key hotkey, AbilitySlot slot, Vector3 point)
+    private void CastAt(GameAction hotkey, AbilitySlot slot, Vector3 point)
     {
-        _input.HandleHotkey(hotkey, shiftHeld: false, _match);
+        _input.HandleHotkey(hotkey, addHeld: false, _match);
         AssertThat(_input.AimedAbility).IsEqual(slot);
         _input.ConfirmAim(null, point, Vector2.Zero);
         _match.RunTicks(2);

@@ -76,8 +76,8 @@ public sealed partial class LandDecoration : Node3D
         _settings = GameSettings.From(this);
         if (_settings != null)
         {
-            _settings.QualityChanged += ApplyQuality;
-            ApplyQuality(_settings.Quality);
+            _settings.Quality.Changed += ApplyQuality;
+            ApplyQuality();
         }
     }
 
@@ -91,15 +91,15 @@ public sealed partial class LandDecoration : Node3D
 
         if (_settings != null)
         {
-            _settings.QualityChanged -= ApplyQuality;
+            _settings.Quality.Changed -= ApplyQuality;
             _settings = null;
         }
     }
 
     /// <summary>Leaves some of what lies on the Map out where drawing it costs too much. Which ones is luck, so that it gets thinner everywhere alike.</summary>
-    private void ApplyQuality(QualityPreset quality)
+    private void ApplyQuality()
     {
-        float share = quality == QualityPreset.Low ? 0.4f : 1f;
+        float share = _settings?.Quality.Value == QualityPreset.Low ? 0.4f : 1f;
         foreach (MultiMesh batch in _onMap)
         {
             batch.VisibleInstanceCount = share >= 1f ? -1 : Mathf.CeilToInt(batch.InstanceCount * share);

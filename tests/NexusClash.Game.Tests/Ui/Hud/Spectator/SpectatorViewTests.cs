@@ -173,7 +173,7 @@ public sealed class SpectatorViewTests
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
             camera.CenterOn(match.GetHq(side)!.GlobalPosition);
-            input.PerformBoxSelection(Vector2.Zero, screen, shiftHeld: false);
+            input.PerformBoxSelection(Vector2.Zero, screen, addHeld: false);
             AssertThat(selection.SelectedUnits.Count).IsGreater(0);
             foreach (Unit unit in selection.SelectedUnits)
             {
@@ -183,8 +183,8 @@ public sealed class SpectatorViewTests
 
         // Right-clicking with Orange's Workers selected moves nothing and attacks nothing.
         List<Unit> selected = new(selection.SelectedUnits);
-        input.HandleRightClickTarget(nav.Arena.Ground, Vector3.Zero, shiftHeld: false);
-        input.HandleRightClickTarget(match.PlayerHq, match.PlayerHq!.GlobalPosition, shiftHeld: false);
+        input.HandleRightClickTarget(nav.Arena.Ground, Vector3.Zero, addHeld: false);
+        input.HandleRightClickTarget(match.PlayerHq, match.PlayerHq!.GlobalPosition, addHeld: false);
         foreach (Unit unit in selected)
         {
             AssertThat(unit.Mover!.IsMoving).IsFalse();
@@ -206,7 +206,7 @@ public sealed class SpectatorViewTests
         AssertThat(card.IsVisible).IsTrue();
         AssertThat(card.FactoryPanel.IsShown).IsFalse();
         card.FactoryPanel.OnQueueClicked(UnitIds.Worker);
-        AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, shiftHeld: false, match)).IsFalse();
+        AssertThat(input.HandleHotkey(GameActions.QueueWorker, addHeld: false, match)).IsFalse();
         AssertThat(factory.ProductionBuilding!.WaitingCount).IsEqual(0);
         AssertThat(factory.ProductionBuilding.HasActiveBuild).IsFalse();
     }

@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Dialogs/Settings/BindingRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Settings/binding_key.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="BindingRow" type="PanelContainer" node_paths=PackedStringArray("_label", "_changed", "_keys", "_add", "_clear", "_reset")]
+custom_minimum_size = Vector2(0, 52)
+size_flags_horizontal = 3
+theme_type_variation = &"ListRow"
+script = ExtResource("1")
+_label = NodePath("Row/Texts/Label")
+_changed = NodePath("Row/Texts/Changed")
+_keys = NodePath("Row/Keys")
+_add = NodePath("Row/Keys/AddButton")
+_clear = NodePath("Row/ClearSlot/ClearButton")
+_reset = NodePath("Row/ResetSlot/ResetButton")
+_keyScene = ExtResource("2")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Texts" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="Row/Texts"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+text = "Action"
+autowrap_mode = 3
+
+[node name="Changed" type="Label" parent="Row/Texts"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldAmberLabel"
+text = "Changed."
+autowrap_mode = 3
+
+[node name="Keys" type="HFlowContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="AddButton" parent="Row/Keys" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Row/Keys/AddButton/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = ""
+
+[node name="ClearSlot" type="HBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ClearButton" parent="Row/ClearSlot" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(58, 28)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Row/ClearSlot/ClearButton/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Clear"
+
+[node name="ResetSlot" type="HBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ResetButton" parent="Row/ResetSlot" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(58, 28)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Row/ResetSlot/ResetButton/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Reset"
+
+[connection signal="pressed" from="Row/Keys/AddButton" to="." method="OnAddPressed"]
+[connection signal="pressed" from="Row/ClearSlot/ClearButton" to="." method="OnClearPressed"]
+[connection signal="pressed" from="Row/ResetSlot/ResetButton" to="." method="OnResetPressed"]
+
+[editable path="Row/Keys/AddButton"]
+[editable path="Row/ClearSlot/ClearButton"]
+[editable path="Row/ResetSlot/ResetButton"]

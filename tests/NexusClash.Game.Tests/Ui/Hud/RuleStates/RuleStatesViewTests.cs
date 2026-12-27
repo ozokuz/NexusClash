@@ -193,7 +193,7 @@ public sealed class RuleStatesViewTests
         Unit piper = _match.SpawnUnit(SideId.Cyan, OathRules.Piper, at);
         Unit robot = _match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, at + new Vector3(2f, 0f, 0f));
 
-        AssertThat(_nav.PlayerInput.HandleHotkey(ControlBindings.SelectCombatUnits, shiftHeld: false, _match)).IsTrue();
+        AssertThat(_nav.PlayerInput.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, _match)).IsTrue();
 
         AssertThat(_nav.PlayerInput.Selection.SelectedUnits).ContainsExactlyInAnyOrder(piper, robot);
     }

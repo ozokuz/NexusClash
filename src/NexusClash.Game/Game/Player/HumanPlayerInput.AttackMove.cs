@@ -14,8 +14,8 @@ namespace NexusClash.Player;
 public sealed partial class HumanPlayerInput
 {
     /// <summary>
-    /// RMB on the Minimap at <paramref name="worldPoint"/>: a move, or an Attack-move with Ctrl;
-    /// queued with Shift.
+    /// RMB on the Minimap at <paramref name="worldPoint"/>: a move, or an Attack-move with <see cref="GameActions.AttackMoveModifier"/>;
+    /// queued with <see cref="GameActions.AddModifier"/>.
     /// </summary>
     public void HandleMinimapOrder(Vector3 worldPoint, bool attackMove, bool queued = false)
     {

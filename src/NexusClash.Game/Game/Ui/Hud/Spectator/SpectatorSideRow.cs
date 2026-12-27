@@ -35,7 +35,6 @@ public sealed partial class SpectatorSideRow : HBoxContainer
         _side = sideState;
         _match = match;
         UiKit.SetText(_nameLabel, SideNames.Of(sideState.Side));
-        _nameLabel.SelfModulate = SidePaletteResource.Default.Of(sideState.Side).Colour;
         UiKit.SetText(_factionLabel, match.Config.GetFactionDisplayName(match.Config.FactionOf(sideState.Side).Id));
         _stockpile.Bind(sideState, match);
         Refresh();
@@ -51,6 +50,7 @@ public sealed partial class SpectatorSideRow : HBoxContainer
             return;
         }
 
+        _nameLabel.SelfModulate = SidePaletteResource.Default.Of(_side.Side).Colour;
         int count = _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView is MatchView view
             ? CountBuildings(view, _side.Side)
             : _side.Buildings.Count;

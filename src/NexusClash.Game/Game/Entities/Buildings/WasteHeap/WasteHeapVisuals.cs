@@ -8,7 +8,7 @@ using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Buildings.WasteHeap;
 
-/// <summary>What lies on a marked cell, authored in waste_heap.tscn: a heap in the colour of its waste that grows with it. An empty one is only four pegs.</summary>
+/// <summary>What lies on a marked cell, authored in waste_heap.tscn: a heap in the colour of its waste that grows with it. An empty one is only four pegs and low boards.</summary>
 public sealed partial class WasteHeapVisuals : Node
 {
     [Export] private Node3D _load = null!;
