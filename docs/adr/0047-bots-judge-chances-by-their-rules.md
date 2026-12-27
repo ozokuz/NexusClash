@@ -14,7 +14,9 @@ A **Glade**, a **Map event** and a neutral people are each a list of parts: a co
 
 **Characters and levels are the same Bot with other numbers.** `BotDaringRecord` holds how much danger it dares, whether it reads the second sign, how much it overlooks, how long it thinks, how many hands it risks, and how much it wants **Renown**. The characters of Short Economy have one each. Long Combined has levels: Easy, Normal and Hard. A lower level gets nothing less and nothing later than a higher one: it only thinks worse.
 
-**Whoever is away is away for all of the Bot.** Workers at a Glade or an event are kept from the directors that run the base (`BotWorld.Abroad`), and one who went to breathe, eat, charge or hide is left alone until it comes back.
+**Whoever is away is away for all of the Bot.** Workers at a Glade or an event are kept from the directors that run the base (`BotWorld.Abroad`), and one who went to breathe, eat, charge or hide is left alone until it comes back. A **Camp** at a Glade is built and left by the crew that goes there, never by the base.
+
+**It never gives more than the prize is worth.** That also ends a bidding between two Bots. Food that its people need isn't for giving away.
 
 We rejected a table of how good each entry is. It is simple and would be better tuned, but it has to be kept up for each new combination, and it tells a Bot things that nobody in its Seat could know. We also rejected trying out answers on a copy of the match: a copy holds the secrets.
 

@@ -124,10 +124,13 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
 
     public int StockOf(DefinitionId good) => world.Stockpile[good];
 
-    /// <summary>How much of <paramref name="good"/> it can spend abroad.</summary>
-    public int SpareOf(DefinitionId good) => (int)((long)world.Stockpile[good] * rules.SpendPerMille / 1000);
+    /// <summary>How much of <paramref name="good"/> it can spend abroad: nothing that its own people can eat while they are short of that.</summary>
+    public int SpareOf(DefinitionId good) => IsMissedAtTable(good) ? 0 : (int)((long)world.Stockpile[good] * rules.SpendPerMille / 1000);
 
     public bool CanSpare(GoodAmount goods) => SpareOf(goods.Good) >= goods.Amount;
+
+    private bool IsMissedAtTable(DefinitionId good) =>
+        BotEconomyDirector.IsShortOfFood(world) && world.Roster.Faction.NeedFor(NeedKind.Food)?.Choices.Any(meal => meal.Good == good) == true;
 
     /// <summary>What <paramref name="kind"/> is, which everybody can read once they see one.</summary>
     public BurdenRecord Burden(DefinitionId kind) => world.Match.BurdenRecordOf(kind);
@@ -254,7 +257,7 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
         {
             hands += unit.IsAlive
                 && ((world.Match.DeliveryOf(unit.Id) is { } delivery && delivery.Event == target && spot < 0)
-                    || (world.Match.FetchOf(unit.Id) is { } fetch && (spot < 0 || fetch.Spot == spot))
+                    || (IsFetchedFrom(target) && world.Match.FetchOf(unit.Id) is { } fetch && (spot < 0 || fetch.Spot == spot))
                     || (world.Match.PostOf(unit.Id) is { } post && post.Event == target && (spot < 0 || post.Spot == spot))) ? 1 : 0;
         }
 
@@ -262,16 +265,36 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
     }
 
     /// <summary>Its own Workers that bring <paramref name="good"/> to <paramref name="target"/>.</summary>
-    public int HandsBringing(EntityId target, DefinitionId good)
+    public List<EntityId> UnitsBringing(EntityId target, DefinitionId good)
     {
-        int hands = 0;
+        List<EntityId> units = [];
         foreach (UnitState unit in world.Units)
         {
-            hands += unit.IsAlive && world.Match.DeliveryOf(unit.Id) is { } delivery && delivery.Event == target && delivery.Good == good ? 1 : 0;
+            if (unit.IsAlive && world.Match.DeliveryOf(unit.Id) is { } delivery && delivery.Event == target && delivery.Good == good)
+            {
+                units.Add(unit.Id);
+            }
         }
 
-        return hands;
+        return units;
     }
+
+    /// <summary>True while one of its own is on the way to <paramref name="people"/> with a gift, to stay there.</summary>
+    public bool HasEnvoyOnTheWay(EntityId people)
+    {
+        foreach (UnitState unit in world.Units)
+        {
+            if (unit.IsAlive && world.Match.EnvoyErrandOf(unit.Id)?.People == people)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Only the event that is on hands anything out, not one that stays open beside it.</summary>
+    private bool IsFetchedFrom(EntityId target) => Events?.Current?.Id == target;
 
     /// <summary>True once one of its own stands where it was sent at <paramref name="target"/>.</summary>
     public bool IsThere(EntityId target)
@@ -293,7 +316,7 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
         List<EntityId> units = [];
         foreach (UnitState unit in world.Units)
         {
-            if (unit.IsAlive && (world.Match.DeliveryOf(unit.Id)?.Event == target || world.Match.FetchOf(unit.Id) != null || world.Match.PostOf(unit.Id)?.Event == target))
+            if (unit.IsAlive && (world.Match.DeliveryOf(unit.Id)?.Event == target || (IsFetchedFrom(target) && world.Match.FetchOf(unit.Id) != null) || world.Match.PostOf(unit.Id)?.Event == target))
             {
                 units.Add(unit.Id);
             }
@@ -304,6 +327,12 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
 
     /// <summary>How many of its own work in <paramref name="building"/>, and how many are on their way into it.</summary>
     public int CrewOf(BuildingState building) => world.Match.CountInside(building.Id) + world.Match.CountGoingToCrew(building.Id);
+
+    /// <summary>How many are inside <paramref name="building"/>.</summary>
+    public int InsideOf(BuildingState building) => world.Match.CountInside(building.Id);
+
+    /// <summary>Lets everybody out of <paramref name="building"/>.</summary>
+    public void CallOut(BuildingState building) => world.ReleaseCrew(building, []);
 
     /// <summary>Its fighters that can go now: awake, armed and in no attack.</summary>
     public List<UnitState> Fighters(Func<EntityId, bool> isTaken)

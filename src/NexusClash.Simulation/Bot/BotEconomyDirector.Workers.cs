@@ -42,7 +42,7 @@ internal sealed partial class BotEconomyDirector
         _constructionSitesBuffer.Clear();
         foreach (BuildingState b in w.Buildings)
         {
-            if (b.IsAlive && b.IsUnderConstruction)
+            if (b.IsAlive && b.IsUnderConstruction && !w.IsBuiltByCrew(b))
             {
                 _constructionSitesBuffer.Add(new ConstructionSiteEntry { Site = b, BuilderCount = 0 });
             }
