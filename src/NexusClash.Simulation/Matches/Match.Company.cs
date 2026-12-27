@@ -120,6 +120,8 @@ public sealed partial class Match
 
     EntityId IEventHost.Erect(DefinitionId building, Vector3 at) => Settle(SideId.Neutral, building, at);
 
+    bool IEventHost.IsStanding(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? standing) && standing.IsAlive;
+
     void IEventHost.SettleAt(SideId side, DefinitionId building, Vector3 at)
     {
         LandOf(side)?.AddClaims(1);

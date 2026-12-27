@@ -251,4 +251,19 @@ public sealed class HeirTests
         Close(match);
         Assert.Equal(3, Told(match).Step);
     }
+
+    /// <summary>The envoys are on their way when whoever stood by the Heir goes: they say what they came to say, and nobody comes a second time.</summary>
+    [Theory]
+    [InlineData("judged")]
+    [InlineData("rewarded")]
+    public void TheEnvoysComeOnlyOnceWhenTheLastSupporterLeavesWhileTheyWalk(string last)
+    {
+        Match match = Begin(isReal: false, MatchFormat.FreeForAllFour);
+        match.StageStory(new(last), Orange, TestLongEvents.Middle);
+        Reach(match, last);
+        TestMatches.Order(match, Orange, MatchOrder.Surrender(Orange));
+        Close(match);
+        Assert.True(Was(match, StoryDeed.HeirWasFraud));
+        Assert.Equal(3, Told(match).Step);
+    }
 }

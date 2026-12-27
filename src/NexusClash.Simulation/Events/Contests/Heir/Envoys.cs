@@ -102,6 +102,7 @@ internal abstract class EnvoyContest(EnvoyParty party) : FieldContest
 
         HeirStory story = host.StoryAs<HeirStory>();
         Begin(host, story.IsReal ? KnowThem : KnowNobody);
+        story.Judge();
         story.Note(host.Event, story.IsReal ? StoryDeed.HeirWasReal : StoryDeed.HeirWasFraud);
         Say(host, story);
     }
@@ -158,7 +159,7 @@ internal sealed class RewardHostContest(RewardHost rules) : EnvoyContest(rules.P
 
         if (story.IsReal)
         {
-            host.Lay([.. story.Spent], host.OpenPlaceNear(Goal + new Vector3(0f, 0f, BeforeHq)));
+            host.Lay([.. story.Spent], host.OpenPlaceNear((host.HomeOf(owner) ?? Goal) + new Vector3(0f, 0f, BeforeHq)));
             Score(owner, story.Spent.Sum(each => each.Amount));
             Honour(host, owner, rules.Renown);
             story.Note(host.Event, StoryDeed.EnvoysPaidHost, owner);

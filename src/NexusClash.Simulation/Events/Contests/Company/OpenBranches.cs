@@ -16,9 +16,17 @@ public sealed record OpenBranches(bool IsTown) : ContestRules
 /// <summary>Its parts are what was built, each with whose land it is and how many of that Side work there.</summary>
 internal sealed class OpenBranchesContest(OpenBranches rules) : FieldContest
 {
+    /// <summary>Whoever sold land left: there is nothing to see.</summary>
+    public override bool IsDecided => Parts.Count == 0;
+
     public override void Open(IEventHost host)
     {
         CompanyStory story = host.StoryAs<CompanyStory>();
+        if (story.Plots.Count == 0)
+        {
+            return;
+        }
+
         story.Arrive(host, host.Places[0]);
         story.Build(host, rules.IsTown);
         story.Note(host.Event, rules.IsTown ? StoryDeed.CompanyTownOpened : StoryDeed.ShopsOpened);

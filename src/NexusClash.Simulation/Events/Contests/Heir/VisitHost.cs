@@ -47,6 +47,11 @@ internal sealed class VisitHostContest(VisitHost rules) : FieldContest
             story.MoveIn();
             story.Note(host.Event, StoryDeed.HeirMovedIn, owner);
             Score(owner, 1);
+            if (owner != Parts[0].Side && host.HomeOf(owner) is Vector3 home)
+            {
+                // Their first host left meanwhile.
+                story.GoTo(host, home);
+            }
         }
 
         Begin(host, Arrived);

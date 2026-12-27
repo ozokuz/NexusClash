@@ -24,6 +24,12 @@ internal sealed class CrownHeirContest(CrownHeir rules) : FieldContest
     {
         HeirStory story = host.StoryAs<HeirStory>();
         Parts.Add(new FieldPart(host.Places[0]));
+        if (story.Fate != HeirFate.Crowned)
+        {
+            // Whoever stood by them left after this was planned: there is nobody to crown them.
+            return;
+        }
+
         story.GoTo(host, host.Places[0]);
         story.Crown();
         story.Note(host.Event, StoryDeed.HeirCrowned);

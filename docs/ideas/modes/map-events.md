@@ -647,7 +647,7 @@ A polite firm would like to buy a very small piece of your land. It has brought 
 
 - **As built:** it comes to both modes. In Short Economy half the matches have it, and never one where not all three steps fit before the bell. There every price is in Credits. In Long Combined a plot costs 10 Planks, and the one better offer is 17.
 - **As built:** you can sign from anywhere, and it is final. The plot is the nearest free and level ground beside your HQ. It is shown before you sign, and nobody builds on it afterwards. "All" means all who had room for a plot.
-- **As built:** a workshop hires 2 Workers of each Side, but leaves at least two at home. They are away until the Company is bankrupt. It buys and sells at the Market in Short Economy, and uses the stores of the landowner in Long Combined. The auction is open and ends with a last call. What nobody bids for is taken down. In Short Economy a Claim comes with the workshop.
+- **As built:** a workshop hires 2 Workers of each Side, but leaves at least two at home. They are away until the Company is bankrupt. A building of the Company that is destroyed stands again at once. It buys and sells at the Market in Short Economy, and uses the stores of the landowner in Long Combined. The auction is open and ends with a last call. What nobody bids for is taken down. In Short Economy a Claim comes with the workshop.
 - **As built:** if you buy your plot back, the shop goes. If not, the first other Side that pays the plain price gets the rent, and the only view of your Stockpile. If nobody pays, the shop goes too. The crates stand by the table, and a Worker has to fetch each. If the only Side that signed is out of the match, the Company makes its better offer.
 
 ## What to build first

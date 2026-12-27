@@ -281,4 +281,29 @@ public sealed class CompanyTests
         Close(match);
         Assert.Null(match.FindGoodsError());
     }
+
+    /// <summary>The only one that signed goes while its plot is for sale.</summary>
+    [Fact]
+    public void ItsLastVisitIsItsLastWhenWhoeverSignedLeavesMeanwhile()
+    {
+        Match match = BeginLong(MatchFormat.FreeForAllThree);
+        match.StageStory(new("plots_sold"), Orange, TestLongEvents.Middle);
+        ReachLong(match, "plots_sold");
+        TestMatches.Order(match, Orange, MatchOrder.Surrender(Orange));
+        Close(match);
+        Assert.Equal(3, Told(match).Step);
+    }
+
+    [Fact]
+    public void AWorkshopThatIsDestroyedIsPutUpAgainAndItsWorkersFindTheirWay()
+    {
+        Match match = BeginLong();
+        TestLongEvents.Units(match, Cyan, 4, new Vector3(-20f, 0f, 20f));
+        match.StageStory(new("town"), Cyan, TestLongEvents.Middle);
+        ReachLong(match, "town");
+        Vector3 land = Told(match).Plots.First(plot => plot.Land == Cyan).Center;
+        TestDamage.Destroy(match, StandingOn(match, land)!.Id, by: Orange);
+        Assert.True(TestMatches.RunUntil(match, () => WorkersOf(match, Cyan) == 2, 50f), "Those it hired never got there.");
+        Assert.Equal(_workshop, StandingOn(match, land)!.Definition);
+    }
 }

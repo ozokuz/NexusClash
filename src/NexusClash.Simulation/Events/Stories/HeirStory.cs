@@ -62,6 +62,7 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
     private bool _taxes;
     private bool _isFed;
     private bool _hasCrowns;
+    private bool _isJudged;
     private int _nextPaid;
     private DefinitionId? _foreseen;
     private int _foreseenAs;
@@ -113,6 +114,12 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
     public int TaxPaidBy(SideId side) => _paid[(int)side];
 
     public int TaxGotBy(SideId side) => _got.Where(share => share.Side == side).Sum(share => share.Amount);
+
+    /// <summary>The envoys come only once, also when whoever stood by the Heir left while they were on their way.</summary>
+    public override bool IsOver => _isJudged;
+
+    /// <summary>The envoys said who the Heir is.</summary>
+    public void Judge() => _isJudged = true;
 
     public override DefinitionId? Next => (Step, Fate) switch
     {
@@ -365,6 +372,7 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
         walker.Walk(ref _taxes);
         walker.Walk(ref _isFed);
         walker.Walk(ref _hasCrowns);
+        walker.Walk(ref _isJudged);
         walker.Walk(ref _nextPaid);
         walker.Walk(ref _foreseen);
         walker.Walk(ref _foreseenAs);

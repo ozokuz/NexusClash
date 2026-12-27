@@ -30,6 +30,9 @@ internal partial interface IEventHost
     /// <summary>A neutral <paramref name="building"/> stands at <paramref name="at"/> from now on.</summary>
     EntityId Erect(DefinitionId building, Vector3 at);
 
+    /// <summary>True while <paramref name="building"/> is neither destroyed nor taken down.</summary>
+    bool IsStanding(EntityId building);
+
     /// <summary>A finished <paramref name="building"/> of <paramref name="side"/> stands at <paramref name="at"/> from now on. The land comes with it.</summary>
     void SettleAt(SideId side, DefinitionId building, Vector3 at);
 

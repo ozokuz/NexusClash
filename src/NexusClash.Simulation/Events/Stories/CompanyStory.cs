@@ -67,6 +67,7 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
     private EntityId _agent;
     private int _seconds;
     private int _made;
+    private bool _hasLeft;
 
     /// <summary>What each Side got of the rents.</summary>
     private readonly int[] _rent = new int[(int)SideId.Neutral];
@@ -86,6 +87,9 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
     public override (EntityId Unit, int Hungry) Seen => (_agent, 0);
 
     public int RentOf(SideId side) => _rent[(int)side];
+
+    /// <summary>It never comes again once it left, also when the last who signed was out during its last visit.</summary>
+    public override bool IsOver => _hasLeft;
 
     public override DefinitionId? Next => (Step, Fate) switch
     {
@@ -134,11 +138,12 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
         host.Direct(_agent, NeutralGoal.Stand(host.OpenPlaceNear(seat)));
     }
 
-    /// <summary>Nobody sees the agent again.</summary>
+    /// <summary>Its last visit is over: nobody sees the agent again.</summary>
     public void Depart(IEventHost host)
     {
         host.SendAway(_agent);
         _agent = EntityId.None;
+        _hasLeft = true;
     }
 
     /// <summary><paramref name="side"/> signs away <paramref name="plot"/>, where nobody else builds from now on.</summary>
@@ -230,6 +235,15 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
 
     public override void Tick(IEventHost host)
     {
+        for (int i = 0; i < Plots.Count; i++)
+        {
+            // Whatever is destroyed is insured, and stands again at once.
+            if (!Plots[i].Building.IsNone && !host.IsStanding(Plots[i].Building))
+            {
+                Plots[i] = Plots[i] with { Building = host.Erect(Fate == CompanyFate.AllSigned ? rules.Workshop : rules.Shop, Plots[i].Center) };
+            }
+        }
+
         for (int i = Hands.Count - 1; i >= 0; i--)
         {
             CompanyHand hand = Hands[i];
@@ -294,6 +308,7 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
         walker.Walk(ref _agent);
         walker.Walk(ref _seconds);
         walker.Walk(ref _made);
+        walker.Walk(ref _hasLeft);
         for (int i = 0; i < _rent.Length; i++)
         {
             walker.Walk(ref _rent[i]);
