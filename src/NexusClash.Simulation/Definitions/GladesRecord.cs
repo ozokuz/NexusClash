@@ -38,6 +38,15 @@ public sealed record GladesRecord
     /// <summary>Everything that can be inside one in this mode, whatever world or Format it needs.</summary>
     public ValueList<GladeRecord> Catalogue { get; init; } = [];
 
+    /// <summary>What Glades can be put together from beside those of the <see cref="Catalogue"/>; null when they all stay as they were made.</summary>
+    public GladePartsRecord? Parts { get; init; }
+
+    /// <summary>Every Choice there can be in one.</summary>
+    internal IEnumerable<GladeChoiceRecord> EveryChoice => Catalogue.SelectMany(glade => glade.Choices).Concat(Parts?.Choices ?? []);
+
+    /// <summary>Everything that one can do.</summary>
+    internal IEnumerable<EventEffect> EveryEffect => Catalogue.SelectMany(glade => glade.AllEffects).Concat(Parts?.AllEffects ?? []);
+
     /// <summary>How long a Worker listens at the edge for the second sign, in seconds; 0 when one hears it without.</summary>
     public int ListenSeconds { get; init; }
 
@@ -57,7 +66,7 @@ public sealed record GladesRecord
     public GladeCoverRecord GetCover(DefinitionId id) => Covers.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Glade Cover \"{id}\".", nameof(id));
 
     /// <summary>The card <paramref name="id"/> that a Choice plays; null when none does.</summary>
-    public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards).FirstOrDefault(card => card.Id == id);
+    public CardRecord? FindCard(DefinitionId id) => EveryEffect.SelectMany(effect => effect.Cards).FirstOrDefault(card => card.Id == id);
 
     /// <summary>The least time it takes to get into a Glade as dangerous as <paramref name="danger"/>, in seconds.</summary>
     public int LeastOpenSecondsOf(GladeDanger danger) => Sets.Where(set => set.Danger == danger).Select(set => set.LeastOpenSeconds).DefaultIfEmpty().Max();
@@ -81,7 +90,14 @@ public sealed record GladesRecord
             };
         }
 
-        return this with { Catalogue = [.. Catalogue.Select(Trimmed).Where(glade => glade.Choices.Any(choice => choice.IsPeaceful))] };
+        return this with
+        {
+            Catalogue = [.. Catalogue.Select(Trimmed).Where(glade => glade.Choices.Any(choice => choice.IsPeaceful))],
+            Parts = Parts is GladePartsRecord parts ? parts with { Twists = Suiting(parts.Twists), Tenants = Suiting(parts.Tenants), Grounds = Suiting(parts.Grounds), Prizes = Suiting(parts.Prizes) } : null,
+        };
+
+        ValueList<T> Suiting<T>(ValueList<T> all)
+            where T : GladePartRecord => [.. all.Select(part => part.With(effect => effect.WithParts().All(each => each.Suits(economy)))).OfType<T>()];
     }
 
     /// <summary>The same with as many Glades as <paramref name="amount"/> says; null for none.</summary>
@@ -131,6 +147,12 @@ public sealed record GladeCoverRecord
 
     /// <summary>The worlds it grows in; empty for all.</summary>
     public ValueList<DefinitionId> Environments { get; init; } = [];
+
+    /// <summary>What it is like, for what goes together (<see cref="GladePartsRecord.Clashes"/>).</summary>
+    public ValueList<DefinitionId> Tags { get; init; } = [];
+
+    /// <summary>What it is worth beside other Covers, in points: more for one that is easy to get through.</summary>
+    public int Value { get; init; }
 
     /// <summary>The ways to open it, the plain one first.</summary>
     public ValueList<GladeOpening> Openings { get; init; } = [];

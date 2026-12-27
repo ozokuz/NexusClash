@@ -37,6 +37,9 @@ internal sealed class GladeState
     private int _harmed;
     private bool _isAsleep;
     private bool _isRoused;
+    private GladeParts _parts;
+    private int _twin;
+    private long _closesAt = Never;
 
     public GladeState(EntityId id, CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int sides)
     {
@@ -66,6 +69,18 @@ internal sealed class GladeState
 
     /// <summary>What is inside: a secret.</summary>
     public DefinitionId Content => _content;
+
+    /// <summary>What it is put together from beside that: as secret.</summary>
+    public GladeParts Parts => _parts;
+
+    /// <summary>All of that together. It follows from <see cref="Content"/> and <see cref="Parts"/>, so it is no state; null until somebody asks.</summary>
+    public WholeGlade? Whole { get; set; }
+
+    /// <summary>The Glade that is one with it; none for most.</summary>
+    public EntityId Twin { get => new(_twin); set => _twin = value.Value; }
+
+    /// <summary>When its Cover closes again; null for never, and once it did.</summary>
+    public long? ClosesAt { get => _closesAt == Never ? null : _closesAt; set => _closesAt = value ?? Never; }
 
     /// <summary>The cells of the gate in its Cover, from outside to inside; empty without one.</summary>
     public ValueList<int> Gate { get; init; } = [];
@@ -200,8 +215,8 @@ internal sealed class GladeState
 
     public void NoteHarmed(SideId side) => _harmed |= Bit(side);
 
-    /// <summary>Puts <paramref name="content"/> inside, for whoever stages a match.</summary>
-    public void Stage(DefinitionId content) => _content = content;
+    /// <summary>Puts <paramref name="content"/> and <paramref name="parts"/> inside, as the match begins or for whoever stages one.</summary>
+    public void Stage(DefinitionId content, GladeParts parts = default) => (_content, _parts, Whole) = (content, parts, null);
 
     public GladeCamp? CampAt(EntityId building) => Camps.Find(camp => camp.Building == building);
 
@@ -235,6 +250,10 @@ internal sealed class GladeState
         walker.Walk(ref _harmed);
         walker.Walk(ref _isAsleep);
         walker.Walk(ref _isRoused);
+        _parts = GladeParts.Walk(walker, _parts);
+        walker.Walk(ref _twin);
+        walker.Walk(ref _closesAt);
+        Whole = walker.IsReading ? null : Whole;
         Match.WalkList<GladeBeat>(walker, Beats, beat => GladeBeat.Walk(walker, beat));
         Match.WalkList<GladeForce>(walker, Forces, force => GladeForce.Walk(walker, force));
         Match.WalkList(walker, Cuts, cell =>

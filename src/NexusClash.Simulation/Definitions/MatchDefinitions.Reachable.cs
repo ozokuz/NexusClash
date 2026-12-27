@@ -39,7 +39,7 @@ public sealed partial class MatchDefinitions
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen, EnvironmentRecord? world)
     {
         bool someoneBreathes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Air) != null);
-        Reach reach = new(this, mapGoods, RunnableRecipes(chosen with { Glades = GladesIn(chosen.Glades, world) }, played, mapGoods));
+        Reach reach = new(this, mapGoods, RunnableRecipes(chosen with { Glades = GladesIn(chosen.Glades, world, played) }, played, mapGoods));
         foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
@@ -165,7 +165,7 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, upgrade.Cost);
         }
 
-        chosen = chosen with { Glades = GladesIn(chosen.Glades, world) };
+        chosen = chosen with { Glades = GladesIn(chosen.Glades, world, played) };
         AddGoods(reach.Goods, [.. GoodsOfGlades(chosen.Glades)]);
         foreach (DefinitionId building in BuildingsOfGlades(chosen.Glades))
         {

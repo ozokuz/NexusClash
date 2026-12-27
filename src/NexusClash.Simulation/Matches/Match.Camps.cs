@@ -75,7 +75,8 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="side"/> can't give the answer <paramref name="choice"/> in <paramref name="glade"/> whatever it brings; none when it can.</summary>
     internal OrderRejection CheckChoice(GladeState glade, GladeChoiceRecord choice, SideId side) =>
-        !CanStillChoose(glade, choice.Id, side) ? OrderRejection.ChoiceGone
+        choice.Faction is DefinitionId faction && faction != FactionOf(side).Id ? OrderRejection.InvalidOrder
+        : !CanStillChoose(glade, choice.Id, side) ? OrderRejection.ChoiceGone
         : choice.TalksTo is DefinitionId people && _gladeGrudges.Exists(grudge => grudge.Side == side && grudge.People == people) ? OrderRejection.TheyWontTalk
         : choice.NeedsSecondLane && !HasSecondLane(glade) ? OrderRejection.NeedsSecondLane
         : choice.Effects.Select(effect => effect.Check(this, side)).FirstOrDefault(why => why != OrderRejection.None);

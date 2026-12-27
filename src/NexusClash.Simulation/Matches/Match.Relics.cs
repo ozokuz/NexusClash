@@ -76,12 +76,16 @@ public sealed partial class Match
         return true;
     }
 
-    void IEventHost.HandOutRelic(ContestResult result, ValueList<BurdenRecord> relics)
+    void IEventHost.HandOutRelic(ContestResult result, ValueList<BurdenRecord> relics, ValueList<EventEffect> otherwise)
     {
         BurdenRecord[] left = [.. relics.Where(relic => !_burdens.Exists(burden => burden.Kind == relic.Id))];
         if (left.Length > 0)
         {
             ((IEventHost)this).HandOut(result, left[((IEventHost)this).Random.Next(0, left.Length)], 1, Whose.Winner);
+        }
+        else if (result.Glade is GladeState glade)
+        {
+            ApplyInGlade(glade, otherwise, result.Winners.Any() ? result.Winners.First() : null);
         }
     }
 

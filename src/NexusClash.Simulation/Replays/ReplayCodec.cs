@@ -295,6 +295,11 @@ public static class ReplayCodec
             writer.Write(header.Mode?.Value ?? string.Empty);
             writer.Write(header.Environment?.Value ?? string.Empty);
             writer.Write(header.EventSeed);
+            writer.Write(header.UsedCentres.Count);
+            foreach (DefinitionId centre in header.UsedCentres)
+            {
+                writer.Write(centre.Value);
+            }
         }
 
         return stream.ToArray();
@@ -331,6 +336,12 @@ public static class ReplayCodec
         DefinitionId? mode = ReadLaterId(reader);
         DefinitionId? environment = ReadLaterId(reader);
         int eventSeed = reader.BaseStream.Position < reader.BaseStream.Length ? reader.ReadInt32() : 0;
+        DefinitionId[] usedCentres = new DefinitionId[reader.BaseStream.Position < reader.BaseStream.Length ? ReadCount(reader) : 0];
+        for (int i = 0; i < usedCentres.Length; i++)
+        {
+            usedCentres[i] = ReadDefinitionId(reader.ReadString());
+        }
+
         return new ReplayHeader(
             simulationVersion,
             mapGeneratorVersion,
@@ -347,6 +358,7 @@ public static class ReplayCodec
             Mode = mode,
             Environment = environment,
             EventSeed = eventSeed,
+            UsedCentres = [.. usedCentres],
         };
     }
 

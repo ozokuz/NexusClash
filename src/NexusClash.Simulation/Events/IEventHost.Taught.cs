@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events.Effects;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Events;
@@ -17,6 +18,9 @@ internal partial interface IEventHost
 
     /// <summary>Which of <paramref name="technologies"/> would be cheaper for <paramref name="side"/> now with <see cref="Effects.CheapenTechnology"/>; null for none.</summary>
     DefinitionId? CheaperOf(SideId side, ValueList<DefinitionId> technologies);
+
+    /// <summary>The winner sees what <paramref name="whose"/> has from now on.</summary>
+    void ReadBooks(ContestResult result, Whose whose);
 
     void GiveKnowledge(ContestResult result, int knowledge);
 

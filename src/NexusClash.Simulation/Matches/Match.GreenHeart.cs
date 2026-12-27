@@ -17,23 +17,7 @@ public sealed partial class Match
             GladeState glade = _glades[i];
             if (glade != result.Glade && glade.Gate.Count == 0 && CellToGrow(glade) is int cell)
             {
-                glade.PutBack(cell);
-                foreach (bool[]? known in glade.KnownCuts)
-                {
-                    if (known != null)
-                    {
-                        known[cell] = false;
-                    }
-                }
-
-                foreach (GladeLane lane in glade.Lanes)
-                {
-                    if (lane.Cells.IndexOf(cell) is >= 0 and int at && at < lane.Next)
-                    {
-                        (lane.Next, lane.Work) = (at, 0);
-                    }
-                }
-
+                GrowBack(glade, cell);
                 PushCover(i);
             }
         }

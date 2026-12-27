@@ -42,7 +42,7 @@ public sealed partial class Match
     /// <summary>The whole bar of <paramref name="camp"/> for <paramref name="choice"/>. Whoever would wait for the clock of a Glade that sleeps does so for as long as that would run.</summary>
     private int WorkOf(GladeState glade, GladeCamp camp, GladeChoiceRecord choice)
     {
-        int seconds = choice.HoldsToClock && glade.IsAsleep ? SimMath.Max(choice.Seconds, ContentOf(glade).Clock?.Seconds ?? 0) : choice.Seconds;
+        int seconds = choice.HoldsToClock && glade.IsAsleep ? SimMath.Max(choice.Seconds, ContentOf(glade).Clock?.Seconds ?? 0) : SecondsOf(glade, choice);
         return (int)SimMath.Max(WorkPerTick, (long)SimMath.Max(1, seconds * TickRate.TicksPerSecond) * WorkPerTick * (WayOf(camp)?.TimePercent ?? 100) / 100);
     }
 
@@ -127,6 +127,7 @@ public sealed partial class Match
         }
 
         glade.IsAsleep = false;
+        WakeTwinOf(glade);
         StartGladeClock(glade);
         ContestResult nobody = new([]) { Glade = glade, PerMille = glade.KeepsPerMille };
         foreach (EventEffect effect in ContentOf(glade).AtOpen)

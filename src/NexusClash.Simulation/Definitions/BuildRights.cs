@@ -86,7 +86,7 @@ public sealed class BuildRights
     internal BuildRights(MatchDefinitions definitions, MatchModeRecord mode, FactionRecord faction)
     {
         _faction = faction;
-        _taughtInGlades = [.. (mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.AllEffects).OfType<LearnToBuild>().Select(learn => learn.Building)];
+        _taughtInGlades = [.. (mode.Glades?.EveryEffect ?? []).OfType<LearnToBuild>().Select(learn => learn.Building)];
         List<TierRecord> tiers = [];
         List<TierNeedRecord> needs = [];
         for (int i = 0; i < (mode.Tiers?.Steps.Count ?? 0); i++)
