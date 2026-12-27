@@ -78,8 +78,8 @@ public sealed partial class ScreenshotStagingBridge : Node
         return new Godot.Collections.Array<string>(ParityShotStaging.Shots);
     }
 
-    /// <summary>Pins the settings parity shots are captured with: defaults, windowed.</summary>
-    public void PrepareParityCapture(string settingsPath, string quality) => ParityShotStaging.PrepareCapture(settingsPath, quality);
+    /// <summary>Pins the settings shots are captured with, in a file of their own: defaults, windowed.</summary>
+    public void PrepareCapture(string settingsPath, string quality) => ParityShotStaging.PrepareCapture(settingsPath, quality);
 
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);

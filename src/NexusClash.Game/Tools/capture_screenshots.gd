@@ -6,9 +6,11 @@ extends Node
 ## (plus the reference views when --ref-dir=<dir> is given; --only-refs skips the Field Guide).
 ##
 ## Parity run (--set=parity): captures the parity shot set (entities, HUD, screens and dialogs)
-## at a fixed 1280x720, UI scale 100% and default quality (or --quality=low|medium|high) into --out-dir=<dir>
-## (default res://build/parity). Shots with a UI scale of their own are captured at that scale.
+## at a fixed 1280x720 into --out-dir=<dir> (default res://build/parity). Shots with a UI scale of
+## their own are captured at that scale.
 ##
+## Every run has settings of its own, never the player's: UI scale 100% and default quality, or
+## --quality=low|medium|high.
 ## --shots=a,b limits either run to the named shots.
 ## --size=1920x1080 captures a parity run at another size.
 ## --measure=300 also draws each parity shot that many times and prints what a frame costs.
@@ -68,13 +70,15 @@ func _capture_all() -> void:
 
 	var bridge: Node = cs_script.new()
 	add_child(bridge)
+	# Settings of its own for every run: a match that starts saves some, which would go into the player's.
+	bridge.call("PrepareCapture", ProjectSettings.globalize_path("user://capture_settings.cfg"), quality)
 
 	var stage := Node.new()
 	stage.name = "CaptureStage"
 	add_child(stage)
 
 	if shot_set == "parity":
-		var ok := await _capture_parity(bridge, stage, out_dir, only_shots, quality)
+		var ok := await _capture_parity(bridge, stage, out_dir, only_shots)
 		get_tree().quit(0 if ok else 1)
 		return
 
@@ -106,7 +110,7 @@ func _capture_all() -> void:
 	get_tree().quit(0)
 
 
-func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Array[String], quality: String) -> bool:
+func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Array[String]) -> bool:
 	_parity = true
 	var dir := out_dir if out_dir != "" else PARITY_DEFAULT_OUT_DIR
 	if dir.begins_with("res://") or dir.begins_with("user://"):
@@ -117,8 +121,6 @@ func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Arr
 	# Keep Godot from importing the captured PNGs when the folder sits inside the project.
 	_ensure_gdignore(dir)
 
-	var settings_path := ProjectSettings.globalize_path("user://parity_settings.cfg")
-	bridge.call("PrepareParityCapture", settings_path, quality)
 	# Stage the first shot at the fixed size too, not at whatever size the window manager opened.
 	await _settle_window_size()
 
