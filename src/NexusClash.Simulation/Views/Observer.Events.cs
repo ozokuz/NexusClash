@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
@@ -36,6 +37,7 @@ public static partial class Observer
             _ => after.Fog == null,
             news => after.Fog == null || HasBuildingAt(after, news.Position) || (before != null && before.Epoch == after.Epoch && HasBuildingAt(before, news.Position))
                 || (news is TierUpgradeBegan or TierReached && after.SideOf(news.Side)?.Tier is { Colony: null }),
+            at => after.Glades?.All.Any(glade => glade.Position == at && glade.Content != null) == true,
             owner => after.SideOf(owner)?.Team == team,
             id => SideIn(after, id) ?? (before != null && before.Epoch == after.Epoch ? SideIn(before, id) : null));
     }
@@ -51,7 +53,7 @@ public static partial class Observer
         System.ArgumentNullException.ThrowIfNull(viewer);
         if (SightOf(match, viewer) is not SideId side)
         {
-            return Filter(events, Viewer.Spectator, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => true, static _ => null);
+            return Filter(events, Viewer.Spectator, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => true, static _ => true, static _ => null);
         }
 
         using FogOfWar.StillScope still = match.Fog.WhileNothingMoves();
@@ -63,6 +65,7 @@ public static partial class Observer
             id => match.TryGetUnit(id, out UnitState unit) ? match.KnowsWhere(side, unit) : match.Fog.IsVisibleTo(side, id),
             at => match.Fog.IsVisible(side, at),
             news => KnowsPlaceOf(match, side, news),
+            at => match.Glades.Any(glade => glade.Position == at && match.KnowsContent(side, glade)),
             owner => match.AreAllies(owner, side),
             id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
     }

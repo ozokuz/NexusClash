@@ -23,6 +23,10 @@ public sealed class GladeGroundTests
     /// <summary>On how many Maps of a batch every Side has a Perilous Glade near it. A Map without room for them is still made.</summary>
     private const float LeastPerilousShare = 0.85f;
 
+    /// <summary>On how many a Forbidden Glade lies between the Sides, and on how many at least one people lives where the mode has any.</summary>
+    private const float LeastForbiddenShare = 0.8f;
+    private const float LeastPeopledShare = 0.95f;
+
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
     public static TheoryData<string, string, MatchFormat> ModesWorldsAndFormats()
@@ -58,7 +62,7 @@ public sealed class GladeGroundTests
         EnvironmentRecord played = world.PlayedIn(mode.Id);
         (string Preset, MapSettings Map, int Seed)[] cases =
             [.. from preset in TestMapSettings.BuiltIn from seed in Enumerable.Range(firstSeed, seeds) select (preset.Name, world.Fit(preset.Map, mode.Id), seed)];
-        (int Glades, bool HasPerilous, bool HasForbidden, string Line)[] found = [.. ParallelWork.Run(cases, c =>
+        (int Glades, bool HasPerilous, bool HasForbidden, bool HasPeople, string Line)[] found = [.. ParallelWork.Run(cases, c =>
         {
             long start = Stopwatch.GetTimestamp();
             MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode));
@@ -68,7 +72,7 @@ public sealed class GladeGroundTests
             {
                 // A seed that makes no Map makes none without Glades either.
                 Assert.Null(MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode with { Glades = null })).Map);
-                return (0, false, false, $"{c.Preset}, seed {c.Seed}: {made.FailureReason}");
+                return (0, false, false, false, $"{c.Preset}, seed {c.Seed}: {made.FailureReason}");
             }
 
             Match match = new(
@@ -101,11 +105,13 @@ public sealed class GladeGroundTests
                 Assert.Single(hands);
             }
 
-            return (match.Glades.Count, match.Glades.Any(glade => glade.Danger == GladeDanger.Perilous), match.Glades.Any(glade => glade.Danger == GladeDanger.Forbidden), $"{c.Preset}, seed {c.Seed}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
+            return (match.Glades.Count, match.Glades.Any(glade => glade.Danger == GladeDanger.Perilous), match.Glades.Any(glade => glade.Danger == GladeDanger.Forbidden), map.Reserved.Any(place => place.Use == mode.Events?.Peoples?.Places.Use), $"{c.Preset}, seed {c.Seed}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
         })];
         MapGenerationRules RulesOf(MatchModeRecord which) => which.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format };
         Assert.True(found.Any(each => each.Glades > 0), $"{modeId}, {worldId}, {format}: no Map has a Glade.");
         Assert.True(seeds == 1 || found.Count(each => each.HasPerilous) >= found.Length * LeastPerilousShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasPerilous)} of {found.Length} Maps have a Perilous Glade for every Side.");
+        Assert.True(seeds == 1 || found.Count(each => each.HasForbidden) >= found.Length * LeastForbiddenShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasForbidden)} of {found.Length} Maps have a Forbidden Glade.");
+        Assert.True(seeds == 1 || mode.Events?.Peoples == null || found.Count(each => each.HasPeople) >= found.Length * LeastPeopledShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasPeople)} of {found.Length} Maps have a people.");
         TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}, {format}: {found.Average(each => each.Glades):F1} Glades a Map, {found.Count(each => each.HasPerilous)} of {found.Length} with Perilous ones, {found.Count(each => each.HasForbidden)} with Forbidden ones\n{string.Join("\n", found.Select(each => each.Line))}");
     }
 

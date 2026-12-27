@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
@@ -118,6 +119,39 @@ public sealed class MultiSideMapTests
         Assert.Equal(string.Empty, rules.SizeProblem(TestMapSettings.Standard(MapShape.Round, 96, 96)));
         Assert.Contains("Hourglass", rules.SizeProblem(TestMapSettings.Standard(MapShape.Hourglass, 96, 128)));
         Assert.Equal(string.Empty, rules.SizeProblem(TestMapSettings.Standard(MapShape.Irregular, 104, 104)));
+    }
+
+    /// <summary>Every Side has as much ground as with two, and an HQ stands no nearer to its rivals; the settings stay as they were chosen, as everybody's screen shows them.</summary>
+    [Fact]
+    public void AMapGetsLargerForMoreSidesWhereTheModeSaysSo()
+    {
+        MapGenerationRules rules = Rules(MatchFormat.FreeForAllFour) with { GroundPerMoreSidePercent = 50 };
+        MapSettings chosen = TestMapSettings.Default;
+
+        GeneratedMap map = MapGenerator.Generate(chosen, 777, rules).Map!;
+
+        Assert.Equal((136, 136, chosen), (map.Terrain.CellsX, map.Terrain.CellsZ, map.Settings));
+        Assert.Equal(chosen, (rules with { Format = MatchFormat.OneVsOne }).Grown(chosen));
+        Assert.Equal(rules.MaxMapSide, rules.Grown(TestMapSettings.Standard(MapShape.Square, 160, 160)).Width);
+    }
+
+    /// <summary>Host and Guest make the same Map, however many cores each has and whichever try is ready first: Maps that took several tries are the same made one try at a time, and with other Maps in the way.</summary>
+    [Fact]
+    public void HowManyTriesAreMadeAtOnceChangesNoMap()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        DefinitionId mode = new("long_combined");
+        MapGenerationRules rules = shipped.ModeOrDefault(mode).ApplyTo(shipped.Environments[0].PlayedIn(mode).ApplyTo(TestMapRules.Shipped())) with { Format = MatchFormat.FreeForAllFour };
+        MapSettings settings = shipped.Environments[0].Fit(TestMapSettings.Default, mode);
+
+        (string Fingerprint, int Tries)[][] made = ParallelWork.Run<int, (string, int)[]>([3, 5, 7, 8], seed => [.. new[] { 1, 3, 4 }.Select(atOnce =>
+        {
+            MapGenerationResult result = MapGenerator.Generate(settings, seed, rules, atOnce);
+            return (result.Map!.Fingerprint, result.AttemptsUsed);
+        })]);
+
+        Assert.All(made, each => Assert.Single(each.Distinct()));
+        Assert.Contains(made, each => each[0].Tries > 5); // The first, four more at once, and then some of the next four.
     }
 
     private static MapGenerationRules Rules(MatchFormat format) => TestMapRules.Shipped() with { Format = format };

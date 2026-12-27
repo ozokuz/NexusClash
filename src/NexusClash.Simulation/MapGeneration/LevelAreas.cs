@@ -8,6 +8,9 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 internal sealed class LevelAreas
 {
+    /// <summary>Stands for the level of a cell that is part of no area.</summary>
+    private const int NoArea = -1;
+
     private readonly int[] _areaOf;
     private readonly List<int> _levels = new();
     private readonly List<List<int>> _cells = new();
@@ -22,35 +25,55 @@ internal sealed class LevelAreas
 
     public static LevelAreas Compute(MapTerrain terrain)
     {
+        // Ramps are planned again and again, and each time this looks at every cell.
         LevelAreas areas = new(terrain.CellCount);
-        Stack<int> open = new();
-        for (int start = 0; start < terrain.CellCount; start++)
+        int[] areaOf = areas._areaOf;
+        int[] level = new int[terrain.CellCount];
+        for (int cell = 0; cell < level.Length; cell++)
         {
-            if (areas._areaOf[start] >= 0 || !IsAreaCell(terrain, start))
+            level[cell] = terrain.IsWalkable(cell) && !terrain.IsRamp(cell) ? terrain.LevelAt(cell) : NoArea;
+        }
+
+        int[] open = new int[terrain.CellCount];
+        int width = terrain.CellsX;
+        for (int start = 0; start < level.Length; start++)
+        {
+            if (areaOf[start] >= 0 || level[start] == NoArea)
             {
                 continue;
             }
 
             int id = areas._cells.Count;
-            int level = terrain.LevelAt(start);
-            List<int> members = new();
-            areas._cells.Add(members);
-            areas._levels.Add(level);
-            areas._areaOf[start] = id;
-            open.Push(start);
-            while (open.Count > 0)
+            areas._cells.Add([]);
+            areas._levels.Add(level[start]);
+            areaOf[start] = id;
+            open[0] = start;
+            for (int count = 1; count > 0;)
             {
-                int cell = open.Pop();
-                members.Add(cell);
-                int x = terrain.XOf(cell);
-                int z = terrain.ZOf(cell);
-                Visit(terrain, areas, open, id, level, x - 1, z);
-                Visit(terrain, areas, open, id, level, x + 1, z);
-                Visit(terrain, areas, open, id, level, x, z - 1);
-                Visit(terrain, areas, open, id, level, x, z + 1);
+                int cell = open[--count];
+                int x = cell % width;
+                Visit(x > 0, cell - 1, ref count);
+                Visit(x < width - 1, cell + 1, ref count);
+                Visit(cell >= width, cell - width, ref count);
+                Visit(cell < level.Length - width, cell + width, ref count);
             }
 
-            members.Sort();
+            void Visit(bool isInGrid, int next, ref int count)
+            {
+                if (isInGrid && areaOf[next] < 0 && level[next] == level[start])
+                {
+                    areaOf[next] = id;
+                    open[count++] = next;
+                }
+            }
+        }
+
+        for (int cell = 0; cell < level.Length; cell++)
+        {
+            if (areaOf[cell] >= 0)
+            {
+                areas._cells[areaOf[cell]].Add(cell);
+            }
         }
 
         return areas;
@@ -108,24 +131,5 @@ internal sealed class LevelAreas
 
         int level = _levels[other];
         counts[level] = counts.GetValueOrDefault(level) + 1;
-    }
-
-    private static bool IsAreaCell(MapTerrain terrain, int index) => terrain.IsWalkable(index) && !terrain.IsRamp(index);
-
-    private static void Visit(MapTerrain terrain, LevelAreas areas, Stack<int> open, int id, int level, int x, int z)
-    {
-        if (!terrain.InGrid(x, z))
-        {
-            return;
-        }
-
-        int n = terrain.Index(x, z);
-        if (areas._areaOf[n] >= 0 || !IsAreaCell(terrain, n) || terrain.LevelAt(n) != level)
-        {
-            return;
-        }
-
-        areas._areaOf[n] = id;
-        open.Push(n);
     }
 }

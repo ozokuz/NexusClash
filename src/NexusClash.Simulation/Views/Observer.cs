@@ -265,6 +265,7 @@ public static partial class Observer
         System.Func<EntityId, bool> seesNow,
         System.Func<Vector3, bool> seesPlace,
         System.Func<TickEvent, bool> knowsPlace,
+        System.Func<Vector3, bool> knowsInside,
         System.Func<SideId, bool> isTeam,
         System.Func<EntityId, SideId?> sideOf)
     {
@@ -435,6 +436,10 @@ public static partial class Observer
                         visible.Add(tickEvent);
                     }
 
+                    break;
+                case ForbiddenNews { Kind: ForbiddenNewsKind.DangerEnded } danger:
+                    // It is about another Glade, and what is in that one only some know.
+                    visible.Add(knowsInside(danger.Position) ? danger : danger with { Thing = null });
                     break;
                 case PeopleTurned people:
                     // What peoples think of whom is public. A complaint is between two Sides.

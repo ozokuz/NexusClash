@@ -42,11 +42,11 @@ public sealed class LaterClockTests
         Assert.Equal(before - crew.Length, TestPerils.PeopleOf(match, Cyan));
     }
 
-    /// <summary>A crew carries the danger of another Glade here: its clock is over, and what would have come of it never does.</summary>
+    /// <summary>A crew carries the danger of another Glade here: its clock is over, and what would have come of it never does. Everybody hears of it, but only who knows what is in the other hears what it was.</summary>
     [Fact]
     public void ADangerFromElsewhereIsOverHere()
     {
-        Match match = TestPerils.Opened("later_clock");
+        Match match = TestPerils.Opened("later_clock", fogOfWar: true);
         Assert.Equal(OrderRejection.NoDangerRuns, Blocked(match, "dump"));
         match.AddGlade(new Vector3(-24f, 0f, -20f), new("old_foundry"), TestGlades.Thicket, ring: 2);
         GladeState other = match.Glades[1];
@@ -55,11 +55,17 @@ public sealed class LaterClockTests
         Assert.Equal(OrderRejection.None, Blocked(match, "dump"));
 
         TestPerils.Begin(match, "dump", 2);
-        TestPerils.WaitForAnswer(match, "dump", 90f);
+        List<TickEvent> heard = [];
+        Assert.True(TestMatches.RunUntil(match, () => heard.OfType<ForbiddenNews>().Any(), 90f, heard), "Nobody ever ended it.");
+        other.NoteNamed(Cyan);
+        Assert.Equal(new DefinitionId("old_foundry"), HeardBy(Cyan));
+        Assert.Null(HeardBy(Orange));
         List<TickEvent> events = [];
         TestMatches.RunUntil(match, () => false, 300f, events);
         Assert.Empty(events.OfType<GladeBlasted>());
         Assert.True(other is { ClockEndsAt: null, HasClockRun: true });
+
+        DefinitionId? HeardBy(SideId side) => Assert.IsType<ForbiddenNews>(Assert.Single(Observer.FilterEvents(heard.OfType<ForbiddenNews>(), null, match, Viewer.Of(side)))).Thing;
     }
 
     /// <summary>Its owner stops everything in a circle for a minute, and its own HQ with it. It can't do so again in the same cycle.</summary>

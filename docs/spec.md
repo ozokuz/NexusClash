@@ -51,7 +51,7 @@ Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks 
 
 Every match generates a new Map from the Map settings and a Map seed ([ADR 0008](adr/0008-generated-maps-from-a-shared-seed.md)). The settings cover:
 
-- Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps).
+- Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps). In Short Economy and Long Combined that is the size for two Sides: each further Side adds half as much ground again, so a Standard Map is 118 m wide for three Sides and 136 m for four. No side gets longer than 192 m.
 - Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
 - The number of Clusters of each of the Environment's Raw resources (Wood, Ore and Crystal in the Forest World), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
 

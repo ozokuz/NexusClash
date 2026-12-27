@@ -60,7 +60,8 @@ public sealed class GroundDistanceField
     {
         int cornersX = terrain.CellsX + 1;
         int cornersZ = terrain.CellsZ + 1;
-        bool[] clear = ClearCorners(terrain, cornersX, cornersZ, solidFootprints);
+        bool[] clear = terrain.ClearCorners.ToArray();
+        BlockFootprints(clear, cornersX, cornersZ, terrain.Origin, solidFootprints);
         bool[] beside = clear;
         if (cutsCorners)
         {
@@ -257,6 +258,12 @@ public sealed class GroundDistanceField
             return;
         }
 
+        // Nearly always there is room right there.
+        if (SeedCorners(sourceCell, CornerToCentreCost, open))
+        {
+            return;
+        }
+
         int[] walked = new int[_terrain.CellCount];
         Array.Fill(walked, Unreachable);
         PriorityQueue<int, int> cells = new();
@@ -325,8 +332,10 @@ public sealed class GroundDistanceField
     }
 
     /// <summary>Which corners are clear; one on the grid's edge never is, as it has no cells beyond it.</summary>
-    private static bool[] ClearCorners(MapTerrain terrain, int cornersX, int cornersZ, IReadOnlyList<GroundRect>? solidFootprints)
+    internal static bool[] CornersOf(MapTerrain terrain)
     {
+        int cornersX = terrain.CellsX + 1;
+        int cornersZ = terrain.CellsZ + 1;
         bool[] clear = new bool[cornersX * cornersZ];
         Vector2 origin = terrain.Origin;
         for (int z = 1; z < cornersZ - 1; z++)
@@ -338,7 +347,6 @@ public sealed class GroundDistanceField
             }
         }
 
-        BlockFootprints(clear, cornersX, cornersZ, origin, solidFootprints);
         return clear;
     }
 

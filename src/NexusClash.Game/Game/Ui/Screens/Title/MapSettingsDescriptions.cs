@@ -26,7 +26,7 @@ public static class MapSettingsDescriptions
         ? Tooltip("High ground", $"{names} Clusters prefer High ground. Has no effect on a Flat Map.")
         : Tooltip("Anywhere", $"{names} Clusters may sit on any level.");
 
-    public static TooltipContent Width => Tooltip("Width", "How wide the Map is, in metres.");
+    public static TooltipContent Width => Tooltip("Width", "How wide the Map is for two Sides, in metres. In Short Economy and Long Combined every further Side adds ground, so the Map gets larger than this.");
     public static TooltipContent Depth => Tooltip("Depth", "How deep the Map is, in metres. A Square Map uses its Width instead.");
     public static TooltipContent ElevationCoverage => Tooltip("Raised ground", "Roughly how much of the Map is raised above the ground level. Needs at least 1 Elevation level.");
     public static TooltipContent ObstacleDensity => Tooltip("Obstacle density", "From an open field (0%) to a cluttered Map (100%).");

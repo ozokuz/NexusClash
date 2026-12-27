@@ -117,7 +117,7 @@ public sealed class ShippedEventsTests
         mode = mode with { Events = events, Economy = mode.Economy! with { Buyouts = mode.Economy.Buyouts! with { FinalCallSeconds = 3 }, Shares = mode.Economy.Shares! with { WaitSeconds = TestShares.WaitSeconds } } };
         MapGenerationRules rules = mode.ApplyTo(TestMapRules.Shipped()) with { Format = MatchFormat.FreeForAllThree };
         MapSettings settings = TestMapSettings.BuiltIn.First(preset => preset.Name == "Highlands").Map;
-        GeneratedMap map = _map ??= Enumerable.Range(1, 20).Select(seed => MapGenerator.Generate(settings, seed, rules).Map!).First(each => each.Reserved.Any(place => place.Use == events.ClosedRamp!.Use));
+        GeneratedMap map = _map ??= WithoutFairGround(Enumerable.Range(1, 20).Select(seed => MapGenerator.Generate(settings, seed, rules).Map!).First(each => each.Reserved.Any(place => place.Use == events.ClosedRamp!.Use)), events);
         Match match = new(
             new MatchStartSettings(MatchFormat.FreeForAllThree, map.Seed) { Mode = _mode, Map = map, FogOfWar = true, EventSeed = 5 },
             shipped.With(modes: [mode]), new DotRecastPathfinder(map.Terrain));
@@ -129,6 +129,10 @@ public sealed class ShippedEventsTests
         return match;
     }
 
-    /// <summary>One with High ground and a closed Ramp. Like most for three it has no place for events that is fair for everyone.</summary>
+    private static GeneratedMap WithoutFairGround(GeneratedMap map, MapEventsRecord events) => new(
+        map.Settings, map.Seed, map.Attempt, map.Terrain, map.PlayerHq, map.OrangeHq, map.Clusters, map.Fairness, map.Obstacles, map.ExtraHqs,
+        [.. map.Reserved.Where(place => place.Sharing != PlaceSharing.Everyone || events.Grounds.All(ground => ground.Use != place.Use))]);
+
+    /// <summary>One with High ground and a closed Ramp. Its place for events that is fair for everyone is left out: an event has to do without one too.</summary>
     private static GeneratedMap? _map;
 }

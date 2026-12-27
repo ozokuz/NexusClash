@@ -15,6 +15,7 @@ public sealed class MapDraft
     private readonly List<GeneratedCluster> _clusters = new();
     private readonly List<GeneratedObstacle> _obstacles = new();
     private readonly List<ReservedPlace> _reserved = new();
+    private readonly Dictionary<(int Cells, int ClearCells, bool IsClosed), List<Vector3>> _groundFor = new();
     private int[] _hqCells = [];
     private GroundDistanceField[] _hqFields = [];
 
@@ -61,6 +62,9 @@ public sealed class MapDraft
     /// <summary>How far round the middle of the Map no hill stands, in metres. The middle is about as far from everybody, so that is where such a try has its best chance of a place that is fair for all.</summary>
     public float OpenMiddle { get; init; }
 
+    /// <summary>How many of the kinds of places there should be had no room with these HQs.</summary>
+    public int MissingPlaces { get; set; }
+
     /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
     public PlaceShortage Shortage { get; set; }
 
@@ -100,11 +104,30 @@ public sealed class MapDraft
     {
         ArgumentNullException.ThrowIfNull(cells);
         _hqCells = (int[])cells.Clone();
-        RefreshHqFields();
+        MeasureFromHqs();
     }
 
     /// <summary>Recomputes the HQ distance fields after a stage changed walkability.</summary>
     public void RefreshHqFields()
+    {
+        _groundFor.Clear();
+        MeasureFromHqs();
+    }
+
+    /// <summary>The spots whose ground could hold a place of <paramref name="rules"/>, whoever and whatever stands there. They are looked for once, however often the HQs move.</summary>
+    internal IReadOnlyList<Vector3> GroundFor(PlaceSetRules rules, Func<List<Vector3>> find)
+    {
+        (int, int, bool) kind = (rules.Cells, rules.ClearCells, rules.IsClosed);
+        if (!_groundFor.TryGetValue(kind, out List<Vector3>? spots))
+        {
+            spots = find();
+            _groundFor[kind] = spots;
+        }
+
+        return spots;
+    }
+
+    private void MeasureFromHqs()
     {
         _hqFields = new GroundDistanceField[_hqCells.Length];
         for (int i = 0; i < _hqCells.Length; i++)
