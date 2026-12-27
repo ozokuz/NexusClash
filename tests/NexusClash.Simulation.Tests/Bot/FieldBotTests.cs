@@ -10,11 +10,12 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Bot;
 
-/// <summary>What Bots do beyond their base in Long Combined: Glades and Map events.</summary>
+/// <summary>What Bots do beyond their base in Long Combined: Glades, Map events and neutral peoples.</summary>
 public sealed class FieldBotTests
 {
     private const SideId Cyan = SideId.Cyan;
@@ -86,6 +87,31 @@ public sealed class FieldBotTests
         new MatchRunner(match, [bot], record: false).Run(60 * TickRate.TicksPerSecond);
 
         Assert.Equal(goes, bot.Gave(MatchOrderKind.AttendEvent));
+    }
+
+    /// <summary>A people that wants five Planks in every cycle: whoever plans for Renown brings them, and flies its flag in the end.</summary>
+    [Theory]
+    [InlineData("easy", false)]
+    [InlineData("hard", true)]
+    public void ABotThatWantsRenownPleasesAPeople(string level, bool courts)
+    {
+        Match match = TestPeoples.Begin(false, TestPeoples.Plain);
+        EntityId people = match.StagePeople(TestPeoples.Plain.Id, TestPeoples.Home);
+        TestLongEvents.Units(match, Cyan, 8, TestLongEvents.HomeOf(Cyan) + new Vector3(5f, 0f, -5f));
+        TestLongEvents.Depot(match, Cyan, TestLongEvents.HomeOf(Cyan) + new Vector3(0f, 0f, 9f), new GoodAmount(TestLongEvents.Planks, 80), new GoodAmount(TestColonies.Stone, 40));
+        ListeningBot bot = new(new MatchBot(Cyan, character: new(level)));
+        MatchRunner runner = new(match, [bot], record: false);
+
+        for (int cycle = 0; cycle < 4; cycle++)
+        {
+            Until(runner, () => TestPeoples.Liking(match, Cyan, Cyan).Wishes[0].IsMet, 150f);
+            match.StageWeather(WeatherPhase.Storm, 0.2f, match.Weather!.Number);
+            runner.Run(TickRate.TicksPerSecond);
+        }
+
+        Assert.False(people.IsNone);
+        Assert.Equal(courts, bot.Gave(MatchOrderKind.DeliverToEvent));
+        Assert.Equal(courts ? Cyan : null, TestPeoples.Seen(match, null).Flag);
     }
 
     /// <summary>A colony with twelve Workers and enough of everything near a Glade in fog, of which the first Calm has long gone by. Both contents it may have look and sound the same from outside.</summary>
