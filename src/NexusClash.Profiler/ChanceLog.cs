@@ -30,6 +30,15 @@ internal sealed class ChanceLog(SideId[] sides)
     {
         /// <summary>What each Side was worth some minutes later; empty when the match was over by then.</summary>
         public int[] Later { get; set; } = [];
+
+        /// <summary>The changed rule of the Glade, null for none.</summary>
+        public string? Twist { get; init; }
+
+        /// <summary>What came with every Choice, null for a Glade that is whole.</summary>
+        public string? Prize { get; init; }
+
+        /// <summary>How much of the gain that was, in Credits.</summary>
+        public int PrizeGain { get; init; }
     }
 
     public IReadOnlyList<EventLine> Events => _events;
@@ -48,7 +57,12 @@ internal sealed class ChanceLog(SideId[] sides)
         PlainValues values = new(match, side);
         _answers.Add(new AnswerLine(
             $"{content.Id.Value}.{choice.Value}", match.Tick / TickRate.TicksPerSecond, Seat(side), chosen.Crew, chosen.Seconds,
-            (int)chosen.Price.Sum(price => values.WorthOf(new GoodAmount(price.Good, price.Amount))), (int)EffectWorth.Of(chosen.Effects, values), Worths(match)));
+            (int)chosen.Price.Sum(price => values.WorthOf(new GoodAmount(price.Good, price.Amount))), (int)EffectWorth.Of(chosen.Effects, values), Worths(match))
+        {
+            Twist = glade.Parts.Twist?.Value,
+            Prize = glade.Parts.Prize?.Value,
+            PrizeGain = match.WholeOf(glade).Prize is { } prize ? (int)EffectWorth.Of(prize.Gives, values) : 0,
+        });
     }
 
     /// <summary>Looks at the match after a tick.</summary>

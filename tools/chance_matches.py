@@ -73,7 +73,8 @@ def format_chances(matches: list[Match]) -> str:
     )
     orders = total(sides, "orders")
     parts.append("Orders: " + (", ".join(f"{n} {c}" for n, c in orders.most_common()) or "none"))
-    parts += [text for text in (format_first_event(matches), format_answers(matches)) if text]
+    tables = (format_first_event(matches), format_answers(matches), format_parts(matches))
+    parts += [text for text in tables if text]
     return "\n\n".join(parts)
 
 
@@ -133,6 +134,51 @@ def format_first_event(matches: list[Match]) -> str:
     headers = ["First event", "Matches", "Its winner won", "By luck", "Richest at its call won"]
     headers += ["Winner was richest", "Won though not richest"]
     return render_table(headers, rows, right_align=set(range(1, 7)))
+
+
+def growth_a_minute(match: Match, line: dict[str, Any]) -> list[float]:
+    """What each Side grew by a minute between an answer and some minutes later, in Credits."""
+    if not line["later"] or not any(line["worths"]):
+        return []
+    return [(b - a) / 3 for a, b in zip(line["worths"], line["later"], strict=True)]
+
+
+def format_parts(matches: list[Match]) -> str:
+    """What answers brought by the Twist and by the Prize of their Glade, beside what a Side earned
+    in a minute then."""
+    rows = []
+    for part in ("twist", "prize"):
+        given: dict[str, list[tuple[Match, dict[str, Any]]]] = defaultdict(list)
+        for match in matches:
+            for line in match["offered"].get("answers", []):
+                if "prize" in line:
+                    combined = line["prize"] is not None
+                    given[line[part] or ("no Twist" if combined else "whole")].append((match, line))
+        for name, lines in sorted(given.items()):
+            earned = [each for pair in lines for each in growth_a_minute(*pair)]
+            rows.append(
+                [
+                    part.capitalize(),
+                    name,
+                    str(len(lines)),
+                    f"{median(line['price'] for _, line in lines):.0f}",
+                    f"{median(line['gain'] - line['prizeGain'] for _, line in lines):.0f}",
+                    f"{median(line['prizeGain'] for _, line in lines):.0f}",
+                    f"{median(earned):.0f}" if earned else "",
+                ]
+            )
+    if not rows:
+        return ""
+    headers = [
+        "Part",
+        "Id",
+        "Answers",
+        "Price",
+        "Gain without Prize",
+        "Prize",
+        "A Side earns a minute",
+    ]
+    return render_table(headers, rows, right_align=set(range(2, 7)))
 
 
 def format_answers(matches: list[Match]) -> str:
