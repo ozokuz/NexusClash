@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -131,6 +132,8 @@ internal sealed class BusinessWorld : IDesk
     int IDesk.IndexOf(DefinitionId good) => Outlook.IndexOf(good);
 
     GoodRecord IDesk.GoodAt(int index) => Outlook.Market.Goods[index];
+
+    BurdenRecord IDesk.BurdenOf(DefinitionId kind) => Match.BurdenRecordOf(kind);
 
     double IDesk.PriceOf(int index) => ToDouble(Outlook.Market.PriceOf(Outlook.Market.Goods[index].Id));
 

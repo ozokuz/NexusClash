@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 
@@ -127,6 +128,40 @@ public sealed class CoverScreen
             {
                 z += stepZ;
                 nextZ += stepAlongZ;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>True when somebody can walk from outside to the open space, from cell to cell.</summary>
+    public bool HasWayIn()
+    {
+        Queue<int> next = new();
+        bool[] seen = new bool[_solid.Length];
+        for (int cell = 0; cell < _solid.Length; cell++)
+        {
+            if (DistanceOf(cell) > Cells * 0.5f || (IsOfRing(cell) && !_solid[cell] && (cell % Cells == 0 || cell % Cells == Cells - 1 || cell < Cells || cell >= _solid.Length - Cells)))
+            {
+                seen[cell] = true;
+                next.Enqueue(cell);
+            }
+        }
+
+        while (next.TryDequeue(out int cell))
+        {
+            if (IsInside(cell))
+            {
+                return true;
+            }
+
+            foreach (int beside in (int[])[cell % Cells > 0 ? cell - 1 : -1, cell % Cells < Cells - 1 ? cell + 1 : -1, cell - Cells, cell + Cells])
+            {
+                if (beside >= 0 && beside < _solid.Length && !_solid[beside] && !seen[beside])
+                {
+                    seen[beside] = true;
+                    next.Enqueue(beside);
+                }
             }
         }
 

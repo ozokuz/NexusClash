@@ -17,8 +17,8 @@ public sealed partial class Match
     /// <summary>How often Tracks that nobody uses go.</summary>
     private const int TrackGoneTicks = 60;
 
-    /// <summary>True for a Cart on a Track while the ground is soft: no cover helps it.</summary>
-    internal bool IsBogged(CartState cart) => (IsStormOn || MudNow != null) && IsOnTrack(cart);
+    /// <summary>True for a Cart on a Track while the ground is soft: no cover helps it, but a Ruin that turns every Storm away keeps the ground dry.</summary>
+    internal bool IsBogged(CartState cart) => (IsStormOn || MudNow != null) && IsOnTrack(cart) && !IsStormTurned(cart.Position);
 
     private bool IsOnTrack(CartState cart) => _roads is { HasTracks: true } roads && cart.IsOnRoad && roads.At(cart.Position).Kind == RoadKind.Track;
 

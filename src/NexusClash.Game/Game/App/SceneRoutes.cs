@@ -28,8 +28,16 @@ public static class SceneRoutes
     /// <summary>The Match settings the next (or current) match scene is built with.</summary>
     public static MatchSettings CurrentMatchSettings { get; private set; } = MatchSettings.Default;
 
-    /// <summary>The Event seed the player typed in for the matches played on this machine; null to have each draw its own. It is a secret while a match runs, so it isn't one of the Match settings, which every Guest gets.</summary>
+    /// <summary>The Event seed the player typed in for the next match played on this machine; null to have it draw its own. It is a secret while a match runs, so it isn't one of the Match settings, which every Guest gets.</summary>
     public static int? EventSeed { get; set; }
+
+    /// <summary>Hands out the typed Event seed for the match that begins, and forgets it: everybody has read it when that match is over, so in the next one a Guest would know what comes.</summary>
+    public static int? TakeEventSeed()
+    {
+        int? typed = EventSeed;
+        EventSeed = null;
+        return typed;
+    }
 
     /// <summary>The Replay the match scene plays, or null for a match played anew. Restart keeps it.</summary>
     public static Replay? CurrentReplay { get; private set; }

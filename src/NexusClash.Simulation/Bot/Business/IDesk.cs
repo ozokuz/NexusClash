@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -91,6 +92,9 @@ internal interface IDesk
 
     /// <summary>The Glades and Map events this mode has, as everybody can read.</summary>
     MatchModeRecord Mode { get; }
+
+    /// <summary>What something out of a Glade is, as everybody can read.</summary>
+    BurdenRecord BurdenOf(DefinitionId kind);
 
     /// <summary>Which world it is.</summary>
     DefinitionId World { get; }

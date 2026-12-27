@@ -41,6 +41,17 @@ public static class MapEventText
         _ => "Normal",
     };
 
+    public static string KindName(MapEventKind kind) => kind switch
+    {
+        MapEventKind.Race => "Races",
+        MapEventKind.Goods => "Goods",
+        MapEventKind.Force => "Force",
+        MapEventKind.Shared => "Shared",
+        MapEventKind.World => "World",
+        MapEventKind.People => "Peoples",
+        _ => "Stories",
+    };
+
     public static string PrizesName(EventPrizes prizes) => prizes switch
     {
         EventPrizes.Small => "Small",

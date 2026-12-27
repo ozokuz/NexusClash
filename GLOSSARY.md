@@ -1180,7 +1180,7 @@ _Avoid_: Arena, level
 The number that, together with the **Match settings**, decides exactly which **Map** is generated. The same seed and settings always give the same Map.
 
 **Event seed**:
-The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match, everyone when it is over. A Host may type one in to have the same **Map events**, and the same things in the **Glades**, again.
+The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match, everyone when it is over. A Host may type one in to have the same **Map events**, and the same things in the **Glades**, again. It counts for the next match only.
 
 **Map event**:
 Something that happens at a place of the **Map** and that every **Side** may answer, such as The Long Barge. It has a **Rumour**, a **Call** and a **Close**. One is on at a time, and none comes twice in a match. In Long Combined one that nobody answered may come again, and one that goes on for long stands beside the next.

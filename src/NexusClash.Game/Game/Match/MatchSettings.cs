@@ -144,6 +144,7 @@ public sealed partial record MatchSettings(
         config.DepositYieldMultiplier = rules.GetDepositYieldMultiplier(DepositYield);
         config.Economy = PlayedEconomy;
         config.Glades = PlayedGlades;
+        config.GladeDangers = PlayedGladeDangers;
         config.MapSettings = Map;
         config.MapSeed = MapSeed;
         config.Format = Format;
@@ -172,7 +173,7 @@ public sealed partial record MatchSettings(
         file.SetValue(section, DepositYieldKey, (int)DepositYield);
         file.SetValue(section, HiddenMapKey, HiddenMap);
         WriteEconomy(file, section, Economy);
-        WriteGlades(file, section, Glades);
+        WriteGlades(file, section, Glades, GladeDangers);
         WriteMap(file, section, Map);
     }
 
@@ -195,6 +196,7 @@ public sealed partial record MatchSettings(
             HiddenMap = ReadBool(file, section, HiddenMapKey, Default.HiddenMap),
             Economy = ReadEconomy(file, section),
             Glades = ReadGlades(file, section),
+            GladeDangers = ReadGladeDangers(file, section),
         };
         return read with { Map = read.Fit(ReadMap(file, section)) };
     }

@@ -48,5 +48,6 @@ public sealed partial class Match
         }
     }
 
-    private int EmptyPlacesOf(BuildingState building) => PlacesOf(building) - _places.CrewOf(building.Id);
+    /// <summary>How many more could work in <paramref name="building"/>.</summary>
+    internal int EmptyPlacesOf(BuildingState building) => PlacesOf(building) - _places.CrewOf(building.Id);
 }

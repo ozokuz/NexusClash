@@ -25,6 +25,9 @@ public sealed partial class GladeCard : PanelContainer
 {
     private const int WideLane = 3;
 
+    /// <summary>How much of the Choices is in sight at least, however little room there is.</summary>
+    private const float LeastScroll = 90f;
+
     [Export] private Label _title = null!;
     [Export] private Label _clock = null!;
     [Export] private Label _stones = null!;
@@ -54,9 +57,14 @@ public sealed partial class GladeCard : PanelContainer
     private DefinitionId _openingsOf;
     private bool _isWide;
     private bool _hasRoom = true;
+    private (EntityId Glade, float Lowest, float Top) _tightAt;
+    private int _framesTooTall;
 
     /// <summary>Raised when the camera shall go there.</summary>
     public event Action<Vector3>? LookAsked;
+
+    /// <summary>Raised when <see cref="IsTight"/> changed.</summary>
+    public event Action? TightChanged;
 
     /// <summary>The Glade it is about; null while hidden.</summary>
     public GladeView? Glade { get; private set; }
@@ -74,6 +82,9 @@ public sealed partial class GladeCard : PanelContainer
             }
         }
     }
+
+    /// <summary>True while the whole card would reach below <see cref="Lowest"/>. The story is then only on the title's tooltip.</summary>
+    public bool IsTight { get; private set; }
 
     /// <summary>How far down it may reach on the screen. What doesn't fit of the Choices is scrolled to.</summary>
     public float Lowest { get; set; } = float.MaxValue;
@@ -113,8 +124,15 @@ public sealed partial class GladeCard : PanelContainer
 
     public override void _ExitTree() => Bind(null, null);
 
+    public override void _Ready() => UiKit.AddTooltip(_title, () => new TooltipContent { Title = _title.Text, Body = Glade?.Content is GladeContentView known && _match?.Config.FindGlade(known.Id) is GladeDefinition inside ? inside.Description : _stones.Text });
+
     public override void _Process(double delta)
     {
+        if (Visible)
+        {
+            FindTightness();
+        }
+
         if (_match != null && IsInstanceValid(_match) && !ReferenceEquals(_match.LastView, _shown))
         {
             Refresh();
@@ -130,11 +148,28 @@ public sealed partial class GladeCard : PanelContainer
     public void Fit()
     {
         float needed = _choices.GetCombinedMinimumSize().Y;
-        float room = Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        float room = Mathf.Max(LeastScroll, RoomForChoices());
         _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
-        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(needed, room)));
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Min(needed, room));
         UiKit.SetActive(_scroll, needed > 0f);
         ResetSize();
+    }
+
+    private float RoomForChoices() => Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+
+    /// <summary>Leaves the story out once the card was too tall for two frames, as texts wrap only a frame after they changed, and tries it whole again for another Glade or at another place.</summary>
+    private void FindTightness()
+    {
+        (EntityId, float, float) place = (Glade?.Id ?? EntityId.None, Lowest, GlobalPosition.Y);
+        _framesTooTall = !IsTight && _choices.GetCombinedMinimumSize().Y > RoomForChoices() ? _framesTooTall + 1 : 0;
+        if (IsTight ? place == _tightAt : _framesTooTall < 2)
+        {
+            return;
+        }
+
+        (IsTight, _tightAt, _framesTooTall) = (!IsTight, place, 0);
+        Refresh();
+        TightChanged?.Invoke();
     }
 
     /// <summary>Redraws everything from the newest view now.</summary>
@@ -169,7 +204,7 @@ public sealed partial class GladeCard : PanelContainer
         UiKit.SetText(_clock, GladeText.Clock(glade));
         Say(_stones, inside == null ? glade.HasFallenStone ? GladeText.OneStoneDown : GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
         Say(_sign, inside == null ? GladeText.Signs(glade, match.Config) : string.Empty);
-        Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);
+        Say(_story, _hasRoom && !IsTight && inside != null ? inside.Description : string.Empty);
         Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!.Glades!, rules) : string.Empty);
         Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
 

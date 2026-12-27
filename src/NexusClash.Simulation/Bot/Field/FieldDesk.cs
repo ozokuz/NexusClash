@@ -19,7 +19,7 @@ namespace NexusClash.Simulation.Bot.Field;
 /// All that a Bot goes by at Glades, Map events and neutral peoples in a mode without a Market: what its Side sees, what everybody can read in the rules, and its own people, buildings and Goods. There is no way from here to the
 /// match, so nothing behind it can know what is in a Glade nobody told it about.
 /// </summary>
-internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharacterRecord level, FieldSight sight, HashSet<EntityId> abroad, double seconds) : IValuer
+internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharacterRecord level, FieldSight sight, HashSet<EntityId> abroad, double seconds) : IValuer
 {
     /// <summary>How much longer than the straight line a way on foot is, roughly.</summary>
     private const double RoundAbout = 1.3d;
@@ -142,6 +142,9 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
     public bool IsFriend(SideId side) => MatchFormats.TeamOf(Format, side) == MatchFormats.TeamOf(Format, Side);
 
     public UnitState? Unit(EntityId id) => world.Unit(id);
+
+    /// <summary>Where <paramref name="unit"/> is, as long as its Side sees that; null otherwise.</summary>
+    public Vector3? PlaceOf(EntityId unit) => world.IsVisible(unit) && world.Match.TryGetUnit(unit, out UnitState? seen) ? seen.Position : null;
 
     public BuildingState? Building(EntityId id) => world.Building(id);
 

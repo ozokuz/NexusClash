@@ -63,6 +63,7 @@ public static partial class ParityUiStaging
                 break;
             case MineralPlanetStaging.SetupShot:
             case MineralPlanetStaging.LongSetupShot:
+            case MineralPlanetStaging.LongEventsShot:
                 MineralPlanetStaging.OpenSetup(title, shotId);
                 PinMapSeed(title);
                 break;
@@ -86,6 +87,24 @@ public static partial class ParityUiStaging
                 break;
             case "screen_field_guide_short_economy":
                 OpenFieldGuideAt(title, "Short Economy");
+                break;
+            case "screen_field_guide_glades":
+                OpenFieldGuideAt(title, "Glades");
+                break;
+            case "screen_field_guide_glade_signs":
+                OpenFieldGuideAt(title, "Glade signs: two");
+                break;
+            case "screen_field_guide_odd_signs":
+                OpenFieldGuideAt(title, "Glade signs: something");
+                break;
+            case "screen_field_guide_map_events":
+                OpenFieldGuideAt(title, "Map events");
+                break;
+            case "screen_field_guide_what_can_come":
+                OpenFieldGuideAt(title, "Map events: what");
+                break;
+            case "screen_field_guide_neighbours":
+                OpenFieldGuideAt(title, "Long Combined: who");
                 break;
             case "screen_field_guide_schemes":
                 OpenFieldGuideAt(title, "Schemes and Tells");

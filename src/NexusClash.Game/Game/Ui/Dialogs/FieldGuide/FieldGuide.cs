@@ -312,6 +312,7 @@ public sealed partial class FieldGuide : CanvasLayer
     {
         _pages.Clear();
         AddPages(_firstPages);
+        AddPages(WildPages());
         foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
         {
             if (faction.GuidePage is FieldGuidePageDefinition page)
@@ -324,12 +325,13 @@ public sealed partial class FieldGuide : CanvasLayer
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
-    /// <summary>What a page may name: the mode with a colony ("Colony"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building and Unit by its id.</summary>
+    /// <summary>What a page may name: the mode with a colony ("Colony"), the one where nobody fights ("Market"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building and Unit by its id.</summary>
     private static List<(string Name, GodotObject Source)> NumbersOf()
     {
         List<(string Name, GodotObject? Source)> named =
         [
             ("Colony", MatchConfig.AvailableModes.FirstOrDefault(mode => mode.Tiers != null)),
+            ("Market", MatchConfig.AvailableModes.FirstOrDefault(mode => mode.Glades?.Survey != null)),
             ("Robots", MatchConfig.AvailableFactions.FirstOrDefault(faction => faction.Mood != null)),
             ("WithAir", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Storm != null && !world.Modes.Any(mode => mode.Air != null))),
             ("Air", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Air != null)),

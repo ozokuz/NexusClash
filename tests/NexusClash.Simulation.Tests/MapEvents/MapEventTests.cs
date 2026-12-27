@@ -329,6 +329,24 @@ public sealed class MapEventTests
         Assert.Equal([1000, 1500, 2500], small.Steps.Select(step => step.PerMille));
     }
 
+    [Fact]
+    public void AKindThatIsLeftOutTakesItsStoriesAndThePlacesOfItsEventsAlong()
+    {
+        MatchModeRecord mode = ShippedDefinitions.Create().ModeOrDefault(TestColonies.Mode);
+        MapEventsRecord Kept(params MapEventKind[] kinds) => kinds.Aggregate(new MapEventSettings(), (settings, kind) => settings.WithKind(kind, comes: false)).Apply(mode).Events!;
+
+        MapEventRecord ofItsOwn = mode.Events!.Catalogue.First(each => each.Use != null);
+        MapEventsRecord withoutIt = Kept(ofItsOwn.Kind);
+        Assert.DoesNotContain(withoutIt.Catalogue, each => each.Kind == ofItsOwn.Kind);
+        Assert.DoesNotContain(withoutIt.Grounds, ground => ground.Use == ofItsOwn.Use);
+        Assert.Equal(mode.Events.Stories, withoutIt.Stories);
+
+        MapEventsRecord withoutStories = Kept(MapEventKind.Chain);
+        Assert.Empty(withoutStories.Stories);
+        Assert.DoesNotContain(withoutStories.Catalogue, each => mode.Events.Stories.Any(story => story.First == each.Id || story.Later.Contains(each.Id)));
+        Assert.Equal(mode.Events.Grounds, withoutStories.Grounds);
+    }
+
     private static MatchOrder SendAway(SideId side, EntityId[] units) => MatchOrder.GroupMove(MatchOrderKind.Move, side, units, new Vector3(20f, 0f, 0f), -1f, 0.5f);
 
     private static HoldView HoldOf(Match match, DefinitionId good) => TestMapEvents.Holds(match).Holds.Single(hold => hold.Good == good);

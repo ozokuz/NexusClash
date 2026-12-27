@@ -413,7 +413,7 @@ public static class OrderRejectionText
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 
-    private static string WithArticle(string name) => $"{("AEIOUaeiou".Contains(name[0]) ? "an" : "a")} {name}";
+    internal static string WithArticle(string name) => $"{("AEIOUaeiou".Contains(name[0]) ? "an" : "a")} {name}";
 
     private static string NotOwned(MatchOrderKind kind) => kind switch
     {

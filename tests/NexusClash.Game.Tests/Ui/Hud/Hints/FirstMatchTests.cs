@@ -262,7 +262,7 @@ public sealed class FirstMatchTests
 
     private NavSceneRoot Start()
     {
-        SceneRoutes.UseMatchSettings(BuyoutRules.FreeForAll(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot));
+        SceneRoutes.UseMatchSettings(WithoutWilds(BuyoutRules.FreeForAll(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot)));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);
@@ -274,13 +274,16 @@ public sealed class FirstMatchTests
     {
         DefinitionId played = new(faction);
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("long_combined")) with { Environment = new DefinitionId(world), Factions = [played, played] };
-        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
+        SceneRoutes.UseMatchSettings(WithoutWilds(settings with { Map = settings.Fit(settings.Map) }));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);
         nav.MatchController.RunTicks(1);
         return nav;
     }
+
+    /// <summary>No Glades, Map events or peoples: <see cref="WildsHintTests"/> has their hints, and where they lie would decide what these matches show.</summary>
+    private static MatchSettings WithoutWilds(MatchSettings settings) => settings with { Glades = GladeAmount.Off, Economy = settings.Economy with { Events = settings.Economy.Events with { Pace = EventPace.Off } } };
 
     private void EndMatch()
     {

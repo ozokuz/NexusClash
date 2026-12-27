@@ -770,7 +770,7 @@ Numbers are tunable. The table shows the first try.
 
 A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn. The Host picks one for each Bot's Seat or leaves it to chance, and everyone sees its name.
 
-All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking. It also never folds up a building, so it doesn't bid on Folding Walls, and it builds no Weather Vane.
+All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking. It also never folds up a building, so it doesn't bid on Folding Walls, and it builds no Weather Vane. A Relic that holds a price it uses when it has much of that Good to sell.
 
 What it does with secrets, news and lots:
 

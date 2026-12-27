@@ -128,6 +128,27 @@ public sealed record MapEventsRecord
     internal MapEventsRecord For(EconomyRecord economy) =>
         this with { Catalogue = [.. Catalogue.Where(each => each.Contest.Suits(economy) && each.Rewards.Concat(each.Unanswered).All(effect => effect.Suits(economy)))] };
 
+    /// <summary>
+    /// The same without the events whose kind <paramref name="isLeftOut"/> names. A chain goes by the kind of its first event and stays or goes as a whole. No place is kept for an event that can't come, so what stands
+    /// there isn't mistaken for a common ground, and no Ramp is closed that nobody could open.
+    /// </summary>
+    public MapEventsRecord Without(Func<MapEventKind, bool> isLeftOut)
+    {
+        ArgumentNullException.ThrowIfNull(isLeftOut);
+        StoryRules[] stories = [.. Stories.Where(story => !isLeftOut(Get(story.First).Kind))];
+        HashSet<DefinitionId> told = [.. stories.SelectMany(story => story.Later.Append(story.First))];
+        HashSet<DefinitionId> untold = [.. Stories.Except(stories).SelectMany(story => story.Later.Append(story.First))];
+        MapEventRecord[] kept = [.. Catalogue.Where(each => told.Contains(each.Id) || (!untold.Contains(each.Id) && !isLeftOut(each.Kind)))];
+        DefinitionId[] unused = [.. Catalogue.Except(kept).Select(each => each.Use).OfType<DefinitionId>().Where(use => !kept.Any(each => each.Use == use))];
+        return this with
+        {
+            Catalogue = [.. kept],
+            Stories = [.. stories],
+            Grounds = [.. Grounds.Where(ground => !unused.Contains(ground.Use))],
+            ClosedRamp = ClosedRamp is ClosedRampRules ramp && unused.Contains(ramp.Use) ? null : ClosedRamp,
+        };
+    }
+
     /// <summary>The event <paramref name="id"/>. Throws when the mode has none.</summary>
     public MapEventRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Map event \"{id}\".", nameof(id));
 

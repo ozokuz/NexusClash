@@ -35,8 +35,7 @@ internal sealed class PowerNetwork
             BuildingPowerRecord? power = definitions.GetBuilding(building.Definition).Power;
             if (building.Id == relic?.Building)
             {
-                int reach = relic.Value.Reach;
-                power = (power ?? new BuildingPowerRecord()) with { WireReach = SimMath.Max(power?.WireReach ?? 0, reach), FeedReach = SimMath.Max(power?.FeedReach ?? 0, reach) };
+                power = (power ?? new BuildingPowerRecord()).ReachingAtLeast(relic.Value.Reach);
             }
 
             if (power != null || useOf(building).Amount > 0)

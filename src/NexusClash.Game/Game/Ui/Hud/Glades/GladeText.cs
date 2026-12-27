@@ -11,6 +11,7 @@ using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Hud.Shocks;
 
@@ -24,7 +25,7 @@ public static class GladeText
     {
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(config);
-        return glade.Content is { } content ? config.FindGlade(content.Id)?.DisplayName ?? content.Id.Value : $"Glade behind a {config.FindGladeCover(glade.Cover)?.DisplayName ?? glade.Cover.Value}";
+        return glade.Content is { } content ? config.FindGlade(content.Id)?.DisplayName ?? content.Id.Value : $"Glade behind {OrderRejectionText.WithArticle(config.FindGladeCover(glade.Cover)?.DisplayName ?? glade.Cover.Value)}";
     }
 
     /// <summary>What stands above it on the Map: its name once that is known, and its call; empty for a Glade nobody has been to.</summary>
@@ -41,7 +42,7 @@ public static class GladeText
     /// <summary>What the white stones at its edge say.</summary>
     public static string Stones(GladeDanger? danger, int leastOpenSeconds = 0) => (danger switch
     {
-        GladeDanger.Quiet => "One white stone: quiet. Nothing in there fights",
+        GladeDanger.Quiet => "One white stone: quiet. Nothing in there looks for a fight",
         GladeDanger.Perilous => "Two white stones: perilous. Something begins once it is open",
         GladeDanger.Forbidden => "Three white stones: forbidden. Bring an army, or stay away",
         _ => "Go to its edge to see the white stones, which tell how dangerous it is",
@@ -72,15 +73,12 @@ public static class GladeText
         List<string> lines = [];
         if (parts.FindTwist(content.Parts.Twist) is GladeTwistDefinition twist)
         {
-            string begun = content.Parts.Begun is DefinitionId choice ? rules.FindChoice(content, choice)?.DisplayName ?? choice.Value : string.Empty;
+            string begun = content.Parts.Begun is DefinitionId half ? rules.FindChoice(content, half)?.DisplayName ?? half.Value : string.Empty;
             string where = all.Find(content.Twin) is GladeView twin ? $" It lies {WayTo(glade.Position, twin.Position)}." : string.Empty;
             string closes = content.CloseSeconds is float left ? $" {ShockText.Clock(left)} left." : string.Empty;
-            lines.Add($"{twist.DisplayName}: {twist.Describe().Replace("{Choice}", begun, StringComparison.Ordinal)}{where}{closes}");
-        }
-
-        if (parts.FindTenant(content.Parts.Tenant) is GladeTenantDefinition tenant)
-        {
-            lines.Add(content.Answers.Any(answer => tenant.GoesWithAnyAnswer || tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? $"{tenant.DisplayName}: dealt with" : $"{tenant.DisplayName}: {tenant.Describe()}");
+            string text = parts.FindTenant(content.Parts.Tenant) is GladeTenantDefinition tenant
+                ? $"{tenant.DisplayName}. {(content.Answers.Any(answer => tenant.GoesWithAnyAnswer || tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? "Dealt with" : tenant.Describe())}" : twist.Describe();
+            lines.Add($"{twist.DisplayName}: {text.Replace("{Choice}", begun, StringComparison.Ordinal)}{where}{closes}");
         }
 
         lines.AddRange(new GladePartDefinition?[] { Array.Find(parts.Grounds, ground => ground.Id == content.Parts.Ground?.Value), Array.Find(parts.Prizes, prize => prize.Id == content.Parts.Prize?.Value) }
@@ -226,6 +224,14 @@ public static class GladeText
     {
         ArgumentNullException.ThrowIfNull(way);
         return $"Over {(way.Side == reader ? "your" : $"{SideNames.Of(way.Side)}'s")} bridge: {(way.PerMille - 1000) / 10} % faster{(way.Toll > 0 ? $", for {way.Toll} Credits" : string.Empty)}";
+    }
+
+    /// <summary>True when the player knows by <paramref name="opened"/> that it was a Forbidden one. Where crews answer, only those are heard by all; where parties do, every one is, and its stones have told.</summary>
+    public static bool IsForbidden(GladeOpened opened, GladeView? glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(opened);
+        ArgumentNullException.ThrowIfNull(config);
+        return glade?.Danger == GladeDanger.Forbidden || (opened.IsLoud && config.GladesPlayed?.Survey == null);
     }
 
     /// <summary>What happened at a Glade, for the notice; empty when it needs no words.</summary>

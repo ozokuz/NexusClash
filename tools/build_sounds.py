@@ -1,6 +1,6 @@
 """Makes the sound effects of the economy (a sale, a Share bought, the bell, a buyout, Schemes,
 auctions and forecasts), of the Weather (storm bell, its phases, thunder, wind, rain and Flares),
-of a growing HQ and of a Testing Range.
+of a growing HQ, of a Testing Range, of Map events, of Glades and of neutral peoples.
 
 Each is a few struck notes, added up from decaying sine waves, and gusts of filtered noise, always
 the same noise, so every run writes the same files.
@@ -293,6 +293,66 @@ SOUNDS = {
         0.7,
         (Note(0.0, 293.7, 0.35, HORN), Note(0.35, 146.8, 0.9, HORN, 1.1)),
         (),
+    ),
+    # Its Rumour: the first two notes of that horn, so far away that the wind nearly takes them.
+    "rumour": Sound(
+        2.6,
+        0.5,
+        (Note(0.35, 146.8, 0.3, HORN, 0.5), Note(0.75, 196.0, 0.8, HORN, 0.6)),
+        (Gust(0.0, 0.7, 0.9, 260.0, 900.0, 0.9),),
+    ),
+    # A way into a Glade: leaves part, and three drops of wood climb.
+    "glade_opens": Sound(
+        1.9,
+        0.55,
+        (
+            Note(0.3, 523.3, 0.18, WOOD, 0.8),
+            Note(0.48, 659.3, 0.18, WOOD, 0.8),
+            Note(0.66, 987.8, 0.5, COIN, 0.6),
+        ),
+        (Gust(0.0, 0.18, 0.3, 1200.0, 5200.0, 1.1),),
+    ),
+    # The same leaves, and what was asleep under them breathes in.
+    "glade_wakes": Sound(
+        2.8,
+        0.7,
+        (Note(0.45, 110.0, 0.5, WOOD), Note(0.8, 116.5, 0.9, HORN, 0.8)),
+        (
+            Gust(0.0, 0.18, 0.3, 1200.0, 5200.0, 0.9),
+            Gust(0.5, 0.7, 0.6, 60.0, 260.0, 2.2),
+        ),
+    ),
+    # Three strokes for three stones, and no bird after them.
+    "forbidden_opens": Sound(
+        4.2,
+        0.85,
+        (
+            Note(0.0, 98.0, 0.5, BELL),
+            Note(0.75, 98.0, 0.5, BELL),
+            Note(1.5, 92.5, 1.3, BELL, 1.3),
+        ),
+        (Gust(1.5, 0.5, 1.1, 35.0, 180.0, 2.6),),
+    ),
+    # A people by the wayside: a pipe, played for whoever comes.
+    "neighbours": Sound(
+        1.7,
+        0.5,
+        (
+            Note(0.0, 587.3, 0.16, WOOD),
+            Note(0.16, 784.0, 0.16, WOOD),
+            Note(0.32, 698.5, 0.14, WOOD),
+            Note(0.48, 880.0, 0.45, WOOD),
+        ),
+    ),
+    # A small bell that nobody touched, a little off key.
+    "relic_rings": Sound(
+        2.2,
+        0.65,
+        (
+            Note(0.0, 1174.7, 0.35, BELL, 0.8),
+            Note(0.0, 1201.0, 0.35, COIN, 0.4),
+            Note(0.4, 1174.7, 0.6, BELL, 0.7),
+        ),
     ),
     "rain_loop": Sound(
         4.0,

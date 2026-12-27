@@ -44,7 +44,7 @@ internal sealed partial class BotWorld
     public bool IsAbroad(EntityId unit) => Abroad.Contains(unit) || Match.IsAtMapEvent(unit) || Match.IsAtGlade(unit);
 
     /// <summary>True for a Construction site that a crew abroad sees to itself, at which nobody from home is any help.</summary>
-    public bool IsBuiltByCrew(BuildingState site) => Match.IsCamp(site.Definition);
+    public bool IsBuiltByCrew(BuildingState site) => Match.IsCamp(site.Definition) || Match.Definitions.GetBuilding(site.Definition).Ruin is Glades.Ruins.Rebuilt;
 
     /// <summary>The enemy that has to be stopped first, whose HQ is attacked before nearer ones; null for none.</summary>
     public SideId? Foremost { get; init; }

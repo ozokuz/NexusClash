@@ -17,12 +17,18 @@ public sealed partial record MatchSettings
     private const string EventPrizesKey = "event_prizes";
     private const string EventCallOnlyKey = "event_call_only";
     private const string PeoplesKey = "peoples";
+    private const string LeftOutKindsKey = "event_kinds_left_out";
 
     /// <summary>What the Host picked for a mode with an economy. Another mode leaves it alone, so that going there and back loses nothing.</summary>
     public EconomySettings Economy { get; init; } = new();
 
-    /// <summary><see cref="Economy"/> as the match is played: unchanged in a mode that has no such settings.</summary>
-    public EconomySettings PlayedEconomy => MatchConfig.FindMode(Mode)?.OwnSettings != null ? Economy : new EconomySettings();
+    /// <summary><see cref="Economy"/> as the match is played: unchanged in a mode that has no such settings, but for Map events, which a mode can have without the rest.</summary>
+    public EconomySettings PlayedEconomy => MatchConfig.FindMode(Mode) switch
+    {
+        { OwnSettings: not null } => Economy,
+        { Events: not null } => new EconomySettings { Events = Economy.Events },
+        _ => new EconomySettings(),
+    };
 
     /// <summary><see cref="StartingResources"/> as the match is played: Standard in a mode that hides them.</summary>
     public StartingResourcesLevel PlayedStartingResources => MatchConfig.FindMode(Mode) is { HidesStartingResources: true } ? StartingResourcesLevel.Standard : StartingResources;
@@ -40,6 +46,7 @@ public sealed partial record MatchSettings
         file.SetValue(section, EventPrizesKey, (int)economy.Events.Prizes);
         file.SetValue(section, EventCallOnlyKey, economy.Events.IsCallOnly);
         file.SetValue(section, PeoplesKey, (int)economy.Events.Peoples);
+        file.SetValue(section, LeftOutKindsKey, economy.Events.LeftOutKinds);
     }
 
     /// <summary>Reads what <see cref="WriteEconomy"/> saved; as in the mode where there is nothing, or a number no match can have.</summary>
@@ -60,6 +67,7 @@ public sealed partial record MatchSettings
                 Prizes = (EventPrizes)(ReadOptional(file, section, EventPrizesKey) ?? 0),
                 IsCallOnly = ReadBool(file, section, EventCallOnlyKey, false),
                 Peoples = (PeoplesChoice)(ReadOptional(file, section, PeoplesKey) ?? 0),
+                LeftOutKinds = ReadOptional(file, section, LeftOutKindsKey) ?? 0,
             },
         };
         return saved.IsSound ? saved : new EconomySettings();

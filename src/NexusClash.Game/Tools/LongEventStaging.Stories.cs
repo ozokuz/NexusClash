@@ -31,7 +31,7 @@ internal static partial class LongEventStaging
     {
         People(match, SideId.Cyan, place, 3);
         match.RunTicks(30 * TickRate.TicksPerSecond);
-        return place + new Vector3(0f, 0f, 3f);
+        return place + new Vector3(-5f, 0f, -2f); // Left of the card, as their words hang wide over them.
     }
 
     private static Vector3 MeetHeir(MatchController match, Vector3 place)

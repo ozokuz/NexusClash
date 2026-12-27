@@ -75,7 +75,7 @@ public sealed partial class ArenaHudController
         {
             PeopleNews.RiverBack => AudioCue.StormBreaks,
             PeopleNews.Attacked or PeopleNews.Grudge or PeopleNews.EnvoyThrownOut or PeopleNews.GateShut => AudioCue.RivalTier,
-            _ => AudioCue.Forecast,
+            _ => AudioCue.Neighbours,
         });
         ShowNotice(text);
         _minimapView.Ping(news.Position.ToGodot());

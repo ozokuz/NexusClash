@@ -5,9 +5,11 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -44,6 +46,8 @@ public sealed class ChainedStarTests
         Match match = TestPerils.Closed("chained_star", fogOfWar: true);
         TestGlades.Answer(match, new("put_out"));
         long before = match.PowerOf(Cyan).Made;
+        BuildingState hq = match.Buildings.First(building => building.Side == Cyan);
+        Assert.Null(FeederBeside(match, hq));
         UnitState carrier = Carry(match);
         Assert.True(TestMatches.RunUntil(match, () => carrier.Position.X < -4f, 60f), "It never came out of the lee of the Cover.");
         UnitState cold = match.GetUnit(match.SpawnUnit(Cyan, TestColonies.WorkerOf(match), new Vector3(-14f, 0f, 22f)));
@@ -63,6 +67,14 @@ public sealed class ChainedStarTests
         Assert.True(TestMatches.RunUntil(match, () => match.Burdens[0].IsThere, 120f), "It never came home.");
         TestMatches.RunTicks(match, 1);
         Assert.True(match.PowerOf(Cyan).Made > before);
+        Assert.Equal(hq.Id, FeederBeside(match, hq));
+    }
+
+    /// <summary>What the picture of the wires says feeds a small building seven cells beside <paramref name="hq"/>.</summary>
+    private static EntityId? FeederBeside(Match match, BuildingState hq)
+    {
+        PowerForecast forecast = new(Observer.Observe(match, Viewer.Of(Cyan)), Cyan, match.FactionOf(Cyan), match.Definitions, match.Mode.Glades, withSites: false);
+        return forecast.PylonFor(hq.Position + new Vector3((hq.Footprint.X * 0.5f) + (7.5f * BuildGrid.CellSize), 0f, 0f), new Vector2(BuildGrid.CellSize))?.Id;
     }
 
     /// <summary>Whoever has it sells it to the next for less, and the last one pays for the damage.</summary>

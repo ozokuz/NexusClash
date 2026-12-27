@@ -14,6 +14,8 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
     private readonly GladeDirector _glades = new(random);
     private readonly FieldEventDirector _events = new(random);
     private readonly PeopleDirector _peoples = new(random);
+    private readonly RelicDirector _relics = new();
+    private readonly RuinDirector _ruins = new(random);
     private readonly HashSet<EntityId> _abroad = [];
     private double _nextLookAt;
     private double _readyAt;
@@ -41,12 +43,18 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
         _glades.Watch(desk, combat);
         _events.Watch(desk);
         _peoples.Watch(desk);
+        _ruins.Watch(desk);
         if (now < _readyAt || desk.HasActed)
         {
             return;
         }
 
-        _events.Tick(desk, combat);
+        _relics.Tick(desk, combat);
+        if (!desk.HasActed)
+        {
+            _events.Tick(desk, combat);
+        }
+
         if (!desk.HasActed)
         {
             _peoples.Tick(desk, combat);
@@ -55,6 +63,11 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
         if (!desk.HasActed)
         {
             _glades.Tick(desk, combat);
+        }
+
+        if (!desk.HasActed)
+        {
+            _ruins.Tick(desk);
         }
 
         if (desk.HasActed)

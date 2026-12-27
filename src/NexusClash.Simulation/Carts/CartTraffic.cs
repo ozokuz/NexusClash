@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
@@ -77,6 +78,9 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
     /// <summary>What the Weather made of the roads; null while they are dry. The match sets it before each tick, so it is no state.</summary>
     public MudRecord? Mud { get; set; }
+
+    /// <summary>Where no Weather makes mud; null when it does everywhere. The match sets it before each tick, so it is no state.</summary>
+    public Func<Vector3, bool>? StaysDry { get; set; }
 
     /// <summary>How fast Carts at most go over the cells with a gate that is shut for others, in metres a second; null when there are none. The match sets it before each tick, so it is no state.</summary>
     public IReadOnlyDictionary<int, float>? Gates { get; set; }
@@ -185,7 +189,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         int cell = cart.Route[(cart.Front + 1) / 2];
         float left = roads.At(cell) is { Kind: not RoadKind.None } road
             ? SimMath.Min(
-                SimMath.Min(rules.Speed * SimMath.Max(cart.LeastRoadSpeed, roads.Rules.Of(road.Kind).CartSpeed) * (road.Kind == Mud?.Road ? Mud.CartSpeed : 1f), cart.MostSpeed),
+                SimMath.Min(rules.Speed * SimMath.Max(cart.LeastRoadSpeed, roads.Rules.Of(road.Kind).CartSpeed) * (road.Kind == Mud?.Road && StaysDry?.Invoke(cart.Position) != true ? Mud.CartSpeed : 1f), cart.MostSpeed),
                 Gates?.GetValueOrDefault(cell, float.PositiveInfinity) ?? float.PositiveInfinity) * TickRate.TickSeconds
             : 0f;
         cart.BreakIn -= left;

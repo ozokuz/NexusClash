@@ -147,6 +147,27 @@ public static class MatchSettingsDescriptions
             ? "The Map has no Glades."
             : $"The Map has {(amount == GladeAmount.Few ? "few" : amount == GladeAmount.Many ? "many" : "some")} closed places with something inside. Every side has as many at about the same distance, as far as there is room.");
 
+    public static TooltipContent GladeDangers(GladeDangers dangers) => dangers switch
+    {
+        Simulation.Definitions.GladeDangers.OnlyQuiet => Tooltip("Only Quiet", "One white stone at every Glade. Nothing in there looks for a fight, and no clock runs."),
+        Simulation.Definitions.GladeDangers.NoForbidden => Tooltip("No Forbidden", "One or two white stones. Nothing that somebody opens changes the match for everybody."),
+        _ => Tooltip("All", "One, two or three white stones, and one or two Glades that change the match for everybody."),
+    };
+
+    public static TooltipContent EventKind(MapEventKind kind, bool comes)
+    {
+        string what = kind switch
+        {
+            MapEventKind.Race => "Whoever is there first gets most.",
+            MapEventKind.Goods => "Whoever brings or offers the right Goods gets most.",
+            MapEventKind.Force => "It is worth fighting about.",
+            MapEventKind.Shared => "What it brings depends on what all Sides do together.",
+            MapEventKind.World => "They only happen in this world.",
+            _ => "A story in several events. A match has one at most.",
+        };
+        return Tooltip(MapEventText.KindName(kind), $"{what} {(comes ? "Click to leave them out." : "Left out. Click to put them back.")}");
+    }
+
     public static TooltipContent Shocks => Tooltip(
         "Shocks",
         "Bad weather and other shocks make some Goods scarce for everybody for a while. A forecast names each before it comes.");
@@ -185,7 +206,7 @@ public static class MatchSettingsDescriptions
 
     public static TooltipContent EventSeed => Tooltip(
         "Event seed",
-        "Decides which Map events come, where and when. Everybody sees it when the match is over. Type one in to play the same events again on the same Map.");
+        "Decides which Map events come, where and when. Everybody sees it when the match is over. Type one in to play the same events again on the same Map. It counts for one match.");
 
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",

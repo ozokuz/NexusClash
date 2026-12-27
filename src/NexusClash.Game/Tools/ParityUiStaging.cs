@@ -58,6 +58,7 @@ public static partial class ParityUiStaging
             case EventsSetupShot:
             case MineralPlanetStaging.SetupShot:
             case MineralPlanetStaging.LongSetupShot:
+            case MineralPlanetStaging.LongEventsShot:
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:
             case FactionPickerStaging.SearchShot:
@@ -69,6 +70,12 @@ public static partial class ParityUiStaging
             case "screen_field_guide_worlds":
             case "screen_field_guide_longer_modes":
             case "screen_field_guide_short_economy":
+            case "screen_field_guide_glades":
+            case "screen_field_guide_glade_signs":
+            case "screen_field_guide_odd_signs":
+            case "screen_field_guide_map_events":
+            case "screen_field_guide_what_can_come":
+            case "screen_field_guide_neighbours":
             case "screen_field_guide_schemes":
             case "screen_field_guide_auctions":
             case "screen_field_guide_weather":
@@ -269,6 +276,10 @@ public static partial class ParityUiStaging
 
             case PowerStaging.PlacingShot:
                 StagePlacementGhost(arena, cam, PowerStaging.PlacingSpot(arena), new DefinitionId("pylon"));
+                break;
+
+            case GladeReachStaging.StarShot:
+                StagePlacementGhost(arena, cam, GladeReachStaging.PlacingSpot(arena), new DefinitionId("pylon"));
                 break;
 
             case BatteryStaging.PlacingShot:

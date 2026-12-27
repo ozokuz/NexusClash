@@ -27,6 +27,9 @@ public enum MatchSettingsFormat
     /// <summary>They say that too, but not whether neutral peoples live on the Map.</summary>
     WithGlades,
 
+    /// <summary>They say that too, but not which kinds of Map event come or how dangerous Glades may be.</summary>
+    WithPeoples,
+
     /// <summary>They have everything.</summary>
     Current,
 }

@@ -121,5 +121,14 @@ internal sealed record WholeGlade
         return choice.Effects.Where((_, i) => i < own || (i < own + bothers ? !isRidOfTenant : hasPrize));
     }
 
+    /// <summary>How long a crew takes for <paramref name="choice"/>, in seconds: longer while what else lives there is in the way.</summary>
+    public int SecondsOf(GladeChoiceRecord choice, bool isRidOfTenant) =>
+        Tenant is { TimePercent: not 100 } tenant && !isRidOfTenant && !IsTenants(choice.Id) ? choice.Seconds * tenant.TimePercent / 100 : choice.Seconds;
+
+    /// <summary>What is inside with the times and effects its Choices have now (<see cref="SecondsOf"/>, <see cref="EffectsOf"/>).</summary>
+    public GladeRecord ContentNow(bool isRidOfTenant, bool hasPrize) => Tenant == null && (hasPrize || Prize == null)
+        ? Content
+        : Content with { Choices = [.. Content.Choices.Select(choice => choice with { Seconds = SecondsOf(choice, isRidOfTenant), Effects = [.. EffectsOf(choice, isRidOfTenant, hasPrize)] })] };
+
     private static int PartOf(int amount, int percent) => (int)((((long)amount * percent) + 99) / 100);
 }

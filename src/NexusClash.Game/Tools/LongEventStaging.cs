@@ -42,7 +42,7 @@ internal static partial class LongEventStaging
         ["boar_year"] = PlayHerd,
         ["champions_ring"] = PlayRing,
         ["company_bankrupt_long"] = PlayAuction,
-        ["company_better_offer_long"] = Sign,
+        ["company_better_offer_long"] = (match, place) => MeetWhoComes(match, place, 5),
         ["company_leaves_long"] = FetchCrate,
         ["company_sells_plots_long"] = LookAtPlot,
         ["company_shops_long"] = LookAtPlot,

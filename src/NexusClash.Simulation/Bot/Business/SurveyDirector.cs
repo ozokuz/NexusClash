@@ -98,7 +98,7 @@ internal sealed class SurveyDirector(MatchRandom random)
         BotDaringRecord daring = desk.Character.Daring;
         Vector3 place = glade.Position;
         double way = desk.MetersTo(place) / desk.WorkerSpeed;
-        if (_been.Contains(glade.Id) || !GladeGuess.Dares(glade, daring) || desk.Errands.Count >= daring.MostHands || way >= call.SecondsToCall + call.SecondsLeft
+        if (_been.Contains(glade.Id) || !GladeGuess.Dares(glade, rules, daring) || desk.Errands.Count >= daring.MostHands || way >= call.SecondsToCall + call.SecondsLeft
             || !_calls.IsDue(glade.Id, desk.Seconds, daring.LeastSeconds, daring.MostSeconds, daring.HeedPerMille))
         {
             return;
