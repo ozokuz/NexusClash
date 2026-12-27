@@ -447,7 +447,8 @@ def clankers_worker():
     cone("dark", (0, 0, 0.2), 0.12, 0.12, 0.08, n=8)
     cone("steel", (0, 0, 0.37), 0.165, 0.21, 0.3, n=10)
     cone("platedark", (0, 0, 0.275), 0.187, 0.193, 0.045, n=10)
-    cone("side_color", (0, 0, 0.515), 0.235, 0.205, 0.1, n=10)
+    cone("platedark", (0, 0, 0.48), 0.222, 0.225, 0.05, n=10)
+    cone("side_color", (0, 0, 0.535), 0.235, 0.21, 0.06, n=10)
     cone("roof", (0, 0, 0.575), 0.18, 0.15, 0.04, n=10)
     grille(0, -0.19, 0.39, 0.17, 0.14, 3)
     # A head that looks up from its work, with a lamp on its brow and an aerial.
@@ -457,9 +458,10 @@ def clankers_worker():
     ball("glow_pale", (0, -0.165, 0.775), (0.038, 0.02, 0.038), sub=1)
     limb("grey", (0.1, 0.06, 0.76), (0.115, 0.09, 0.96), 0.012, 0.008, n=4)
     ball("glow_amber", (0.115, 0.09, 0.97), 0.024, sub=1)
-    # The pack: two cells under a lid in the Side's colour, which is what shows from behind.
+    # The pack: two cells under a lid with a stripe in the Side's colour, which shows from behind.
     box("platedark", (0, 0.25, 0.42), (0.34, 0.14, 0.3), top=0.92)
-    box("side_color", (0, 0.25, 0.59), (0.35, 0.17, 0.05), top=0.85)
+    box("roof", (0, 0.25, 0.59), (0.35, 0.17, 0.05), top=0.85)
+    box("side_color", (0, 0.25, 0.597), (0.13, 0.175, 0.05), top=0.88)
     for s in (1, -1):
         limb("copper", (0.085 * s, 0.325, 0.3), (0.085 * s, 0.325, 0.54), 0.052, n=8)
         limb("brass", (0.085 * s, 0.325, 0.54), (0.085 * s, 0.325, 0.565), 0.03, n=6)
@@ -494,11 +496,12 @@ def clankers_combat_robot():
         ball("hazard", (0.14 * s, 0.12, 0.24), 0.056, sub=1)
         limb("copper", (0.105 * s, 0.03, 0.12), (0.11 * s, 0.09, 0.36), 0.018, n=5)
     limb("dark", (-0.16, 0.0, 0.42), (0.16, 0.0, 0.42), 0.07, n=8)
-    # The hull: a wedge that points where it shoots, with cheeks in the Side's colour.
+    # The hull: a wedge that points where it shoots, with armoured cheeks.
     extrude("platedark", [(-0.19, 0.5), (-0.1, 0.44), (0.17, 0.44), (0.215, 0.56), (0.19, 0.74), (-0.04, 0.8), (-0.21, 0.66)], -0.115, 0.115)
     for s in (1, -1):
         extrude("steel", [(-0.13, 0.52), (0.1, 0.48), (0.135, 0.58), (0.12, 0.7), (-0.02, 0.75), (-0.14, 0.64)], *sorted((0.11 * s, 0.17 * s)))
-        extrude("side_color", [(-0.1, 0.56), (0.08, 0.53), (0.1, 0.6), (0.09, 0.67), (-0.02, 0.705), (-0.105, 0.64)], *sorted((0.165 * s, 0.205 * s)))
+        extrude("platedark", [(-0.1, 0.56), (0.08, 0.53), (0.1, 0.6), (0.09, 0.67), (-0.02, 0.705), (-0.105, 0.64)], *sorted((0.165 * s, 0.2 * s)))
+        box("side_color", (0.19 * s, -0.005, 0.6), (0.036, 0.17, 0.045), rot=(-0.12, 0, 0))
     # Its roof is an arrow in the Side's colour, known from above.
     solid("side_color", *([(0.0, -0.17, z - 0.03), (0.15, 0.04, z), (0.15, 0.18, z - 0.04), (0.0, 0.13, z - 0.02), (-0.15, 0.18, z - 0.04), (-0.15, 0.04, z)] for z in (0.755, 0.835)))
     cone("roof", (0, 0.045, 0.835), 0.055, 0.045, 0.05, n=8)
