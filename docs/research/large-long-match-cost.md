@@ -4,6 +4,8 @@ Measured on 25 December 2026 on **titan** (laptop, Intel Core i7-13700H, 13.7 GB
 Release, pinned to the P-cores with nothing else heavy running, at simulation version 87. Times are milliseconds. Those of the
 simulation are the median of three runs; those of the game are one run of 12 s for each speed. Another machine has another budget.
 Drawing was measured again at version 89, once the game [drew once a frame](#drawing-once-a-frame).
+The land of both worlds is dearer to draw since #255. What that costs, on the laptop's Intel GPU, is [below](#the-land-of-both-worlds-255); every
+other drawing time here is from before it.
 
 ## In short
 
@@ -284,6 +286,7 @@ Play is the same: all ten scenarios end with the same state hash as before, and 
 ```sh
 uv run tools/profile_sim.py --scenario long_4                         # --list names the others
 agent-display exec uv run tools/measure_long_match_drawing.py         # the game
+# ... --scenario long_4_mineral --quality low --size 1920x1080        # the other world, a quality, a size
 dotnet run -c Release --project src/NexusClash.Profiler -- maps 10    # Maps and navmesh
 ```
 
@@ -374,6 +377,37 @@ Drawing once a frame, at version 89 with the same tool (the mean of two runs aft
 | 4x | 20.3 | 14.7 | 27.5 | 19.1 | 2.5 | 1.8 | 5.5 | 4.1 |
 
 Paused and at 1x hardly a frame has more than one tick, so nothing changes there but noise.
+
+## The land of both worlds (#255)
+
+Measured on 27 December 2026 on titan's **Intel Iris Xe**, not its GeForce, at 1920 x 1080 without vsync. "Before" is the last commit without the new
+land, at Medium, the default. The runs alternated, with pauses between them. `long_4` and `long_4_mineral`, a Spectator, two runs of 12 s for
+each speed, means in ms a frame:
+
+| World | Quality | Paused | 1x | 4x | GPU, paused | Draw calls | Primitives |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Forest World | before | 11.6 | 17.7 | 24.2 | 10.4 | 3150 | 0.94 M |
+| | Low | 9.4 | 14.4 | 22.7 | 7.0 | 1733 | 0.56 M |
+| | Medium | 12.9 | 17.9 | 25.1 | 11.5 | 3688 | 1.37 M |
+| | High | 14.1 | 18.7 | 27.3 | 13.0 | 4756 | 1.93 M |
+| Mineral Planet | before | 12.3 | 17.9 | 25.9 | 11.1 | 4019 | 1.22 M |
+| | Low | 10.8 | 15.6 | 23.2 | 7.0 | 1998 | 0.64 M |
+| | Medium | 12.8 | 18.8 | 27.1 | 11.5 | 4377 | 1.61 M |
+| | High | 14.1 | 20.5 | 28.6 | 13.1 | 5610 | 2.32 M |
+
+A view at the edge of a Map, where the land beyond it fills much of the picture, is where the new land costs most. The GPU sets the pace
+there. Medians of 300 frames, the middle of three runs (`tools/capture_parity.py --measure=300 --size=1920x1080 --quality=...`), in ms:
+
+| Shot | Before | Low | Medium | High |
+| --- | ---: | ---: | ---: | ---: |
+| `hud_world_forest_world_near` | 6.3 | 4.8 | 8.4 | 9.9 |
+| `hud_world_forest_world_far` | 5.6 | 5.8 | 9.5 | 10.9 |
+| `hud_world_mineral_planet_near` | 6.5 | 4.4 | 7.7 | 9.6 |
+| `hud_world_mineral_planet_far` | 5.8 | 5.1 | 8.5 | 10.4 |
+| `hud_world_forest_world_long_map` | 6.8 | 17.9 | 24.6 | 27.2 |
+| `hud_world_mineral_planet_long_map` | 7.2 | 15.4 | 20.7 | 22.3 |
+
+The `long_map` shots show the whole of the largest Map at once from a height no player reaches, so they are the worst case and not what a match costs.
 
 ## Roads
 
