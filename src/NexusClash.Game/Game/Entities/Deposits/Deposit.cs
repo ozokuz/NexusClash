@@ -24,6 +24,9 @@ namespace NexusClash.Entities.Deposits;
 /// </summary>
 public sealed partial class Deposit : Node3D
 {
+    /// <summary>The collision layer of Deposits alone, so that a click can go through one to what stands behind it.</summary>
+    public const uint HitLayer = 2;
+
     // The footprint the Deposit art was modelled for; the prop scales with the real footprint.
     private const float ArtFootprint = 1.3f;
 
@@ -32,7 +35,9 @@ public sealed partial class Deposit : Node3D
     [Export] private Node3D _visualRoot = null!;
     [Export] private Node3D _prop = null!;
     [Export] private StaticBody3D _hitBody = null!;
-    [Export] private CollisionShape3D _hitShape = null!;
+
+    /// <summary>Takes the shape of what is drawn, for a click on what stands far higher than the box at its foot, such as the crown of a tree; null for none.</summary>
+    [Export] private CollisionShape3D? _lookShape;
 
     /// <summary>What it looks like while it is young, as children to take one of; none for a Good that doesn't grow up.</summary>
     [Export] private PackedScene? _growth;
@@ -62,8 +67,6 @@ public sealed partial class Deposit : Node3D
     private bool _revealToPlayer;
     private bool _isBuiltOver;
     private bool _visibilityInitialized;
-    private uint _liveCollisionLayer = 1;
-    private uint _liveCollisionMask = 1;
     private float _appearanceScale = 1f;
     private DepositYouth _youth;
     private Node3D? _youngLook;
@@ -158,6 +161,8 @@ public sealed partial class Deposit : Node3D
         return deposit;
     }
 
+    public override void _Ready() => ShapeLook();
+
     private void Configure(DefinitionId good, DepositDefinition definition)
     {
         Configure(good, definition.Yield, _footprintSize);
@@ -203,17 +208,12 @@ public sealed partial class Deposit : Node3D
         }
 
         _prop.Scale = Vector3.One * (_footprintSize.X / ArtFootprint * _appearanceScale);
+        PlaceLookShape();
     }
 
-    /// <summary>
-    /// Makes this node a LAN Guest's view of the Host's Deposit: its hit box stays centred on the
-    /// ground, as no match runs behind it.
-    /// </summary>
+    /// <summary>Makes this node a LAN Guest's view of the Host's Deposit, as no match runs behind it.</summary>
     internal void BecomeRemoteView(DepositView view)
     {
-        _hitBody.Position = Vector3.Zero;
-        var shape = (BoxShape3D)_hitShape.Shape!;
-        _hitShape.Shape = new BoxShape3D { Size = new Vector3(_footprintSize.X, shape.Size.Y, _footprintSize.Y) };
         Configure(_good, view.MaxYield, _footprintSize);
         ShowView(view);
     }
@@ -295,10 +295,7 @@ public sealed partial class Deposit : Node3D
         _revealToPlayer = reveal;
         _isBuiltOver = isBuiltOver;
 
-        if (_visualRoot != null)
-        {
-            _visualRoot.Visible = IsRenderedForPlayer;
-        }
+        ShowOrHide();
     }
 
     public Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)
@@ -322,7 +319,38 @@ public sealed partial class Deposit : Node3D
         float ratio = Mathf.Clamp(_remainingYield / (float)_maxYield, 0f, 1f);
         float scale = _youngLook != null ? 1f : Mathf.Lerp(0.55f, 1f, ratio);
         _visualRoot.Scale = new Vector3(scale, scale, scale);
+        PlaceLookShape();
     }
+
+    /// <summary>Has <see cref="_lookShape"/> take the shape of the model that is drawn now, so that no more than that is in the way of a click on what stands beside or behind it.</summary>
+    private void ShapeLook()
+    {
+        if (_lookShape != null)
+        {
+            _lookShape.Shape = DrawnModel()?.Mesh.CreateTrimeshShape();
+            PlaceLookShape();
+        }
+    }
+
+    /// <summary>Puts <see cref="_lookShape"/> where the model is drawn, at its size.</summary>
+    private void PlaceLookShape()
+    {
+        if (_lookShape?.Shape == null || DrawnModel() is not MeshInstance3D model)
+        {
+            return;
+        }
+
+        Transform3D place = Transform3D.Identity;
+        for (Node3D part = model; part != this; part = part.GetParentNode3D())
+        {
+            place = part.Transform * place;
+        }
+
+        _lookShape.Transform = _hitBody.Transform.AffineInverse() * place;
+    }
+
+    /// <summary>The mesh of what is drawn now, grown or young. Each of these models is one.</summary>
+    private MeshInstance3D? DrawnModel() => (_youngLook ?? _model)?.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().FirstOrDefault();
 
     /// <summary>Puts the step of its growth in the place of the grown prop, while it is young.</summary>
     private void ShowGrowth()
@@ -354,6 +382,7 @@ public sealed partial class Deposit : Node3D
             _prop.AddChild(_youngLook);
         }
 
+        ShapeLook();
         ShowOutline();
     }
 
@@ -394,24 +423,14 @@ public sealed partial class Deposit : Node3D
     /// </summary>
     private void ApplyDepletedState(bool depleted)
     {
-        StaticBody3D? body = HitBody;
-        if (body != null && GodotObject.IsInstanceValid(body))
-        {
-            if (depleted && body.CollisionLayer != 0)
-            {
-                _liveCollisionLayer = body.CollisionLayer;
-                _liveCollisionMask = body.CollisionMask;
-            }
-
-            body.CollisionLayer = depleted ? 0 : _liveCollisionLayer;
-            body.CollisionMask = depleted ? 0 : _liveCollisionMask;
-        }
-
-        if (_visualRoot != null && GodotObject.IsInstanceValid(_visualRoot))
-        {
-            _visualRoot.Visible = !depleted && IsRenderedForPlayer;
-        }
-
+        ShowOrHide();
         Visible = !depleted;
+    }
+
+    /// <summary>Only what is drawn can be clicked: a tree nobody has found yet would give itself away.</summary>
+    private void ShowOrHide()
+    {
+        _visualRoot.Visible = IsRenderedForPlayer;
+        _hitBody.CollisionLayer = IsRenderedForPlayer ? HitLayer : 0u;
     }
 }

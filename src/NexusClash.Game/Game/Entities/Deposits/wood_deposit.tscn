@@ -9,11 +9,23 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_amber.glb" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/fir_growth.tscn" id="8"]
 
-[node name="WoodDeposit" node_paths=PackedStringArray("_model") instance=ExtResource("1")]
+[sub_resource type="BoxShape3D" id="foot"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[node name="WoodDeposit" node_paths=PackedStringArray("_model", "_lookShape") instance=ExtResource("1")]
 _model = NodePath("Visuals/Prop/Model")
+_lookShape = NodePath("HitBody/Look")
 _growth = ExtResource("2")
 _otherModels = [ExtResource("5"), ExtResource("3"), ExtResource("4"), ExtResource("6"), ExtResource("3"), ExtResource("7"), ExtResource("5")]
 _otherGrowths = [ExtResource("2"), ExtResource("8"), ExtResource("8"), ExtResource("2"), ExtResource("8"), ExtResource("2"), ExtResource("2")]
+
+[node name="HitBody" parent="." index="0"]
+position = Vector3(0, 0.6, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("foot")
+
+[node name="Look" type="CollisionShape3D" parent="HitBody"]
 
 [node name="Model" parent="Visuals/Prop" instance=ExtResource("3")]
 transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 0, 0, 0)

@@ -109,7 +109,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>What a left-click on a Tell at <paramref name="screenPos"/> would do, and who can end what it belongs to; empty when there is none to look into.</summary>
     public string TellHintAt(Vector2 screenPos)
     {
-        if (IsSpectating || !PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _) || PlayerWorldPicking.FindAncestor<CardProp>(hit) is not { Tell: { Victim: not null } tell })
+        if (IsSpectating || !PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _, passesDeposits: true) || PlayerWorldPicking.FindAncestor<CardProp>(hit) is not { Tell: { Victim: not null } tell })
         {
             return string.Empty;
         }

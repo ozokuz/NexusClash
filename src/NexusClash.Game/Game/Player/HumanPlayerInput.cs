@@ -528,7 +528,7 @@ public sealed partial class HumanPlayerInput : Node
 
     public void PerformClickSelection(Vector2 screenPos, bool addHeld)
     {
-        if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _) && TryClickTell(clicked))
+        if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _, passesDeposits: true) && TryClickTell(clicked))
         {
             return;
         }
@@ -539,7 +539,7 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         // A click on something of another Side the player has gives Orders for that one from now on.
-        if (!addHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
+        if (!addHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _, passesDeposits: true)
             && PlayerWorldPicking.FindAncestor<SideEntity>(hit) is { IsAlive: true } entity)
         {
             ActiveMatch?.PlayAs(entity.Side);

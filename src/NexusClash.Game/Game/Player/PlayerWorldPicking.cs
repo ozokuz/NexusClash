@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -30,7 +31,8 @@ internal static class PlayerWorldPicking
             return;
         }
 
-        if (TryRaycastWorld(mainCamera, screenPos, out Node? hitNode, out _) && hitNode != null)
+        // Nobody selects a Deposit, so one never hides what stands behind it.
+        if (TryRaycastWorld(mainCamera, screenPos, out Node? hitNode, out _, passesDeposits: true) && hitNode != null)
         {
             Unit? hitUnit = FindAncestor<Unit>(hitNode);
             if (hitUnit != null && hitUnit.IsAlive && IsSelectable(hitUnit, selectableSide))
@@ -163,7 +165,11 @@ internal static class PlayerWorldPicking
     private static bool IsSelectable(SideEntity entity, SideId? selectableSide) =>
         selectableSide is SideId side && entity.Side != SideId.Neutral ? entity.Side == side : entity.IsVisibleToPlayer;
 
-    public static bool TryRaycastWorld(Camera3D? mainCamera, Vector2 screenPos, out Node? hitNode, out Vector3 hitPoint)
+    /// <summary>
+    /// What is under <paramref name="screenPos"/>, and where. Of a Deposit it gives the place at its foot, as the crown of a tree hangs far above ground that anybody could go to.
+    /// </summary>
+    /// <param name="passesDeposits">True to look through Deposits at what stands behind them.</param>
+    public static bool TryRaycastWorld(Camera3D? mainCamera, Vector2 screenPos, out Node? hitNode, out Vector3 hitPoint, bool passesDeposits = false)
     {
         hitNode = null;
         hitPoint = Vector3.Zero;
@@ -183,7 +189,7 @@ internal static class PlayerWorldPicking
         Vector3 to = from + mainCamera.ProjectRayNormal(screenPos) * 500f;
 
         // Both are freed here: a pick on every mouse move would leave thousands to .NET's finalizer, which may still run while Godot quits.
-        using var query = PhysicsRayQueryParameters3D.Create(from, to);
+        using var query = PhysicsRayQueryParameters3D.Create(from, to, passesDeposits ? ~Deposit.HitLayer : uint.MaxValue);
         using Godot.Collections.Dictionary hit = spaceState.IntersectRay(query);
         if (hit.Count == 0)
         {
@@ -192,6 +198,11 @@ internal static class PlayerWorldPicking
 
         hitPoint = (Vector3)hit["position"];
         hitNode = hit["collider"].AsGodotObject() as Node;
+        if (FindAncestor<Deposit>(hitNode) is Deposit deposit)
+        {
+            hitPoint = deposit.GetClosestEdgePoint(hitPoint);
+        }
+
         return hitNode != null;
     }
 
