@@ -682,7 +682,7 @@ Path markers show where the player's selected Units are heading: the path of the
 
 ## Screens, graphics and sound
 
-The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings also open from the pause menu. They have a tab each for Video, Audio and Game, and every setting can be reset alone or with its whole tab. They apply at once. A new window mode or window size goes back after 15 seconds unless the player keeps it.
+The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings also open from the pause menu. They have a tab each for Video, Audio, Controls and Game, and every setting can be reset alone or with its whole tab. The Controls tab holds the speeds of the camera, whether the screen edges pan, how Hero abilities are cast (for all, for one Hero or for one ability), and every key and mouse button, found by name or by key. An action can have up to three. The left and right mouse button and Esc are fixed, and so are the arrows and Enter where a screen uses them. Taking a key from another action that can be active at the same time asks first. They apply at once. A new window mode or window size goes back after 15 seconds unless the player keeps it.
 
 - **Video:** window mode, the size of the window when windowed, FPS limit, Vsync, quality, shadows (from the quality unless chosen), anti-aliasing and render scale.
 - **Audio:** the volumes of everything, music, effects and the interface, and silence while the game is in the background. The game has no music yet.

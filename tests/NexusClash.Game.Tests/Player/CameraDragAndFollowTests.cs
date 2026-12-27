@@ -178,6 +178,33 @@ public sealed class CameraDragAndFollowTests
         AssertThat(_camera.FocusPoint).IsEqual(focus);
     }
 
+    [TestCase]
+    public void TheSpeedsOfThePlayerMultiplyThoseOfTheCameraAndTheEdgesCanBeOff()
+    {
+        using IDisposable isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_camera_248.cfg");
+        GameSettings settings = GameSettings.From(null)!;
+        Start();
+        float Panned() => Moved(() => _camera.FocusPoint, () => _camera.ApplyPanDelta(Vector2.Up, 0.1f));
+        float Zoomed() => Moved(() => new Vector3(_camera.CurrentZoomDistance, 0f, 0f), () => _camera.ApplyZoomDelta(1f));
+        float Moved(Func<Vector3> state, Action move)
+        {
+            _camera.CenterOn(Vector3.Zero);
+            Vector3 before = state();
+            move();
+            return state().DistanceTo(before);
+        }
+
+        (float panned, float zoomed) = (Panned(), Zoomed());
+        settings.PanSpeed.Value = settings.ZoomSpeed.Value = 2f;
+        AssertThat(Panned()).IsEqualApprox(panned * 2f, 0.01f);
+        AssertThat(Zoomed()).IsEqualApprox(zoomed * 2f, 0.01f);
+
+        Vector2 view = new(1280f, 720f);
+        AssertThat(_camera.ComputeEdgePanDirection(new Vector2(1f, 360f), view)).IsNotEqual(Vector2.Zero);
+        settings.EdgePanning.Value = false;
+        AssertThat(_camera.ComputeEdgePanDirection(new Vector2(1f, 360f), view)).IsEqual(Vector2.Zero);
+    }
+
     /// <summary>Whoever only watches has the same camera, but nothing to build.</summary>
     [TestCase]
     public void ASpectatorDragsAndFollowsToo()

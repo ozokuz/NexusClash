@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Heading" type="Label"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+uppercase = true
+vertical_alignment = 2

@@ -4,11 +4,12 @@
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Settings/setting_row.tscn" id="5"]
+[ext_resource type="Script" path="res://Game/Ui/Dialogs/Settings/SettingsPage.cs" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Settings/binding_prompt.tscn" id="8"]
 [ext_resource type="Script" path="res://Game/Ui/Dialogs/Settings/KeepWindowPrompt.cs" id="6"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="7"]
 
-[node name="SettingsPanel" type="CanvasLayer" node_paths=PackedStringArray("_screenRoot", "_center", "_card", "_scroll", "_tabButtons", "_pages", "_resetTabButton", "_doneButton", "_keepPrompt")]
+[node name="SettingsPanel" type="CanvasLayer" node_paths=PackedStringArray("_screenRoot", "_center", "_card", "_scroll", "_tabButtons", "_pages", "_resetTabButton", "_doneButton", "_keepPrompt", "_bindingPrompt", "_searchRow", "_search", "_nothingFound")]
 process_mode = 3
 layer = 55
 script = ExtResource("1")
@@ -21,7 +22,10 @@ _pages = [NodePath("SettingsScreen/Center/Card/Margin/Content/Scroll/Pages/Video
 _resetTabButton = NodePath("SettingsScreen/Center/Card/Margin/Content/Buttons/ResetTabButton")
 _doneButton = NodePath("SettingsScreen/Center/Card/Margin/Content/Buttons/DoneButton")
 _keepPrompt = NodePath("SettingsScreen/KeepPrompt")
-_rowScene = ExtResource("5")
+_bindingPrompt = NodePath("SettingsScreen/BindingPrompt")
+_searchRow = NodePath("SettingsScreen/Center/Card/Margin/Content/SearchRow")
+_search = NodePath("SettingsScreen/Center/Card/Margin/Content/SearchRow/Search")
+_nothingFound = NodePath("SettingsScreen/Center/Card/Margin/Content/Scroll/Pages/NothingFound")
 
 [node name="SettingsScreen" type="Control" parent="."]
 visible = false
@@ -111,7 +115,6 @@ text = "Audio"
 [node name="ControlsTab" parent="SettingsScreen/Center/Card/Margin/Content/Tabs/Row" instance=ExtResource("btn")]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-visible = false
 size_flags_horizontal = 3
 theme_type_variation = &"SegmentButton"
 
@@ -129,10 +132,23 @@ theme_type_variation = &"SegmentButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Game"
 
+[node name="SearchRow" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Search" type="LineEdit" parent="SettingsScreen/Center/Card/Margin/Content/SearchRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MarketLineEdit"
+placeholder_text = "Search by name, or by key such as Q or Space"
+max_length = 40
+clear_button_enabled = true
+
 [node name="Scroll" type="ScrollContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
 layout_mode = 2
 size_flags_vertical = 3
-follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 4
 
@@ -147,24 +163,39 @@ layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 5
+script = ExtResource("5")
 
 [node name="AudioPage" type="VBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content/Scroll/Pages"]
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 5
+script = ExtResource("5")
 
 [node name="ControlsPage" type="VBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content/Scroll/Pages"]
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 5
+script = ExtResource("5")
 
 [node name="GamePage" type="VBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content/Scroll/Pages"]
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 5
+script = ExtResource("5")
+
+[node name="NothingFound" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/Scroll/Pages"]
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"LeadMutedLabel"
+text = "Nothing has that name or key."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
 layout_mode = 2
@@ -282,7 +313,13 @@ theme_type_variation = &"PrimaryButton"
 [node name="Label" parent="SettingsScreen/KeepPrompt/Center/Card/Margin/Content/Buttons/KeepButton/Content" index="1"]
 text = "Keep"
 
+[node name="BindingPrompt" parent="SettingsScreen" instance=ExtResource("8")]
+visible = false
+layout_mode = 1
+
 [connection signal="resized" from="SettingsScreen" to="." method="FitCardToScreen"]
+[connection signal="focus_entered" from="SettingsScreen/Center/Card/Margin/Content/SearchRow/Search" to="." method="OnSearchFocused"]
+[connection signal="text_changed" from="SettingsScreen/Center/Card/Margin/Content/SearchRow/Search" to="." method="OnSearchChanged"]
 [connection signal="gui_input" from="SettingsScreen/Backdrop" to="." method="OnBackdropGuiInput"]
 [connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/Buttons/ResetTabButton" to="." method="OnResetTabPressed"]
 [connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/Buttons/DoneButton" to="." method="Close"]

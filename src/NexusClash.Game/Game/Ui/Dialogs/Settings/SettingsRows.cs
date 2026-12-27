@@ -6,13 +6,14 @@ using NexusClash.Ui.World;
 namespace NexusClash.Ui.Dialogs.Settings;
 
 /// <summary>Every row of the Settings screen: what it is called and what it sets. A new setting needs a line here and one in <see cref="GameSettings"/>.</summary>
-public static class SettingsRows
+public static partial class SettingsRows
 {
     /// <summary>The rows of <paramref name="tab"/> from top to bottom.</summary>
     public static IReadOnlyList<SettingRowDefinition> Of(SettingsTab tab, GameSettings settings) => tab switch
     {
         SettingsTab.Video => Video(settings),
         SettingsTab.Audio => Audio(settings),
+        SettingsTab.Controls => Controls(settings),
         SettingsTab.Game => Game(settings),
         _ => []
     };
