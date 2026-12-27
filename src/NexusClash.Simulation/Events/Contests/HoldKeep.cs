@@ -30,7 +30,10 @@ public sealed record HoldKeep(float Radius, int Places, int HoldRenown, GoodAmou
 internal sealed class HoldKeepContest(HoldKeep rules) : FieldContest
 {
     private const int Omen = 0;
-    private const int Storm = 1;
+
+    /// <summary>The last phase in which it counts who is inside.</summary>
+    public const int Storm = 1;
+
     private const int Held = 2;
     private const int Robbers = 3;
     private const int Empty = 4;

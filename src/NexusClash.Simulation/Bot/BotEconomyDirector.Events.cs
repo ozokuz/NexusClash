@@ -8,7 +8,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
-/// How a Bot helps at a Map event that asks for it (ADR 0044): it says yes when it has Workers enough and what is asked for, and then sends <see cref="BotTuningRecord.HelpWorkers"/> of them. It goes to no event by itself (#133).
+/// How a Bot helps at a Map event that asks for it (ADR 0044): it says yes when it has Workers enough and what is asked for, and then sends <see cref="BotTuningRecord.HelpWorkers"/> of them. Where it goes by itself is up to <see cref="Field.FieldMind"/> (#214).
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {

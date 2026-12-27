@@ -93,6 +93,9 @@ public sealed partial class BotCharacterDefinition : Resource
     /// <summary>How far it bids for a lot, in thousandths of what that is worth to it.</summary>
     [Export] public int BidPerMille { get; set; }
 
+    /// <summary>What it dares at Glades, Map events and among neutral peoples.</summary>
+    [Export] public BotDaringDefinition? Daring { get; set; }
+
     public BotCharacterRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
@@ -122,5 +125,6 @@ public sealed partial class BotCharacterDefinition : Resource
         SchemeNervePerMille = SchemeNervePerMille,
         SchemePursePerMille = SchemePursePerMille,
         BidPerMille = BidPerMille,
+        Daring = Daring?.ToRecord() ?? new BotDaringRecord(),
     };
 }

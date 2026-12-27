@@ -88,7 +88,7 @@ internal sealed partial class BotEconomyDirector
         foreach (UnitState unit in w.Units)
         {
             if (unit is { IsAlive: true, NeedTrip: null, Retraining: null, Crewing.IsNone: true, Gathering: { HasCargo: false } job, Builder: null or { Phase: BuilderPhase.Idle } }
-                && job.Station != station.Id && w.Match.Definitions.GetUnit(unit.Definition).Gathering!.Gathers(good) && !_placement.IsActiveStationScout(w, unit.Id)
+                && job.Station != station.Id && w.Match.Definitions.GetUnit(unit.Definition).Gathering!.Gathers(good) && !_placement.IsActiveStationScout(w, unit.Id) && !w.IsAbroad(unit.Id)
                 && (nearest == null || BotWorld.HorizontalSqrDistance(unit.Position, station.Position) < BotWorld.HorizontalSqrDistance(nearest.Position, station.Position)))
             {
                 nearest = unit;

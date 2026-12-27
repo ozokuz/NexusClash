@@ -28,7 +28,7 @@ internal sealed class BotJams
         bool hasSentOne = false;
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || unit.Gathering == null || !unit.Mover.IsMoving)
+            if (!unit.IsAlive || unit.Gathering == null || !unit.Mover.IsMoving || w.IsAbroad(unit.Id))
             {
                 _walkers.Remove(unit.Id);
             }

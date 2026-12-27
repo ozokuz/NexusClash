@@ -277,7 +277,7 @@ public sealed partial class Match
     }
 
     /// <summary>True for a Unit that charges or goes to, gets air, does something about another's battery or carries a laboratory: it neither fights nor counts as idle.</summary>
-    private bool IsAwayForItself(UnitState unit) => IsCarryingLaboratory(unit) || unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
+    internal bool IsAwayForItself(UnitState unit) => IsCarryingLaboratory(unit) || unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
 
     /// <summary>True for a Unit that something else moves, or that stands inside a building on a pad: avoidance knows nothing of it.</summary>
     private bool IsOffItsFeet(UnitState unit) => IsHarnessed(unit) || IsSecondCarrier(unit)

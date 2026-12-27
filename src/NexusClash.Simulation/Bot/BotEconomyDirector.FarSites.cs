@@ -41,7 +41,7 @@ internal sealed partial class BotEconomyDirector
             int most = IsReadyToBuild(w, entry.Site) ? entry.BuilderCount - 1 : missing;
             foreach (UnitState builder in w.Units)
             {
-                if (most > 0 && builder is { IsAlive: true, Gathering: not null, Builder.Phase: not BuilderPhase.Idle } && builder.Builder.ConstructionSite == entry.Site.Id
+                if (most > 0 && !w.IsAbroad(builder.Id) && builder is { IsAlive: true, Gathering: not null, Builder.Phase: not BuilderPhase.Idle } && builder.Builder.ConstructionSite == entry.Site.Id
                     && w.Move(builder.Id, builder.Position, 0.5f).Applied)
                 {
                     _idleWorkersBuffer.Add(builder);
@@ -85,7 +85,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            carrier ??= w.Units.LastOrDefault(unit => unit is { IsAlive: true, Gathering.HasCargo: false, Builder.Phase: BuilderPhase.Building } && unit.Builder.ConstructionSite == site.Id)
+            carrier ??= w.Units.LastOrDefault(unit => unit is { IsAlive: true, Gathering.HasCargo: false, Builder.Phase: BuilderPhase.Building } && !w.IsAbroad(unit.Id) && unit.Builder.ConstructionSite == site.Id)
                 ?? (isMeals ? _gatheringWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false }) : null);
             if (carrier != null && w.Submit(MatchOrder.Carry(w.Side, [carrier.Id], site.Id)).Applied)
             {

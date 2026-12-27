@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Bot.Business;
@@ -17,6 +19,7 @@ namespace NexusClash.Simulation.Bot.Business;
 internal sealed class BusinessWorld : IDesk
 {
     private readonly List<OwnBase> _bases = [];
+    private List<ErrandHand>? _errands;
 
     public BusinessWorld(Match match, SideId seat, IOrderSink sink, BusinessBotRecord rules, BotCharacterRecord character, MarketOutlook outlook, BotGroundPaths paths, Dictionary<EntityId, FactoryRecipeRecord> wanted, Sight sight)
     {
@@ -147,7 +150,69 @@ internal sealed class BusinessWorld : IDesk
 
     (int Own, int Others) IDesk.FreightPassing(Vector3 place, float width) => LandPreview.FreightPassing(Sight.View!, Match.Definitions, Match.Settings, Seat, place, width);
 
+    MatchModeRecord IDesk.Mode => Match.Mode;
+
+    DefinitionId IDesk.World => Match.Environment.Id;
+
+    MatchFormat IDesk.Format => Match.Settings.Format;
+
+    double IDesk.WorkerSpeed => Home.WorkerSpeed;
+
+    double IDesk.HandWorth => SimMath.Max(Work!.LastHand, Rules.MoveGain);
+
+    double IDesk.MetersTo(Vector3 place) => Home.FromHq(place);
+
+    IReadOnlyList<ErrandHand> IDesk.Errands => _errands ??= FindErrands();
+
+    bool IDesk.SendWorker(Vector3 place, Func<EntityId, MatchOrder> order)
+    {
+        if (Work!.Nearest(this, Home, place, onlyUnladen: true) is not UnitState worker || !Does(order(worker.Id)))
+        {
+            return false;
+        }
+
+        _errands = null;
+        return true;
+    }
+
+    void IDesk.CallHome(EntityId worker)
+    {
+        if (Home.Hq is BuildingState hq)
+        {
+            Does(MatchOrder.GroupMove(MatchOrderKind.Move, Home.Side, [worker], hq.Position, -1f, 0.5f));
+            _errands = null;
+        }
+    }
+
+    void IDesk.Keep(int index, int amount) => Home.Keep(index, amount);
+
     bool IDesk.SendReader(Vector3 place, double seconds) => Work!.SendReader(this, place, seconds);
+
+    private List<ErrandHand> FindErrands()
+    {
+        List<ErrandHand> hands = [];
+        foreach (UnitState worker in Home.Workers)
+        {
+            if (Match.DeliveryOf(worker.Id) is { } delivery)
+            {
+                hands.Add(new ErrandHand(worker.Id, delivery.Good, -1, false));
+            }
+            else if (Match.FetchOf(worker.Id) is { } fetch)
+            {
+                hands.Add(new ErrandHand(worker.Id, null, fetch.Spot, fetch.Load != null));
+            }
+            else if (Match.PostOf(worker.Id) is { } post)
+            {
+                hands.Add(new ErrandHand(worker.Id, null, post.Spot, post.IsThere));
+            }
+            else if (Match.IsAtGlade(worker.Id))
+            {
+                hands.Add(new ErrandHand(worker.Id, null, -1, false));
+            }
+        }
+
+        return hands;
+    }
 
     public static double ToDouble(Credits credits) => credits.Hundredths / 100d;
 

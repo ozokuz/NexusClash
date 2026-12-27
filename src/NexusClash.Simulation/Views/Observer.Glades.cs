@@ -11,6 +11,9 @@ namespace NexusClash.Simulation.Views;
 /// <summary>Glades as a viewer knows them. What that is the match alone decides (Match.GladeKnowledge.cs).</summary>
 public static partial class Observer
 {
+    /// <summary>The Glades, Map events and peoples as they are in <see cref="Observe(Match, Viewer)"/>, for a Bot, which needs nothing else of that.</summary>
+    internal static Bot.Field.FieldSight LookAround(Match match, SideId side) => new(GladesOf(match, side), MapEventsOf(match, side), PeoplesOf(match, side));
+
     private static GladesView? GladesOf(Match match, SideId? side) => match.Mode.Glades is not GladesRecord rules
         ? null
         : new GladesView(

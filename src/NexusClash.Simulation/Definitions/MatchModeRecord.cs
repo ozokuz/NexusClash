@@ -95,6 +95,9 @@ public sealed record MatchModeRecord
     /// <summary>How Bots play the mode when it is won on the Market; null when they fight.</summary>
     public BusinessBotRecord? BusinessBot { get; init; }
 
+    /// <summary>How Bots go about Glades, Map events and peoples in a mode without a Market, and how well; null when they leave them alone.</summary>
+    public FieldBotRecord? FieldBot { get; init; }
+
     /// <summary><paramref name="rules"/> for a Map this mode is played on: with the places it keeps free for something. The same ones when it needs none.</summary>
     public MapGeneration.MapGenerationRules ApplyTo(MapGeneration.MapGenerationRules rules)
     {

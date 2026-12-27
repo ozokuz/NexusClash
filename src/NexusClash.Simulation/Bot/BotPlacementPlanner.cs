@@ -321,7 +321,7 @@ internal sealed partial class BotPlacementPlanner
         float bestDistSqr = float.MaxValue;
         foreach (UnitState r in w.Units)
         {
-            if (!r.IsAlive || r.Gathering is not GatheringState job || BotEconomyDirector.IsGoingInside(w, r))
+            if (!r.IsAlive || r.Gathering is not GatheringState job || BotEconomyDirector.IsGoingInside(w, r) || w.IsAbroad(r.Id))
             {
                 continue;
             }

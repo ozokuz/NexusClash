@@ -44,7 +44,7 @@ public sealed partial class Match
     }
 
     /// <summary>The Housing of <paramref name="side"/>'s finished buildings added up.</summary>
-    private int BedsOf(SideId side)
+    internal int BedsOf(SideId side)
     {
         int housing = 0;
         foreach (BuildingState building in _buildings)

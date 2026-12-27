@@ -38,7 +38,7 @@ internal static class BalanceMatches
     /// </summary>
     internal sealed record Job(
         string Variant, int Seed, string[] Factions, string[] Set, string? Mode = null, string? Environment = null, bool Teams = false, string[]? Characters = null, bool Trace = false,
-        string? Patent = null, int PatentSeat = 0, bool NoAuctions = false)
+        string? Patent = null, int PatentSeat = 0, bool NoAuctions = false, int Minutes = MaxMinutes)
     {
         public MatchFormat Format => Factions.Length switch
         {
@@ -80,7 +80,9 @@ internal static class BalanceMatches
             new ParallelOptions { MaxDegreeOfParallelism = parallel },
             job =>
             {
-                string line = job.Mode != null ? JsonSerializer.Serialize(BusinessMatches.Play(job), _json) : JsonSerializer.Serialize(Play(job), _json);
+                string line = job.Mode == null ? JsonSerializer.Serialize(Play(job), _json)
+                    : CatalogueOf(job).ModeOrDefault(new DefinitionId(job.Mode)).BusinessBot == null ? JsonSerializer.Serialize(ColonyMatches.Play(job), _json)
+                    : JsonSerializer.Serialize(BusinessMatches.Play(job), _json);
                 lock (_json)
                 {
                     Console.WriteLine(line);

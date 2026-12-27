@@ -14,7 +14,7 @@ public sealed partial record MatchSettings
 
     /// <summary>
     /// The character of the Bot in each Seat, by id in Seat order. Null, like a Seat past its end, leaves it to
-    /// chance (<see cref="WithCharactersDrawn"/>). A Seat without a Bot, and a Match mode without characters, ignores it.
+    /// chance, or is the usual one where characters are levels (<see cref="WithCharactersDrawn"/>). A Seat without a Bot, and a Match mode without characters, ignores it.
     /// </summary>
     public ValueList<DefinitionId?> Characters { get; init; } = [];
 
@@ -42,7 +42,7 @@ public sealed partial record MatchSettings
 
     /// <summary>
     /// These settings with a character for every Bot. Those left to chance are drawn from the Map seed, so Host and Guests
-    /// draw the same without a message, and no two are alike while there are enough characters.
+    /// draw the same without a message, and no two are alike while there are enough characters. Levels are not drawn: a Bot without one has the usual one.
     /// </summary>
     public MatchSettings WithCharactersDrawn()
     {
@@ -51,12 +51,13 @@ public sealed partial record MatchSettings
             return this;
         }
 
+        DefinitionId? usual = MatchConfig.UsualCharacterIn(Mode);
         DefinitionId[] known = [.. CharacterChoices.Select(choice => new DefinitionId(choice.Id))];
         var drawn = new DefinitionId?[known.Length == 0 ? 0 : Seats.Count];
         for (int i = 0; i < drawn.Length; i++)
         {
             bool isBot = Seats[(SideId)i] == SeatOccupant.Bot;
-            drawn[i] = isBot && CharacterOf((SideId)i) is DefinitionId named && known.Contains(named) ? named : null;
+            drawn[i] = isBot && CharacterOf((SideId)i) is DefinitionId named && known.Contains(named) ? named : isBot ? usual : null;
         }
 
         System.Random random = new(MapSeed);
