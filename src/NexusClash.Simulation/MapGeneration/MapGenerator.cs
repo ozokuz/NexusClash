@@ -102,10 +102,13 @@ public static class MapGenerator
         return true;
     }
 
-    public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules) => Generate(settings, seed, rules, isLastResort: false);
+    public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules) => Generate(settings, seed, rules, TriesAtOnce);
+
+    /// <summary><see cref="Generate(MapSettings, int, MapGenerationRules)"/> with as many tries at the same time as asked for. How many only changes how long it takes, never the Map.</summary>
+    internal static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules, int triesAtOnce) => Generate(settings, seed, rules, triesAtOnce, isLastResort: false);
 
     /// <param name="isLastResort">True when no try found room for the closed places that <paramref name="rules"/> had: each has the wide hills and the open middle from the start.</param>
-    private static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules, bool isLastResort)
+    private static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules, int triesAtOnce, bool isLastResort)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(rules);
@@ -132,7 +135,7 @@ public static class MapGenerator
             if (attempt == tries.Count)
             {
                 // The first one is often good enough. After it several are made at once, and still judged one after the other, so how many a machine makes changes no Map.
-                var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(TriesAtOnce, budget - attempt)];
+                var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(triesAtOnce, budget - attempt)];
                 Parallel.For(0, more.Length, i => more[i] = TryAttempt(settings, seed, attempt + i, budget, rules, isLastResort));
                 tries.AddRange(more);
             }
@@ -154,7 +157,7 @@ public static class MapGenerator
         if (best is null or { Shortage: PlaceShortage.All } && rules.Reserved.Any(places => places.IsClosed))
         {
             // A Map never fails for what only makes it richer, nor is it left without any ground that has to be free.
-            MapGenerationResult open = Generate(settings, seed, rules with { Reserved = [.. rules.Reserved.Where(places => !places.IsClosed)] }, isLastResort: true);
+            MapGenerationResult open = Generate(settings, seed, rules with { Reserved = [.. rules.Reserved.Where(places => !places.IsClosed)] }, triesAtOnce, isLastResort: true);
             if (best == null || open.Map?.Reserved.Any(place => !rules.Reserved.Any(places => places.IsLast && places.Use == place.Use)) == true)
             {
                 return open;
