@@ -1,18 +1,22 @@
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Colonies;
 
 namespace NexusClash.Simulation.Tests.Research.Paths;
 
 /// <summary>
-/// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. Technologies that nobody can study before there are Glades are left out; their Needs count as met.
+/// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. Technologies that nobody can study before there are Glades are left out; their Needs count as met. The same goes for Envoys on a Map without peoples.
 /// </summary>
 /// <param name="Technologies">For each Tier what it studies there, in this order.</param>
 /// <param name="Fighters">How many it has at most for each Tier.</param>
 internal sealed record ResearchPath(string Name, DefinitionId Faction, string[][] Technologies, int[] Fighters)
 {
     private static readonly DefinitionId _world = new("forest_world");
+
+    /// <summary>What it can study in <paramref name="tier"/> in <paramref name="match"/>.</summary>
+    public string[] OfferedIn(Match match, int tier) => [.. Technologies[tier].Where(id => id != "envoys" || match.Peoples.Count > 0)];
 
     public IEnumerable<string> All => Technologies.SelectMany(each => each);
 
@@ -65,7 +69,7 @@ internal sealed record ResearchPath(string Name, DefinitionId Faction, string[][
     public static readonly ResearchPath GoodNeighbour = new("The Good Neighbour", new("elarans"),
         [
             ["standing_contracts", "ration_cards", "waystations", "border_stones", "swing_crews", "field_camps"],
-            ["paid_ears", "every_hand_carries", "citizen_levy"],
+            ["envoys", "paid_ears", "every_hand_carries", "citizen_levy"],
             ["free_port", "master_works", "stretcher_teams"],
             ["the_assembly"],
         ], [0, 0, 0, 0]);
