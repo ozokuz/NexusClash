@@ -149,6 +149,18 @@ public sealed class MapEventHudTests
     }
 
     [TestCase]
+    public void ATypedEventSeedCountsForOneMatch()
+    {
+        TearDown();
+        SceneRoutes.EventSeed = 77;
+        _match = UiTestHelper.CreateMatchScene(out Node3D created).MatchController;
+        _host = created;
+
+        AssertThat(_match.Simulation!.Settings.EventSeed).IsEqual(77);
+        AssertThat(SceneRoutes.EventSeed).IsNull();
+    }
+
+    [TestCase]
     public void TheEventSeedIsReadOnceTheMatchIsOver()
     {
         Play(1);

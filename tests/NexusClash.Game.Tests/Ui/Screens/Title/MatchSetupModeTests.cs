@@ -149,10 +149,13 @@ public sealed class MatchSetupModeTests
         setup.EconomyRows.PatentsRow.Toggle.InvokeClick();
         setup.EconomyRows.ShocksRow.Toggle.InvokeClick();
         AssertThat(setup.GladesRow.Visible).IsTrue();
+        setup.GladeDangersRow.Pick((int)GladeDangers.OnlyQuiet);
         setup.GladesRow.Pick(0);
         setup.EconomyRows.EventsRow.Button.EmitSignal(BaseButton.SignalName.Pressed);
         AssertThat(setup.IsConfirmOpen).IsTrue();
         AssertThat(setup.MapEventsDialog.Deck.Select(card => card.NameLabel.Text)).Contains("The Long Barge");
+        setup.MapEventsDialog.KindButtons[1].InvokeClick();
+        AssertThat(setup.MapEventsDialog.Deck.Select(card => card.NameLabel.Text)).NotContains("The Long Barge").IsNotEmpty();
         setup.MapEventsDialog.PaceRow.Pick(1);
         setup.MapEventsDialog.PrizesRow.Pick(2);
         setup.MapEventsDialog.WarningRow.Pick(1);
@@ -188,6 +191,7 @@ public sealed class MatchSetupModeTests
         AssertThat(played.Shocks).IsNull();
         AssertThat(config.StartingResourcesMultiplier).IsEqual(1f);
         AssertThat((received with { Mode = MatchSettings.ShortCombat }).PlayedEconomy).IsEqual(new EconomySettings());
+        AssertThat((received with { Mode = _longCombined }).PlayedEconomy).IsEqual(new EconomySettings { Events = received.Economy.Events });
     }
 
     [TestCase]

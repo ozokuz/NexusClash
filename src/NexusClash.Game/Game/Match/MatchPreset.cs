@@ -21,4 +21,7 @@ public sealed record MatchPreset(
 
     /// <summary>How many Glades the Map has in a mode with them.</summary>
     public GladeAmount Glades { get; init; } = GladeAmount.Normal;
+
+    /// <summary>How dangerous they may be.</summary>
+    public GladeDangers GladeDangers { get; init; } = GladeDangers.All;
 }

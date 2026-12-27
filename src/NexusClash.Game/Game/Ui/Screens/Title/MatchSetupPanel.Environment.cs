@@ -17,8 +17,8 @@ public sealed partial class MatchSetupPanel
 {
     [Export] private MatchDropdownRow _environmentRow = null!;
 
-    /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to, and whether the Map keeps places free for Map events and Traders, and for how many Glades.</summary>
-    private (DefinitionId Environment, DefinitionId Mode, bool HasEvents, bool HasTraders, GladeAmount Glades)? _shownEnvironment;
+    /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to, and what the Map keeps places free for: Map events, Traders and Glades.</summary>
+    private (DefinitionId Environment, DefinitionId Mode, MapEventSettings Events, bool HasTraders, GladeAmount Glades, GladeDangers Dangers)? _shownEnvironment;
     private MapGenerationRules? _mapRules;
 
     public MatchDropdownRow EnvironmentRow => _environmentRow;
@@ -34,7 +34,7 @@ public sealed partial class MatchSetupPanel
     {
         _environmentRow.Select(MatchConfig.AvailableEnvironments.ToList().FindIndex(environment => environment.Id == Settings.Environment.Value));
         EconomySettings economy = Settings.PlayedEconomy;
-        (DefinitionId, DefinitionId, bool, bool, GladeAmount) shown = (Settings.Environment, Settings.Mode, economy.Events.Pace != EventPace.Off, economy.HasTraders, Settings.PlayedGlades);
+        (DefinitionId, DefinitionId, MapEventSettings, bool, GladeAmount, GladeDangers) shown = (Settings.Environment, Settings.Mode, economy.Events, economy.HasTraders, Settings.PlayedGlades, Settings.PlayedGladeDangers);
         if (_shownEnvironment == shown)
         {
             return;
@@ -47,6 +47,7 @@ public sealed partial class MatchSetupPanel
         config.Mode = Settings.Mode;
         config.Economy = economy;
         config.Glades = Settings.PlayedGlades;
+        config.GladeDangers = Settings.PlayedGladeDangers;
         IReadOnlyList<RawResourceDefinition> rawResources = config.PlayedRawResources;
         _environmentRow.SetDescriptions(index => MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode));
         _mapRules = MapGenerationRules.FromConfig(config);

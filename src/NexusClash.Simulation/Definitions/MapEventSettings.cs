@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -47,8 +48,19 @@ public sealed record MapEventSettings
 
     public PeoplesChoice Peoples { get; init; }
 
+    /// <summary>The kinds of event that don't come, a bit for each <see cref="MapEventKind"/>; 0 when all do. See <see cref="LeavesOut"/> and <see cref="WithKind"/>.</summary>
+    public int LeftOutKinds { get; init; }
+
     /// <summary>True when a match can be played with these; what comes over LAN or from a file may not be.</summary>
-    public bool IsSound => Enum.IsDefined(Pace) && Enum.IsDefined(Prizes) && Enum.IsDefined(Peoples);
+    public bool IsSound => Enum.IsDefined(Pace) && Enum.IsDefined(Prizes) && Enum.IsDefined(Peoples) && Enum.GetValues<MapEventKind>().Aggregate(LeftOutKinds, (left, kind) => left & ~BitOf(kind)) == 0;
+
+    /// <summary>True when no event of <paramref name="kind"/> comes.</summary>
+    public bool LeavesOut(MapEventKind kind) => (LeftOutKinds & BitOf(kind)) != 0;
+
+    /// <summary>These settings with events of <paramref name="kind"/>, or without.</summary>
+    public MapEventSettings WithKind(MapEventKind kind, bool comes) => this with { LeftOutKinds = comes ? LeftOutKinds & ~BitOf(kind) : LeftOutKinds | BitOf(kind) };
+
+    private static int BitOf(MapEventKind kind) => 1 << (int)kind;
 
     /// <summary><paramref name="mode"/> as it is played with these settings; the same one when it has no Map events.</summary>
     public MatchModeRecord Apply(MatchModeRecord mode)
@@ -70,9 +82,10 @@ public sealed record MapEventSettings
             EventPrizes.Large => events.LargePrizePerMille,
             _ => 1000,
         };
+        MapEventsRecord kept = events.Without(LeavesOut);
         return mode with
         {
-            Events = events with
+            Events = kept with
             {
                 Times = Pace switch
                 {
@@ -87,7 +100,7 @@ public sealed record MapEventSettings
                     PeoplesChoice.LiveHere when events.Peoples is PeoplesRecord peoples => peoples with { Victory = null },
                     _ => events.Peoples,
                 },
-                Catalogue = [.. System.Linq.Enumerable.Select(events.Catalogue, each => each.WithPrize(prize))],
+                Catalogue = [.. kept.Catalogue.Select(each => each.WithPrize(prize))],
             },
         };
     }

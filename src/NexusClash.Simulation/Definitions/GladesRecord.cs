@@ -24,6 +24,19 @@ public enum GladeAmount
     Many = 3,
 }
 
+/// <summary>How dangerous the Glades of a Map may be. Saved and sent: append only.</summary>
+public enum GladeDangers
+{
+    /// <summary>All there are in the mode.</summary>
+    All = 0,
+
+    /// <summary>None that changes something for everybody when it is opened.</summary>
+    NoForbidden = 1,
+
+    /// <summary>None that starts a clock or lets a creature out.</summary>
+    OnlyQuiet = 2,
+}
+
 /// <summary>
 /// The Glades of a Match mode: where they are, what grows round them, what can be inside, and how they are answered: from a <see cref="Camp"/> or by <see cref="Survey"/> parties, one of the two. A mode without it has
 /// no Glades, and holds and walks nothing of them.
@@ -55,6 +68,9 @@ public sealed record GladesRecord
     public GladeRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Glade \"{id}\".", nameof(id));
 
     public GladeCoverRecord GetCover(DefinitionId id) => Covers.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Glade Cover \"{id}\".", nameof(id));
+
+    /// <summary>The thing <paramref name="id"/> that comes out of one of them; null when none does.</summary>
+    public BurdenRecord? FindBurden(DefinitionId id) => Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Burdens).FirstOrDefault(burden => burden.Id == id);
 
     /// <summary>The card <paramref name="id"/> that a Choice plays; null when none does.</summary>
     public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards).FirstOrDefault(card => card.Id == id);
@@ -93,11 +109,19 @@ public sealed record GladesRecord
         _ => this,
     };
 
-    /// <summary><paramref name="mode"/> as it is played with <paramref name="amount"/> of its Glades.</summary>
-    public static MatchModeRecord Apply(MatchModeRecord mode, GladeAmount amount)
+    /// <summary>The same with none that is more dangerous than <paramref name="dangers"/> allows.</summary>
+    public GladesRecord With(GladeDangers dangers) => dangers switch
+    {
+        GladeDangers.NoForbidden => this with { Sets = [.. Sets.Where(set => set.Danger < GladeDanger.Forbidden)] },
+        GladeDangers.OnlyQuiet => this with { Sets = [.. Sets.Where(set => set.Danger == GladeDanger.Quiet)] },
+        _ => this,
+    };
+
+    /// <summary><paramref name="mode"/> as it is played with <paramref name="amount"/> of its Glades, none more dangerous than <paramref name="dangers"/> allows.</summary>
+    public static MatchModeRecord Apply(MatchModeRecord mode, GladeAmount amount, GladeDangers dangers)
     {
         ArgumentNullException.ThrowIfNull(mode);
-        return mode.Glades is not GladesRecord glades || amount == GladeAmount.Normal ? mode : mode with { Glades = glades.With(amount) };
+        return mode.Glades is not GladesRecord glades || (amount == GladeAmount.Normal && dangers == GladeDangers.All) ? mode : mode with { Glades = glades.With(amount)?.With(dangers) };
     }
 }
 
