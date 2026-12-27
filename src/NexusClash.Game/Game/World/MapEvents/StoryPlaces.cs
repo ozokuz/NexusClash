@@ -55,6 +55,16 @@ public sealed partial class StoryPlaces : Node3D
                 Lay(_crownScene, _crowns, hq.Id, hq.Position.ToGodot() + _crownPlace);
             }
         }
+        else if (_crowns.Count > 0)
+        {
+            // Somebody went back in a Replay.
+            foreach (Node3D crown in _crowns.Values)
+            {
+                crown.QueueFree();
+            }
+
+            _crowns.Clear();
+        }
     }
 
     private void DrawPlots(StoryView? story)

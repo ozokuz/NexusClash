@@ -234,6 +234,24 @@ public sealed class HeirTests
         Assert.True(TestMatches.RunUntil(match, () => match.CurrentEvent != null, 700f), "Nobody ever came again.");
     }
 
+    /// <summary>A Cart takes what lies there, and three Planks are one title and a half.</summary>
+    [Fact]
+    public void CartsBringTheShopWholePricesOnly()
+    {
+        Match match = Begin(isReal: true);
+        match.StageStory(new("shop"), Orange, TestLongEvents.Middle);
+        Reach(match, "shop");
+        EntityId depot = TestLongEvents.Depot(match, Cyan, new Vector3(-16f, 0f, 4f), new GoodAmount(_clothes, 3));
+        TestColonies.Empty(match, match.Buildings.Single(building => building.Side == Cyan && building.Id != depot).Id);
+        match.StageRoad(RoadKind.Dirt, TestRoads.CellOf(match, new Vector3(-13.5f, 0f, 4.5f)), TestRoads.CellOf(match, new Vector3(1.5f, 0f, 4.5f)));
+        match.AddCart(Cyan, depot);
+        TestColonies.WorkerBeside(match, depot, new Vector3(0f, 0f, 3f));
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.CartsToEvent(Cyan, TestLongEvents.IdOf(match), _clothes, 1)).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => Told(match).Sides[(int)Cyan].Titles > 0, 50f), "It brought nothing.");
+        TestLongEvents.Run(match, 5f);
+        Assert.Equal((1, 1), (Told(match).Sides[(int)Cyan].Titles, HeldBy(match, Cyan, _clothes)));
+    }
+
     private static int MoodOf(Match match) => match.MoodCausesOf(Cyan).Count(cause => cause.Kind == MoodCauseKind.Title);
 
     [Fact]
