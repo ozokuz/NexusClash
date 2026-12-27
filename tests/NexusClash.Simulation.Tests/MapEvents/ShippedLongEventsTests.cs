@@ -51,6 +51,18 @@ public sealed class ShippedLongEventsTests
         Assert.False(match.Outcome.IsOver);
     }
 
+    /// <summary>The Colossus and the dam stay where they are for the rest of the match. In a free-for-all the common ground has the only place that is as far from everybody, so they are in nobody's deck.</summary>
+    [Fact]
+    public void AnEventWithoutThePlaceItNeedsIsNotInTheDeck()
+    {
+        Match match = ScenarioBuilder.OnGeneratedMap(5, MatchFormat.FreeForAllFour).InMode(_mode).InWorld(LargeLongMatch.Forest).Build().Match;
+        MapEventRecord[] own = [.. match.Definitions.ModeOrDefault(_mode).Events!.Catalogue.Where(each => each.Use != null && match.GroundsForEvents.All(ground => ground.Use != each.Use))];
+
+        Assert.NotEmpty(own);
+        Assert.NotEmpty(match.EventDeck);
+        Assert.Empty(match.EventDeck.Intersect(own));
+    }
+
     /// <summary>On two Maps where the place at the right distance lies on ground that nothing leads to.</summary>
     [Theory]
     [InlineData(20)]
