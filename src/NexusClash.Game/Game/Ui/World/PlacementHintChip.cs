@@ -43,7 +43,7 @@ public sealed partial class PlacementHintChip : Node
     public string BuildingName => _buildingName;
     public string ActionText => _detailLabel.Text.Length > 0 ? $"{_actionLabel.Text} · {_detailLabel.Text}" : _actionLabel.Text;
     public Color ActionColor => _actionLabel != null ? _actionLabel.GetThemeColor("font_color") : Colors.Transparent;
-    public string PlainText => $"Placing {_buildingName} · {ActionText} · {_firstKeyLabel.Text} {_firstKeyMeaningLabel.Text} · Esc cancel";
+    public string PlainText => $"Placing {_buildingName} · {ActionText} · {_firstKeyLabel.Text} {_firstKeyMeaningLabel.Text} · {FixedInputs.Escape} cancel";
 
     /// <summary>Adds the authored placement hint chip (placement_hint_chip.tscn), hidden.</summary>
     public static PlacementHintChip Create(Node parent, string name = "PlacementHint")
@@ -101,7 +101,7 @@ public sealed partial class PlacementHintChip : Node
     public void ShowCartTool(string tool, string how, string effect)
     {
         ShowRoad(tool, string.Empty, effect);
-        ShowFirstKey("RMB", "put it down");
+        ShowFirstKey(FixedInputs.RightClick, "put it down");
         UiKit.SetText(_actionLabel, how);
     }
 

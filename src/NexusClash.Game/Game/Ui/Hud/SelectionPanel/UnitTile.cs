@@ -52,7 +52,7 @@ public sealed partial class UnitTile : Button
         UiKit.AddTooltip(this, () => new TooltipContent
         {
             Title = _unitName,
-            Body = $"Click to select only this Unit.\n{ControlBindings.Current.Label(GameActions.AddModifier)}+click to remove it from the selection."
+            Body = $"Click to select only this Unit.{(ControlBindings.Current.Label(GameActions.AddModifier) is { Length: > 0 } key ? $"\n{key}+click to remove it from the selection." : string.Empty)}"
         });
     }
 

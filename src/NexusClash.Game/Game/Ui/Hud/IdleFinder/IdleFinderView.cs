@@ -71,7 +71,9 @@ public sealed partial class IdleFinderView : Node
     private static TooltipContent TooltipFor(UnitDefinition unit)
     {
         string hotkey = ControlBindings.Current.Label(GameActions.FindIdleUnits);
-        string keys = hotkey.Length > 0 ? $" {hotkey} jumps to the next Idle Unit; {ControlBindings.Current.Label(GameActions.AddModifier)}+{hotkey} selects all." : string.Empty;
+        string add = ControlBindings.Current.Label(GameActions.AddModifier);
+        string all = add.Length > 0 ? $"; {add}+{hotkey} selects all" : string.Empty;
+        string keys = hotkey.Length > 0 ? $" {hotkey} jumps to the next Idle Unit{all}." : string.Empty;
         return new TooltipContent { Title = $"Idle {unit.DisplayName}s", Hotkey = hotkey, Body = $"Click to select them.{keys}" };
     }
 

@@ -129,7 +129,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         UiKit.AddTooltip(_hudPauseButton, new TooltipContent
         {
             Title = "Pause",
-            Hotkey = "Esc",
+            Hotkey = FixedInputs.Escape,
             Body = "Pause the match, restart or quit to the title."
         });
         UiKit.AddTooltip(_hudControlsButton, () => new TooltipContent

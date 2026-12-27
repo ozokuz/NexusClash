@@ -24,7 +24,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>"Alt+right-click to rob the Sawmill" for what is under the cursor; empty when nobody selected can or it is no enemy's.</summary>
     public string RaidHintFor(Node? hitNode, Vector3 hitPoint) =>
         ActiveMatch is { HasMatchEnded: false } && TryFindRaidTarget(hitNode, hitPoint, out _, out string name, out _) && ThievesOf(queued: false, orRaiders: true).Count > 0
-            ? TakesCart(hitNode, queued: false) ? $"{OtherClick} to take the Cart" : $"{OtherClick} to rob the {name}"
+            ? TakesCart(hitNode, queued: false) ? OtherClickTo("take the Cart") : OtherClickTo($"rob the {name}")
             : string.Empty;
 
     /// <summary>Takes Alt with a right-click as an Order to rob what was clicked; false when that is nothing to rob or nobody selected can.</summary>

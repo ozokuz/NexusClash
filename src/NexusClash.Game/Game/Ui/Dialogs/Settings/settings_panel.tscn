@@ -142,7 +142,7 @@ custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MarketLineEdit"
-placeholder_text = "Search by name, or by key such as Q or Space"
+placeholder_text = "Search by name or by key"
 max_length = 40
 clear_button_enabled = true
 

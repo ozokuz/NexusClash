@@ -11,6 +11,9 @@ public sealed partial class UiHotkeyBadge : PanelContainer
 {
     [Export] private Label _label = null!;
 
+    /// <summary>The id of the action whose key it shows, for a cap that a scene has; empty when code says what it shows.</summary>
+    [Export] private string _actionId = string.Empty;
+
     private GameAction? _action;
     private ControlBindings? _bindings;
 
@@ -22,6 +25,7 @@ public sealed partial class UiHotkeyBadge : PanelContainer
         set
         {
             _action = null;
+            _actionId = string.Empty;
             ShowText(value ?? string.Empty);
         }
     }
@@ -38,6 +42,7 @@ public sealed partial class UiHotkeyBadge : PanelContainer
     {
         _bindings = ControlBindings.Current;
         _bindings.Changed += ShowActionAgain;
+        _action ??= GameActions.Find(_actionId);
         ShowActionAgain();
     }
 

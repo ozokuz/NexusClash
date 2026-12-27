@@ -108,6 +108,9 @@ public static class GameActions
     /// <summary>Every action, section by section.</summary>
     public static IReadOnlyList<GameAction> All => _all;
 
+    /// <summary>The action with the <paramref name="id"/>; none when there is no such one.</summary>
+    public static GameAction? Find(string id) => _all.Find(action => action.Id == id);
+
     /// <summary>The action that uses the Hero's ability in <paramref name="slot"/>; none for a Passive one.</summary>
     public static GameAction? OfAbility(AbilitySlot slot) => slot switch
     {

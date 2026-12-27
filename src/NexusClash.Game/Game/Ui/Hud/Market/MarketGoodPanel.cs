@@ -21,7 +21,7 @@ public sealed partial class MarketGoodPanel : Node
     public const int Few = 1;
     public const int Many = 10;
 
-    private const string TraderKeys = "Up/Down: Good.  Left/Right: sell, buy 1 (Shift: 10).  Enter: lines.  Esc: leave.";
+    private const string TraderKeys = "Up/Down: Good.  Left/Right: sell, buy 1, {key:modifier_add} 10.  Enter: lines.  Esc: leave.";
     private const string SpectatorKeys = "Up/Down: Good.  Esc: leave.";
 
     [Export] private Control _panel = null!;
@@ -42,7 +42,7 @@ public sealed partial class MarketGoodPanel : Node
     [Export] private MarketLineRow _sellLine = null!;
     [Export] private MarketLineRow _buyLine = null!;
     [Export] private Label _sideLines = null!;
-    [Export] private Label _keys = null!;
+    [Export] private UiKeyedText _keys = null!;
     [Export] private BrokerRow _broker = null!;
 
     private DefinitionId? _good;
@@ -177,7 +177,7 @@ public sealed partial class MarketGoodPanel : Node
         _broker.ShowGood(good);
         ShowSends(good);
         UiKit.SetActive(_keys, hasKeys);
-        UiKit.SetText(_keys, good.IsOwn ? TraderKeys : SpectatorKeys);
+        _keys.Source = good.IsOwn ? TraderKeys : SpectatorKeys;
         if (good.IsOwn && good.Sides.Count > 0)
         {
             ShowOwn(good, good.Sides[0]);

@@ -89,6 +89,18 @@ BINDING_FILES = {
     for name in ("Binding", "ControlBindings", "GameActions", "KeyboardLayout")
 }
 """The table of actions and what reads the devices for it: the only files that name any input."""
+KEY_NAME_RE = re.compile(
+    r"\b(?:WASD|Ctrl|Alt|F(?:[1-9]|1[0-2]))\b|\b(?:[Mm]iddle|[Ss]ide) mouse\b|\bMMB\b"
+    r"|\bShift\s?[+-]|\b(?:[Pp]ress|[Hh]old|[Tt]ap|[Uu]se)\s(?:the\s)?(?:[A-Z]|Shift|Space|Tab|Home)\b(?!')"
+    r"|^(?:[A-Z]|Shift|Space|Home)$|\s\((?:[B-HJ-Z]|Shift|Space|Tab|Home)\)"
+)
+"""A key that the player can rebind, written out in a text."""
+CODE_TEXT_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+AUTHORED_TEXT_RE = re.compile(
+    r"^(?:text|placeholder_text|tooltip_text|\w*(?:Text|Description|Body|Hint|Answer))"
+    r' = (?:Array\[String\]\(\[|PackedStringArray\()?"((?:[^"\\]|\\.)*)"',
+    re.MULTILINE,
+)
 SLOW_STAGE_SECONDS = 120
 STAMPS_DIR = "nexusclash-check-stamps"
 """The folder under the git common directory holding one `<tree>.json` stamp per passing run."""
@@ -374,6 +386,37 @@ def check_raw_input(relative_paths: list[str]) -> bool:
     return passed
 
 
+def check_key_names(relative_paths: list[str]) -> bool:
+    """Keep the names of keys out of what the player reads: they are wrong once one is rebound."""
+    print("Checking that no text names a key by hand", flush=True)
+    passed = True
+    for relative_path in relative_paths:
+        path = ROOT / relative_path
+        is_code = relative_path.endswith(".cs")
+        if (
+            not relative_path.startswith(f"{_GAME}/")
+            or not (is_code or relative_path.endswith((".tscn", ".tres")))
+            or relative_path in BINDING_FILES
+            or not path.is_file()
+        ):
+            continue
+        content = path.read_text(encoding="utf-8")
+        for text in (CODE_TEXT_RE if is_code else AUTHORED_TEXT_RE).finditer(content):
+            line_start = content.rfind("\n", 0, text.start()) + 1
+            if is_code and "//" in content[line_start : text.start()]:
+                continue
+            # A lone letter in code is a name or a format, not a key cap.
+            name = KEY_NAME_RE.search(text[1])
+            if name and not (is_code and len(text[1]) == 1):
+                lineno = content.count("\n", 0, text.start()) + 1
+                print(
+                    f"{relative_path}:{lineno}: '{name.group(0)}' names a key; write "
+                    "{key:<id of its action>} and show it with UiKeyedText or KeyText.Fill"
+                )
+                passed = False
+    return passed
+
+
 def build_test_projects(godot_tests: bool) -> bool:
     """Build what the later stages test, one project after another: they share their obj folders."""
     commands = build_commands("all" if godot_tests else "simulation")
@@ -584,6 +627,10 @@ def main() -> int:
         (
             "raw input",
             lambda: check_raw_input(relative_paths) if relative_paths is not None else False,
+        ),
+        (
+            "key names",
+            lambda: check_key_names(relative_paths) if relative_paths is not None else False,
         ),
         ("shipped numbers", lambda: check_shipped_data(ROOT)),
     ]

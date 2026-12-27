@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_line_row.tscn" id="line"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Market/BrokerRow.cs" id="broker"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
 
 [node name="MarketGoodPanel" instance=ExtResource("panel")]
 visible = false
@@ -202,10 +203,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
 
-[node name="Keys" type="Label" parent="Margin/Content"]
+[node name="Keys" type="RichTextLabel" parent="Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"SmallMutedLabel"
+theme_type_variation = &"KeyedTextSmall"
+script = ExtResource("keyed")
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_slip", "_sellLine", "_buyLine", "_sideLines", "_keys", "_broker", "_sends", "_sendFew", "_sendMany", "_sendTo")]
 script = ExtResource("good")

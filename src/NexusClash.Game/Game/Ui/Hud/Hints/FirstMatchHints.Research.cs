@@ -31,7 +31,7 @@ public sealed partial class FirstMatchHints
             {
                 string goods = GoodsOf(tree[study.Technology]);
                 Explain(Study, "Your first study",
-                    $"The crew of your {BuildingNameOf(view, study.Building)} learns {_match.Config.TechnologyNameOf(tree[study.Technology].Id)} bit by bit.{goods} {ControlBindings.Current.Label(GameActions.ToggleResearch)} opens the tree, where you also say what comes next. The notes lie in that building: if you lose it, you lose them.");
+                    $"The crew of your {BuildingNameOf(view, study.Building)} learns {_match.Config.TechnologyNameOf(tree[study.Technology].Id)} bit by bit.{goods} Press {KeyText.Of(GameActions.ToggleResearch)} for the tree, where you also say what comes next. The notes lie in that building: if you lose it, you lose them.");
             }
         }
 

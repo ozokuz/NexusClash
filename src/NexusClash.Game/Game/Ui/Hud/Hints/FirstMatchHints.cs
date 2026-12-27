@@ -36,7 +36,7 @@ public sealed partial class FirstMatchHints : Node
 
     [Export] private UiPanel _panel = null!;
     [Export] private Label _title = null!;
-    [Export] private Label _text = null!;
+    [Export] private UiKeyedText _text = null!;
     [Export] private UiButton _close = null!;
 
     private readonly Queue<(string Title, string Text)> _waiting = new();
@@ -48,7 +48,7 @@ public sealed partial class FirstMatchHints : Node
     public UiButton CloseButton => _close;
     public bool IsVisible => _panel.Visible;
     public string Title => IsVisible ? _title.Text : string.Empty;
-    public string Text => IsVisible ? _text.Text : string.Empty;
+    public string Text => IsVisible ? _text.PlainText : string.Empty;
 
     private EconomyRecord? Economy => _match?.Definitions?.ModeOrDefault(_match.Config.Mode).Economy;
 
@@ -149,7 +149,7 @@ public sealed partial class FirstMatchHints : Node
         if (news is AuctionOpened && _match!.ControlledSeat != null)
         {
             Explain(Auction, "The first auction",
-                $"Everybody bids for the same lot, and {ControlBindings.Current.Label(GameActions.Bid)} bids for you. Only the winner pays. A Patent is a rule that holds for its owner alone.");
+                $"Everybody bids for the same lot: press {KeyText.Of(GameActions.Bid)} to bid. Only the winner pays. A Patent is a rule that holds for its owner alone.");
         }
     }
 
@@ -218,7 +218,7 @@ public sealed partial class FirstMatchHints : Node
         if (isMore)
         {
             UiKit.SetText(_title, hint.Title);
-            UiKit.SetText(_text, hint.Text);
+            _text.Source = hint.Text;
             _secondsLeft = DurationSeconds;
         }
 

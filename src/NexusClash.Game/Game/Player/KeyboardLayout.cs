@@ -21,7 +21,7 @@ public static class KeyboardLayout
         return printed switch
         {
             Key.None => string.Empty,
-            Key.Escape => "Esc",
+            Key.Escape => FixedInputs.Escape,
             Key.Space => "Space",
             < Key.Special => char.ConvertFromUtf32((int)printed).ToUpperInvariant(),
             _ => OS.GetKeycodeString(printed).Replace("Kp ", "Num "),

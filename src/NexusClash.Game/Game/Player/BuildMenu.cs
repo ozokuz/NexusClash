@@ -87,7 +87,7 @@ public sealed class BuildMenu
         {
             if (keys.OpenPage != null)
             {
-                labels.Add("Esc");
+                labels.Add(FixedInputs.Escape);
             }
 
             labels.Add(ControlBindings.Current.Label(PageAction(page)));
