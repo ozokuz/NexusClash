@@ -5,10 +5,9 @@ game's camera sees roofs and, at the start of a match, backs, so each has its ow
 cog with a head on it, a gantry over a line of Robots, a furnace, a row of shells.
 """
 
-import bmesh
-import bpy
-from build_models import C, COLORS, GLOW, PI, SN, ball, box, circle, cone, limb, mat, model, path, ring
+from build_models import C, COLORS, GLOW, PI, SN, ball, box, circle, cone, limb, model, path, ring
 from mathutils import Vector
+from shared_parts import extrude, solid
 
 # These are final: build_models.py has muted its own already.
 COLORS.update({
@@ -20,28 +19,6 @@ GLOW.update({"lamp_pale": "bfb08a", "glow_pale": "bfb08a", "lamp_amber": "e8871c
 
 
 # --- Parts
-def solid(m, near, far):
-    """A solid between two outlines of as many points. The game draws only the outside of a face, so all are turned out."""
-    n = len(near)
-    faces = [tuple(range(n)), tuple(range(n, 2 * n))]
-    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    me = bpy.data.meshes.new("solid")
-    me.from_pydata([Vector(p) for p in (*near, *far)], [], faces)
-    whole = bmesh.new()
-    whole.from_mesh(me)
-    bmesh.ops.recalc_face_normals(whole, faces=whole.faces)
-    whole.to_mesh(me)
-    whole.free()
-    o = bpy.data.objects.new("solid", me)
-    bpy.context.scene.collection.objects.link(o)
-    me.materials.append(mat(m))
-
-
-def extrude(m, outline, x0, x1):
-    """A solid with the outline [(y, z), ...] between x0 and x1."""
-    solid(m, *([(x, y, z) for y, z in outline] for x in (x0, x1)))
-
-
 def vault(m, x, z, r, y0, y1, n=8):
     """Half a barrel that lies along y."""
     arc = [(x + r * C(i * PI / n), z + r * SN(i * PI / n)) for i in range(n + 1)]

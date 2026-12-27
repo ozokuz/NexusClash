@@ -12,15 +12,12 @@ import random
 
 import build_models
 from build_models import C, COLORS, GLOW, PI, SN, ball, box, cone, limb, ring, shard
-from roster_clankers import extrude, solid
-from roster_colony import grounded
-from roster_elarans import framed, pennant, slates
-from roster_logistics import at
-
-build_models.MODELS.clear()  # Those files keep their own models.
+from shared_parts import HOUSE_COLORS, at, extrude, framed, grounded, pennant, slates, solid
 
 # These are final: build_models.py has muted its own already.
+COLORS.update(HOUSE_COLORS)
 COLORS.update({
+    "platedark": "565e65", "brass": "a07c3a", "firebrick": "6b483b",
     "ore": "7d5a3a", "oregleam": "a9804a", "rockdark": "4b4a49", "bark": "57402e", "logend": "a88a5c", "cut": "8d7049",
     "crystal": "7752ab", "crystallight": "9678c2", "crystaldeep": "553a86", "ground": "5c5243", "earth": "57483a", "sod": "4f5a3a",
     "sodlight": "5f6a44", "pole": "9a7f4e", "board": "7f6741", "goods": "b8a684", "shingle": "464c55", "feather": "2a2c33",

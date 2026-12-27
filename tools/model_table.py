@@ -574,7 +574,9 @@ MODELS: tuple[Model, ...] = (
     building("research_observatory_dome", "Entities/Buildings/Observatory/dome", 3),
     prop("research_observatory_shutter", "Entities/Buildings/Observatory/shutter", widest=2.6),
     prop("research_observatory_telescope", "Entities/Buildings/Observatory/telescope", widest=2.6),
-    building("research_field_laboratory", "Entities/Buildings/FieldLaboratory/field_laboratory", 2),
+    building(
+        "research_field_laboratory", "Entities/Buildings/FieldLaboratory/field_laboratory", 2
+    ),
     building(
         "research_field_laboratory_packed",
         "Entities/Buildings/FieldLaboratory/field_laboratory_packed",

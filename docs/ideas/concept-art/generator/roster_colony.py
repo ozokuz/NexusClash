@@ -9,18 +9,19 @@ above its origin, as every model stands on the ground, and its scene lowers it b
 
 import math
 
-import bpy
 import build_models
 from build_models import COLORS, GLOW, PI
 
 _others = dict(build_models.MODELS)
 from roster_logistics import (  # noqa: E402
-    P, _barrel, _chimney_top, _crate, _sack, at, ball, box, cone, limb, path, prism, ring, roof, surface,
+    P, _barrel, _crate, _sack, at, ball, box, cone, limb, path, prism, ring, roof, surface,
 )
+from shared_parts import grounded  # noqa: E402
 
 # The parts above came with models of their own, which stay in logistics.blend.
 build_models.MODELS.clear()
 build_models.MODELS.update(_others)
+
 shard = P["shard"]
 
 GLOW["lamp_calm"] = "6fd6a4"
@@ -48,18 +49,6 @@ def band(x, y, z, d, h, over, wide=0.4, t=0.08, along="x"):
         for s in (1, -1):
             box("side_color", (0, -s * (length / 2) * math.cos(a), h - (length / 2) * math.sin(a) + t),
                 (wide, length, t), rot=(s * a, 0, 0))
-
-
-def grounded(make):
-    """Keeps a model that hangs above the ground at its height: build() sets the lowest point on the ground."""
-    def made():
-        before = set(bpy.data.objects)
-        make()
-        m = next(o for o in bpy.data.objects if o not in before).data.materials[0].name
-        surface(m, [(0, 0, 0), (0.002, 0, 0), (0, 0.002, 0)], [(0, 1, 2)])
-
-    made.__name__ = make.__name__
-    return made
 
 
 PIN = 0.5
