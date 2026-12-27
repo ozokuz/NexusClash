@@ -52,11 +52,13 @@ public sealed class LandDecorationTests
         LandPiece[] byHq = [.. land.Shown.Where(piece => piece.Position.DistanceTo(hq) is > 7f and < 14f).OrderBy(piece => piece.Position.DistanceTo(hq))];
         LandPiece underRoad = byHq[0];
         LandPiece underBuilding = byHq.First(piece => piece.Position.DistanceTo(underRoad.Position) > 5f);
-        EntityId tower = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("defense_tower"), underBuilding.Position);
+        var tower = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("watchtower"), underBuilding.Position);
         BuildGrid.For(match.StartSettings()).TryCellAt(underRoad.Position.ToNumerics(), out int x, out int z);
         MatchStaging.AddRoad(match, RoadKind.Dirt, (x, z), (x, z));
-        match.RunTicks(1);
+        // A Team notices a new road within a second.
+        match.RunTicks(30);
 
+        AssertThat(match.LastView!.Roads!.At(x, z).Kind).IsEqual(RoadKind.Dirt);
         AssertClear(land, match);
         AssertThat(land.Shown.Contains(underRoad)).IsFalse();
         AssertThat(land.Shown.Contains(underBuilding)).IsFalse();
