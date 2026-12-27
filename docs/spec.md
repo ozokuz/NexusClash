@@ -497,7 +497,7 @@ A match can hold **neutral** Units and buildings, which belong to no Side. They 
 
 Each neutral Unit follows one goal: it stands at a post, walks a route, wanders, guards a place, flees from who comes near, carries Goods that it drops when it dies, or attacks only who attacks it. A click on it says which. No Unit attacks what is neutral by itself until that attacks its Team, but an attack Order always may.
 
-What they decide at random comes from an Event seed. It is drawn anew for each match and kept secret until the Replay, so a known Map seed gives nothing away. No Match mode places any neutral Units yet.
+What they decide at random comes from an Event seed. It is drawn anew for each match and kept secret until the Replay, so a known Map seed gives nothing away. They come out of Glades and with Map events, and peoples are neutral too ([Glades, Map events and peoples](#glades-map-events-and-peoples)).
 
 ## Defeat and victory
 
@@ -537,7 +537,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 ## Short Economy
 
-Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: some of the Patents, Glades, Map events and the Trader's chair.
+Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: some of the Patents and the Trader's chair. Glades and Map events have [a section of their own](#glades-map-events-and-peoples).
 
 The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its Bots in `short_economy_bots.tres`, and are still being tuned.
 
@@ -620,8 +620,25 @@ What the technologies bring:
 | Industry | **Swing Crews:** one crew, or one supply of power, for two workshops close together. **Second Seam:** Deep Pits in used-up Deposits. **Blasting Powder:** blows up rocks. **Wind and Water** or **Boiler Houses:** drives without wires, from the Great Wheel or from fire. **Standard Patterns** or **Master Works:** cheap copies that share their faults, or one slow workshop of a type with twice the pieces. **Everburning Furnace:** Metal, Glass and Steel at once, as long as its fuel never stops. |
 | Logistics | **Waystations:** roadside shelves between haulers. **Rough Tracks:** free ways for Carts. **Cliff Hoists**, and then **Cargo Balloons** or **Buried Pipes:** Goods without roads. **Convoys** or **Every Hand Carries:** Carts that leave together, or Workers who take small loads along. **Common Store:** shared by all buildings around it. **Rush Order:** everybody serves one building, once in each Weather cycle. |
 | Survival | **Ration Cards:** short, normal or a feast. **Storm Cellars:** places under a building, shut until the Storm is over. **Storm Catchers** or **Lee Walls:** power and Water out of the Storm, or a strip that it leaves alone. A place that a Storm Pole draws Lightning to has nothing to be studied. **Stretcher Teams:** Units at zero health lie wounded until a Worker carries them to a bed. **Storm Harvest:** fields of stormweed that grow only out in a Storm and rot soon after it. **Great Dome:** a roof of glass under which there is no Storm, while it has power and is whole enough. **Weather Engine:** brings the next Storm on, holds it back or makes it worse in one half of the Map, once for each Storm. |
-| Exploration | **Field Camps:** shelter anywhere that packs up again. **Sounding Line:** hears buried Deposits and digs one open. **Daughter Colony:** a second HQ with a Tier and Needs of its own, where one closed way of a fork can be open. Read the Edge, Careful Hands and Crowbars are ready but shown to nobody until there are Glades. |
+| Exploration | **Field Camps:** shelter anywhere that packs up again. **Sounding Line:** hears buried Deposits and digs one open. **Daughter Colony:** a second HQ with a Tier and Needs of its own, where one closed way of a fork can be open. With Glades in the match also **Read the Edge**, **Careful Hands**, **Crowbars**, **Tame Guardians** and **Waking the Ruins**: to learn at the edge what is inside, to take a second Choice slowly, to break one open for a part of its reward, to keep what guards one, and to build where one was emptied. |
 | Statecraft | **Standing Contracts:** Goods promised before the next Storm, half paid at once. **Border Stones:** a line that tells who crosses it. **Standing Army** or **Citizen Levy:** fighters with a post, each at a spot of its own, or all Workers at home as fighters for two minutes, once in each Weather cycle. Those who shoot start with nothing loaded and take shots from a store; what is left goes back. **Paid Ears:** tell what lies, is made and is studied in a rival's building, until they are found. **Letters of Marque:** fighters drive an enemy Cart home with its load. **Free Port:** a Market Post where any two others trade in peace, for a part of it. **The Assembly:** all Sides vote on one law until the next Storm; whoever breaks it is named to all. |
+
+## Glades, Map events and peoples
+
+Short Economy and Long Combined put questions on the Map that every Side may answer or leave alone. The ideas pages explain each one: [Glades](ideas/modes/glades.md) and [Map events](ideas/modes/map-events.md). What they are and cost is in `Game/Glades/`, `Game/MapEvents/` and `Game/Peoples/`.
+
+- **Nothing is rolled on a click.** The Event seed decides before the match what is in the Glades, which events come and in which order. A panel shows each cost, time and result before a Side answers.
+- **Glades:** a Cover of trees, rocks, salt or an old wall closes a place off. White stones at its edge say how dangerous it is: Quiet, Perilous or Forbidden. A Worker who listens there hears a sign, which hints at the contents and never lies. Every Side has as many near its HQ as the others.
+- **Glades in Long Combined:** Workers cut a lane, which is open to everybody, and a Side pitches a Camp inside. Its crew works for one Choice with the Goods brought to it, and the first full bar wins. An open Perilous or Forbidden Glade has a clock, and something happens when it runs out. Everybody hears who opens a Forbidden one. Relics, Ruins and creatures out of a Glade change a rule for a Side or for all near them.
+- **Glades in Short Economy:** they are called one after the other. Each Side may send one party with a loaded cart, which nobody can attack. The first two to arrive choose in that order and pay with what is in the cart.
+- **Map events:** one at a time, on ground that is as far for each Side. A Rumour says what comes and where, to all but the Team that did best at the last one. The Call begins it and the Close pays. In Long Combined the Rumour comes in the Storm and the Call with the Calm after it. Some events are a Story in three parts. The Events button lists what can come, but not when.
+- **Peoples (Long Combined):** up to three have a settlement on the Map. Whoever does what they want in each Weather cycle is liked, and the Side they like best has its Flag and their gift. A Worker with a gift can stay with them as an Envoy and ask favours.
+- **Renown (Long Combined):** Map events and Flags bring it. Whoever has enough of it, and more than everybody else, for a whole Weather cycle wins the match.
+- **Settings:** the Host chooses how many Glades there are (Off, Few, Normal, Many) and how dangerous they may be (All, No Forbidden, Only Quiet). For Map events they choose how often they come, which kinds, how large the prizes are, whether there are Rumours, and what the peoples are for. All this is part of the Match settings, so Guests and Replays have it.
+- **Event seed:** the Host may type one in. It counts for one match only, as everybody can read it afterwards. A Guest isn't told that one was typed in.
+- **What a Side doesn't know:** contents, signs and who took part reach a player only once their Side has seen or heard them. Cards, sounds, hints and the Field Guide keep to that. The Field Guide says what each sign may mean, but not what is inside.
+- **Hints:** the first white stones, the first called Glade, the first open one, the first Forbidden one, the first Relic, the first Rumour and Call, the first neighbours met, the first envoy and the first Renown are each explained once on a machine.
+- **Sounds:** a Rumour, a Glade that opens, one that wakes, a Forbidden one, news of the neighbours and a Relic each have their own.
 
 ## Player controls
 
