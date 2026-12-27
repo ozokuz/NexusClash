@@ -105,6 +105,9 @@ public sealed class WildsHintTests
     private void Begin(DefinitionId mode, GladeAmount glades = GladeAmount.Normal)
     {
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }, mode) with { Glades = glades });
+
+        // A burning warehouse has no Rumour: with this seed another event comes first.
+        SceneRoutes.EventSeed = 5;
         Create();
     }
 
