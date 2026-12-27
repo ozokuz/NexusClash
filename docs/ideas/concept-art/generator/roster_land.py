@@ -36,7 +36,8 @@ COLORS.update({
     "scree": "6c6577", "screelight": "857e90", "screedark": "474150",
     "deadwood": "5f4d4c", "deadwoodlight": "75615d",
 })
-GLOW.update({"spire": "8a55f0", "spirelight": "b592ff", "spiredark": "6236c4", "splinterviolet": "a274ff", "splintercyan": "62e0f2"})
+GLOW.update({"spire": "8a55f0", "spirelight": "b592ff", "spiredark": "6236c4", "splinterviolet": "a274ff",
+             "ridgecrystal": "8646f2", "ridgecrystallight": "9f5fff", "ridgecrystaldark": "6a30d8"})
 
 
 def shade(names, rnd, part=None, by_height=True):
@@ -581,23 +582,14 @@ def land_boulder():
     boulder(rnd, (-0.2, -0.32, 0), (0.18, 0.16, 0.12), SCREE)
 
 
-def splinters(seed, name):
+@model(None)
+def land_splinters():
     """Slivers no longer than a hand, lying about: Crystal stands as tall as a tree."""
-    rnd = random.Random(seed)
+    rnd = random.Random(16)
     boulder(rnd, (0, 0, 0), (0.24, 0.2, 0.1), SCREE)
     for i in range(5):
         a = i * 1.3 + rnd.uniform(-0.3, 0.3)
-        shard(name, (C(a) * 0.09, SN(a) * 0.09, 0.03), 0.028, rnd.uniform(0.18, 0.34), rot=(-SN(a) * 0.75, C(a) * 0.75, a), n=4)
-
-
-@model(None)
-def land_splinters_violet():
-    splinters(16, "splinterviolet")
-
-
-@model(None)
-def land_splinters_cyan():
-    splinters(17, "splintercyan")
+        shard("splinterviolet", (C(a) * 0.09, SN(a) * 0.09, 0.03), 0.028, rnd.uniform(0.18, 0.34), rot=(-SN(a) * 0.75, C(a) * 0.75, a), n=4)
 
 
 DEAD = ("deadwoodlight", "deadwood", "petrifieddark")
@@ -613,10 +605,49 @@ def land_fallen_trunk():
     boulder(rnd, (0.2, 0.3, 0), (0.18, 0.15, 0.12), SCREE)
 
 
+# --- Crystal on the ridges round the Mineral Planet ------------------------------------------------------------------------
+
+def column(rnd, at, towards, lean, r, h):
+    """A thick crystal with six sides and a blunt point, broken through the rock: nothing like the thin needles of a Crystal Deposit."""
+    bm = bmesh.new()
+    turn = rnd.uniform(0, 1)
+    rings = []
+    for z, wide in ((-0.3, 0.84), (h * 0.42, 1.0), (h * rnd.uniform(0.72, 0.8), 0.86)):
+        rings.append([bm.verts.new((C(turn + i * PI / 3) * r * wide * (1.06 if i % 2 else 0.94), SN(turn + i * PI / 3) * r * wide * (1.06 if i % 2 else 0.94),
+                                    z + (rnd.uniform(-0.03, 0.03) * h if z > h * 0.5 else 0))) for i in range(6)])
+    tip = bm.verts.new((r * 0.2, r * 0.1, h))
+    for i in range(6):
+        j = (i + 1) % 6
+        for low, high in zip(rings, rings[1:]):
+            bm.faces.new((low[i], low[j], high[j], high[i])).material_index = i % 2 * 2
+        bm.faces.new((rings[-1][i], rings[-1][j], tip)).material_index = i % 2
+    mesh = bpy.data.meshes.new("column")
+    bm.to_mesh(mesh)
+    bm.free()
+    for name in ("ridgecrystallight", "ridgecrystal", "ridgecrystaldark"):
+        mesh.materials.append(mat(name))
+    o = bpy.data.objects.new("column", mesh)
+    bpy.context.collection.objects.link(o)
+    o.location = at
+    o.rotation_euler = (-SN(towards) * lean, C(towards) * lean, 0)
+    return o
+
+
+def ridge_crystal(seed, columns):
+    """Columns out of one break in the rock, with the rock they pushed up round their feet."""
+    rnd = random.Random(seed)
+    for x, y, towards, lean, r, h in columns:
+        column(rnd, (x, y, 0), towards, lean, r, h)
+    for i in range(5):
+        a, s = i * PI * 0.4 + rnd.uniform(-0.2, 0.2), rnd.uniform(1.0, 1.5)
+        crag(rnd, (C(a) * 0.95, SN(a) * 0.95, -0.1), (s, s * 0.9, s * 0.8), turn=a)
+
+
 @model(None)
-def land_dead_stub():
-    rnd = random.Random(19)
-    limb("deadwood", (0, 0, 0), (0.03, 0.02, 0.3), 0.17, 0.13, n=7)
-    shade(DEAD, rnd)
-    boulder(rnd, (0.26, 0.05, 0), (0.18, 0.15, 0.12), SCREE)
-    boulder(rnd, (-0.18, 0.2, 0), (0.12, 0.1, 0.08), SCREE)
+def land_ridge_crystal_tall():
+    ridge_crystal(51, ((0, 0, 0.6, 0.1, 0.68, 5.0), (0.62, 0.35, 0.5, 0.34, 0.46, 3.1), (-0.55, 0.35, 2.5, 0.38, 0.4, 2.5)))
+
+
+@model(None)
+def land_ridge_crystal_wide():
+    ridge_crystal(52, ((0, 0, 1.6, 0.08, 0.66, 4.3), (0.62, 0.3, 0.5, 0.34, 0.48, 3.4), (-0.55, 0.35, 2.5, 0.4, 0.4, 2.5), (-0.1, -0.65, 4.6, 0.42, 0.42, 2.7)))

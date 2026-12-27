@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bkt8hxecp73nw"
-path="res://.godot/imported/splinters_violet.glb-6939723d25333959ab23a194b9df2500.scn"
+uid="uid://bseoat6fh4nqk"
+path="res://.godot/imported/splinters.glb-94a11a5c4723fe7ef2b3660e084fe535.scn"
 
 [deps]
 
-source_file="res://Game/World/Environments/MineralPlanet/splinters_violet.glb"
-dest_files=["res://.godot/imported/splinters_violet.glb-6939723d25333959ab23a194b9df2500.scn"]
+source_file="res://Game/World/Environments/MineralPlanet/splinters.glb"
+dest_files=["res://.godot/imported/splinters.glb-94a11a5c4723fe7ef2b3660e084fe535.scn"]
 
 [params]
 

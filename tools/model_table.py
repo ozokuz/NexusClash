@@ -577,11 +577,13 @@ MODELS: tuple[Model, ...] = (
             "scree",
             "scree_fine",
             "boulder",
-            "splinters_violet",
-            "splinters_cyan",
+            "splinters",
             "fallen_trunk",
-            "dead_stub",
         )
+    ),
+    *(
+        prop(f"land_{crystal}", f"World/Environments/MineralPlanet/{crystal}", widest=3.8)
+        for crystal in ("ridge_crystal_tall", "ridge_crystal_wide")
     ),
     # colony.blend: what the people of Long Combined live by.
     building("colony_granary", "Entities/Buildings/Granary/granary", 4),

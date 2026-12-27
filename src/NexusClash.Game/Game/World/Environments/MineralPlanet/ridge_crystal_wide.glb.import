@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cxg2oji4jtdeg"
-path="res://.godot/imported/dead_stub.glb-fdad040af2f709586fe4d2ba69ff0ae6.scn"
+uid="uid://cnkcmdaexjpk1"
+path="res://.godot/imported/ridge_crystal_wide.glb-5c9f900dfa5e5ad4cc7a8bffdf023103.scn"
 
 [deps]
 
-source_file="res://Game/World/Environments/MineralPlanet/dead_stub.glb"
-dest_files=["res://.godot/imported/dead_stub.glb-fdad040af2f709586fe4d2ba69ff0ae6.scn"]
+source_file="res://Game/World/Environments/MineralPlanet/ridge_crystal_wide.glb"
+dest_files=["res://.godot/imported/ridge_crystal_wide.glb-5c9f900dfa5e5ad4cc7a8bffdf023103.scn"]
 
 [params]
 

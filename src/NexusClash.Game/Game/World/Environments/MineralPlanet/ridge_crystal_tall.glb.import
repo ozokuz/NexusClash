@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dkbixkyl551b2"
-path="res://.godot/imported/splinters_cyan.glb-e8bfabc59efba536c715792e439c56ac.scn"
+uid="uid://bfmc0lthpegrv"
+path="res://.godot/imported/ridge_crystal_tall.glb-3ff704d8f819eb4bf30d44e2e6a42a43.scn"
 
 [deps]
 
-source_file="res://Game/World/Environments/MineralPlanet/splinters_cyan.glb"
-dest_files=["res://.godot/imported/splinters_cyan.glb-e8bfabc59efba536c715792e439c56ac.scn"]
+source_file="res://Game/World/Environments/MineralPlanet/ridge_crystal_tall.glb"
+dest_files=["res://.godot/imported/ridge_crystal_tall.glb-3ff704d8f819eb4bf30d44e2e6a42a43.scn"]
 
 [params]
 
