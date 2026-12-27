@@ -65,7 +65,7 @@ internal sealed class LandPieces : IDisposable
                     float shade = 0.9f + (LandNoise.Hash(corners.Count / 3, surface, 5) * 0.18f);
                     corners.Add(at[order[i]]);
                     normals.Add(facing[order[i]].Lerp(Vector3.Up, definition.LitAsGround).Normalized());
-                    colours.Add(new Color(colour.R * shade, colour.G * shade, colour.B * shade));
+                    colours.Add(colour.Shaded(shade));
                     glows.Add(glow);
                 }
             }
