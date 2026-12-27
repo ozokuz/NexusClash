@@ -19,7 +19,7 @@ build_models.MODELS.clear()  # Those files keep their own models.
 
 # These are final: build_models.py has muted its own already. The slate is grey enough not to be the Cyan Side's.
 COLORS.update({
-    "slate": "444a52", "slatedark": "383d45", "plaster": "b9ab8b", "beam": "5a3f29", "oak": "745338",
+    "slate": "3f4856", "slatedark": "353d4a", "plaster": "b9ab8b", "beam": "5a3f29", "oak": "745338",
     "ashlar": "7f7d78", "ashlardark": "63625f", "ashlarlight": "989589", "sand": "8f8060", "iron": "3b3f45",
     "straw": "b0934f", "strawdark": "8a6f38", "linen": "a89c80", "leather": "5b4029", "mail": "7b838b",
     "robe": "6f6b7f", "robedark": "504d5e", "soot": "2f2c2d", "ingot": "9aa0a5", "ore": "7a5138", "page": "c4b994",
@@ -122,6 +122,14 @@ def banner(x, y, top, w, h, turn=0.0):
         shard("ashlarlight", (0, -0.075, -h * 0.4), w * 0.16, h * 0.34, n=4)
 
 
+def dormer(x, y, z):
+    """A window with a roof of its own in the left slope of a roof, which the camera sees at the start of a match."""
+    box("plaster", (x, y, z + 0.22), (0.66, 0.52, 0.5))
+    window(x - 0.33, y, z + 0.24, 0.26, 0.28, -PI / 2)
+    gable(x + 0.05, y, z + 0.46, 0.78, 0.54, 0.3)
+    slates(x + 0.05, y, z + 0.46, 0.78, 0.54, 0.3, over=0.07, n=2, ends=0.06, eaves=None, ridge="slatedark")
+
+
 def pennant(x, y, z, h, way=0.5, size=0.5):
     limb("beam", (x, y, z), (x, y, z + h), 0.03, 0.02, n=5)
     ball("ashlarlight", (x, y, z + h), 0.045, sub=1)
@@ -201,7 +209,9 @@ def elarans_hq():
     framed(hx + hw / 2 + 0.06, -0.75, 1.12, 1.6, 0.98, PI / 2, 3, windows=(1,))
     gable(hx, 0, 2.1, hd + 0.1, hw + 0.1, 1.45, PI / 2)
     slates(hx, 0, 2.1, hd + 0.1, hw + 0.1, 1.45, PI / 2, over=0.2, n=6, ends=0.2)
-    # Its back, which a match starts with: a tall window over a stone stair, between banners.
+    for y in (-0.95, -0.1):
+        dormer(hx - 0.7, y, 2.42)
+    # Its back, which a match starts with, has two banners.
     for s in (1, -1):
         banner(hx + 0.27 * s, hd / 2 + 0.13, 1.98, 0.36, 0.86, PI)
     window(hx, hd / 2 + 0.1, 2.72, 0.3, 0.42, PI)
@@ -248,7 +258,7 @@ def elarans_hq():
     window(tx + 0.66, ty - 0.1, 1.68, 0.14, 0.34, PI / 2)
     window(tx, ty - 0.69, 1.68, 0.14, 0.34)
     # Its hearth, on the side away from the wing.
-    chimney(-1.11, 0.55, 2.2, 3.72, 0.4)
+    chimney(-1.11, 0.85, 2.2, 3.72, 0.4)
     for bx, by in ((1.72, -0.12), (0.72, -1.74)):
         barrel(bx, by, 0.32, 0.13, 0.32)
 
@@ -299,12 +309,7 @@ def elarans_house_roof():
     slates(0, 0, top, d + 0.06, w + 0.06, 1.1, PI / 2, over=0.18, n=5, ends=0.18)
     window(0, d / 2 + 0.06, top + 0.42, 0.24, 0.3, PI)
     window(0, -d / 2 - 0.06, top + 0.42, 0.24, 0.3)
-    # A dormer to the right, where a match starts.
-    dy, dx, z = -0.42, 0.56, top + 0.3
-    box("plaster", (dx, dy, z + 0.22), (0.66, 0.52, 0.5))
-    window(dx + 0.33, dy, z + 0.24, 0.26, 0.28, PI / 2)
-    gable(dx - 0.05, dy, z + 0.46, 0.78, 0.54, 0.3)
-    slates(dx - 0.05, dy, z + 0.46, 0.78, 0.54, 0.3, over=0.07, n=2, ends=0.06, eaves=None, ridge="slatedark")
+    dormer(-0.56, -0.4, top + 0.3)
 
 
 @model(None)
