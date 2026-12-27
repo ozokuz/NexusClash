@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.App;
@@ -7,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Ui.Hud;
 using NexusClash.World;
 
@@ -14,7 +16,8 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// Stages the land itself for the parity screenshot set (see <see cref="ParityShotStaging"/>): the corner of a world with an HQ, its Units, Deposits and the
-/// edge of the Map, from two heights, without the HUD and once with it. The Map, the spot and the Units are the same in every run, so that a look can be compared with another.
+/// edge of the Map, from two heights, without the HUD and once with it, and whole Maps from high up, one for each built-in Map preset and Match mode. The Map, the spot and the Units are
+/// the same in every run, so that a look can be compared with another.
 /// </summary>
 internal static class WorldLookStaging
 {
@@ -22,9 +25,25 @@ internal static class WorldLookStaging
     public const string ShotPrefix = "hud_world_";
 
     private const int MapSeed = 86;
+    private const int WholeMapSeed = 309841;
+    private const int LargestSide = 192;
+
+    /// <summary>How far down the camera over a whole Map looks, in radians.</summary>
+    private const float HighPitch = 1.15f;
 
     private static readonly string[] _worlds = ["forest_world", "mineral_planet"];
-    private static readonly string[] _views = ["near", "far", "edge", "play", "cliffs"];
+    /// <summary>The shots of a whole Map: its Map preset, Match mode and Format.</summary>
+    private static readonly Dictionary<string, (string Preset, string Mode, MatchFormat Format)> _maps = new()
+    {
+        ["map"] = ("Standard", "short_combat", MatchFormat.OneVsOne),
+        ["open_field_map"] = ("Open field", "short_combat", MatchFormat.TwoVsTwo),
+        ["highlands_map"] = ("Highlands", "short_combat", MatchFormat.OneVsOne),
+        ["maze_map"] = ("Maze", "short_combat", MatchFormat.FreeForAllThree),
+        ["economy_map"] = ("Standard", "short_economy", MatchFormat.OneVsOne),
+        ["long_map"] = ("Highlands", "long_combined", MatchFormat.FreeForAllFour),
+    };
+
+    private static readonly string[] _views = ["near", "far", "edge", "play", "cliffs", .. _maps.Keys];
 
     /// <summary>Every world from every view.</summary>
     public static readonly string[] Shots = [.. _worlds.SelectMany(world => _views.Select(view => $"{ShotPrefix}{world}_{view}"))];
@@ -34,6 +53,16 @@ internal static class WorldLookStaging
     {
         string world = _worlds.First(name => shotId.Contains(name, StringComparison.Ordinal));
         MatchSettings settings = MatchSettings.Default with { Environment = new DefinitionId(world), MapSeed = MapSeed };
+        if (MapOf(shotId) is { } whole)
+        {
+            settings = PresetLibrary.BuiltIn.ApplyMapPreset(settings with { Format = whole.Format, Seats = MatchSeats.DefaultFor(whole.Format), MapSeed = WholeMapSeed }, whole.Preset);
+            settings = PresetLibrary.BuiltIn.ApplyMode(settings, new DefinitionId(whole.Mode));
+            MapSettings map = settings.Fit(settings.Map);
+            // The largest Map there is, for the match that has room for it.
+            SceneRoutes.UseMatchSettings(settings with { Map = whole.Mode == "long_combined" ? settings.Fit(map with { Width = LargestSide, Depth = LargestSide }) : map });
+            return;
+        }
+
         SceneRoutes.UseMatchSettings(settings with
         {
             Map = settings.Fit(settings.Map) with { ObstacleDensity = 80, ElevationLevels = IsOf(shotId, "cliffs") ? 2 : 0, ElevationCoverage = 35 },
@@ -44,6 +73,16 @@ internal static class WorldLookStaging
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
         MatchController match = arena.MatchController;
+        if (MapOf(shotId) != null)
+        {
+            if (!arena.FogOfWar.IsFullMapRevealEnabled)
+            {
+                arena.FogOfWar.ToggleFullMapReveal();
+            }
+
+            return Vector3.Zero;
+        }
+
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(300, 220, 40, 60, 80));
 
@@ -79,6 +118,13 @@ internal static class WorldLookStaging
     public static void Settle(NavSceneRoot scene, string shotId)
     {
         ArenaHudController hud = scene.Hud!;
+        if (MapOf(shotId) != null)
+        {
+            hud.Visible = false;
+            LookFromHighUp(scene);
+            return;
+        }
+
         if (!IsOf(shotId, "play"))
         {
             hud.Visible = false;
@@ -90,6 +136,23 @@ internal static class WorldLookStaging
             scene.Arena.PlayerInput.Selection.AddUnits([unit]);
         }
     }
+
+    /// <summary>Shows the whole Map from higher up than a player gets.</summary>
+    private static void LookFromHighUp(NavSceneRoot scene)
+    {
+        ArenaEnvironmentResult light = scene.Arena!.Environment;
+        Vector2 size = scene.Arena.MatchController.MapSize;
+        float distance = Mathf.Max(size.X * 0.62f, size.Y) * 2.15f;
+        light.VignetteLayer.Visible = false;
+        light.DirectionalLight.DirectionalShadowMaxDistance = distance * 1.6f;
+        Camera3D high = new() { Fov = 30f, Far = distance * 3f };
+        scene.AddChild(high);
+        high.LookAtFromPosition(new Vector3(0f, Mathf.Sin(HighPitch), Mathf.Cos(HighPitch)) * distance, Vector3.Zero);
+        high.MakeCurrent();
+    }
+
+    private static (string Preset, string Mode, MatchFormat Format)? MapOf(string shotId) =>
+        _worlds.Select(world => _maps.TryGetValue(shotId.Replace($"{ShotPrefix}{world}_", string.Empty, StringComparison.Ordinal), out (string, string, MatchFormat) whole) ? whole : ((string, string, MatchFormat)?)null).FirstOrDefault(whole => whole != null);
 
     // How many metres one notch of the wheel moves the camera.
     private const float ZoomStep = 3f;

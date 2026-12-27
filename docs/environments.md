@@ -53,7 +53,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
 
 Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone. On Low graphics quality less of it is drawn.
 
-Look at the result with `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play` or `cliffs`, for either world. `--measure=120` also prints what a frame costs.
+Look at the result with `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play` or `cliffs`, for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--measure=120` also prints what a frame costs.
 
 ## Deposits for a Match mode
 
