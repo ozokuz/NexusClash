@@ -70,7 +70,7 @@ The bare earth of **SpentReach** follows what the player saw last (`World/Land/S
 
 They come from Blender, by a script, so that a world can be made again:
 
-1. Add each model to `docs/ideas/concept-art/generator/roster_land.py` with the colours it needs, and run `rosters.py` there, whose first lines say how. That writes `land.blend`. Model it as large as it is in the game. Use few faces, as thousands are drawn: 40 to 180 for a plant or stones, up to 600 for rocks. Flat facets and plain colours are the look.
+1. Add each model to `docs/ideas/concept-art/generator/roster_land.py` and the colours it needs to `land_parts.py`, and run `rosters.py` there, whose first lines say how. That writes `land.blend`. Model it as large as it is in the game. Use few faces, as thousands are drawn: 40 to 180 for a plant or stones, up to 600 for rocks. Flat facets and plain colours are the look.
 2. List it in `tools/model_table.py`, with where its `.glb` goes, such as `World/Environments/ForestWorld/fern`.
 3. Run `uv run tools/export_models.py land`. It needs Blender and the Git LFS files, and checks the sizes.
 

@@ -8,7 +8,7 @@ The models of a Faction are the functions in roster_<faction>.py. roster_deposit
 it holds most Deposits, which are all of deposits.blend, roster_land.py Wood, Ore, Crystal and what
 lies and grows on the land of both worlds, and roster_mineral.py the Obstacles of the Mineral Planet.
 roster_shared.py makes the Stations, sites and piles of every Faction, and shared_parts.py holds the
-parts that more than one roster builds with.
+parts that more than one roster builds with, and land_parts.py those of the land and its Deposits.
 roster_glades.py, roster_events.py and roster_peoples.py read the pictures of
 docs/ideas/modes/art through pictures.py. Sizes there are the sizes in the
 game, in metres, unless @model gives a height to scale to. Every build prints each model's size and

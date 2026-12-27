@@ -2,16 +2,14 @@
 
 They belong to no Faction. They are on 1.3 m, which is what the Deposit scene scales to its footprint. The game looks down
 on them, so each has an outline of its own from above and a colour that no other has. Those of the Forest World are in the
-facets of its land (roster_land.py).
+facets of its land (land_parts.py).
 """
 
 import random
 
 from build_models import C, COLORS, MODELS, PI, SN, ball, box, cone, limb, model, shard
+from land_parts import boulder, leaves, shade
 from mathutils import Vector
-from roster_land import boulder, leaves, shade
-
-MODELS.clear()  # Those of roster_land.py have a file of their own.
 
 COLORS["rock"] = "b9bcc0"
 COLORS["rocklight"] = "d6d8da"
