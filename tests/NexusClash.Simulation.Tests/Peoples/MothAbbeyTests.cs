@@ -31,6 +31,9 @@ public sealed class MothAbbeyTests
         TestPeoples.EndCycle(match);
         Assert.Equal((2, 0), (TestPeoples.Liking(match, SideId.Cyan).Liking, TestPeoples.Liking(match, SideId.Cyan).GrudgeCycles));
         Assert.Equal((0, 3), (TestPeoples.Liking(match, SideId.Orange).Liking, TestPeoples.Liking(match, SideId.Orange).GrudgeCycles));
+
+        // A clamp has no chimney, but it glows for days.
+        Assert.True(ShippedDefinitions.Create().GetBuilding(new("charcoal_clamp")).IsBright);
     }
 
     [Fact]

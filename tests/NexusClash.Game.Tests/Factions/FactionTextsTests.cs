@@ -81,6 +81,7 @@ public sealed class FactionTextsTests
     [TestCase]
     public void ATextShowsTheNumbersOfItsDataAsPlainOnesAndAsPercentages()
     {
+        using LeadBeastsDefinition beasts = new() { Load = 5 };
         using UnitConditionDefinition silenced = new() { Seconds = 2.5f };
         using AffectUnitsDefinition effect = new() { Conditions = [silenced] };
         using AbilityDefinition ability = new() { Description = "{Effect.Conditions.0.Seconds} s, {Nothing.Here}", Effect = effect };
@@ -92,5 +93,8 @@ public sealed class FactionTextsTests
         AssertThat(DataText.Fill("{BrokenDamageFactor:%} less", oaths)).IsEqual("20% less");
         AssertThat(DataText.Fill("{StepBonus:share} stronger", rhythm)).IsEqual("20% stronger");
         AssertThat(DataText.Fill("{AttackFactor:%} faster", drum)).IsEqual("40% faster");
+
+        // What a card promises is what the match pays, rounded alike.
+        AssertThat(DataText.Fill("{Load:prize} of {Load}", beasts, prizePerMille: 500)).IsEqual("3 of 5");
     }
 }

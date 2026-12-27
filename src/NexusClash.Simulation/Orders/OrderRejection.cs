@@ -966,6 +966,9 @@ public enum OrderRejection : ushort
     /// <summary>The envoy has asked for all it could.</summary>
     NoFavourLeft = 844,
 
+    /// <summary>Nobody from outside comes for a while, so no people gives anything.</summary>
+    PeopleGiveNothing = 845,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 

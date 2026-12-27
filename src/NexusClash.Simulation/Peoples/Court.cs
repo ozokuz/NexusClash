@@ -152,7 +152,7 @@ internal sealed class Court(BringCase rules)
     }
 
     /// <summary>How many cycles after the complaint <paramref name="side"/> hears the verdict.</summary>
-    public int WaitOf(PeopleState people, SideId side) => people.Flag == side && people.Gift<HearSooner>() is HearSooner sooner ? sooner.Cycles : rules.Cycles;
+    public int WaitOf(IPeopleHost host, PeopleState people, SideId side) => people.Flag == side && !host.GivesNothing && people.Gift<HearSooner>() is HearSooner sooner ? sooner.Cycles : rules.Cycles;
 
     /// <summary>A cycle is over: verdicts are spoken, and what is long past is forgotten.</summary>
     public void EndCycle(IPeopleHost host, PeopleState people)
@@ -163,7 +163,7 @@ internal sealed class Court(BringCase rules)
             {
                 Cases.Remove(each);
             }
-            else if (host.Cycle >= each.Cycle + WaitOf(people, each.By))
+            else if (host.Cycle >= each.Cycle + WaitOf(host, people, each.By))
             {
                 Cases.Remove(each);
                 Debts.Add(new CourtDebt(each.Offence.By, each.By, each.Offence.Good, each.Offence.Amount * rules.Times));

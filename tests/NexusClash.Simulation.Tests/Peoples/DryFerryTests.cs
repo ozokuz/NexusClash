@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -71,6 +72,34 @@ public sealed class DryFerryTests
         int brought = TestCarts.HeldAt(match, east, _planks);
         TestLongEvents.Run(match, 15f);
         Assert.Equal(brought, TestCarts.HeldAt(match, east, _planks));
+    }
+
+    /// <summary>What is aboard still arrives, then they rest, and they go on by themselves when it is over.</summary>
+    [Fact]
+    public void WhileNobodyComesTheyNeitherHaulNorTellOfTheRiver()
+    {
+        (Match match, EntityId people) = TestPeoples.Settle(_ferry);
+        EntityId west = TestLongEvents.Depot(match, SideId.Cyan, new Vector3(-10f, 0f, 8f), new GoodAmount(_planks, 200));
+        EntityId east = TestLongEvents.Depot(match, SideId.Cyan, new Vector3(14f, 0f, 8f));
+        match.AddLine(SideId.Cyan, west, east, _planks, null, 0);
+        match.StageLiking(people, SideId.Cyan, 3);
+        match.StageWeather(WeatherPhase.Calm, 100f, River - 1);
+        Assert.True(TestMatches.RunUntil(match, () => match.Units.Any(unit => match.IsLadenLighter(unit.Id)), 30f));
+        Assert.Equal(River, ComesIn(match)[0]);
+
+        ((IEventHost)match).KeepAway(1);
+        Assert.Equal(0, ComesIn(match)[0]);
+        TestLongEvents.Run(match, 20f);
+        int brought = TestCarts.HeldAt(match, east, _planks);
+        Assert.True(brought > 0);
+        TestLongEvents.Run(match, 20f);
+        Assert.Equal(brought, TestCarts.HeldAt(match, east, _planks));
+        Assert.Null(match.FindGoodsError());
+
+        float left = TestDeals.Seen(match, SideId.Cyan).Events!.Open!.NobodyComesFor;
+        Assert.True(left > 0f);
+        TestLongEvents.Run(match, left + 25f);
+        Assert.True(TestCarts.HeldAt(match, east, _planks) > brought);
     }
 
     [Fact]

@@ -45,6 +45,11 @@ public sealed partial class Match
             return OrderRejection.PeopleStoodUp;
         }
 
+        if (NobodyComes)
+        {
+            return OrderRejection.PeopleGiveNothing;
+        }
+
         if (!TrySampleNavMesh(point, WalkerSampleDistance, out Vector3 place))
         {
             return OrderRejection.TargetUnreachable;

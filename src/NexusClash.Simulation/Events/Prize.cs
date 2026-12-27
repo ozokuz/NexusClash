@@ -5,7 +5,7 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Events;
 
 /// <summary>What a prize is worth when the Host made them small or large (<see cref="MapEventSettings.Prizes"/>), in thousandths of what it usually is.</summary>
-internal static class Prize
+public static class Prize
 {
     /// <summary>How much of <paramref name="amount"/> it is, to the nearest whole one. Something never becomes nothing.</summary>
     public static int Of(int amount, int perMille) => amount <= 0 ? amount : (int)SimMath.Max(1L, (((long)amount * perMille) + 500) / 1000);

@@ -17,7 +17,7 @@ script = ExtResource("FieldAnswerDefinition")
 Title = "Take in {Answers.0.Value}"
 Text = "{ClothesEach} Clothes and {FoodEach} Rations for each"
 Button = "Promise"
-Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, every {PeoplePerRenown} people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, it brings the prize of this card. Broken, it costs {BrokenTimes} times the Renown."
 Value = 10
 Phase = 0
 
@@ -26,7 +26,7 @@ script = ExtResource("FieldAnswerDefinition")
 Title = "Take in {Answers.1.Value}"
 Text = "{ClothesEach} Clothes and {FoodEach} Rations for each"
 Button = "Promise"
-Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, every {PeoplePerRenown} people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, it brings the prize of this card. Broken, it costs {BrokenTimes} times the Renown."
 Value = 20
 Phase = 0
 
@@ -35,7 +35,7 @@ script = ExtResource("FieldAnswerDefinition")
 Title = "Take in {Answers.2.Value}"
 Text = "{ClothesEach} Clothes and {FoodEach} Rations for each"
 Button = "Promise"
-Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, every {PeoplePerRenown} people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, it brings the prize of this card. Broken, it costs {BrokenTimes} times the Renown."
 Value = 40
 Phase = 0
 

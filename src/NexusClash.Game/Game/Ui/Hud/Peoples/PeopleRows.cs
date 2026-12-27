@@ -77,7 +77,12 @@ public sealed partial record PeopleRows(PeopleView View, NeutralPeopleDefinition
             () => input.SendCartsToEvent(View.Id, good, next))));
     }
 
-    private IEnumerable<PeopleRow> Gifts() => Words.Gifts.Select((gift, i) => new PeopleRow(new EventRowText(i == 0 ? "They give" : "and", Words.Fill(gift.Text), IsDim: View.Flag == null)));
+    private IEnumerable<PeopleRow> Gifts()
+    {
+        float nothingFor = Match.LastView?.Events?.Open?.NobodyComesFor ?? 0f;
+        IEnumerable<PeopleRow> gifts = Words.Gifts.Select((gift, i) => new PeopleRow(new EventRowText(i == 0 ? "They give" : "and", Words.Fill(gift.Text), IsDim: View.Flag == null || nothingFor > 0f)));
+        return nothingFor > 0f ? gifts.Append(new PeopleRow(new EventRowText("but", "nothing for now: word got around, and nobody comes or gives", PeopleText.Clock(nothingFor), IsStrong: true))) : gifts;
+    }
 
     /// <summary>What is going on there now.</summary>
     private IEnumerable<PeopleRow> Matters()

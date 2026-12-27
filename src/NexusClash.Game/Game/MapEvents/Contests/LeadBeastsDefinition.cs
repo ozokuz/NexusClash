@@ -50,5 +50,5 @@ public sealed partial class LeadBeastsDefinition : ContestDefinition
 
     /// <summary>What everybody's crates held.</summary>
     public override string EndText(ContestView contest, MatchConfig config) => contest is not LeadBeastsView view || view.Beasts.All(beast => !beast.IsHome) ? string.Empty
-        : $"In the crates: {string.Join(", ", view.Beasts.Where(beast => beast is { IsHome: true, Load: not null }).GroupBy(beast => beast.Load!.Value).Select(load => $"{load.Count() * Load} {config.Goods.GetDisplayName(load.Key)}"))}.";
+        : $"In the crates: {string.Join(", ", view.Beasts.Where(beast => beast is { IsHome: true, Load: not null }).GroupBy(beast => beast.Load!.Value).Select(load => $"{load.Count() * Prize.Of(Load, config.PrizePerMille)} {config.Goods.GetDisplayName(load.Key)}"))}.";
 }

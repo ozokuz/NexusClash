@@ -66,7 +66,7 @@ public sealed partial class Match
     {
         foreach (Light light in _lights)
         {
-            if (light.Side == side && light.People.Flag == side && light.People.Gift<WorkInLight>() != null && UnitMover.FlatDistance(light.Place, place) <= light.Reach)
+            if (light.Side == side && light.People.Flag == side && GiftFrom<WorkInLight>(light.People) != null && UnitMover.FlatDistance(light.Place, place) <= light.Reach)
             {
                 return true;
             }
@@ -80,7 +80,7 @@ public sealed partial class Match
     {
         foreach (Light light in _lights)
         {
-            if (UnitMover.FlatDistance(light.Place, place) > light.Reach || light.People.Gift<WorkInLight>() is not WorkInLight gift)
+            if (UnitMover.FlatDistance(light.Place, place) > light.Reach || GiftFrom<WorkInLight>(light.People) is not WorkInLight gift)
             {
                 continue;
             }

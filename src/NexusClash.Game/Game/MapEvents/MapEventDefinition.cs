@@ -106,6 +106,9 @@ public sealed partial class MapEventDefinition : Resource
     /// <summary><paramref name="text"/>, one of its texts, with its numbers.</summary>
     public string Fill(string text) => DataText.Fill(text, this);
 
+    /// <summary>The same in a match whose prizes are worth <paramref name="prizePerMille"/> thousandths of the authored ones.</summary>
+    public string FillAsPlayed(string text, int prizePerMille) => DataText.Fill(text, this, prizePerMille: prizePerMille);
+
     public MapEventRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),

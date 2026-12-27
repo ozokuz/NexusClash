@@ -143,7 +143,7 @@ public sealed record BuildingRecord
     public bool GivesLight { get; init; }
 
     /// <summary>True for whatever one sees from afar at night: something burns in it, or it shines.</summary>
-    public bool IsBright => HasChimney || GivesLight || ShinesForAll;
+    public bool IsBright => HasChimney || BurnsByItself || GivesLight || ShinesForAll;
 
     /// <summary>What it changes where it stands, as a Ruin out of a Glade; null for any other building.</summary>
     public RuinRecord? Ruin { get; init; }

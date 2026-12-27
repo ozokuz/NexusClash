@@ -83,6 +83,9 @@ public sealed record OpenCountryView(ValueList<RingView> Rings, ValueList<int> R
 {
     /// <summary>At the end of how many Weather cycles each Side wins by Renown, the one that is on counted; 0 for one that isn't about to. Empty in a match that isn't won by it.</summary>
     public ValueList<int> WinsIn { get; init; } = [];
+
+    /// <summary>For how many seconds no Map event is called and no people gives anything; 0 as long as they come.</summary>
+    public float NobodyComesFor { get; init; }
 }
 
 /// <summary>White stones, among which nobody fights, or an arena.</summary>

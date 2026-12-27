@@ -16,7 +16,7 @@ PerTrip = 5
 
 [sub_resource type="Resource" id="wish_1"]
 script = ExtResource("keepdark")
-Text = "Darkness: no lamp, no watch fire and no building of yours with a chimney within {Wishes.1.Range} m of the abbey"
+Text = "Darkness: no lamp, no watch fire, no charcoal clamp and no building of yours with a chimney within {Wishes.1.Range} m of the abbey"
 GrudgeText = "There was light. They flew into it, and then they were embarrassed, and then they were angry."
 Range = 24.0
 

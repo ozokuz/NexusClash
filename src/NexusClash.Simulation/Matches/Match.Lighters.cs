@@ -165,7 +165,7 @@ public sealed partial class Match
             }
         }
 
-        if (best.line == null || stores.Reserve(unit.Id, best.good, best.from, best.to, best.amount) == 0)
+        if (best.line == null || NobodyComes || stores.Reserve(unit.Id, best.good, best.from, best.to, best.amount) == 0)
         {
             SendLighter(unit, people.Building);
             return lighter with { Line = EntityId.None };

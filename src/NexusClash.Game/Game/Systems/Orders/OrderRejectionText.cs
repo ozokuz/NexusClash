@@ -375,6 +375,7 @@ public static class OrderRejectionText
             OrderRejection.PeopleWantGoodsFirst => "They listen only to those who brought all they ask for in this cycle",
             OrderRejection.PeopleAreAngry => "They bear you a grudge and don't listen",
             OrderRejection.PeopleHeardYou => "They heard you once in this cycle already",
+            OrderRejection.PeopleGiveNothing => "Word got around, and for a while no people gives anything",
             OrderRejection.PeopleStoodUp => "They stood up for this flag once already",
             OrderRejection.PeopleHaveHost => "They are in somebody's town",
             OrderRejection.PeopleJustLeft => "They have only just left your town. Others may invite them first",

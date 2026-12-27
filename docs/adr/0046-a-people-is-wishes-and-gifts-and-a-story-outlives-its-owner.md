@@ -12,7 +12,7 @@ The neutral peoples of Long Combined ([map events](../ideas/modes/map-events.md#
 
 **A settlement is an ordinary neutral building on an Event ground.** It has HP, and an attack is an ordinary attack. It can't be destroyed: at 1 HP it is robbed, once. An attack costs Renown and the liking of *all* peoples, by one method that every kind of damage goes through. The effect `OffendPeoples`, such as for robbing a king, gives every people the same grudge without an attack, and costs no Renown by itself.
 
-**When nobody helps, everybody stays away.** The event effect `KeepVisitorsAway` stops new Map events and the gifts of every people for some Weather cycles. It is one state of the match, so a gift that rules ask for (`Match.GiftOf<T>`) needs no check of its own.
+**When nobody helps, everybody stays away.** The event effect `KeepVisitorsAway` stops new Map events and the gifts of every people for some Weather cycles. It is one state of the match, and a rule asks for a gift through `Match.GiftOf<T>` or `Match.GiftFrom<T>`, which know it, never through `PeopleState.Gift<T>`. What was begun before goes on: people who sit between two armies stay as long as they said, and a ferryman puts down what is aboard. The favours of an envoy were paid for and go on too.
 
 **What a Side did is written down in one place.** `NoteOffence` hears of every robbery, broken promise and jammed machine, wherever it happens, and only a people that hears complaints keeps it. A verdict therefore never guesses.
 
