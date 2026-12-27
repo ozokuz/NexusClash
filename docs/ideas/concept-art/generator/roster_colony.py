@@ -9,27 +9,26 @@ above its origin, as every model stands on the ground, and its scene lowers it b
 
 import math
 
-import bpy
 import build_models
 from build_models import COLORS, GLOW, PI
 
 _others = dict(build_models.MODELS)
 from roster_logistics import (  # noqa: E402
-    P, _barrel, _chimney_top, _crate, _sack, at, ball, box, cone, limb, path, prism, ring, roof, surface,
+    P, _barrel, _crate, _sack, at, ball, box, cone, limb, path, prism, ring, roof, surface,
 )
+from shared_parts import grounded  # noqa: E402
 
 # The parts above came with models of their own, which stay in logistics.blend.
 build_models.MODELS.clear()
 build_models.MODELS.update(_others)
+
 shard = P["shard"]
 
 GLOW["lamp_calm"] = "6fd6a4"
 GLOW["lamp_omen"] = "ffb03a"
 GLOW["lamp_storm"] = "ff4a30"
 COLORS.update({
-    # The House, whose scene is made in Godot: its colours, for what is built onto it.
-    "houseplaster": "e0d1b0", "housestone": "948f85", "housewood": "764c2a",
-    # The trees of the Forest World, likewise.
+    # The trees of the Forest World, whose scenes are made in Godot.
     "treetrunk": "764c2a", "treeleaf": "3a7e46", "treeshoot": "5c9450",
     "limewash": "cfcbbe", "limedark": "a9a698", "healgreen": "3f7f5c", "blanket": "7f9298",
     "pavingdark": "5d6066", "sod": "4c5a33", "sodrock": "5b585c", "bell": "9a7040",
@@ -50,18 +49,6 @@ def band(x, y, z, d, h, over, wide=0.4, t=0.08, along="x"):
         for s in (1, -1):
             box("side_color", (0, -s * (length / 2) * math.cos(a), h - (length / 2) * math.sin(a) + t),
                 (wide, length, t), rot=(s * a, 0, 0))
-
-
-def grounded(make):
-    """Keeps a model that hangs above the ground at its height: build() sets the lowest point on the ground."""
-    def made():
-        before = set(bpy.data.objects)
-        make()
-        m = next(o for o in bpy.data.objects if o not in before).data.materials[0].name
-        surface(m, [(0, 0, 0), (0.002, 0, 0), (0, 0.002, 0)], [(0, 1, 2)])
-
-    made.__name__ = make.__name__
-    return made
 
 
 PIN = 0.5
@@ -86,7 +73,7 @@ def lit(x, y, z, w, h, r=0.0, frame="timberdark"):
         box(frame, (0, -0.05, 0), (0.035, 0.02, h))
 
 
-# --- Food and Houses -------------------------------------------------------------
+# --- Food -------------------------------------------------------------
 
 
 @colony
@@ -135,62 +122,6 @@ def granary_stock():
     for i in range(2):
         _sack(-0.15 + i * 0.3, 0.02, 0.24, 0.16)
     _sack(0, 0, 0.46, 0.15)
-
-
-@colony
-@grounded
-def house_upper_floor():
-    """A second storey and its roof on the walls of a House, whose own roof and chimney it replaces."""
-    box("housewood", (0, 0, 1.29), (2.24, 2.5, 0.12))
-    box("houseplaster", (0, 0, 1.8), (2.06, 2.3, 0.95))
-    for x in (-1.03, 1.03):
-        for y in (-1.15, 0, 1.15):
-            box("housewood", (x, y, 1.8), (0.11, 0.11, 0.95))
-    for y in (-1.16, 1.16):
-        limb("housewood", (-0.95, y, 1.4), (-0.6, y, 2.2), 0.045, n=4)
-        limb("housewood", (0.95, y, 1.4), (0.6, y, 2.2), 0.045, n=4)
-    for x in (-0.3, 0.3):
-        lit(x, -1.17, 1.85, 0.3, 0.38, frame="housewood")
-        lit(x, 1.17, 1.85, 0.3, 0.38, PI, frame="housewood")
-    for y in (-0.55, 0.55):
-        lit(1.05, y, 1.85, 0.34, 0.36, PI / 2, frame="housewood")
-        lit(-1.05, y, 1.85, 0.34, 0.36, -PI / 2, frame="housewood")
-    prism("houseplaster", (0, 0, 2.26), (2.1, 2.3, 0.95), "y")
-    roof("side_color", 0, 0, 2.24, 2.3, 2.1, 0.98, 0.1, 0.18, along="y", ridge="housewood")
-    # The balcony over the door
-    box("housewood", (0, -1.33, 1.33), (1.5, 0.3, 0.07))
-    box("housewood", (0, -1.46, 1.68), (1.5, 0.05, 0.06))
-    for i in range(6):
-        box("housewood", (-0.72 + i * 0.288, -1.46, 1.5), (0.05, 0.05, 0.34))
-    box("housestone", (0.55, 0.65, 2.95), (0.34, 0.34, 1.0))
-    box("stonedark", (0.55, 0.65, 3.46), (0.44, 0.44, 0.1))
-
-
-@colony
-def house_stove():
-    """A hearth against the right wall of a House, with a stack twice as thick as its own chimney, which it replaces."""
-    box("brick", (1.2, 0.35, 0.55), (0.56, 1.1, 1.1))
-    box("stonedark", (1.2, 0.35, 1.13), (0.62, 1.18, 0.1))
-    box("brick", (1.2, 0.35, 2.1), (0.5, 0.56, 2.0), top=0.9)
-    box("copper", (1.2, 0.35, 2.75), (0.52, 0.58, 0.14))
-    box("stonedark", (1.2, 0.35, 3.13), (0.62, 0.68, 0.14))
-    box("black", (1.2, 0.35, 3.21), (0.36, 0.42, 0.04))
-    box("lamp", (1.2, 0.35, 3.235), (0.2, 0.26, 0.03))
-    # Its fire, through the grate outside
-    box("iron", (1.455, 0.35, 0.55), (0.04, 0.62, 0.6))
-    box("lamp", (1.47, 0.35, 0.55), (0.03, 0.46, 0.42))
-    for y in (0.24, 0.46):
-        box("iron", (1.485, y, 0.55), (0.02, 0.04, 0.44))
-    # The warm windows
-    lit(0.45, -1.19, 0.8, 0.4, 0.36, frame="housewood")
-    lit(-0.45, 1.12, 0.8, 0.5, 0.36, PI, frame="housewood")
-    lit(-0.97, 0.2, 0.8, 0.5, 0.36, -PI / 2, frame="housewood")
-    # Firewood under the eaves
-    for k in range(3):
-        for i in range(3 - k):
-            x, z = 1.08 + (i + k / 2) * 0.17, 0.28 + k * 0.145
-            limb("bark", (x, -0.95, z), (x, -0.3, z), 0.085, n=6)
-            limb("woodlight", (x, -0.96, z), (x, -0.95, z), 0.065, n=6)
 
 
 # --- Storms ----------------------------------------------------------------------
