@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ThinCoversDefinition.cs" id="ThinCovers"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/FinishTechnologyDefinition.cs" id="FinishTechnology"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LearnToBuildDefinition.cs" id="LearnToBuild"]
 
 [sub_resource type="Resource" id="choices_0_price_0"]
 script = ExtResource("GladePrice")
@@ -70,17 +71,21 @@ script = ExtResource("Repeat")
 On = 2
 Parts = [SubResource("choices_0_effects_1_parts_0"), SubResource("choices_0_effects_1_parts_1"), SubResource("choices_0_effects_1_parts_2")]
 
+[sub_resource type="Resource" id="choices_0_effects_2"]
+script = ExtResource("LearnToBuild")
+Building = "thicket_wall"
+
 [sub_resource type="Resource" id="choices_0"]
 script = ExtResource("GladeChoice")
 Id = "garden"
 DisplayName = "Give it a garden"
-Description = "It grows for you: {Effects.1.Parts.2.Goods.wood} Wood after each Storm, for {Effects.1.Parts.0.Amount} Herbs and {Effects.1.Parts.1.Amount} Water. When it gets none, it grows where it wants again."
+Description = "It grows for you: {Effects.1.Parts.2.Goods.wood} Wood after each Storm, for {Effects.1.Parts.0.Amount} Herbs and {Effects.1.Parts.1.Amount} Water. When it gets none, it grows where it wants again. You can plant Thorn Hedges from now on."
 Crew = 2
 Seconds = 60
 Price = [SubResource("choices_0_price_0"), SubResource("choices_0_price_1")]
 LeavesOthers = true
 Times = 4
-Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1"), SubResource("choices_0_effects_2")]
 
 [sub_resource type="Resource" id="choices_1_price_0"]
 script = ExtResource("GladePrice")

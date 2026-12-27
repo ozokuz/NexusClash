@@ -986,4 +986,7 @@ public enum OrderRejection : ushort
 
     /// <summary>It goes only inside an emptied Glade of its danger, where nobody has built one yet.</summary>
     NeedsEmptiedGlade = 792,
+
+    /// <summary>Only an answer in a Glade teaches how to build it.</summary>
+    NeedsGladeLesson = 793,
 }

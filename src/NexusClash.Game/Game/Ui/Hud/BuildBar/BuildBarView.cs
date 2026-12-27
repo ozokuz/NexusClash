@@ -313,6 +313,7 @@ public sealed partial class BuildBarView : Node
     {
         { Lock: LockReason.NeedsTier, Tier: int tier } => match.Config.TierNameOf(side, tier),
         { Lock: LockReason.NeedsTechnology, Technology: DefinitionId technology } => match.Config.TechnologyNameOf(technology),
+        { Lock: LockReason.NeedsGlade } => "a Glade",
         _ => null,
     };
 

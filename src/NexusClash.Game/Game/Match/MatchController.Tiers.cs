@@ -43,6 +43,7 @@ public sealed partial class MatchController
     {
         { Lock: LockReason.NeedsTier, Tier: int tier } => $"Needs {Config.TierNameOf(side, tier)}",
         { Lock: LockReason.NeedsTechnology, Technology: DefinitionId technology } => $"Needs {Config.TechnologyNameOf(technology)}",
+        { Lock: LockReason.NeedsGlade } => "Found in a Glade",
         { Lock: LockReason.NotInFaction } => "Your Faction cannot build that",
         _ => null,
     };

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Definitions;
@@ -28,6 +29,9 @@ public enum LockReason : byte
 
     /// <summary>A technology opens it, <see cref="Permission.Technology"/>.</summary>
     NeedsTechnology = 3,
+
+    /// <summary>Only an answer in a Glade teaches it (<see cref="LearnToBuild"/>).</summary>
+    NeedsGlade = 4,
 }
 
 /// <summary>Whether a Side may build or make something, and what it lacks when not.</summary>
@@ -73,9 +77,13 @@ public sealed class BuildRights
     /// <summary>What technologies open, with those of the Faction's tree that do; none of them when a Swap took away the only one.</summary>
     private readonly Dictionary<DefinitionId, TechnologySet> _openedBy = [];
 
+    /// <summary>What nobody may build before a Glade taught them (<see cref="LearnToBuild"/>).</summary>
+    private readonly HashSet<DefinitionId> _taughtInGlades;
+
     internal BuildRights(MatchDefinitions definitions, MatchModeRecord mode, FactionRecord faction)
     {
         _faction = faction;
+        _taughtInGlades = [.. (mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.AllEffects).OfType<LearnToBuild>().Select(learn => learn.Building)];
         List<TierRecord> tiers = [];
         List<TierNeedRecord> needs = [];
         for (int i = 0; i < (mode.Tiers?.Steps.Count ?? 0); i++)
@@ -129,6 +137,7 @@ public sealed class BuildRights
         isBuilding && !_faction.CanPlace(id) ? new Permission(LockReason.NotInFaction)
         : _opensAt.TryGetValue(id, out int tier) && tier > progress.Tier && progress.Learned?.Contains(id) != true ? new Permission(LockReason.NeedsTier, tier)
         : _openedBy.TryGetValue(id, out TechnologySet openers) && openers.And(progress.Known).IsEmpty ? LockedBy(openers)
+        : _taughtInGlades.Contains(id) && progress.Learned?.Contains(id) != true ? new Permission(LockReason.NeedsGlade)
         : new Permission(LockReason.None);
 
     private Permission LockedBy(TechnologySet openers) => openers.IsEmpty

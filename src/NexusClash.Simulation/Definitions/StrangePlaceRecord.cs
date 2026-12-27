@@ -17,6 +17,9 @@ public enum StrangePlaceKind
 
     /// <summary>One of the Deposits furthest from every HQ.</summary>
     FarDeposit = 5,
+
+    /// <summary>Somebody opened a Glade there. It lies outside the way in, as nothing but a Camp stands in a Glade.</summary>
+    OpenedGlade = 6,
 }
 
 /// <summary>One kind of strange place that a world has. A Field Laboratory finds samples there, once.</summary>

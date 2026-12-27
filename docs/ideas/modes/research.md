@@ -142,7 +142,7 @@ A tent, a bench and somebody brave. Two Workers carry it, set it up beside somet
 
 - **Opens at:** Outpost.
 - **Knowledge:** two to four **samples** per strange place. It takes about two minutes. The samples are Goods: they lie in the tent until somebody carries them off, and whichever study building they are brought to gets the Knowledge. So you choose what they are for by where you send them.
-- **Where:** the scar of a lightning strike, or on the Mineral Planet a network that a Storm burnt out. A used-up Deposit, the High ground furthest from every HQ, and the Deposits nobody lives near. Glades join the list when they are in the game.
+- **Where:** the scar of a lightning strike, or on the Mineral Planet a network that a Storm burnt out. A used-up Deposit, the High ground furthest from every HQ, and the Deposits nobody lives near. And the edge of every Glade that somebody opened.
 - **What it asks:** a trip away from home, and one back. Each place pays only the *first* Side that studies it. When its crew packs up, the first of the two takes the samples along.
 - **What a rival does:** arrive first, arrive during the second minute, or wait on the way home. Two people with a tent between them are slow and have no hand free.
 
@@ -560,7 +560,6 @@ The birds have stopped. That is a kind of information.
 - **Instead of:** None
 - **Does:** a Worker who listens at the edge of a closed Glade no longer gets just a hint. They learn exactly what is inside, with every Choice it offers and what each one costs, before anybody cuts a single tree.
 - **Breakthrough:** open two Glades.
-- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** the reader stands alone in the wild, and rivals who see them know there is something to read. It saves you from hauling the wrong Goods to the wrong Glade. Bold players open Glades anyway and save the Knowledge.
 
 ### Field Camps
@@ -587,7 +586,6 @@ Put it back exactly where it was. No, exactly.
 - **Instead of:** Crowbars
 - **Does:** adds a slow way to deal with any Glade. The crew works twice as long, but the Glade stays asleep and its clock doesn't start. At the end you may take *two* of its Choices instead of one.
 - **Breakthrough:** answer a Perilous Glade before its clock runs out, with nobody hurt.
-- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** you still pay for both Choices, and a careful crew can't defend itself or leave halfway without losing the work. It is the right tool on a big Map. If rivals live next door, they will arrive while you are still brushing.
 
 ### Crowbars
@@ -601,7 +599,6 @@ Every lock is a suggestion.
 - **Instead of:** Careful Hands
 - **Does:** adds a fast way to deal with any Glade. Break in and finish one Choice within seconds, without paying the Goods it asks for. You get half of the reward, and everything that lives there wakes up. You then leave, quickly.
 - **Breakthrough:** carry something out of a Glade while a rival has a Camp in it.
-- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** what you woke stays awake and goes for the *nearest* colony. That may be a rival's, which is either bad luck or a plan. Half is all you will ever get out of a Glade, and strange creatures no longer trust you.
 
 ### Sounding Line
@@ -613,7 +610,7 @@ Hit the ground. Listen. Hit it again, in case it was lying.
 - **Tier:** II
 - **Needs:** Field Camps
 - **Instead of:** None
-- **Does:** adds a small drill that Workers set up anywhere. Its crew strikes three times, each time heard farther, and finds the buried Deposits under a wide circle and their size. The crew can then dig one open, and it is a Deposit like any other, for everybody who finds it. The drill packs up again for all it cost. (Hollow places come with the ruins that lie in them.)
+- **Does:** adds a small drill that Workers set up anywhere. Its crew strikes three times, each time heard farther, and finds the buried Deposits under a wide circle and their size. The crew can then dig one open, and it is a Deposit like any other, for everybody who finds it. The drill packs up again for all it cost.
 - **Breakthrough:** discover six different Deposits that lie nearer to an enemy than to you.
 - **The choice:** each strike is a thump on every rival's Minimap. They don't know whose it is or what you found, only about where you were happy. Rich Maps don't need it. Late in a match, every Map is a poor one.
 
@@ -695,7 +692,7 @@ Two hundred meals a day, so that nothing happens.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Citizen Levy
-- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do, each to a spot of its own. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts yet.
+- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do, each to a spot of its own. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts.
 - **Breakthrough:** hold one building outside the circle of your HQ against two attacks.
 - **The choice:** a fighter with a post can't Retrain, and eats like two people even when it is quiet. A robot uses its battery twice as fast. You can hold land with this. You can't afford much else.
 
@@ -870,7 +867,7 @@ Colonies in code follow the three paths with nothing but Orders. Each Tier was p
 | The Long Fist | 36 to 45 | 77 to 85 | 105 to 108 | 118 to 122 |
 | The Good Neighbour | 35 to 53 | 54 to 62 | 99 to 115 | 123 to 129, on one Map not at all |
 
-- **What stands in for hidden ones:** nobody can study Waking the Ruins, Read the Edge, Envoys, Careful Hands and Tame Guardians before there are Glades. The paths leave them out, and what needs them counts them as known.
+- **What stands in for hidden ones:** nobody is shown Waking the Ruins, Read the Edge, Careful Hands, Crowbars and Tame Guardians on a Map without Glades, or Envoys without settlements. The paths leave them out, and what needs them counts them as known.
 - **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
 - **What waits longest:** a Great Study Hall without power. On eight Maps, two of the 24 Capitals had theirs dark for so long that they never learned their last technology. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 

@@ -50,13 +50,13 @@ public sealed partial class MatchConfig
         return Factions[0];
     }
 
-    /// <summary>The buildings <paramref name="side"/> can place, in Build bar and hotkey order.</summary>
+    /// <summary>The buildings <paramref name="side"/> can place, in Build bar and hotkey order. What stands only in Glades, or comes out of them, is left out on a Map without any.</summary>
     public IReadOnlyList<DefinitionId> BuildableBy(SideId side)
     {
         List<DefinitionId> buildable = [];
         foreach (DefinitionId id in PlayedFactionOf(side).Buildings)
         {
-            if (Buildings.Find(id) is { Buildable: true })
+            if (Buildings.Find(id) is { Buildable: true } building && (building.Group != BuildGroup.Glades || Glades != GladeAmount.Off))
             {
                 buildable.Add(id);
             }

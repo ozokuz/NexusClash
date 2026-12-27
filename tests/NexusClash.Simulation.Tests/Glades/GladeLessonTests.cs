@@ -50,6 +50,15 @@ public sealed class GladeLessonTests
         Assert.Equal(theirs, match.KnowledgeFor(Orange, about));
     }
 
+    /// <summary>Whoever studies strange places finds one at a Glade that somebody opened, outside, where a laboratory can stand.</summary>
+    [Fact]
+    public void AnOpenedGladeIsAStrangePlace()
+    {
+        Match match = TestPerils.Opened("star_floor");
+        StrangePlace place = Assert.Single(match.StrangePlaces, each => each.Kind == StrangePlaceKind.OpenedGlade);
+        Assert.InRange(System.Numerics.Vector3.Distance(place.Position, match.Glades[0].Position), match.Glades[0].Screen.Cells / 2f, match.Glades[0].Screen.Cells);
+    }
+
     /// <summary>Knowledge goes to what is open first, and what is too much for that to what comes next. A Guest reads the same.</summary>
     [Fact]
     public void FoundKnowledgeIsntLostWithoutADesk()

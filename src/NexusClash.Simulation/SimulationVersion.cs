@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 150;
+    public const int Current = 152;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -148,5 +148,7 @@ public static class SimulationVersion
         "148: a Side has two Study Halls at most, the third Tier's technologies cost more and tests and samples cost less, four technologies of the first Tier ask for Planks, and Robots in a mode without batteries keep the same after a Keyframe (#194)",
         "149: whoever watches a match no longer changes when a border begins to count or what lies under a rock that is gone, shared crews stay under a shut hatch, notes that fall back to a copy are paid for as far as the copy goes and no further, each Side of Hearsay takes a quarter of the first price, guests eat only at tables they know, harm to a post by the road breaks the law of safe roads, ears that were found in a building are hidden from its next owner, whether an open dome is hit has a stream of its own, an Archive Vault keeps up to 150 Knowledge, and an offer can name the free port to meet at (#132)",
         "150: Maps find room for more Glades, and judge the ways to them as people walk; one or two Forbidden Glades lie between the Sides, and everybody hears of them; a Relic is carried by hand, changes a rule for whoever has it in a building, can be stolen, and lies where its carrier fell; a Ruin turns Storms, shares Goods, makes one Good without its steps or lights a way; a giant walks straight through what stands there, Covers grow and thin, and the Empty Court makes a Side pay back what it took (#209)",
+        "151: the number of #213, whose merge puts its line here",
+        "152: technologies about Glades can be learned where there are any: a sign that tells all, slow crews that take two answers, crowbars, guardians that are led home and hold a building, and Ruins in emptied Glades; answers in Glades teach technologies, give Knowledge and win Renown, and an opened Glade is a strange place; Sides pay for a called Choice together, Charters may be dearer, a rival can wrap a Relic up, and hedges prick whoever strikes them (#134)",
     ];
 }

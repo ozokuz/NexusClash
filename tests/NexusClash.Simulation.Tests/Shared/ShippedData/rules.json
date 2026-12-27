@@ -1813,6 +1813,17 @@
       "DepthCells": 4,
       "IsAutomaticFactory": true,
       "Ruin": { "$type": "Rebuilt", "Danger": "Forbidden", "TakenPercent": 30 }
+    },
+    {
+      "Id": "thicket_wall",
+      "Buildable": true,
+      "Cost": { "wood": 16 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 220,
+      "SightRange": 3,
+      "WidthCells": 4,
+      "DepthCells": 1,
+      "Thorns": { "Damage": 6, "Reach": 3 }
     }
   ],
   "Recipes": [
@@ -6258,7 +6269,8 @@
         "ruin_well",
         "ruin_garden",
         "ruin_fort",
-        "ruin_machine"
+        "ruin_machine",
+        "thicket_wall"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -8243,7 +8255,8 @@
                       },
                       { "$type": "GiveGoods", "Amounts": { "wood": 40 } }
                     ]
-                  }
+                  },
+                  { "$type": "LearnToBuild", "Building": "thicket_wall" }
                 ]
               },
               {
@@ -8815,7 +8828,8 @@
         { "Kind": "LightningScar", "Samples": 4, "Most": 2, "Spacing": 12 },
         { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
         { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
-        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
       ],
       "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
@@ -8995,7 +9009,8 @@
         { "Kind": "BurntNetwork", "Samples": 4, "Most": 2, "Spacing": 12 },
         { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
         { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
-        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
       ],
       "Covers": [{ "Id": "shade", "Yaw": 0.61086524, "GroundReach": 8 }],
       "MaxElevationLevels": 3,

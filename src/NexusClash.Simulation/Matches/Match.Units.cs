@@ -209,6 +209,7 @@ public sealed partial class Match
             TickStudies();
             _profiler?.EndSection(SimulationProfileSection.Research);
             _profiler?.BeginSection(SimulationProfileSection.Dealings);
+            TickThorns();
             TickSharedCrews();
             TickLinks();
             TickOffers();

@@ -76,6 +76,7 @@ public static class PlacementPreview
         LockReason.None => PlacementRejection.None,
         LockReason.NeedsTier => PlacementRejection.NeedsTier,
         LockReason.NeedsTechnology => PlacementRejection.NeedsTechnology,
+        LockReason.NeedsGlade => PlacementRejection.NeedsGladeLesson,
         _ => PlacementRejection.NotInFaction,
     };
 

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Effects;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Research;
 
 namespace NexusClash.Simulation.Matches;
@@ -13,7 +15,25 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>What <paramref name="side"/> has learned, in the order it did.</summary>
-    internal ValueList<DefinitionId> TaughtTo(SideId side) => _long is { Learned.Count: > 0 } ? [.. _long.Learned.Where(each => each.Side == side).Select(each => each.Idea)] : [];
+    internal ValueList<DefinitionId> TaughtTo(SideId side) => _long is { Learned.Count: > 0 } ? [.. _long.Learned.Where(each => each.Side == side).Select(each => each.Idea), .. TaughtInGlades(side)] : [.. TaughtInGlades(side)];
+
+    /// <summary>What answers of <paramref name="side"/> in Glades taught it to build.</summary>
+    private IEnumerable<DefinitionId> TaughtInGlades(SideId side)
+    {
+        foreach (GladeState glade in _glades)
+        {
+            foreach (GladeAnswer answer in glade.Answers)
+            {
+                foreach (EventEffect effect in answer.Side == side || answer.Partner == side ? ContentOf(glade).Find(answer.Choice)?.Effects ?? [] : [])
+                {
+                    if (effect is LearnToBuild learn)
+                    {
+                        yield return learn.Building;
+                    }
+                }
+            }
+        }
+    }
 
     IReadOnlyList<DefinitionId> IEventHost.IdeasToLearn
     {
