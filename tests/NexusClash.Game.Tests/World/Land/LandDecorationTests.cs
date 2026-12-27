@@ -14,6 +14,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
+using NexusClash.World.Environments;
 using NexusClash.World.Land;
 using static GdUnit4.Assertions;
 
@@ -69,6 +70,26 @@ public sealed class LandDecorationTests
 
         AssertThat(land.Shown.Contains(underBuilding)).IsTrue();
         AssertThat(land.Shown.Contains(underRoad)).IsFalse();
+    }
+
+    [TestCase]
+    public void GroupsLeaveOpenGroundBetweenThemAndOnesOfAGoodLieRoundItsClusters()
+    {
+        StartMatch(4242);
+        MatchController match = _host!.FindChild("MatchController", owned: false) as MatchController ?? throw new InvalidOperationException("No match.");
+        LandLook look = match.Config.PlayedEnvironment.Look!.Land!;
+        List<LandGroup> groups = LandGroups.Place(match.Map!, look);
+
+        LandGroup[] free = [.. groups.Where(group => group.Definition.AroundGoods.Length == 0)];
+        AssertThat(free.Length).IsGreater(10);
+        foreach (LandGroup group in free)
+        {
+            AssertThat(groups.TakeWhile(other => other != group).Any(other => other.Middle.DistanceTo(group.Middle) < other.Radius + group.Radius + group.Definition.Apart)).IsFalse();
+        }
+
+        Vector2[] trees = [.. match.Map!.Clusters.Where(cluster => cluster.Good.Value == "wood").SelectMany(cluster => cluster.Deposits).Select(Flat)];
+        AssertThat(trees.Length).IsGreater(0);
+        AssertThat(trees.All(tree => groups.Any(group => group.Definition.AroundGoods.Contains("wood") && group.Middle.DistanceTo(tree) < group.Radius))).IsTrue();
     }
 
     private LandDecoration StartMatch(int seed, string world = "forest_world")

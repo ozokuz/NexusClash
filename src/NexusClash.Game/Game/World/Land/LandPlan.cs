@@ -39,12 +39,6 @@ public static class LandPlan
     /// <summary>How far from the middle of a Deposit its ground reaches (its footprint is 2 by 2).</summary>
     internal const float DepositSize = 2f;
 
-    /// <summary>How far round an HQ stays free, so that its door does.</summary>
-    private const float HqClearance = 1.2f;
-
-    /// <summary>How near to a Deposit, an Obstacle or the edge counts as sheltered, in metres.</summary>
-    private const float ShelterReach = 4.5f;
-
     /// <summary>
     /// How much higher than its distance from the edge something beyond it may be: the camera looks down at 55 degrees, so that it hides less than half a metre of the Map.
     /// </summary>
@@ -58,47 +52,56 @@ public static class LandPlan
         return MapRandom.DeriveAttemptSeed(map.Seed, map.Attempt);
     }
 
-    /// <summary>What decorates the Map itself, off everything that stands on it from the start.</summary>
+    /// <summary>What decorates the Map itself, off everything that stands on it from the start: first what lies all over it, then its groups.</summary>
     /// <param name="hqSize">How large the ground of an HQ is.</param>
     public static List<LandPiece> Decorate(GeneratedMap map, LandLook look, Vector2 hqSize)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(look);
-        MapTerrain terrain = map.Terrain;
-        List<TakenGround> hqs = [.. Enumerable.Range(0, map.HqCount).Select(i => new TakenGround(Flat(map.GetHqPosition((Simulation.SideId)i)), hqSize + (Vector2.One * 2f * HqClearance)))];
-        List<TakenGround> others =
-        [
-            .. map.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new TakenGround(Flat(deposit), Vector2.One * DepositSize)),
-            .. map.Obstacles.Select(rock => new TakenGround(Flat(rock.GroundCenter), new Vector2(rock.Size.X, rock.Size.Z))),
-        ];
-        NearestGround near = new([.. hqs, .. others]);
-        NearestGround shelter = new(others);
+        MapSpots spots = new(map, look, hqSize);
         int seed = SeedOf(map);
         Vector2 size = map.Size.ToGodot();
         List<LandPiece> placed = [];
         foreach (LandPieceDefinition definition in look.Decoration)
         {
             MapRandom random = new(LandNoise.Salt(seed, definition.Piece));
-            int tries = Mathf.RoundToInt(size.X * size.Y * definition.PerHundred / 100f);
-            for (int i = 0; i < tries; i++)
-            {
-                // Every try takes the same numbers, whatever comes of it.
-                Vector2 place = new((float)random.Range(-0.5, 0.5) * size.X, (float)random.Range(-0.5, 0.5) * size.Y);
-                float yaw = (float)random.Range(0.0, Mathf.Tau);
-                float scale = (float)random.Range(definition.Scale.X, definition.Scale.Y);
-                double luck = random.NextDouble();
-                LandPiece piece = new(definition, Vector3.Zero, yaw, scale, 0f);
-                if ((!definition.OnWornEarth && hqs.Any(hq => hq.Middle.DistanceTo(place) < look.WornReach)) || !IsOpen(terrain, place, piece.Reach) || near.DistanceTo(place) < piece.Reach || luck >= Chance(definition, place, seed, shelter.DistanceTo(place), EdgeDistance(terrain, place)))
-                {
-                    continue;
-                }
+            Scatter(definition, random, size, size.X * size.Y, place => place, _ => 1f);
+        }
 
-                System.Numerics.Vector3 ground = terrain.OnGround(new System.Numerics.Vector3(place.X, 0f, place.Y));
-                placed.Add(piece with { Position = ground.ToGodot() });
+        ILookup<LandGroupDefinition, LandGroup> groups = LandGroups.Place(map, look).ToLookup(group => group.Definition);
+        foreach (LandGroupDefinition kind in look.Groups)
+        {
+            for (int i = 0; i < kind.Pieces.Length; i++)
+            {
+                LandPieceDefinition definition = kind.Pieces[i];
+                MapRandom random = new(LandNoise.Salt(seed, $"{kind.Name} {i} {definition.Piece}"));
+                foreach (LandGroup group in groups[kind])
+                {
+                    Scatter(definition, random, Vector2.One * 2f * group.Reach, 4f * group.Reach * group.Reach, place => group.Middle + place, place => group.ShareOf(definition, place));
+                }
             }
         }
 
         return placed;
+
+        void Scatter(LandPieceDefinition definition, MapRandom random, Vector2 over, float area, Func<Vector2, Vector2> placeOf, Func<Vector2, float> share)
+        {
+            int tries = Mathf.RoundToInt(area * definition.PerHundred / 100f);
+            for (int i = 0; i < tries; i++)
+            {
+                // Every try takes the same numbers, whatever comes of it.
+                Vector2 place = placeOf(new Vector2((float)random.Range(-0.5, 0.5) * over.X, (float)random.Range(-0.5, 0.5) * over.Y));
+                float yaw = (float)random.Range(0.0, Mathf.Tau);
+                float scale = (float)random.Range(definition.Scale.X, definition.Scale.Y);
+                double luck = random.NextDouble();
+                float here = share(place);
+                LandPiece piece = new(definition, Vector3.Zero, yaw, scale, 0f);
+                if (here > 0f && spots.IsFree(piece, place) && luck < here * Chance(definition, place, seed, spots.ShelterAt(place)))
+                {
+                    placed.Add(piece with { Position = map.Terrain.OnGround(new System.Numerics.Vector3(place.X, 0f, place.Y)).ToGodot() });
+                }
+            }
+        }
     }
 
     /// <summary>What stands beyond the Map, low near its edge and higher further out.</summary>
@@ -125,7 +128,7 @@ public static class LandPlan
                 double luck = random.NextDouble();
                 float distance = shape.DistanceAt(place);
                 if (distance < definition.Beyond.X || distance > definition.Beyond.Y || distance <= 0f
-                    || luck >= Chance(definition, place, seed, ShelterReach, ShelterReach) * Mathf.Lerp(1f, 0.45f, distance / definition.Beyond.Y))
+                    || luck >= Chance(definition, place, seed, MapSpots.ShelterReach) * Mathf.Lerp(1f, 0.45f, distance / definition.Beyond.Y))
                 {
                     continue;
                 }
@@ -145,37 +148,10 @@ public static class LandPlan
         return placed;
     }
 
-    /// <summary>True when all it covers is walkable ground at one height.</summary>
-    private static bool IsOpen(MapTerrain terrain, Vector2 place, float reach)
-    {
-        float? height = null;
-        for (int i = 0; i < 5; i++)
-        {
-            Vector2 at = place + (i switch { 1 => new Vector2(reach, 0f), 2 => new Vector2(-reach, 0f), 3 => new Vector2(0f, reach), 4 => new Vector2(0f, -reach), _ => Vector2.Zero });
-            if (!terrain.TryWorldToCell(new System.Numerics.Vector3(at.X, 0f, at.Y), out int x, out int z) || !terrain.IsWalkable(x, z) || terrain.IsRamp(terrain.Index(x, z)))
-            {
-                return false;
-            }
-
-            float here = terrain.CellHeight(terrain.Index(x, z));
-            if (height is float first && !Mathf.IsEqualApprox(first, here))
-            {
-                return false;
-            }
-
-            height = here;
-        }
-
-        return true;
-    }
-
-    private static float EdgeDistance(MapTerrain terrain, Vector2 place) =>
-        terrain.TryWorldToCell(new System.Numerics.Vector3(place.X, 0f, place.Y), out int x, out int z) ? terrain.EdgeDistanceMeters(terrain.Index(x, z)) : 0f;
-
-    private static float Chance(LandPieceDefinition definition, Vector2 place, int seed, float shelter, float edge)
+    private static float Chance(LandPieceDefinition definition, Vector2 place, int seed, float shelter)
     {
         float patch = Mathf.SmoothStep(-0.25f, 0.35f, LandNoise.Hills(place.X / definition.ClumpSize, place.Y / definition.ClumpSize, seed + (int)(definition.ClumpSize * 10f)));
-        float near = 1f - Mathf.SmoothStep(1f, ShelterReach, Mathf.Min(shelter, edge));
+        float near = MapSpots.Nearness(shelter);
         return Mathf.Lerp(1f, patch, definition.Clump) * Mathf.Lerp(1f, near, definition.Sheltered);
     }
 
@@ -185,54 +161,5 @@ public static class LandPlan
         Vector2 slope = new(shape.DistanceAt(place + Vector2.Right) - shape.DistanceAt(place + Vector2.Left), shape.DistanceAt(place + Vector2.Down) - shape.DistanceAt(place + Vector2.Up));
         Vector2 edge = slope.LengthSquared() > 0.0001f ? place - (slope.Normalized() * (distance + 0.7f)) : place;
         return terrain.TryWorldToCell(new System.Numerics.Vector3(edge.X, 0f, edge.Y), out int x, out int z) && terrain.IsInside(x, z) ? terrain.CellHeight(terrain.Index(x, z)) : 0f;
-    }
-
-    private static Vector2 Flat(System.Numerics.Vector3 point) => new(point.X, point.Z);
-
-    /// <summary>Which of many rectangles is nearest, asked of only those close by.</summary>
-    private sealed class NearestGround
-    {
-        private const float Bucket = 8f;
-        private readonly Dictionary<Vector2I, List<TakenGround>> _near = [];
-
-        public NearestGround(IEnumerable<TakenGround> taken)
-        {
-            foreach (TakenGround ground in taken)
-            {
-                Vector2 reach = (ground.Size * 0.5f) + (Vector2.One * ShelterReach);
-                Vector2I low = BucketOf(ground.Middle - reach);
-                Vector2I high = BucketOf(ground.Middle + reach);
-                for (int z = low.Y; z <= high.Y; z++)
-                {
-                    for (int x = low.X; x <= high.X; x++)
-                    {
-                        Vector2I bucket = new(x, z);
-                        if (!_near.TryGetValue(bucket, out List<TakenGround>? here))
-                        {
-                            _near[bucket] = here = [];
-                        }
-
-                        here.Add(ground);
-                    }
-                }
-            }
-        }
-
-        /// <summary>In metres, and no more than <see cref="ShelterReach"/>.</summary>
-        public float DistanceTo(Vector2 place)
-        {
-            float least = ShelterReach;
-            if (_near.TryGetValue(BucketOf(place), out List<TakenGround>? here))
-            {
-                foreach (TakenGround ground in here)
-                {
-                    least = Mathf.Min(least, ground.DistanceTo(place));
-                }
-            }
-
-            return least;
-        }
-
-        private static Vector2I BucketOf(Vector2 place) => new(Mathf.FloorToInt(place.X / Bucket), Mathf.FloorToInt(place.Y / Bucket));
     }
 }

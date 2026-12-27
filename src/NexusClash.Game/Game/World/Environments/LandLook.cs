@@ -72,8 +72,11 @@ public sealed partial class LandLook : Resource
     [ExportGroup("Pieces")]
     [Export] public PackedScene? Pieces { get; set; }
 
-    /// <summary>What lies and grows on the Map. Keep it low and small, so that nobody takes it for something that blocks or can be gathered.</summary>
+    /// <summary>What lies and grows all over the Map. Keep it low and small, so that nobody takes it for something that blocks or can be gathered.</summary>
     [Export] public LandPieceDefinition[] Decoration { get; set; } = [];
+
+    /// <summary>What lies and grows together on the Map, with open ground between. The first in the list find room first.</summary>
+    [Export] public LandGroupDefinition[] Groups { get; set; } = [];
 
     /// <summary>What stands beyond the Map.</summary>
     [Export] public LandPieceDefinition[] Scenery { get; set; } = [];

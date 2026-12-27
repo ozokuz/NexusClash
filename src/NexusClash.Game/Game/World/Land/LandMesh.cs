@@ -35,13 +35,22 @@ public sealed class LandMesh
     private readonly LandLook _look;
     private readonly LandShape _shape;
     private readonly int _seed;
-    private readonly Vector2[] _worn;
+    private readonly (Vector2 Middle, float Reach)[] _worn;
     private readonly List<(Vector2 Middle, float Radius)> _craters = [];
+    private readonly LandGroup[] _groups;
+    private readonly CliffLine _cliffs;
 
     public LandMesh(GeneratedMap map, LandLook look, LandShape shape)
     {
         (_terrain, _look, _shape, _seed) = (map.Terrain, look, shape, LandPlan.SeedOf(map));
-        _worn = [.. Enumerable.Range(0, map.HqCount).Select(i => map.GetHqPosition((Simulation.SideId)i)).Select(hq => new Vector2(hq.X, hq.Z))];
+        _worn =
+        [
+            .. Enumerable.Range(0, map.HqCount).Select(i => (MapSpots.Flat(map.GetHqPosition((Simulation.SideId)i)), look.WornReach)),
+            // People come and go at both ends of a Ramp.
+            .. map.Terrain.Ramps.SelectMany(ramp => new[] { ramp.BottomLanding(map.Terrain), ramp.TopLanding(map.Terrain) }.Select(end => (MapSpots.Flat(end), (ramp.Width * 0.5f) + 0.6f))),
+        ];
+        _groups = [.. LandGroups.Place(map, look).Where(group => group.Definition.Ground.Length > 0)];
+        _cliffs = new CliffLine(_terrain, _seed);
         PlaceCraters();
     }
 
@@ -119,7 +128,10 @@ public sealed class LandMesh
     {
         int toX = Math.Min(fromX + ChunkCells, _terrain.CellsX);
         int toZ = Math.Min(fromZ + ChunkCells, _terrain.CellsZ);
-        List<(Vector2 Middle, float Radius)> craters = CratersNear(_shape.PlaceOf(fromX + _shape.Margin.X, fromZ + _shape.Margin.Y), _shape.PlaceOf(toX + _shape.Margin.X, toZ + _shape.Margin.Y));
+        Vector2 from = _shape.PlaceOf(fromX + _shape.Margin.X, fromZ + _shape.Margin.Y);
+        Vector2 to = _shape.PlaceOf(toX + _shape.Margin.X, toZ + _shape.Margin.Y);
+        List<(Vector2 Middle, float Radius)> craters = CratersNear(from, to);
+        LandGroup[] groups = [.. _groups.Where(group => new Rect2(from, to - from).Grow(group.Reach).HasPoint(group.Middle))];
         for (int z = fromZ; z < toZ; z++)
         {
             for (int x = fromX; x < toX; x++)
@@ -131,38 +143,40 @@ public sealed class LandMesh
 
                 for (int half = 0; half < Fine * Fine; half++)
                 {
-                    AddTop(facets, x, z, (x * Fine) + (half % Fine), (z * Fine) + (half / Fine), craters);
+                    AddTop(facets, x, z, (x * Fine) + (half % Fine), (z * Fine) + (half / Fine), craters, groups);
                 }
             }
         }
     }
 
-    private void AddTop(Facets facets, int x, int z, int cornerX, int cornerZ, List<(Vector2 Middle, float Radius)> craters)
+    private void AddTop(Facets facets, int x, int z, int cornerX, int cornerZ, List<(Vector2 Middle, float Radius)> craters, LandGroup[] groups)
     {
         int cell = _terrain.Index(x, z);
-        bool isRamp = _terrain.IsRamp(cell);
+        MapRamp? ramp = _terrain.RampAt(cell);
         Corner a = MapCorner(cell, cornerX, cornerZ, craters);
         Corner b = MapCorner(cell, cornerX + 1, cornerZ, craters);
         Corner c = MapCorner(cell, cornerX + 1, cornerZ + 1, craters);
         Corner d = MapCorner(cell, cornerX, cornerZ + 1, craters);
         if (((cornerX + cornerZ) & 1) == 0)
         {
-            AddTopFacet(facets, a, b, c, isRamp, (cornerX * 2, cornerZ));
-            AddTopFacet(facets, a, c, d, isRamp, ((cornerX * 2) + 1, cornerZ));
+            AddTopFacet(facets, a, b, c, ramp, groups, (cornerX * 2, cornerZ));
+            AddTopFacet(facets, a, c, d, ramp, groups, ((cornerX * 2) + 1, cornerZ));
         }
         else
         {
-            AddTopFacet(facets, a, b, d, isRamp, (cornerX * 2, cornerZ));
-            AddTopFacet(facets, b, c, d, isRamp, ((cornerX * 2) + 1, cornerZ));
+            AddTopFacet(facets, a, b, d, ramp, groups, (cornerX * 2, cornerZ));
+            AddTopFacet(facets, b, c, d, ramp, groups, ((cornerX * 2) + 1, cornerZ));
         }
     }
 
-    private void AddTopFacet(Facets facets, Corner a, Corner b, Corner c, bool isRamp, (int X, int Z) number)
+    private void AddTopFacet(Facets facets, Corner a, Corner b, Corner c, MapRamp? ramp, LandGroup[] groups, (int X, int Z) number)
     {
         Vector3 middle = (a.At + b.At + c.At) / 3f;
         Vector2 place = new(middle.X, middle.Z);
         float mix = LandNoise.Hash(number.X, number.Z, _seed + 11);
-        Color colour = isRamp || IsWorn(place, mix) ? Pick(_look.Worn, place, number, 1.7f) : Pick(_look.Ground, place, number, 1f);
+        bool isWorn = ramp == null ? IsWorn(place, mix) : IsTrodden(ramp, place, mix);
+        Color[] colours = isWorn ? _look.Worn : ramp == null ? GroundAt(groups, place, mix) : _look.Ground;
+        Color colour = Pick(colours, place, number, isWorn ? 1.7f : 1f);
         float bowl = 1f + ((a.Bowl + b.Bowl + c.Bowl) * 0.34f);
         colour = new Color(colour.R * bowl, colour.G * bowl, colour.B * bowl);
         facets.Add(a.At, b.At, c.At, Gentle(Facets.NormalOf(a.Seeming, b.Seeming, c.Seeming)), colour, 0f);
@@ -186,42 +200,74 @@ public sealed class LandMesh
             at += new Vector2(LandNoise.Hash(cornerX, cornerZ, _seed + 1) - 0.5f, LandNoise.Hash(cornerX, cornerZ, _seed + 2) - 0.5f) * (0.58f / Fine);
         }
 
+        at += _cliffs.AsideAt(cornerX, cornerZ);
+
         float lift = (LandNoise.Hills(at.X / 5.5f, at.Y / 5.5f, _seed + 3) * _look.Relief) + ((LandNoise.Hash(cornerX, cornerZ, _seed + 4) - 0.5f) * 2f * _look.Roughness);
         (float crater, float bowl) = CraterAt(at, craters);
         return new Corner(new Vector3(at.X, MapGround.HeightAt(_terrain, cell, at), at.Y), lift + crater, bowl);
     }
 
-    /// <summary>True when a corner may be moved about: all round it is level ground of the Map.</summary>
+    /// <summary>True when a corner may be moved about: all round it is level ground of the Map, or one Ramp.</summary>
     private bool IsFree(int cornerX, int cornerZ)
     {
         int toX = cornerX / Fine;
         int toZ = cornerZ / Fine;
         int fromX = cornerX % Fine == 0 ? toX - 1 : toX;
         int fromZ = cornerZ % Fine == 0 ? toZ - 1 : toZ;
-        int? level = null;
+        (int Level, MapRamp? Ramp)? around = null;
         for (int z = fromZ; z <= toZ; z++)
         {
             for (int x = fromX; x <= toX; x++)
             {
-                if (!_terrain.IsInside(x, z) || _terrain.IsRamp(_terrain.Index(x, z)) || (level is int first && first != _terrain.LevelAt(_terrain.Index(x, z))))
+                if (!_terrain.IsInside(x, z))
                 {
                     return false;
                 }
 
-                level = _terrain.LevelAt(_terrain.Index(x, z));
+                int cell = _terrain.Index(x, z);
+                MapRamp? ramp = _terrain.RampAt(cell);
+                (int, MapRamp?) here = (ramp == null ? _terrain.LevelAt(cell) : 0, ramp);
+                if (around is { } first && first != here)
+                {
+                    return false;
+                }
+
+                around = here;
             }
         }
 
         return true;
     }
 
+    /// <summary>The colours of the ground of the group at <paramref name="place"/>, or else of open ground.</summary>
+    private Color[] GroundAt(LandGroup[] groups, Vector2 place, float mix)
+    {
+        foreach (LandGroup group in groups)
+        {
+            if (group.Middle.DistanceTo(place) < group.Reach && mix > Mathf.SmoothStep(0.6f, 1f, group.DepthAt(place)))
+            {
+                return group.Definition.Ground;
+            }
+        }
+
+        return _look.Ground;
+    }
+
+    /// <summary>True where a Ramp is bare: most of it, but for what grows in from its sides.</summary>
+    private bool IsTrodden(MapRamp ramp, Vector2 place, float mix)
+    {
+        Vector2 from = place - new Vector2(_terrain.Origin.X, _terrain.Origin.Y) - new Vector2(ramp.MinX + (ramp.SizeX * 0.5f), ramp.MinZ + (ramp.SizeZ * 0.5f));
+        float aside = Mathf.Abs(ramp.UphillStep.X != 0 ? from.Y : from.X) / (ramp.Width * 0.5f);
+        return mix > Mathf.SmoothStep(0.55f, 1.05f, aside + (LandNoise.Hills(place.X / 1.6f, place.Y / 1.6f, _seed + 14) * 0.3f));
+    }
+
     private bool IsWorn(Vector2 place, float mix)
     {
         float ragged = LandNoise.Hills(place.X / 2.6f, place.Y / 2.6f, _seed + 12) * 1.9f;
-        foreach (Vector2 spot in _worn)
+        foreach ((Vector2 spot, float reach) in _worn)
         {
-            float distance = spot.DistanceTo(place) + ragged;
-            if (mix > Mathf.SmoothStep(_look.WornReach * 0.68f, _look.WornReach, distance))
+            float distance = spot.DistanceTo(place) + (ragged * Mathf.Min(1f, reach / _look.WornReach));
+            if (mix > Mathf.SmoothStep(reach * 0.68f, reach, distance))
             {
                 return true;
             }
@@ -295,7 +341,9 @@ public sealed class LandMesh
         (footA, footB) = (Math.Min(footA, topA), Math.Min(footB, topB));
         Vector2 along = b - a;
         Vector3 outwards = new(along.Y, 0f, -along.X);
-        int rows = Math.Max(1, Mathf.CeilToInt(Math.Max(topA - footA, topB - footB) / 0.7f));
+        Vector2I fine = new Vector2I(Mathf.RoundToInt(a.X - _terrain.Origin.X), Mathf.RoundToInt(a.Y - _terrain.Origin.Y)) * Fine;
+        Vector2I step = new(Mathf.RoundToInt(along.X), Mathf.RoundToInt(along.Y));
+        int rows = Math.Max(1, Mathf.CeilToInt(Math.Max(topA - footA, topB - footB) / 0.6f));
         for (int row = 0; row < rows; row++)
         {
             for (int column = 0; column < Fine; column++)
@@ -305,8 +353,9 @@ public sealed class LandMesh
                 Corner highRight = WallCorner(column + 1, row + 1);
                 Corner highLeft = WallCorner(column, row + 1);
                 (int X, int Z) number = (Mathf.RoundToInt((a.X + b.X) * 40f) + column, Mathf.RoundToInt((a.Y + b.Y) * 40f) + (row * 7));
-                AddWallFacet(lowLeft, lowRight, highRight, number);
-                AddWallFacet(lowLeft, highRight, highLeft, (number.X, number.Z + 3));
+                float up = (row + 0.5f) / rows;
+                AddWallFacet(lowLeft, lowRight, highRight, up, false, number);
+                AddWallFacet(lowLeft, highRight, highLeft, up, row == rows - 1, (number.X, number.Z + 3));
             }
         }
 
@@ -314,18 +363,24 @@ public sealed class LandMesh
         {
             float t = column / (float)Fine;
             float up = row / (float)rows;
-            Vector2 at = a.Lerp(b, t);
+            Vector2I corner = fine + (step * column);
+            // Its foot stands out, and between top and foot it is as rough as it likes.
+            float outside = 1f - up + (row > 0 && row < rows ? (LandNoise.Hash(corner.X, corner.Y, _seed + 22 + row) - 0.5f) * 0.9f : 0f);
+            Vector2 at = a.Lerp(b, t) + _cliffs.AsideAt(corner.X, corner.Y) + (_cliffs.OutwardsAt(corner.X, corner.Y) * outside);
             float y = Mathf.Lerp(Mathf.Lerp(footA, footB, t), Mathf.Lerp(topA, topB, t), up);
-            int numberX = Mathf.RoundToInt(at.X * 4f);
-            int numberZ = Mathf.RoundToInt(at.Y * 4f) + (Mathf.RoundToInt(y * 4f) * 977);
-            return new Corner(new Vector3(at.X, y, at.Y), (LandNoise.Hash(numberX, numberZ, _seed + 21) - 0.5f) * 0.4f);
+            return new Corner(new Vector3(at.X, y, at.Y), (LandNoise.Hash(corner.X, corner.Y + (row * 977), _seed + 21) - 0.5f) * 0.24f);
         }
 
-        void AddWallFacet(Corner one, Corner two, Corner three, (int X, int Z) number)
+        void AddWallFacet(Corner one, Corner two, Corner three, float up, bool isLip, (int X, int Z) number)
         {
             Vector3 normal = Facets.NormalOf(one.At + (outwards * one.Lift), two.At + (outwards * two.Lift), three.At + (outwards * three.Lift));
             Vector3 middle = (one.At + two.At + three.At) / 3f;
-            facets.Add(one.At, two.At, three.At, normal, Pick(_look.Cliffs, new Vector2(middle.X + middle.Y, middle.Z), number, 0.6f), 0f);
+            Vector2 place = new(middle.X + middle.Y, middle.Z);
+            // What grows on top hangs over here and there.
+            bool isOvergrown = isLip && LandNoise.Hash(number.X, number.Z, _seed + 23) < 0.45f;
+            Color colour = isOvergrown ? Pick(_look.Ground, new Vector2(middle.X, middle.Z), number, 1f) : Pick(_look.Cliffs, place, number, 0.6f);
+            float shade = isOvergrown ? 1f : 0.86f + (up * 0.26f);
+            facets.Add(one.At, two.At, three.At, normal, new Color(colour.R * shade, colour.G * shade, colour.B * shade), 0f);
         }
     }
 
