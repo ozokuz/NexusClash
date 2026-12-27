@@ -29,7 +29,7 @@ public sealed partial class UnitTileGrid : VBoxContainer
     private UnitCatalog? _shownUnits;
     private readonly List<UnitTile> _shown = new();
 
-    /// <summary>Raised with the clicked tile's Unit id and whether Shift was held.</summary>
+    /// <summary>Raised with the clicked tile's Unit id and whether <see cref="Player.GameActions.AddModifier"/> was held.</summary>
     public event Action<EntityId, bool>? TileClicked;
 
     public int TileCount => _shown.Count;

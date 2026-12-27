@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -10,6 +12,7 @@ using NexusClash.Simulation;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Dialogs.Controls;
+using NexusClash.World;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Player;
@@ -178,6 +181,37 @@ public sealed class CameraDragAndFollowTests
         AssertThat(_camera.FocusPoint).IsEqual(focus);
     }
 
+    /// <summary>A tap may start and end between two frames, where asking what is held misses it, and one of the usual length is still only one.</summary>
+    [TestCase]
+    public void EveryTapCentersOnceHoweverShortItIs()
+    {
+        Start();
+        MatchController match = _nav.MatchController;
+        Building first = match.PlayerHq!;
+        Vector3 spot = OpenGround.Near(match, first.GlobalPosition.Lerp(match.OrangeHq!.GlobalPosition, 0.4f), 14f);
+        Building second = ArenaBuilder.CreateBuildingNode("SecondHq", spot, SideId.Cyan, BuildingIds.Hq, match.Config, _nav.Arena!.BuildingsRoot, startUnderConstruction: false);
+        match.RegisterBuilding(second);
+        _nav.PlayerInput.Selection.Clear();
+        _camera.CenterOn(first.GlobalPosition + new Vector3(3f, 0f, 3f));
+
+        // Each tap goes to the other HQ, so one that is lost or counted twice shows.
+        foreach ((bool isShort, Building hq) in new[] { (true, first), (true, second), (false, first), (false, second) })
+        {
+            Send(Hold(Key.Space, true));
+            if (!isShort)
+            {
+                _camera._Process(0.016);
+                AssertThat(_camera.IsFollowing).IsTrue();
+            }
+
+            Send(Hold(Key.Space, false));
+            _camera._Process(0.016);
+            _camera._Process(0.016);
+            AssertCentered(hq);
+            AssertThat(_camera.IsFollowing).IsFalse();
+        }
+    }
+
     [TestCase]
     public void TheSpeedsOfThePlayerMultiplyThoseOfTheCameraAndTheEdgesCanBeOff()
     {
@@ -264,6 +298,6 @@ public sealed class CameraDragAndFollowTests
         return point;
     }
 
-    private void AssertCentered(Unit unit) =>
+    private void AssertCentered(Node3D unit) =>
         AssertThat(new Vector2(_camera.FocusPoint.X - unit.GlobalPosition.X, _camera.FocusPoint.Z - unit.GlobalPosition.Z).Length()).IsLess(0.01f);
 }

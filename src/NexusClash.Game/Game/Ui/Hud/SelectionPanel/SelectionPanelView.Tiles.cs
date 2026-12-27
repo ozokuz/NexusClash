@@ -6,7 +6,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// The multi-Unit tiles of the selection panel: a click on a Unit's tile selects only that
-/// Unit, a Shift+click removes it from the selection.
+/// Unit, a click with <see cref="Player.GameActions.AddModifier"/> removes it from the selection.
 /// </summary>
 public sealed partial class SelectionPanelView
 {

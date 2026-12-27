@@ -435,12 +435,12 @@ public sealed partial class MinimapView : Control
         DrawSide(size, SideId.Neutral, MapColor("neutral"));
         foreach (SideId side in _match.EnemiesOf(localSide))
         {
-            DrawSide(size, side, MapColor("enemy"));
+            DrawSide(size, side, MarkerColor(this, isFriend: false));
         }
 
         foreach (SideId side in _match.AlliesOf(localSide))
         {
-            DrawSide(size, side, MapColor("player"));
+            DrawSide(size, side, MarkerColor(this, isFriend: true));
         }
     }
 
@@ -483,8 +483,8 @@ public sealed partial class MinimapView : Control
         }
 
         SideId localSide = _match!.LocalSide;
-        Color enemy = MapColor("enemy");
-        Color player = MapColor("player");
+        Color enemy = MarkerColor(this, isFriend: false);
+        Color player = MarkerColor(this, isFriend: true);
         Color neutral = MapColor("neutral");
         Color ColourOf(SideId side) => side == SideId.Neutral ? neutral : _match.AreAllies(side, localSide) ? player : enemy;
         for (int pass = 0; pass < 2; pass++)
@@ -555,6 +555,13 @@ public sealed partial class MinimapView : Control
     /// </summary>
     private bool DrawsFromView(MatchView view, EntityId id) =>
         !WatchesOneFogView(view) || (_match!.TryGetEntity(id, out SideEntity? node) && CanDraw(node));
+
+    /// <summary>The colour on a map of the player's Team, or of the others, as <paramref name="control"/>'s theme has it for the Side colours the player chose.</summary>
+    public static Color MarkerColor(Control control, bool isFriend)
+    {
+        string name = isFriend ? "player" : "enemy";
+        return control.GetThemeColor(SidePaletteResource.Default.Colours == SideColours.ColourBlind ? $"{name}_colour_blind" : name, ThemeType);
+    }
 
     private Color MapColor(string name) => GetThemeColor(name, ThemeType);
 

@@ -21,8 +21,7 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Player;
 
 /// <summary>
-/// GdUnit4 port of Unity's HotkeysVerifier: Z/X/P factory hotkeys,
-/// Q/Shift+Q Combat unit selection, R rearm hotkey, Controls overlay F1/Esc/? behavior,
+/// The keys of a selected factory, of all Combat units and of Rearm, opening and closing the Controls overlay,
 /// and hotkeys ignored while paused or overlay open.
 /// </summary>
 [TestSuite]
@@ -43,7 +42,7 @@ public sealed class HotkeysTests
             SideState player = match.GetSide(SideId.Cyan);
             match.SetGoods(player.Side, ShippedGoods.Of(500, 500, 500, 500, 500));
 
-            // Production building Z / X / P hotkeys
+            // The keys of a production building
             Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(factoryBuilding);
             ProductionBuilding? factory = factoryBuilding.ProductionBuilding;
@@ -76,7 +75,7 @@ public sealed class HotkeysTests
             AssertThat(input.HandleHotkey(GameActions.QueueCombatUnit, false, match)).IsFalse();
             overlay.Close();
 
-            // Q / Shift+Q Combat unit selection
+            // All Combat units, alone or added
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
             Unit combatA = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase);
             Unit combatB = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
@@ -96,7 +95,7 @@ public sealed class HotkeysTests
             AssertThat(selection.SelectedUnits.Contains(worker)).IsTrue();
             AssertThat(selection.SelectedUnits.Contains(combatA)).IsTrue();
 
-            // R rearm hotkey with no Munitions Factory shows notice
+            // Rearm with no Munitions Factory shows notice
             selection.ReplaceWithUnits(new[] { combatA, combatB });
             hud!.Notice.Hide();
             input.HandleHotkey(GameActions.RearmCombatUnits, false, match);
@@ -116,7 +115,7 @@ public sealed class HotkeysTests
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
             AssertThat(Engine.TimeScale).IsEqualApprox(1.0, 0.001);
 
-            // F1 toggles overlay
+            // Its key toggles overlay
             AssertThat(overlay.HandleToggleKey()).IsTrue();
             AssertThat(overlay.IsOpen).IsTrue();
             AssertThat(overlay.HandleToggleKey()).IsTrue();

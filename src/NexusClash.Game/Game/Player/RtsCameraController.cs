@@ -117,7 +117,11 @@ public sealed partial class RtsCameraController : Camera3D
         {
             ZoomOrTurn(steps);
         }
-        else if (!IsKeyboardTaken && keys.IsPress(GameActions.ResetHeading, @event))
+        else if (keys.IsPress(GameActions.CenterCamera, @event))
+        {
+            _isCenterPressed = true;
+        }
+        else if (!UiGroups.IsKeyboardTaken(this) && keys.IsPress(GameActions.ResetHeading, @event))
         {
             ResetHeading();
         }
@@ -262,7 +266,7 @@ public sealed partial class RtsCameraController : Camera3D
         }
 
         ControlBindings keys = ControlBindings.Current;
-        Vector2 panInput = IsKeyboardTaken ? Vector2.Zero
+        Vector2 panInput = UiGroups.IsKeyboardTaken(this) ? Vector2.Zero
             : new Vector2(keys.Axis(GameActions.PanLeft, GameActions.PanRight), keys.Axis(GameActions.PanDown, GameActions.PanUp));
 
         if (panInput.LengthSquared() <= 0.0001f && IsEdgePanEnabled && DisplayServer.GetName() != "headless")
@@ -280,12 +284,9 @@ public sealed partial class RtsCameraController : Camera3D
         }
     }
 
-    /// <summary>True while a part of the HUD has the keyboard, so the camera leaves its keys alone.</summary>
-    private bool IsKeyboardTaken => GetTree().GetFirstNodeInGroup(UiGroups.KeyboardHolder) != null;
-
     private void HandleRotate(float deltaTime)
     {
-        if (IsKeyboardTaken)
+        if (UiGroups.IsKeyboardTaken(this))
         {
             return;
         }

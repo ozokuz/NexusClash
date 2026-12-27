@@ -18,6 +18,12 @@ public static class UiGroups
     /// <summary>What has the keyboard to itself now, so that keys read outside of input events, such as the camera's, do nothing.</summary>
     public static readonly StringName KeyboardHolder = "ui_keyboard_holder";
 
+    /// <summary>The research screen while it is open.</summary>
+    public static readonly StringName OpenResearch = "ui_open_research";
+
+    /// <summary>True while something in <paramref name="context"/>'s tree is a <see cref="KeyboardHolder"/>.</summary>
+    public static bool IsKeyboardTaken(Node context) => context.GetTree().GetFirstNodeInGroup(KeyboardHolder) != null;
+
     /// <summary>The first live <typeparamref name="T"/> in <paramref name="group"/> of <paramref name="context"/>'s tree.</summary>
     public static T? First<T>(Node? context, StringName group) where T : Node
     {

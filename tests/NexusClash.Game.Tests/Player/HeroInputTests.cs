@@ -40,7 +40,7 @@ public sealed class HeroInputTests
     }
 
     [TestCase]
-    public void HSelectsTheHeroShiftHAddsItAndADoubleTapCentersTheCamera()
+    public void TheKeySelectsTheHeroOrAddsItAndADoubleTapCentersTheCamera()
     {
         (Unit hero, _) = Start("clankers", HeroIds.SwitchRoom);
         MoveTo(hero, new Vector3(9f, 0f, 6f));

@@ -71,6 +71,9 @@ public sealed partial class MarketPanelView : Node
     }
 
     /// <summary>Shows the Market in <paramref name="match"/>'s views from now on.</summary>
+    /// <summary>Knows whether the key that takes the keys counts now.</summary>
+    public HumanPlayerInput? PlayerInput { get; set; }
+
     public void Bind(MatchController? match)
     {
         _match = match;
@@ -172,7 +175,7 @@ public sealed partial class MarketPanelView : Node
             return press == Key.Escape;
         }
 
-        if (!isEcho && ControlBindings.Current.Has(GameActions.ToggleMarket, press))
+        if (!isEcho && ControlBindings.Current.Has(GameActions.ToggleMarket, press) && PlayerInput?.IsLive(GameActions.ToggleMarket) != false)
         {
             if (_hasKeys)
             {

@@ -16,18 +16,18 @@ using NexusClash.World.Carts;
 namespace NexusClash.Player;
 
 /// <summary>
-/// Raids from the local player, in a Match mode where Goods lie in stores: Alt with a right-click on an enemy building or Cart sends the
-/// selected fighters to rob it, or to take the Cart when their Side has a letter for that, while without Alt they attack it. A building needn't be in sight: they find out what is left of it.
+/// Raids from the local player, in a Match mode where Goods lie in stores: <see cref="GameActions.OtherOrderModifier"/> with a right-click on an enemy building or Cart sends the
+/// selected fighters to rob it, or to take the Cart when their Side has a letter for that, while without it they attack it. A building needn't be in sight: they find out what is left of it.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
-    /// <summary>"Alt+right-click to rob the Sawmill" for what is under the cursor; empty when nobody selected can or it is no enemy's.</summary>
+    /// <summary>What <see cref="OtherClickTo"/> says of robbing or taking what is under the cursor; empty when nobody selected can or it is no enemy's.</summary>
     public string RaidHintFor(Node? hitNode, Vector3 hitPoint) =>
         ActiveMatch is { HasMatchEnded: false } && TryFindRaidTarget(hitNode, hitPoint, out _, out string name, out _) && ThievesOf(queued: false, orRaiders: true).Count > 0
             ? TakesCart(hitNode, queued: false) ? OtherClickTo("take the Cart") : OtherClickTo($"rob the {name}")
             : string.Empty;
 
-    /// <summary>Takes Alt with a right-click as an Order to rob what was clicked; false when that is nothing to rob or nobody selected can.</summary>
+    /// <summary>Takes a right-click for the other order as an Order to rob what was clicked; false when that is nothing to rob or nobody selected can.</summary>
     private bool TryRightClickRaid(Node hitNode, Vector3 hitPoint, bool queued, Vector2? cursorPos)
     {
         if (!TryFindRaidTarget(hitNode, hitPoint, out EntityId target, out _, out Vector3 at) || RefusalToGiveOrders() != null

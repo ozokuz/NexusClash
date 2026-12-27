@@ -15,6 +15,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
+using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Carts;
@@ -205,74 +206,80 @@ public sealed partial class HumanPlayerInput : Node
         }
     }
 
-    /// <summary>Does what <paramref name="press"/> does now; false when that is nothing. What is selected and in hand decides between actions that share it (see <see cref="InputContexts"/>).</summary>
+    private InputSituation Situation => new(
+        MatchFlowController.IsOverlayActiveIn(this),
+        UiGroups.First<Node>(this, UiGroups.OpenResearch) != null,
+        LiveBuildKeys.IsBuilding,
+        _placementController is { IsPlacing: true },
+        HasSelectedHero ? InputContext.Hero : GetSelectedPlayerProductionBuilding() != null ? InputContext.Factory : null);
+
+    /// <summary>Whether <paramref name="action"/> does anything now, whatever is pressed. Whoever hears a key of the match outside of <see cref="HandleHotkey"/> asks this first.</summary>
+    public bool IsLive(GameAction action) => InputContexts.IsLive(action.Context, Situation);
+
+    /// <summary>Does what <paramref name="press"/> does now; false when that is nothing. Only actions whose <see cref="InputContext"/> is live count, which decides between those that share it.</summary>
     public bool HandleHotkey(Binding press, bool addHeld, MatchController? match = null, bool attackMoveHeld = false)
     {
-        if (MatchFlowController.IsOverlayActiveIn(this))
-        {
-            return false;
-        }
-
         match ??= ActiveMatch;
         if (match == null || match.HasMatchEnded || match.IsSpectating)
         {
             return false;
         }
 
-        // Before all else, and it ends nothing: a building stays in hand.
         ControlBindings keys = ControlBindings.Current;
-        if (keys.Has(GameActions.Bid, press))
+        InputSituation situation = Situation;
+        bool Does(GameAction action) => InputContexts.IsLive(action.Context, situation) && keys.Has(action, press);
+        int PlaceIn(IReadOnlyList<GameAction> actions) => InputContexts.IsLive(actions[0].Context, situation) ? keys.IndexIn(actions, press) : -1;
+
+        // Before all else, and it ends nothing: a building stays in hand.
+        if (Does(GameActions.Bid))
         {
             return Bid(match);
         }
 
-        if (ChoosingAbility != null && keys.IndexIn(GameActions.CommandGroups, press) is int choice and >= 0)
+        if (ChoosingAbility != null && PlaceIn(GameActions.CommandGroups) is int choice and >= 0)
         {
             return Choose(choice, press);
         }
 
-        if (LiveBuildKeys.IsBuilding && keys.IndexIn(GameActions.PickBuilding, press) is int building and >= 0)
+        if (PlaceIn(GameActions.PickBuilding) is int building and >= 0)
         {
             return PickFromBuildBar(building, match);
         }
 
-        if (_placementController is { IsPlacing: true } && keys.Has(GameActions.RotatePlacement, press))
+        if (Does(GameActions.RotatePlacement))
         {
-            _placementController.RotatePlacement();
+            _placementController!.RotatePlacement();
             return true;
         }
 
-        if (HasSelectedHero)
+        foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
+            if (GameActions.OfAbility(slot) is GameAction ability && Does(ability))
             {
-                if (GameActions.OfAbility(slot) is GameAction ability && keys.Has(ability, press))
-                {
-                    return UseAbility(slot, press);
-                }
+                return UseAbility(slot, press);
             }
         }
 
         if (GetSelectedPlayerProductionBuilding() is ProductionBuilding factory)
         {
-            if (keys.IndexIn(GameActions.QueueUnit, press) is int place and >= 0)
+            if (PlaceIn(GameActions.QueueUnit) is int place and >= 0)
             {
                 return QueueUnitOn(factory, place, match);
             }
 
-            if (keys.Has(GameActions.ToggleProductionPause, press))
+            if (Does(GameActions.ToggleProductionPause))
             {
                 return TogglePauseOn(factory, match);
             }
         }
 
-        return keys.Has(GameActions.BuildingMode, press) ? ToggleBuildingMode()
-            : keys.Has(GameActions.SelectHero, press) ? SelectHero(addHeld, match)
-            : keys.Has(GameActions.SelectCombatUnits, press) ? SelectAllCombatUnits(addHeld, match)
-            : keys.Has(GameActions.RearmCombatUnits, press) ? RearmSelectedCombatUnits(match, addHeld)
-            : keys.Has(GameActions.ToggleAutoRearm, press) ? ToggleAutoRearmOnSelection()
-            : keys.Has(GameActions.FindIdleUnits, press) ? (addHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match))
-            : !BuildKeys.IsBuilding && keys.IndexIn(GameActions.CommandGroups, press) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
+        return Does(GameActions.BuildingMode) ? ToggleBuildingMode()
+            : Does(GameActions.SelectHero) ? SelectHero(addHeld, match)
+            : Does(GameActions.SelectCombatUnits) ? SelectAllCombatUnits(addHeld, match)
+            : Does(GameActions.RearmCombatUnits) ? RearmSelectedCombatUnits(match, addHeld)
+            : Does(GameActions.ToggleAutoRearm) ? ToggleAutoRearmOnSelection()
+            : Does(GameActions.FindIdleUnits) ? (addHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match))
+            : PlaceIn(GameActions.CommandGroups) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
     }
 
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool addHeld)
@@ -441,7 +448,7 @@ public sealed partial class HumanPlayerInput : Node
         Building? hitBuilding = PlayerWorldPicking.FindAncestor<Building>(hitNode);
         if (hitBuilding != null && hitBuilding.IsAlive && hitBuilding.Side == localSide)
         {
-            // Alt-right-clicking any friendly building routes through Deliver Cargo so invalid recipients
+            // The other order for any friendly building routes through Deliver Cargo so invalid recipients
             // (under-construction Stations, HQ, Factories) refuse cleanly without cancelling active Worker orders.
             // A friendly Construction site is built, a Resource Station worked, a Munitions Factory rearmed at.
             // A job picked in the selection panel comes before what the building is otherwise clicked for.

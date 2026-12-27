@@ -46,7 +46,7 @@ public sealed class CameraAndSelectionTests
             AssertThat(cam.MinPanBounds).IsEqual(new Vector2(-46f, -46f));
             AssertThat(cam.MaxPanBounds).IsEqual(new Vector2(46f, 46f));
 
-            // WASD pan moves focus screen-up, toward the Map centre, and clamps to arena bounds.
+            // Panning moves the focus screen-up, toward the Map centre, and clamps to arena bounds.
             float startDistance = cam.FocusPoint.Length();
             cam.ApplyPanDelta(new Vector2(0f, 1f), 0.5f);
             AssertThat(cam.FocusPoint.Length()).IsLess(startDistance - 5f);

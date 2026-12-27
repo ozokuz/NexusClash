@@ -14,7 +14,8 @@ public sealed partial class SidePaletteResource : Resource
     private const string DefaultPath = "res://Game/Match/side_palette.tres";
     private static SidePaletteResource? _cachedDefault;
 
-    private SideColours _colours;
+    /// <summary>The ones the Sides have now.</summary>
+    public SideColours Colours { get; private set; }
 
     /// <summary>Raised once the Sides have other colours, for whoever drew them and won't again by itself.</summary>
     public event Action? ColoursChanged;
@@ -35,12 +36,12 @@ public sealed partial class SidePaletteResource : Resource
     /// <summary>Gives the Sides other colours, in a running match too.</summary>
     public void Use(SideColours colours)
     {
-        if (colours == _colours)
+        if (colours == Colours)
         {
             return;
         }
 
-        _colours = colours;
+        Colours = colours;
         foreach (SideLookDefinition look in Sides)
         {
             look.Use(colours);

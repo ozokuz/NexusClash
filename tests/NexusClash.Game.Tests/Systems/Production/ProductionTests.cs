@@ -87,28 +87,28 @@ public sealed class ProductionTests
             SideState playerSide = match.GetSide(SideId.Cyan);
             match.SetGoods(playerSide.Side, ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
 
-            // No selection -> Z/X/P do nothing
+            // No selection -> its keys do nothing
             AssertThat(input.HandleHotkey(GameActions.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(GameActions.QueueCombatUnit, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsFalse();
 
-            // Metal Factory selected -> Z/X/P do nothing (only Robot Factory)
+            // Metal Factory selected -> its keys do nothing (only Robot Factory)
             Building metalFactory = CreateTestBuilding(host, match, "PlayerMetal", SideId.Cyan, BuildingIds.MetalFactory, config);
             input.Selection.SelectSingleBuilding(metalFactory);
             AssertThat(input.HandleHotkey(GameActions.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsFalse();
 
-            // Enemy Robot Factory selected -> Z/X/P do nothing
+            // Enemy Robot Factory selected -> its keys do nothing
             Building orangeRobotFactory = CreateTestBuilding(host, match, "OrangeRobotFac", SideId.Orange, BuildingIds.RobotFactory, config);
             input.Selection.SelectSingleBuilding(orangeRobotFactory);
             AssertThat(input.HandleHotkey(GameActions.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsFalse();
 
-            // Under-construction Player Robot Factory -> Z/X/P do nothing
+            // Under-construction Player Robot Factory -> its keys do nothing
             Building site = new() { Name = "PlayerRobotSite" };
             host.AddChild(site);
             site.StartConstruction(SideId.Cyan, BuildingIds.RobotFactory, BuildingCatalog.Default.Find(BuildingIds.RobotFactory)!.FootprintSize, config, null, null, null);
@@ -118,7 +118,7 @@ public sealed class ProductionTests
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsFalse();
 
-            // Complete construction -> operational Player Robot Factory responds to Z, X, P
+            // Complete construction -> operational Player Robot Factory responds to its keys
             MatchStaging.FinishConstruction(site);
             AssertThat(input.HandleHotkey(GameActions.QueueWorker, false, match)).IsTrue();
             match.RunTicks(1);

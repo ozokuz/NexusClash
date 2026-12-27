@@ -276,7 +276,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.GridOverlay.ShownCells.Count(cell => cell.IsFootprint)).IsEqual(16);
             AssertThat(placement.GridOverlay.ShownCells.All(cell => !cell.IsFootprint || cell.IsFree)).IsTrue();
 
-            // R turns the ghost a quarter (and does not Rearm); the order carries the turn.
+            // Its key turns the ghost a quarter (and does not Rearm); the order carries the turn.
             bool handled = arena.PlayerInput.HandleHotkey(GameActions.RotatePlacement, addHeld: false, match);
             AssertThat(handled).IsTrue();
             AssertThat(placement.Rotation).IsEqual(BuildRotation.Deg90);

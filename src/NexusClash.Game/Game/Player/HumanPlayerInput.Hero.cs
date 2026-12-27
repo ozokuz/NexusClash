@@ -17,7 +17,7 @@ using NexusClash.World;
 namespace NexusClash.Player;
 
 /// <summary>
-/// The local player's Hero: H selects it, the ability keys and the selection panel's buttons use its
+/// The local player's Hero: <see cref="GameActions.SelectHero"/> selects it, the ability keys and the selection panel's buttons use its
 /// abilities, and one that needs a target is aimed first, until a left-click casts it or a
 /// right-click or Esc puts it back.
 /// </summary>
@@ -228,8 +228,8 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>
-    /// H: selects the Hero, or the building it is inside; a second press soon after also centers the
-    /// camera on it. Shift+H adds it to the selection. Without a live Hero it says when one comes.
+    /// Selects the Hero, or the building it is inside; a second press soon after also centers the
+    /// camera on it. With <paramref name="addToSelection"/> it joins the selection. Without a live Hero it says when one comes.
     /// </summary>
     private bool SelectHero(bool addToSelection, MatchController match)
     {
