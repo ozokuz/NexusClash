@@ -1,5 +1,4 @@
 using Godot;
-using NexusClash.Data;
 using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Peoples.Wishes;
 
@@ -9,11 +8,8 @@ namespace NexusClash.Peoples.Wishes;
 [GlobalClass]
 public sealed partial class KeepDarkDefinition : PeopleWishDefinition
 {
-    /// <summary>The ids of the buildings that count as light.</summary>
-    [Export] public string[] Lights { get; set; } = [];
-
     /// <summary>How far they see, in metres.</summary>
     [Export] public float Range { get; set; }
 
-    public override PeopleWish ToRecord() => new KeepDark(AuthoredIds.ToIds(Lights), Range);
+    public override PeopleWish ToRecord() => new KeepDark(Range);
 }

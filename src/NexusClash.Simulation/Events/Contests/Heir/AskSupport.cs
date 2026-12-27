@@ -21,10 +21,21 @@ public sealed record AskSupport(GoodAmount Clothes, GoodAmount Steel, int PerTri
 
     internal override bool CanBeMet(IReadOnlySet<DefinitionId> goods) => goods.Contains(Clothes.Good) && goods.Contains(Steel.Good);
 
+    /// <summary>The first of its parts that is a clue.</summary>
+    public const int FirstClue = 2;
+
     internal override Contest Create() => new AskSupportContest(this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) =>
         Require(mode.Events?.Open != null && Clothes.Amount >= 1 && Steel.Amount >= 1 && Clothes.Good != Steel.Good && PerTrip >= 1 && ClueSeconds >= 1 && ClueDistance > 0f, owner);
+}
+
+/// <summary>What a clue of an <see cref="AskSupport"/> says to whoever looked at it.</summary>
+public enum ClueState
+{
+    Unread = 0,
+    SaysReal = 1,
+    SaysFraud = 2,
 }
 
 /// <summary>
@@ -38,11 +49,10 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
     public const int Supports = 1;
 
     /// <summary>What a clue says to whoever looked at it: its state in the view.</summary>
-    public const int Unread = 0;
-    public const int SaysReal = 1;
-    public const int SaysFraud = 2;
+    public const int Unread = (int)ClueState.Unread;
+    public const int SaysReal = (int)ClueState.SaysReal;
+    public const int SaysFraud = (int)ClueState.SaysFraud;
 
-    public const int FirstClue = 2;
     private const int Clues = 3;
     private const int Over = 1;
 
@@ -115,16 +125,16 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
     private bool HasRead(SideId side, int clue) => _looked[IndexOf(side, clue)] >= LookTicks;
 
     public OrderRejection MayGoTo(IEventHost host, SideId side, int spot) =>
-        spot is < FirstClue or >= FirstClue + Clues || HasRead(side, spot - FirstClue) ? OrderRejection.InvalidOrder : OrderRejection.None;
+        spot is < AskSupport.FirstClue or >= AskSupport.FirstClue + Clues || HasRead(side, spot - AskSupport.FirstClue) ? OrderRejection.InvalidOrder : OrderRejection.None;
 
-    public Vector3? PlaceFor(IEventHost host, EventPost post) => HasRead(post.Side, post.Spot - FirstClue) ? null : Parts[post.Spot].Place;
+    public Vector3? PlaceFor(IEventHost host, EventPost post) => HasRead(post.Side, post.Spot - AskSupport.FirstClue) ? null : Parts[post.Spot].Place;
 
     public override void Tick(IEventHost host)
     {
         for (int clue = 0; clue < Clues; clue++)
         {
             // Two pairs of eyes don't read faster than one.
-            foreach (SideId side in host.PostsAt(FirstClue + clue).Where(post => post.IsThere).Select(post => post.Side).Distinct())
+            foreach (SideId side in host.PostsAt(AskSupport.FirstClue + clue).Where(post => post.IsThere).Select(post => post.Side).Distinct())
             {
                 _looked[IndexOf(side, clue)] = SimMath.Min(LookTicks, _looked[IndexOf(side, clue)] + 1);
             }
@@ -182,7 +192,7 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
         parts[1] = parts[1] with { Count = _steel[(int)side] };
         for (int clue = 0; clue < Clues; clue++)
         {
-            parts[FirstClue + clue] = parts[FirstClue + clue] with
+            parts[AskSupport.FirstClue + clue] = parts[AskSupport.FirstClue + clue] with
             {
                 State = !HasRead(side, clue) ? Unread : host.StoryAs<HeirStory>().SaysReal(clue) ? SaysReal : SaysFraud,
                 Count = _looked[IndexOf(side, clue)] / TickRate.TicksPerSecond,

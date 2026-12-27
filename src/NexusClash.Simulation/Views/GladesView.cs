@@ -181,6 +181,9 @@ public readonly record struct GladeForceView(SideId Side, DefinitionId Choice, i
 /// <param name="HatchSeconds">Until it hatches; null when it doesn't.</param>
 public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, EntityId Glade, SideId Side, EntityId Carrier, Vector3 Position, EntityId At, float? HatchSeconds)
 {
+    /// <summary>True while somebody of the viewer's own Team is on the way to pick it up.</summary>
+    public bool IsFetched { get; init; }
+
     /// <summary>True for a Relic that works for its owner now.</summary>
     public bool IsAtWork { get; init; }
 

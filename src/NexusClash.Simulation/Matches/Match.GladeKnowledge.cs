@@ -23,7 +23,7 @@ public sealed partial class Match
         float reach = (glade.Screen.Cells - 1) * 0.5f * BuildGrid.CellSize;
         for (int i = 0; i < 8; i++)
         {
-            if (HasSeen(side, glade.Position + (new Vector3((float)SimMath.Cos(i * SimMath.Pi / 4.0), 0f, (float)SimMath.Sin(i * SimMath.Pi / 4.0)) * reach)))
+            if (HasSeen(side, glade.Position + (SimMath.Direction(i * SimMath.Pi / 4.0) * reach)))
             {
                 return true;
             }

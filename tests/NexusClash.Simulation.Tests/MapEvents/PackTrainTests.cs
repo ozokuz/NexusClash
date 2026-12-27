@@ -27,7 +27,7 @@ public sealed class PackTrainTests
         RumourSeconds = TestMapEvents.Rumour,
         StaySeconds = 120,
         Places = [PlaceSharing.Everyone],
-        Contest = new LeadBeasts(TestMatches.Worker, Count: 2, SpreadRadius: 1f, [ShippedGoods.Ore, ShippedGoods.Wood], Meal, MealSeconds, Load, LeastPrice: 12, MostPrice: 12, HomeReach: 7f),
+        Contest = new LeadBeasts(TestMatches.Worker, Count: 2, SpreadRadius: 1f, [ShippedGoods.Ore, ShippedGoods.Wood], Meal, MealSeconds, Load, LeastPrice: 12, MostPrice: 12, HomeReach: 7f, HerdRadius: 3f, PauseSeconds: 4f),
     });
 
     [Fact]

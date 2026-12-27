@@ -23,9 +23,6 @@ public sealed partial class Match
     /// <summary>How often a Relic looks round, in ticks.</summary>
     private const int RelicBeat = TickRate.TicksPerSecond / 2;
 
-    /// <summary>How far beyond its circle somebody still counts as leaving it, in metres.</summary>
-    private const float LeavingBand = 3f;
-
     internal RelicRecord? RelicOf(GladeBurden burden) => BurdenRecordOf(burden.Kind).Relic;
 
     /// <summary>Whose building <paramref name="burden"/> lies at; Neutral for nobody's.</summary>
@@ -118,7 +115,7 @@ public sealed partial class Match
         SideId owner = HostOf(burden);
         float reach = bell.Cells * BuildGrid.CellSize;
         bool HasComeNear(UnitState unit) => unit.Side != SideId.Neutral && !AreAllies(unit.Side, owner) && Vector3.Distance(unit.Position, burden.Position) <= reach;
-        bool IsLeaving(UnitState unit) => unit.Side == owner && unit is { Weapon: not null, Gathering: null, Mover.IsMoving: true } && Vector3.Distance(unit.Position, burden.Position) is float away && away > reach && away <= reach + LeavingBand;
+        bool IsLeaving(UnitState unit) => unit.Side == owner && unit is { Weapon: not null, Gathering: null, Mover.IsMoving: true } && Vector3.Distance(unit.Position, burden.Position) is float away && away > reach && away <= reach + bell.LeavingBand;
         if (_tick >= burden.ReadyAt && _units.Find(unit => unit.CanBeHit && HasComeNear(unit)) is UnitState rival)
         {
             burden = burden with { ReadyAt = _tick + TicksOf(bell.EverySeconds) };

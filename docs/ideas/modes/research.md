@@ -589,6 +589,7 @@ Put it back exactly where it was. No, exactly.
 - **Does:** adds a slow way to deal with any Glade. The crew works twice as long, but the Glade stays asleep and its clock doesn't start. At the end you may take *two* of its Choices instead of one.
 - **Breakthrough:** answer a Perilous Glade before its clock runs out, with nobody hurt.
 - **The choice:** you still pay for both Choices, and a careful crew can't defend itself or leave halfway without losing the work. It is the right tool on a big Map. If rivals live next door, they will arrive while you are still brushing.
+- **As built:** nobody else can choose there after your first Choice. The Glade is over when you took your second one, when you wake a Ruin there instead, or when you are out of the match.
 
 ### Crowbars
 

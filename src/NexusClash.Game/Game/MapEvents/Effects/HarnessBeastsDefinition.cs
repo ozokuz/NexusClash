@@ -8,10 +8,10 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class HarnessBeastsDefinition : EventEffectDefinition
 {
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
 
     /// <summary>How much of a load each pulls, in thousandths.</summary>
-    [Export] public int LoadPerMille { get; set; } = 2000;
+    [Export] public int LoadPerMille { get; set; }
 
     public override EventEffect ToRecord() => new HarnessBeasts(Count, LoadPerMille);
 }

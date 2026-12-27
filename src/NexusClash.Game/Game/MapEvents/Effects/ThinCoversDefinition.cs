@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class ThinCoversDefinition : EventEffectDefinition
 {
-    [Export] public int Cells { get; set; } = 1;
+    [Export] public int Cells { get; set; }
     [Export] public int Within { get; set; }
 
     public override EventEffect ToRecord() => new ThinCovers(Cells, Within);

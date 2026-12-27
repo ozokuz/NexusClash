@@ -16,22 +16,7 @@ internal static partial class PlaceReservation
 {
     private const int PerMille = 1000;
 
-    /// <summary>Two Teams are neighbours unless a third is nearer to both than this share of the way between them, in thousandths.</summary>
-    private const int BetweenPerMille = 800;
-
-    /// <summary>By how much a place for some has to be further from anyone else, in thousandths of the way it is for them.</summary>
-    private const int NearerPerMille = 1200;
-
-    /// <summary>How much of the ground closed places and the ways round them take at most, in thousandths.</summary>
-    private const int MostClosedPerMille = 250;
-
-    /// <summary>How often another set is looked for when one would cut off ground.</summary>
-    private const int MostCutOff = 6;
-
-    /// <summary>By how much less fair the next try for a place that comes last may be, in thousandths.</summary>
-    private const int FairnessStep = 110;
-
-    /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre.</summary>
+    /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre. How fine the search is, and no tuning.</summary>
     private const int WayStep = 20;
 
     /// <summary>A place that could be used: how far those it is for have to it, how unlike that is for them, and how far everybody else has.</summary>
@@ -103,7 +88,7 @@ internal static partial class PlaceReservation
             {
                 // On a slope: the way round it is a dead end. Another place may do.
                 open.RemoveAll(spot => set.Exists(place => FlatDistanceSquared(place.Position, spot) < 1f));
-                if (++cut > MostCutOff)
+                if (++cut > draft.Rules.MostCutOff)
                 {
                     break;
                 }
@@ -215,7 +200,7 @@ internal static partial class PlaceReservation
     /// <summary>The next set of <paramref name="rules"/>, as fair as the ground that is left lets it be.</summary>
     private static List<ReservedPlace>? FindFairSet(MapDraft draft, Ways ways, PlaceSetRules rules, List<Vector3> open, bool isFirst)
     {
-        for (int unfair = SimMath.Min(FairnessStep, rules.UnfairPerMille); ; unfair = SimMath.Min(unfair + FairnessStep, rules.UnfairPerMille))
+        for (int unfair = SimMath.Min(draft.Rules.FairnessStepPerMille, rules.UnfairPerMille); ; unfair = SimMath.Min(unfair + draft.Rules.FairnessStepPerMille, rules.UnfairPerMille))
         {
             if (FindSet(draft, ways, rules with { UnfairPerMille = unfair }, open, isFirst) is List<ReservedPlace> set)
             {
@@ -239,7 +224,7 @@ internal static partial class PlaceReservation
         }
 
         float covered = draft.Reserved.Concat(set).Where(place => place.WayRound > 0f).Sum(place => (place.Size.X + (2f * place.WayRound)) * (place.Size.Y + (2f * place.WayRound)));
-        return covered * PerMille > (float)ground * MostClosedPerMille * share / PerMille;
+        return covered * PerMille > (float)ground * draft.Rules.MostClosedPerMille * share / PerMille;
     }
 
     /// <summary>True when somebody could stand somewhere without a way to it once the closed places of <paramref name="set"/> stand.</summary>

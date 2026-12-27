@@ -76,9 +76,10 @@ public abstract record RelicPower
 /// It rings for its owner when a rival's Unit is within <paramref name="Cells"/> cells of its building, whatever hides that. It is as honest the other way: every rival hears it when a fighter of the owner leaves that circle.
 /// It rings once in <paramref name="EverySeconds"/> at most, each way.
 /// </summary>
-public sealed record RingForRivals(int Cells, int EverySeconds) : RelicPower
+/// <param name="LeavingBand">How far beyond its circle somebody still counts as leaving it, in metres.</param>
+public sealed record RingForRivals(int Cells, int EverySeconds, float LeavingBand) : RelicPower
 {
-    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Cells >= 1 && EverySeconds >= 1, owner);
+    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Cells >= 1 && EverySeconds >= 1 && LeavingBand > 0f, owner);
 }
 
 /// <summary>Whoever plays a Scheme on its owner is named at once. A Scheme of the owner's own is named to everybody as well.</summary>

@@ -11,9 +11,9 @@ public sealed partial class DeliverGoodsDefinition : EventEffectDefinition
 {
     [Export] public string Good { get; set; } = string.Empty;
 
-    [Export] public int Amount { get; set; } = 1;
+    [Export] public int Amount { get; set; }
 
-    [Export] public int EverySeconds { get; set; } = 60;
+    [Export] public int EverySeconds { get; set; }
 
     /// <summary>How often; 0 for the rest of the match.</summary>
     [Export] public int Times { get; set; }

@@ -61,7 +61,7 @@ public sealed partial class MapEventsDefinition : Resource
     [Export] public PeoplesDefinition? Peoples { get; set; }
 
     /// <summary>The most cards in the deck of a match.</summary>
-    [Export] public int DeckSize { get; set; } = 20;
+    [Export] public int DeckSize { get; set; }
 
     /// <summary>How far a Rumour, a Call and a Close stay from other news, in seconds.</summary>
     [Export] public int QuietSeconds { get; set; }
@@ -69,22 +69,25 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>How long before the Closing Bell the last event is over, in seconds.</summary>
     [Export] public int ClearBeforeBellSeconds { get; set; }
 
-    /// <summary>What prizes are worth beyond the plain price when they are small, in thousandths.</summary>
-    [Export] public int SmallPrizePerMille { get; set; } = 1000;
+    /// <summary>What prizes are worth when they are small, in thousandths of what they usually are.</summary>
+    [Export] public int SmallPrizePerMille { get; set; }
 
     /// <summary>The same when they are large.</summary>
-    [Export] public int LargePrizePerMille { get; set; } = 1000;
+    [Export] public int LargePrizePerMille { get; set; }
 
     /// <summary>The chains of events, whose steps are all in the <see cref="Catalogue"/>.</summary>
     [Export] public StoryDefinition[] Stories { get; set; } = [];
 
     /// <summary>In how many of a thousand matches one of them comes.</summary>
-    [Export] public int StoryPerMille { get; set; } = 1000;
+    [Export] public int StoryPerMille { get; set; }
 
     /// <summary>After how many other events it begins at the latest.</summary>
-    [Export] public int LatestStoryStart { get; set; } = 3;
+    [Export] public int LatestStoryStart { get; set; }
 
     [Export] public MapEventDefinition[] Catalogue { get; set; } = [];
+
+    /// <summary>How long a load that was fetched from an event lies where it was put down, in seconds.</summary>
+    [Export] public float PutDownSeconds { get; set; }
 
     public MapEventsRecord ToRecord() => new()
     {
@@ -99,6 +102,7 @@ public sealed partial class MapEventsDefinition : Resource
         DeckSize = DeckSize,
         QuietSeconds = QuietSeconds,
         ClearBeforeBellSeconds = ClearBeforeBellSeconds,
+        PutDownSeconds = PutDownSeconds,
         SmallPrizePerMille = SmallPrizePerMille,
         LargePrizePerMille = LargePrizePerMille,
         Stories = [.. Array.ConvertAll(Stories, story => story.ToRecord())],

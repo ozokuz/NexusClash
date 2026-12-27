@@ -13,3 +13,4 @@ SightRange = 26.0
 FootprintCells = Vector2i(1, 1)
 BuildGroup = 0
 Scene = ExtResource("mother_lamp")
+GivesLight = true

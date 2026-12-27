@@ -83,5 +83,7 @@ public sealed partial class Match
     internal bool KnowsOfWrap(SideId? side, GladeBurden burden) => burden.WrappedBy != SideId.Neutral && (side is not SideId asker || AreAllies(asker, burden.WrappedBy));
 
     /// <summary>True when somebody takes <paramref name="burden"/> out of a building as far as <paramref name="side"/> can tell: its owner doesn't see that one only wraps it up.</summary>
+    internal bool IsFetchedFor(SideId? side, GladeBurden burden) => burden is { IsHeld: false, IsBeingWrapped: false, Carrier.IsNone: false } && _unitsById.TryGetValue(burden.Carrier, out UnitState? hand) && (side is not SideId asker || AreAllies(asker, hand.Side));
+
     internal bool IsBeingStolenFor(SideId? side, GladeBurden burden) => burden.LiftAt > 0 && !(burden.IsBeingWrapped && side is SideId asker && _unitsById.TryGetValue(burden.Carrier, out UnitState? unit) && !AreAllies(asker, unit.Side));
 }

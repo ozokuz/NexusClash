@@ -13,7 +13,7 @@ namespace NexusClash.Glades;
 public sealed partial class RelicDefinition : Resource
 {
     [Export] public RelicPowerDefinition[] Powers { get; set; } = [];
-    [Export] public int StealSeconds { get; set; } = 20;
+    [Export] public int StealSeconds { get; set; }
 
     /// <summary>How long a rival needs to wrap it up where it sits, in seconds; 0 when that is no use.</summary>
     [Export] public int WrapSeconds { get; set; }

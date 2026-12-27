@@ -26,6 +26,9 @@ internal partial interface IEventHost
     /// <summary>Lays <paramref name="goods"/> on the ground at <paramref name="at"/>, where anybody may take them.</summary>
     void Lay(GoodAmounts goods, Vector3 at);
 
+    /// <summary>Lays <paramref name="goods"/> on the ground before the HQ at <paramref name="hq"/>.</summary>
+    void LayBeforeHq(GoodAmounts goods, Vector3 hq);
+
     /// <summary>Gives <paramref name="side"/> <paramref name="renown"/>, or takes some with a number below 0.</summary>
     void GiveRenown(SideId side, int renown);
 

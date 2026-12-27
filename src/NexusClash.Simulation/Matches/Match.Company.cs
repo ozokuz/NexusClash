@@ -15,22 +15,11 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>What the Company from Elsewhere does in the match (<see cref="CompanyStory"/>): it buys ground beside an HQ, builds on it, and hires Workers, who are out of the match while they work for it.</summary>
+/// <summary>What the Company from Elsewhere does in the match (<see cref="Events.Stories.CompanyStory"/>): it buys ground beside an HQ, builds on it, and hires Workers, who are out of the match while they work for it.</summary>
 public sealed partial class Match
 {
-    /// <summary>How far from the HQ a plot begins at most, in cells.</summary>
-    private const int PlotReach = 16;
-
-    /// <summary>How many cells stay free between an HQ and a plot.</summary>
+    /// <summary>How many cells stay free between an HQ and a plot: room to walk, and no tuning.</summary>
     private const int PlotGap = 1;
-
-    /// <summary>How long somebody the Company hired looks for the way there, in seconds.</summary>
-    private const int LongestWayToWork = 40;
-
-    /// <summary>How many Workers a Side keeps, whoever hires.</summary>
-    private const int WorkersKept = 2;
-
-    private CompanyStory? Company => _story as CompanyStory;
 
     OrderRejection IEventHost.MayPay(SideId side, Payment price) =>
         price.Goods is GoodAmount goods ? Goods.Available(side, GoodsContext.SideWide, goods.Good) >= goods.Amount ? OrderRejection.None : OrderRejection.NotAffordable
@@ -64,7 +53,7 @@ public sealed partial class Match
 
     SideId IEventHost.PurseOf(SideId side) => OwnerOf(side);
 
-    Vector3? IEventHost.FindPlot(SideId side, int cells)
+    Vector3? IEventHost.FindPlot(SideId side, int cells, int reach)
     {
         if (_buildings.Find(building => building.Side == side && building.IsAlive && IsHq(building)) is not BuildingState hq)
         {
@@ -73,7 +62,7 @@ public sealed partial class Match
 
         int beside = ((int)(SimMath.Max(hq.Footprint.X, hq.Footprint.Y) / BuildGrid.CellSize) / 2) + PlotGap + ((cells + 1) / 2);
         Vector2 size = new(cells * BuildGrid.CellSize);
-        IEnumerable<(int X, int Z)> around = Enumerable.Range(-beside - PlotReach, (2 * (beside + PlotReach)) + 1).SelectMany(x => Enumerable.Range(-beside - PlotReach, (2 * (beside + PlotReach)) + 1).Select(z => (x, z)));
+        IEnumerable<(int X, int Z)> around = Enumerable.Range(-beside - reach, (2 * (beside + reach)) + 1).SelectMany(x => Enumerable.Range(-beside - reach, (2 * (beside + reach)) + 1).Select(z => (x, z)));
         foreach ((int x, int z) in around.Where(cell => SimMath.Max(SimMath.Abs(cell.X), SimMath.Abs(cell.Z)) >= beside).OrderBy(cell => (cell.X * cell.X) + (cell.Z * cell.Z)))
         {
             Vector3 center = BuildGrid.SnapFootprint(hq.Position + (new Vector3(x, 0f, z) * BuildGrid.CellSize), size);
@@ -109,13 +98,13 @@ public sealed partial class Match
     /// <summary>True over ground that somebody sold to the Company.</summary>
     private bool OverlapsPlot(Vector3 center, float halfX, float halfZ)
     {
-        if (Company is not CompanyStory { Plots.Count: > 0 } company)
+        if (_story?.Grounds is not { Centers.Count: > 0 } grounds)
         {
             return false;
         }
 
-        Vector2 size = new(company.PlotCells * BuildGrid.CellSize);
-        return company.Plots.Exists(plot => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, plot.Center, size));
+        Vector2 size = new(grounds.Cells * BuildGrid.CellSize);
+        return grounds.Centers.Any(plot => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, plot, size));
     }
 
     EntityId IEventHost.Erect(DefinitionId building, Vector3 at) => Settle(SideId.Neutral, building, at);
@@ -144,12 +133,12 @@ public sealed partial class Match
         }
     }
 
-    IReadOnlyList<CompanyHand> IEventHost.Hire(SideId side, Vector3 at, int count)
+    IReadOnlyList<CompanyHand> IEventHost.Hire(SideId side, Vector3 at, int count, int kept)
     {
         List<UnitState> workers = [.. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null or { IsWounded: false, NeedsRemedy: false } } && !IsAwayForItself(unit))];
         UnitState[] hired =
         [
-            .. workers.OrderBy(unit => unit.Inside.IsNone && IsUnitIdle(unit.Id) ? 0 : 1).ThenBy(unit => UnitMover.FlatDistance(unit.Position, at)).ThenBy(unit => unit.Id.Value).Take(SimMath.Clamp(workers.Count - WorkersKept, 0, count)),
+            .. workers.OrderBy(unit => unit.Inside.IsNone && IsUnitIdle(unit.Id) ? 0 : 1).ThenBy(unit => UnitMover.FlatDistance(unit.Position, at)).ThenBy(unit => unit.Id.Value).Take(SimMath.Clamp(workers.Count - kept, 0, count)),
         ];
         foreach (UnitState unit in hired)
         {
@@ -159,14 +148,14 @@ public sealed partial class Match
         return [.. hired.Select(unit => new CompanyHand(side, unit.Definition, unit.Id, 0))];
     }
 
-    bool IEventHost.GoInto(EntityId worker, EntityId building, int seconds)
+    bool IEventHost.GoInto(EntityId worker, EntityId building, bool isLate)
     {
         if (!_unitsById.TryGetValue(worker, out UnitState? unit) || !_buildingsById.TryGetValue(building, out BuildingState? goal))
         {
             return false;
         }
 
-        if (seconds >= LongestWayToWork || IsAtBuilding(unit, goal))
+        if (isLate || IsAtBuilding(unit, goal))
         {
             TakeOutOfMatch(unit);
             return true;
@@ -225,20 +214,17 @@ public sealed partial class Match
     }
 
     /// <summary>True for a Worker on its way to a job with the Company, who takes no Orders any more.</summary>
-    internal bool IsHiredAway(EntityId unit) => Company?.IsHired(unit) == true;
+    internal bool IsHiredAway(EntityId unit) => _story?.IsHired(unit) == true;
 
     /// <summary>The Workers of <paramref name="side"/> that are at work for the Company: they come back, so their places stay taken.</summary>
     private IEnumerable<int> HalfPlacesOfHands(SideId side)
     {
-        foreach (CompanyHand hand in Company?.Hands ?? [])
+        foreach (DefinitionId worker in _story?.WorkersAway(side) ?? [])
         {
-            if (hand.Side == side && hand.Unit.IsNone)
-            {
-                yield return Definitions.GetUnit(hand.Definition).HalfPlaces;
-            }
+            yield return Definitions.GetUnit(worker).HalfPlaces;
         }
     }
 
     /// <summary>True when the window of a shop beside its HQ shows the Seat of <paramref name="seat"/> what <paramref name="other"/> has.</summary>
-    private bool SeesThroughShopWindow(SideId seat, SideId other) => Company?.ShowsStockpile(other, holder => Control.MayOrder(seat, holder)) == true;
+    private bool SeesThroughShopWindow(SideId seat, SideId other) => _story?.ShowsStockpile(other, holder => Control.MayOrder(seat, holder)) == true;
 }

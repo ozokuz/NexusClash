@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
@@ -33,6 +35,22 @@ public sealed class TollKingTests
         UnitState near = match.GetUnit(match.SpawnUnit(Cyan, TestColonies.WorkerOf(match), TestGlades.Middle + new Vector3(4f, 0f, 0f)));
         int hp = near.Hp;
         Assert.True(TestMatches.RunUntil(match, () => near.Hp < hp, 10f));
+    }
+
+    /// <summary>Whoever takes his store has every people on the Map against it, for as long as after an attack.</summary>
+    [Fact]
+    public void WhoeverRobsHimIsWelcomeNowhere()
+    {
+        Match match = TestPerils.Opened("toll_king");
+        PeoplesRecord rules = match.Mode.Events!.Peoples!;
+        EntityId people = match.StagePeople(rules.Catalogue[0].Id, new Vector3(-14f, 0f, 26f));
+        Assert.False(people.IsNone);
+        int fighters = match.ContentOf(match.Glades[0]).Find(new("gate"))!.Fighters;
+        EntityId[] force = [.. Enumerable.Range(0, fighters).Select(i => match.SpawnUnit(Cyan, TestPerils.Guard, TestGlades.Edge(Cyan) + new Vector3(-1f, 0f, i - 2f)))];
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.ForceGlade(Cyan, force, match.Glades[0].Id, new("gate"))).Succeeded);
+        TestPerils.WaitForAnswer(match, "gate", 80f);
+        Assert.Equal((LikingReason.TookStore, 0), (TestPeoples.Liking(match, Cyan).Notes[^1].Reason, TestPeoples.Liking(match, Orange).GrudgeCycles));
+        Assert.True(TestPeoples.Liking(match, Cyan).GrudgeCycles >= rules.GrudgeCycles);
     }
 
     /// <summary>His people can only be fed through a lane he doesn't look at.</summary>

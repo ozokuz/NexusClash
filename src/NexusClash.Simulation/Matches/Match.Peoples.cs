@@ -183,7 +183,7 @@ public sealed partial class Match : IPeopleHost
         return TrySampleNavMesh(spot, WalkerSampleDistance, out Vector3 place) ? place : null;
     }
 
-    /// <summary>How far from their settlement its people walk about, in metres.</summary>
+    /// <summary>How far from their settlement its people walk about, in metres, and how long one stands. It is only to be looked at, and no tuning.</summary>
     private const float FolkReach = 2f;
 
     private const float FolkPauseSeconds = 6f;
@@ -412,6 +412,14 @@ public sealed partial class Match : IPeopleHost
         }
     }
 
+    void IEventHost.OffendPeoples(SideId side)
+    {
+        foreach (PeopleState people in _peoples)
+        {
+            BearGrudge(PeopleRules!, people, side, LikingReason.TookStore, WeatherCycle + 1 + PeopleRules!.GrudgeCycles);
+        }
+    }
+
     /// <summary>The fighters of <paramref name="side"/> were the first across the border of another: every people likes it less.</summary>
     private void NoteBorderBroken(SideId side)
     {
@@ -449,8 +457,8 @@ public sealed partial class Match : IPeopleHost
         RaiseFlag(rules, people);
     }
 
-    /// <summary>How much of <paramref name="amount"/> damage a building takes: all of it, unless a people lives there. That is laid low at 1 HP, and what it had falls out of it, once.</summary>
-    private int SpareSettlement(BuildingState building, int amount)
+    /// <summary>Lays the settlement that <paramref name="amount"/> damage would bring down low at 1 HP, and has what it had fall out of it, once. Returns the damage the building takes: all of it where no people lives.</summary>
+    private int LayLowSettlement(BuildingState building, int amount)
     {
         if (building.Side != SideId.Neutral || _peoples.Find(people => people.Building == building.Id) is not PeopleState people || amount < building.Hp - 1)
         {

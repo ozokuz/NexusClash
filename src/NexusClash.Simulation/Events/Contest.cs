@@ -141,9 +141,6 @@ internal interface IAsksForHelp
     /// <summary>Everybody hears that <paramref name="side"/> will help.</summary>
     void Promise(SideId side);
 
-    /// <summary>Where somebody of <paramref name="side"/> would help most, for a contest with spots; null when it needs nobody there.</summary>
-    int? SpotFor(IEventHost host, SideId side) => null;
-
     /// <summary>Takes <paramref name="cost"/> Renown from each Side that promised and gave no help, and forgets the promises.</summary>
     void Settle(IEventHost host, int cost);
 }

@@ -34,6 +34,7 @@ public static class PeopleText
             LikingReason.AttackedThem => "it attacked them",
             LikingReason.AttackedOthers => "it attacked another people, and they heard of it",
             LikingReason.CrossedBorder => "its fighters were the first across a border",
+            LikingReason.TookStore => "it took the store of the King of Here, and they heard of it",
             LikingReason.WasGentle => "it was gentle in a Glade next to them",
             LikingReason.WasRude => "it was rude in a Glade next to them",
             LikingReason.Forgave => "they got over it",

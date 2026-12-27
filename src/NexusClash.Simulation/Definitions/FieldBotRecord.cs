@@ -59,6 +59,33 @@ public sealed record FieldBotRecord
     /// <summary>What Renown is worth to a Side that is as good as there, or that has to keep a rival from it, in thousandths of the usual.</summary>
     public int CloseRenownPerMille { get; init; }
 
+    /// <summary>How long a way on foot is, in thousandths of the straight line.</summary>
+    public int WayPerMille { get; init; }
+
+    /// <summary>How long the way to a fight is reckoned, in thousandths of what it takes one of them: they don't all come at once.</summary>
+    public int FightersWayPerMille { get; init; }
+
+    /// <summary>How much farther away one with its hands full counts, in metres: it is seldom any use abroad.</summary>
+    public float FullHandsMeters { get; init; }
+
+    /// <summary>How long a crowd has to be there longer than a show, as not all of it comes at once, in seconds.</summary>
+    public int CrowdSeconds { get; init; }
+
+    /// <summary>The least they reckon it takes to get through a Cover, in seconds, whatever its kind.</summary>
+    public int LeastCuttingSeconds { get; init; }
+
+    /// <summary>What a trip takes besides the way, in seconds.</summary>
+    public int HandlingSeconds { get; init; }
+
+    /// <summary>How many they send to put up a building at most: most of that time goes on the way.</summary>
+    public int MostBuilders { get; init; }
+
+    /// <summary>How much of its health a Hero needs for a fight of its own, in thousandths.</summary>
+    public int HeroHpPerMille { get; init; }
+
+    /// <summary>How near the HQ a herd has to be to be caught there, in thousandths of the way at which it can be.</summary>
+    public int DrivePerMille { get; init; }
+
     /// <summary>From the easiest on.</summary>
     public ValueList<BotCharacterRecord> Levels { get; init; } = [];
 

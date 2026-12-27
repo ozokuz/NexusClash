@@ -154,6 +154,9 @@ public sealed record GladeChoiceRecord
 public sealed record GladePriceRecord(DefinitionId Good, int Amount)
 {
     public GoodAmount? Otherwise { get; init; }
+
+    /// <summary>Of which Goods it is the one that the Side has least of when it makes the Choice, in place of a Good that is the same for everybody; empty for one that is.</summary>
+    public ValueList<DefinitionId> Scarcest { get; init; } = [];
 }
 
 /// <summary>What happens to an open Glade that nobody answers. Where Survey parties are called it is what happens when none of them does, and needs no time of its own.</summary>

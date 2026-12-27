@@ -10,6 +10,8 @@ public sealed record CrownHeir(int Renown) : ContestRules
 {
     internal override Contest Create() => new CrownHeirContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Renown = Prize.Of(Renown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Events?.Open != null && Renown >= 0, owner);
 }
 

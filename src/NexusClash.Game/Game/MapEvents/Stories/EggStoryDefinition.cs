@@ -45,9 +45,15 @@ public sealed partial class EggStoryDefinition : StoryDefinition
     /// <summary>In how many cycles it may have gone hungry and still be well.</summary>
     [Export] public int MostHungry { get; set; }
 
+    /// <summary>How near a Cart the child sits down in front of it, in metres.</summary>
+    [Export] public float RoadReach { get; set; }
+
+    /// <summary>How far from the buildings of the town its mother lies round no Storm reaches, in metres.</summary>
+    [Export] public float ShelterReach { get; set; }
+
     public override StoryRules ToRecord() => new EggStoryRules(new DefinitionId(Id), IdOf(First), LeastBetween, MostBetween, new DefinitionId(Egg?.Id ?? string.Empty), new DefinitionId(Child?.Id ?? string.Empty),
         new GoodAmount(new DefinitionId(Meal), MealAmount), new EggCards(IdOf(HatchesAtHome), IdOf(OfferedBack), IdOf(HatchesInCrater)), new EggCards(IdOf(ComesToTown), IdOf(VisitsOwners), IdOf(LandsAtCrater)),
-        FollowSeconds, MostHungry);
+        FollowSeconds, MostHungry, RoadReach, ShelterReach);
 
     public override string TextOf(StoryNote note)
     {

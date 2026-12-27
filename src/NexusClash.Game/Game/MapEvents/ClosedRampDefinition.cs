@@ -15,7 +15,7 @@ public sealed partial class ClosedRampDefinition : Resource
     [Export] public int UnfairPerMille { get; set; }
 
     /// <summary>How large the flat ground above it is at least, in cells.</summary>
-    [Export] public int LeastCells { get; set; } = 1;
+    [Export] public int LeastCells { get; set; }
 
     /// <summary>By how much it shortens the way up there for some Team at least, in thousandths.</summary>
     [Export] public int LeastGainPerMille { get; set; }

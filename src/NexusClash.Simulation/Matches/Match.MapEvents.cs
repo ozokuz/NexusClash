@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -236,33 +237,9 @@ public sealed partial class Match
     private void LeaveMapEvent(List<SideId> group)
     {
         LeavePeoples(group);
-        foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
-        {
-            if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
-            {
-                DropDelivery(errand.Unit);
-                unit.Mover.Stop(this);
-            }
-        }
-
-        foreach (EventPost post in _eventPosts.ToArray())
-        {
-            if (group.Contains(post.Side) && _unitsById.TryGetValue(post.Unit, out UnitState? unit))
-            {
-                DropPost(post.Unit);
-                unit.Mover.Stop(this);
-            }
-        }
-
-        foreach (FetchErrand errand in _fetchErrands.ToArray())
-        {
-            if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
-            {
-                DropFetch(errand.Unit);
-                unit.Mover.Stop(this);
-            }
-        }
-
+        Release(_deliveryErrands, DropDelivery);
+        Release(_eventPosts, DropPost);
+        Release(_fetchErrands, DropFetch);
         foreach (SideId side in group)
         {
             foreach (MapEventRun? run in new[] { _event, _leftOpen })
@@ -276,6 +253,19 @@ public sealed partial class Match
             if (IsOutOfPlay(side))
             {
                 _story?.Leave(this, side);
+            }
+        }
+
+        void Release<TErrand>(List<TErrand> errands, Action<EntityId> drop)
+            where TErrand : IEventErrand
+        {
+            foreach (TErrand errand in errands.ToArray())
+            {
+                if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
+                {
+                    drop(errand.Unit);
+                    unit.Mover.Stop(this);
+                }
             }
         }
     }

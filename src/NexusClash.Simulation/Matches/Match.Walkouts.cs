@@ -93,7 +93,7 @@ public sealed partial class Match
     /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out or were hired away.</summary>
     private MatchOrder? ForThoseAtWork(MatchOrder order)
     {
-        if (order.Units.Count == 0 || (Company == null && MoodOf(order.Side) is not { IsWalkout: true }) || !order.Units.Any(HasLeftWork))
+        if (order.Units.Count == 0 || (_story == null && MoodOf(order.Side) is not { IsWalkout: true }) || !order.Units.Any(HasLeftWork))
         {
             return order;
         }

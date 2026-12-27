@@ -7,8 +7,8 @@ namespace NexusClash.Data;
 
 /// <summary>
 /// Fills the numbers into an authored text from the Resource it describes, so the text follows the data. "{Aura.Radius}" is the
-/// <c>Radius</c> of its <c>Aura</c>, a step into a list is an index from 0, as in "{Conditions.0.Seconds}", and one into a Dictionary
-/// is its key. "{MoveFactor:%}" is how far a factor or share is from 1, so both 1.3 and 0.7 give "30%"; "{MaxBonus:share}" gives 0.4 as "40%",
+/// <c>Radius</c> of its <c>Aura</c>, a step into a list is an index from 0, as in "{Conditions.0.Seconds}", one into a Dictionary
+/// is its key, and one into cells is X or Y. "{MoveFactor:%}" is how far a factor or share is from 1, so both 1.3 and 0.7 give "30%"; "{MaxBonus:share}" gives 0.4 as "40%",
 /// and "{TaxPerMille:permille}" 400 as the same. "{PerMille:change}" is how far that is from 1000, and "{MealSeconds:minutes}" gives 300 as "5".
 /// </summary>
 public static partial class DataText
@@ -53,7 +53,9 @@ public static partial class DataText
     {
         Variant.Type.Object when from.AsGodotObject() is { } source => source.Get(step),
         Variant.Type.Array when int.TryParse(step, CultureInfo.InvariantCulture, out int index) && index < from.AsGodotArray().Count => from.AsGodotArray()[index],
+        Variant.Type.PackedInt32Array when int.TryParse(step, CultureInfo.InvariantCulture, out int index) && index < from.AsInt32Array().Length => from.AsInt32Array()[index],
         Variant.Type.Dictionary when from.AsGodotDictionary().TryGetValue(step, out Variant value) => value,
+        Variant.Type.Vector2I when step is "X" or "Y" => step == "X" ? from.AsVector2I().X : from.AsVector2I().Y,
         _ => default,
     };
 

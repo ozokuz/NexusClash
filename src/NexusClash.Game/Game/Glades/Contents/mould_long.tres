@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GladeDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
-[ext_resource type="Resource" path="res://Game/Glades/Signs/warm_ground.tres" id="warm_ground"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/hot_metal.tres" id="warm_ground"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Ruins/mould_prop.tscn" id="mould_prop"]
 [ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
 [ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]

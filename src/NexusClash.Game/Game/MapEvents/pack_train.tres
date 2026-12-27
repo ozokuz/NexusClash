@@ -20,6 +20,8 @@ LeastPrice = 8
 MostPrice = 30
 HomeReach = 8.0
 Board = ExtResource("5")
+HerdRadius = 3.0
+PauseSeconds = 4.0
 
 [resource]
 script = ExtResource("1")

@@ -99,7 +99,7 @@ internal sealed partial class EventDirector
         int next = -1;
         for (int i = 0; i < rules.Tests; i++)
         {
-            int test = (i + PickOf(call, Picks, rules.Tests)) % rules.Tests;
+            int test = (i + _picks.PickOf(call.Now.Id, Picks, rules.Tests)) % rules.Tests;
             bool isDone = false;
             foreach (TestView done in view.Tests)
             {
@@ -132,7 +132,7 @@ internal sealed partial class EventDirector
             return;
         }
 
-        bool isTime = call.Now.SecondsLeft <= call.Desk.Rules.EventLastSeconds + PickOf(call, Lasts, call.Desk.Rules.EventLastSeconds);
+        bool isTime = call.Now.SecondsLeft <= call.Desk.Rules.EventLastSeconds + _picks.PickOf(call.Now.Id, Lasts, call.Desk.Rules.EventLastSeconds);
         double bid = SimMath.Min(worth, call.Desk.QuickPurse);
         if (view.IsThere && isTime && view.Bids.Count == 0 && bid >= rules.LeastBid)
         {
@@ -255,7 +255,7 @@ internal sealed partial class EventDirector
     {
         foreach (FieldPart plot in view.Parts)
         {
-            if (plot.Side == call.Desk.Seat && plot.State == OfferPlotsContest.Free && Dares(call, Trusts, call.Daring.TrustPerMille))
+            if (plot.Side == call.Desk.Seat && plot.State == OfferPlotsContest.Free && _picks.Dares(call.Now.Id, EventPicks.Trusts, call.Daring.TrustPerMille))
             {
                 call.Desk.Does(MatchOrder.ChooseAtEvent(call.Desk.Seat, call.Now.Id, OfferPlotsContest.Sign));
             }
@@ -270,7 +270,7 @@ internal sealed partial class EventDirector
         {
             FieldPart lot = view.Parts[i];
             if (lot.State == 0 && lot.Most > 0 && lot.Most <= most
-                && _delays.IsDue((call.Now.Id, Offers + (i * Offers) + lot.Most), call.Desk.Seconds, call.Desk.Rules.AnswerLeastSeconds, call.Desk.Rules.AnswerMostSeconds)
+                && _picks.Delays.IsDue((call.Now.Id, Offers + (i * Offers) + lot.Most), call.Desk.Seconds, call.Desk.Rules.AnswerLeastSeconds, call.Desk.Rules.AnswerMostSeconds)
                 && call.Desk.Does(MatchOrder.ChooseAtEvent(call.Desk.Seat, call.Now.Id, i)))
             {
                 return;

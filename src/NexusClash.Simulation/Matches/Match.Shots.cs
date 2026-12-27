@@ -322,7 +322,7 @@ public sealed partial class Match
             ForfeitPassage(source, building.Side);
             NoteHitOnPeople(target, attacker);
             NoteFight(attacker, building.Side, building.Position);
-            amount = SpareSettlement(building, amount);
+            amount = LayLowSettlement(building, amount);
             NoteHarmOnRoad(ShelfOf(building) == null || amount <= 0 ? null : attacker, building.Side);
             DamageBuilding(target, amount, by: attacker, source: source);
             NoteDeedBy(attacker, building.Side, DeedKind.HaveBuildingDamaged, amount > 0 ? 1 : 0, of: attacker is SideId one ? (int)one + 1 : 0, what: target.Value);

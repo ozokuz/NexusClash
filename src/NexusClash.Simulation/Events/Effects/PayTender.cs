@@ -6,7 +6,7 @@ using NexusClash.Simulation.Economy;
 namespace NexusClash.Simulation.Events.Effects;
 
 /// <summary>
-/// Who did the job is paid what it asked for, shared with a partner by the worth of what each brought. Who didn't pays <paramref name="FinePerMille"/> thousandths of it, and what was brought goes back.
+/// Who did the job is paid what it asked for, shared with a partner that still plays by the worth of what each brought. Who didn't pays <paramref name="FinePerMille"/> thousandths of it, and what was brought goes back.
 /// </summary>
 public sealed record PayTender(int FinePerMille) : EventEffect
 {
@@ -28,8 +28,9 @@ public sealed record PayTender(int FinePerMille) : EventEffect
             return;
         }
 
-        long worth = SimMath.Max(1L, result.Crates.Sum(crates => crates.Price.Hundredths * crates.Count));
-        foreach (IGrouping<SideId, CratesBrought> side in result.Crates.GroupBy(crates => crates.Side).OrderBy(side => side.Key))
+        CratesBrought[] paid = [.. result.Crates.Where(crates => !host.IsOut(crates.Side))];
+        long worth = SimMath.Max(1L, paid.Sum(crates => crates.Price.Hundredths * crates.Count));
+        foreach (IGrouping<SideId, CratesBrought> side in paid.GroupBy(crates => crates.Side).OrderBy(side => side.Key))
         {
             host.PayForGoods(side.Key, new Credits(job.Price.Hundredths * side.Sum(crates => crates.Price.Hundredths * crates.Count) / worth));
         }

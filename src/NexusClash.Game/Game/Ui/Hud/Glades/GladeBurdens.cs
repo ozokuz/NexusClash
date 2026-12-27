@@ -56,7 +56,7 @@ public sealed partial class GladeBurdens : VBoxContainer
             {
                 BurdenDefinition? definition = match.Config.FindBurden(kind.Key);
                 GladeBurdenView[] home = [.. kind.Where(burden => !burden.At.IsNone && burden.Side == own)];
-                GladeBurdenView[] lying = [.. kind.Where(burden => burden.At.IsNone && burden.Carrier.IsNone)];
+                GladeBurdenView[] lying = [.. kind.Where(burden => burden.At.IsNone && burden.Carrier.IsNone && !burden.IsFetched)];
                 if (home.Length > 0 && definition is { Gives.Count: > 0 })
                 {
                     // The one that hatches last is missed least.

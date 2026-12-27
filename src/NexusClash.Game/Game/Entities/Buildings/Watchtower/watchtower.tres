@@ -31,3 +31,4 @@ Height = 5.6
 Watch = SubResource("watch")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
+GivesLight = true

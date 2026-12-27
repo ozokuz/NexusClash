@@ -11,7 +11,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class OpenLockDefinition : EventEffectDefinition
 {
-    [Export] public int Locks { get; set; } = 3;
+    [Export] public int Locks { get; set; }
 
     /// <summary>What whoever opens the last lock gets.</summary>
     [Export] public EventEffectDefinition[] Last { get; set; } = [];

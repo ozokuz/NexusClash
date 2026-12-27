@@ -44,6 +44,7 @@ public sealed partial class MapEventsDialog : Panel
 
     private MapEventSettings _settings = new();
     private MapEventDefinition[] _shownDeck = [];
+    private int _shownPrize;
 
     /// <summary>Raised with the settings as the Host changed them.</summary>
     public event Action<MapEventSettings>? SettingsChosen;
@@ -104,10 +105,11 @@ public sealed partial class MapEventsDialog : Panel
         DefinitionId[] listed = [.. kept.Catalogue.Where(each => each.Fits(environment, format) && !later.Contains(each.Id)).Select(each => each.Id)];
         MapEventDefinition[] cards = [.. events.Catalogue.Where(each => listed.Contains(new DefinitionId(each.Id)))];
         _deckNote.Text = settings.Pace == EventPace.Off ? "Map events are off." : MapEventText.DeckNote(cards.Length, events.DeckSize);
-        if (!_shownDeck.SequenceEqual(cards))
+        int prize = rules.PerMilleOf(settings.Prizes);
+        if (!_shownDeck.SequenceEqual(cards) || prize != _shownPrize)
         {
-            _shownDeck = cards;
-            DeckCardRow.List(_deck, cards, _ => false);
+            (_shownDeck, _shownPrize) = (cards, prize);
+            DeckCardRow.List(_deck, cards, prize, _ => false);
         }
     }
 

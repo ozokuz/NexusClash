@@ -27,6 +27,8 @@ public sealed record TendWalker(
 
     internal override Contest Create() => new TendWalkerContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Felled = Prize.Of(Felled, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Weather: not null } && Gifts.Count > 0 && PerTrip >= 1 && ListenSeconds >= 1 && Stops >= 1 && Near > 0f && Radius > 0f && PerMille is >= 1 and <= 1000 && Grove >= 0, owner);
 }

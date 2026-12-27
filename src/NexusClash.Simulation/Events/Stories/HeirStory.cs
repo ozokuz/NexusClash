@@ -221,7 +221,7 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
     public void MoveIn() => _isFed = true;
 
     /// <summary>How many of <paramref name="amount"/> crates that <paramref name="side"/> just brought somewhere are the ruler's, and who gets them; null for nobody.</summary>
-    public (int Crates, SideId To)? Tax(IEventHost host, SideId side, DefinitionId good, int amount)
+    public override (int Crates, SideId To)? Tax(IEventHost host, SideId side, DefinitionId good, int amount)
     {
         SideId[] takers = !_taxes ? [] : [.. Supporters.Where(each => !host.IsOut(each))];
         if (takers.Length == 0)
@@ -346,6 +346,8 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
             return;
         }
 
+        // What they told their host is no word for the next one.
+        _foreseen = wasHost ? null : _foreseen;
         if (Supporters.Count > 0)
         {
             // A guest whose host is gone moves on to the next who believed in them.

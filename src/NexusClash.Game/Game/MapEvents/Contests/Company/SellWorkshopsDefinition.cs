@@ -28,7 +28,7 @@ public sealed partial class SellWorkshopsDefinition : FieldContestDefinition
     public override ContestRules ToRecord() => new SellWorkshops(PaymentOf(Start, StartGood), Step, LastCallSeconds);
 
     /// <summary>What a workshop is once it is sold.</summary>
-    private const int IsSold = 1;
+    private const int IsSold = (int)WorkshopState.Sold;
 
     /// <summary>Beside whose HQ it is.</summary>
     private static string NextDoor(FieldPart workshop, MatchController match) =>
@@ -36,16 +36,17 @@ public sealed partial class SellWorkshopsDefinition : FieldContestDefinition
 
     public override string PartName(FieldPart part, int number, int count, MatchController match) => $"Near {NextDoor(part, match)}";
 
-    public override string PartText(FieldPart part, int number, MatchController match) => part.Side is not SideId side ? "no bid yet"
+    public override string PartText(FieldPart part, int number, MatchController match) => part.State == (int)WorkshopState.Gone ? "gone"
+        : part.Side is not SideId side ? "no bid yet"
         : $"{(part.State == IsSold ? "sold to" : "leads:")} {SideNames.Of(side)} with {PriceText(part.Count, StartGood, match)}";
 
     public override string ValueText(FieldPart part, int number) => string.Empty;
 
-    public override bool IsDone(FieldPart part, int number) => part.State == IsSold;
+    public override bool IsDone(FieldPart part, int number) => part.State != (int)WorkshopState.ForSale;
 
     /// <summary>A row for each workshop that somebody else leads for, or nobody.</summary>
     public override IEnumerable<FieldAnswerDefinition> AnswersFor(FieldView view, MatchController match) => view.Parts.Select((part, number) => (part, number))
-        .Where(each => each.part.State != IsSold && each.part.Side != match.LocalSide)
+        .Where(each => each.part.State == (int)WorkshopState.ForSale && each.part.Side != match.LocalSide)
         .Select(each => new FieldAnswerDefinition
         {
             Title = "Bid",

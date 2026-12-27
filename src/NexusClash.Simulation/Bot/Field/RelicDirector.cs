@@ -120,8 +120,14 @@ internal sealed class RelicDirector
 
     private bool Send(FieldDesk desk, GladeBurdenView burden, EntityId to)
     {
-        if (desk.PickHands(1, burden.Position) is not [EntityId arms] || !desk.Does(MatchOrder.CarryBurden(desk.Side, [arms], burden.Id, to)))
+        if (desk.PickHands(1, burden.Position) is not [EntityId arms])
         {
+            return false;
+        }
+
+        if (!desk.Does(MatchOrder.CarryBurden(desk.Side, [arms], burden.Id, to)))
+        {
+            Rest(desk, burden.Id);
             return false;
         }
 

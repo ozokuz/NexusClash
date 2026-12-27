@@ -30,6 +30,8 @@ public sealed record JudgeRuler(EnvoyParty Party, int Renown, int PayBackTimes) 
 {
     internal override Contest Create() => new JudgeRulerContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Renown = Prize.Of(Renown, perMille) };
+
     private protected override bool AreNumbersSane => Renown >= 0 && PayBackTimes >= 1;
 }
 
@@ -37,6 +39,8 @@ public sealed record JudgeRuler(EnvoyParty Party, int Renown, int PayBackTimes) 
 public sealed record RewardHost(EnvoyParty Party, int Renown, GoodAmount Savings) : EnvoyRules(Party)
 {
     internal override Contest Create() => new RewardHostContest(this);
+
+    internal override ContestRules WithPrize(int perMille) => this with { Renown = Prize.Of(Renown, perMille) };
 
     private protected override bool AreNumbersSane => Renown >= 0 && Savings.Amount >= 1;
 }
@@ -49,12 +53,20 @@ public sealed record InsultEnvoys(EnvoyParty Party, int Cycles) : EnvoyRules(Par
     private protected override bool AreNumbersSane => Cycles >= 1;
 }
 
+/// <summary>What envoys do, and what they said.</summary>
+public enum EnvoyPhase
+{
+    OnTheirWay = 0,
+    KnowThem = 1,
+    KnowNobody = 2,
+}
+
 /// <summary>Its part is the first envoy, and where they go. The phase says what they said.</summary>
 internal abstract class EnvoyContest(EnvoyParty party) : FieldContest
 {
-    private const int OnTheirWay = 0;
-    private const int KnowThem = 1;
-    private const int KnowNobody = 2;
+    private const int OnTheirWay = (int)EnvoyPhase.OnTheirWay;
+    private const int KnowThem = (int)EnvoyPhase.KnowThem;
+    private const int KnowNobody = (int)EnvoyPhase.KnowNobody;
 
     /// <summary>How far apart they walk, in metres.</summary>
     private const float Spacing = 1.4f;
@@ -143,9 +155,6 @@ internal sealed class JudgeRulerContest(JudgeRuler rules) : EnvoyContest(rules.P
 /// <summary>The score of the host is what it got or lost, below 0.</summary>
 internal sealed class RewardHostContest(RewardHost rules) : EnvoyContest(rules.Party)
 {
-    /// <summary>How far before an HQ what they pay lies, in metres.</summary>
-    private const float BeforeHq = 5f;
-
     protected override Vector3 GoalOf(IEventHost host, HeirStory story) => story.Owner is SideId owner && host.HomeOf(owner) is Vector3 home ? home : base.GoalOf(host, story);
 
     protected override void Say(IEventHost host, HeirStory story)
@@ -159,7 +168,7 @@ internal sealed class RewardHostContest(RewardHost rules) : EnvoyContest(rules.P
 
         if (story.IsReal)
         {
-            host.Lay([.. story.Spent], host.OpenPlaceNear((host.HomeOf(owner) ?? Goal) + new Vector3(0f, 0f, BeforeHq)));
+            host.LayBeforeHq([.. story.Spent], host.HomeOf(owner) ?? Goal);
             Score(owner, story.Spent.Sum(each => each.Amount));
             Honour(host, owner, rules.Renown);
             story.Note(host.Event, StoryDeed.EnvoysPaidHost, owner);

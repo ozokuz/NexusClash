@@ -141,6 +141,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int ForecastSeconds { get; set; }
     /// <summary>On for a building everybody sees on the Map wherever they are.</summary>
     [Export] public bool ShinesForAll { get; set; }
+    /// <summary>On for a building without a chimney that gives light all the same, such as a lamp.</summary>
+    [Export] public bool GivesLight { get; set; }
     /// <summary>What it changes where it stands, as a Ruin out of a Glade; null for any other building.</summary>
     [Export] public RuinDefinition? Ruin { get; set; }
 
@@ -293,6 +295,7 @@ public sealed partial class BuildingDefinition : Resource
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,
         ShinesForAll = ShinesForAll,
+        GivesLight = GivesLight,
         Ruin = Ruin?.ToRecord(),
         Thorns = ThornDamage > 0 ? new ThornsRecord(ThornDamage, ThornReach) : null,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,

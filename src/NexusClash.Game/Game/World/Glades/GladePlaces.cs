@@ -114,20 +114,9 @@ public sealed partial class GladePlaces : Node3D
         }
 
         GiantView[] giants = [.. glades.Giants.Where(giant => giant.Seconds != null)];
-        while (_giants.Count > giants.Length)
-        {
-            _giants[^1].QueueFree();
-            _giants.RemoveAt(_giants.Count - 1);
-        }
-
+        Resize(_giants, giants.Length, _giantScene);
         for (int i = 0; i < giants.Length; i++)
         {
-            if (i == _giants.Count)
-            {
-                _giants.Add(_giantScene.Instantiate<GiantLook>());
-                AddChild(_giants[i]);
-            }
-
             _giants[i].Show(giants[i]);
         }
 
@@ -162,22 +151,29 @@ public sealed partial class GladePlaces : Node3D
         }
     }
 
-    private void ShowStoppedTimes(ValueList<StoppedTimeView> stopped)
+    /// <summary>Adds nodes of <paramref name="scene"/> or frees some, until there are <paramref name="count"/>.</summary>
+    private void Resize<TNode>(List<TNode> nodes, int count, PackedScene scene)
+        where TNode : Node3D
     {
-        while (_stoppedTimes.Count > stopped.Count)
+        while (nodes.Count > count)
         {
-            _stoppedTimes[^1].QueueFree();
-            _stoppedTimes.RemoveAt(_stoppedTimes.Count - 1);
+            nodes[^1].QueueFree();
+            nodes.RemoveAt(nodes.Count - 1);
         }
 
+        while (nodes.Count < count)
+        {
+            TNode node = scene.Instantiate<TNode>();
+            AddChild(node);
+            nodes.Add(node);
+        }
+    }
+
+    private void ShowStoppedTimes(ValueList<StoppedTimeView> stopped)
+    {
+        Resize(_stoppedTimes, stopped.Count, _stoppedTimeScene);
         for (int i = 0; i < stopped.Count; i++)
         {
-            if (i == _stoppedTimes.Count)
-            {
-                _stoppedTimes.Add(_stoppedTimeScene.Instantiate<Node3D>());
-                AddChild(_stoppedTimes[i]);
-            }
-
             _stoppedTimes[i].GlobalPosition = stopped[i].Position.ToGodot();
             _stoppedTimes[i].Scale = new Vector3(stopped[i].Radius, 1f, stopped[i].Radius);
         }
@@ -212,19 +208,15 @@ public sealed partial class GladePlaces : Node3D
 
     private void ShowLitWays(ValueList<LitWayView> ways)
     {
-        _litWays.ForEach(way => way.QueueFree());
-        _litWays.Clear();
+        Resize(_litWays, ways.Count, _litWayScene);
         _shownWays = ways;
-        foreach (LitWayView way in ways)
+        for (int i = 0; i < ways.Count; i++)
         {
-            Vector3 from = way.From.ToGodot();
-            Vector3 along = way.To.ToGodot() - from;
-            Node3D light = _litWayScene.Instantiate<Node3D>();
-            AddChild(light);
-            light.GlobalPosition = from;
-            light.Rotation = new Vector3(0f, Mathf.Atan2(along.X, along.Z), 0f);
-            light.Scale = new Vector3(1f, 1f, along.Length());
-            _litWays.Add(light);
+            Vector3 from = ways[i].From.ToGodot();
+            Vector3 along = ways[i].To.ToGodot() - from;
+            _litWays[i].GlobalPosition = from;
+            _litWays[i].Rotation = new Vector3(0f, Mathf.Atan2(along.X, along.Z), 0f);
+            _litWays[i].Scale = new Vector3(1f, 1f, along.Length());
         }
     }
 

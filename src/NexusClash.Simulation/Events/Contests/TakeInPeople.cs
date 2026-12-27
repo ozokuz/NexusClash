@@ -20,6 +20,9 @@ namespace NexusClash.Simulation.Events.Contests;
 public sealed record TakeInPeople(
     int Count, int PeoplePerRenown, int BrokenTimes, GoodAmount Clothes, GoodAmount Food, int PerTrip, GoodAmount Gift, ValueList<DefinitionId> Folk, int FolkCount, float CampRadius) : ContestRules
 {
+    /// <summary>What the Host makes of its prize, in thousandths: it is counted out only once it is known how much it is.</summary>
+    public int PrizePerMille { get; init; } = 1000;
+
     internal override IEnumerable<DefinitionId> Walkers => Folk;
 
     internal override IEnumerable<GoodAmount> Goods => [Gift];
@@ -27,6 +30,8 @@ public sealed record TakeInPeople(
     internal override bool CanBeMet(IReadOnlySet<DefinitionId> goods) => goods.Contains(Clothes.Good) && goods.Contains(Food.Good);
 
     internal override Contest Create() => new TakeInPeopleContest(this);
+
+    internal override ContestRules WithPrize(int perMille) => this with { PrizePerMille = perMille };
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Count >= 1 && PeoplePerRenown >= 1 && BrokenTimes >= 0 && Clothes.Amount >= 1 && Food.Amount >= 1 && Clothes.Good != Food.Good && PerTrip >= 1 && Gift.Amount >= 0
@@ -37,9 +42,6 @@ public sealed record TakeInPeople(
 internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, ITakesDeliveries, ITakesChoices
 {
     private const int WentOn = 1;
-
-    /// <summary>How far before an HQ the gifts lie, in metres.</summary>
-    private const float BeforeHq = 5f;
 
     /// <summary>What each Side brought of the two Goods, by its number.</summary>
     private readonly int[] _clothes = new int[(int)SideId.Neutral];
@@ -56,7 +58,7 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
         for (int i = 0; i < rules.FolkCount; i++)
         {
             float turn = (float)(i * 2f * SimMath.Pi / rules.FolkCount);
-            Vector3 spot = place + (new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * rules.CampRadius);
+            Vector3 spot = place + (SimMath.Direction(turn) * rules.CampRadius);
             host.Direct(host.SendOut(rules.Folk[i % rules.Folk.Count], spot), NeutralGoal.Wander(rules.CampRadius, 4f, place));
         }
     }
@@ -111,7 +113,8 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
             int arrive = SimMath.Min(side.Score, host.FreeBedsOf(side.Side));
             int missing = side.Said - arrive;
             Set(side with { Score = arrive });
-            Honour(host, side.Side, (arrive / rules.PeoplePerRenown) - (rules.BrokenTimes * ((missing + rules.PeoplePerRenown - 1) / rules.PeoplePerRenown)));
+            int broken = Prize.Of((missing + rules.PeoplePerRenown - 1) / rules.PeoplePerRenown, rules.PrizePerMille);
+            Honour(host, side.Side, Prize.Of(arrive / rules.PeoplePerRenown, rules.PrizePerMille) - (rules.BrokenTimes * broken));
             if (missing > 0)
             {
                 host.NoteOffence(side.Side, OffenceKind.BrokePromise);
@@ -122,7 +125,7 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
                 host.HurryArrivals(side.Side);
                 if (rules.Gift.Amount > 0 && host.HomeOf(side.Side) is Vector3 home)
                 {
-                    host.Lay([rules.Gift with { Amount = rules.Gift.Amount * arrive }], host.OpenPlaceNear(home + new Vector3(0f, 0f, BeforeHq)));
+                    host.LayBeforeHq([rules.Gift with { Amount = Prize.Of(rules.Gift.Amount * arrive, rules.PrizePerMille) }], home);
                 }
             }
         }

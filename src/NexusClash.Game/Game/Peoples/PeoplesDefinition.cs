@@ -34,7 +34,7 @@ public sealed partial class PeoplesDefinition : Resource
     [Export] public int BorderLiking { get; set; }
 
     /// <summary>How many of the last changes of a liking one can read.</summary>
-    [Export] public int NotesKept { get; set; } = 1;
+    [Export] public int NotesKept { get; set; }
 
     /// <summary>How a match is won by Renown; null when it can't be.</summary>
     [Export] public RenownVictoryDefinition? Victory { get; set; }

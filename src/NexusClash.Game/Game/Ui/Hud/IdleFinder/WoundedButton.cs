@@ -23,12 +23,17 @@ public sealed partial class WoundedButton : Node
     public override void _Ready()
     {
         _button.Visible = false;
+
+        // The button is this node's parent, and takes no other child while it adds its own.
+        Callable.From(AddTooltip).CallDeferred();
+    }
+
+    private void AddTooltip() =>
         UiKit.AddTooltip(_button, () => new TooltipContent
         {
             Title = "Wounded",
             Body = $"{Line()} Click to send Workers who are Idle, one to each. You can also select Workers and right-click one of the wounded.",
         });
-    }
 
     public void ShowFor(MatchController match)
     {

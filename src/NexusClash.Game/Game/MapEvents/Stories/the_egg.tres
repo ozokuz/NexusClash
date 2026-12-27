@@ -30,3 +30,5 @@ FollowSeconds = 20
 MostHungry = 1
 LeastBetween = 2
 MostBetween = 3
+RoadReach = 1.6
+ShelterReach = 20.0

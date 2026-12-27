@@ -19,7 +19,7 @@ public sealed partial class GladeChoiceDefinition : Resource
     [Export] public string Description { get; set; } = string.Empty;
 
     /// <summary>How many it takes at the Camp.</summary>
-    [Export] public int Crew { get; set; } = 1;
+    [Export] public int Crew { get; set; }
 
     /// <summary>How long that many take, in seconds.</summary>
     [Export] public int Seconds { get; set; }

@@ -14,7 +14,8 @@ namespace NexusClash.Simulation.Events.Contests;
 /// Team, for <paramref name="BeatSeconds"/> all at once, and of two Teams at least. Whoever has the drummers gets <paramref name="DrumRenown"/>, and the last hole has <paramref name="OreCount"/> Deposits of <paramref name="Ore"/>.
 /// </summary>
 /// <param name="DrumsApart">How far from one another drums stand where the Map has too few places, in metres.</param>
-public sealed record EatRoads(int WarnSeconds, int EverySeconds, int Cells, int MostMeals, int Drums, float DrumsApart, int Crew, int BeatSeconds, int DrumRenown, DefinitionId Ore, int OreCount) : ContestRules
+/// <param name="UpSeconds">For how long it is to be seen after a meal, in seconds.</param>
+public sealed record EatRoads(int WarnSeconds, int EverySeconds, int Cells, int MostMeals, int Drums, float DrumsApart, int Crew, int BeatSeconds, int DrumRenown, DefinitionId Ore, int OreCount, int UpSeconds) : ContestRules
 {
     internal override IEnumerable<GoodAmount> Goods => [new(Ore, 1)];
 
@@ -24,28 +25,47 @@ public sealed record EatRoads(int WarnSeconds, int EverySeconds, int Cells, int 
 
     internal override Contest Create() => new EatRoadsContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { DrumRenown = Prize.Of(DrumRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
-        mode is { Events.Open: not null, Roads: not null, Carts: not null } && WarnSeconds >= 1 && EverySeconds >= 1 && Cells >= 1 && MostMeals >= 1 && Drums >= 2 && DrumsApart > 0f && Crew >= 1 && BeatSeconds >= 1 && DrumRenown >= 0 && OreCount >= 0, owner);
+        mode is { Events.Open: not null, Roads: not null, Carts: not null } && WarnSeconds >= 1 && EverySeconds >= 1 && Cells >= 1 && MostMeals >= 1 && Drums >= 2 && DrumsApart > 0f && Crew >= 1 && BeatSeconds >= 1 && DrumRenown >= 0 && OreCount >= 0 && UpSeconds >= 0, owner);
+}
+
+/// <summary>What the creature of an <see cref="EatRoads"/> does.</summary>
+public enum EaterPhase
+{
+    /// <summary>It still can be driven out.</summary>
+    Creeps = 0,
+
+    DrivenOut = 1,
+
+    /// <summary>It ate enough and left.</summary>
+    Full = 2,
+}
+
+/// <summary>What is to be seen of it where it comes up: the state of the first part.</summary>
+public enum HoleState
+{
+    Below = 0,
+    Up = 1,
+    Left = 2,
 }
 
 /// <summary>Its first part is the hole, the others are the drums: of each, who beats it and with how many. The way shows which road it goes for.</summary>
 internal sealed class EatRoadsContest(EatRoads rules) : FieldContest, IHasSpots, IAsksForHelp
 {
-    private const int Creeps = 0;
-    private const int DrivenOut = 1;
-    private const int Full = 2;
+    private const int Creeps = (int)EaterPhase.Creeps;
+    private const int DrivenOut = (int)EaterPhase.DrivenOut;
+    private const int Full = (int)EaterPhase.Full;
 
     /// <summary>The states of the hole.</summary>
-    private const int Below = 0;
-    private const int Up = 1;
-    private const int Left = 2;
+    private const int Below = (int)HoleState.Below;
+    private const int Up = (int)HoleState.Up;
+    private const int Left = (int)HoleState.Left;
 
     private const int Beats = 1;
 
-    /// <summary>For how long it is to be seen after a meal, in seconds.</summary>
-    private const int UpSeconds = 8;
-
-    /// <summary>How often it looks for the busiest road, in seconds.</summary>
+    /// <summary>How often it looks for the busiest road, in seconds: a look costs time, and it is no tuning.</summary>
     private const int LookSeconds = 5;
 
     private int _meals;
@@ -66,7 +86,7 @@ internal sealed class EatRoadsContest(EatRoads rules) : FieldContest, IHasSpots,
         {
             Vector3 place = host.Places[i % host.Places.Count];
             float turn = (i - (i % host.Places.Count)) * 2.1f;
-            Vector3 spot = i < host.Places.Count ? place : place + (new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * rules.DrumsApart);
+            Vector3 spot = i < host.Places.Count ? place : place + (SimMath.Direction(turn) * rules.DrumsApart);
             Parts.Add(new FieldPart(host.OpenPlaceNear(spot), Most: rules.Crew));
         }
 
@@ -76,13 +96,6 @@ internal sealed class EatRoadsContest(EatRoads rules) : FieldContest, IHasSpots,
     public OrderRejection MayGoTo(IEventHost host, SideId side, int spot) => spot >= 1 && spot < Parts.Count ? OrderRejection.None : OrderRejection.NothingLeftThere;
 
     public Vector3? PlaceFor(IEventHost host, EventPost post) => Phase == Creeps ? Parts[post.Spot].Place : null;
-
-    /// <summary>A drum that nobody beats yet, and best one where its own people are already.</summary>
-    public int? SpotFor(IEventHost host, SideId side)
-    {
-        IEnumerable<int> open = Enumerable.Range(1, Parts.Count - 1).Where(drum => host.PostsAt(drum).All(post => host.TeamOf(post.Side) == host.TeamOf(side)) && host.PostsAt(drum).Count < rules.Crew);
-        return open.OrderByDescending(drum => host.PostsAt(drum).Count).Cast<int?>().FirstOrDefault();
-    }
 
     public override void Tick(IEventHost host)
     {
@@ -128,7 +141,7 @@ internal sealed class EatRoadsContest(EatRoads rules) : FieldContest, IHasSpots,
         Look(host);
         int carts = Way.Count == 0 ? 0 : host.EatRoad(Way);
         Parts[0] = Parts[0] with { Place = Way.Count > 0 ? Way[Way.Count / 2] : Parts[0].Place, State = Up, Count = Parts[0].Count + carts };
-        _upUntil = host.Tick + (UpSeconds * TickRate.TicksPerSecond);
+        _upUntil = host.Tick + (rules.UpSeconds * TickRate.TicksPerSecond);
         _meals++;
         Begin(host, _meals >= rules.MostMeals ? Full : Creeps, rules.EverySeconds);
         Way.Clear();

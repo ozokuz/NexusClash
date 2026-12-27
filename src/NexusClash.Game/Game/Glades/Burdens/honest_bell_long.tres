@@ -10,6 +10,7 @@
 script = ExtResource("RingForRivals")
 Cells = 25
 EverySeconds = 20
+LeavingBand = 3.0
 
 [sub_resource type="Resource" id="relic_wrap"]
 script = ExtResource("GladePrice")

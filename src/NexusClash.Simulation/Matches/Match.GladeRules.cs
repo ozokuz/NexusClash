@@ -10,8 +10,11 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What single Choices ask of a crew beyond hands, time and Goods: to stay, to have nobody move, to wait for rain, to come from behind, or to go one at a time.</summary>
 public sealed partial class Match
 {
-    /// <summary>True while the crew of a Choice for the first part of a Storm has something to do.</summary>
-    private bool IsRightWeather(GladeChoiceRecord choice) => choice.StormSeconds == 0 || (_weather is { Phase: WeatherPhase.Storm } storm && TicksOf(WeatherPhase.Storm) - storm.TicksLeft <= TicksOf(choice.StormSeconds));
+    /// <summary>True while the crew has something to do: for a Choice in the first part of a Storm only then, and for one that waits out a Storm only between them.</summary>
+    private bool IsRightWeather(GladeChoiceRecord choice) => choice.StormSeconds == 0 ? !IsStormOn || !WaitsOutStorm(choice) : (_weather is { Phase: WeatherPhase.Storm } storm && TicksOf(WeatherPhase.Storm) - storm.TicksLeft <= TicksOf(choice.StormSeconds));
+
+    /// <summary>True for a Choice that would be for nothing in a Storm, such as one that brings it on.</summary>
+    private static bool WaitsOutStorm(GladeChoiceRecord choice) => choice.Effects.Any(effect => effect.WaitsOutStorm);
 
     /// <summary>True when somebody walks about in the open space of <paramref name="glade"/> who isn't one of its own.</summary>
     private bool IsAnybodyMovingIn(GladeState glade)

@@ -147,7 +147,7 @@ public static class PlacementPreview
                 ? GladeSites.CentreOf(grid, glade.Position, inside.WidthCells, inside.DepthCells)
                 : null;
             if (GladeSites.Check(glade.Screen(), isCamp, glade.IsOpen && glade.Content?.IsOver != true, glade.Camps.Any(camp => camp.Side == side), centre, center, halfX, halfZ,
-                rebuilt == null ? null : CanWakeIn(view, definitions, glade, rebuilt)) is PlacementRejection answer)
+                rebuilt == null ? null : CanWakeIn(view, definitions, rules, side, glade, rebuilt)) is PlacementRejection answer)
             {
                 return answer;
             }
@@ -156,7 +156,8 @@ public static class PlacementPreview
         return isCamp ? PlacementRejection.NeedsOpenGlade : rebuilt != null ? PlacementRejection.NeedsEmptiedGlade : PlacementRejection.None;
     }
 
-    private static bool CanWakeIn(MatchView view, MatchDefinitions definitions, GladeView glade, Rebuilt rebuilt) => glade.IsOpen && glade.Danger == rebuilt.Danger && glade.Content is { IsOver: true }
+    private static bool CanWakeIn(MatchView view, MatchDefinitions definitions, GladesRecord rules, SideId side, GladeView glade, Rebuilt rebuilt) => glade.IsOpen && glade.Danger == rebuilt.Danger
+        && glade.Content is { } inside && (inside.IsOver || GladeSites.IsLeftTo(side, inside.Answers, rules.Get(inside.Id)))
         && !view.Buildings.Any(building => definitions.GetBuilding(building.Definition).Ruin is Rebuilt && FootprintsOverlap(building.Position, 0f, 0f, glade.Position, glade.Size));
 
     /// <summary>

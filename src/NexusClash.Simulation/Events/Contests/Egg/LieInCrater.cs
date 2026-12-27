@@ -28,6 +28,8 @@ public sealed record LieInCrater(int Crew, float RopeReach, float HomeReach, Goo
 
     internal override Contest Create() => new LieInCraterContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Payment = Prize.Of(Payment, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Events?.Open != null && Crew >= 1 && RopeReach > 0f && HomeReach > 0f && Payment.Amount >= 1, owner);
 }
 

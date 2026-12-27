@@ -15,9 +15,14 @@ namespace NexusClash.Simulation.Events.Contests;
 /// </summary>
 public sealed record CutSeam(DefinitionId Good, int Pieces, int CutSeconds, int Heap, int BreaksFrom, int BreaksTo, int QuietSeconds, int Yield) : ContestRules
 {
+    /// <summary>What the Host makes of its prize, in thousandths: it is counted out only once it is known how much it is.</summary>
+    public int PrizePerMille { get; init; } = 1000;
+
     internal override IEnumerable<GoodAmount> Goods => [new(Good, 1)];
 
     internal override Contest Create() => new CutSeamContest(this);
+
+    internal override ContestRules WithPrize(int perMille) => this with { PrizePerMille = perMille };
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && CutSeconds >= 1 && Heap >= 1 && BreaksFrom >= 1 && BreaksTo >= BreaksFrom && Pieces >= BreaksTo && QuietSeconds >= 1 && Yield >= 0, owner);
@@ -109,7 +114,7 @@ internal sealed class CutSeamContest(CutSeam rules) : FieldContest, IHasSpots
         if (_held[(int)side] > 0)
         {
             float turn = (float)((((int)side * 1.1f) + (Of(side).Score * 0.03f)) % (2f * SimMath.Pi));
-            host.Lay([new GoodAmount(rules.Good, _held[(int)side])], host.OpenPlaceNear(Parts[0].Place + (new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * HeapsAt)));
+            host.Lay([new GoodAmount(rules.Good, Prize.Of(_held[(int)side], rules.PrizePerMille))], host.OpenPlaceNear(Parts[0].Place + (SimMath.Direction(turn) * HeapsAt)));
             _held[(int)side] = 0;
         }
     }

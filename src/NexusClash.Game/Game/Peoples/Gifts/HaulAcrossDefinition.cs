@@ -14,5 +14,8 @@ public sealed partial class HaulAcrossDefinition : PeopleGiftDefinition
     [Export] public int Count { get; set; }
     [Export] public int Load { get; set; }
 
-    public override PeopleGift ToRecord() => new HaulAcross(new DefinitionId(Lighter), Count, Load);
+    /// <summary>How long what one can't bring anywhere lies on the ground, in seconds.</summary>
+    [Export] public float PutDownSeconds { get; set; }
+
+    public override PeopleGift ToRecord() => new HaulAcross(new DefinitionId(Lighter), Count, Load, PutDownSeconds);
 }

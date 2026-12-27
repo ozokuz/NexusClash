@@ -36,3 +36,6 @@ RentGood = ""
 RentSeconds = 60
 LeastBetween = 1
 MostBetween = 1
+PlotReach = 16
+LongestWay = 40
+WorkersKept = 2

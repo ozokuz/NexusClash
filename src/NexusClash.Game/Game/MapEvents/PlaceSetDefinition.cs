@@ -15,13 +15,13 @@ public sealed partial class PlaceSetDefinition : Resource
     [Export] public PlaceSharing Sharing { get; set; }
 
     /// <summary>How many sets are looked for.</summary>
-    [Export] public int Sets { get; set; } = 1;
+    [Export] public int Sets { get; set; }
 
     /// <summary>With how many a Map has enough.</summary>
     [Export] public int LeastSets { get; set; }
 
     /// <summary>How many Build grid cells each place covers along x and along z.</summary>
-    [Export] public int Cells { get; set; } = 8;
+    [Export] public int Cells { get; set; }
 
     /// <summary>How many cells of open ground stay free round it.</summary>
     [Export] public int ClearCells { get; set; }

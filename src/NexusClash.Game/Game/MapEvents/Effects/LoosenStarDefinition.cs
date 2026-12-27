@@ -8,9 +8,9 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class LoosenStarDefinition : EventEffectDefinition
 {
-    [Export] public int Damage { get; set; } = 12;
-    [Export] public int Cells { get; set; } = 2;
-    [Export] public int Seconds { get; set; } = 40;
+    [Export] public int Damage { get; set; }
+    [Export] public int Cells { get; set; }
+    [Export] public int Seconds { get; set; }
 
     public override EventEffect ToRecord() => new LoosenStar(Damage, Cells, Seconds);
 }

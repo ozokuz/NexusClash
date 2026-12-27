@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Tests.MapEvents;
 /// <summary>The Keep in the Weather: a few dry places in a Storm, and a toll for the only Team inside when the sky clears.</summary>
 public sealed class KeepTests
 {
-    private static readonly HoldKeep _keep = new(Radius: 4f, Places: 2, HoldRenown: 2, Toll: [new(TestLongEvents.Planks, 3)], TollSeconds: 10, TestLongEvents.Hired, Bandits: 2, RobRadius: 14f, Crate: 2);
+    private static readonly HoldKeep _keep = new(Radius: 4f, Places: 2, HoldRenown: 2, Toll: [new(TestLongEvents.Planks, 3)], TollSeconds: 10, TestLongEvents.Hired, Bandits: 2, RobRadius: 14f, Crate: 2, BanditReach: 6f, BanditChase: 14f);
 
     [Fact]
     public void ItKeepsSoManyDryAndPaysWhoeverIsAloneInsideAtBothEndsOfTheStorm()

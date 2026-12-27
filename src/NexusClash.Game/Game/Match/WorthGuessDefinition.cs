@@ -34,6 +34,15 @@ public sealed partial class WorthGuessDefinition : Resource
     /// <summary>For how many minutes they reckon with something that never ends.</summary>
     [Export] public int LongestMinutes { get; set; }
 
+    /// <summary>How many people they reckon a home holds.</summary>
+    [Export] public int HomePeople { get; set; }
+
+    /// <summary>How often they count on something that comes again and again.</summary>
+    [Export] public int MostRepeats { get; set; }
+
+    /// <summary>What it is worth to be told of a Glade, in thousandths of something odd.</summary>
+    [Export] public int HintPerMille { get; set; }
+
     public WorthGuessRecord ToRecord() => new()
     {
         OddCredits = OddCredits,
@@ -45,5 +54,8 @@ public sealed partial class WorthGuessDefinition : Resource
         YieldPerMille = YieldPerMille,
         RivalPerMille = RivalPerMille,
         LongestMinutes = LongestMinutes,
+        HomePeople = HomePeople,
+        MostRepeats = MostRepeats,
+        HintPerMille = HintPerMille,
     };
 }

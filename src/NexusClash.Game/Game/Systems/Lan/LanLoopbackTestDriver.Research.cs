@@ -63,35 +63,43 @@ public sealed partial class LanLoopbackTestDriver
             match.TickCompleted += WriteResearch;
             AdvanceStep(2);
         }
-        else if (_step == 2 && RunningLongCombined() is { } studied && HurryStudy(studied, SideId.Orange, _guestHall, _firstStudy))
-        {
-            GD.Print("[LanLoopback:Host] The Guest studies. Staging the deed of its Breakthrough.");
-            for (int i = 0; i < DeedBuildings; i++)
-            {
-                MatchStaging.AddFinished(studied, SideId.Orange, new DefinitionId("sawmill"), AtGuest(studied, i * 7f, 25f));
-            }
-
-            AdvanceStep(3);
-        }
-        else if (_step == 3 && RunningLongCombined() is { } own && HurryStudy(own, SideId.Cyan, _hostHall, _keptQuiet))
-        {
-            AdvanceStep(4);
-        }
-        else if (_step == 4 && RunningLongCombined() is { } crying && HurryStudy(crying, SideId.Cyan, _hostHall, _cried))
-        {
-            AdvanceStep(5);
-        }
-        else if (_step == 5 && RunningLongCombined() is { } forked && HurryStudy(forked, SideId.Orange, _guestHall, _wayTaken))
-        {
-            AdvanceStep(6);
-        }
         else if (_step == 6 && _stepElapsed > 5f)
         {
             Pass($"Host learned two technologies beside a Guest that went one way at a fork, in {_accounts.Count} ticks.");
         }
 
-        void WriteResearch(MatchController running) =>
+        void WriteResearch(MatchController running)
+        {
+            // Before the tick is written down and sent: staged between two ticks, the Guest could be sent another state of a tick than the Host wrote down.
+            HurryStudies(running);
             _accounts[running.Simulation!.Tick] = ResearchAccountOf(running, Observer.Observe(running.Simulation, Viewer.Of(SideId.Orange)));
+        }
+    }
+
+    private void HurryStudies(MatchController match)
+    {
+        if (_step == 2 && HurryStudy(match, SideId.Orange, _guestHall, _firstStudy))
+        {
+            GD.Print("[LanLoopback:Host] The Guest studies. Staging the deed of its Breakthrough.");
+            for (int i = 0; i < DeedBuildings; i++)
+            {
+                MatchStaging.AddFinished(match, SideId.Orange, new DefinitionId("sawmill"), AtGuest(match, i * 7f, 25f));
+            }
+
+            AdvanceStep(3);
+        }
+        else if (_step == 3 && HurryStudy(match, SideId.Cyan, _hostHall, _keptQuiet))
+        {
+            AdvanceStep(4);
+        }
+        else if (_step == 4 && HurryStudy(match, SideId.Cyan, _hostHall, _cried))
+        {
+            AdvanceStep(5);
+        }
+        else if (_step == 5 && HurryStudy(match, SideId.Orange, _guestHall, _wayTaken))
+        {
+            AdvanceStep(6);
+        }
     }
 
     /// <summary>A Study Hall with a crew for each Side: the Guest's in a Village, the Host's in a City that has nearly come to what everybody hears of.</summary>

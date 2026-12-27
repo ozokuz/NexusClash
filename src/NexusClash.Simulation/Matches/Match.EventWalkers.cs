@@ -43,6 +43,8 @@ public sealed partial class Match
 
     Vector3? IEventHost.PlaceOf(EntityId walker) => _unitsById.TryGetValue(walker, out UnitState? unit) && unit.IsAlive ? unit.Position : null;
 
+    bool IEventHost.IsInside(EntityId walker) => _unitsInside.Exists(unit => unit.Id == walker && unit.IsAlive);
+
     void IEventHost.SendAway(EntityId walker)
     {
         if (_unitsById.TryGetValue(walker, out UnitState? unit))

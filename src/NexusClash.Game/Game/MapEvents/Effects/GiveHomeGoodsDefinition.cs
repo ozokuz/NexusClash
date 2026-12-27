@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class GiveHomeGoodsDefinition : EventEffectDefinition
 {
-    [Export] public int PerMille { get; set; } = 1000;
+    [Export] public int PerMille { get; set; }
 
     public override EventEffect ToRecord() => new GiveHomeGoods(PerMille);
 }

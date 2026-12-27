@@ -46,7 +46,7 @@ public sealed record PayPerCrate(ValueList<CrateStep> Steps) : EventEffect
         }
     }
 
-    internal override EventEffect WithPrize(int perMille) => new PayPerCrate([.. Steps.Select(step => step with { PerMille = step.PerMille <= 1000 ? step.PerMille : 1000 + ((step.PerMille - 1000) * perMille / 1000) })]);
+    internal override EventEffect WithPrize(int perMille) => new PayPerCrate([.. Steps.Select(step => step with { PerMille = Prize.BeyondPrice(step.PerMille, perMille) })]);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Economy != null && Steps.Count > 0 && Steps.All(step => step is { Crates: >= 1, PerMille: >= 0 and <= 100_000 }), owner);
 }

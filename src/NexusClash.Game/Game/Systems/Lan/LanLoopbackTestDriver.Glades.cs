@@ -95,15 +95,26 @@ public sealed partial class LanLoopbackTestDriver
             return;
         }
 
-        GladeView? glade = guest.Glades!.Find(_glade);
-        MapEventView? now = guest.Events!.Current;
         if (_step == 1)
         {
             StageGlade(match, guest);
-            match.TickCompleted += running => _accounts[running.Simulation!.Tick] = WildsAccountOf(Observer.Observe(running.Simulation, Viewer.Of(SideId.Orange)));
+            match.TickCompleted += running =>
+            {
+                // Before the tick is written down and sent: staged between two ticks, the Guest could be sent another state of a tick than the Host wrote down.
+                StageWilds(running, running.Simulation!);
+                _accounts[running.Simulation!.Tick] = WildsAccountOf(Observer.Observe(running.Simulation, Viewer.Of(SideId.Orange)));
+            };
             AdvanceStep(2);
         }
-        else if (_step == 2 && glade is { Lanes.Count: > 0 } && _stepElapsed > 5f)
+    }
+
+    /// <summary>Stages what comes next at the end of a tick. <see cref="MatchStaging.SetWeather"/> would run another tick inside it.</summary>
+    private void StageWilds(MatchController match, Simulation.Matches.Match simulation)
+    {
+        MatchView guest = Observer.Observe(simulation, Viewer.Of(SideId.Orange));
+        GladeView? glade = guest.Glades!.Find(_glade);
+        MapEventView? now = guest.Events!.Current;
+        if (_step == 2 && glade is { Lanes.Count: > 0 } && _stepElapsed > 5f)
         {
             // However many cut, a Glade takes two minutes to open.
             GD.Print("[LanLoopback:Host] The Guest cuts its lane. Clearing the rest of the Cover.");
@@ -120,12 +131,12 @@ public sealed partial class LanLoopbackTestDriver
         else if (_step == 4 && glade!.Content!.Answers.Any(answer => answer.Side == SideId.Orange))
         {
             // The Rumour of the first event goes round soon after the first Storm broke, and its Call comes with the Calm after that.
-            MatchStaging.SetWeather(match, WeatherPhase.Omen, 2f, guest.Weather!.Number);
+            simulation.StageWeather(WeatherPhase.Omen, 2f, guest.Weather!.Number);
             AdvanceStep(5);
         }
         else if (_step == 5 && now != null)
         {
-            MatchStaging.SetWeather(match, WeatherPhase.Storm, 2f, guest.Weather!.Number);
+            simulation.StageWeather(WeatherPhase.Storm, 2f, guest.Weather!.Number);
             AdvanceStep(6);
         }
         else if (_step == 6 && now is { Contest: FieldView contest })
@@ -142,7 +153,7 @@ public sealed partial class LanLoopbackTestDriver
         else if (_step == 7 && now?.Contest is FieldView { Sides: var sides } && sides.Any(side => side.Side == SideId.Orange && side.Score > 0))
         {
             GD.Print("[LanLoopback:Host] The Guest sold something. The Omen ends the event.");
-            MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f, guest.Weather!.Number);
+            simulation.StageWeather(WeatherPhase.Omen, 60f, guest.Weather!.Number);
             AdvanceStep(8);
         }
         else if (_step == 8 && guest.Events.Last is { } last)

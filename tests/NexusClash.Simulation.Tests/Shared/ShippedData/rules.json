@@ -611,7 +611,8 @@
           { "Unit": "bee_worker", "Speed": 0.5 },
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
-      }
+      },
+      "GivesLight": true
     },
     {
       "Id": "ice_melter",
@@ -1107,6 +1108,7 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       },
+      "GivesLight": true,
       "Exposure": { "Height": 5.6, "IsMetal": false, "IsGrounded": false },
       "Watch": { "SightRange": 36, "LevelsUp": 1, "WarnSeconds": 20, "HasLamp": true }
     },
@@ -1608,7 +1610,7 @@
         "Link": { "Kind": "Pipe", "Load": 2, "Longest": 70, "DigSecondsPerMetre": 4, "Goods": ["water", "gas", "mana", "grain"] }
       }
     },
-    { "Id": "mother_lamp", "MaxHp": 200, "SightRange": 26, "WidthCells": 1, "DepthCells": 1 },
+    { "Id": "mother_lamp", "MaxHp": 200, "SightRange": 26, "WidthCells": 1, "DepthCells": 1, "GivesLight": true },
     { "Id": "storm_ground", "MaxHp": 200, "SightRange": 6, "WidthCells": 1, "DepthCells": 1, "Power": { "Makes": 60 } },
     { "Id": "courier_engine", "MaxHp": 200, "SightRange": 6, "WidthCells": 1, "DepthCells": 1, "Power": { "Makes": 80 } },
     {
@@ -1726,7 +1728,8 @@
       "MaxHp": 60,
       "SightRange": 2,
       "WidthCells": 1,
-      "DepthCells": 1
+      "DepthCells": 1,
+      "GivesLight": true
     },
     { "Id": "moth_abbey_house", "MaxHp": 900, "WidthCells": 5, "DepthCells": 4 },
     { "Id": "slow_court_seats", "MaxHp": 1200, "WidthCells": 6, "DepthCells": 3 },
@@ -1757,6 +1760,7 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "IsAutomaticFactory": true,
+      "GivesLight": true,
       "Ruin": { "$type": "MakeAlone" }
     },
     {
@@ -1775,6 +1779,7 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "IsAutomaticFactory": true,
+      "GivesLight": true,
       "Ruin": { "$type": "MakeAlone" }
     },
     {
@@ -1793,7 +1798,8 @@
       "WidthCells": 1,
       "DepthCells": 1,
       "IsAutomaticFactory": true,
-      "Ruin": { "$type": "LightWay", "Cells": 13, "PacePerMille": 3000 }
+      "GivesLight": true,
+      "Ruin": { "$type": "LightWay", "Cells": 13, "PacePerMille": 3000, "LightReach": 1.8 }
     },
     { "Id": "company_workshop", "MaxHp": 220, "WidthCells": 4, "DepthCells": 3 },
     {
@@ -3444,6 +3450,7 @@
         "DeckSize": 20,
         "QuietSeconds": 10,
         "ClearBeforeBellSeconds": 60,
+        "PutDownSeconds": 60,
         "SmallPrizePerMille": 500,
         "LargePrizePerMille": 1500,
         "Stories": [
@@ -3460,6 +3467,9 @@
             "Hands": 2,
             "Rent": { "Credits": 25 },
             "RentSeconds": 60,
+            "PlotReach": 16,
+            "LongestWay": 40,
+            "WorkersKept": 2,
             "Id": "the_company",
             "First": "the_company",
             "LeastBetween": 1,
@@ -3656,7 +3666,9 @@
               "Load": 8,
               "LeastPrice": 8,
               "MostPrice": 30,
-              "HomeReach": 8
+              "HomeReach": 8,
+              "HerdRadius": 3,
+              "PauseSeconds": 4
             },
             "RoughWorth": 700,
             "RoughWorkers": 5,
@@ -3896,19 +3908,19 @@
             "Choices": [
               {
                 "Id": "gift",
-                "Price": [{ "Good": "rations", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 5 } }],
+                "Price": [{ "Good": "rations", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 5 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "TalksTo": "trappers",
                 "Effects": [{ "$type": "TellOfGlades", "Count": 2, "WaitsForCalm": false }]
               },
               {
                 "Id": "move_in",
-                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 12 } }],
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 12 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
               },
               {
                 "Id": "strip",
-                "Price": [{ "Good": "tools", "Amount": 2 }],
+                "Price": [{ "Good": "tools", "Amount": 2, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [
                   { "$type": "GiveGoods", "Amounts": { "planks": 20, "stone": 10 } },
@@ -3949,7 +3961,7 @@
               },
               {
                 "Id": "warm",
-                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 8 } }],
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 8 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   { "$type": "GiveClaims", "Claims": 1 },
@@ -4004,7 +4016,7 @@
               },
               {
                 "Id": "feed",
-                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "Price": [{ "Good": "rations", "Amount": 10, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 12 } }]
               },
@@ -4059,12 +4071,12 @@
             "Choices": [
               {
                 "Id": "feed",
-                "Price": [{ "Good": "coal", "Amount": 15, "Otherwise": { "Good": "wood", "Amount": 20 } }],
+                "Price": [{ "Good": "coal", "Amount": 15, "Otherwise": { "Good": "wood", "Amount": 20 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "metal": 60 } }]
               },
               {
                 "Id": "valves",
-                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   {
@@ -4139,7 +4151,7 @@
               { "Id": "let_out", "Manner": "Rude", "Effects": [{ "$type": "BringWeather", "PerMille": 1000 }] },
               {
                 "Id": "ground",
-                "Price": [{ "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 14 } }],
+                "Price": [{ "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 14 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   {
@@ -4167,7 +4179,7 @@
             "Choices": [
               {
                 "Id": "work",
-                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [
                   {
@@ -4210,19 +4222,19 @@
             "Choices": [
               {
                 "Id": "herbs",
-                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 }, "Scarcest": [] }],
                 "Times": 2,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "herbs": 30 } }]
               },
               {
                 "Id": "teach",
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 10 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "HoldUpBuildings", "Whose": "WinnersRival", "Count": 1, "Seconds": 90 }]
               },
               {
                 "Id": "burn",
-                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 }, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "PayWinner", "Credits": 150 }]
               }
@@ -4239,13 +4251,13 @@
             "Choices": [
               {
                 "Id": "recognise",
-                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 }, "Scarcest": [] }],
                 "Times": 2,
                 "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
               },
               {
                 "Id": "feed",
-                "Price": [{ "Good": "rations", "Amount": 15, "Otherwise": { "Good": "berries", "Amount": 20 } }],
+                "Price": [{ "Good": "rations", "Amount": 15, "Otherwise": { "Good": "berries", "Amount": 20 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "planks": 20, "cloth": 15 } }]
               }
@@ -4296,17 +4308,17 @@
             "Choices": [
               {
                 "Id": "send_planks",
-                "Price": [{ "Good": "planks", "Amount": 10 }],
+                "Price": [{ "Good": "planks", "Amount": 10, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 30 } }]
               },
               {
                 "Id": "send_metal",
-                "Price": [{ "Good": "metal", "Amount": 10 }],
+                "Price": [{ "Good": "metal", "Amount": 10, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "ore": 30 } }]
               },
               {
                 "Id": "send_rations",
-                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "Price": [{ "Good": "rations", "Amount": 10, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "grain": 30 } }]
               },
               {
@@ -4321,13 +4333,14 @@
             "Danger": "Perilous",
             "Tags": ["machine", "warm", "people"],
             "Value": 1,
+            "MostAnswers": 3,
             "Sign": "trench",
             "WidthCells": 6,
             "DepthCells": 4,
             "Choices": [
               {
                 "Id": "people",
-                "Price": [{ "Good": "tools", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "Price": [{ "Good": "tools", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 10 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "GiveClaims", "Claims": 1 }, { "$type": "PayWinner", "Credits": 60 }]
               },
@@ -4360,7 +4373,7 @@
             "Choices": [
               {
                 "Id": "bathhouse",
-                "Price": [{ "Good": "planks", "Amount": 12, "Otherwise": { "Good": "stone", "Amount": 15 } }],
+                "Price": [{ "Good": "planks", "Amount": 12, "Otherwise": { "Good": "stone", "Amount": 15 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   {
@@ -4377,13 +4390,13 @@
               },
               {
                 "Id": "pipe",
-                "Price": [{ "Good": "metal", "Amount": 10 }],
+                "Price": [{ "Good": "metal", "Amount": 10, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "GiveClaims", "Claims": 2 }]
               },
               {
                 "Id": "bottle",
-                "Price": [{ "Good": "glass", "Amount": 10 }],
+                "Price": [{ "Good": "glass", "Amount": 10, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 14 } }]
               }
             ]
@@ -4398,7 +4411,7 @@
             "Choices": [
               {
                 "Id": "dig_out",
-                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 12 } }],
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "TalksTo": "merchants",
                 "Effects": [
@@ -4417,13 +4430,13 @@
               },
               {
                 "Id": "buy",
-                "Price": [{ "Good": "rations", "Amount": 15 }],
+                "Price": [{ "Good": "rations", "Amount": 15, "Scarcest": [] }],
                 "TalksTo": "merchants",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "parts": 3, "tools": 3, "glass": 5 } }]
               },
               {
                 "Id": "unload",
-                "Price": [{ "Good": "tools", "Amount": 1 }],
+                "Price": [{ "Good": "tools", "Amount": 1, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [
                   { "$type": "GiveGoods", "Amounts": { "parts": 3, "tools": 3, "glass": 5 } },
@@ -4469,7 +4482,7 @@
             "Choices": [
               {
                 "Id": "lead",
-                "Price": [{ "Good": "salt", "Amount": 10, "Otherwise": { "Good": "grain", "Amount": 12 } }],
+                "Price": [{ "Good": "salt", "Amount": 10, "Otherwise": { "Good": "grain", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Times": 2,
                 "Effects": [
@@ -4485,12 +4498,12 @@
               },
               {
                 "Id": "fence",
-                "Price": [{ "Good": "planks", "Amount": 12, "Otherwise": { "Good": "stone", "Amount": 15 } }],
+                "Price": [{ "Good": "planks", "Amount": 12, "Otherwise": { "Good": "stone", "Amount": 15 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "DeliverGoods", "Good": "fibre", "Amount": 10, "EverySeconds": 60, "Times": 8 }]
               },
               {
                 "Id": "hunt",
-                "Price": [{ "Good": "tools", "Amount": 2 }],
+                "Price": [{ "Good": "tools", "Amount": 2, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "rations": 18 } }, { "$type": "ClearMiddle" }]
               }
@@ -4506,12 +4519,12 @@
             "Choices": [
               {
                 "Id": "read",
-                "Price": [{ "Good": "rations", "Amount": 8 }],
+                "Price": [{ "Good": "rations", "Amount": 8, "Scarcest": [] }],
                 "Effects": [{ "$type": "TellOfGlades", "Count": 3, "WaitsForCalm": false }]
               },
               {
                 "Id": "mend",
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 8 } }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 8 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   {
@@ -4528,7 +4541,7 @@
               },
               {
                 "Id": "brass",
-                "Price": [{ "Good": "tools", "Amount": 2 }],
+                "Price": [{ "Good": "tools", "Amount": 2, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "parts": 8 } }]
               }
@@ -4544,13 +4557,13 @@
             "Choices": [
               {
                 "Id": "keep",
-                "Price": [{ "Good": "planks", "Amount": 12 }],
+                "Price": [{ "Good": "planks", "Amount": 12, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "DeliverGoods", "Good": "berries", "Amount": 8, "EverySeconds": 60, "Times": 0 }]
               },
               {
                 "Id": "cuttings",
-                "Price": [{ "Good": "herbs", "Amount": 8 }],
+                "Price": [{ "Good": "herbs", "Amount": 8, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "PlayCardFor",
@@ -4566,7 +4579,7 @@
               },
               {
                 "Id": "harvest",
-                "Price": [{ "Good": "tools", "Amount": 2 }],
+                "Price": [{ "Good": "tools", "Amount": 2, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "berries": 80 } }, { "$type": "ClearMiddle" }]
               }
@@ -4583,18 +4596,18 @@
             "Choices": [
               {
                 "Id": "finish",
-                "Price": [{ "Good": "planks", "Amount": 12 }],
+                "Price": [{ "Good": "planks", "Amount": 12, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "ShortenSurveys", "PerMille": 1500, "Toll": 0 }]
               },
               {
                 "Id": "gate",
-                "Price": [{ "Good": "planks", "Amount": 18 }],
+                "Price": [{ "Good": "planks", "Amount": 18, "Scarcest": [] }],
                 "Effects": [{ "$type": "ShortenSurveys", "PerMille": 1500, "Toll": 60 }]
               },
               {
                 "Id": "sell",
-                "Price": [{ "Good": "tools", "Amount": 1 }],
+                "Price": [{ "Good": "tools", "Amount": 1, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "stone": 25 } }, { "$type": "ClearMiddle" }]
               }
@@ -4634,13 +4647,13 @@
             "Choices": [
               {
                 "Id": "case",
-                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "SettleCase", "WithinSeconds": 900, "PerMille": 1500 }]
               },
               {
                 "Id": "bench",
-                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [
                   {
@@ -4670,7 +4683,7 @@
             "Choices": [
               {
                 "Id": "settle",
-                "Price": [{ "Good": "tools", "Amount": 2, "Otherwise": { "Good": "planks", "Amount": 8 } }],
+                "Price": [{ "Good": "tools", "Amount": 2, "Otherwise": { "Good": "planks", "Amount": 8 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [
                   {
@@ -4688,13 +4701,13 @@
               },
               {
                 "Id": "scholars",
-                "Price": [{ "Good": "rations", "Amount": 15 }],
+                "Price": [{ "Good": "rations", "Amount": 15, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GivePatent" }]
               },
               {
                 "Id": "stop",
-                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [
                   {
@@ -4734,20 +4747,20 @@
             "Choices": [
               {
                 "Id": "stream",
-                "Price": [{ "Good": "stone", "Amount": 20, "Otherwise": { "Good": "planks", "Amount": 16 } }],
+                "Price": [{ "Good": "stone", "Amount": 20, "Otherwise": { "Good": "planks", "Amount": 16 }, "Scarcest": [] }],
                 "LeastShare": 5,
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
               },
               {
                 "Id": "garden",
-                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "Price": [{ "Good": "rations", "Amount": 10, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 45 } }]
               },
               {
                 "Id": "cut",
-                "Price": [{ "Good": "tools", "Amount": 1 }],
+                "Price": [{ "Good": "tools", "Amount": 1, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 25 } }]
               }
@@ -4785,7 +4798,7 @@
             "Choices": [
               {
                 "Id": "take",
-                "Price": [{ "Good": "planks", "Amount": 15 }],
+                "Price": [{ "Good": "planks", "Amount": 15, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "PassStarOn",
@@ -4809,7 +4822,7 @@
               },
               {
                 "Id": "put_out",
-                "Price": [{ "Good": "ice", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 15 } }],
+                "Price": [{ "Good": "ice", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 15 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "ClearMiddle" }, { "$type": "GiveGoods", "Amounts": { "parts": 6 } }]
               }
             ]
@@ -4824,7 +4837,7 @@
             "Choices": [
               {
                 "Id": "unlock",
-                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Times": 3,
                 "Effects": [
@@ -4868,7 +4881,7 @@
           "FavourPercent": 25,
           "LeastValue": 1,
           "MostValue": 8,
-          "LeastCamps": 0,
+          "MostChoices": 6,
           "Clashes": [
             { "One": "salt", "Other": "wet" },
             { "One": "salt", "Other": "plants" },
@@ -4925,7 +4938,7 @@
               "Choices": [
                 {
                   "Id": "sweep_the_webs",
-                  "Price": [{ "Good": "wood", "Amount": 10, "Otherwise": { "Good": "coal", "Amount": 8 } }],
+                  "Price": [{ "Good": "wood", "Amount": 10, "Otherwise": { "Good": "coal", "Amount": 8 }, "Scarcest": [] }],
                   "LeavesOthers": true,
                   "Effects": [{ "$type": "GiveGoods", "Amounts": { "cloth": 12 } }]
                 }
@@ -4939,7 +4952,7 @@
               "Choices": [
                 {
                   "Id": "feed_them",
-                  "Price": [{ "Good": "rations", "Amount": 8, "Otherwise": { "Good": "berries", "Amount": 10 } }],
+                  "Price": [{ "Good": "rations", "Amount": 8, "Otherwise": { "Good": "berries", "Amount": 10 }, "Scarcest": [] }],
                   "LeavesOthers": true,
                   "Effects": [{ "$type": "PayWinner", "Credits": 50 }]
                 }
@@ -5000,6 +5013,11 @@
             }
           ]
         },
+        "ForceReach": 3,
+        "MealsAtPost": 2,
+        "GiantSpeed": 1.6,
+        "GiantReach": 1.8,
+        "StarSpeed": 0.8,
         "Survey": {
           "FirstSeconds": 120,
           "EverySeconds": 120,
@@ -5124,6 +5142,9 @@
           "BuildingPerMille": 1000,
           "YieldPerMille": 200,
           "RivalPerMille": 400,
+          "HomePeople": 4,
+          "MostRepeats": 3,
+          "HintPerMille": 250,
           "LongestMinutes": 6
         },
         "EventMarginPerMille": 150,
@@ -6830,9 +6851,17 @@
         "RestlessTimes": { "FirstSeconds": 360, "EverySeconds": 600, "FirstCycle": 1, "EveryCycles": 1 },
         "DeckSize": 20,
         "QuietSeconds": 10,
-        "SmallPrizePerMille": 1000,
-        "LargePrizePerMille": 1000,
-        "Open": { "PrizeSeconds": 480, "TruceSeconds": 20, "StonesSeconds": 30, "MostCarts": 3, "BrokenPledgeRenown": 1 },
+        "PutDownSeconds": 60,
+        "SmallPrizePerMille": 500,
+        "LargePrizePerMille": 1500,
+        "Open": {
+          "PrizeSeconds": 480,
+          "TruceSeconds": 20,
+          "StonesSeconds": 30,
+          "MostCarts": 3,
+          "BrokenPledgeRenown": 1,
+          "EventsBetweenReturns": 2
+        },
         "Peoples": {
           "Places": {
             "Use": "people",
@@ -6872,24 +6901,7 @@
               "Settlement": "moth_abbey_house",
               "Folk": "moth_monk",
               "FolkCount": 3,
-              "Wishes": [
-                { "$type": "BringGoods", "AnyOf": ["cloth"], "Amount": 5, "PerTrip": 5 },
-                {
-                  "$type": "KeepDark",
-                  "Lights": [
-                    "crossing_lamp",
-                    "watchtower",
-                    "charcoal_clamp",
-                    "brickworks",
-                    "glassworks",
-                    "steelworks",
-                    "core_foundry",
-                    "generator",
-                    "generator_large"
-                  ],
-                  "Range": 24
-                }
-              ],
+              "Wishes": [{ "$type": "BringGoods", "AnyOf": ["cloth"], "Amount": 5, "PerTrip": 5 }, { "$type": "KeepDark", "Range": 24 }],
               "Gifts": [{ "$type": "SeeAhead", "Storms": 2 }],
               "Crates": { "cloth": 15 }
             },
@@ -6900,7 +6912,7 @@
               "FolkCount": 3,
               "Wishes": [{ "$type": "BringGoods", "AnyOf": ["planks"], "Amount": 5, "PerTrip": 5 }, { "$type": "LeaveRiverEmpty" }],
               "Gifts": [
-                { "$type": "HaulAcross", "Lighter": "ferry_lighter", "Count": 3, "Load": 10 },
+                { "$type": "HaulAcross", "Lighter": "ferry_lighter", "Count": 3, "Load": 10, "PutDownSeconds": 120 },
                 { "$type": "KnowRiver", "Cycles": 1 }
               ],
               "Crates": { "planks": 20 },
@@ -6949,6 +6961,8 @@
             "Returns": { "Hauled": "egg_mother_in_town", "Sold": "egg_mother_and_owners", "LeftAlone": "egg_mother_at_crater" },
             "FollowSeconds": 20,
             "MostHungry": 1,
+            "RoadReach": 1.6,
+            "ShelterReach": 20,
             "Id": "the_egg",
             "First": "the_egg",
             "LeastBetween": 2,
@@ -6986,12 +7000,17 @@
             "Hands": 2,
             "Rent": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 1 } },
             "RentSeconds": 90,
+            "PlotReach": 16,
+            "LongestWay": 40,
+            "WorkersKept": 2,
             "Id": "the_company_long",
             "First": "the_company_long",
             "LeastBetween": 2,
             "MostBetween": 3
           }
         ],
+        "StoryPerMille": 1000,
+        "LatestStoryStart": 3,
         "Catalogue": [
           {
             "Id": "paymasters_wagon",
@@ -7010,7 +7029,8 @@
               "EscortRenown": 1,
               "Tip": { "rations": 6, "parts": 1 },
               "RobberRenown": 2,
-              "Chests": { "metal": 6, "parts": 3, "clothes": 2 }
+              "Chests": { "metal": 6, "parts": 3, "clothes": 2 },
+              "GuardReach": 14
             },
             "Unanswered": [{ "$type": "LeavePresents", "Presents": { "rations": 5 } }],
             "RoughWorth": 500,
@@ -7118,8 +7138,10 @@
               "BeatSeconds": 60,
               "DrumRenown": 1,
               "Ore": "ore",
-              "OreCount": 3
+              "OreCount": 3,
+              "UpSeconds": 8
             },
+            "Formats": ["TwoVsTwo", "FreeForAllThree", "FreeForAllFour"],
             "RoughWorth": 300,
             "RoughWorkers": 8
           },
@@ -7142,7 +7164,9 @@
               "Bandit": "bandit",
               "Bandits": 4,
               "RobRadius": 20,
-              "Crate": 5
+              "Crate": 5,
+              "BanditReach": 6,
+              "BanditChase": 14
             },
             "RoughWorth": 350,
             "RoughWorkers": 6
@@ -7161,7 +7185,9 @@
               "LeastSeconds": 60,
               "WinRenown": 2,
               "StayRenown": 1,
-              "SilentSeconds": 60
+              "SilentSeconds": 60,
+              "GraceSeconds": 4,
+              "ThrownBy": 2.5
             },
             "RoughWorth": 300
           },
@@ -7183,8 +7209,10 @@
               "Gift": { "Good": "parts", "Amount": 1 },
               "Folk": ["refugee_a", "refugee_b"],
               "FolkCount": 8,
-              "CampRadius": 5
+              "CampRadius": 5,
+              "PrizePerMille": 1000
             },
+            "Unanswered": [{ "$type": "KeepVisitorsAway", "WeatherCycles": 2 }],
             "RoughWorth": 400,
             "RoughWorkers": 3,
             "RoughCost": 500
@@ -7243,6 +7271,7 @@
               "Change": "rations",
               "ChangePerMille": 400
             },
+            "Unanswered": [{ "$type": "KeepVisitorsAway", "WeatherCycles": 1 }],
             "RoughWorth": 400,
             "RoughWorkers": 4,
             "RoughCost": 150
@@ -7294,7 +7323,8 @@
               "HomeRadius": 24,
               "CatchSeconds": 5,
               "Catch": { "meat": 60 },
-              "Carcass": { "meat": 4 }
+              "Carcass": { "meat": 4 },
+              "RunSeconds": 40
             },
             "Environments": ["forest_world"],
             "RoughWorth": 300,
@@ -7315,7 +7345,8 @@
               "BreaksFrom": 25,
               "BreaksTo": 40,
               "QuietSeconds": 60,
-              "Yield": 400
+              "Yield": 400,
+              "PrizePerMille": 1000
             },
             "Environments": ["mineral_planet"],
             "RoughWorth": 500,
@@ -7705,7 +7736,7 @@
                 "Id": "gift",
                 "Crew": 1,
                 "Seconds": 20,
-                "Price": [{ "Good": "bread", "Amount": 5, "Otherwise": { "Good": "rations", "Amount": 5 } }],
+                "Price": [{ "Good": "bread", "Amount": 5, "Otherwise": { "Good": "rations", "Amount": 5 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "CanShare": true,
                 "TalksTo": "trappers",
@@ -7747,7 +7778,7 @@
                 "Id": "warm",
                 "Crew": 2,
                 "Seconds": 10,
-                "Price": [{ "Good": "coal", "Amount": 10 }],
+                "Price": [{ "Good": "coal", "Amount": 10, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "TalksTo": "creatures",
                 "HoldsToClock": true,
@@ -7833,7 +7864,7 @@
                 "Id": "lead",
                 "Crew": 2,
                 "Seconds": 10,
-                "Price": [{ "Good": "meat", "Amount": 12, "Otherwise": { "Good": "rations", "Amount": 12 } }],
+                "Price": [{ "Good": "meat", "Amount": 12, "Otherwise": { "Good": "rations", "Amount": 12 }, "Scarcest": [] }],
                 "TalksTo": "creatures",
                 "HoldsToClock": true,
                 "Effects": [
@@ -7844,7 +7875,7 @@
                     "Power": 0,
                     "Radius": 9,
                     "Reach": 16,
-                    "Meal": { "Good": "meat", "Amount": 6, "Otherwise": { "Good": "rations", "Amount": 6 } }
+                    "Meal": { "Good": "meat", "Amount": 6, "Otherwise": { "Good": "rations", "Amount": 6 }, "Scarcest": [] }
                   }
                 ]
               }
@@ -7914,7 +7945,7 @@
                 "Id": "feed",
                 "Crew": 1,
                 "Seconds": 15,
-                "Price": [{ "Good": "meat", "Amount": 15, "Otherwise": { "Good": "rations", "Amount": 15 } }],
+                "Price": [{ "Good": "meat", "Amount": 15, "Otherwise": { "Good": "rations", "Amount": 15 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "TalksTo": "creatures",
                 "Times": 3,
@@ -7927,7 +7958,7 @@
                 "Id": "smoke",
                 "Crew": 2,
                 "Seconds": 40,
-                "Price": [{ "Good": "coal", "Amount": 8, "Otherwise": { "Good": "wood", "Amount": 12 } }],
+                "Price": [{ "Good": "coal", "Amount": 8, "Otherwise": { "Good": "wood", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [
                   {
@@ -7960,7 +7991,7 @@
                 "Id": "lead",
                 "Crew": 1,
                 "Seconds": 45,
-                "Price": [{ "Good": "meat", "Amount": 10, "Otherwise": { "Good": "rations", "Amount": 10 } }],
+                "Price": [{ "Good": "meat", "Amount": 10, "Otherwise": { "Good": "rations", "Amount": 10 }, "Scarcest": [] }],
                 "TalksTo": "creatures",
                 "Effects": [
                   {
@@ -7970,7 +8001,7 @@
                     "Power": 0,
                     "Radius": 9,
                     "Reach": 14,
-                    "Meal": { "Good": "meat", "Amount": 4, "Otherwise": { "Good": "rations", "Amount": 4 } }
+                    "Meal": { "Good": "meat", "Amount": 4, "Otherwise": { "Good": "rations", "Amount": 4 }, "Scarcest": [] }
                   }
                 ]
               }
@@ -8048,7 +8079,7 @@
                 "Id": "valves",
                 "Crew": 4,
                 "Seconds": 90,
-                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "SettleInGlade", "Building": "smelter", "HealthPercent": 100 }]
               },
@@ -8057,8 +8088,8 @@
                 "Crew": 2,
                 "Seconds": 60,
                 "Price": [
-                  { "Good": "coal", "Amount": 20, "Otherwise": { "Good": "wood", "Amount": 30 } },
-                  { "Good": "water", "Amount": 20, "Otherwise": { "Good": "ice", "Amount": 20 } }
+                  { "Good": "coal", "Amount": 20, "Otherwise": { "Good": "wood", "Amount": 30 }, "Scarcest": [] },
+                  { "Good": "water", "Amount": 20, "Otherwise": { "Good": "ice", "Amount": 20 }, "Scarcest": [] }
                 ],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "metal": 160 } }]
               },
@@ -8067,7 +8098,7 @@
                 "Id": "burst",
                 "Crew": 1,
                 "Seconds": 20,
-                "Price": [{ "Good": "ammo", "Amount": 10, "Otherwise": { "Good": "coal", "Amount": 10 } }],
+                "Price": [{ "Good": "ammo", "Amount": 10, "Otherwise": { "Good": "coal", "Amount": 10 }, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [
                   { "$type": "HurtCrew" },
@@ -8079,7 +8110,7 @@
                 "Id": "lead",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "KeepGuardian", "Unit": "warden", "MealSeconds": 0, "Power": 3, "Radius": 10, "Reach": 16 }]
               },
               {
@@ -8127,7 +8158,7 @@
                 "Id": "ground",
                 "Crew": 3,
                 "Seconds": 90,
-                "Price": [{ "Good": "metal", "Amount": 12, "Otherwise": { "Good": "ore", "Amount": 24 } }],
+                "Price": [{ "Good": "metal", "Amount": 12, "Otherwise": { "Good": "ore", "Amount": 24 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "SettleInGlade", "Building": "storm_ground", "HealthPercent": 100 }]
               },
@@ -8202,14 +8233,46 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "GiveGoods", "Amounts": { "instruments": 4, "jewels": 4 } }
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "honest_bell",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": {
+                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20, "LeavingBand": 3 }],
+                          "StealSeconds": 20,
+                          "WrapSeconds": 10,
+                          "WrapPrice": { "Good": "cloth", "Amount": 5 }
+                        }
+                      },
+                      {
+                        "Id": "empty_coat",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "WorkAlone" }], "StealSeconds": 20 }
+                      },
+                      {
+                        "Id": "slow_hour",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "StopTime", "Cells": 6, "Seconds": 60 }], "StealSeconds": 20 }
+                      }
+                    ],
+                    "Otherwise": [{ "$type": "GiveGoods", "Amounts": { "instruments": 4, "jewels": 4 } }],
+                    "IsExtra": true
+                  }
                 ]
               },
               {
                 "Id": "work",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "tools", "Amount": 12, "Otherwise": { "Good": "planks", "Amount": 20 } }],
+                "Price": [{ "Good": "tools", "Amount": 12, "Otherwise": { "Good": "planks", "Amount": 20 }, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "GivePeople", "Count": 6, "Whose": "Winner", "AreHurt": false, "UntilStorm": true }]
               },
@@ -8217,7 +8280,7 @@
                 "Id": "bury",
                 "Crew": 4,
                 "Seconds": 90,
-                "Price": [{ "Good": "stone", "Amount": 15 }],
+                "Price": [{ "Good": "stone", "Amount": 15, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   { "$type": "EndRepeats" },
@@ -8284,7 +8347,7 @@
                 {
                   "$type": "SendCreature",
                   "Unit": "standing_dead",
-                  "Count": 6,
+                  "Count": 12,
                   "From": "Inside",
                   "Task": {
                     "Kind": "Stay",
@@ -8334,7 +8397,7 @@
                 "Id": "ears",
                 "Crew": 3,
                 "Seconds": 60,
-                "Price": [{ "Good": "cloth", "Amount": 6 }],
+                "Price": [{ "Good": "cloth", "Amount": 6, "Scarcest": [] }],
                 "Effects": [
                   { "$type": "EndRepeats" },
                   {
@@ -8368,7 +8431,7 @@
                 "Id": "burn",
                 "Crew": 2,
                 "Seconds": 40,
-                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 }, "Scarcest": [] }],
                 "Manner": "Rude",
                 "Effects": [
                   { "$type": "EndRepeats" },
@@ -8393,7 +8456,7 @@
                 "Id": "teach",
                 "Crew": 1,
                 "Seconds": 120,
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 8 } }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 8 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   { "$type": "EndRepeats" },
@@ -8446,7 +8509,7 @@
                 "Id": "recognise",
                 "Crew": 1,
                 "Seconds": 20,
-                "Price": [{ "Good": "clothes", "Amount": 5, "Otherwise": { "Good": "cloth", "Amount": 10 } }],
+                "Price": [{ "Good": "clothes", "Amount": 5, "Otherwise": { "Good": "cloth", "Amount": 10 }, "Scarcest": [] }],
                 "TalksTo": "creatures",
                 "Effects": [
                   {
@@ -8496,7 +8559,7 @@
                 "Id": "feed",
                 "Crew": 2,
                 "Seconds": 40,
-                "Price": [{ "Good": "rations", "Amount": 15, "Otherwise": { "Good": "meat", "Amount": 20 } }],
+                "Price": [{ "Good": "rations", "Amount": 15, "Otherwise": { "Good": "meat", "Amount": 20 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "NeedsSecondLane": true,
                 "Effects": [
@@ -8590,7 +8653,7 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "TurnAwayPeople", "People": "settlements" },
+                  { "$type": "OffendPeoples" },
                   { "$type": "GiveRenown", "Renown": -3 }
                 ]
               }
@@ -8687,7 +8750,7 @@
                 "Id": "send_planks",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "planks", "Amount": 10 }],
+                "Price": [{ "Good": "planks", "Amount": 10, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 30 } }]
               },
@@ -8695,7 +8758,7 @@
                 "Id": "send_metal",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "metal", "Amount": 10, "Otherwise": { "Good": "glass", "Amount": 10 } }],
+                "Price": [{ "Good": "metal", "Amount": 10, "Otherwise": { "Good": "glass", "Amount": 10 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "ore": 30 } }]
               },
@@ -8703,7 +8766,7 @@
                 "Id": "send_bricks",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "bricks", "Amount": 10, "Otherwise": { "Good": "glass", "Amount": 10 } }],
+                "Price": [{ "Good": "bricks", "Amount": 10, "Otherwise": { "Good": "glass", "Amount": 10 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "clay": 30 } }]
               },
@@ -8711,7 +8774,7 @@
                 "Id": "climb",
                 "Crew": 1,
                 "Seconds": 120,
-                "Price": [{ "Good": "cloth", "Amount": 5 }],
+                "Price": [{ "Good": "cloth", "Amount": 5, "Scarcest": [] }],
                 "Effects": [
                   { "$type": "EndRepeats" },
                   { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }
@@ -8721,7 +8784,7 @@
                 "Id": "close",
                 "Crew": 3,
                 "Seconds": 45,
-                "Price": [{ "Good": "stone", "Amount": 10 }],
+                "Price": [{ "Good": "stone", "Amount": 10, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "EndRepeats" }]
               },
@@ -8765,7 +8828,7 @@
                 "Id": "people",
                 "Crew": 3,
                 "Seconds": 90,
-                "Price": [{ "Good": "tools", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 6 } }],
+                "Price": [{ "Good": "tools", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 6 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "GivePeople", "Count": 5, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
               },
@@ -8773,7 +8836,7 @@
                 "Id": "cool",
                 "Crew": 4,
                 "Seconds": 60,
-                "Price": [{ "Good": "water", "Amount": 25, "Otherwise": { "Good": "ice", "Amount": 25 } }],
+                "Price": [{ "Good": "water", "Amount": 25, "Otherwise": { "Good": "ice", "Amount": 25 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   { "$type": "GivePeople", "Count": 5, "Whose": "Winner", "AreHurt": true, "UntilStorm": false },
@@ -8823,8 +8886,8 @@
                 "Crew": 3,
                 "Seconds": 120,
                 "Price": [
-                  { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 } },
-                  { "Good": "planks", "Amount": 10 }
+                  { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 }, "Scarcest": [] },
+                  { "Good": "planks", "Amount": 10, "Scarcest": [] }
                 ],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "SettleInGlade", "Building": "spring_bathhouse", "HealthPercent": 100 }]
@@ -8834,8 +8897,8 @@
                 "Crew": 3,
                 "Seconds": 90,
                 "Price": [
-                  { "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 20 } },
-                  { "Good": "parts", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 8 } }
+                  { "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 20 }, "Scarcest": [] },
+                  { "Good": "parts", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 8 }, "Scarcest": [] }
                 ],
                 "Manner": "Rude",
                 "Effects": [{ "$type": "SettleInGlade", "Building": "steam_pipe", "HealthPercent": 100 }]
@@ -8844,7 +8907,7 @@
                 "Id": "bottle",
                 "Crew": 2,
                 "Seconds": 40,
-                "Price": [{ "Good": "glass", "Amount": 15 }],
+                "Price": [{ "Good": "glass", "Amount": 15, "Scarcest": [] }],
                 "CanShare": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 20 } }]
               }
@@ -8862,7 +8925,7 @@
                 "Id": "dig_out",
                 "Crew": 4,
                 "Seconds": 90,
-                "Price": [{ "Good": "planks", "Amount": 10 }],
+                "Price": [{ "Good": "planks", "Amount": 10, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "TalksTo": "merchants",
                 "Effects": [
@@ -8874,7 +8937,7 @@
                 "Id": "buy",
                 "Crew": 1,
                 "Seconds": 20,
-                "Price": [{ "Good": "rations", "Amount": 20 }],
+                "Price": [{ "Good": "rations", "Amount": 20, "Scarcest": [] }],
                 "CanShare": true,
                 "TalksTo": "merchants",
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "parts": 6, "tools": 4, "glass": 6, "medicine": 4 } }]
@@ -8913,7 +8976,7 @@
                 "Id": "lead",
                 "Crew": 1,
                 "Seconds": 60,
-                "Price": [{ "Good": "salt", "Amount": 10, "Otherwise": { "Good": "grain", "Amount": 20 } }],
+                "Price": [{ "Good": "salt", "Amount": 10, "Otherwise": { "Good": "grain", "Amount": 20 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "TalksTo": "creatures",
                 "Effects": [
@@ -8931,7 +8994,7 @@
                 "Id": "fence",
                 "Crew": 3,
                 "Seconds": 60,
-                "Price": [{ "Good": "planks", "Amount": 15 }],
+                "Price": [{ "Good": "planks", "Amount": 15, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "herd_pen", "HealthPercent": 100 }]
               },
               {
@@ -8968,7 +9031,7 @@
                 "Id": "mend",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "instruments", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Price": [{ "Good": "instruments", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 12 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "KnowStorms", "Storms": 2 }]
               },
@@ -8993,7 +9056,7 @@
                 "Id": "keep",
                 "Crew": 2,
                 "Seconds": 40,
-                "Price": [{ "Good": "water", "Amount": 5 }],
+                "Price": [{ "Good": "water", "Amount": 5, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "SettleInGlade", "Building": "old_orchard", "HealthPercent": 100 }]
               },
@@ -9001,7 +9064,7 @@
                 "Id": "cuttings",
                 "Crew": 1,
                 "Seconds": 90,
-                "Price": [{ "Good": "herbs", "Amount": 10 }],
+                "Price": [{ "Good": "herbs", "Amount": 10, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "PlayCardFor",
@@ -9037,7 +9100,7 @@
                 "Id": "finish",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "planks", "Amount": 30 }, { "Good": "stone", "Amount": 10 }],
+                "Price": [{ "Good": "planks", "Amount": 30, "Scarcest": [] }, { "Good": "stone", "Amount": 10, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [{ "$type": "OpenWay", "Road": "Paved", "Beyond": 10 }]
               },
@@ -9046,9 +9109,9 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [
-                  { "Good": "planks", "Amount": 30 },
-                  { "Good": "stone", "Amount": 10 },
-                  { "Good": "bricks", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 25 } }
+                  { "Good": "planks", "Amount": 30, "Scarcest": [] },
+                  { "Good": "stone", "Amount": 10, "Scarcest": [] },
+                  { "Good": "bricks", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 25 }, "Scarcest": [] }
                 ],
                 "Effects": [{ "$type": "OpenWay", "Road": "Paved", "Beyond": 10, "Gate": "road_gate" }]
               },
@@ -9095,9 +9158,14 @@
                 "Crew": 6,
                 "Seconds": 240,
                 "Price": [
-                  { "Good": "planks", "Amount": 40 },
-                  { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 } },
-                  { "Good": "bread", "Amount": 60, "Otherwise": { "Good": "water", "Amount": 60 } }
+                  { "Good": "planks", "Amount": 40, "Scarcest": [] },
+                  { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 }, "Scarcest": [] },
+                  {
+                    "Good": "bread",
+                    "Amount": 60,
+                    "Otherwise": { "Good": "water", "Amount": 60 },
+                    "Scarcest": ["bread", "water", "wood", "coal", "ore", "clay", "fibre", "herbs", "metal", "cloth"]
+                  }
                 ],
                 "Effects": [{ "$type": "EndRepeats" }, { "$type": "FoundBase", "Homes": 2 }]
               },
@@ -9105,7 +9173,7 @@
                 "Id": "bury",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Price": [{ "Good": "stone", "Amount": 20, "Scarcest": [] }],
                 "Effects": [{ "$type": "EndRepeats" }, { "$type": "LiftMood", "Steps": 1, "WeatherCycles": 2 }]
               },
               {
@@ -9141,7 +9209,7 @@
                 "Id": "case",
                 "Crew": 1,
                 "Seconds": 60,
-                "Price": [{ "Good": "clothes", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 25 } }],
+                "Price": [{ "Good": "clothes", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 25 }, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Times": 99,
                 "Effects": [{ "$type": "SettleCase", "WithinSeconds": 600, "PerMille": 1000 }]
@@ -9168,7 +9236,7 @@
                         "Gives": {},
                         "HatchCycles": 1,
                         "Relic": {
-                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20, "LeavingBand": 3 }],
                           "StealSeconds": 20,
                           "WrapSeconds": 10,
                           "WrapPrice": { "Good": "cloth", "Amount": 5 }
@@ -9200,7 +9268,7 @@
                 "Id": "settle",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "planks", "Amount": 20 }],
+                "Price": [{ "Good": "planks", "Amount": 20, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Times": 4,
                 "Effects": [
@@ -9212,7 +9280,7 @@
                 "Id": "scholars",
                 "Crew": 4,
                 "Seconds": 30,
-                "Price": [{ "Good": "rations", "Amount": 30 }],
+                "Price": [{ "Good": "rations", "Amount": 30, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Times": 2,
                 "Effects": [{ "$type": "KeepCrew", "Count": 4 }, { "$type": "FinishTechnology", "Tier": -1, "Percent": 100 }]
@@ -9222,7 +9290,7 @@
                 "Id": "stop",
                 "Crew": 4,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 20 } }],
+                "Price": [{ "Good": "instruments", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 20 }, "Scarcest": [] }],
                 "Effects": [
                   { "$type": "EndRepeats" },
                   {
@@ -9254,7 +9322,7 @@
                 "Id": "garden",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "herbs", "Amount": 5 }, { "Good": "water", "Amount": 5 }],
+                "Price": [{ "Good": "herbs", "Amount": 5, "Scarcest": [] }, { "Good": "water", "Amount": 5, "Scarcest": [] }],
                 "LeavesOthers": true,
                 "Times": 4,
                 "Effects": [
@@ -9293,14 +9361,14 @@
                 "Id": "salt",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "salt", "Amount": 30, "Otherwise": { "Good": "coal", "Amount": 45 } }],
+                "Price": [{ "Good": "salt", "Amount": 30, "Otherwise": { "Good": "coal", "Amount": 45 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "EndRepeats" }, { "$type": "ClearMiddle" }, { "$type": "ThinCovers", "Cells": 0, "Within": 40 }]
               },
               {
                 "Id": "stream",
                 "Crew": 6,
                 "Seconds": 180,
-                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Price": [{ "Good": "stone", "Amount": 20, "Scarcest": [] }],
                 "Effects": [{ "$type": "EndRepeats" }, { "$type": "ThinCovers", "Cells": 1, "Within": 0 }]
               },
               {
@@ -9328,14 +9396,14 @@
                 "Id": "bind",
                 "Crew": 6,
                 "Seconds": 180,
-                "Price": [{ "Good": "steel", "Amount": 15 }],
+                "Price": [{ "Good": "steel", "Amount": 15, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "bound_star", "HealthPercent": 100 }]
               },
               {
                 "Id": "put_out",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "water", "Amount": 100, "Otherwise": { "Good": "ice", "Amount": 100 } }],
+                "Price": [{ "Good": "water", "Amount": 100, "Otherwise": { "Good": "ice", "Amount": 100 }, "Scarcest": [] }],
                 "Effects": [
                   { "$type": "ClearMiddle" },
                   { "$type": "GiveGoods", "Amounts": { "nexus_cores": 1 } },
@@ -9367,7 +9435,7 @@
                 "Id": "winter",
                 "Crew": 2,
                 "Seconds": 20,
-                "Price": [{ "Good": "instruments", "Amount": 1, "Otherwise": { "Good": "glass", "Amount": 4 } }],
+                "Price": [{ "Good": "instruments", "Amount": 1, "Otherwise": { "Good": "glass", "Amount": 4 }, "Scarcest": [] }],
                 "StormSeconds": 600,
                 "Effects": [{ "$type": "ClearMiddle" }, { "$type": "EndStorm" }]
               },
@@ -9392,7 +9460,7 @@
                 "Id": "knock",
                 "Crew": 1,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 }, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -9417,7 +9485,7 @@
                 "Id": "blow",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 }, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -9442,7 +9510,7 @@
                 "Id": "weld",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Price": [{ "Good": "steel", "Amount": 12, "Scarcest": [] }],
                 "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
@@ -9480,7 +9548,7 @@
                 "Id": "knock",
                 "Crew": 1,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 }, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -9505,7 +9573,7 @@
                 "Id": "blow",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 }, "Scarcest": [] }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -9530,7 +9598,7 @@
                 "Id": "weld",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Price": [{ "Good": "steel", "Amount": 12, "Scarcest": [] }],
                 "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
@@ -9568,7 +9636,7 @@
                 "Id": "knock",
                 "Crew": 1,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 }, "Scarcest": [] }],
                 "Effects": [
                   { "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
                   { "$type": "TellOfRelics", "Whose": "Winner" }
@@ -9578,7 +9646,7 @@
                 "Id": "blow",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 }, "Scarcest": [] }],
                 "Effects": [
                   { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": true, "UntilStorm": false },
                   { "$type": "TellOfRelics", "Whose": "All" }
@@ -9588,7 +9656,7 @@
                 "Id": "weld",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Price": [{ "Good": "steel", "Amount": 12, "Scarcest": [] }],
                 "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
@@ -9629,8 +9697,8 @@
                 "Crew": 6,
                 "Seconds": 180,
                 "Price": [
-                  { "Good": "water", "Amount": 60 },
-                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 } }
+                  { "Good": "water", "Amount": 60, "Scarcest": [] },
+                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 }, "Scarcest": [] }
                 ],
                 "Effects": [{ "$type": "SendGiant", "IsTurned": false, "Damage": 120, "WarnSeconds": 60 }]
               },
@@ -9639,9 +9707,9 @@
                 "Crew": 6,
                 "Seconds": 300,
                 "Price": [
-                  { "Good": "water", "Amount": 60 },
-                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 } },
-                  { "Good": "clothes", "Amount": 20 }
+                  { "Good": "water", "Amount": 60, "Scarcest": [] },
+                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 }, "Scarcest": [] },
+                  { "Good": "clothes", "Amount": 20, "Scarcest": [] }
                 ],
                 "Effects": [{ "$type": "SendGiant", "IsTurned": true, "Damage": 120, "WarnSeconds": 60 }]
               },
@@ -9649,7 +9717,7 @@
                 "Id": "chain",
                 "Crew": 6,
                 "Seconds": 240,
-                "Price": [{ "Good": "steel", "Amount": 20 }],
+                "Price": [{ "Good": "steel", "Amount": 20, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "giant_shelter", "HealthPercent": 100 }]
               }
             ]
@@ -9665,7 +9733,7 @@
                 "Id": "keep",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Price": [{ "Good": "stone", "Amount": 20, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "nail", "HealthPercent": 100 }]
               },
               {
@@ -9683,7 +9751,7 @@
           {
             "Id": "mould",
             "Danger": "Forbidden",
-            "Sign": "warm_ground",
+            "Sign": "hot_metal",
             "WidthCells": 3,
             "DepthCells": 3,
             "Choices": [
@@ -9691,21 +9759,21 @@
                 "Id": "steel",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_steel", "HealthPercent": 100 }]
               },
               {
                 "Id": "clothes",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_clothes", "HealthPercent": 100 }]
               },
               {
                 "Id": "engines",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines", "HealthPercent": 100 }]
               }
             ]
@@ -9721,7 +9789,7 @@
                 "Id": "keep",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "planks", "Amount": 20 }],
+                "Price": [{ "Good": "planks", "Amount": 20, "Scarcest": [] }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "deep_cellar", "HealthPercent": 100 }]
               },
               {
@@ -9744,8 +9812,8 @@
                 "Crew": 6,
                 "Seconds": 180,
                 "Price": [
-                  { "Good": "stone", "Amount": 40 },
-                  { "Good": "glass", "Amount": 10, "Otherwise": { "Good": "metal", "Amount": 10 } }
+                  { "Good": "stone", "Amount": 40, "Scarcest": [] },
+                  { "Good": "glass", "Amount": 10, "Otherwise": { "Good": "metal", "Amount": 10 }, "Scarcest": [] }
                 ],
                 "Effects": [{ "$type": "RaiseRow", "Building": "road_lamp", "Count": 9, "Spacing": 9 }]
               },
@@ -9764,6 +9832,8 @@
           "FavourPercent": 25,
           "LeastValue": 2,
           "MostValue": 8,
+          "MostChoices": 6,
+          "LeastCamps": 2,
           "Clashes": [
             { "One": "salt", "Other": "wet" },
             { "One": "salt", "Other": "plants" },
@@ -9822,7 +9892,7 @@
                   "Id": "smoke_her_out",
                   "Crew": 2,
                   "Seconds": 30,
-                  "Price": [{ "Good": "coal", "Amount": 6, "Otherwise": { "Good": "wood", "Amount": 9 } }],
+                  "Price": [{ "Good": "coal", "Amount": 6, "Otherwise": { "Good": "wood", "Amount": 9 }, "Scarcest": [] }],
                   "LeavesOthers": true,
                   "Effects": [
                     {
@@ -9961,7 +10031,7 @@
                   "Id": "feed_them",
                   "Crew": 1,
                   "Seconds": 15,
-                  "Price": [{ "Good": "rations", "Amount": 8, "Otherwise": { "Good": "meat", "Amount": 8 } }],
+                  "Price": [{ "Good": "rations", "Amount": 8, "Otherwise": { "Good": "meat", "Amount": 8 }, "Scarcest": [] }],
                   "LeavesOthers": true,
                   "Effects": [
                     {
@@ -10090,7 +10160,7 @@
                       "Gives": {},
                       "HatchCycles": 1,
                       "Relic": {
-                        "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                        "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20, "LeavingBand": 3 }],
                         "StealSeconds": 20,
                         "WrapSeconds": 10,
                         "WrapPrice": { "Good": "cloth", "Amount": 5 }
@@ -10123,6 +10193,11 @@
         "ListenSeconds": 30,
         "NamePrice": { "Good": "instruments", "Amount": 5 },
         "MostAtLane": 3,
+        "ForceReach": 3,
+        "MealsAtPost": 2,
+        "GiantSpeed": 1.6,
+        "GiantReach": 1.8,
+        "StarSpeed": 0.8,
         "Camp": { "Building": "camp", "MostAtWork": 4, "StandsSeconds": 60 }
       },
       "GroundPerMoreSidePercent": 50,
@@ -10136,6 +10211,9 @@
           "BuildingPerMille": 1000,
           "YieldPerMille": 200,
           "RivalPerMille": 400,
+          "HomePeople": 4,
+          "MostRepeats": 3,
+          "HintPerMille": 250,
           "LongestMinutes": 10
         },
         "HandCredits": 40,
@@ -10153,6 +10231,15 @@
         "MarginPerMille": 1200,
         "KeptBeds": 1,
         "CloseRenownPerMille": 2500,
+        "WayPerMille": 1300,
+        "FightersWayPerMille": 1200,
+        "FullHandsMeters": 80,
+        "CrowdSeconds": 15,
+        "LeastCuttingSeconds": 30,
+        "HandlingSeconds": 5,
+        "MostBuilders": 2,
+        "HeroHpPerMille": 750,
+        "DrivePerMille": 800,
         "Levels": [
           {
             "Id": "easy",
@@ -10703,6 +10790,8 @@
     "StormShelterSeconds": 240,
     "OfferStockFactor": 2,
     "HelpWorkers": 4,
+    "WorkersPerHelper": 3,
+    "HelpLoadsToSpare": 2,
     "FoodWarnings": 2,
     "CareLowShare": 0.5,
     "CareHqShare": 0.25,
@@ -10787,6 +10876,19 @@
     "ObstacleCellsPerShape": 480,
     "ObstacleClearanceCells": 3,
     "ObstacleShapes": [[3, 2, 3], [3, 3, 7], [7, 3, 3]],
-    "ObstacleMiddleBandSharpness": 16
+    "ObstacleMiddleBandSharpness": 16,
+    "NeighbourPerMille": 800,
+    "NearerPerMille": 1200,
+    "MostClosedPerMille": 250,
+    "MostCutOff": 6,
+    "FairnessStepPerMille": 110,
+    "ClosedSiteTries": 6,
+    "ClosedTries": 3,
+    "WiderHillsPercent": 80,
+    "MostWiderHills": 2,
+    "OpenMiddleRadius": 12,
+    "HqRingAtPerMille": 900,
+    "HqRingPerMille": 140,
+    "MiddleRoomPerMille": 240
   }
 }

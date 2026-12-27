@@ -72,6 +72,21 @@ public sealed record GladesRecord
     /// <summary>How many Workers can cut at one lane at once.</summary>
     public int MostAtLane { get; init; } = 1;
 
+    /// <summary>How far from what stands in the middle a fighter still counts, in metres.</summary>
+    public float ForceReach { get; init; }
+
+    /// <summary>For how many meals of its guardian a post asks its haulers.</summary>
+    public int MealsAtPost { get; init; }
+
+    /// <summary>How fast a giant walks that got up, in metres a second.</summary>
+    public float GiantSpeed { get; init; }
+
+    /// <summary>How far from its middle it tramples what is there, in metres.</summary>
+    public float GiantReach { get; init; }
+
+    /// <summary>How fast a star drifts that got loose, in metres a second.</summary>
+    public float StarSpeed { get; init; }
+
     public GladeCampRecord? Camp { get; init; }
 
     public GladeSurveyRecord? Survey { get; init; }

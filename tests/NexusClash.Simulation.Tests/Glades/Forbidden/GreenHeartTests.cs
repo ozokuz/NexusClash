@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Glades.Forbidden;
@@ -79,6 +80,22 @@ public sealed class GreenHeartTests
         Assert.Equal(whole - (hits * match.Definitions.GetBuilding(hedge).Thorns!.Damage), match.GetUnit(fighter).Hp);
     }
 
+    /// <summary>A Bot's Hero strikes after everybody was pricked, so its own prick waits for the next tick and has to be in a Keyframe.</summary>
+    [Fact]
+    public void APrickThatIsStillToComeSurvivesAKeyframe()
+    {
+        Match match = TestPerils.ClosedFor(ShippedCinderhoard.Id, "green_heart");
+        EntityId wall = match.AddBuilding(SideId.Orange, new DefinitionId("thicket_wall"), _elsewhere);
+        UnitState hero = match.GetUnit(match.SpawnUnit(Cyan, ShippedHeroes.Vexarra, _elsewhere + new Vector3(0f, 0f, 2f)));
+        match.Step([new CastByABot(MatchOrder.CastAbility(Cyan, hero.Id, AbilitySlot.FirstCombat, _elsewhere))]);
+        int whole = hero.Hp;
+        Assert.True(match.GetBuilding(wall).Hp < match.GetBuilding(wall).MaxHp, "The fire never reached the hedge.");
+
+        Match restored = TestKeyframes.AssertPlaysOn(match, () => TestPerils.ClosedFor(ShippedCinderhoard.Id, "green_heart"), each => each.Step());
+        Assert.True(hero.Hp < whole, "The hedge never pricked.");
+        Assert.Equal(hero.Hp, restored.GetUnit(hero.Id).Hp);
+    }
+
     private static GladeState Other(Match match)
     {
         match.AddGlade(_elsewhere, TestGlades.WarmStove, TestGlades.Thicket, ring: 3);
@@ -87,4 +104,15 @@ public sealed class GreenHeartTests
 
     /// <summary>How many cells of Cover stand in a straight line from the middle outwards.</summary>
     private static int Thickness(GladeState glade) => Enumerable.Range(0, glade.Screen.Cells / 2).Count(step => glade.Screen[glade.Screen.CellAt(glade.Position + new Vector3(step + 0.5f, 0f, 0.5f))]);
+
+    private sealed class CastByABot(MatchOrder cast) : IOrderSource
+    {
+        public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
+        {
+            if (phase == MatchOrderPhase.Bots)
+            {
+                Assert.Equal(OrderRejection.None, sink.Submit(Cyan, cast).Rejection);
+            }
+        }
+    }
 }

@@ -186,10 +186,12 @@ public static class MatchSettingsDescriptions
 
     public static TooltipContent EventPrizes(EventPrizes prizes) => Tooltip(MapEventText.PrizesName(prizes), prizes switch
     {
-        Simulation.Definitions.EventPrizes.Small => "Winning a Map event brings less than usual.",
-        Simulation.Definitions.EventPrizes.Large => "Winning a Map event brings more than usual.",
+        Simulation.Definitions.EventPrizes.Small => $"The Goods, Credits, Renown and Knowledge that Map events bring are smaller. {WhatStays}",
+        Simulation.Definitions.EventPrizes.Large => $"The Goods, Credits, Renown and Knowledge that Map events bring are larger. {WhatStays}",
         _ => "Winning a Map event brings what its card says.",
     });
+
+    private const string WhatStays = "What lasts stays the same: Claims, medals, new Deposits, and what a story changes.";
 
     public static TooltipContent EventWarning(bool isCallOnly) => isCallOnly
         ? Tooltip("Call only", "Nobody hears of a Map event before it starts.")

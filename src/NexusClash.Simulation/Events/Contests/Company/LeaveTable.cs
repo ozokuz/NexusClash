@@ -17,6 +17,8 @@ public sealed record LeaveTable(GoodAmount Crate) : ContestRules
 
     internal override Contest Create() => new LeaveTableContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Crate = Prize.Of(Crate, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Crate.Amount >= 1, owner);
 }
 

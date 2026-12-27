@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Tests.MapEvents;
 public sealed class PaymasterTests
 {
     private static readonly EscortWagons _wages = new(TestLongEvents.Rover, TestLongEvents.Hired, Count: 2, GapSeconds: 30, Guards: 1, Near: 6f, EscortRenown: 1, Tip: [new(TestLongEvents.Planks, 5)],
-        RobberRenown: 2, Chests: [new(TestColonies.Stone, 9)]);
+        RobberRenown: 2, Chests: [new(TestColonies.Stone, 9)], GuardReach: 14f);
 
     [Fact]
     public void WhoeverIsBesideAWagonWhenItLeavesTheMapHasEscortedIt()

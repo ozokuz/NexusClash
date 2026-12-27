@@ -8,8 +8,8 @@ namespace NexusClash.Glades.Relics;
 [GlobalClass]
 public sealed partial class GivePowerDefinition : RelicPowerDefinition
 {
-    [Export] public int Power { get; set; } = 100;
-    [Export] public int Reach { get; set; } = 8;
+    [Export] public int Power { get; set; }
+    [Export] public int Reach { get; set; }
 
     public override RelicPower ToRecord() => new GivePower(Power, Reach);
 }

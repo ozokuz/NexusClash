@@ -8,4 +8,7 @@ namespace NexusClash.Simulation.Bot.Field;
 internal sealed record FieldSight(GladesView? Glades, MapEventsView? Events, ValueList<PeopleView> Peoples)
 {
     public static FieldSight Of(Match match, SideId side) => Observer.LookAround(match, side);
+
+    /// <summary>The Map events alone; null in a match without any.</summary>
+    public static MapEventsView? EventsOf(Match match, SideId side) => Observer.LookAtEvents(match, side);
 }

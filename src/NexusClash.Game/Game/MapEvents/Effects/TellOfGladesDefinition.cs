@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class TellOfGladesDefinition : EventEffectDefinition
 {
-    [Export] public int Count { get; set; } = 1;
+    [Export] public int Count { get; set; }
 
     /// <summary>On when it is told as the next Calm begins.</summary>
     [Export] public bool WaitsForCalm { get; set; }

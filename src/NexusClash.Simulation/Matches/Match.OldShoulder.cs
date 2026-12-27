@@ -15,10 +15,6 @@ public sealed partial class Match
 {
     private const int Awake = 1000;
 
-    /// <summary>How fast a giant walks, in metres a second, and how far beside its way its feet come down.</summary>
-    private const float GiantSpeed = 1.6f;
-    private const float GiantReach = 1.8f;
-
     private readonly List<Sleeper> _sleepers = [];
     private readonly List<GiantWalk> _giants = [];
 
@@ -99,7 +95,7 @@ public sealed partial class Match
                 continue;
             }
 
-            giant = giant with { Position = giant.Position + (giant.Way * (GiantSpeed / TickRate.TicksPerSecond)) };
+            giant = giant with { Position = giant.Position + (giant.Way * (GladeRules!.GiantSpeed / TickRate.TicksPerSecond)) };
             _giants[i] = giant;
             if (SimMath.Abs(giant.Position.X) > EdgeOfMap.X || SimMath.Abs(giant.Position.Z) > EdgeOfMap.Y)
             {
@@ -122,26 +118,29 @@ public sealed partial class Match
 
     private Vector2 EdgeOfMap => (Map?.Size ?? Settings.MapSize) * 0.5f;
 
+    /// <summary>Hits <paramref name="building"/> with what comes out of a Glade: that lays an HQ low at 1 HP at worst, and never decides a match by itself.</summary>
+    private void DealDamageButSpareHq(BuildingState building, int damage) => DealDamage(building.Id, IsHq(building) ? SimMath.Min(damage, building.Hp - 1) : damage, EntityId.None);
+
     /// <summary>Everything below its feet is hit, and Cover it walks through is gone for good. It never ends a match: an HQ is left standing, just.</summary>
     private void Trample(GiantWalk giant)
     {
         int damage = giant.Damage / 2;
-        foreach (BuildingState building in _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && DistanceToEdge(building, giant.Position) <= GiantReach).ToArray())
+        foreach (BuildingState building in _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && DistanceToEdge(building, giant.Position) <= GladeRules!.GiantReach).ToArray())
         {
-            DealDamage(building.Id, IsHq(building) ? SimMath.Min(damage, building.Hp - 1) : damage, EntityId.None);
+            DealDamageButSpareHq(building, damage);
         }
 
-        foreach (UnitState unit in _units.Where(unit => unit.CanBeHit && UnitEdgeDistance(unit, giant.Position) <= GiantReach).ToArray())
+        foreach (UnitState unit in _units.Where(unit => unit.CanBeHit && UnitEdgeDistance(unit, giant.Position) <= GladeRules!.GiantReach).ToArray())
         {
             DealDamage(unit.Id, damage, EntityId.None);
         }
 
         foreach (GladeState glade in _glades)
         {
-            float far = (glade.Screen.Cells * 0.5f * BuildGrid.CellSize * 1.5f) + GiantReach;
+            float far = (glade.Screen.Cells * 0.5f * BuildGrid.CellSize * 1.5f) + GladeRules!.GiantReach;
             if (glade.Gate.Count == 0 && SimMath.DistanceSquared(glade.Position, giant.Position) <= far * far)
             {
-                BreakCover(glade, cell => SimMath.DistanceSquared(glade.Screen.CenterOf(cell), giant.Position) <= GiantReach * GiantReach, SideId.Neutral);
+                BreakCover(glade, cell => SimMath.DistanceSquared(glade.Screen.CenterOf(cell), giant.Position) <= GladeRules!.GiantReach * GladeRules!.GiantReach, SideId.Neutral);
             }
         }
     }

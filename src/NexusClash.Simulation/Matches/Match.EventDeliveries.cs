@@ -199,7 +199,7 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>How much of <paramref name="good"/> <paramref name="side"/> has at the open event or on the way there. It is still worth something to it.</summary>
+    /// <summary>How much of <paramref name="good"/> <paramref name="side"/> has at the open event or on the way there. What it fetches from one is nobody's before it is home. It is still worth something to it.</summary>
     private int AtEventOf(SideId side, DefinitionId good)
     {
         int amount = _event?.Contest?.HeldOf(side, good) ?? 0;

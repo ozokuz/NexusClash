@@ -18,7 +18,7 @@ namespace NexusClash.Simulation.Tests.MapEvents;
 public sealed class RoadEaterTests
 {
     private static readonly DefinitionId _ore = new("ore");
-    private static readonly EatRoads _eater = new(WarnSeconds: 20, EverySeconds: 40, Cells: 5, MostMeals: 2, Drums: 3, DrumsApart: 7f, Crew: 2, BeatSeconds: 3, DrumRenown: 1, Ore: _ore, OreCount: 2);
+    private static readonly EatRoads _eater = new(WarnSeconds: 20, EverySeconds: 40, Cells: 5, MostMeals: 2, Drums: 3, DrumsApart: 7f, Crew: 2, BeatSeconds: 3, DrumRenown: 1, Ore: _ore, OreCount: 2, UpSeconds: 8);
 
     [Fact]
     public void ItEatsAPieceOfTheBusiestRoadAndNoBuilding()

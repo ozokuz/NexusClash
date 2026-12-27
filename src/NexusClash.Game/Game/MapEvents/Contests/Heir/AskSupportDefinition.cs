@@ -36,7 +36,7 @@ public sealed partial class AskSupportDefinition : FieldContestDefinition
     public override ContestRules ToRecord() => new AskSupport(new GoodAmount(new DefinitionId(Clothes), ClothesAmount), new GoodAmount(new DefinitionId(Steel), SteelAmount), PerTrip, new DefinitionId(Nurse?.Id ?? string.Empty), ClueSeconds, ClueDistance);
 
     /// <summary>The first of the parts that are looked at. Those before it are the two Goods.</summary>
-    private const int FirstClue = 2;
+    private const int FirstClue = AskSupport.FirstClue;
 
     public override bool TakesAt(int number) => number < FirstClue;
 

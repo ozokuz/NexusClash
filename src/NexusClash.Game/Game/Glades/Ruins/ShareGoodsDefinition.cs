@@ -8,9 +8,9 @@ namespace NexusClash.Glades.Ruins;
 [GlobalClass]
 public sealed partial class ShareGoodsDefinition : RuinDefinition
 {
-    [Export] public int Cells { get; set; } = 15;
-    [Export] public int EverySeconds { get; set; } = 3;
-    [Export] public int GonePerMille { get; set; } = 100;
+    [Export] public int Cells { get; set; }
+    [Export] public int EverySeconds { get; set; }
+    [Export] public int GonePerMille { get; set; }
 
     public override RuinRecord ToRecord() => new ShareGoods(Cells, EverySeconds, GonePerMille);
 }

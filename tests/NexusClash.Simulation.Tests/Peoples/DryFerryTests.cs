@@ -25,7 +25,7 @@ public sealed class DryFerryTests
     {
         Id = new("ferry_folk"),
         Wishes = [new BringGoods([_planks], 5, 5), new LeaveRiverEmpty()],
-        Gifts = [new HaulAcross(TestLongEvents.Rover, Count: 2, Load: 10), new KnowRiver(1)],
+        Gifts = [new HaulAcross(TestLongEvents.Rover, Count: 2, Load: 10, PutDownSeconds: 120f), new KnowRiver(1)],
         River = new RiverRecord(Width: 10f, KeepsFrom: 15f, FirstCycle: River, LastCycle: River, Harm: 500),
     };
 

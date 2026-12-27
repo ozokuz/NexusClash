@@ -18,8 +18,8 @@ public sealed partial class KeepGuardianDefinition : EventEffectDefinition
     [Export] public int Power { get; set; }
 
     /// <summary>How near one may come to its post before it attacks, and how far it follows, in metres.</summary>
-    [Export] public float Radius { get; set; } = 9f;
-    [Export] public float Reach { get; set; } = 14f;
+    [Export] public float Radius { get; set; }
+    [Export] public float Reach { get; set; }
 
     public override EventEffect ToRecord() => new KeepGuardian(new DefinitionId(Unit), MealSeconds, Power, Radius, Reach) { Meal = Meal?.ToRecord() };
 }

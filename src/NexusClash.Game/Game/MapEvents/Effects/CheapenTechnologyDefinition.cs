@@ -11,7 +11,7 @@ namespace NexusClash.MapEvents.Effects;
 public sealed partial class CheapenTechnologyDefinition : EventEffectDefinition
 {
     [Export] public string[] Technologies { get; set; } = [];
-    [Export] public int PerMille { get; set; } = 500;
+    [Export] public int PerMille { get; set; }
 
     public override EventEffect ToRecord() => new CheapenTechnology([.. Technologies.Select(each => new DefinitionId(each))], PerMille);
 }

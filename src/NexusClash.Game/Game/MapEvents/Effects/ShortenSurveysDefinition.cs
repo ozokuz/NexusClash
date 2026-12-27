@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class ShortenSurveysDefinition : EventEffectDefinition
 {
-    [Export] public int PerMille { get; set; } = 1500;
+    [Export] public int PerMille { get; set; }
 
     /// <summary>What a rival's party pays, in Credits; 0 when the way is closed to them.</summary>
     [Export] public int Toll { get; set; }

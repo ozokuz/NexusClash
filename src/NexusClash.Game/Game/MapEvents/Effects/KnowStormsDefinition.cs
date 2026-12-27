@@ -8,7 +8,7 @@ namespace NexusClash.MapEvents.Effects;
 [GlobalClass]
 public sealed partial class KnowStormsDefinition : EventEffectDefinition
 {
-    [Export] public int Storms { get; set; } = 2;
+    [Export] public int Storms { get; set; }
 
     public override EventEffect ToRecord() => new KnowStorms(Storms);
 }

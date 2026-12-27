@@ -28,8 +28,8 @@ public sealed partial class Match
     /// <summary>What the step <paramref name="side"/> is at does; null for a Side without a mood. The one thing a rule asks.</summary>
     internal MoodStepRecord? MoodStepOf(SideId side) => MoodOf(side) is SideMood mood ? FactionOf(side).Mood![mood.Step] : null;
 
-    /// <summary>What moves the mood of <paramref name="side"/> now, the worst first.</summary>
-    internal IReadOnlyList<MoodCause> MoodCausesOf(SideId side) => MoodOf(side) is not SideMood mood ? [] : mood.Causes ??= Judge(side, mood).Causes;
+    /// <summary>What moves the mood of <paramref name="side"/> now, the worst first. Views ask this, so it keeps nothing: what is kept is part of the match state.</summary>
+    internal IReadOnlyList<MoodCause> MoodCausesOf(SideId side) => MoodOf(side) is not SideMood mood ? [] : mood.Causes ?? Judge(side, mood).Causes;
 
     /// <summary>Puts <paramref name="step"/> and nothing else on <paramref name="side"/> until the match looks again.</summary>
     internal void StageMood(SideId side, MoodStep step) => MoodOf(side)!.Step = step;

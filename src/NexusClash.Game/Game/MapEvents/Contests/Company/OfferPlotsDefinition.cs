@@ -28,8 +28,8 @@ public sealed partial class OfferPlotsDefinition : FieldContestDefinition
     public override ContestRules ToRecord() => new OfferPlots(PaymentOf(Price, PriceGood), Cells, IsLastPlot);
 
     /// <summary>What a plot is.</summary>
-    private const int IsFree = 0;
-    private const int IsSigned = 1;
+    private const int IsFree = (int)PlotState.Free;
+    private const int IsSigned = (int)PlotState.Signed;
 
     public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Near {SideNames.Of(side)}" : base.PartName(part, number, count, match);
 

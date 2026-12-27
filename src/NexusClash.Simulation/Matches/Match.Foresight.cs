@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
@@ -11,7 +12,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What a people sees ahead for the Side with its flag (<see cref="SeeAhead"/>). What it said comes true: the card it saw is drawn next, unless it can't be played any more by then.</summary>
 public sealed partial class Match
 {
-    int IPeopleHost.CountNear(PeopleState people, SideId side, ValueList<DefinitionId> kinds, float range)
+    int IPeopleHost.CountNear(PeopleState people, SideId side, Func<BuildingRecord, bool> counts, float range)
     {
         if (!_buildingsById.TryGetValue(people.Building, out BuildingState? settlement))
         {
@@ -21,7 +22,7 @@ public sealed partial class Match
         int count = 0;
         foreach (BuildingState building in _buildings)
         {
-            count += building.Side == side && building.IsAlive && !building.IsUnderConstruction && kinds.Contains(building.Definition) && DistanceToEdge(settlement, building.Position) <= range ? 1 : 0;
+            count += building.Side == side && building.IsAlive && !building.IsUnderConstruction && counts(Definitions.GetBuilding(building.Definition)) && DistanceToEdge(settlement, building.Position) <= range ? 1 : 0;
         }
 
         return count;

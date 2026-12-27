@@ -28,10 +28,10 @@ public sealed record GladePartsRecord
     public int MostValue { get; init; }
 
     /// <summary>How many Choices one Side can be shown: as many as fit on the card.</summary>
-    public int MostChoices { get; init; } = 6;
+    public int MostChoices { get; init; }
 
     /// <summary>How many Camps have to find room beside what stands and lies in it.</summary>
-    public int LeastCamps { get; init; } = 2;
+    public int LeastCamps { get; init; }
 
     /// <summary>What can't be together.</summary>
     public ValueList<GladeClashRecord> Clashes { get; init; } = [];

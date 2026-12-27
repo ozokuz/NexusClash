@@ -185,16 +185,15 @@ public static class GladeText
     }
 
     /// <summary>Why nobody of the viewer's Side can choose it; empty when somebody can.</summary>
-    public static string Blocked(OrderRejection why, GladeChoiceDefinition choice) => why switch
+    public static string Blocked(OrderRejection why) => why switch
     {
         OrderRejection.None => string.Empty,
-        OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
         OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
+        OrderRejection.StormIsOn => "Not before the Storm is over",
         OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
         OrderRejection.NoPatentLeft => "No Patent is left",
-        OrderRejection.KeepsEnough => "You keep as many guardians as you can",
-        OrderRejection.CannotBreakIn => "Nobody gets that with a Crowbar",
+        OrderRejection.TheyWontTalk or OrderRejection.KeepsEnough or OrderRejection.CannotBreakIn => OrderRejectionText.Format(MatchOrderKind.ChooseInGlade, why),
         OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };
@@ -224,7 +223,8 @@ public static class GladeText
             : burden.IsAtWork ? $"{name} ({whose}): works"
             : burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"
             : !burden.At.IsNone ? $"{name} ({whose}): at a building"
-            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried" : $"{name}: lies there";
+            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried"
+            : burden.IsFetched ? $"{name}: somebody of yours is on the way to it" : $"{name}: lies there";
     }
 
     /// <summary>"Orange: 20 Bread, on its way".</summary>
