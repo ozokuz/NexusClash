@@ -120,6 +120,20 @@ public sealed class MultiSideMapTests
         Assert.Equal(string.Empty, rules.SizeProblem(TestMapSettings.Standard(MapShape.Irregular, 104, 104)));
     }
 
+    /// <summary>Every Side has as much ground as with two, and an HQ stands no nearer to its rivals; the settings stay as they were chosen, as everybody's screen shows them.</summary>
+    [Fact]
+    public void AMapGetsLargerForMoreSidesWhereTheModeSaysSo()
+    {
+        MapGenerationRules rules = Rules(MatchFormat.FreeForAllFour) with { GroundPerMoreSidePercent = 50 };
+        MapSettings chosen = TestMapSettings.Default;
+
+        GeneratedMap map = MapGenerator.Generate(chosen, 777, rules).Map!;
+
+        Assert.Equal((136, 136, chosen), (map.Terrain.CellsX, map.Terrain.CellsZ, map.Settings));
+        Assert.Equal(chosen, (rules with { Format = MatchFormat.OneVsOne }).Grown(chosen));
+        Assert.Equal(rules.MaxMapSide, rules.Grown(TestMapSettings.Standard(MapShape.Square, 160, 160)).Width);
+    }
+
     private static MapGenerationRules Rules(MatchFormat format) => TestMapRules.Shipped() with { Format = format };
 
     private static void CheckEveryShape(MatchFormat format)
