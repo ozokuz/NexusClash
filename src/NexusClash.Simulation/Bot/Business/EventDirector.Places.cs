@@ -109,7 +109,14 @@ internal sealed partial class EventDirector
             next = next < 0 && !isDone ? test : next;
         }
 
-        if (call.Desk.Errands.Count == 0)
+        // Somebody at a Glade has nothing to do with it.
+        EntityId tester = EntityId.None;
+        foreach (ErrandHand hand in call.Desk.Errands)
+        {
+            tester = hand.Spot >= 0 ? hand.Unit : tester;
+        }
+
+        if (tester.IsNone)
         {
             if (view.Bids.Count == 0 && call.FreeHands > 0 && worth > rules.LeastBid + call.LabourOf(call.Now.SecondsLeft))
             {
@@ -121,7 +128,7 @@ internal sealed partial class EventDirector
 
         if (next >= 0 && HandsAt(call.Desk, next) == 0 && call.Now.SecondsLeft > rules.TestSeconds)
         {
-            call.Desk.Does(MatchOrder.AttendEvent(call.Desk.Seat, [call.Desk.Errands[0].Unit], call.Now.Id, next));
+            call.Desk.Does(MatchOrder.AttendEvent(call.Desk.Seat, [tester], call.Now.Id, next));
             return;
         }
 

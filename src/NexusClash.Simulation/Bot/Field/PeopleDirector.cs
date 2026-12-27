@@ -280,6 +280,11 @@ internal sealed class PeopleDirector(MatchRandom random)
             return;
         }
 
+        if (desk.HasEnvoyOnTheWay(people.Id))
+        {
+            return;
+        }
+
         int amount = SimMath.Max(rule.Gift, (people.Envoy?.Amount ?? 0) + 1);
         DefinitionId? last = OwnOf(desk, people).LastGift;
         foreach (DefinitionId good in rule.Goods)
