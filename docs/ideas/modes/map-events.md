@@ -544,7 +544,7 @@ Moths who have given up light, with great difficulty. They copy books, eat curta
 - **Give:** the next card. The Side with their flag is told, alone, which event comes two cycles from now, and what the Storm after this one will be.
 - **Grudge:** light. One lamp is enough. They fly into it, and then they are embarrassed, and then they are angry.
 - **The dilemma:** their hill is on good land, with Coal in it, and a furnace there would pay for itself quickly. What is it worth to know the future, if you mustn't build next to it? A rival may also put up one cheap lamp beside your border. The abbey does check whose it is, but not before the next Calm.
-- **As built:** they tell the Map event after the next one and the strength and wind of the next two Storms. They look when a cycle ends, so a lamp taken away before that is forgiven. Every lamp, every watch fire and every building with a chimney is light.
+- **As built:** they tell the Map event after the next one and the strength and wind of the next two Storms. They look when a cycle ends, so a lamp taken away before that is forgiven. Every lamp, every watch fire, every charcoal clamp and every building with a chimney is light.
 
 ### The Dry Ferry
 
