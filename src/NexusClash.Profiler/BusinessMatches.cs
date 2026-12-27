@@ -33,6 +33,8 @@ internal static class BusinessMatches
         Dictionary<string, int> Buildings, Dictionary<string, int> Orders, Dictionary<string, int> Refused)
     {
         public DealingsTally.SideDealings? Dealings { get; init; }
+
+        public ChancesTally.SideChances? Chances { get; init; }
     }
 
     /// <param name="Moved">For each Good, how many a trade put on its Shelf and how many one took off, near enough.</param>
@@ -42,6 +44,8 @@ internal static class BusinessMatches
         string? Patent, int PatentSeat, int PatentMinute)
     {
         public DealingsTally.Decision? Decision { get; init; }
+
+        public ChancesTally.Offered? Offered { get; init; }
     }
 
     public static Result Play(BalanceMatches.Job job)
@@ -52,7 +56,8 @@ internal static class BusinessMatches
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Tally[] tallies = [.. sides.Select(side => new Tally(side))];
         DealingsTally dealings = new(sides);
-        WatchedBots bots = new([.. sides.Select((side, seat) => new MatchBot(side, character: job.Characters is { } characters ? new DefinitionId(characters[seat]) : null))], tallies, dealings, job.Trace);
+        ChancesTally chances = new(sides);
+        WatchedBots bots = new([.. sides.Select((side, seat) => new MatchBot(side, character: job.Characters is { } characters ? new DefinitionId(characters[seat]) : null))], tallies, dealings, chances, job.Trace);
         MatchRunner runner = new(match, [bots], record: false);
         var moved = match.Market!.Goods.ToDictionary(good => good.Id.Value, _ => new int[2]);
         int[] shelves = [.. match.Market.Goods.Select(good => match.Market.ShelfOf(good.Id))];
@@ -64,9 +69,10 @@ internal static class BusinessMatches
                 match.GivePatent(new DefinitionId(patent), sides[job.PatentSeat]);
             }
 
-            runner.Step();
+            TickResult tick = runner.Step();
             NoteTrades(match.Market, shelves, moved);
             dealings.Note(match);
+            chances.Note(match, tick.Events);
             foreach (Tally tally in tallies)
             {
                 tally.Note(match);
@@ -88,9 +94,10 @@ internal static class BusinessMatches
         float firstBuyout = match.Buyouts.Count > 0 ? (float)TickRate.SecondsOf(match.Buyouts[0].Tick) : -1f;
         return new Result(
             job.Variant, job.Seed, job.Mode!, job.Teams, winner, match.Tick / TickRate.TicksPerSecond, outcome.EndReason.ToString(), firstBuyout, moved,
-            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat, patentSeconds / 60)
+            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat), Chances = chances.Report(match, seat) })], job.Patent, job.PatentSeat, patentSeconds / 60)
         {
             Decision = dealings.Decide(match),
+            Offered = chances.Report(match),
         };
     }
 
@@ -115,7 +122,7 @@ internal static class BusinessMatches
     }
 
     /// <summary>All the Bots of a match, with a watch on how long they think and on what they order.</summary>
-    private sealed class WatchedBots(MatchBot[] bots, Tally[] tallies, DealingsTally dealings, bool trace) : IOrderSource, IOrderSink
+    private sealed class WatchedBots(MatchBot[] bots, Tally[] tallies, DealingsTally dealings, ChancesTally chances, bool trace) : IOrderSource, IOrderSink
     {
         private Match? _match;
         private IOrderSink? _sink;
@@ -144,6 +151,7 @@ internal static class BusinessMatches
             if (outcome.Rejection == OrderRejection.None)
             {
                 dealings.Count(_match!, bots[_seat].Side, order);
+                chances.Count(_match!, bots[_seat].Side, order);
             }
 
             if (trace && order.Kind is not (MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearBuyLine))

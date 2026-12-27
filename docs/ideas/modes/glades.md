@@ -530,7 +530,7 @@ One changed rule per Glade, shown in the panel when you open it.
 - **Moved in:** a second, smaller danger lives here too. The Weaver above the Kettle Spring. Solving one changes the other, because steam and webs don't mix.
 - **Good neighbours:** a neutral settlement lives next to it and watches. Gentle Choices give Renown, rude ones cost it.
 
-**As it is built** ([ADR 0047](../../adr/0047-a-glade-is-put-together-from-parts-by-one-set-of-rules.md)): half of all Quiet and Perilous Glades are put together, and two thirds of those have a Twist. The others are whole, as this page tells them. All numbers are in `Game/Glades/Parts/`.
+**As it is built** ([ADR 0048](../../adr/0048-a-glade-is-put-together-from-parts-by-one-set-of-rules.md)): half of all Quiet and Perilous Glades are put together, and two thirds of those have a Twist. The others are whole, as this page tells them. All numbers are in `Game/Glades/Parts/`.
 
 - **Long Combined** has all seven Twists. **Short Economy** has four: it has no Weather to wait for, no lanes that could close, and everybody goes to the same Glade, so there is no twin.
 - **Ground** is in Long Combined only. In Short Economy nobody works a Deposit without a Claim.

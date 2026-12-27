@@ -82,4 +82,7 @@ public sealed record BotCharacterRecord
 
     /// <summary>How far it bids for a lot, in thousandths of what that is worth to it.</summary>
     public int BidPerMille { get; init; }
+
+    /// <summary>What it dares at Glades, Map events and among neutral peoples.</summary>
+    public BotDaringRecord Daring { get; init; } = new();
 }

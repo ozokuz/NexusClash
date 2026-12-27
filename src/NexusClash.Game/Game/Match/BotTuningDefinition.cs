@@ -223,6 +223,12 @@ public sealed class BotTuningValues
     /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
     public float CareHqShare { get; set; }
 
+    /// <summary>How long a Worker walks without getting anywhere before the Bot sends it back, in seconds.</summary>
+    public float JamSeconds { get; set; }
+
+    /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them.</summary>
+    public int SitesAtOnce { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -325,6 +331,12 @@ public sealed partial class BotTuningDefinition : Resource
     /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
     [Export] public float CareHqShare { get; set; }
 
+    /// <summary>How long a Worker walks without getting anywhere before the Bot sends it back, in seconds.</summary>
+    [Export] public float JamSeconds { get; set; }
+
+    /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them: at more of them builders wait for what nobody carries.</summary>
+    [Export] public int SitesAtOnce { get; set; }
+
     public BotTuningValues ToValues()
     {
         return new BotTuningValues
@@ -413,6 +425,8 @@ public sealed partial class BotTuningDefinition : Resource
             FoodWarnings = FoodWarnings,
             CareLowShare = CareLowShare,
             CareHqShare = CareHqShare,
+            JamSeconds = JamSeconds,
+            SitesAtOnce = SitesAtOnce,
         };
     }
 
@@ -502,5 +516,7 @@ public sealed partial class BotTuningDefinition : Resource
         FoodWarnings = FoodWarnings,
         CareLowShare = CareLowShare,
         CareHqShare = CareHqShare,
+        JamSeconds = JamSeconds,
+        SitesAtOnce = SitesAtOnce,
     };
 }

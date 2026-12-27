@@ -312,6 +312,15 @@ public sealed record BusinessBotRecord
     /// <summary>How much of the Debt it lets itself owe a Bot reckons with when it thinks about a lot that makes Debt cheaper, in thousandths.</summary>
     public int ExpectedDebtPerMille { get; init; }
 
+    /// <summary>What it reckons those things are worth that have no price.</summary>
+    public WorthGuessRecord Guesses { get; init; } = new();
+
+    /// <summary>What Goods for an event or a Glade have to bring besides what they cost and the work, in thousandths of what they cost.</summary>
+    public int EventMarginPerMille { get; init; }
+
+    /// <summary>How long before the Close of an event a Bot does what is best done last, in seconds.</summary>
+    public int EventLastSeconds { get; init; }
+
     /// <summary>The characters a Bot can have, in the order players see them.</summary>
     public ValueList<BotCharacterRecord> Characters { get; init; } = [];
 

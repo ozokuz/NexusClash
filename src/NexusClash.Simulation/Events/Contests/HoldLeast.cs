@@ -60,7 +60,7 @@ internal sealed class HoldLeastContest(HoldLeast rules) : Contest
         DefinitionId[] shared = [.. host.GoodsForAll(rules.LeastPrice, rules.MostPrice).Where(good => TeamsWith(host, good) >= 2)];
         DefinitionId[] held = [.. shared.Where(good => host.Sides.Any(side => !host.IsOut(side) && host.AmountOf(side, good) > 0))];
         _good = shared.Length == 0 ? null : host.Random.Pick(held.Length > 0 ? held : shared);
-        Vector3[] homes = [.. host.Sides.Where(side => !host.IsOut(side)).Select(host.HomeOf).OfType<Vector3>()];
+        Vector3[] homes = [.. host.Sides.Where(side => !host.IsOut(side)).Select(host.HomeOf).OfType<Vector3>().Select(host.OpenPlaceNear)];
         if (_good != null && homes.Length > 0)
         {
             host.Direct(host.SendOut(rules.Walker, homes[0]), NeutralGoal.WalkRoute([.. homes], loops: true));

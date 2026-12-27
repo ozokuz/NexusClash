@@ -507,7 +507,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 ## Bots
 
-- There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
+- There is one difficulty, except in Long Combined, where a Bot has a Level for Glades, Map events and neutral peoples. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
 - Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. With the Elarans it opens with a Wood Station, Ore Station, Smelter, Crystal Station, Barracks and Mana Well, and adds Houses so that its Housing stays ahead of its Units. It Retrains the Workers it can spare into whichever of Guards and Mages it has fewer of. If no spot near a Deposit is in sight, it sends a Worker to look first.
 - With the Snaggletooths it opens with a Wood Station, Ore Station, Fight Pit, Scrap Workshop and Crystal Station, with a Hovel whenever its Housing runs short, and Retrains into Stabbers and Boomers in the same way.
@@ -561,7 +561,7 @@ The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its
 - **Closing Bell:** when the match length is up, the Team with the highest Worth wins. Shares that somebody holds get cheaper towards the end.
 - **2v2:** the Shares of partners count together, and partners can send each other Goods and Credits. A player who is bought moves in with their partner.
 
-A Bot plays one of four characters, the Miller, the Shark, the Gossip or the Gambler, which the Host picks or leaves to chance. All are the same Bot with other numbers.
+A Bot plays one of four characters, the Miller, the Shark, the Gossip or the Gambler, which the Host picks or leaves to chance. All are the same Bot with other numbers. Bots of both longer modes judge Glades, Map events and peoples by their rules and by what their Side sees ([ADR 0047](adr/0047-bots-judge-chances-by-their-rules.md)).
 
 In Match setup the mode has settings of its own: the match length, the opening Credits, and whether there are Claims, Traders, Schemes, Patents and shocks. It has no Starting resources setting, as the Credits take its place. Without Claims anybody builds wherever there is room, there are no Charters, and buildings can't be sold. Without Patents there are no auctions, and so no Claims to bid for either.
 

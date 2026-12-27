@@ -11,22 +11,30 @@ namespace NexusClash.Simulation.Tests.People;
 /// <summary>A Bot cooks nothing yet (#133), but gathers what grows wild before its people go hungry.</summary>
 public sealed class BotFoodTests
 {
-    [Fact]
-    public void ABotShortOfFoodSendsSomebodyToGatherWhatGrowsWild()
+    /// <summary>The Berries lie 20 to 43 m from its HQ on these Maps.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(15)]
+    public void ABotShortOfFoodSendsSomebodyToGatherWhatGrowsWild(int map)
     {
-        // A Map with Berries 19 m from the HQ: what is tested is that it goes for them, not how far they are.
-        StagedMatch stage = WithoutFood(wood: 500, ore: 400, StageScenarios.DefaultSeed + 9);
+        StagedMatch stage = WithoutFood(wood: 500, ore: 400, StageScenarios.DefaultSeed + map);
         DefinitionId[] eats = [.. stage.Match.FactionOf(SideId.Cyan).NeedFor(NeedKind.Food)!.Choices.Select(choice => choice.Good)];
 
         Assert.True(stage.RunUntil(() => stage.Match.Units.Any(unit => unit.Side == SideId.Cyan && unit.Gathering is { Station.IsNone: false } job
             && stage.Match.Definitions.GetBuilding(stage.Match.GetBuilding(job.Station).Definition).StationGood is DefinitionId good && eats.Contains(good)), 360f), "Nobody gathers food.");
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
     [Trait("Category", "Soak")]
-    public void ABotWithoutFoodLivesOnWhatGrowsWild()
+    public void ABotWithoutFoodLivesOnWhatGrowsWild(int map)
     {
-        StagedMatch stage = WithoutFood(wood: 80, ore: 60);
+        StagedMatch stage = WithoutFood(wood: 80, ore: 60, StageScenarios.DefaultSeed + map);
         int hungryTicks = 0;
         int ticks = 0;
 
@@ -41,7 +49,7 @@ public sealed class BotFoodTests
         Assert.Null(stage.Match.FindGoodsError());
     }
 
-    private static StagedMatch WithoutFood(int wood, int ore, int seed = StageScenarios.DefaultSeed) => ScenarioBuilder.OnGeneratedMap(seed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+    private static StagedMatch WithoutFood(int wood, int ore, int seed) => ScenarioBuilder.OnGeneratedMap(seed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
         .WithFactions(ShippedElarans.Id, TestFactions.Clankers)
         .WithGoods(SideId.Cyan, [new(TestColonies.Planks, 60), new(TestColonies.Stone, 40), new(ShippedGoods.Wood, wood), new(ShippedGoods.Ore, ore)])
         .WithBot(SideId.Cyan).Build();

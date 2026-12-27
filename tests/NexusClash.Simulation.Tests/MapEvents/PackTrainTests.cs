@@ -71,7 +71,8 @@ public sealed class PackTrainTests
         Assert.Equal(40 - Meal, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Ore));
     }
 
-    private static Match Create() => TestMapEvents.OnFlatGround(_events);
+    /// <summary>The HQs are as wide as those of the game: nobody can walk to the middle of one.</summary>
+    private static Match Create() => TestMapEvents.OnFlatGround(_events, with: from => from.With(buildings: [.. from.Buildings.Select(building => building.Id == TestMatches.Hq ? building with { WidthCells = 8, DepthCells = 8 } : building)]));
 
     /// <summary>Both have an HQ far from the beasts.</summary>
     private static Match Open()

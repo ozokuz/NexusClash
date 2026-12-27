@@ -119,7 +119,7 @@ internal sealed class LieInCraterContest(LieInCrater rules) : FieldContest, IHas
         }
         else if (before != side)
         {
-            host.Direct(story.Unit, NeutralGoal.Stand(home));
+            host.Direct(story.Unit, NeutralGoal.Stand(host.OpenPlaceNear(home)));
             Turn(host, EggPhase.Moves);
         }
     }

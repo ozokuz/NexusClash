@@ -35,6 +35,17 @@ public sealed partial class Match
     /// <summary>How fast the Units of <paramref name="side"/> work for joy, where nobody knows comforts.</summary>
     private float JoySpeedOf(SideId side) => _peoples.Count == 0 || side == SideId.Neutral || FactionOf(side).Mood is { Comforts.Count: > 0 } ? 1f : JoyOf(side)?.WorkSpeed ?? 1f;
 
+    private PlacementRejection RoomFor(SideId side, BuildingRecord settlement, BuildPlacement placement, Vector3 center) =>
+        Reject(side, settlement, placement, center, PlacementPurpose.Move) is not PlacementRejection.None and var rejection ? rejection : CheckPhysicalRoom(settlement, placement, center);
+
+    /// <summary>True when <paramref name="settlement"/> has room on the ground near <paramref name="point"/>, as far as <paramref name="side"/> can tell.</summary>
+    internal bool HasRoomFor(SideId side, DefinitionId settlement, Vector3 point)
+    {
+        BuildingRecord record = Definitions.GetBuilding(settlement) with { Buildable = true };
+        BuildPlacement placement = BuildGrid.Near(record, point);
+        return RoomFor(side, record, placement, GroundCenterOf(record, placement)) == PlacementRejection.None;
+    }
+
     private OrderRejection Invite(PeopleState people, FillHouse wish, SideId side, Vector3 point)
     {
         Stage stage = people.Stage!;
@@ -61,8 +72,7 @@ public sealed partial class Match
             return OrderRejection.TooFarFromTown;
         }
 
-        PlacementRejection rejection = Reject(side, record, placement, center, PlacementPurpose.Move);
-        rejection = rejection == PlacementRejection.None ? CheckPhysicalRoom(record, placement, center) : rejection;
+        PlacementRejection rejection = RoomFor(side, record, placement, center);
         if (rejection == PlacementRejection.None && !TryClearPlace(side, record, placement))
         {
             rejection = PlacementRejection.BlockedByUnit;

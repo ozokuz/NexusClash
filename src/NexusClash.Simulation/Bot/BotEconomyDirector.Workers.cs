@@ -23,6 +23,9 @@ internal sealed partial class BotEconomyDirector
 
     private readonly List<UnitState> _idleWorkersBuffer = new();
     private readonly List<UnitState> _gatheringWorkersBuffer = new();
+
+    /// <summary>The idle Workers left free to haul (<see cref="LeaveHaulersFree"/>).</summary>
+    private readonly List<UnitState> _haulersBuffer = new();
     private readonly List<ConstructionSiteEntry> _constructionSitesBuffer = new();
 
     /// <summary>The finished Station with Deposits left for each of the roster's Station Goods; null where the Side has none.</summary>
@@ -45,6 +48,13 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        if (IsShortOfFood(w) && _constructionSitesBuffer.FindIndex(entry => IsForFood(w, entry.Site)) is > 0 and int meals)
+        {
+            ConstructionSiteEntry first = _constructionSitesBuffer[meals];
+            _constructionSitesBuffer.RemoveAt(meals);
+            _constructionSitesBuffer.Insert(0, first);
+        }
+
         _idleWorkersBuffer.Clear();
         _gatheringWorkersBuffer.Clear();
 
@@ -60,7 +70,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (w.Match.IsAtMapEvent(unit.Id) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id))
+            if (w.IsAbroad(unit.Id) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
             }
@@ -110,6 +120,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         SendWorkersToHelp(w);
+        CallWaitingBuildersAway(w);
         LeaveHaulersFree(w);
         if (_constructionSitesBuffer.Count > 0)
         {
@@ -123,7 +134,7 @@ internal sealed partial class BotEconomyDirector
             for (int s = 0; s < _constructionSitesBuffer.Count; s++)
             {
                 ConstructionSiteEntry entry = _constructionSitesBuffer[s];
-                if (entry.BuilderCount > 0)
+                if (entry.BuilderCount > 0 || !IsReadyToBuild(w, entry.Site))
                 {
                     continue;
                 }
@@ -182,7 +193,12 @@ internal sealed partial class BotEconomyDirector
         for (int s = 0; s < _constructionSitesBuffer.Count && _idleWorkersBuffer.Count > 0; s++)
         {
             ConstructionSiteEntry entry = _constructionSitesBuffer[s];
-            while (entry.BuilderCount < maxPerSite && _idleWorkersBuffer.Count > 0)
+            if (!IsReadyToBuild(w, entry.Site))
+            {
+                continue;
+            }
+
+            while (entry.BuilderCount < maxPerSite && (entry.BuilderCount == 0 || w.Match.HasGoodsToBuild(entry.Site)) && _idleWorkersBuffer.Count > 0)
             {
                 int bestIdx = -1;
                 float bestSqr = float.MaxValue;

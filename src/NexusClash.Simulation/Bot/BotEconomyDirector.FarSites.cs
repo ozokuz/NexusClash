@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -10,31 +11,87 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Where haulers bring Goods only within the circle of an HQ or a Depot, somebody has to carry them to the Construction sites beyond, or their builders wait there for good.</summary>
 internal sealed partial class BotEconomyDirector
 {
-    /// <summary>True while <paramref name="unit"/> carries Goods to a Construction site, which it goes on with until that has all.</summary>
-    private static bool IsSupplyingSite(BotWorld w, UnitState unit) =>
-        w.Match.Stores?.AskOf(unit.Id) is CarryAsk ask && w.Building(ask.To) is { IsAlive: true, IsUnderConstruction: true };
+    /// <summary>True while one more Construction site would only take Goods and hands from those there are (<see cref="BotTuningRecord.SitesAtOnce"/>).</summary>
+    private static bool HasSitesEnough(BotWorld w) => w.Match.Stores != null && w.Buildings.Count(building => building.IsAlive && building.IsUnderConstruction) >= w.Tuning.SitesAtOnce;
 
-    /// <summary>One for each site that waits: an Idle Worker, or else the last of those who stand there and can't build.</summary>
-    private void SendWorkersToFarSites(BotWorld w)
+    /// <summary>True while a builder has something to do at <paramref name="site"/>: Goods it can work with lie there, or it is a site that nobody but it brings any to.</summary>
+    private static bool IsReadyToBuild(BotWorld w, BuildingState site) => w.Match.HasGoodsToBuild(site) || w.Match.Stores?.CircleOf(site.Id) == null;
+
+    /// <summary>
+    /// Calls builders that wait for Goods away while the HQ has fewer haulers than it wants: were all of them to stand at the sites, nobody would bring what they wait for. They join
+    /// the idle ones, of whom haulers are taken first.
+    /// </summary>
+    private void CallWaitingBuildersAway(BotWorld w)
     {
-        // What haulers can supply gets built first: the more stands near the HQ, the fewer hands are missed there.
-        if (w.Match.Stores is not LocalStores stores || _constructionSitesBuffer.Exists(entry => stores.HaulersCanSupply(entry.Site.Id)))
+        if (w.Match.Stores is not LocalStores stores || w.Hq is not BuildingState hq || stores.At(hq.Id) is not { } hub)
         {
             return;
         }
 
-        foreach (BuildingState site in _constructionSitesBuffer.Select(entry => entry.Site))
+        int missing = hub.Haulers - _idleWorkersBuffer.Count;
+        for (int i = 0; i < _constructionSitesBuffer.Count; i++)
         {
-            if (!stores.SiteWaitsForHands(site.Id) || w.Units.Any(unit => stores.AskOf(unit.Id)?.To == site.Id))
+            ConstructionSiteEntry entry = _constructionSitesBuffer[i];
+            if (entry.BuilderCount == 0 || w.Match.HasGoodsToBuild(entry.Site))
             {
                 continue;
             }
 
-            UnitState? carrier = _idleWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false })
-                ?? w.Units.LastOrDefault(unit => unit is { IsAlive: true, Gathering.HasCargo: false, Builder.Phase: BuilderPhase.Building } && unit.Builder.ConstructionSite == site.Id);
+            // Where nobody hauls one stays, to go on with what is carried there. A second one is only in the way.
+            int most = IsReadyToBuild(w, entry.Site) ? entry.BuilderCount - 1 : missing;
+            foreach (UnitState builder in w.Units)
+            {
+                if (most > 0 && !w.IsAbroad(builder.Id) && builder is { IsAlive: true, Gathering: not null, Builder.Phase: not BuilderPhase.Idle } && builder.Builder.ConstructionSite == entry.Site.Id
+                    && w.Move(builder.Id, builder.Position, 0.5f).Applied)
+                {
+                    _idleWorkersBuffer.Add(builder);
+                    entry.BuilderCount--;
+                    most--;
+                    missing--;
+                }
+            }
+
+            _constructionSitesBuffer[i] = entry;
+        }
+    }
+
+    /// <summary>True while <paramref name="unit"/> carries Goods to a Construction site, which it goes on with until that has all.</summary>
+    private static bool IsSupplyingSite(BotWorld w, UnitState unit) =>
+        w.Match.Stores?.AskOf(unit.Id) is CarryAsk ask && w.Building(ask.To) is { IsAlive: true, IsUnderConstruction: true };
+
+    /// <summary>One for each site that waits, or two while haulers have nothing to do: an Idle Worker, a hauler that waits, or else the last of those who stand there and can't build.</summary>
+    private void SendWorkersToFarSites(BotWorld w)
+    {
+        if (w.Match.Stores is not LocalStores stores)
+        {
+            return;
+        }
+
+        // What haulers can supply gets built first: the more stands near the HQ, the fewer hands are missed there. Only hunger doesn't wait for that.
+        bool isNearFirst = _constructionSitesBuffer.Exists(entry => stores.HaulersCanSupply(entry.Site.Id));
+        bool isHungry = IsShortOfFood(w);
+        foreach (BuildingState site in _constructionSitesBuffer.Select(entry => entry.Site))
+        {
+            bool isMeals = isHungry && IsForFood(w, site);
+            if ((isNearFirst && !isMeals) || !stores.SiteWaitsForHands(site.Id) || w.Units.Count(unit => stores.AskOf(unit.Id)?.To == site.Id) is var carriers && carriers >= w.Tuning.BillCarriers)
+            {
+                continue;
+            }
+
+            UnitState? carrier = _idleWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false }) ?? _haulersBuffer.Find(hauler => hauler.Gathering is { HasCargo: false } && stores.HaulOf(hauler.Id) == null);
+            if (carrier == null && carriers > 0)
+            {
+                // A second one goes only when nobody misses it.
+                continue;
+            }
+
+            carrier ??= w.Units.LastOrDefault(unit => unit is { IsAlive: true, Gathering.HasCargo: false, Builder.Phase: BuilderPhase.Building } && !w.IsAbroad(unit.Id) && unit.Builder.ConstructionSite == site.Id)
+                ?? (isMeals ? _gatheringWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false }) : null);
             if (carrier != null && w.Submit(MatchOrder.Carry(w.Side, [carrier.Id], site.Id)).Applied)
             {
                 _idleWorkersBuffer.Remove(carrier);
+                _gatheringWorkersBuffer.Remove(carrier);
+                _haulersBuffer.Remove(carrier);
             }
         }
     }

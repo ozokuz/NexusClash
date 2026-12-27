@@ -179,7 +179,7 @@ internal sealed class LeadBeastsContest(LeadBeasts rules) : Contest, IHasSpots
                 if (post.IsThere && (isHungry || host.TeamOf(post.Side) != host.TeamOf(animal.Side)) && host.HomeOf(post.Side) is Vector3 home && host.AmountOf(post.Side, rules.Foods[food]) >= rules.Meal)
                 {
                     host.TakeGoods(post.Side, rules.Foods[food], rules.Meal);
-                    host.Direct(animal.Unit, NeutralGoal.Stand(home));
+                    host.Direct(animal.Unit, NeutralGoal.Stand(host.OpenPlaceNear(home)));
                     _animals[index] = animal with { Side = post.Side, Food = food, FedUntil = host.Tick + (rules.MealSeconds * TickRate.TicksPerSecond) };
                     return;
                 }

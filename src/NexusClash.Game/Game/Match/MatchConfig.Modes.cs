@@ -24,7 +24,10 @@ public sealed partial class MatchConfig
     public static string GetModeDisplayName(DefinitionId id) => FindMode(id)?.DisplayName ?? id.Value;
 
     /// <summary>The characters a Bot can have in the Match mode <paramref name="mode"/>; empty when its Bots have none.</summary>
-    public static IReadOnlyList<BotCharacterDefinition> CharactersIn(DefinitionId mode) => FindMode(mode)?.BusinessBot?.Characters ?? [];
+    public static IReadOnlyList<BotCharacterDefinition> CharactersIn(DefinitionId mode) => FindMode(mode) is { } found ? found.BusinessBot?.Characters ?? found.FieldBot?.Levels ?? [] : [];
+
+    /// <summary>The character of a Bot that was given none in the Match mode <paramref name="mode"/>, where characters are levels; null where chance picks one.</summary>
+    public static DefinitionId? UsualCharacterIn(DefinitionId mode) => FindMode(mode)?.FieldBot is { } levels ? new DefinitionId(levels.Usual) : null;
 
     /// <summary>The character of the Bot that plays <paramref name="side"/>; null for a player and for a Bot without one.</summary>
     public DefinitionId? CharacterOf(SideId side) => (int)side < Characters.Count ? Characters[(int)side] : null;
