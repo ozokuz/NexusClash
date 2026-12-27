@@ -27,18 +27,21 @@ public static class ControlsGuide
         string attack = Of(GameActions.AttackMoveModifier);
         string other = Of(GameActions.OtherOrderModifier);
         string[] groups = Range([.. GameActions.CommandGroups.Select(Of)]);
-        bool pansWithArrows = bindings.Has(GameActions.PanUp, Key.Up) && bindings.Has(GameActions.PanDown, Key.Down)
-            && bindings.Has(GameActions.PanLeft, Key.Left) && bindings.Has(GameActions.PanRight, Key.Right);
+        string[] buildings = [.. Range([.. GameActions.PickBuilding.Take(10).Select(Of)]), .. GameActions.PickBuilding.Skip(10).Select(Of)];
+        // Everything that drags does the same, and what is second here stands in for a mouse without a good middle button.
+        string[] drags = bindings.Of(GameActions.DragCamera) is { Count: > 0 } all ? [.. all.Select(binding => binding.Label)] : [Unbound];
         bool zoomsWithWheel = bindings.Has(GameActions.ZoomIn, MouseButton.WheelUp) && bindings.Has(GameActions.ZoomOut, MouseButton.WheelDown);
         return
         [
             new("Camera",
-                new(pansWithArrows ? "Pan (or arrow keys)" : "Pan", Of(GameActions.PanUp), Of(GameActions.PanLeft), Of(GameActions.PanDown), Of(GameActions.PanRight)),
+                new("Pan (or the screen edges)", Of(GameActions.PanUp), Of(GameActions.PanLeft), Of(GameActions.PanDown), Of(GameActions.PanRight)),
                 new("Zoom", zoomsWithWheel ? ["Wheel"] : [Of(GameActions.ZoomIn), Of(GameActions.ZoomOut)]),
-                new("Rotate (drag)", Of(GameActions.RotateDrag)),
+                new("Drag the view (hold)", drags),
+                new("Rotate by scrolling (hold)", drags),
                 new("Rotate left / right", Of(GameActions.RotateLeft), Of(GameActions.RotateRight)),
                 new("Reset heading", Of(GameActions.ResetHeading)),
                 new("Center on selection (or HQ)", Of(GameActions.CenterCamera)),
+                new("Follow the selection (hold)", Of(GameActions.CenterCamera)),
                 new("Center on minimap location", LeftClick)),
             new("Orders",
                 new("Select / drag-select", LeftClick),
@@ -74,17 +77,19 @@ public static class ControlsGuide
                 new("Put the ability back", RightClick, "Esc"),
                 new("Heal inside its Hero building", RightClick)),
             new("Command Groups",
+                new("In combat mode (switch)", Of(GameActions.BuildingMode)),
                 new("Save selection as group", [attack, .. groups]),
                 new("Add selection to group", [add, .. groups]),
                 new("Select group", groups),
                 new("Select group and center camera (double-tap)", groups)),
             new("Building",
-                new("Pick a building to place", [Of(GameActions.BuildMenu), .. Range([.. GameActions.PickBuilding.Take(9).Select(Of)]), .. GameActions.PickBuilding.Skip(9).Select(Of)]),
-                new("With groups in the build bar: the group first", Of(GameActions.BuildMenu), Of(GameActions.PickBuilding[0]), Of(GameActions.PickBuilding[0])),
+                new("Combat or building mode", Of(GameActions.BuildingMode)),
+                new("Pick a building, in building mode", buildings),
+                new("With groups in the build bar: the group first", Of(GameActions.PickBuilding[0]), Of(GameActions.PickBuilding[0])),
                 new("Place building", LeftClick),
                 new("Place and keep placing", add, LeftClick),
                 new("Rotate building 90°", Of(GameActions.RotatePlacement)),
-                new("Cancel placement", "Esc")),
+                new("Cancel, close the group, leave the mode", "Esc")),
             new("Production building",
                 new("Queue Worker", Of(GameActions.QueueWorker)),
                 new("Queue Combat unit", Of(GameActions.QueueCombatUnit)),
@@ -112,7 +117,7 @@ public static class ControlsGuide
         ];
     }
 
-    /// <summary>"0 – 9" for digits in a row, or each of <paramref name="labels"/>.</summary>
+    /// <summary>"1 – 0" for digits in a row, as the keyboard has them, or each of <paramref name="labels"/>.</summary>
     private static string[] Range(string[] labels) =>
-        labels.Select((label, i) => label.Length == 1 && char.IsDigit(label[0]) && label[0] == labels[0][0] + i).All(isNext => isNext) ? [$"{labels[0]} – {labels[^1]}"] : labels;
+        labels.Select((label, i) => label.Length == 1 && char.IsDigit(label[0]) && label[0] - '0' == (labels[0][0] - '0' + i) % 10).All(isNext => isNext) ? [$"{labels[0]} – {labels[^1]}"] : labels;
 }

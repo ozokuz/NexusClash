@@ -192,9 +192,9 @@ public sealed class CameraAndSelectionTests
             arena.MatchController.RunTicks(1);
             AssertThat(refusedMsg).IsEqual("Destination unreachable");
 
-            // Q hotkey selects Combat units.
+            // Their key selects Combat units.
             Unit combat = arena.MatchController.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(-26f, 0f, -26f));
-            AssertThat(input.HandleHotkey(Key.Q, addHeld: false, arena.MatchController)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, arena.MatchController)).IsTrue();
             AssertThat(sel.SelectedUnits.Count).IsEqual(1);
             AssertThat(sel.SelectedUnits[0]).IsEqual(combat);
         }

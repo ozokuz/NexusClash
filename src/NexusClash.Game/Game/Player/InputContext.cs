@@ -9,10 +9,10 @@ public enum InputContext
     /// <summary>In the match, whatever is selected.</summary>
     Match,
 
-    /// <summary>In the match, while the player isn't picking a building.</summary>
+    /// <summary>In the match, in combat mode.</summary>
     Combat,
 
-    /// <summary>While the player picks a building.</summary>
+    /// <summary>In the match, in building mode.</summary>
     Building,
 
     /// <summary>With no building in hand.</summary>

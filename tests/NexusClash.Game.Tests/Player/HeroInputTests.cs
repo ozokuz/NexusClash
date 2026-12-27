@@ -47,14 +47,14 @@ public sealed class HeroInputTests
         Unit worker = _match.GetUnits(SideId.Cyan)[0];
         _input.Selection.SelectSingleUnit(worker);
 
-        Press(Key.H, shift: true);
+        Press(GameActions.SelectHero, shift: true);
         AssertThat(_input.Selection.SelectedUnits.ToArray()).ContainsExactlyInAnyOrder(worker, hero);
 
         Vector3 before = _nav.Arena!.CameraController.GlobalPosition;
-        Press(Key.H);
+        Press(GameActions.SelectHero);
         AssertThat(_input.Selection.SelectedUnits.Single()).IsSame(hero);
         AssertThat(_nav.Arena.CameraController.GlobalPosition).IsEqual(before);
-        Press(Key.H);
+        Press(GameActions.SelectHero);
         AssertThat(_nav.Arena.CameraController.GlobalPosition).IsNotEqual(before);
     }
 
@@ -65,7 +65,7 @@ public sealed class HeroInputTests
         Unit robot = _match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, _match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));
         _match.RunTicks(1);
 
-        Press(Key.Q);
+        Press(GameActions.SelectCombatUnits);
 
         AssertThat(_input.Selection.SelectedUnits.Single()).IsSame(robot);
         AssertThat(_nav.Hud!.IdleFinder.ShownUnits.Any(unit => unit.IsHero)).IsFalse();
@@ -81,7 +81,7 @@ public sealed class HeroInputTests
         (Unit hero, _) = Start("clankers", HeroIds.SwitchRoom);
         Kill(hero);
 
-        Press(Key.H);
+        Press(GameActions.SelectHero);
 
         AssertThat(_refusals.Single()).Contains("Your Hero can come back in ");
     }
@@ -96,13 +96,13 @@ public sealed class HeroInputTests
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEmpty();
         AssertThat(ButtonOf(AbilitySlot.CombatPassive).Button.Interactable).IsFalse();
 
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         _match.RunTicks(1);
         Refresh();
 
         AssertThat(_input.AimedAbility).IsNull();
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual("30");
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         AssertThat(_refusals.Single()).IsEqual("Overclock is ready in 30 s");
     }
 
@@ -113,7 +113,7 @@ public sealed class HeroInputTests
         MoveTo(hero, new Vector3(9f, 0f, 6f));
         SelectHero(hero);
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         Refresh();
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.SecondCombat);
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).IsLit).IsTrue();
@@ -136,7 +136,7 @@ public sealed class HeroInputTests
         MoveTo(hero, home.GlobalPosition - _match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 0f));
         SelectHero(hero);
 
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         _input.ConfirmAim(null, Vector3.Zero, Vector2.Zero);
         _input.ConfirmAim(_match.OrangeHq, Vector3.Zero, Vector2.Zero);
         AssertThat(_refusals.ToArray()).IsEqual(new[] { "Pick a friendly building", "Pick a friendly building" });
@@ -153,11 +153,11 @@ public sealed class HeroInputTests
         (Unit hero, _) = Start("clankers", HeroIds.SwitchRoom);
         SelectHero(hero);
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _input._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = new Vector2(400f, 300f) });
         AssertThat(_input.AimedAbility).IsNull();
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _nav.MatchFlow!.HandleEscapePressed();
         AssertThat(_input.AimedAbility).IsNull();
         AssertThat(_nav.MatchFlow.CurrentScreen).IsEqual(NexusClash.Ui.Screens.MatchFlowScreen.Playing);
@@ -192,7 +192,7 @@ public sealed class HeroInputTests
         Building factory = Place(BuildingIds.RobotFactory);
         _input.Selection.SelectSingleBuilding(factory);
 
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         _match.RunTicks(1);
 
         AssertThat(factory.ShownDetail!.ProductionBuilding!.Active).IsEqual(UnitIds.Worker);
@@ -212,7 +212,7 @@ public sealed class HeroInputTests
 
         _input.HandleRightClickTarget(home, home.GlobalPosition, addHeld: false);
         AssertThat(RunUntil(() => home.ShownDetail?.Interior?.Units.Count == 1)).IsTrue();
-        Press(Key.H);
+        Press(GameActions.SelectHero);
         AssertThat(_input.Selection.SelectedBuilding).IsSame(home);
         Refresh();
         AssertThat(_panel.HeroHomeText).IsEqual("Foreman-01 is healing inside");
@@ -288,11 +288,11 @@ public sealed class HeroInputTests
         SelectHero(hero);
         AbilityAreas areas = _nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas");
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _input.ConfirmAim(null, hero.GlobalPosition + new Vector3(4f, 0f, 4f), Vector2.Zero);
         _match.RunTicks(2);
         AssertThat(areas.Visuals.Count).IsEqual(1);
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         _input.ConfirmAim(null, hero.GlobalPosition + new Vector3(3f, 0f, 6f), Vector2.Zero);
         _match.RunTicks(2);
         AssertThat(areas.Visuals.Count).IsEqual(3);
@@ -309,7 +309,7 @@ public sealed class HeroInputTests
         SelectHero(walker);
         AssertThat(_panel.AbilityButtons.Count(button => button.IconTexture != null)).IsEqual(5);
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _input.ConfirmAim(null, walker.GlobalPosition + new Vector3(4f, 0f, 0f), Vector2.Zero);
         _match.RunTicks(2);
         _input._Process(0.0);
@@ -322,7 +322,7 @@ public sealed class HeroInputTests
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual($"-{missing}");
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEmpty();
         AssertThat(_panel.DetailsLabel.Text).Contains($"On foot  •  Needs {missing} more Scrap");
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         AssertThat(_refusals.Single()).IsEqual($"Eject! needs {missing} more Scrap first");
         AssertThat(_input.AimedAbility).IsNull();
     }
@@ -335,7 +335,7 @@ public sealed class HeroInputTests
         MatchStaging.Damage(walker, 200);
         AssertThat(RunUntil(() => _match.LastView!.Piles.Count == 0)).IsTrue(); // The shooters' wrecks are armour, which he loses again.
         SelectHero(walker);
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _input.ConfirmAim(null, walker.GlobalPosition + new Vector3(2f, 0f, 0f), Vector2.Zero);
         _match.RunTicks(TickRate.TicksPerSecond);
         _input._Process(0.0);
@@ -360,7 +360,7 @@ public sealed class HeroInputTests
         (Unit hero, Building shed) = Start("snaggletooths", HeroIds.WalkerShed);
         SelectHero(hero);
 
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         _match.RunTicks(2);
         _input.Selection.SelectSingleBuilding(shed);
         Refresh();
@@ -427,7 +427,7 @@ public sealed class HeroInputTests
         _match.RunTicks(1);
     }
 
-    private void Press(Key key, bool shift = false) => _input.HandleHotkey(key, shift, _match);
+    private void Press(GameAction key, bool shift = false) => _input.HandleHotkey(key, shift, _match);
 
     private AbilityButton ButtonOf(AbilitySlot slot) => _panel.AbilityButtons.Single(button => button.Slot == slot);
 

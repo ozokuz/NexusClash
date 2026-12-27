@@ -52,12 +52,12 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement).IsNotNull();
             AssertThat(placement.IsPlacing).IsFalse();
 
-            // B then 1-9 and 0 selects each buildable building type in catalog order (the HQ last).
+            // In building mode 1-9 and 0 select each buildable building type in catalog order (the HQ last).
             DefinitionId[] expected = [.. match.Config.FactionOf(SideId.Cyan).Buildings];
             AssertThat(expected.Length).IsEqual(10);
+            input.HandleHotkey(GameActions.BuildingMode, addHeld: false, match);
             for (int i = 0; i < expected.Length; i++)
             {
-                input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
                 bool handled = input.HandleHotkey(GameActions.PickBuilding[i], addHeld: false, match);
                 AssertThat(handled).IsTrue();
                 AssertThat(placement.IsPlacing).IsTrue();
@@ -66,21 +66,18 @@ public sealed partial class BuildingPlacementTests
             }
 
             // Pressing the currently active hotkey again toggles placement off.
-            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
             bool toggledOff = input.HandleHotkey(GameActions.PickBuilding[expected.Length - 1], addHeld: false, match);
             AssertThat(toggledOff).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(placement.PreviewObject).IsNull();
 
             // Escape cancels placement.
-            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
             input.HandleHotkey(GameActions.PickBuilding[0], addHeld: false, match);
             AssertThat(placement.IsPlacing).IsTrue();
             placement._UnhandledInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
             AssertThat(placement.IsPlacing).IsFalse();
 
             // Right-click cancels placement.
-            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
             input.HandleHotkey(GameActions.PickBuilding[3], addHeld: false, match);
             AssertThat(placement.IsPlacing).IsTrue();
             placement._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });

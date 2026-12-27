@@ -38,17 +38,21 @@ public static class GameActions
 
     private static readonly List<GameAction> _all = [];
 
-    public static readonly GameAction PanUp = Hold("camera_pan_up", "Pan up", Camera, InputContext.Match, Key.W, Key.Up);
-    public static readonly GameAction PanLeft = Hold("camera_pan_left", "Pan left", Camera, InputContext.Match, Key.A, Key.Left);
-    public static readonly GameAction PanDown = Hold("camera_pan_down", "Pan down", Camera, InputContext.Match, Key.S, Key.Down);
-    public static readonly GameAction PanRight = Hold("camera_pan_right", "Pan right", Camera, InputContext.Match, Key.D, Key.Right);
+    public static readonly GameAction PanUp = Hold("camera_pan_up", "Pan up", Camera, InputContext.Match, Key.Up);
+    public static readonly GameAction PanLeft = Hold("camera_pan_left", "Pan left", Camera, InputContext.Match, Key.Left);
+    public static readonly GameAction PanDown = Hold("camera_pan_down", "Pan down", Camera, InputContext.Match, Key.Down);
+    public static readonly GameAction PanRight = Hold("camera_pan_right", "Pan right", Camera, InputContext.Match, Key.Right);
     public static readonly GameAction ZoomIn = Press("camera_zoom_in", "Zoom in", Camera, InputContext.Match, MouseButton.WheelUp);
     public static readonly GameAction ZoomOut = Press("camera_zoom_out", "Zoom out", Camera, InputContext.Match, MouseButton.WheelDown);
-    public static readonly GameAction RotateDrag = Hold("camera_rotate_drag", "Rotate with the mouse", Camera, InputContext.Match, MouseButton.Middle);
+
+    /// <summary>Held: moving the mouse drags the view, and what zooms turns it instead.</summary>
+    public static readonly GameAction DragCamera = Hold("camera_drag", "Drag the view, and rotate it by scrolling", Camera, InputContext.Match, MouseButton.Middle, Key.D);
     public static readonly GameAction RotateLeft = Hold("camera_rotate_left", "Rotate left", Camera, InputContext.Match, Key.Comma);
     public static readonly GameAction RotateRight = Hold("camera_rotate_right", "Rotate right", Camera, InputContext.Match, Key.Period);
     public static readonly GameAction ResetHeading = Press("camera_reset_heading", "Reset heading", Camera, InputContext.Match, Key.Home);
-    public static readonly GameAction CenterCamera = Hold("camera_center_hq", "Center on selection (or HQ)", Camera, InputContext.Match, Key.Space);
+
+    /// <summary>Pressed, it centers once; as long as it is held, the view follows.</summary>
+    public static readonly GameAction CenterCamera = Hold("camera_center_hq", "Center on selection (or HQ), hold to follow", Camera, InputContext.Match, Key.Space);
 
     /// <summary>Held: an order waits for the one before, a click adds to the selection, a building stays in hand, and a trade is of ten.</summary>
     public static readonly GameAction AddModifier = Hold("modifier_add", "Queue an order, or add to the selection", Orders, InputContext.Always, Key.Shift);
@@ -59,30 +63,31 @@ public static class GameActions
     /// <summary>Held: a right-click on a building gives the other order it can stand for, such as Deliver Cargo or steal.</summary>
     public static readonly GameAction OtherOrderModifier = Hold("modifier_other_order", "The other order: deliver, carry or steal", Orders, InputContext.Always, Key.Alt);
 
-    public static readonly GameAction SelectCombatUnits = Press("select_combat_units", "Select all Combat units", Orders, InputContext.Match, Key.Q);
+    public static readonly GameAction SelectCombatUnits = Press("select_combat_units", "Select all Combat units", Orders, InputContext.Match, Key.A);
     public static readonly GameAction RearmCombatUnits = Press("rearm_combat_units", "Rearm selected Combat units", Orders, InputContext.EmptyHands, Key.R);
     public static readonly GameAction ToggleAutoRearm = Press("toggle_auto_rearm", "Toggle Auto-rearm on selected Combat units", Orders, InputContext.Match, Key.T);
-    public static readonly GameAction FindIdleUnits = Press("find_idle_units", "Next Idle Unit", Orders, InputContext.Match, Key.I);
+    public static readonly GameAction FindIdleUnits = Press("find_idle_units", "Next Idle Unit", Orders, InputContext.Match, Key.C);
 
     public static readonly GameAction SelectHero = Press("select_hero", "Select your Hero", Hero, InputContext.Match, Key.H);
-    public static readonly GameAction HeroFirstCombat = Press("hero_first_combat", "First combat ability", Hero, InputContext.Hero, Key.Z);
-    public static readonly GameAction HeroSecondCombat = Press("hero_second_combat", "Second combat ability", Hero, InputContext.Hero, Key.X);
-    public static readonly GameAction HeroSupport = Press("hero_support", "Support ability", Hero, InputContext.Hero, Key.C);
+    public static readonly GameAction HeroFirstCombat = Press("hero_first_combat", "First combat ability", Hero, InputContext.Hero, Key.Q);
+    public static readonly GameAction HeroSecondCombat = Press("hero_second_combat", "Second combat ability", Hero, InputContext.Hero, Key.W);
+    public static readonly GameAction HeroSupport = Press("hero_support", "Support ability", Hero, InputContext.Hero, Key.E);
 
-    /// <summary>Command group i is on action i. While an ability asks for a choice, they make choices 1 to 9.</summary>
+    /// <summary>In combat mode, Command group i is on action i. While an ability asks for a choice, they make choices 1 to 9.</summary>
     public static readonly IReadOnlyList<GameAction> CommandGroups =
         [.. Digits(0, 9).Select((key, i) => Press($"command_group_{i}", $"Command group {i}", Groups, InputContext.Combat, key))];
 
-    public static readonly GameAction BuildMenu = Press("build_menu", "Pick a building", Building, InputContext.Match, Key.B);
+    /// <summary>Switches between combat mode, where the keys below are Command groups, and building mode.</summary>
+    public static readonly GameAction BuildingMode = Press("building_mode", "Combat or building mode", Building, InputContext.Match, Key.Tab);
 
-    /// <summary>The places of a page of the build bar in order, and, where it has pages, of its pages.</summary>
+    /// <summary>In building mode, the places of a page of the build bar in order, and, where it has pages, of its pages.</summary>
     public static readonly IReadOnlyList<GameAction> PickBuilding =
         [.. ((Binding[])[.. Digits(1, 9), Key.Key0, Key.Minus]).Select((key, i) => Press($"pick_building_{i + 1}", $"Building or group {i + 1}", Building, InputContext.Building, key))];
 
     public static readonly GameAction RotatePlacement = Press("rotate_placement", "Rotate building 90°", Building, InputContext.BuildingInHand, Key.R);
 
-    public static readonly GameAction QueueWorker = Press("queue_worker", "Queue the first Unit", Production, InputContext.Factory, Key.Z);
-    public static readonly GameAction QueueCombatUnit = Press("queue_combat_unit", "Queue the second Unit", Production, InputContext.Factory, Key.X);
+    public static readonly GameAction QueueWorker = Press("queue_worker", "Queue the first Unit", Production, InputContext.Factory, Key.Q);
+    public static readonly GameAction QueueCombatUnit = Press("queue_combat_unit", "Queue the second Unit", Production, InputContext.Factory, Key.W);
     public static readonly GameAction ToggleProductionPause = Press("toggle_production_pause", "Pause / resume production", Production, InputContext.Factory, Key.P);
 
     /// <summary>Unit i that the selected factory makes is on action i, and later ones have none.</summary>

@@ -1,0 +1,69 @@
+using Godot;
+using NexusClash.Player;
+using NexusClash.Ui.Hud.InputMode;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud;
+
+/// <summary>Combat and building mode in the HUD: the switch on top of the build bar, and the key caps in it, which are only on what the number keys pick now.</summary>
+public sealed partial class ArenaHudController
+{
+    [Export] private InputModeView _inputMode = null!;
+
+    private HumanPlayerInput? _modeInput;
+
+    public InputModeView InputMode => _inputMode;
+
+    private void MakeRoomForInputMode()
+    {
+        _buildBar.PagePicked += page => _modeInput?.OpenBuildPage(page);
+        foreach (Control panel in new[] { _buildBar.Panel, _ticker.Panel })
+        {
+            panel.ItemRectChanged += PlaceInputMode;
+            panel.VisibilityChanged += PlaceInputMode;
+        }
+
+        PlaceInputMode();
+    }
+
+    private void BindInputMode()
+    {
+        UnbindInputMode();
+        _modeInput = _boundInput;
+        if (_modeInput != null)
+        {
+            _modeInput.BuildKeysChanged += ShowInputMode;
+            _modeInput.AimedAbilityChanged += ShowInputMode;
+        }
+
+        _inputMode.Bind(_modeInput, () => _boundMatch is { } match ? match.Config.BuildMenuOf(match.LocalSide) : BuildMenu.OnOnePage([]));
+        ShowInputMode();
+    }
+
+    private void UnbindInputMode()
+    {
+        if (_modeInput != null)
+        {
+            _modeInput.BuildKeysChanged -= ShowInputMode;
+            _modeInput.AimedAbilityChanged -= ShowInputMode;
+            _modeInput = null;
+        }
+    }
+
+    private void ShowInputMode()
+    {
+        _buildBar.ShowKeys(_modeInput?.LiveBuildKeys ?? default);
+        _inputMode.Refresh();
+    }
+
+    /// <summary>The switch is there where there is a build bar, above it and the ticker, and the notices stand above the switch.</summary>
+    private void PlaceInputMode()
+    {
+        UiKit.SetActive(_inputMode.Button, _buildBar.Panel.Visible);
+        Rect2 bar = _buildBar.Panel.GetGlobalRect();
+        float below = _ticker.Panel.Visible ? Mathf.Min(bar.Position.Y, _ticker.Panel.GetGlobalRect().Position.Y) : bar.Position.Y;
+        _inputMode.PlaceOn(below, bar.Position.X);
+        _notice.Lift = (_ticker.Panel.Visible ? _ticker.Panel.Size.Y + MarketGap : 0f)
+            + (_inputMode.Button.Visible ? _inputMode.Button.CustomMinimumSize.Y + InputModeView.Gap : 0f);
+    }
+}

@@ -65,8 +65,8 @@ public sealed class AmberlynInputTests
         float barHeight = stinger.HealthBarHeight;
         _match.RunTicks(1);
 
-        CastOn(Key.Z, AbilitySlot.FirstCombat, stinger);
-        CastOn(Key.X, AbilitySlot.SecondCombat, enemy);
+        CastOn(GameActions.HeroFirstCombat, AbilitySlot.FirstCombat, stinger);
+        CastOn(GameActions.HeroSecondCombat, AbilitySlot.SecondCombat, enemy);
 
         // Every frame is drawn between two ticks: that keeps the size.
         stinger.Mover!.InterpolateDrawing(0.5f);
@@ -93,7 +93,7 @@ public sealed class AmberlynInputTests
         _match.Simulation!.GetUnit(_queen.Id).Position = (yard.GlobalPosition + new Vector3(5f, 0f, 0f)).ToNumerics();
         _match.RunTicks(1);
 
-        CastOn(Key.C, AbilitySlot.Support, yard);
+        CastOn(GameActions.HeroSupport, AbilitySlot.Support, yard);
 
         AssertThat(yard.ConditionIcon!.Visible).IsTrue();
         _input.Selection.SelectSingleBuilding(yard);
@@ -101,7 +101,7 @@ public sealed class AmberlynInputTests
         AssertThat(_panel.DetailsLabel.Text).Contains("+2 for a while");
     }
 
-    private void CastOn(Key hotkey, AbilitySlot slot, Node3D target)
+    private void CastOn(GameAction hotkey, AbilitySlot slot, Node3D target)
     {
         _input.HandleHotkey(hotkey, addHeld: false, _match);
         AssertThat(_input.AimedAbility).IsEqual(slot);

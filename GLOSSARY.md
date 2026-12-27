@@ -832,6 +832,10 @@ _Avoid_: Waypoints, command queue
 A player's saved set of their own **Units**, recalled with one key.
 _Avoid_: Control group, squad, hotkey group
 
+**Combat mode**, **Building mode**:
+The two modes of a player's number keys: they select **Command groups** in one and pick from the build bar in the other. Only the player's own controls know them, and everything else is the same in both.
+_Avoid_: Build menu, command mode
+
 ## Buildings
 
 **HQ**:

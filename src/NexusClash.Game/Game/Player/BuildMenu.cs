@@ -9,8 +9,8 @@ namespace NexusClash.Player;
 public sealed record BuildPage(string Title, IReadOnlyList<DefinitionId> Buildings);
 
 /// <summary>
-/// The buildings a Side can place and the keys that pick them. As long as every building has a key of its own there is one page and the key of the
-/// build menu, then that one, picks it. With more of them there are the pages of the Match mode, and that key, the page's and the building's key pick it.
+/// The buildings a Side can place and the keys that pick them. As long as every building has a key of its own there is one page, and in building
+/// mode that key picks it. With more of them there are the pages of the Match mode, and the page's key comes first.
 /// The build bar and the keyboard both read it, so a building's keys never depend on what the bar shows.
 /// </summary>
 public sealed class BuildMenu
@@ -67,14 +67,38 @@ public sealed class BuildMenu
     /// <summary>The last action that picks <paramref name="type"/>; none when it has none.</summary>
     public GameAction? ActionOf(DefinitionId type) => PageOf(type) is int page and >= 0 ? GameActions.For(type, Pages[page].Buildings, GameActions.PickBuilding) : null;
 
-    /// <summary>The action that opens page <paramref name="page"/>, from 0, after that of the build menu; none past the last.</summary>
+    /// <summary>The action that opens page <paramref name="page"/>, from 0, in building mode; none past the last.</summary>
     public static GameAction? PageAction(int page) => page >= 0 && page < GameActions.PickBuilding.Count ? GameActions.PickBuilding[page] : null;
 
-    /// <summary>All the keys that pick <paramref name="type"/>, such as "B 1" or "B 3 1"; empty when one of them is missing.</summary>
-    public string LabelOf(DefinitionId type)
+    /// <summary>
+    /// All the keys that pick <paramref name="type"/> from where the player is in <paramref name="keys"/>, such as "Tab 1" in combat mode, "3 1" in building mode
+    /// and "1" with its page open; empty when one of them is missing.
+    /// </summary>
+    public string LabelOf(DefinitionId type, BuildKeys keys = default)
     {
-        GameAction?[] actions = [GameActions.BuildMenu, .. HasPages ? [PageAction(PageOf(type))] : Array.Empty<GameAction?>(), ActionOf(type)];
-        string[] labels = [.. actions.Select(ControlBindings.Current.Label)];
+        int page = PageOf(type);
+        List<string> labels = [];
+        if (!keys.IsBuilding)
+        {
+            labels.Add(ControlBindings.Current.Label(GameActions.BuildingMode));
+        }
+
+        if (HasPages && keys.OpenPage != page)
+        {
+            if (keys.OpenPage != null)
+            {
+                labels.Add("Esc");
+            }
+
+            labels.Add(ControlBindings.Current.Label(PageAction(page)));
+        }
+
+        labels.Add(ControlBindings.Current.Label(ActionOf(type)));
         return labels.Contains(string.Empty) ? string.Empty : string.Join(' ', labels);
     }
 }
+
+/// <summary>What the keys of <see cref="GameActions.PickBuilding"/> do now: nothing in combat mode, open a page, or pick from the one that is open.</summary>
+/// <param name="IsBuilding">The player is in building mode.</param>
+/// <param name="OpenPage">The page they pick from; null while they pick the page itself, or where there are none.</param>
+public readonly record struct BuildKeys(bool IsBuilding, int? OpenPage);

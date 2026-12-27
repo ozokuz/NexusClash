@@ -71,9 +71,9 @@ public sealed class UrshaInputTests
         _match.RunTicks(1);
         AssertThat(_panel.AbilityButtons.Count(button => button.IconTexture != null)).IsEqual(5);
 
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         _input.ConfirmAim(enemy, Vector3.Zero, Vector2.Zero);
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _match.RunTicks(2);
         Refresh();
 
@@ -90,7 +90,7 @@ public sealed class UrshaInputTests
         _match.SpawnUnit(SideId.Cyan, Orcs.Drummer, _spot + new Vector3(-2f, 0f, 0f));
         _match.RunTicks(1);
         await Frame();
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _match.RunTicks(1);
         await Frame();
         AssertThat(_panel.DetailsLabel.Text).Contains("Deals more damage  •  Can't fall below 1 HP");
@@ -107,17 +107,17 @@ public sealed class UrshaInputTests
     [TestCase]
     public void SwearItLoudOffersTheOtherOathsByNameAndOnlyOnce()
     {
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         AssertThat(_input.ChoosingAbility).IsNull();
         AssertThat(_refusals.Single()).IsEqual("You have sworn no Oath to change");
 
         DefinitionId[] offers = Swear();
         RuleDefinition rule = _match.Config!.GetRule(SideId.Cyan, OathsRecord.Rule)!;
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         Refresh();
         string[] names = [.. offers.Skip(1).Select(oath => rule.SubjectOf(oath)!.DisplayName)];
         AssertThat(_panel.ChoiceButtons.Select(button => button.Text).ToArray()).IsEqual(names);
-        Press(Key.Key3);
+        Press(GameActions.OfChoice(3)!);
         AssertThat(_input.ChoosingAbility).IsEqual(AbilitySlot.Support);
 
         _panel.ChoiceButtons[1].InvokeClick();
@@ -132,7 +132,7 @@ public sealed class UrshaInputTests
     public void TheChoiceClosesWhenTheOathItWouldChangeEnds()
     {
         Swear();
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         AssertThat(_input.ChoosingAbility).IsEqual(AbilitySlot.Support);
 
         _match.RunTicks(121 * TickRate.TicksPerSecond);
@@ -163,7 +163,7 @@ public sealed class UrshaInputTests
     private static string IconsOf(Unit unit) =>
         string.Join(' ', unit.GetNode<UnitConditionIcons>("Visuals/HealthBarAnchor/ConditionIcons").GetChildren().OfType<Sprite3D>().Where(icon => icon.Visible).Select(icon => icon.Name));
 
-    private void Press(Key key) => _input.HandleHotkey(key, addHeld: false, _match);
+    private void Press(GameAction key) => _input.HandleHotkey(key, addHeld: false, _match);
 
     private AbilityButton ButtonOf(AbilitySlot slot) => _panel.AbilityButtons.Single(button => button.Slot == slot);
 

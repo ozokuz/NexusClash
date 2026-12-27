@@ -51,6 +51,8 @@ public sealed partial class BuildBarView : Node
 
     private readonly List<BuildCard> _cards = [];
     private readonly List<UiButton> _tabs = [];
+    private readonly List<UiHotkeyBadge> _tabBadges = [];
+    private BuildKeys _keys;
     private BuildMenu _menu = BuildMenu.OnOnePage([]);
     private int _page;
     private readonly HashSet<DefinitionId> _unwanted = [];
@@ -64,6 +66,9 @@ public sealed partial class BuildBarView : Node
 
     /// <summary>Raised when the player clicks a card.</summary>
     public event Action<DefinitionId>? BuildingPicked;
+
+    /// <summary>Raised when the player clicks the tab of a page, with its place.</summary>
+    public event Action<int>? PagePicked;
 
     public UiPanel Panel => _panel;
 
@@ -119,6 +124,27 @@ public sealed partial class BuildBarView : Node
         UpdateHorizontalPosition();
     }
 
+    /// <summary>Shows the page that <paramref name="keys"/> pick from, and puts key caps only on what they pick now: on the tabs, on the cards of the open page, or on nothing.</summary>
+    public void ShowKeys(BuildKeys keys)
+    {
+        _keys = keys;
+        if (keys.OpenPage is int page && page != _page)
+        {
+            ShowPage(page);
+        }
+
+        foreach (BuildCard card in _cards)
+        {
+            bool isLive = keys.IsBuilding && (!_menu.HasPages || _menu.PageOf(card.Type) == keys.OpenPage);
+            card.Badge.ShowAction(isLive ? _menu.ActionOf(card.Type) : null);
+        }
+
+        for (int i = 0; i < _tabBadges.Count; i++)
+        {
+            _tabBadges[i].ShowAction(keys is { IsBuilding: true, OpenPage: null } ? BuildMenu.PageAction(i) : null);
+        }
+    }
+
     /// <summary>Gives each page of <paramref name="menu"/> its tab, when it has several.</summary>
     private void ShowTabs(BuildMenu menu)
     {
@@ -129,6 +155,7 @@ public sealed partial class BuildBarView : Node
         }
 
         _tabs.Clear();
+        _tabBadges.Clear();
         UiKit.SetActive(_tabArea, menu.HasPages);
         bool hasTwoColumns = menu.Pages.Count > MostTabsInColumn;
         UiKit.SetActive(_rightTabs, hasTwoColumns);
@@ -143,7 +170,7 @@ public sealed partial class BuildBarView : Node
             (hasTwoColumns && i % 2 == 1 ? _rightTabs : _leftTabs).AddChild(tab);
             tab.CustomMinimumSize = tab.CustomMinimumSize with { Y = Mathf.Min(tab.CustomMinimumSize.Y, mostHeight) };
             tab.Text = menu.Pages[i].Title;
-            tab.Badge!.ShowAction(BuildMenu.PageAction(i));
+            _tabBadges.Add(tab.Badge!);
             tab.Pressed += () => ClickTab(page);
             _tabs.Add(tab);
         }
@@ -156,6 +183,7 @@ public sealed partial class BuildBarView : Node
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         ShowPage(page);
+        PagePicked?.Invoke(page);
     }
 
     /// <summary>Gives each building of <paramref name="roster"/> its card, in the order of its page in <paramref name="menuOf"/>, and fits the panel to them.</summary>
@@ -185,12 +213,12 @@ public sealed partial class BuildBarView : Node
             BuildCard card = button.GetNode<BuildCard>("%CardLogic");
             if (RoadTools.IsTool(id))
             {
-                card.Bind(id, RoadTools.ShownAs(id, config), _menu, () => _availableProvider());
+                card.Bind(id, RoadTools.ShownAs(id, config), () => TooltipFor(id, _availableProvider(), this, _keys));
             }
             else
             {
                 BuildingDefinition building = buildings.Find(id)!;
-                card.Bind(building, config != null ? config.PreviewOf(building, side) : building.PreviewIcon, _menu, () => _availableProvider());
+                card.Bind(building, config != null ? config.PreviewOf(building, side) : building.PreviewIcon, () => TooltipFor(id, _availableProvider(), this, _keys));
             }
 
             card.Picked += OnCardPicked;
@@ -199,6 +227,7 @@ public sealed partial class BuildBarView : Node
         }
 
         ShowPage(0);
+        ShowKeys(_keys);
     }
 
     /// <summary>Makes the cards of the page as wide as authored, or as narrow as it takes to fit them all in <paramref name="room"/> beside the tabs.</summary>
@@ -352,20 +381,20 @@ public sealed partial class BuildBarView : Node
             ? PlacementRejectionText.OfGround(PlacementRejection.NotEnoughCredits)
             : null;
 
-    public static TooltipContent TooltipFor(DefinitionId type, GoodAmounts? available, Node? context = null)
+    public static TooltipContent TooltipFor(DefinitionId type, GoodAmounts? available, Node? context = null, BuildKeys keys = default)
     {
         var match = MatchController.FindFor(context);
         MatchConfig? config = match != null ? match.Config : null;
         BuildingCatalog buildings = config?.Buildings ?? BuildingCatalog.Default;
         if (RoadTools.IsTool(type))
         {
-            return RoadTooltip(type, available, match);
+            return RoadTooltip(type, available, match, keys);
         }
 
         TooltipContent content = new()
         {
             Title = buildings.GetDisplayName(type),
-            Hotkey = (match != null && config != null ? config.BuildMenuOf(match.LocalSide) : BuildMenu.OnOnePage(buildings.Buildable)).LabelOf(type),
+            Hotkey = (match != null && config != null ? config.BuildMenuOf(match.LocalSide) : BuildMenu.OnOnePage(buildings.Buildable)).LabelOf(type, keys),
             Body = buildings.Find(type)?.Describe() ?? string.Empty
         };
 

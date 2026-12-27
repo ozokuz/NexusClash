@@ -72,7 +72,7 @@ public sealed class FizzInputTests
         Unit enemy = Enemy(new Vector3(5f, 0f, 0f));
         AssertThat(_panel.AbilityButtons.Count(button => button.IconTexture != null)).IsEqual(5);
 
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.FirstCombat);
         _input.ConfirmAim(null, enemy.GlobalPosition + new Vector3(3f, 0f, 0f), Vector2.Zero);
         _input.ConfirmAim(_fizz, Vector3.Zero, Vector2.Zero);
@@ -100,7 +100,7 @@ public sealed class FizzInputTests
     {
         Unit enemy = Enemy(new Vector3(0f, 0f, 11f));
 
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         _input.ConfirmAim(enemy, Vector3.Zero, Vector2.Zero);
 
         AssertThat(_refusals.Single()).IsEqual("Out of range");
@@ -112,7 +112,7 @@ public sealed class FizzInputTests
     {
         Unit enemy = Enemy(new Vector3(6f, 0f, 0f));
 
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         _input.ConfirmAim(null, enemy.GlobalPosition, Vector2.Zero);
         _match.RunTicks(2);
         Refresh();
@@ -139,7 +139,7 @@ public sealed class FizzInputTests
         Building finished = EnemyBuilding(new Vector3(-3f, 0f, 0f), isSite: false);
         Building site = EnemyBuilding(new Vector3(3f, 0f, 0f), isSite: true);
 
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         _input.ConfirmAim(null, Vector3.Zero, Vector2.Zero);
         _input.ConfirmAim(finished, Vector3.Zero, Vector2.Zero);
         AssertThat(_refusals.ToArray()).IsEqual(new[] { "Pick an enemy building in sight", "Pick a Construction site" });
@@ -177,7 +177,7 @@ public sealed class FizzInputTests
         return building!;
     }
 
-    private void Press(Key key) => _input.HandleHotkey(key, addHeld: false, _match);
+    private void Press(GameAction key) => _input.HandleHotkey(key, addHeld: false, _match);
 
     private AbilityButton ButtonOf(AbilitySlot slot) => _panel.AbilityButtons.Single(button => button.Slot == slot);
 

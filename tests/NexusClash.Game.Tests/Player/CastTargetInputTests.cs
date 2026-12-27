@@ -51,7 +51,7 @@ public sealed class CastTargetInputTests
         Unit near = Spawn(SideId.Cyan, new Vector3(3f, 0f, 0f));
         Unit far = Spawn(SideId.Cyan, new Vector3(0f, 0f, 11f));
         Unit enemy = Spawn(SideId.Orange, new Vector3(3f, 0f, 3f));
-        Press(Key.Z);
+        Press(GameActions.HeroFirstCombat);
         AssertThat(Targets()).Contains(near).NotContains(far, enemy, _hero);
 
         foreach (Node3D? wrong in new Node3D?[] { null, enemy, _match.PlayerHq, _hero, far })
@@ -76,7 +76,7 @@ public sealed class CastTargetInputTests
     {
         Start();
         Unit enemy = Spawn(SideId.Orange, new Vector3(4f, 0f, 0f));
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         await enemy.ToSignal(enemy.GetTree(), SceneTree.SignalName.PhysicsFrame);
         await enemy.ToSignal(enemy.GetTree(), SceneTree.SignalName.PhysicsFrame);
         Camera3D camera = _host!.GetViewport().GetCamera3D();
@@ -104,7 +104,7 @@ public sealed class CastTargetInputTests
         EntityId id = _match.Simulation!.AddBuilding(SideId.Orange, BuildingIds.MetalFactory, spot.ToNumerics());
         _match.RunTicks(1);
         AssertThat(_match.TryGetBuilding(id, out Building? factory)).IsTrue();
-        Press(Key.X);
+        Press(GameActions.HeroSecondCombat);
         AssertThat(Targets()).IsEqual(new Node3D[] { factory! });
 
         _input.ConfirmAim(robot, Vector3.Zero, Vector2.Zero);
@@ -120,13 +120,13 @@ public sealed class CastTargetInputTests
     public void AChoiceIsMadeByDigitBeforeTheAimAndGoesWithTheCast()
     {
         Start();
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         Refresh();
         AssertThat(_input.AimedAbility).IsNull();
         AssertThat(_panel.ChoiceButtons.Select(button => button.Text).ToArray()).IsEqual(new[] { "A quarter", "Half", "All" });
         AssertThat(_panel.ChoiceButtons.Select(button => button.Badge!.Key).ToArray()).IsEqual(new[] { "1", "2", "3" });
 
-        Press(Key.Key2);
+        Press(GameActions.OfChoice(2)!);
         Refresh();
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.Support);
         AssertThat(_panel.ChoiceButtons).IsEmpty();
@@ -142,17 +142,17 @@ public sealed class CastTargetInputTests
     public void AChoiceIsMadeByButtonAndPutBackByEscOrItsKey()
     {
         Start();
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         Refresh();
         _nav.MatchFlow!.HandleEscapePressed();
         AssertThat(_input.ChoosingAbility).IsNull();
         AssertThat(_nav.MatchFlow.CurrentScreen).IsEqual(NexusClash.Ui.Screens.MatchFlowScreen.Playing);
 
-        Press(Key.C);
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
+        Press(GameActions.HeroSupport);
         AssertThat(_input.ChoosingAbility).IsNull();
 
-        Press(Key.C);
+        Press(GameActions.HeroSupport);
         Refresh();
         _panel.ChoiceButtons[2].InvokeClick();
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.Support);
@@ -166,11 +166,17 @@ public sealed class CastTargetInputTests
     public void AnAbilityKeepsAskingAfterADigitPastItsChoices()
     {
         Start();
-        Press(Key.C);
-        Press(Key.Key4);
-        Press(Key.Key0);
+        Press(GameActions.HeroSupport);
+        Press(GameActions.OfChoice(4)!);
+        Press(GameActions.CommandGroups[0]);
         AssertThat(_input.ChoosingAbility).IsEqual(AbilitySlot.Support);
         AssertThat(_input.OfferedChoice!.DisplayName).IsEqual("Spend");
+
+        // Not the build bar's either, until the choice is made or put back.
+        _input.ToggleBuildingMode();
+        Press(GameActions.OfChoice(4)!);
+        AssertThat(_input.ChoosingAbility).IsEqual(AbilitySlot.Support);
+        AssertThat(_nav.PlacementController.IsPlacing || _input.LiveBuildKeys.IsBuilding).IsFalse();
     }
 
     /// <summary>A match against a Bot that does nothing, with the test Hero out on open ground and selected.</summary>
@@ -216,7 +222,7 @@ public sealed class CastTargetInputTests
 
     private Node3D[] Targets() => _input.Aim is var (hero, ability) ? [.. _input.TargetsOf(hero, ability)] : [];
 
-    private void Press(Key key) => _input.HandleHotkey(key, addHeld: false, _match);
+    private void Press(GameAction key) => _input.HandleHotkey(key, addHeld: false, _match);
 
     private void Refresh() => _panel.Refresh(_input.Selection, _match.GetSide(SideId.Cyan), _match);
 }

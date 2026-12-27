@@ -105,6 +105,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
         MakeRoomForMarket();
+        MakeRoomForInputMode();
         MakeRoomForRivals();
         MakeRoomForDeals();
         MakeRoomForEffects();
@@ -296,7 +297,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
-            _boundInput.BuildPageOpened -= _buildBar.ShowPage;
+            UnbindInputMode();
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
@@ -309,7 +310,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;
             _boundInput.SelectionBoxHidden += HideSelectionBox;
-            _boundInput.BuildPageOpened += _buildBar.ShowPage;
+            BindInputMode();
             _boundInput.OrderRefused += RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
             BindSelection(_boundInput.Selection);
@@ -496,6 +497,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
             UnbindHero();
+            UnbindInputMode();
         }
 
         if (_placementController != null)

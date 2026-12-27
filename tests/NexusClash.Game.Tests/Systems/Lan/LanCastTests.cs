@@ -57,7 +57,7 @@ public sealed class LanCastTests
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         input.HandleHotkey(Key.H, addHeld: false, guest);
 
-        input.HandleHotkey(Key.X, addHeld: false, guest);
+        input.HandleHotkey(GameActions.HeroSecondCombat, addHeld: false, guest);
         AssertThat(guest.TryGetUnit(enemy, out Unit? drawn)).IsTrue();
         input.ConfirmAim(drawn, Vector3.Zero, Vector2.Zero);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
@@ -65,8 +65,8 @@ public sealed class LanCastTests
         AssertThat((onEnemy.Slot, onEnemy.Target)).IsEqual((AbilitySlot.SecondCombat, enemy));
 
         received = null;
-        input.HandleHotkey(Key.C, addHeld: false, guest);
-        input.HandleHotkey(Key.Key2, addHeld: false, guest);
+        input.HandleHotkey(GameActions.HeroSupport, addHeld: false, guest);
+        input.HandleHotkey(GameActions.OfChoice(2)!, addHeld: false, guest);
         AssertThat(guest.TryGetUnit(hero, out Unit? caster)).IsTrue();
         input.ConfirmAim(null, caster!.GlobalPosition + new Vector3(4f, 0f, 0f), Vector2.Zero);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();

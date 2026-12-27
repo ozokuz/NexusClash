@@ -7,7 +7,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Command group hotkeys: a group's key recalls it, saves it with <see cref="GameActions.AttackMoveModifier"/> held and adds to it with <see cref="GameActions.AddModifier"/>.
-/// The same keys pick buildings right after that of the build menu (see HandleHotkey).
+/// The same keys pick buildings in building mode (see HandleHotkey).
 /// </summary>
 public sealed partial class HumanPlayerInput
 {

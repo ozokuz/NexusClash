@@ -89,9 +89,9 @@ public sealed class ControlBindingsTests
 
             foreach ((InputEvent press, bool works) in new (InputEvent, bool)[]
             {
-                (new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true }, false),
+                (new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = true }, false),
                 // Another layout: the place counts, not the letter.
-                (new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.F9, Pressed = true }, true),
+                (new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.F9, Pressed = true }, true),
                 (new InputEventKey { Keycode = Key.F9, Pressed = true }, true),
                 (new InputEventMouseButton { ButtonIndex = MouseButton.Xbutton1, Pressed = true }, true),
             })
@@ -102,11 +102,12 @@ public sealed class ControlBindingsTests
             }
 
             RtsCameraController camera = nav.Arena.CameraController;
-            bindings.Set(GameActions.RotateDrag, [MouseButton.Xbutton2]);
-            foreach ((MouseButtonMask held, bool works) in new[] { (MouseButtonMask.Middle, false), (MouseButtonMask.MbXbutton2, true) })
+            bindings.Set(GameActions.DragCamera, [MouseButton.Xbutton2]);
+            foreach ((MouseButton held, bool works) in new[] { (MouseButton.Middle, false), (MouseButton.Xbutton2, true) })
             {
                 float before = camera.HeadingDegrees;
-                camera._UnhandledInput(new InputEventMouseMotion { Relative = new Vector2(40f, 0f), ButtonMask = held });
+                camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = held, Pressed = true });
+                camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
                 AssertThat(!Mathf.IsEqualApprox(camera.HeadingDegrees, before)).IsEqual(works);
             }
 
@@ -137,8 +138,8 @@ public sealed class ControlBindingsTests
     {
         const string section = "bindings";
         using ConfigFile file = new();
-        file.SetValue(section, GameActions.Bid.Id, new[] { "Q", "Escape", "nonsense" });
-        file.SetValue(section, GameActions.ShowFlow.Id, new[] { "Q", "F9" });
+        file.SetValue(section, GameActions.Bid.Id, new[] { "A", "Escape", "nonsense" });
+        file.SetValue(section, GameActions.ShowFlow.Id, new[] { "A", "F9" });
         file.SetValue(section, GameActions.SelectHero.Id, 7);
         file.SetValue(section, GameActions.FindIdleUnits.Id, Array.Empty<string>());
 
@@ -146,7 +147,7 @@ public sealed class ControlBindingsTests
         bindings.ReadFrom(file, section);
 
         // Of two choices the first in the table has it.
-        AssertThat(bindings.Of(GameActions.Bid).Single() == Key.Q).IsTrue();
+        AssertThat(bindings.Of(GameActions.Bid).Single() == Key.A).IsTrue();
         AssertThat(bindings.Of(GameActions.ShowFlow).Single() == Key.F9).IsTrue();
         AssertThat(bindings.Of(GameActions.SelectCombatUnits).Count).IsEqual(0);
         AssertThat(bindings.IsDefault(GameActions.SelectHero)).IsTrue();

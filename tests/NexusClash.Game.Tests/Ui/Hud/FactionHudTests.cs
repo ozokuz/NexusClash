@@ -80,15 +80,14 @@ public sealed class FactionHudTests
         BuildBarView bar = nav.Hud!.BuildBar;
 
         AssertThat(bar.Cards.Select(card => card.Type).ToArray()).IsEqual(SecondFaction.Buildings);
-        AssertThat(bar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4" });
 
-        input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+        input.HandleHotkey(GameActions.BuildingMode, addHeld: false, match);
+        AssertThat(bar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4" });
         input.HandleHotkey(Key.Key4, addHeld: false, match);
         AssertThat(nav.Arena.PlacementController.IsPlacing).IsTrue();
         AssertThat(nav.Arena.PlacementController.ActiveBuildingType == SecondFaction.Workshop).IsTrue();
         nav.Arena.PlacementController.CancelPlacement();
 
-        input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
         input.HandleHotkey(Key.Key5, addHeld: false, match);
         AssertThat(nav.Arena.PlacementController.IsPlacing).IsFalse();
     }
@@ -108,11 +107,11 @@ public sealed class FactionHudTests
         ProductionBuildingPanelView panel = view.FactoryPanel;
 
         AssertThat(panel.QueueButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { SecondFaction.Hauler });
-        AssertThat(panel.QueueButtons[0].Button.Badge!.Key).IsEqual("Z");
-        AssertThat(panel.RingTooltip()!.Body).IsEqual("Queue a unit with Z.");
+        AssertThat(panel.QueueButtons[0].Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueWorker));
+        AssertThat(panel.RingTooltip()!.Body).IsEqual($"Queue a unit with {ControlBindings.Current.Label(GameActions.QueueWorker)}.");
 
-        AssertThat(input.HandleHotkey(Key.X, addHeld: false, match)).IsFalse();
-        AssertThat(input.HandleHotkey(Key.Z, addHeld: false, match)).IsTrue();
+        AssertThat(input.HandleHotkey(GameActions.QueueCombatUnit, addHeld: false, match)).IsFalse();
+        AssertThat(input.HandleHotkey(GameActions.QueueWorker, addHeld: false, match)).IsTrue();
         match.RunTicks(1);
         AssertThat(workshop.ProductionBuilding!.ActiveUnit).IsEqual(SecondFaction.Hauler);
     }
@@ -148,6 +147,7 @@ public sealed class FactionHudTests
             .IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage, HeroIds.Maren, HeroIds.Ysolde });
         AssertThat(bar.IsShown(ShippedGoods.Mana)).IsTrue();
         AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
+        nav.PlayerInput.ToggleBuildingMode();
         AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-" });
     }
 

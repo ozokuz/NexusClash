@@ -14,6 +14,7 @@ theme_type_variation = &"BodyLabel"
 text = "Keep"
 
 [node name="Amount" type="LineEdit" parent="."]
+focus_behavior_recursive = 2
 custom_minimum_size = Vector2(52, 26)
 layout_mode = 2
 theme_type_variation = &"MarketLineEdit"
@@ -28,6 +29,7 @@ theme_type_variation = &"BodyLabel"
 text = "and sell the rest above"
 
 [node name="Price" type="LineEdit" parent="."]
+focus_behavior_recursive = 2
 custom_minimum_size = Vector2(62, 26)
 layout_mode = 2
 theme_type_variation = &"MarketLineEdit"

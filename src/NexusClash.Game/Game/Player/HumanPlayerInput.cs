@@ -118,6 +118,7 @@ public sealed partial class HumanPlayerInput : Node
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
         KeepSchemeWhileItIsHeld();
+        KeepBuildingWhileItIsPossible();
         ShowAimCursor();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
@@ -181,17 +182,17 @@ public sealed partial class HumanPlayerInput : Node
 
         if (@event is InputEventMouseButton mouseButton)
         {
-            if (mouseButton.Pressed)
-            {
-                _isBuildMenuArmed = false;
-            }
-
             if (mouseButton.ButtonIndex == MouseButton.Left)
             {
                 HandleLeftMouseButton(mouseButton.Pressed, mouseButton.Position, isAdding);
             }
             else if (mouseButton.ButtonIndex == MouseButton.Right && mouseButton.Pressed)
             {
+                if (!_selection.CanTakeOrders && CloseBuildPage())
+                {
+                    return;
+                }
+
                 HandleRightMouseClick(mouseButton.Position, isAdding, keys.IsHeld(GameActions.OtherOrderModifier, @event), isAttackMoving);
             }
             return;
@@ -217,21 +218,21 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
-        // Before all else, and it ends nothing: a building stays in hand, and the build menu open.
+        // Before all else, and it ends nothing: a building stays in hand.
         ControlBindings keys = ControlBindings.Current;
         if (keys.Has(GameActions.Bid, press))
         {
             return Bid(match);
         }
 
-        if (ChoosingAbility != null && keys.IndexIn(GameActions.CommandGroups, press) is int choice and > 0)
+        if (ChoosingAbility != null && keys.IndexIn(GameActions.CommandGroups, press) is int choice and >= 0)
         {
             return Choose(choice);
         }
 
-        if (IsForBuildMenu(press, match, out bool isUsed))
+        if (LiveBuildKeys.IsBuilding && keys.IndexIn(GameActions.PickBuilding, press) is int building and >= 0)
         {
-            return isUsed;
+            return PickFromBuildBar(building, match);
         }
 
         if (_placementController is { IsPlacing: true } && keys.Has(GameActions.RotatePlacement, press))
@@ -264,13 +265,13 @@ public sealed partial class HumanPlayerInput : Node
             }
         }
 
-        return keys.Has(GameActions.BuildMenu, press) ? ArmBuildMenu()
+        return keys.Has(GameActions.BuildingMode, press) ? ToggleBuildingMode()
             : keys.Has(GameActions.SelectHero, press) ? SelectHero(addHeld, match)
             : keys.Has(GameActions.SelectCombatUnits, press) ? SelectAllCombatUnits(addHeld, match)
             : keys.Has(GameActions.RearmCombatUnits, press) ? RearmSelectedCombatUnits(match, addHeld)
             : keys.Has(GameActions.ToggleAutoRearm, press) ? ToggleAutoRearmOnSelection()
             : keys.Has(GameActions.FindIdleUnits, press) ? (addHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match))
-            : keys.IndexIn(GameActions.CommandGroups, press) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
+            : !BuildKeys.IsBuilding && keys.IndexIn(GameActions.CommandGroups, press) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
     }
 
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool addHeld)

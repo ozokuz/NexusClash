@@ -141,7 +141,7 @@ public sealed class CommandGroupsTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task BThenDigitPicksBuildingAndBareDigitDoesNot()
+    public async Task TheDigitsAreCommandGroupsInCombatModeAndBuildingsInBuildingMode()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "CommandGroupsRoot" };
@@ -154,21 +154,28 @@ public sealed class CommandGroupsTests
             HumanPlayerInput input = arena.PlayerInput;
             BuildingPlacementController placement = arena.PlacementController;
 
-            AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, match)).IsFalse();
+            input.Selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+            input.HandleHotkey(Key.Key1, addHeld: false, match, attackMoveHeld: true);
+            input.Selection.Clear();
+            AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, match)).IsTrue();
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(1);
             AssertThat(placement.IsPlacing).IsFalse();
 
-            AssertThat(input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match)).IsTrue();
+            // Another key in between changes nothing, and the mode outlasts what is placed.
+            input.HandleHotkey(GameActions.BuildingMode, addHeld: false, match);
+            input.Selection.Clear();
+            input.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, match);
+            AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, match)).IsTrue();
+            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingCatalog.Default.Buildable[0]);
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(0);
+            placement.CancelPlacement();
+            AssertThat(input.HandleHotkey(Key.Key2, addHeld: false, match)).IsTrue();
+
+            // Leaving it puts the building back.
+            input.HandleHotkey(GameActions.BuildingMode, addHeld: false, match);
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, match)).IsTrue();
-            AssertThat(placement.IsPlacing).IsTrue();
-            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingCatalog.Default.Buildable[0]);
-
-            // B only arms the next key: another key in between drops it.
-            placement.CancelPlacement();
-            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
-            input.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, match);
-            AssertThat(input.HandleHotkey(Key.Key2, addHeld: false, match)).IsFalse();
-            AssertThat(placement.IsPlacing).IsFalse();
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(1);
         }
         finally
         {

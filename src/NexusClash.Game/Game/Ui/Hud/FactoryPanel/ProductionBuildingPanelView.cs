@@ -327,7 +327,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         return new TooltipContent { Title = "Idle", Body = IdleHint() };
     }
 
-    /// <summary>"Queue a unit with Z or X.", naming the keys of the Units this factory makes.</summary>
+    /// <summary>"Queue a unit with Q or W.", naming the keys of the Units this factory makes.</summary>
     private string IdleHint()
     {
         string[] keys = [.. GameActions.QueueUnit.Take(_shownProduced.Count).Select(ControlBindings.Current.Label).Where(key => key.Length > 0)];

@@ -107,7 +107,8 @@ public sealed class MatchSeatsInMatchTests
         HumanPlayerInput input = nav.PlayerInput;
 
         AssertThat(input.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, match)).IsFalse();
-        AssertThat(input.HandleHotkey(Key.Key1, addHeld: false, match)).IsFalse();
+        AssertThat(input.HandleHotkey(GameActions.BuildingMode, addHeld: false, match)).IsFalse();
+        AssertThat(input.BuildKeys.IsBuilding).IsFalse();
         AssertThat(nav.PlacementController.IsPlacing).IsFalse();
         nav.PlacementController.BeginPlacement(BuildingIds.WoodStation);
         AssertThat(nav.PlacementController.IsPlacing).IsFalse();

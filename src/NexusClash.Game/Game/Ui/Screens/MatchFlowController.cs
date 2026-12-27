@@ -271,7 +271,7 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        if (_currentScreen == MatchFlowScreen.Playing && _playerInput?.CancelAim() == true)
+        if (_currentScreen == MatchFlowScreen.Playing && _playerInput?.StepBack() == true)
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             return;

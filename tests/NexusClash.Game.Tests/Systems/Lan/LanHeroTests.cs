@@ -74,7 +74,7 @@ public sealed class LanHeroTests
         input.HandleHotkey(Key.H, addHeld: false, guest);
         AssertThat(input.Selection.SelectedUnits.Single().Id).IsEqual(hero);
 
-        input.HandleHotkey(Key.X, addHeld: false, guest);
+        input.HandleHotkey(GameActions.HeroSecondCombat, addHeld: false, guest);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.CastAbility);
         AssertThat((AbilitySlot)received.Value).IsEqual(AbilitySlot.SecondCombat);
@@ -191,7 +191,7 @@ public sealed class LanHeroTests
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         input.HandleHotkey(Key.H, addHeld: false, guest);
-        input.HandleHotkey(Key.C, addHeld: false, guest);
+        input.HandleHotkey(GameActions.HeroSupport, addHeld: false, guest);
         panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
         RuleDefinition rule = guest.Config!.GetRule(SideId.Orange, OathsRecord.Rule)!;
         AssertThat(panel.ChoiceButtons.Select(button => button.Text).ToArray()).IsEqual(offers.Skip(1).Select(oath => rule.SubjectOf(oath)!.DisplayName).ToArray());
@@ -321,8 +321,8 @@ public sealed class LanHeroTests
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         nav.PlayerInput.HandleHotkey(Key.H, addHeld: false, guest);
-        nav.PlayerInput.HandleHotkey(Key.X, addHeld: false, guest);
-        nav.PlayerInput.HandleHotkey(Key.Key2, addHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(GameActions.HeroSecondCombat, addHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(GameActions.OfChoice(2)!, addHeld: false, guest);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat((received!.Slot, received.Choice)).IsEqual((AbilitySlot.SecondCombat, 2));
         AssertThat(panel.ChoiceButtons.Count).IsEqual(0);

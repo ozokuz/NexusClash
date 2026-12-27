@@ -6,17 +6,16 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Player;
 
 /// <summary>
-/// The 55° perspective RTS camera: 50° FOV, WASD/Arrows + edge pan, scroll zoom 14..56 m starting
-/// at 30 m, Space to center once on the selection, or on the local HQ when nothing is selected (the Map centre for a Spectator). It aims at a point on the base ground level, so it
+/// The 55° perspective RTS camera: 50° FOV, panned by keys, the screen edges or dragging the ground, zoom 14..56 m starting
+/// at 30 m, and centered on the selection, or on the local HQ when nothing is selected (the Map centre for a Spectator). It aims at a point on the base ground level, so it
 /// keeps its height over Cliffs and only zoom moves it up or down. The player turns it around that
-/// point by dragging with the middle mouse button or holding comma/period, and Home turns it back to
-/// the <see cref="StartHeading"/>. Panning follows the current heading.
+/// point by keys or by scrolling while dragging, and back to the <see cref="StartHeading"/>. Panning follows the current heading.
+/// What moves it is in <see cref="GameActions"/>.
 /// </summary>
 public sealed partial class RtsCameraController : Camera3D
 {
     [Export] private float _pitchDegrees = 55f;
     [Export] private float _rotateSpeedDegrees = 120f;
-    [Export] private float _dragRotateDegreesPerPixel = 0.3f;
     [Export] private float _fieldOfView = 50f;
 
     [Export] private float _panSpeed = 32f;
@@ -37,7 +36,6 @@ public sealed partial class RtsCameraController : Camera3D
     private float _currentZoomDistance;
     private float _startHeadingDegrees = StartHeading.Fallback;
     private float _headingDegrees = StartHeading.Fallback;
-    private bool _wasCenterHeld;
 
     public float PitchDegrees => _pitchDegrees;
     /// <summary>The way the camera faces now, in compass degrees (0° along +Z, 90° along +X).</summary>
@@ -98,28 +96,21 @@ public sealed partial class RtsCameraController : Camera3D
         float dt = (float)delta;
         HandlePan(dt);
         HandleRotate(dt);
-        HandleCenterOnHq();
+        HandleCenter();
+        HandleDrag();
         ApplyTransform();
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
         ControlBindings keys = ControlBindings.Current;
-        if (@event is InputEventMouseMotion motion)
+        if (keys.IsPress(GameActions.DragCamera, @event))
         {
-            if (keys.IsHeld(GameActions.RotateDrag, motion))
-            {
-                // Dragging right turns the view right, like looking around.
-                ApplyRotationDelta(-motion.Relative.X * _dragRotateDegreesPerPixel);
-            }
+            BeginDrag(@event);
         }
-        else if (keys.IsPress(GameActions.ZoomIn, @event, orRepeats: true))
+        else if (ZoomStepsOf(@event) is float steps and not 0f)
         {
-            ApplyZoomDelta(1f);
-        }
-        else if (keys.IsPress(GameActions.ZoomOut, @event, orRepeats: true))
-        {
-            ApplyZoomDelta(-1f);
+            ZoomOrTurn(steps);
         }
         else if (!IsKeyboardTaken && keys.IsPress(GameActions.ResetHeading, @event))
         {
@@ -134,6 +125,8 @@ public sealed partial class RtsCameraController : Camera3D
 
     public void CenterOn(Vector3 worldPosition)
     {
+        // The view goes elsewhere: a drag goes on from the ground that is under the cursor there.
+        _grabbedPoint = null;
         _focusPoint = ClampFocus(new Vector3(worldPosition.X, 0f, worldPosition.Z));
         ApplyTransform();
     }
@@ -257,6 +250,12 @@ public sealed partial class RtsCameraController : Camera3D
 
     private void HandlePan(float deltaTime)
     {
+        // The hand on the ground, or what is followed, says where the view is.
+        if (IsDragging || IsFollowing)
+        {
+            return;
+        }
+
         ControlBindings keys = ControlBindings.Current;
         Vector2 panInput = IsKeyboardTaken ? Vector2.Zero
             : new Vector2(keys.Axis(GameActions.PanLeft, GameActions.PanRight), keys.Axis(GameActions.PanDown, GameActions.PanUp));
@@ -291,18 +290,6 @@ public sealed partial class RtsCameraController : Camera3D
         {
             ApplyRotationDelta(turn * _rotateSpeedDegrees * deltaTime);
         }
-    }
-
-    private void HandleCenterOnHq()
-    {
-        // Asked for each frame, as a HUD button that was clicked last has the focus and keeps the event of Space to itself.
-        bool isHeld = ControlBindings.Current.IsHeld(GameActions.CenterCamera);
-        if (isHeld && !_wasCenterHeld && !IsKeyboardTaken)
-        {
-            CenterOnSelectionOrHq();
-        }
-
-        _wasCenterHeld = isHeld;
     }
 
     /// <summary>Clamps to the pan bounds and puts the focus on the base ground level, whatever the terrain there.</summary>
