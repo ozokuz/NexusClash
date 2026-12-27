@@ -191,6 +191,7 @@ public sealed partial class BindingPrompt : Panel
         _heading.Text = heading;
         _detail.Text = detail;
         _reason.Text = string.Empty;
+        _reason.Visible = _isListening;
         _takeButton.Visible = !_isListening;
         _cancelButton.Text = _isListening ? "Cancel (Esc)" : "Cancel";
         _cancelButton.FocusMode = _isListening ? FocusModeEnum.None : FocusModeEnum.All;

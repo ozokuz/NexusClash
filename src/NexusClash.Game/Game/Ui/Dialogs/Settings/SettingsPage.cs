@@ -8,12 +8,14 @@ namespace NexusClash.Ui.Dialogs.Settings;
 
 /// <summary>
 /// The rows of one tab of the Settings screen, under their headings. Rows with details fold open, a search leaves only what it finds, and the keyboard is led
-/// from one row to the next. What is folded is made once it shows, as the abilities of all Heroes are many.
+/// from one row to the next. Rows are made once they show, and those below the first screenful over the next frames: all at once they would take a third of a second.
 /// </summary>
 public sealed partial class SettingsPage : VBoxContainer
 {
     private const string HeadingScene = "res://Game/Ui/Dialogs/Settings/settings_heading.tscn";
     private const int PageStep = 6;
+    private const int RowsAtOnce = 10;
+    private const int RowsEachFrame = 4;
 
     private readonly List<Entry> _entries = [];
     private Action<Action> _change = null!;
@@ -23,11 +25,28 @@ public sealed partial class SettingsPage : VBoxContainer
     /// <summary>Raised when other rows show than before.</summary>
     public event Action? Arranged;
 
-    /// <summary>Every row made so far, from top to bottom.</summary>
-    public IReadOnlyList<SettingsLine> Lines => [.. _entries.Select(entry => entry.Line).OfType<SettingsLine>()];
+    /// <summary>Every row that has shown so far, from top to bottom, without waiting for any.</summary>
+    public IReadOnlyList<SettingsLine> Lines
+    {
+        get
+        {
+            MakeRows(_entries.Count);
+            return [.. _entries.Select(entry => entry.Line).OfType<SettingsLine>()];
+        }
+    }
 
-    /// <summary>The rows that show now, from top to bottom.</summary>
-    public IReadOnlyList<SettingsLine> ShownLines => [.. _entries.Where(entry => entry.IsShown).Select(entry => entry.Line!)];
+    /// <summary>The rows that show now, from top to bottom, without waiting for any.</summary>
+    public IReadOnlyList<SettingsLine> ShownLines
+    {
+        get
+        {
+            MakeRows(_entries.Count);
+            return [.. MadeAndShown];
+        }
+    }
+
+    /// <summary>Whether the search finds nothing.</summary>
+    public bool IsEmpty => !_entries.Any(entry => entry.IsShown);
 
     public bool IsFilled => _entries.Count > 0;
 
@@ -44,6 +63,10 @@ public sealed partial class SettingsPage : VBoxContainer
             Arrange();
         }
     }
+
+    private IEnumerable<SettingsLine> MadeAndShown => _entries.Where(entry => entry.IsShown).Select(entry => entry.Line).OfType<SettingsLine>();
+
+    public override void _Process(double delta) => MakeRows(RowsEachFrame);
 
     /// <param name="change">Runs each change the player makes.</param>
     /// <param name="prompt">Changes keys.</param>
@@ -62,9 +85,9 @@ public sealed partial class SettingsPage : VBoxContainer
     /// <summary>Shows what is set now.</summary>
     public void Refresh()
     {
-        foreach (Entry entry in _entries.Where(entry => entry.IsShown))
+        foreach (SettingsLine line in MadeAndShown)
         {
-            entry.Line!.Refresh();
+            line.Refresh();
         }
     }
 
@@ -79,7 +102,7 @@ public sealed partial class SettingsPage : VBoxContainer
     /// <summary>Leads the arrows from <paramref name="above"/> through the rows to <paramref name="below"/>. Gives the last stop before that.</summary>
     public Control LinkFocus(Control above, Control below)
     {
-        SettingsLine[] lines = [.. ShownLines.Where(line => line.Stops.Count > 0)];
+        SettingsLine[] lines = [.. MadeAndShown.Where(line => line.Stops.Count > 0)];
         for (int i = 0; i < lines.Length; i++)
         {
             Control before = i == 0 ? above : lines[i - 1].Control;
@@ -100,10 +123,13 @@ public sealed partial class SettingsPage : VBoxContainer
         return last;
     }
 
+    /// <summary>The row that <paramref name="control"/> is on; null when it is on none.</summary>
+    public SettingsLine? RowWith(Control control) => MadeAndShown.FirstOrDefault(line => line.IsAncestorOf(control));
+
     /// <summary>Takes the keyboard some rows down, or up when <paramref name="direction"/> is -1. False when it is on none of them.</summary>
     public bool TurnPage(int direction)
     {
-        SettingsLine[] lines = [.. ShownLines.Where(line => line.Stops.Count > 0)];
+        SettingsLine[] lines = [.. MadeAndShown.Where(line => line.Stops.Count > 0)];
         int at = Array.FindIndex(lines, line => line.Stops.Any(stop => stop.HasFocus()));
         if (at >= 0)
         {
@@ -153,9 +179,34 @@ public sealed partial class SettingsPage : VBoxContainer
             }
         }
 
+        PlaceRows(RowsAtOnce);
+        Refresh();
+    }
+
+    /// <summary>Makes up to <paramref name="most"/> of the rows that show but are still to be made.</summary>
+    private void MakeRows(int most)
+    {
+        if (_entries.Any(entry => entry.IsToBeMade))
+        {
+            PlaceRows(most);
+        }
+        else
+        {
+            SetProcess(false);
+        }
+    }
+
+    /// <summary>Puts the rows that show under their headings, after making up to <paramref name="mostNew"/> that are missing.</summary>
+    private void PlaceRows(int mostNew)
+    {
+        foreach (Entry entry in _entries.Where(entry => entry.IsToBeMade).Take(mostNew).ToList())
+        {
+            entry.Line = Make(entry);
+        }
+
         foreach (IGrouping<Label, Entry> group in _entries.Where(entry => entry.Heading != null).GroupBy(entry => entry.Heading!))
         {
-            group.Key.Visible = group.Any(entry => entry.IsShown);
+            group.Key.Visible = group.Any(entry => entry.IsShown && entry.Line != null);
         }
 
         int next = 0;
@@ -168,11 +219,6 @@ public sealed partial class SettingsPage : VBoxContainer
                 MoveChild(heading, next++);
             }
 
-            if (entry.IsShown && entry.Line == null)
-            {
-                entry.Line = Make(entry);
-            }
-
             if (entry.Line is SettingsLine line)
             {
                 MoveChild(line, next++);
@@ -180,7 +226,7 @@ public sealed partial class SettingsPage : VBoxContainer
             }
         }
 
-        Refresh();
+        SetProcess(_entries.Any(entry => entry.IsToBeMade));
         Arranged?.Invoke();
     }
 
@@ -217,5 +263,6 @@ public sealed partial class SettingsPage : VBoxContainer
         public bool IsUnfolded { get; set; }
         public bool IsFound { get; set; }
         public bool IsShown { get; set; }
+        public bool IsToBeMade => IsShown && Line == null;
     }
 }

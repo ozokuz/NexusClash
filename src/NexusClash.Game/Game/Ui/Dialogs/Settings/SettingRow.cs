@@ -9,8 +9,7 @@ namespace NexusClash.Ui.Dialogs.Settings;
 
 /// <summary>
 /// One row of the Settings screen, authored in setting_row.tscn: a label with a note, one of four controls, the value and a button back to the default,
-/// and before them one that folds its details open.
-/// Which control it shows follows from its <see cref="SettingRowDefinition"/>.
+/// and before them one that folds its details open. Which control it shows follows from its <see cref="SettingRowDefinition"/>.
 /// </summary>
 public sealed partial class SettingRow : SettingsLine
 {
@@ -37,6 +36,7 @@ public sealed partial class SettingRow : SettingsLine
     private bool _isDragging;
 
     public GameSetting? Setting => _definition.Setting;
+
     /// <summary>Raised when the player folds the details open or shut; the page does it.</summary>
     public event Action? FoldPressed;
 
@@ -108,6 +108,12 @@ public sealed partial class SettingRow : SettingsLine
     public override void Refresh()
     {
         bool isEnabled = _definition.IsEnabled();
+        if (!isEnabled && Setter.HasFocus())
+        {
+            // A button that did all it can loses the keyboard, which goes on from here.
+            (_fold.Visible ? _fold : Setter.FindValidFocusNeighbor(Side.Bottom))?.GrabFocus();
+        }
+
         Setter.FocusMode = isEnabled ? FocusModeEnum.All : FocusModeEnum.None;
         switch (_definition)
         {

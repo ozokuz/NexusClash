@@ -98,6 +98,7 @@ public sealed partial class SettingsPanel : CanvasLayer
 
     public override void _Ready()
     {
+        GetViewport().GuiFocusChanged += ScrollToRow;
         _keepPrompt.Answered += EndTrial;
         _bindingPrompt.Opened += () => LetKeyboardIn(false);
         _bindingPrompt.Closed += (row, place) =>
@@ -116,6 +117,11 @@ public sealed partial class SettingsPanel : CanvasLayer
 
     public override void _ExitTree()
     {
+        if (IsNodeReady())
+        {
+            GetViewport().GuiFocusChanged -= ScrollToRow;
+        }
+
         if (_settings != null)
         {
             _settings.Changed -= Refresh;
@@ -279,7 +285,7 @@ public sealed partial class SettingsPanel : CanvasLayer
     private void LetKeyboardIn(bool isFree) =>
         _center.FocusBehaviorRecursive = isFree ? Control.FocusBehaviorRecursiveEnum.Inherited : Control.FocusBehaviorRecursiveEnum.Disabled;
 
-    /// <summary>Page up and down on a long page, and Escape in the search, which first empties it. False for anything else.</summary>
+    /// <summary>Page up and down on a long page, and what leaves the search. False for anything else.</summary>
     private bool HandlePageKey(InputEvent input)
     {
         int turn = input.IsActionPressed("ui_page_down", allowEcho: true) ? 1 : input.IsActionPressed("ui_page_up", allowEcho: true) ? -1 : 0;
@@ -288,12 +294,33 @@ public sealed partial class SettingsPanel : CanvasLayer
             return PageOf(Tab).TurnPage(turn);
         }
 
-        if (!_search.HasFocus() || _search.Text.Length == 0 || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+        if (!_search.HasFocus())
         {
             return false;
         }
 
-        SearchFor(string.Empty);
+        // The field would keep all of these to itself while the player types.
+        if (input.IsActionPressed("ui_down") || input.IsActionPressed("ui_text_submit"))
+        {
+            _search.FindValidFocusNeighbor(Side.Bottom)?.GrabFocus();
+        }
+        else if (input.IsActionPressed("ui_up"))
+        {
+            TabButton(Tab).GrabFocus();
+        }
+        else if (input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+        {
+            return false;
+        }
+        else if (_search.Text.Length > 0)
+        {
+            SearchFor(string.Empty);
+        }
+        else
+        {
+            Close();
+        }
+
         return true;
     }
 
@@ -310,7 +337,7 @@ public sealed partial class SettingsPanel : CanvasLayer
             page.Search = text;
         }
 
-        _nothingFound.Visible = page.ShownLines.Count == 0;
+        _nothingFound.Visible = page.IsEmpty;
     }
 
     private void EndTrial(bool keeps)
@@ -360,6 +387,15 @@ public sealed partial class SettingsPanel : CanvasLayer
         Stay(_resetTabButton, Side.Bottom);
     }
 
+    /// <summary>Brings the whole row that has the keyboard into view, where the container by itself would only show the button.</summary>
+    private void ScrollToRow(Control focused)
+    {
+        if (PageOf(Tab).RowWith(focused) is SettingsLine row)
+        {
+            _scroll.EnsureControlVisible(row);
+        }
+    }
+
     private static void Stay(Control control, Side side) => SettingsPage.Lead(control, side, control);
 
     /// <summary>The same size for every tab, or what the screen leaves. Connected to the screen's resizes.</summary>
@@ -389,6 +425,9 @@ public sealed partial class SettingsPanel : CanvasLayer
             _doneButton.GrabFocus();
         }
     }
+
+    /// <summary>Whoever comes by keyboard types at once.</summary>
+    private void OnSearchFocused() => _search.Edit();
 
     private void OnSearchChanged(string text)
     {

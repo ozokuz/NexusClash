@@ -149,7 +149,6 @@ clear_button_enabled = true
 [node name="Scroll" type="ScrollContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
 layout_mode = 2
 size_flags_vertical = 3
-follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 4
 
@@ -319,6 +318,7 @@ visible = false
 layout_mode = 1
 
 [connection signal="resized" from="SettingsScreen" to="." method="FitCardToScreen"]
+[connection signal="focus_entered" from="SettingsScreen/Center/Card/Margin/Content/SearchRow/Search" to="." method="OnSearchFocused"]
 [connection signal="text_changed" from="SettingsScreen/Center/Card/Margin/Content/SearchRow/Search" to="." method="OnSearchChanged"]
 [connection signal="gui_input" from="SettingsScreen/Backdrop" to="." method="OnBackdropGuiInput"]
 [connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/Buttons/ResetTabButton" to="." method="OnResetTabPressed"]
