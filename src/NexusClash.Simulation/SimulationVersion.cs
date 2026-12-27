@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 160;
+    public const int Current = 162;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -158,5 +158,7 @@ public static class SimulationVersion
         "158: Glades are put together from a Centre, the ground around it, a Prize, a Twist and who moved in, by rules the page of Glades gives; Factions have Choices of their own, books can be read, and Covers can close again (#210)",
         "159: Match settings say which kinds of Map event come and how dangerous Glades may be (#215)",
         "160: Bots use the Relics they hold, fetch one again whose carrier died, build on emptied Glades and carry home what is made there, reckon with who moved in, a Prize that is gone, a Cover that closes and a twin once they know of them, cut their way out, share a Choice, jam the machine and freeze a price (#214)",
+        "161: the people that lives nearest to a Glade with good neighbours likes whoever is gentle there more, and whoever is rude less (#215)",
+        "162: small and large prizes change what every Map event brings; when nobody helps, no event and no gift comes for a while; every building that burns or shines offends the Moth Abbey, and robbing a king offends every people; a Storm out of a Glade waits its turn, a Glade never destroys an HQ, the Empty Court takes back all of it, and a careful Side may build a Ruin instead of a second Choice; no Road Eater comes in 1v1; Bots help at events by what they see, and looks of Glades, surveys and the story have streams of their own (#134)",
     ];
 }
