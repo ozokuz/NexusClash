@@ -127,7 +127,7 @@ public sealed partial class Match
     private void FollowTwin(GladeState glade, GladeState twin)
     {
         SideId there = glade.IsOver ? SideId.Neutral : WhoIsIn(glade);
-        if (there == SideId.Neutral)
+        if (there == SideId.Neutral || IsOutOfPlay(there))
         {
             return;
         }
@@ -149,6 +149,8 @@ public sealed partial class Match
             {
                 return;
             }
+
+            DropGoneChoices(glade);
         }
     }
 
@@ -240,8 +242,37 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True once somebody dealt with what moved into <paramref name="glade"/>, or nothing did.</summary>
-    internal bool IsRidOfTenant(GladeState glade) => WholeOf(glade) is not { Tenant: not null } whole || glade.Answers.Exists(answer => whole.IsTenants(answer.Choice));
+    /// <summary>True once somebody dealt with what moved into <paramref name="glade"/>, any answer drove it off, or nothing did.</summary>
+    internal bool IsRidOfTenant(GladeState glade) => IsRidOfTenant(glade, glade.Answers.Count);
+
+    /// <summary>The same after the first <paramref name="answers"/> answers.</summary>
+    private bool IsRidOfTenant(GladeState glade, int answers) =>
+        WholeOf(glade) is not { Tenant: GladeTenantRecord tenant } whole || (answers > 0 && (tenant.GoesWithAnyAnswer || glade.Answers.Take(answers).Any(answer => whole.IsTenants(answer.Choice))));
+
+    /// <summary>What moved into <paramref name="glade"/> has just gone, so all work there is quicker. Every bar stays as full as it was: what is left of it still has to be paid.</summary>
+    private void KeepBarsAsFull(GladeState glade)
+    {
+        WholeGlade whole = WholeOf(glade);
+        foreach (GladeCamp camp in glade.Camps)
+        {
+            // Whoever waits for the clock of a Glade that sleeps wasn't slowed down.
+            if (whole.Content.Find(camp.Choice) is GladeChoiceRecord choice && !(choice.HoldsToClock && glade.IsAsleep))
+            {
+                camp.Work = Quicker(camp.Work, choice);
+            }
+        }
+
+        for (int i = 0; i < glade.Forces.Count; i++)
+        {
+            glade.Forces[i] = glade.Forces[i] with { Work = Quicker(glade.Forces[i].Work, whole.Content.Find(glade.Forces[i].Choice)!) };
+        }
+
+        int Quicker(int work, GladeChoiceRecord choice)
+        {
+            int slow = choice.Seconds * whole.Tenant!.TimePercent / 100;
+            return whole.IsTenants(choice.Id) || slow <= choice.Seconds ? work : (int)((((long)work * choice.Seconds) + slow - 1) / slow);
+        }
+    }
 
     /// <summary>How long a crew takes for <paramref name="choice"/> in <paramref name="glade"/>, in seconds, with what else lives there.</summary>
     internal int SecondsOf(GladeState glade, GladeChoiceRecord choice) =>
@@ -251,7 +282,7 @@ public sealed partial class Match
     private IEnumerable<EventEffect> EffectsNow(GladeState glade, GladeChoiceRecord choice)
     {
         WholeGlade whole = WholeOf(glade);
-        return whole.EffectsOf(choice, IsRidOfTenant(glade), GladeRules!.Survey != null || glade.Answers.Count(answer => !whole.IsTenants(answer.Choice)) <= 1);
+        return whole.EffectsOf(choice, IsRidOfTenant(glade, glade.Answers.Count - 1), GladeRules!.Survey != null || glade.Answers.Count(answer => !whole.IsTenants(answer.Choice)) <= 1);
     }
 
     /// <summary>True when the crew of <paramref name="camp"/> works for something that only its Faction can do, so that <paramref name="viewer"/> only sees that it does something.</summary>

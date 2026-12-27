@@ -77,7 +77,7 @@ public static class GladeText
             string where = all.Find(content.Twin) is GladeView twin ? $" It lies {WayTo(glade.Position, twin.Position)}." : string.Empty;
             string closes = content.CloseSeconds is float left ? $" {ShockText.Clock(left)} left." : string.Empty;
             string text = parts.FindTenant(content.Parts.Tenant) is GladeTenantDefinition tenant
-                ? $"{tenant.DisplayName}. {(content.Answers.Any(answer => tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? "Dealt with" : tenant.Describe())}" : twist.Describe();
+                ? $"{tenant.DisplayName}. {(content.Answers.Any(answer => tenant.GoesWithAnyAnswer || tenant.Choices.Any(choice => choice.Id == answer.Choice.Value)) ? "Dealt with" : tenant.Describe())}" : twist.Describe();
             lines.Add($"{twist.DisplayName}: {text.Replace("{Choice}", begun, StringComparison.Ordinal)}{where}{closes}");
         }
 

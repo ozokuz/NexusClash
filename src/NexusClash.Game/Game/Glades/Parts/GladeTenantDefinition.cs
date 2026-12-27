@@ -22,6 +22,9 @@ public sealed partial class GladeTenantDefinition : GladePartDefinition
     /// <summary>What every other Choice brings as well while it lives there.</summary>
     [Export] public EventEffectDefinition[] Bothers { get; set; } = [];
 
+    /// <summary>See <see cref="GladeTenantRecord.GoesWithAnyAnswer"/>.</summary>
+    public bool GoesWithAnyAnswer => Bothers.OfType<DirectCreaturesDefinition>().Any();
+
     /// <summary>How long a crew takes for every other Choice while it lives there, in hundredths.</summary>
     [Export] public int TimePercent { get; set; } = 100;
 

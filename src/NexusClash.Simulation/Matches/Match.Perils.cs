@@ -223,6 +223,7 @@ public sealed partial class Match
             {
                 AnswerGlade(glade, choice, force.Side, partner: null);
                 glade.Forces.Clear();
+                DropGoneChoices(glade);
                 return;
             }
         }

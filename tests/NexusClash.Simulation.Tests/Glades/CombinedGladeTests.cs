@@ -165,6 +165,80 @@ public sealed class CombinedGladeTests
         ShippedGlades.Check(match, Create, new("brass"));
     }
 
+    /// <summary>Any answer drives off what can walk away, also one that leaves the others: nothing is slow for it any more, and nobody can deal with it twice.</summary>
+    [Fact]
+    public void WhoeverWasDrivenOffIsNotInTheWayAnyMore()
+    {
+        Match match = Staged("star_floor", new() { Twist = new("moved_in"), Tenant = new("two_dead"), Prize = _notes, Hint = _tracks });
+        int slow = SecondsOf(match, "brass");
+        TestGlades.Answer(match, new("read"));
+        Assert.True(TestMatches.RunUntil(match, () => match.Units.All(unit => unit.Definition.Value != "standing_dead"), 60f), "They never left.");
+        Assert.False(match.Glades[0].IsOver);
+        Assert.True(slow > SecondsOf(match, "brass"));
+        Assert.Equal(OrderRejection.ChoiceGone, TestGlades.Choose(match, Orange, TestGlades.AddCamp(match, Orange), new("walk_them_home")));
+    }
+
+    /// <summary>Whoever beats what moved in leaves nothing for a crew that wanted to deal with it. A bar stays as full as it was, or half of it would be for nothing.</summary>
+    [Fact]
+    public void WhoeverIsBeatenFreesTheCampsAndFillsNoBar()
+    {
+        Match match = Staged("star_floor", new() { Twist = new("moved_in"), Tenant = new("two_dead"), Prize = _notes, Hint = _tracks });
+        TestGlades.CutIn(match, Cyan, TestGlades.Workers(match, Cyan, 3));
+        TestMatches.RunTicks(match, 2);
+        EntityId late = TestGlades.AddCamp(match, Orange);
+        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Orange, late, new("walk_them_home")));
+        TestPerils.Begin(match, "read", 2);
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.CampOf(match, Cyan).FilledPerMille >= 300, 120f));
+        int before = TestGlades.CampOf(match, Cyan).FilledPerMille;
+        foreach (EntityId dead in match.Units.Where(unit => unit.Definition.Value == "standing_dead").Select(unit => unit.Id).ToArray())
+        {
+            match.StageHurt(dead, 1);
+            EntityId guard = match.SpawnUnit(Cyan, TestPerils.Guard, match.GetUnit(dead).Position + new Vector3(0.8f, 0f, 0.8f));
+            TestMatches.Order(match, Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, Cyan, [guard], dead));
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            before = match.Glades[0].Answers.Count == 0 ? TestGlades.CampOf(match, Cyan).FilledPerMille : before;
+            return match.Glades[0].Answers.Count > 0;
+        }, 30f));
+        Assert.Equal("knock_them_over", match.Glades[0].Answers[0].Choice.Value);
+        Assert.InRange(TestGlades.CampOf(match, Cyan).FilledPerMille, before, before + 5);
+        Assert.Null(TestGlades.CampOf(match, Orange).Choice);
+    }
+
+    /// <summary>A Choice given in the one is gone in the other, also for a Camp that works for it.</summary>
+    [Fact]
+    public void ACampInTheOtherTwinDoesNotGiveTheSameAnswerAgain()
+    {
+        GladeParts parts = new() { Twist = new("twins"), Prize = _notes, Hint = new("sounds_twice") };
+        Match match = Staged("answering_well", parts);
+        Vector3 there = new(6f, 0f, 22f);
+        EntityId other = match.AddGlade(there, new("answering_well"), TestGlades.Rockfall);
+        match.StageGlade(other, new("answering_well"), parts);
+        match.StageTwins(match.Glades[0].Id, other);
+        match.Glades[1].Open(match.Tick, Orange);
+        EntityId camp = match.AddBuilding(Orange, TestGlades.Camp, there + new Vector3(3f, 0f, 3f));
+        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Orange, camp, new("send_planks")));
+
+        TestGlades.Answer(match, new("send_planks"));
+        TestMatches.RunTicks(match, 2);
+
+        Assert.Equal(("send_planks", false), (Assert.Single(match.Glades[1].Answers).Choice.Value, match.Glades[1].IsOver));
+        Assert.Null(match.Glades[1].CampAt(camp)!.Choice);
+    }
+
+    /// <summary>A crew inside cuts where its player pointed, and not where it happens to stand.</summary>
+    [Fact]
+    public void FromInsideTheLaneIsWhereOneSaid()
+    {
+        Match match = Staged("star_floor", new() { Twist = new("it_closes"), Prize = _notes, Hint = new("leaves_listen") });
+        EntityId worker = match.SpawnUnit(Cyan, TestColonies.WorkerOf(match), TestGlades.Middle + new Vector3(-3.5f, 0f, 0f));
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.OpenGlade(Cyan, [worker], match.Glades[0].Id, TestGlades.Edge(Orange))).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Lanes.Count == 0, 160f), "Nobody cut a way out.");
+        Assert.All(match.Glades[0].Cuts, cell => Assert.True(match.Glades[0].Screen.CenterOf(cell).X > TestGlades.Middle.X));
+    }
+
     [Theory]
     [InlineData("mend", 1)]
     [InlineData("read", 0)]
