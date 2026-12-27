@@ -88,7 +88,7 @@ internal sealed class TurnHerdContest(TurnHerd rules) : FieldContest, IHasSpots,
     private static Vector3 OffsetOf(int number)
     {
         float turn = number * 2.4f;
-        return number == 0 ? default : new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * Spread;
+        return number == 0 ? default : SimMath.Direction(turn) * Spread;
     }
 
     private void Turn(IEventHost host, HerdPhase phase, int seconds = 0)

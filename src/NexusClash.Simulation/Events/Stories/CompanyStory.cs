@@ -84,6 +84,10 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
 
     public List<CompanyHand> Hands { get; } = [];
 
+    public override (ValueList<Vector3> Centers, int Cells) Grounds => ([.. Plots.Select(plot => plot.Center)], rules.PlotCells);
+
+    public override IEnumerable<DefinitionId> WorkersAway(SideId side) => Hands.Where(hand => hand.Side == side && hand.Unit.IsNone).Select(hand => hand.Definition);
+
     public override (EntityId Unit, int Hungry) Seen => (_agent, 0);
 
     public int RentOf(SideId side) => _rent[(int)side];
@@ -182,10 +186,10 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
     public CompanyPlot? PlotOf(SideId land) => Plots.FindIndex(plot => plot.Land == land) is >= 0 and int index ? Plots[index] : null;
 
     /// <summary>True for a Worker on the way to its new job.</summary>
-    public bool IsHired(EntityId unit) => Hands.Exists(hand => hand.Unit == unit);
+    public override bool IsHired(EntityId unit) => Hands.Exists(hand => hand.Unit == unit);
 
     /// <summary>True when whoever looks for <paramref name="viewer"/> sees through a shop window what lies in the Stockpile of <paramref name="land"/>.</summary>
-    public bool ShowsStockpile(SideId land, System.Func<SideId, bool> viewer) =>
+    public override bool ShowsStockpile(SideId land, System.Func<SideId, bool> viewer) =>
         Fate == CompanyFate.SomeSigned && PlotOf(land) is { Building.IsNone: false } plot && (plot.Holder is not SideId holder || viewer(holder));
 
     /// <summary>Those who worked for it stand before its door again.</summary>
@@ -247,8 +251,9 @@ internal sealed class CompanyStory(CompanyStoryRules rules) : Story
         for (int i = Hands.Count - 1; i >= 0; i--)
         {
             CompanyHand hand = Hands[i];
-            if (hand.Unit.IsNone)
+            if (hand.Unit.IsNone || (PlotOf(hand.Side) != null && host.IsInside(hand.Unit)))
             {
+                // At work already, or in a Shelter until the Storm is over: then it goes on.
                 continue;
             }
 

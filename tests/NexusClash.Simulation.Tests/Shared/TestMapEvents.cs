@@ -88,8 +88,7 @@ internal static class TestMapEvents
     /// <summary>A building of <paramref name="side"/> 6 m from the ground, for each Side in another direction, and <paramref name="count"/> Workers beside it.</summary>
     public static EntityId[] Workers(Match match, SideId side, int count)
     {
-        float turn = (int)side * System.MathF.PI / 2f;
-        Vector3 way = new(System.MathF.Cos(turn), 0f, System.MathF.Sin(turn));
+        Vector3 way = SimMath.Direction((int)side * SimMath.Pi / 2.0);
         match.AddBuilding(side, TestMatches.Shed, way * 9f);
         return [.. Enumerable.Range(0, count).Select(i => match.SpawnUnit(side, TestMatches.Worker, (way * 13f) + (new Vector3(-way.Z, 0f, way.X) * i * 1.5f)))];
     }

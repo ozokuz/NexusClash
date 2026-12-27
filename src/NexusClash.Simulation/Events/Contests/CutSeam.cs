@@ -114,7 +114,7 @@ internal sealed class CutSeamContest(CutSeam rules) : FieldContest, IHasSpots
         if (_held[(int)side] > 0)
         {
             float turn = (float)((((int)side * 1.1f) + (Of(side).Score * 0.03f)) % (2f * SimMath.Pi));
-            host.Lay([new GoodAmount(rules.Good, Prize.Of(_held[(int)side], rules.PrizePerMille))], host.OpenPlaceNear(Parts[0].Place + (new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * HeapsAt)));
+            host.Lay([new GoodAmount(rules.Good, Prize.Of(_held[(int)side], rules.PrizePerMille))], host.OpenPlaceNear(Parts[0].Place + (SimMath.Direction(turn) * HeapsAt)));
             _held[(int)side] = 0;
         }
     }

@@ -21,8 +21,8 @@ internal sealed partial class FieldEventDirector
     private static bool Holds(FieldDesk desk, MapEventView now, FieldView view) => desk.Mode.Events!.Get(now.Event).Contest switch
     {
         EscortWagons => !desk.IsStormNear && AreOnTheirWay(view) > 0,
-        HoldKeep => view.Phase <= HoldKeepContest.Storm,
-        LastInRing => view.Phase == 0,
+        HoldKeep => view.Phase <= (int)KeepPhase.Storm,
+        LastInRing => view.Phase == (int)RingPhase.On,
         _ => false,
     };
 
@@ -58,7 +58,7 @@ internal sealed partial class FieldEventDirector
     /// <summary>Somebody at the nearer lock turns its key again and again, until somebody turns the other in the same moment.</summary>
     private void Turn(Call call, TurnKeys rules)
     {
-        if (call.View.Phase != 0)
+        if (call.View.Phase != (int)VaultPhase.Shut)
         {
             return;
         }
@@ -140,7 +140,7 @@ internal sealed partial class FieldEventDirector
             crack = call.IsOurs(part) ? part : crack ?? (part.Side == null ? part : null);
         }
 
-        if (call.View.Phase == 0)
+        if (call.View.Phase == (int)DamPhase.Leaks)
         {
             Bring(call, rules.Good, crack is FieldPart own ? own.Most - own.Count : 0, rules.PerTrip, call.Worth + call.Renown(rules.MendRenown));
         }
@@ -159,7 +159,7 @@ internal sealed partial class FieldEventDirector
         }
 
         bool isNear = call.Desk.Seconds > 0d && BotWorld.HorizontalDistance(call.View.Parts[0].Place, call.Desk.Home) < call.Desk.Rules.TownMeters * 2f;
-        if (call.View.Phase == 0 && spot > 0 && (isAnswered || isNear))
+        if (call.View.Phase == (int)EaterPhase.Creeps && spot > 0 && (isAnswered || isNear))
         {
             Stand(call, spot, call.View.Parts[spot].Place, rules.Crew, call.Renown(rules.DrumRenown) + (isNear ? call.Worth : 0d), rules.BeatSeconds * 2d);
         }
@@ -170,7 +170,7 @@ internal sealed partial class FieldEventDirector
     {
         FieldPart keep = call.View.Parts[0];
         int free = rules.Places - keep.Count;
-        if (_held.Count > 0 || call.View.Phase != 0 || combat.IsHqRecallActive || free <= 0)
+        if (_held.Count > 0 || call.View.Phase != (int)KeepPhase.Omen || combat.IsHqRecallActive || free <= 0)
         {
             return;
         }
@@ -189,7 +189,7 @@ internal sealed partial class FieldEventDirector
     /// <summary>A Hero in good health goes into the ring: whoever stays until the end has something even when it loses.</summary>
     private void Fight(Call call, LastInRing rules, BotCombatDirector combat)
     {
-        if (_held.Count > 0 || call.View.Phase != 0 || call.Own.Said >= 0 || combat.IsHqRecallActive || combat.WaveCenter != null || call.Desk.Hero is not UnitState hero)
+        if (_held.Count > 0 || call.View.Phase != (int)RingPhase.On || call.Own.Said >= 0 || combat.IsHqRecallActive || combat.WaveCenter != null || call.Desk.Hero is not UnitState hero)
         {
             return;
         }
@@ -255,7 +255,7 @@ internal sealed partial class FieldEventDirector
     {
         double time = call.Now.SecondsLeft - (call.Way * 2d);
         bool isWaiting = call.Own.Score > 0 && call.Own.Said < 0;
-        if (isWaiting || time <= 0d || time > rules.JamSeconds + rules.AnswerSeconds || call.View.Parts[0] is not { Good: DefinitionId idea, State: not FeedMachine.JammedState } || !Dares(call, Betrays, call.Desk.Daring.DeceitPerMille))
+        if (isWaiting || time <= 0d || time > rules.JamSeconds + rules.AnswerSeconds || call.View.Parts[0] is not { Good: DefinitionId idea, State: not (int)MachinePhase.Jammed } || !Dares(call, Betrays, call.Desk.Daring.DeceitPerMille))
         {
             return false;
         }
@@ -443,7 +443,7 @@ internal sealed partial class FieldEventDirector
         int real = 0;
         int fraud = 0;
         int next = -1;
-        for (int i = AskSupportContest.FirstClue; i < call.View.Parts.Count; i++)
+        for (int i = AskSupport.FirstClue; i < call.View.Parts.Count; i++)
         {
             FieldPart clue = call.View.Parts[i];
             real += clue.State == AskSupportContest.SaysReal ? 1 : 0;
@@ -471,7 +471,7 @@ internal sealed partial class FieldEventDirector
         else if (real > 0 || Dares(call, Trusts, call.Desk.Daring.TrustPerMille))
         {
             bool canPay = call.Own.Score > 0 || (call.Desk.CanSpare(rules.Clothes) && call.Desk.CanSpare(rules.Steel));
-            for (int i = 0; canPay && i < AskSupportContest.FirstClue && !call.Desk.HasActed; i++)
+            for (int i = 0; canPay && i < AskSupport.FirstClue && !call.Desk.HasActed; i++)
             {
                 FieldPart pile = call.View.Parts[i];
                 Bring(call, pile.Good!.Value, pile.Most - pile.Count, rules.PerTrip, call.Worth);

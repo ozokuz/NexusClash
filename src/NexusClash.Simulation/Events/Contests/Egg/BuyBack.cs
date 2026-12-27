@@ -19,12 +19,20 @@ public sealed record BuyBack(GoodAmount Price, int CheaperAfterSeconds, int PerT
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Events?.Open != null && Price.Amount >= 2 && CheaperAfterSeconds >= 1 && PerTrip >= 1, owner);
 }
 
+/// <summary>What the price in a <see cref="BuyBack"/> is.</summary>
+public enum EggPricePhase
+{
+    Dear = 0,
+    Cheap = 1,
+    Over = 2,
+}
+
 /// <summary>Its part is the camp, with the price in place of what it wants. A Side's score is what it brought.</summary>
 internal sealed class BuyBackContest(BuyBack rules) : FieldContest, ITakesDeliveries
 {
-    private const int Dear = 0;
-    private const int Cheap = 1;
-    private const int Over = 2;
+    private const int Dear = (int)EggPricePhase.Dear;
+    private const int Cheap = (int)EggPricePhase.Cheap;
+    private const int Over = (int)EggPricePhase.Over;
 
     public int PerTrip => rules.PerTrip;
 

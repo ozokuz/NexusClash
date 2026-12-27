@@ -32,6 +32,8 @@ public sealed record DriveHulk(ValueList<DefinitionId> Fuels, int Fuel, int PerT
 
     public override bool AsksForHelp => true;
 
+    internal override (ValueList<DefinitionId> Goods, int PerTrip) Helps => (Fuels, PerTrip);
+
     internal override Contest Create() => new DriveHulkContest(this);
 
     internal override ContestRules WithPrize(int perMille) => this with { Wreck = Prize.Of(Wreck, perMille), HelpRenown = Prize.Of(HelpRenown, perMille) };

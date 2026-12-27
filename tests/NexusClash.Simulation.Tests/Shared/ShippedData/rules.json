@@ -10735,6 +10735,8 @@
     "StormShelterSeconds": 240,
     "OfferStockFactor": 2,
     "HelpWorkers": 4,
+    "WorkersPerHelper": 3,
+    "HelpLoadsToSpare": 2,
     "FoodWarnings": 2,
     "CareLowShare": 0.5,
     "CareHqShare": 0.25,

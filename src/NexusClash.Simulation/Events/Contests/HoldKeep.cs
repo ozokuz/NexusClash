@@ -28,17 +28,34 @@ public sealed record HoldKeep(float Radius, int Places, int HoldRenown, GoodAmou
         mode is { Events.Open: not null, Weather: not null } && Radius > 0f && Places >= 1 && HoldRenown >= 0 && TollSeconds >= 1 && Bandits >= 0 && RobRadius > 0f && Crate >= 1, owner);
 }
 
+/// <summary>How far a <see cref="HoldKeep"/> is.</summary>
+public enum KeepPhase
+{
+    Omen = 0,
+
+    /// <summary>The last one in which it counts who is inside.</summary>
+    Storm = 1,
+
+    /// <summary>Somebody was in it alone when the sky cleared.</summary>
+    Held = 2,
+
+    /// <summary>Nobody was, and bandits moved in.</summary>
+    Robbers = 3,
+
+    Empty = 4,
+}
+
 /// <summary>Its one part is the keep: how many are inside and the most, and whose alone they are. A Side's score is how many it has inside, and what it said, that it was there when the Storm broke. With bandits in it the count is what they took.</summary>
 internal sealed class HoldKeepContest(HoldKeep rules) : FieldContest
 {
-    private const int Omen = 0;
+    private const int Omen = (int)KeepPhase.Omen;
 
     /// <summary>The last phase in which it counts who is inside.</summary>
-    public const int Storm = 1;
+    public const int Storm = (int)KeepPhase.Storm;
 
-    private const int Held = 2;
-    private const int Robbers = 3;
-    private const int Empty = 4;
+    private const int Held = (int)KeepPhase.Held;
+    private const int Robbers = (int)KeepPhase.Robbers;
+    private const int Empty = (int)KeepPhase.Empty;
     private const int WasThere = 1;
 
     /// <summary>How far from the keep bandits go for people, and how far they follow them, in metres.</summary>
@@ -150,7 +167,7 @@ internal sealed class HoldKeepContest(HoldKeep rules) : FieldContest
         for (int i = 0; i < rules.Bandits; i++)
         {
             float turn = (float)(i * 2f * SimMath.Pi / rules.Bandits);
-            Vector3 post = Place + (new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * (rules.Radius * 0.6f));
+            Vector3 post = Place + (SimMath.Direction(turn) * (rules.Radius * 0.6f));
             _bandits.Add(host.SendOut(rules.Bandit, post));
             host.Direct(_bandits[^1], NeutralGoal.Guard(BanditReach, BanditChase, post));
         }

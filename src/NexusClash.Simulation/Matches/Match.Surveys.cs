@@ -47,7 +47,7 @@ public sealed partial class Match
         long next = TicksOf(rules.FirstSeconds);
         List<(long From, long To)> loud = [.. LoudTimes(0, SimMath.Min(last, next + (_glades.Count * 2L * TicksOf(rules.EverySeconds))))];
         bool IsQuiet(long tick) => !loud.Exists(each => tick > each.From - quiet && tick < each.To + quiet);
-        var random = MatchRandom.ForGlades(~Settings.EventSeed);
+        var random = MatchRandom.ForSurveys(Settings.EventSeed);
         int[][] sets = [.. _glades.Select((glade, index) => (Set: glade.Set ?? -1 - index, index)).GroupBy(each => each.Set).Select(set => set.Select(each => each.index).ToArray())];
         foreach (int set in Shuffled(sets.Length, random))
         {

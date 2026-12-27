@@ -53,12 +53,20 @@ public sealed record InsultEnvoys(EnvoyParty Party, int Cycles) : EnvoyRules(Par
     private protected override bool AreNumbersSane => Cycles >= 1;
 }
 
+/// <summary>What envoys do, and what they said.</summary>
+public enum EnvoyPhase
+{
+    OnTheirWay = 0,
+    KnowThem = 1,
+    KnowNobody = 2,
+}
+
 /// <summary>Its part is the first envoy, and where they go. The phase says what they said.</summary>
 internal abstract class EnvoyContest(EnvoyParty party) : FieldContest
 {
-    private const int OnTheirWay = 0;
-    private const int KnowThem = 1;
-    private const int KnowNobody = 2;
+    private const int OnTheirWay = (int)EnvoyPhase.OnTheirWay;
+    private const int KnowThem = (int)EnvoyPhase.KnowThem;
+    private const int KnowNobody = (int)EnvoyPhase.KnowNobody;
 
     /// <summary>How far apart they walk, in metres.</summary>
     private const float Spacing = 1.4f;

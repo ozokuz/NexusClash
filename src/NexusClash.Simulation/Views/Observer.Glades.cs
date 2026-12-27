@@ -14,6 +14,9 @@ public static partial class Observer
     /// <summary>The Glades, Map events and peoples as they are in <see cref="Observe(Match, Viewer)"/>, for a Bot, which needs nothing else of that.</summary>
     internal static Bot.Field.FieldSight LookAround(Match match, SideId side) => new(GladesOf(match, side), MapEventsOf(match, side), PeoplesOf(match, side));
 
+    /// <summary>The Map events alone.</summary>
+    internal static MapEventsView? LookAtEvents(Match match, SideId side) => MapEventsOf(match, side);
+
     private static GladesView? GladesOf(Match match, SideId? side) => match.Mode.Glades is not GladesRecord rules
         ? null
         : new GladesView(

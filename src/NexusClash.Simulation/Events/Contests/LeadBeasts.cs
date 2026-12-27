@@ -84,8 +84,8 @@ internal sealed class LeadBeastsContest(LeadBeasts rules) : Contest, IHasSpots
         {
             // By place, so that each Side's way to the first is about as long when a herd has several.
             Vector3 place = host.Places[i % host.Places.Count];
-            float turn = i * System.MathF.Tau / rules.Count;
-            EntityId unit = host.SendOut(rules.Beast, place + (new Vector3(System.MathF.Cos(turn), 0f, System.MathF.Sin(turn)) * HerdRadius));
+            double turn = i * 2.0 * SimMath.Pi / rules.Count;
+            EntityId unit = host.SendOut(rules.Beast, place + (SimMath.Direction(turn) * HerdRadius));
             host.Direct(unit, NeutralGoal.Wander(rules.SpreadRadius, PauseSeconds, place));
             _animals.Add(new Animal(unit, host.Random.Pick(loads), SideId.Neutral, 0, 0, false));
         }

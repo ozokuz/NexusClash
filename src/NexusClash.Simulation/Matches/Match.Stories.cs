@@ -21,9 +21,6 @@ public sealed partial class Match
     /// <summary>How far from a building of a sheltered town no Storm reaches yet, in metres.</summary>
     private const float ShelterReach = 20f;
 
-    /// <summary>The number of the stream that decides about the story, where no event has one.</summary>
-    private const int StoryStream = -1;
-
     /// <summary>The first events of all chains that fit this match. It follows from the settings, so it is no state.</summary>
     private ValueList<DefinitionId> _storiesThatFit = [];
 
@@ -96,7 +93,7 @@ public sealed partial class Match
         return felled.Length;
     }
 
-    MatchRandom IEventHost.StoryRandom => MatchRandom.ForMapEvent(Settings.EventSeed, StoryStream);
+    MatchRandom IEventHost.StoryRandom => MatchRandom.ForStory(Settings.EventSeed);
 
     Vector3? IEventHost.FairestSettlement
     {
@@ -131,7 +128,7 @@ public sealed partial class Match
     /// </summary>
     private Haul PayRoadTax(LocalStores stores, CartState cart, Haul haul)
     {
-        if (_story is not HeirStory heir || _offers?.DealOf(cart.Line) != null || heir.Tax(this, cart.Side, haul.Good, haul.Amount) is not (int crates, SideId to))
+        if (_story is not Story story || _offers?.DealOf(cart.Line) != null || story.Tax(this, cart.Side, haul.Good, haul.Amount) is not (int crates, SideId to))
         {
             return haul;
         }

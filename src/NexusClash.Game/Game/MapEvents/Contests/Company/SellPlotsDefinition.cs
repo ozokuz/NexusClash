@@ -31,10 +31,10 @@ public sealed partial class SellPlotsDefinition : FieldContestDefinition
     public override ContestRules ToRecord() => new SellPlots(PaymentOf(Dear, DearGood), PaymentOf(Plain, PlainGood), OwnerSeconds);
 
     /// <summary>What a plot is until somebody has it.</summary>
-    private const int OnSale = 0;
+    private const int OnSale = (int)PlotSaleState.OnSale;
 
     /// <summary>The phase in which only whose land it was can buy.</summary>
-    private const int ToOwner = 0;
+    private const int ToOwner = (int)PlotSalePhase.ToOwner;
 
     public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Side is SideId side ? $"Near {SideNames.Of(side)}" : base.PartName(part, number, count, match);
 

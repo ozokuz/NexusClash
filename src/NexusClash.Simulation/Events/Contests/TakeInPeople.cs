@@ -61,7 +61,7 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
         for (int i = 0; i < rules.FolkCount; i++)
         {
             float turn = (float)(i * 2f * SimMath.Pi / rules.FolkCount);
-            Vector3 spot = place + (new Vector3((float)SimMath.Cos(turn), 0f, (float)SimMath.Sin(turn)) * rules.CampRadius);
+            Vector3 spot = place + (SimMath.Direction(turn) * rules.CampRadius);
             host.Direct(host.SendOut(rules.Folk[i % rules.Folk.Count], spot), NeutralGoal.Wander(rules.CampRadius, 4f, place));
         }
     }

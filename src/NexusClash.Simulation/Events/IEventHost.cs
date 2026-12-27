@@ -76,6 +76,9 @@ internal partial interface IEventHost
     /// <summary>Where <paramref name="walker"/> is; null once it left.</summary>
     Vector3? PlaceOf(EntityId walker);
 
+    /// <summary>True for one that is in a building now, such as a Worker in a Shelter: it comes out again.</summary>
+    bool IsInside(EntityId walker);
+
     /// <summary>Takes <paramref name="walker"/> out of the match.</summary>
     void SendAway(EntityId walker);
 

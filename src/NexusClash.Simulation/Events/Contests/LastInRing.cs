@@ -26,16 +26,31 @@ public sealed record LastInRing(float Radius, int RingSeconds, int LeastSeconds,
         mode is { Events.Open: not null, IsCombatOff: false } && Radius > 0f && RingSeconds >= 1 && LeastSeconds >= 0 && LeastSeconds < RingSeconds && WinRenown >= 0 && StayRenown >= 0 && SilentSeconds >= 0, owner);
 }
 
+/// <summary>How far a <see cref="LastInRing"/> is.</summary>
+public enum RingPhase
+{
+    On = 0,
+    Over = 1,
+}
+
+/// <summary>What has become of the Hero of a Side in a <see cref="LastInRing"/>: what that Side said, in the view.</summary>
+public enum HeroInRing
+{
+    Fights = 1,
+    Beaten = 2,
+    Left = 3,
+}
+
 /// <summary>Its one part is the ring: how many Heroes are in it, and whose alone it is. What a Side said tells how it stands.</summary>
 internal sealed class LastInRingContest(LastInRing rules) : FieldContest, ITakesChoices
 {
-    private const int IsOn = 0;
-    private const int IsOver = 1;
+    private const int IsOn = (int)RingPhase.On;
+    private const int IsOver = (int)RingPhase.Over;
 
     /// <summary>What has become of a Side: its Hero is in the ring, was beaten, or left.</summary>
-    private const int Fights = 1;
-    private const int Beaten = 2;
-    private const int Left = 3;
+    private const int Fights = (int)HeroInRing.Fights;
+    private const int Beaten = (int)HeroInRing.Beaten;
+    private const int Left = (int)HeroInRing.Left;
 
     /// <summary>For how long one may be out of the ring before it has left it, in seconds: somebody may push it.</summary>
     private const int GraceSeconds = 4;

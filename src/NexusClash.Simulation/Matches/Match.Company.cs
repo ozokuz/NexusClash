@@ -15,7 +15,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>What the Company from Elsewhere does in the match (<see cref="CompanyStory"/>): it buys ground beside an HQ, builds on it, and hires Workers, who are out of the match while they work for it.</summary>
+/// <summary>What the Company from Elsewhere does in the match (<see cref="Events.Stories.CompanyStory"/>): it buys ground beside an HQ, builds on it, and hires Workers, who are out of the match while they work for it.</summary>
 public sealed partial class Match
 {
     /// <summary>How far from the HQ a plot begins at most, in cells.</summary>
@@ -29,8 +29,6 @@ public sealed partial class Match
 
     /// <summary>How many Workers a Side keeps, whoever hires.</summary>
     private const int WorkersKept = 2;
-
-    private CompanyStory? Company => _story as CompanyStory;
 
     OrderRejection IEventHost.MayPay(SideId side, Payment price) =>
         price.Goods is GoodAmount goods ? Goods.Available(side, GoodsContext.SideWide, goods.Good) >= goods.Amount ? OrderRejection.None : OrderRejection.NotAffordable
@@ -109,13 +107,13 @@ public sealed partial class Match
     /// <summary>True over ground that somebody sold to the Company.</summary>
     private bool OverlapsPlot(Vector3 center, float halfX, float halfZ)
     {
-        if (Company is not CompanyStory { Plots.Count: > 0 } company)
+        if (_story?.Grounds is not { Centers.Count: > 0 } grounds)
         {
             return false;
         }
 
-        Vector2 size = new(company.PlotCells * BuildGrid.CellSize);
-        return company.Plots.Exists(plot => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, plot.Center, size));
+        Vector2 size = new(grounds.Cells * BuildGrid.CellSize);
+        return grounds.Centers.Any(plot => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, plot, size));
     }
 
     EntityId IEventHost.Erect(DefinitionId building, Vector3 at) => Settle(SideId.Neutral, building, at);
@@ -225,20 +223,17 @@ public sealed partial class Match
     }
 
     /// <summary>True for a Worker on its way to a job with the Company, who takes no Orders any more.</summary>
-    internal bool IsHiredAway(EntityId unit) => Company?.IsHired(unit) == true;
+    internal bool IsHiredAway(EntityId unit) => _story?.IsHired(unit) == true;
 
     /// <summary>The Workers of <paramref name="side"/> that are at work for the Company: they come back, so their places stay taken.</summary>
     private IEnumerable<int> HalfPlacesOfHands(SideId side)
     {
-        foreach (CompanyHand hand in Company?.Hands ?? [])
+        foreach (DefinitionId worker in _story?.WorkersAway(side) ?? [])
         {
-            if (hand.Side == side && hand.Unit.IsNone)
-            {
-                yield return Definitions.GetUnit(hand.Definition).HalfPlaces;
-            }
+            yield return Definitions.GetUnit(worker).HalfPlaces;
         }
     }
 
     /// <summary>True when the window of a shop beside its HQ shows the Seat of <paramref name="seat"/> what <paramref name="other"/> has.</summary>
-    private bool SeesThroughShopWindow(SideId seat, SideId other) => Company?.ShowsStockpile(other, holder => Control.MayOrder(seat, holder)) == true;
+    private bool SeesThroughShopWindow(SideId seat, SideId other) => _story?.ShowsStockpile(other, holder => Control.MayOrder(seat, holder)) == true;
 }

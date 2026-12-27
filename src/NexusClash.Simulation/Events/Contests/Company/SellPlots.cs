@@ -21,17 +21,40 @@ public sealed record SellPlots(Payment Dear, Payment Plain, int OwnerSeconds) : 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Dear.IsSaneIn(mode) && Plain.IsSaneIn(mode) && OwnerSeconds >= 1, owner);
 }
 
+/// <summary>Who can buy in a <see cref="SellPlots"/>.</summary>
+public enum PlotSalePhase
+{
+    /// <summary>Only whose land it was.</summary>
+    ToOwner = 0,
+
+    /// <summary>Only the others.</summary>
+    ToOthers = 1,
+}
+
+/// <summary>What became of a plot in a <see cref="SellPlots"/>.</summary>
+public enum PlotSaleState
+{
+    OnSale = 0,
+
+    BoughtBack = 1,
+
+    SoldOn = 2,
+
+    /// <summary>Nobody wanted it, or whose land it was is out of the match.</summary>
+    GivenUp = 3,
+}
+
 /// <summary>Its parts are the plots: Side is whose land it was, and Most the price now. One buys by naming the number of the part. A Side that bought has a point for each.</summary>
 internal sealed class SellPlotsContest(SellPlots rules) : FieldContest, ITakesChoices
 {
-    private const int ToOwner = 0;
-    private const int ToOthers = 1;
+    private const int ToOwner = (int)PlotSalePhase.ToOwner;
+    private const int ToOthers = (int)PlotSalePhase.ToOthers;
 
     /// <summary>What a plot is.</summary>
-    public const int OnSale = 0;
-    public const int BoughtBack = 1;
-    public const int SoldOn = 2;
-    public const int GivenUp = 3;
+    public const int OnSale = (int)PlotSaleState.OnSale;
+    public const int BoughtBack = (int)PlotSaleState.BoughtBack;
+    public const int SoldOn = (int)PlotSaleState.SoldOn;
+    public const int GivenUp = (int)PlotSaleState.GivenUp;
 
     public override bool IsDecided => Parts.All(plot => plot.State != OnSale);
 
@@ -104,7 +127,11 @@ internal sealed class SellPlotsContest(SellPlots rules) : FieldContest, ITakesCh
     {
         if (host.IsOut(side))
         {
-            Parts.RemoveAll(part => part.Side == side);
+            // The others keep their numbers: an Order that is on its way names the same one.
+            for (int i = 0; i < Parts.Count; i++)
+            {
+                Parts[i] = Parts[i].Side == side && Parts[i].State == OnSale ? Parts[i] with { State = GivenUp } : Parts[i];
+            }
         }
     }
 

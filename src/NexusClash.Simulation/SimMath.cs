@@ -19,6 +19,9 @@ public static class SimMath
     /// <summary>The ratio of a circle's circumference to its diameter.</summary>
     public const double Pi = Math.PI;
 
+    /// <summary>One metre level with the ground at <paramref name="angle"/> radians, from +X towards +Z.</summary>
+    public static Vector3 Direction(double angle) => new((float)Cos(angle), 0f, (float)Sin(angle));
+
     /// <summary>The largest integer less than or equal to <paramref name="value"/>.</summary>
     public static double Floor(double value) => Math.Floor(value);
 

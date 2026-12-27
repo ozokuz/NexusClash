@@ -34,6 +34,9 @@ public abstract record ContestRules
     /// <summary>True for one that nobody can win alone, or not soon enough: it asks everybody for help, and takes promises, in its first phase.</summary>
     public virtual bool AsksForHelp => false;
 
+    /// <summary>The Goods that help is, for one that <see cref="AsksForHelp"/>, and how much one brings at a time; none where people help by standing at a spot.</summary>
+    internal virtual (ValueList<DefinitionId> Goods, int PerTrip) Helps => ([], 0);
+
     /// <summary>The same with the Goods, Credits, Renown and Knowledge one gets by it at <paramref name="perMille"/> thousandths. What it asks for or takes stays, and so does one that gives none of these.</summary>
     internal virtual ContestRules WithPrize(int perMille) => this;
 

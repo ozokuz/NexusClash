@@ -115,7 +115,7 @@ public sealed partial class Match
         List<HashSet<DefinitionId>> made = MakeableBySide();
         _makeable = [.. made[0].Where(good => made.TrueForAll(side => side.Contains(good)))];
         GladeGenerator generator = new(rules, new GladeFit(rules, GladeSettingOf(_makeable)), [.. Factions.Select(faction => faction.Id)], Settings.UsedCentres, Settings.EventSeed);
-        var looks = MatchRandom.ForGlades(Settings.MapSeed);
+        var looks = MatchRandom.ForGladeLooks(Settings.MapSeed);
         GladeCoverRecord[] covers = [.. rules.Covers.Where(cover => cover.Environments.Count == 0 || cover.Environments.Contains(Environment.Id))];
         foreach (GladeSetRecord kind in rules.Sets)
         {

@@ -139,6 +139,21 @@ internal abstract class Story
     /// <summary>True while the people of <paramref name="side"/> are proud of what it brought them: that lifts their mood by a step.</summary>
     public virtual bool IsProud(SideId side) => false;
 
+    /// <summary>What of a load of <paramref name="amount"/> <paramref name="good"/> that a Cart of <paramref name="side"/> brings home goes to another Side, and to whom; null for nothing.</summary>
+    public virtual (int Crates, SideId To)? Tax(IEventHost host, SideId side, DefinitionId good, int amount) => null;
+
+    /// <summary>The squares of ground that belong to it, by their middle, and how many cells each is wide: nobody builds there.</summary>
+    public virtual (ValueList<Vector3> Centers, int Cells) Grounds => ([], 0);
+
+    /// <summary>True for a Worker that goes to a job it gives, and takes no Orders any more.</summary>
+    public virtual bool IsHired(EntityId unit) => false;
+
+    /// <summary>The Workers of <paramref name="side"/> that are out of the match while they work for it: they come back, so their places stay taken.</summary>
+    public virtual IEnumerable<DefinitionId> WorkersAway(SideId side) => [];
+
+    /// <summary>True when it shows whoever looks for a Side that is a <paramref name="viewer"/> what lies in the Stockpile of <paramref name="other"/>.</summary>
+    public virtual bool ShowsStockpile(SideId other, System.Func<SideId, bool> viewer) => false;
+
     /// <summary>What everybody can see of it on the ground, and how hungry it is.</summary>
     public virtual (EntityId Unit, int Hungry) Seen => default;
 
