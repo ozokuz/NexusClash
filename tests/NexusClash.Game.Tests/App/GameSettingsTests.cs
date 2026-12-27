@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -41,8 +42,11 @@ public sealed class GameSettingsTests
             settings.SetUiScale(1.25f);
             settings.SetQuality(QualityPreset.Low);
             settings.SetFullscreen(false);
+            settings.AddUsedCentres([new("orchard"), new("weaver")]);
+            settings.AddUsedCentres([new("orchard")]);
 
             settings.Reload();
+            AssertThat(string.Join(" ", settings.UsedCentres.Select(centre => centre.Value))).IsEqual("weaver orchard");
             AssertThat(settings.MasterVolume).IsEqualApprox(0.35f, 0.001f);
             AssertThat(settings.UiScale).IsEqualApprox(1.25f, 0.001f);
             AssertThat(settings.Quality).IsEqual(QualityPreset.Low);
