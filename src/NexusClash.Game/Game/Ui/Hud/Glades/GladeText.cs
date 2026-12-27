@@ -98,7 +98,7 @@ public static class GladeText
 
         System.Numerics.Vector3[] homes = [.. view.Peoples.Select(people => events.Grounds[people.Ground].Position)];
         return Neighbours.NearestTo(glade.Position, homes) is >= 0 and int nearest
-            ? $" It is {MatchConfig.GetPeopleDisplayName(view.Peoples[nearest].People)}, {WayTo(glade.Position, homes[nearest])} of here: a gentle answer raises their liking by {gentle.Liking}, a rude one lowers it by {-rude.Liking}."
+            ? $" It is {MatchConfig.GetPeopleDisplayName(view.Peoples[nearest].People)}, {WayTo(glade.Position, homes[nearest])} of here: a gentle answer raises their liking by {gentle.Liking}, a rude one lowers it by {-rude.Liking}. A grudge stays a grudge."
             : string.Empty;
     }
 
