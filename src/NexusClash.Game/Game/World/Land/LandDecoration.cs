@@ -25,6 +25,9 @@ public sealed partial class LandDecoration : Node3D
     /// <summary>How far beyond the Map something may stand and still cast a shadow, in metres. Further out they cost more than they show.</summary>
     private const float ShadowReach = 22f;
 
+    /// <summary>How far from the camera a light of the scenery fades, in metres: about where its rocks fill no more than a few pixels.</summary>
+    private const float LightFade = 60f;
+
     /// <summary>How long and wide the squares are that pieces are looked up by, in metres.</summary>
     private const float Bucket = 6f;
 
@@ -40,6 +43,7 @@ public sealed partial class LandDecoration : Node3D
     private readonly List<int> _marks = [];
     private readonly Dictionary<Vector2I, List<int>> _near = [];
     private readonly List<MultiMesh> _onMap = [];
+    private readonly List<OmniLight3D> _lights = [];
     private HashSet<TakenGround> _taken = [];
     private HashSet<TakenGround> _marked = [];
     private List<IReadOnlyList<TakenGround>> _markedBy = [];
@@ -61,7 +65,9 @@ public sealed partial class LandDecoration : Node3D
         LandDecoration decoration = new() { Name = "LandDecoration" };
         using LandPieces pieces = new(look, material);
         decoration.PutOnMap(LandPlan.Decorate(map, look, hqSize), pieces);
-        decoration.AddBatches(LandPlan.Surround(map, look, shape, pieces.HeightOf), BeyondPart, pieces, (_, _, _) => { });
+        List<LandPiece> beyond = LandPlan.Surround(map, look, shape, pieces.HeightOf);
+        decoration.AddBatches(beyond, BeyondPart, pieces, (_, _, _) => { });
+        decoration.AddLights(beyond);
         return decoration;
     }
 
@@ -99,10 +105,16 @@ public sealed partial class LandDecoration : Node3D
     /// <summary>Leaves some of what lies on the Map out where drawing it costs too much. Which ones is luck, so that it gets thinner everywhere alike.</summary>
     private void ApplyQuality()
     {
-        float share = _settings?.Quality.Value == QualityPreset.Low ? 0.4f : 1f;
+        bool isLow = _settings?.Quality.Value == QualityPreset.Low;
+        float share = isLow ? 0.4f : 1f;
         foreach (MultiMesh batch in _onMap)
         {
             batch.VisibleInstanceCount = share >= 1f ? -1 : Mathf.CeilToInt(batch.InstanceCount * share);
+        }
+
+        foreach (OmniLight3D light in _lights)
+        {
+            light.Visible = !isLow;
         }
     }
 
@@ -150,6 +162,33 @@ public sealed partial class LandDecoration : Node3D
                 Position = middle,
                 CastShadow = group.Key.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
+        }
+    }
+
+    /// <summary>Lights the rocks round what glows near the Map: one light for all that stand within its reach, and no shadows.</summary>
+    private void AddLights(List<LandPiece> beyond)
+    {
+        foreach (LandPiece piece in beyond.Where(piece => piece.Definition.LightEnergy > 0f && piece.Distance < ShadowReach).OrderByDescending(piece => piece.Scale))
+        {
+            LandPieceDefinition definition = piece.Definition;
+            Vector3 at = piece.Position + (Vector3.Up * 2f * piece.Scale);
+            if (_lights.Exists(light => light.Position.DistanceTo(at) < definition.LightReach))
+            {
+                continue;
+            }
+
+            OmniLight3D light = new()
+            {
+                Position = at,
+                LightColor = definition.LightColor,
+                LightEnergy = definition.LightEnergy,
+                OmniRange = definition.LightReach,
+                LightSpecular = 0f,
+                DistanceFadeEnabled = true,
+                DistanceFadeBegin = LightFade,
+            };
+            _lights.Add(light);
+            AddChild(light);
         }
     }
 

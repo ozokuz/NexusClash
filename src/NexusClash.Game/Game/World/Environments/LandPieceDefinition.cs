@@ -42,4 +42,12 @@ public sealed partial class LandPieceDefinition : Resource
     [Export(PropertyHint.Range, "0,1")] public float LitAsGround { get; set; }
 
     [Export] public bool CastsShadow { get; set; }
+
+    /// <summary>How strongly what glows in it does, for how much its material would. Its tips glow most.</summary>
+    [Export] public float Glow { get; set; } = 1f;
+
+    /// <summary>The colour, energy and reach in metres of the light that scenery casts on the rocks round it. Those that stand together share one. No energy means none.</summary>
+    [Export] public Color LightColor { get; set; } = Colors.White;
+    [Export] public float LightEnergy { get; set; }
+    [Export] public float LightReach { get; set; } = 8f;
 }
