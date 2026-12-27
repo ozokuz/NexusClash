@@ -50,6 +50,7 @@ public sealed partial class Match
             RefreshCover();
             RefreshRuins();
             _inStep = true;
+            _depositTurns = 0;
             _shownDebtLimits.Clear();
             _phase = MatchOrderPhase.BetweenTicks;
             SubmittedOrder[] pending = [.. _pendingOrders];

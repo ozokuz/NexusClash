@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -97,6 +98,33 @@ public sealed class RegrowingLandTests
         }
 
         Assert.Equal(1, open);
+    }
+
+    /// <summary>What comes back changes the navmesh as well, so no tick brings back more than eight, and the others don't wait for the next second.</summary>
+    [Fact]
+    public void OfManyDueAtOnceEightReturnInATick()
+    {
+        Match match = TestLand.OnFlatGround(definitions: Growing(TestLand.Definitions()));
+        EntityId[] trees = [.. Enumerable.Range(0, 20).Select(i => match.AddDeposit(ShippedGoods.Wood, new Vector3((i % 5 * 6f) - 12f, 0f, (i / 5 * 6f) - 9f), Yield))];
+        foreach (EntityId tree in trees)
+        {
+            match.ExtractFromDeposit(tree, Yield);
+        }
+
+        List<int> returned = [];
+        int before = 0;
+        for (int tick = 0; tick < (ReturnSeconds + 2) * TickRate.TicksPerSecond; tick++)
+        {
+            ScenarioKeyframes.Step(match);
+            int now = trees.Count(tree => !match.GetDeposit(tree).IsDepleted);
+            if (now != before)
+            {
+                returned.Add(now - before);
+                before = now;
+            }
+        }
+
+        Assert.Equal([8, 8, 4], returned);
     }
 
     [Theory]

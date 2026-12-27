@@ -12,7 +12,7 @@ public sealed partial class Match
 {
     /// <summary>
     /// Rebuilds the navmesh after a restore from the Map's terrain, then every live building's and
-    /// undepleted Deposit's footprint and every Hero's wall under its id, and puts the navigation version back, so Units
+    /// Deposit's footprint, but for those of empty Deposits that have left it, and every Hero's wall under its id, and puts the navigation version back, so Units
     /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
     /// the navmesh wait again.
     /// </summary>
@@ -22,14 +22,9 @@ public sealed partial class Match
         List<KeyValuePair<EntityId, NavFootprint>> removing = new();
         foreach (DepositState deposit in _deposits)
         {
-            KeyValuePair<EntityId, NavFootprint> entry = new(deposit.Id, FootprintOf(deposit));
-            if (!deposit.IsDepleted)
+            if (!deposit.IsDepleted || _leaving.Contains(deposit.Id))
             {
-                obstacles.Add(entry);
-            }
-            else if (pendingRemovals.Contains(deposit.Id))
-            {
-                removing.Add(entry);
+                obstacles.Add(new(deposit.Id, FootprintOf(deposit)));
             }
         }
 
@@ -93,7 +88,7 @@ public sealed partial class Match
         {
             foreach (EntityId id in Pathfinder.PendingRemovals)
             {
-                // Positive ids are the match's buildings and Deposits; Rail-bed, below zero, never waits.
+                // Positive ids are the match's buildings; Rail-bed, below zero, never waits.
                 if (id.Value > 0)
                 {
                     pending.Add(id);

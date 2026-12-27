@@ -30,10 +30,10 @@ public sealed partial class Match
     /// <summary>True where Deposits that come back are young at first (<see cref="DepositGrowthRecord.GrownShare"/>).</summary>
     internal bool DepositsGrowUp => Mode.DepositGrowth is { GrownShare: > 0f };
 
-    /// <summary>A finished building that was only the work of planting makes way for what it planted, which starts as small as one that comes back.</summary>
+    /// <summary>A finished building that was only the work of planting makes way for what it planted, which starts as small as one that comes back. It stands on until that has its turn.</summary>
     private void TakeRoot(BuildingState planting)
     {
-        if (planting.IsUnderConstruction || !planting.IsAlive || Definitions.GetBuilding(planting.Definition).Plants is not PlantingRecord plants)
+        if (planting.IsUnderConstruction || !planting.IsAlive || Definitions.GetBuilding(planting.Definition).Plants is not PlantingRecord plants || !HasDepositTurn)
         {
             return;
         }
@@ -61,7 +61,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>In entity-id order, lets the Deposits grow that can, and those return that are due. Their footprints join the tick's navmesh batch.</summary>
+    /// <summary>In entity-id order, lets the Deposits grow that can, and those return that are due. Their footprints join the tick's navmesh batch, as far as it has turns left; the others stay due.</summary>
     private void TickDeposits()
     {
         if (Mode.DepositGrowth is not DepositGrowthRecord growth || _outcome.IsOver)
@@ -79,7 +79,7 @@ public sealed partial class Match
 
         foreach (DepositState deposit in _dueDeposits)
         {
-            if (HasRoomForDeposit(deposit.Position))
+            if (HasDepositTurn && HasRoomForDeposit(deposit.Position))
             {
                 Return(deposit, growth);
             }
@@ -89,12 +89,13 @@ public sealed partial class Match
     /// <summary>
     /// Lets those that are due return where they close no way between HQs. Once a second all of them look, and one that can be walked round returns then.
     /// Any other needs a search over the whole Map, and no tick has more than one: the first of them searches with that look, the next one a tick later, and so on.
+    /// When more are due than one tick may put back, those that can be walked round don't wait for the next second either.
     /// Whose turn it is follows from the tick and from who waits, so there is no queue to keep.
     /// </summary>
     private void ReturnWhereWaysStayOpen(DepositGrowthRecord growth)
     {
         bool isLook = _tick % TickRate.TicksPerSecond == 0;
-        if (_tick % TickRate.TicksPerSecond >= _dueDeposits.Count)
+        if (!HasDepositTurn || _tick % TickRate.TicksPerSecond >= _dueDeposits.Count)
         {
             return;
         }
@@ -104,7 +105,7 @@ public sealed partial class Match
         int seconds = SimMath.Max(1, (searching.Count + TickRate.TicksPerSecond - 1) / TickRate.TicksPerSecond);
         int turn = (int)(_tick % (seconds * TickRate.TicksPerSecond));
         DepositState? next = turn < searching.Count ? searching[turn] : null;
-        if (!isLook)
+        if (!isLook && _dueDeposits.Count <= MostDepositTurns)
         {
             if (next != null && MaySearchWays() && KeepsWaysOpen(FootprintOf(next)))
             {
@@ -116,8 +117,13 @@ public sealed partial class Match
 
         foreach (DepositState deposit in waiting)
         {
+            if (!HasDepositTurn)
+            {
+                return;
+            }
+
             // Asked again: one that has just returned may stand beside it.
-            if (CanWalkRound(FootprintOf(deposit)) || ((next ?? deposit) == deposit && MaySearchWays() && KeepsWaysOpen(FootprintOf(deposit))))
+            if (CanWalkRound(FootprintOf(deposit)) || ((isLook ? next ?? deposit : next) == deposit && MaySearchWays() && KeepsWaysOpen(FootprintOf(deposit))))
             {
                 Return(deposit, growth);
             }
@@ -127,7 +133,7 @@ public sealed partial class Match
     private void Return(DepositState deposit, DepositGrowthRecord growth)
     {
         deposit.Return(growth, Definitions.GetGood(deposit.Good).GrowsUp && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
-        Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
+        EnterNavmesh(deposit);
     }
 
     /// <summary>True once in a tick: what waits for a way of its own accord shares one search, as each takes a while.</summary>

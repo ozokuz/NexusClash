@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Matches;
@@ -71,6 +73,54 @@ public sealed class DepositNavigationTests
         Assert.Equal(match.Pathfinder.FindPath(_from, _to).Corners, twin.Pathfinder.FindPath(_from, _to).Corners);
         Assert.Equal(match.Pathfinder.NavigationVersion, twin.Pathfinder.NavigationVersion);
         Assert.Equal(match.ComputeStateHash(), twin.ComputeStateHash());
+    }
+
+    /// <summary>
+    /// Trees that fall together leave the navmesh eight at a time, those first that fell first. Until its turn each stands in the way of paths,
+    /// Units and sites. A match restored in between goes on alike.
+    /// </summary>
+    [Fact]
+    public void OfManyDepositsEmptiedAtOnceEightLeaveInATickAndTheRestBlockUntilTheirTurn()
+    {
+        Match match = TestMatches.OnFlatGround();
+        Vector3[] places = [.. Enumerable.Range(0, 20).Select(i => new Vector3((i % 5 * 6f) - 12f, 0f, (i / 5 * 7f) - 10f))];
+        EntityId[] trees = [.. places.Select(place => match.AddDeposit(ShippedGoods.Wood, place, 5))];
+        EntityId[] walkers = [.. places.Select(place => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, place + new Vector3(-1.3f, 0f, 0f)))];
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond - 2);
+        for (int i = 0; i < walkers.Length; i++)
+        {
+            match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [walkers[i]], places[i] + new Vector3(2.5f, 0f, 0f), 1.6f, 0.5f));
+        }
+
+        Assert.All(ScenarioKeyframes.Step(match).Outcomes, outcome => Assert.True(outcome.Succeeded));
+
+        // Not in the order of their ids.
+        int[] fallen = [.. Enumerable.Range(0, 20).Select(i => i * 7 % 20)];
+        foreach (int i in fallen)
+        {
+            match.ExtractFromDeposit(trees[i], 5);
+        }
+
+        foreach (int gone in (int[])[0, 8, 16, 20])
+        {
+            if (gone > 0)
+            {
+                // From the second of these steps on a copy from a Keyframe runs beside it.
+                ScenarioKeyframes.Step(match);
+            }
+
+            for (int n = 0; n < fallen.Length; n++)
+            {
+                Vector3 place = places[fallen[n]];
+                Vector3 beside = new(0f, 0f, 1.5f);
+                Assert.Equal(n < gone, match.Pathfinder.IsStraightWalkable(place - beside, place + beside));
+                Assert.Equal(n < gone, match.CheckPlacement(SideId.Orange, TestMatches.Station, place + new Vector3(1f, 0f, 0f)).Rejection != PlacementRejection.BlockedByDeposit);
+                Vector3 off = match.GetUnit(walkers[fallen[n]]).Position - place;
+                Assert.True(n < gone || System.MathF.Max(System.MathF.Abs(off.X), System.MathF.Abs(off.Z)) >= 1f, $"a Unit is inside tree {fallen[n]}");
+            }
+        }
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
     }
 
     private static float Length(NavPath path)

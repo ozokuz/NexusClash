@@ -72,10 +72,18 @@ public sealed partial class Match
             }
 
             bool wasGone = deposit.IsDepleted;
+            if (wasGone && !HasDepositTurn)
+            {
+                // It comes back by itself instead, in one of the next ticks; one that never does stays gone.
+                deposit.HurryReturn();
+                count++;
+                continue;
+            }
+
             deposit.Refill(deposit.MaxYield * perMille / 1000);
             if (wasGone)
             {
-                Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
+                EnterNavmesh(deposit);
             }
 
             count++;

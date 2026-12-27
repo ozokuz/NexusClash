@@ -149,6 +149,9 @@ public sealed class DepositState
         Field?.NoteChanged(this);
     }
 
+    /// <summary>Has an empty Renewable one be due to come back now.</summary>
+    internal void HurryReturn() => _secondsUntilReturn = 0f;
+
     /// <summary>Puts an empty Deposit back, small.</summary>
     /// <param name="youth">None for one that is grown from the start.</param>
     internal void Return(DepositGrowthRecord growth, DepositYouth youth = DepositYouth.None)

@@ -396,7 +396,7 @@ public sealed partial class Match
     {
         foreach (DepositState deposit in DepositsTouching(center, (footprint.X * 0.5f) + padding, (footprint.Y * 0.5f) + padding))
         {
-            if (!deposit.IsDepleted && counts(deposit.Id)
+            if ((!deposit.IsDepleted || _leaving.Contains(deposit.Id)) && counts(deposit.Id)
                 && DepositSites.Check(
                     Definitions, partOf ?? building, partOf != null, new NavFootprint(center, footprint), deposit.Good, new NavFootprint(deposit.Position, Settings.DepositFootprint), padding)
                     is var rejection and not PlacementRejection.None)

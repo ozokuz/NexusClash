@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 162;
+    public const int Current = 163;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -160,5 +160,6 @@ public static class SimulationVersion
         "160: Bots use the Relics they hold, fetch one again whose carrier died, build on emptied Glades and carry home what is made there, reckon with who moved in, a Prize that is gone, a Cover that closes and a twin once they know of them, cut their way out, share a Choice, jam the machine and freeze a price (#214)",
         "161: the people that lives nearest to a Glade with good neighbours likes whoever is gentle there more, and whoever is rude less (#215)",
         "162: small and large prizes change what every Map event brings; when nobody helps, no event and no gift comes for a while; a ferryman keeps its haul when it sets out; every building that burns or shines offends the Moth Abbey, and robbing a king offends every people; a Storm out of a Glade waits its turn, a Glade never destroys an HQ, the Empty Court takes back all of it, and a careful Side may build a Ruin instead of a second Choice; no Road Eater comes in 1v1; Bots help at events by what they see, a Bot at an Exhibition that can afford fewer Goods than when it drew one no longer breaks the match, and looks of Glades, surveys and the story have streams of their own; with 161, good neighbours of a Glade are the nearest people (#134, #215)",
+        "163: at most eight Deposits enter or leave the navmesh in a tick, the rest wait their turn and those that are to leave block until then; in modes without roads Units take turns over 8 ticks to look for new ways too, where more than 64 want one at once; in modes where ways must stay open, emptied Deposits that need a search for the last way between HQs return one a tick instead of all in the same tick (#265, #266)",
     ];
 }

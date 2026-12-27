@@ -93,14 +93,14 @@ public sealed partial class Match
             }
         }
 
-        if (_ways.TryGetValue(side, out SideWays? known) && known.IsStill(Pathfinder, ids))
+        if (_ways.TryGetValue(side, out SideWays? known) && known.IsStill(Pathfinder, _leaving.Count, ids))
         {
             return known;
         }
 
         WaySearches++;
         WalkingGround ground = new(GroundCorners, AllSolids());
-        SideWays ways = new(ground, ground.DistancesFrom(stores), Pathfinder.NavigationVersion, Pathfinder.PendingRemovals.Count, ids);
+        SideWays ways = new(ground, ground.DistancesFrom(stores), Pathfinder.NavigationVersion, Pathfinder.PendingRemovals.Count, _leaving.Count, ids);
         _ways[side] = ways;
         return ways;
     }
@@ -150,10 +150,10 @@ public sealed partial class Match
         new WalkingGround(GroundCorners, knownTo is SideId side ? KnownSolids(side, added) : AllSolids(added)).CanWalkRound(added);
 
     /// <summary>The ways of one Side to its stores, and what they were searched for.</summary>
-    private sealed record SideWays(WalkingGround Ground, int[] Distances, int NavigationVersion, int PendingRemovals, List<EntityId> Stores)
+    private sealed record SideWays(WalkingGround Ground, int[] Distances, int NavigationVersion, int PendingRemovals, int LeavingDeposits, List<EntityId> Stores)
     {
-        public bool IsStill(IPathfinder pathfinder, List<EntityId> stores) =>
-            NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && Stores.SequenceEqual(stores);
+        public bool IsStill(IPathfinder pathfinder, int leavingDeposits, List<EntityId> stores) =>
+            NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && LeavingDeposits == leavingDeposits && Stores.SequenceEqual(stores);
 
         public int? From(NavFootprint building) => Ground.WayFrom(Distances, building);
 

@@ -143,7 +143,7 @@ public sealed partial class Match
     {
         if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(cell))
         {
-            if (IsUnderDeposit(buried.Position) || !IsPlaceFree(buried.Position))
+            if (!HasDepositTurn || IsUnderDeposit(buried.Position) || !IsPlaceFree(buried.Position))
             {
                 return;
             }
