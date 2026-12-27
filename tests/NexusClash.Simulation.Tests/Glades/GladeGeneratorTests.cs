@@ -46,10 +46,11 @@ public sealed class GladeGeneratorTests
         string[] faults = [.. all.Where(glade => glade.Fault != null).Select(glade => $"{glade.World}, {glade.Format}, seed {glade.Seed}: {glade.Centre.Id} with {glade.Parts}: {glade.Fault}")];
         Assert.True(faults.Length == 0, string.Join('\n', faults.Take(20)));
 
-        // Every part has its turn, some Glades stay as they were made, and Forbidden ones always do.
+        // Every part has its turn, and so has every Glade that is one place with others. Some Glades stay as they were made, and Forbidden ones always do.
         GladePartsRecord rules = _shipped.ModeOrDefault(mode).Glades!.Parts!;
         HashSet<DefinitionId?> seen = [.. all.SelectMany(glade => new[] { glade.Parts.Twist, glade.Parts.Tenant, glade.Parts.Ground, glade.Parts.Prize })];
         Assert.All(rules.All, part => Assert.Contains(part.Id, seen));
+        Assert.Empty(_shipped.ModeOrDefault(mode).Glades!.Catalogue.Select(glade => glade.Id).Except(all.Select(glade => glade.Centre.Id)));
         Assert.Contains(all, glade => glade.Set.Danger != GladeDanger.Forbidden && glade.Parts.IsWhole);
         Assert.DoesNotContain(all, glade => glade.Set.Danger == GladeDanger.Forbidden && !glade.Parts.IsWhole);
 

@@ -59,10 +59,10 @@ public sealed partial class Match
     private OrderRejection FindLane(GladeState glade, SideId side, GladeOpening opening, Vector3 point, int width, Vector3 from, out int lane)
     {
         bool isFromInside = glade.Screen.CellAt(from) is >= 0 and int stand && glade.Screen.IsInside(stand);
-        List<int> cells = opening.IsAtGate ? GateLane(glade, isFromInside) : LaneFrom(glade.Screen, isFromInside ? from : point, width);
+        List<int> cells = opening.IsAtGate ? GateLane(glade, isFromInside) : LaneFrom(glade.Screen, point, width);
         if (isFromInside && !opening.IsAtGate)
         {
-            // Where the Cover closed behind somebody, they begin at their own end.
+            // Where the Cover closed behind somebody, they begin at the inner end.
             cells.Reverse();
         }
 
