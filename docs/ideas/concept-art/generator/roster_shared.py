@@ -12,13 +12,13 @@ import random
 
 import build_models
 from build_models import C, COLORS, GLOW, PI, SN, ball, box, cone, limb, ring, shard
-from shared_parts import HOUSE_COLORS, at, extrude, framed, grounded, pennant, slates, solid
+from shared_parts import HOUSE_COLORS, at, extrude, framed, grounded, slates, solid
 
 # These are final: build_models.py has muted its own already.
 COLORS.update(HOUSE_COLORS)
 COLORS.update({
     "platedark": "565e65", "brass": "a07c3a", "firebrick": "6b483b",
-    "ore": "7d5a3a", "oregleam": "a9804a", "rockdark": "4b4a49", "bark": "57402e", "logend": "a88a5c", "cut": "8d7049",
+    "ore": "7d5a3a", "oregleam": "a9804a", "rockdark": "4b4a49", "bark": "57402e", "logend": "a88a5c",
     "crystal": "7752ab", "crystallight": "9678c2", "crystaldeep": "553a86", "ground": "5c5243", "earth": "57483a", "sod": "4f5a3a",
     "sodlight": "5f6a44", "pole": "9a7f4e", "board": "7f6741", "goods": "b8a684", "shingle": "464c55", "feather": "2a2c33",
 })
@@ -152,6 +152,9 @@ def ore_station():
 def crystal_station():
     """Crystals that grow out of a rock, and a hoist on three legs that has one on its hook."""
     plinth()
+    # Kerbs in the Side's colour, on the two sides that nothing stands in front of from above.
+    for s in (1, -1):
+        box("side_color", (1.31 * s, 0, 0.25), (0.15, 1.95, 0.1))
     cone("rockdark", (0.1, 0.05, 0.36), 1.02, 0.78, 0.34, n=9)
     cone("rockdark", (0.2, 0.1, 0.58), 0.72, 0.46, 0.2, rot=(0, 0, 0.4), n=8)
     for x, y, r, h, tilt, turn, m in (
@@ -172,14 +175,17 @@ def crystal_station():
     limb("iron", top, (top[0], top[1], 1.5), 0.02, n=4)
     ring("iron", (top[0], top[1], 1.44), 0.09, 0.025, rot=(PI / 2, 0, 0), n=8)
     shard("crystallight", (top[0], top[1], 1.08), 0.15, 0.6, n=6)
-    # A slatted box of what is ready to go.
+    # A slatted box of what is ready to go, under an awning.
     with at(-0.72, 0.98, 0.2, 0.06):
-        box("board", (0, 0, 0.14), (0.86, 0.52, 0.28))
+        box("oak", (0, 0, 0.14), (0.86, 0.52, 0.28))
         for s in (1, -1):
             box("oak", (0.36 * s, 0, 0.16), (0.08, 0.57, 0.34))
         for i in range(5):
             shard("crystal" if i % 2 else "crystallight", (-0.26 + 0.13 * i, 0.1 * (-1) ** i, 0.34), 0.07, 0.34, rot=(0.5 * (-1) ** i, 0.3, i), n=5)
-    pennant(1.18, 1.18, 0.2, 1.5, way=PI, size=0.5)
+    for x in (-1.24, -0.18):
+        for y, z in ((1.26, 0.92), (0.66, 1.12)):
+            limb("oak", (x, y, 0.2), (x, y, z), 0.035, n=5)
+    solid("side_color", *([(-1.32, 1.36, z), (-0.1, 1.36, z), (-0.1, 0.6, z + 0.25), (-1.32, 0.6, z + 0.25)] for z in (0.88, 0.93)))
 
 
 @shared
@@ -329,22 +335,25 @@ def charcoal_clamp():
     for i in range(18):
         a = i * PI / 9 + 0.1
         if abs(a - 1.5 * PI) > 0.4:
-            limb("logend" if i % 3 else "cut", (0.84 * C(a), 0.84 * SN(a), 0.09), (0.93 * C(a), 0.93 * SN(a), 0.08), 0.075, n=6)
-    ring("rockdark", (0, 0, 1.07), 0.22, 0.07, n=9)
-    cone("black", (0, 0, 1.06), 0.18, 0.18, 0.04, n=9)
-    ball("glow_ember", (0.02, 0, 1.06), (0.11, 0.1, 0.05), sub=1)
+            limb("logend", (0.84 * C(a), 0.84 * SN(a), 0.09), (0.93 * C(a), 0.93 * SN(a), 0.08), 0.075, n=6)
+    ring("side_color", (0, 0, 1.05), 0.29, 0.085, n=10)
+    cone("black", (0, 0, 1.03), 0.24, 0.24, 0.06, n=10)
+    ball("glow_ember", (0.02, 0, 1.05), (0.06, 0.05, 0.03), sub=1)
     # The mouth.
     for s in (1, -1):
-        box("ashlar", (0.24 * s, -0.86, 0.2), (0.15, 0.24, 0.4))
+        box("ashlarlight", (0.24 * s, -0.86, 0.2), (0.15, 0.24, 0.4))
     box("ashlarlight", (0, -0.85, 0.44), (0.66, 0.26, 0.12), top=0.9)
     box("black", (0, -0.84, 0.19), (0.34, 0.2, 0.36))
     box("glow_ember", (0, -0.93, 0.05), (0.26, 0.05, 0.07))
-    # What is Side-coloured: a cloth over the wood at the back, and a pennant.
+    # What is Side-coloured: the collar of the crown, a cloth over the wood at the back, and a screen against the wind.
     with at(0.64, 0.64, 0, -0.75):
         for i, (x, z) in enumerate(((-0.13, 0.1), (0.13, 0.1), (0.0, 0.29))):
             trunk((x, -0.24, z), (x, 0.24, z), 0.11, n=7)
         solid("side_color", *([(-0.17, y, 0.2), (0.0, y, 0.44), (0.17, y, 0.2), (0.14, y, 0.18), (0.0, y, 0.38), (-0.14, y, 0.18)] for y in (-0.15, 0.15)))
-    pennant(-0.8, 0.8, 0, 1.4, way=-0.3, size=0.46)
+    with at(-0.68, 0.68, 0, PI / 4, tilt=(0.12, 0)):
+        for x in (-0.36, 0.36):
+            limb("bark", (x, 0.03, 0), (x, 0.03, 0.98), 0.035, n=5)
+        box("side_color", (0, 0, 0.66), (0.8, 0.04, 0.56))
 
 
 @shared

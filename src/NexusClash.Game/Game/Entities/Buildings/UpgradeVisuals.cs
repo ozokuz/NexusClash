@@ -28,6 +28,8 @@ public sealed partial class UpgradeVisuals : Node3D
     /// <summary>How far the middle of the tower or the drum is from both edges of the footprint.</summary>
     [Export] private float _fromEdge = 0.7f;
 
+    private Vector2 _footprint;
+
     public bool ShowsScaffold => _scaffold.Visible;
 
     /// <summary>True while it can be told from afar which of the two it is.</summary>
@@ -38,8 +40,7 @@ public sealed partial class UpgradeVisuals : Node3D
     {
         UpgradeVisuals visuals = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<UpgradeVisuals>();
         building.AddChild(visuals);
-        visuals._scaffold.Lay(footprint);
-        visuals._band.Lay(footprint);
+        visuals._footprint = footprint;
         Vector3 corner = new((footprint.X * 0.5f) - visuals._fromEdge, 0f, visuals._fromEdge - (footprint.Y * 0.5f));
         visuals._cleaner.Position = corner;
         visuals._bigger.Position = corner with { X = -corner.X };
@@ -47,7 +48,11 @@ public sealed partial class UpgradeVisuals : Node3D
     }
 
     /// <summary>Shows only whether it is closed: how an HQ grows to its next Tier.</summary>
-    public void ShowScaffold(bool isClosed) => (_scaffold.Visible, _band.Visible, _bigger.Visible, _cleaner.Visible) = (isClosed, false, false, false);
+    public void ShowScaffold(bool isClosed)
+    {
+        ShowRing(_scaffold, isClosed);
+        (_band.Visible, _bigger.Visible, _cleaner.Visible) = (false, false, false);
+    }
 
     /// <summary>
     /// Shows how far <paramref name="upgrade"/> is, null for a building without one. The meshes under <paramref name="operational"/> lie low while it is folded; with
@@ -56,13 +61,24 @@ public sealed partial class UpgradeVisuals : Node3D
     public void Show(UpgradeView? upgrade, bool isFolded, Node3D? operational, bool stretches)
     {
         bool isDone = upgrade is { IsClosed: false };
-        _scaffold.Visible = isFolded || upgrade is { IsClosed: true };
-        _band.Visible = isDone && stretches;
+        ShowRing(_scaffold, isFolded || upgrade is { IsClosed: true });
+        ShowRing(_band, isDone && stretches);
         _bigger.Visible = isDone && !isFolded && !stretches && upgrade!.Kind == UpgradeKind.Bigger;
         _cleaner.Visible = isDone && !isFolded && !stretches && upgrade!.Kind == UpgradeKind.Cleaner;
         if (operational != null)
         {
             operational.Scale = new Vector3(1f, isFolded ? _foldedHeightFactor : isDone && stretches ? _heightFactor : 1f, 1f);
         }
+    }
+
+    /// <summary>Lays <paramref name="ring"/> when it is first shown, as most buildings never show both.</summary>
+    private void ShowRing(FootprintRing ring, bool isShown)
+    {
+        if (isShown && ring.Multimesh == null)
+        {
+            ring.Lay(_footprint);
+        }
+
+        ring.Visible = isShown;
     }
 }

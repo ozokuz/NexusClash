@@ -162,8 +162,8 @@ def elarans_hq():
         window(tx + 0.72 * C(t + PI / 6), ty + 0.72 * SN(t + PI / 6), 3.0, 0.2, 0.3, t + PI / 6 + PI / 2)
     for z in (2.72, 3.24):
         cone("beam", (tx, ty, z), 0.75, 0.75, 0.08, n=12)
-    spire(tx, ty, 3.26, 0.84, 1.2, n=12, courses=6)
-    pennant(tx, ty, 4.38, 0.44, 0.5, 0.5)
+    spire(tx, ty, 3.26, 0.84, 1.0, n=12, courses=6)
+    pennant(tx, ty, 4.18, 0.4, 0.5, 0.5)
     window(tx + 0.66, ty - 0.1, 1.68, 0.14, 0.34, PI / 2)
     window(tx, ty - 0.69, 1.68, 0.14, 0.34)
     # Its hearth, on the side away from the wing.
@@ -375,7 +375,9 @@ def elarans_smelter():
     cone("side_color", (x, y, 1.5), 0.96, 0.88, 0.17, n=14)
     cone("side_color", (x, y, 2.86), 0.42, 0.4, 0.14, n=14)
     cone("soot", (x, y, 3.08), 0.44, 0.42, 0.14, n=14)
-    cone("lamp_fire", (x, y, 3.14), 0.32, 0.32, 0.05, n=14)
+    # A dark throat with a small fire deep in it, so that from above it isn't read as the Orange Side's.
+    cone("black", (x, y, 3.14), 0.34, 0.34, 0.03, n=14)
+    cone("lamp_fire", (x, y, 3.15), 0.15, 0.15, 0.03, n=9)
     # The mouth to the front, and stoke holes round the rest.
     with at(x, y, 0.2):
         arch(0, -1.12, 0.0, 0.62, 0.84, inside="lamp_fire")

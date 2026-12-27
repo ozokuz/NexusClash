@@ -70,7 +70,7 @@ public sealed class BuildingVisualsTests
                 BuildingIds.WoodStation,
                 arena.Config,
                 arena.BuildingsRoot);
-            AssertThat(woodStation.GetNodeOrNull<Node3D>("OperationalVisuals/Model/Body")).IsNotNull();
+            AssertThat(woodStation.GetNodeOrNull<Node3D>("OperationalVisuals/Model")?.SceneFilePath).IsEqual("res://Game/Entities/Buildings/ResourceStation/wood_station.glb");
             AssertThat(woodStation.IsOperational).IsTrue();
         }
         finally

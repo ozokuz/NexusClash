@@ -13,12 +13,8 @@ public sealed partial class ConstructionSiteVisuals : Node3D
     private const float CoreMaxHeight = 1.35f;
     private const float FloorTop = 0.24f;
 
-    /// <summary>How much narrower than the footprint the floor and the edge on the walls are.</summary>
+    /// <summary>How much narrower than the footprint the floor is.</summary>
     private const float FloorMargin = 0.15f;
-    private const float CoreMargin = 0.85f;
-
-    /// <summary>The edge of a small site is at least this share of it.</summary>
-    private const float LeastCore = 0.6f;
 
     [Export] private MultiMeshInstance3D _foundation = null!;
     [Export] private FootprintRing _walls = null!;
@@ -48,7 +44,8 @@ public sealed partial class ConstructionSiteVisuals : Node3D
     {
         _isLaid &= _footprint == footprint;
         _footprint = footprint;
-        _core.Scale = new Vector3(Mathf.Max(footprint.X - CoreMargin, footprint.X * LeastCore), _core.Scale.Y, Mathf.Max(footprint.Y - CoreMargin, footprint.Y * LeastCore));
+        Vector2 walls = _walls.SizeOn(footprint);
+        _core.Scale = new Vector3(walls.X, _core.Scale.Y, walls.Y);
         LayOnceVisible();
     }
 

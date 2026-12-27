@@ -23,10 +23,13 @@ public sealed partial class FootprintRing : MultiMeshInstance3D
     [Export] private int _levels = 1;
     [Export] private float _levelHeight = 1.6f;
 
+    /// <summary>The size of the rectangle on which the bays stand round <paramref name="footprint"/>.</summary>
+    public Vector2 SizeOn(Vector2 footprint) => 2f * new Vector2(HalfOf(footprint.X), HalfOf(footprint.Y));
+
     /// <summary>Stands the bays round <paramref name="footprint"/>.</summary>
     public void Lay(Vector2 footprint)
     {
-        var half = new Vector2(HalfOf(footprint.X), HalfOf(footprint.Y));
+        Vector2 half = SizeOn(footprint) * 0.5f;
         int alongX = BaysOn(half.X);
         int alongZ = BaysOn(half.Y);
         Multimesh = new MultiMesh

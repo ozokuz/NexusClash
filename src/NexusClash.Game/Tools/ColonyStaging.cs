@@ -163,7 +163,6 @@ internal static class ColonyStaging
     private static void House(Node3D container, Vector3 at, float yaw, int upgrade, SideId side)
     {
         Node3D house = Add(container, Buildings + "House/house.tscn", at, yaw, side);
-        Part<MeshInstance3D>(house, "Roof").MaterialOverride = SidePaletteResource.Default.Of(side).BuildingMaterial;
         if (upgrade == 0)
         {
             return;
