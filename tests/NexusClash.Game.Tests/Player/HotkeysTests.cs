@@ -21,48 +21,13 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Player;
 
 /// <summary>
-/// GdUnit4 port of Unity's HotkeysVerifier: Controls sections/keys, Z/X/P factory hotkeys,
+/// GdUnit4 port of Unity's HotkeysVerifier: Z/X/P factory hotkeys,
 /// Q/Shift+Q Combat unit selection, R rearm hotkey, Controls overlay F1/Esc/? behavior,
 /// and hotkeys ignored while paused or overlay open.
 /// </summary>
 [TestSuite]
 public sealed class HotkeysTests
 {
-    [TestCase]
-    [RequireGodotRuntime]
-    public void ControlBindingsSectionsContainExpectedOrderAndKeys()
-    {
-        HashSet<string> keys = new();
-        List<string> titles = new();
-        foreach (ControlsSection section in ControlBindings.Sections)
-        {
-            titles.Add(section.Title);
-            foreach (ControlsEntry entry in section.Entries)
-            {
-                foreach (string k in entry.Keys)
-                {
-                    keys.Add(k);
-                }
-
-                AssertThat(string.IsNullOrEmpty(entry.Description)).IsFalse();
-            }
-        }
-
-        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Hero|Command Groups|Building|Production building|Market|Research|Other");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueWorker)).IsEqual("Z");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueCombatUnit)).IsEqual("X");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause)).IsEqual("P");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.SelectCombatUnits)).IsEqual("Q");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.RearmCombatUnits)).IsEqual("R");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleControls)).IsEqual("F1");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.FindIdleUnits)).IsEqual("I");
-
-        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 9", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1", "H", "C", "0", "-" })
-        {
-            AssertThat(keys.Contains(expected)).IsTrue();
-        }
-    }
-
     [TestCase]
     [RequireGodotRuntime]
     public void InMatchHotkeysAndControlsOverlayBehaveCorrectly()
@@ -84,31 +49,31 @@ public sealed class HotkeysTests
             ProductionBuilding? factory = factoryBuilding.ProductionBuilding;
 
             selection.SelectSingleBuilding(factoryBuilding);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.QueueWorker, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(factory!.WaitingCount + (factory.HasActiveBuild ? 1 : 0)).IsEqual(1);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.QueueCombatUnit, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(factory.WaitingCount + (factory.HasActiveBuild ? 1 : 0)).IsEqual(2);
 
-            AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(factory.IsPaused).IsTrue();
-            AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(factory.IsPaused).IsFalse();
 
             // Ignored while paused
             flow!.PauseMatch();
-            AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(GameActions.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(GameActions.ToggleProductionPause, false, match)).IsFalse();
             flow.ResumeMatch();
 
             // Ignored while Controls overlay is open
             var overlay = ControlsOverlay.Ensure(host);
             overlay.Open();
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(GameActions.QueueCombatUnit, false, match)).IsFalse();
             overlay.Close();
 
             // Q / Shift+Q Combat unit selection
@@ -119,14 +84,14 @@ public sealed class HotkeysTests
             match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, spawnBase + new Vector3(0f, 0f, 3f));
 
             selection.SelectSingleUnit(worker);
-            AssertThat(input.HandleHotkey(ControlBindings.SelectCombatUnits, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.SelectCombatUnits, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(selection.SelectedUnits.Contains(combatA)).IsTrue();
             AssertThat(selection.SelectedUnits.Contains(combatB)).IsTrue();
             AssertThat(selection.SelectedUnits.Contains(worker)).IsFalse();
 
             selection.SelectSingleUnit(worker);
-            AssertThat(input.HandleHotkey(ControlBindings.SelectCombatUnits, true, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.SelectCombatUnits, true, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(selection.SelectedUnits.Contains(worker)).IsTrue();
             AssertThat(selection.SelectedUnits.Contains(combatA)).IsTrue();
@@ -134,7 +99,7 @@ public sealed class HotkeysTests
             // R rearm hotkey with no Munitions Factory shows notice
             selection.ReplaceWithUnits(new[] { combatA, combatB });
             hud!.Notice.Hide();
-            input.HandleHotkey(ControlBindings.RearmCombatUnits, false, match);
+            input.HandleHotkey(GameActions.RearmCombatUnits, false, match);
             match.RunTicks(1);
             AssertThat(hud.Notice.IsVisible).IsTrue();
             AssertThat(hud.Notice.Message).IsEqual("No reachable Munitions Factory");

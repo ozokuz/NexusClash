@@ -14,7 +14,7 @@ public sealed partial class SelectionPanelView
 
     public UnitTileGrid Tiles => _unitTiles;
 
-    private void OnUnitTileClicked(EntityId unit, bool shiftHeld)
+    private void OnUnitTileClicked(EntityId unit, bool addHeld)
     {
         if (_selection == null || !_selection.Contains(unit))
         {
@@ -22,7 +22,7 @@ public sealed partial class SelectionPanelView
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (shiftHeld)
+        if (addHeld)
         {
             _selection.RemoveUnit(unit);
         }

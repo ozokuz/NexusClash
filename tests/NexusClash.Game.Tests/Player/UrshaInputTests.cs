@@ -163,7 +163,7 @@ public sealed class UrshaInputTests
     private static string IconsOf(Unit unit) =>
         string.Join(' ', unit.GetNode<UnitConditionIcons>("Visuals/HealthBarAnchor/ConditionIcons").GetChildren().OfType<Sprite3D>().Where(icon => icon.Visible).Select(icon => icon.Name));
 
-    private void Press(Key key) => _input.HandleHotkey(key, shiftHeld: false, _match);
+    private void Press(Key key) => _input.HandleHotkey(key, addHeld: false, _match);
 
     private AbilityButton ButtonOf(AbilitySlot slot) => _panel.AbilityButtons.Single(button => button.Slot == slot);
 

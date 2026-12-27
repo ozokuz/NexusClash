@@ -61,7 +61,7 @@ public sealed class StealingInputTests
         _input.Selection.ReplaceWithUnits([thief, fighter]);
         AssertThat(_input.StealHintFor(hq)).IsEqual($"Right-click to steal from the {hq.DisplayName}");
 
-        _input.HandleRightClickTarget(hq, hq.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(hq, hq.GlobalPosition, addHeld: false);
         _match.RunTicks(1);
         AssertThat(_match.Simulation!.GetUnit(fighter.Id).Weapon!.Order).IsEqual(CombatOrder.Attacking);
         AssertThat(thief.IsSackShown).IsFalse();
@@ -72,7 +72,7 @@ public sealed class StealingInputTests
         _input.Selection.SelectSingleUnit(thief);
         _input.IssueMoveOrderForLocalPlayer([thief], thief.GlobalPosition + new Vector3(-3f, 0f, 0f));
         _match.RunTicks(5);
-        _input.HandleRightClickTarget(_match.PlayerHq, _match.PlayerHq!.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(_match.PlayerHq, _match.PlayerHq!.GlobalPosition, addHeld: false);
         _match.RunTicks(1);
         AssertThat(DetailsText()).Contains("Carrying stolen ");
         AssertThat(RunUntil(() => _match.Simulation.GetUnit(thief.Id).Stolen == null)).IsTrue();

@@ -15,7 +15,7 @@ namespace NexusClash.Ui.Hud.BuildBar;
 
 /// <summary>
 /// One square card of the build bar, authored in build_card.tscn: the rendered preview,
-/// the B-digit hotkey badge, the live cost row and the teal ring while placing. The script binds
+/// the badge with its own hotkey, the live cost row and the teal ring while placing. The script binds
 /// the card's building to the authored nodes and reports clicks.
 /// </summary>
 public sealed partial class BuildCard : Node
@@ -82,9 +82,7 @@ public sealed partial class BuildCard : Node
         _preview.Visible = texture != null;
         _fallbackName.Visible = texture == null;
         _fallbackName.Text = name;
-        Key hotkey = menu.KeyOf(Type);
-        _badge.Visible = hotkey != Key.None;
-        _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
+        _badge.ShowAction(menu.ActionOf(Type));
         Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));
     }
 

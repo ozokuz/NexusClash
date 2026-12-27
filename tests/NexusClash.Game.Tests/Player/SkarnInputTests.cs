@@ -113,7 +113,7 @@ public sealed class SkarnInputTests
 
     private void Press(Key key)
     {
-        _input.HandleHotkey(key, shiftHeld: false, _match);
+        _input.HandleHotkey(key, addHeld: false, _match);
         _match.RunTicks(2);
         Refresh();
     }

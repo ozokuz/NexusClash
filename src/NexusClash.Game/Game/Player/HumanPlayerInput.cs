@@ -27,8 +27,7 @@ using NexusClash.World.Wounded;
 namespace NexusClash.Player;
 
 /// <summary>
-/// Port of Unity's HumanPlayerInput (Slice 1: click, box and Shift selection; right-click move orders;
-/// Q/Shift+Q Combat unit selection hotkey).
+/// What the player selects and orders with the mouse, and the keys and buttons of <see cref="GameActions"/> that do something in a match.
 /// </summary>
 public sealed partial class HumanPlayerInput : Node
 {
@@ -44,6 +43,9 @@ public sealed partial class HumanPlayerInput : Node
     private bool _isPointerDownForSelection;
     private bool _isBoxDragging;
     private Vector2 _dragStartScreenPos;
+
+    /// <summary>"Alt+right-click", with the player's key, for what the cursor says of the other order.</summary>
+    private static string OtherClick => $"{ControlBindings.Current.Label(GameActions.OtherOrderModifier)}+right-click";
 
     public event Action<Vector2, Vector2>? SelectionBoxUpdated;
     public event Action? SelectionBoxHidden;
@@ -103,7 +105,6 @@ public sealed partial class HumanPlayerInput : Node
 
     public override void _Ready()
     {
-        ControlBindings.EnsureInputMapActions();
         _selection.SelectionChanged += KeepRetrainJobForSelection;
         if (_placementController != null)
         {
@@ -160,9 +161,12 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (@event is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
+        ControlBindings keys = ControlBindings.Current;
+        bool isAdding = keys.IsHeld(GameActions.AddModifier, @event);
+        bool isAttackMoving = keys.IsHeld(GameActions.AttackMoveModifier, @event);
+        if (@event is InputEventKey or InputEventMouseButton { ButtonIndex: not (MouseButton.Left or MouseButton.Right) })
         {
-            if (HandleHotkey(keyEvent.Keycode, keyEvent.ShiftPressed, ctrlHeld: keyEvent.CtrlPressed))
+            if (@event.IsPressed() && !@event.IsEcho() && HandleHotkey(Binding.Of(@event), isAdding, attackMoveHeld: isAttackMoving))
             {
                 GetViewport()?.SetInputAsHandled();
             }
@@ -184,11 +188,11 @@ public sealed partial class HumanPlayerInput : Node
 
             if (mouseButton.ButtonIndex == MouseButton.Left)
             {
-                HandleLeftMouseButton(mouseButton.Pressed, mouseButton.Position, mouseButton.ShiftPressed);
+                HandleLeftMouseButton(mouseButton.Pressed, mouseButton.Position, isAdding);
             }
             else if (mouseButton.ButtonIndex == MouseButton.Right && mouseButton.Pressed)
             {
-                HandleRightMouseClick(mouseButton.Position, mouseButton.ShiftPressed, mouseButton.AltPressed, mouseButton.CtrlPressed);
+                HandleRightMouseClick(mouseButton.Position, isAdding, keys.IsHeld(GameActions.OtherOrderModifier, @event), isAttackMoving);
             }
             return;
         }
@@ -199,7 +203,8 @@ public sealed partial class HumanPlayerInput : Node
         }
     }
 
-    public bool HandleHotkey(Key key, bool shiftHeld, MatchController? match = null, bool ctrlHeld = false)
+    /// <summary>Does what <paramref name="press"/> does now; false when that is nothing. What is selected and in hand decides between actions that share it (see <see cref="InputContexts"/>).</summary>
+    public bool HandleHotkey(Binding press, bool addHeld, MatchController? match = null, bool attackMoveHeld = false)
     {
         if (MatchFlowController.IsOverlayActiveIn(this))
         {
@@ -213,61 +218,62 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         // Before all else, and it ends nothing: a building stays in hand, and the build menu open.
-        if (key == ControlBindings.Bid)
+        ControlBindings keys = ControlBindings.Current;
+        if (keys.Has(GameActions.Bid, press))
         {
             return Bid(match);
         }
 
-        if (ChoosingAbility != null && ControlBindings.ChoiceForKey(key) is int choice and > 0)
+        if (ChoosingAbility != null && keys.IndexIn(GameActions.CommandGroups, press) is int choice and > 0)
         {
             return Choose(choice);
         }
 
-        if (IsForBuildMenu(key, match, out bool isUsed))
+        if (IsForBuildMenu(press, match, out bool isUsed))
         {
             return isUsed;
         }
 
-        if (key == ControlBindings.RotatePlacement && _placementController is { IsPlacing: true })
+        if (_placementController is { IsPlacing: true } && keys.Has(GameActions.RotatePlacement, press))
         {
             _placementController.RotatePlacement();
             return true;
         }
 
-        // A selected Hero has no factory selected with it, so its ability keys can share the queue keys.
-        if (ControlBindings.TryGetAbilityForKey(key, out AbilitySlot ability) && HasSelectedHero)
+        if (HasSelectedHero)
         {
-            return UseAbility(ability);
+            foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
+            {
+                if (GameActions.OfAbility(slot) is GameAction ability && keys.Has(ability, press))
+                {
+                    return UseAbility(slot);
+                }
+            }
         }
 
-        if (System.Array.IndexOf(ControlBindings.QueueUnit, key) >= 0)
+        if (GetSelectedPlayerProductionBuilding() is ProductionBuilding factory)
         {
-            return QueueUnitOnSelectedFactory(key, match);
+            if (keys.IndexIn(GameActions.QueueUnit, press) is int place and >= 0)
+            {
+                return QueueUnitOn(factory, place, match);
+            }
+
+            if (keys.Has(GameActions.ToggleProductionPause, press))
+            {
+                return TogglePauseOn(factory, match);
+            }
         }
 
-        switch (key)
-        {
-            case ControlBindings.BuildMenu:
-                return ArmBuildMenu();
-            case ControlBindings.ToggleProductionPause:
-                return TogglePauseOnSelectedFactory(match);
-            case ControlBindings.SelectHero:
-                return SelectHero(shiftHeld, match);
-            case ControlBindings.SelectCombatUnits:
-                return SelectAllCombatUnits(shiftHeld, match);
-            case ControlBindings.RearmCombatUnits:
-                return RearmSelectedCombatUnits(match, shiftHeld);
-            case ControlBindings.ToggleAutoRearm:
-                return ToggleAutoRearmOnSelection();
-            case ControlBindings.FindIdleUnits:
-                return shiftHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match);
-            default:
-                int group = ControlBindings.CommandGroupForKey(key);
-                return group >= 0 && HandleCommandGroupKey(group, shiftHeld, ctrlHeld, match);
-        }
+        return keys.Has(GameActions.BuildMenu, press) ? ArmBuildMenu()
+            : keys.Has(GameActions.SelectHero, press) ? SelectHero(addHeld, match)
+            : keys.Has(GameActions.SelectCombatUnits, press) ? SelectAllCombatUnits(addHeld, match)
+            : keys.Has(GameActions.RearmCombatUnits, press) ? RearmSelectedCombatUnits(match, addHeld)
+            : keys.Has(GameActions.ToggleAutoRearm, press) ? ToggleAutoRearmOnSelection()
+            : keys.Has(GameActions.FindIdleUnits, press) ? (addHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match))
+            : keys.IndexIn(GameActions.CommandGroups, press) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
     }
 
-    public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool shiftHeld)
+    public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool addHeld)
     {
         if (pressed)
         {
@@ -288,11 +294,11 @@ public sealed partial class HumanPlayerInput : Node
         if (_isBoxDragging)
         {
             _isBoxDragging = false;
-            PerformBoxSelection(_dragStartScreenPos, screenPos, shiftHeld);
+            PerformBoxSelection(_dragStartScreenPos, screenPos, addHeld);
         }
         else
         {
-            PerformClickSelection(screenPos, shiftHeld);
+            PerformClickSelection(screenPos, addHeld);
         }
     }
 
@@ -315,10 +321,10 @@ public sealed partial class HumanPlayerInput : Node
     }
 
     /// <summary>
-    /// Right-click orders: Shift queues the Order (Order queue), Alt makes a friendly building Deliver
-    /// Cargo, and Ctrl Attack-moves to the point under the cursor.
+    /// Right-click orders, with the modifiers held: <paramref name="addHeld"/> queues the Order (Order queue), <paramref name="otherHeld"/> makes a
+    /// friendly building Deliver Cargo, and <paramref name="attackMoveHeld"/> Attack-moves to the point under the cursor.
     /// </summary>
-    public void HandleRightMouseClick(Vector2 screenPos, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false)
+    public void HandleRightMouseClick(Vector2 screenPos, bool addHeld, bool otherHeld = false, bool attackMoveHeld = false)
     {
         if (!_selection.CanTakeOrders || _mainCamera == null || IsSpectating)
         {
@@ -327,15 +333,15 @@ public sealed partial class HumanPlayerInput : Node
 
         if (PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out Vector3 hitPoint) && hitNode != null)
         {
-            HandleRightClickTarget(hitNode, hitPoint, shiftHeld, altHeld, ctrlHeld, screenPos);
+            HandleRightClickTarget(hitNode, hitPoint, addHeld, otherHeld, attackMoveHeld, screenPos);
             return;
         }
 
         if (PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
-            if (ctrlHeld || shiftHeld || !(TryRightClickGlade(groundPoint) || TryRightClickRoad(groundPoint)))
+            if (attackMoveHeld || addHeld || !(TryRightClickGlade(groundPoint) || TryRightClickRoad(groundPoint)))
             {
-                IssueRightClickOrder(ctrlHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, shiftHeld, screenPos);
+                IssueRightClickOrder(attackMoveHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, addHeld, screenPos);
             }
 
             return;
@@ -345,27 +351,27 @@ public sealed partial class HumanPlayerInput : Node
     }
 
     public void HandleRightClickTarget(
-        Node? hitNode, Vector3 hitPoint, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false, Vector2? cursorPos = null)
+        Node? hitNode, Vector3 hitPoint, bool addHeld, bool otherHeld = false, bool attackMoveHeld = false, Vector2? cursorPos = null)
     {
         if (hitNode == null || !_selection.CanTakeOrders || IsSpectating)
         {
             return;
         }
 
-        // Ctrl Attack-moves to a point: whatever the ray hit stands in for the ground under it.
-        if (ctrlHeld)
+        // An Attack-move goes to a point: whatever the ray hit stands in for the ground under it.
+        if (attackMoveHeld)
         {
-            IssueRightClickOrder(MatchOrderKind.AttackMove, null, hitPoint, shiftHeld, cursorPos);
+            IssueRightClickOrder(MatchOrderKind.AttackMove, null, hitPoint, addHeld, cursorPos);
             return;
         }
 
-        if (altHeld && TryRightClickRaid(hitNode, hitPoint, shiftHeld, cursorPos))
+        if (otherHeld && TryRightClickRaid(hitNode, hitPoint, addHeld, cursorPos))
         {
             return;
         }
 
         // A Pile sends those who gather its Good; for anyone else it is only ground.
-        if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
+        if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, addHeld, cursorPos))
         {
             return;
         }
@@ -405,7 +411,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (!shiftHeld && PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit unit && TryRightClickRobot(unit, altHeld))
+        if (!addHeld && PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit unit && TryRightClickRobot(unit, otherHeld))
         {
             return;
         }
@@ -421,12 +427,12 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
-            if (hitEntity is Building robbed && TryRightClickSteal(robbed, shiftHeld, cursorPos))
+            if (hitEntity is Building robbed && TryRightClickSteal(robbed, addHeld, cursorPos))
             {
                 return;
             }
 
-            IssueRightClickOrder(MatchOrderKind.Attack, hitEntity, hitPoint, shiftHeld, cursorPos);
+            IssueRightClickOrder(MatchOrderKind.Attack, hitEntity, hitPoint, addHeld, cursorPos);
             return;
         }
 
@@ -437,38 +443,38 @@ public sealed partial class HumanPlayerInput : Node
             // (under-construction Stations, HQ, Factories) refuse cleanly without cancelling active Worker orders.
             // A friendly Construction site is built, a Resource Station worked, a Munitions Factory rearmed at.
             // A job picked in the selection panel comes before what the building is otherwise clicked for.
-            if (PickedRetrainJob != null && !altHeld && !hitBuilding.IsUnderConstruction && TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            if (PickedRetrainJob != null && !otherHeld && !hitBuilding.IsUnderConstruction && TryRightClickRetrain(hitBuilding, addHeld, cursorPos))
             {
                 return;
             }
 
-            if (!altHeld && !shiftHeld && TryRightClickHandWork(hitBuilding))
+            if (!otherHeld && !addHeld && TryRightClickHandWork(hitBuilding))
             {
                 return;
             }
 
-            if (!altHeld && !shiftHeld && TryRightClickShelter(hitBuilding))
+            if (!otherHeld && !addHeld && TryRightClickShelter(hitBuilding))
             {
                 return;
             }
 
-            if (!altHeld && !shiftHeld && TryRightClickCharger(hitBuilding))
+            if (!otherHeld && !addHeld && TryRightClickCharger(hitBuilding))
             {
                 return;
             }
 
-            if (TryRightClickCarry(hitBuilding, altHeld, shiftHeld))
+            if (TryRightClickCarry(hitBuilding, otherHeld, addHeld))
             {
                 return;
             }
 
             // Units that can crew the building go in; right-clicking with nobody who can keeps its other meaning.
-            if (!altHeld && !hitBuilding.IsUnderConstruction && TryRightClickCrew(hitBuilding, shiftHeld))
+            if (!otherHeld && !hitBuilding.IsUnderConstruction && TryRightClickCrew(hitBuilding, addHeld))
             {
                 return;
             }
 
-            MatchOrderKind? buildingOrder = altHeld ? MatchOrderKind.DeliverCargo
+            MatchOrderKind? buildingOrder = otherHeld ? MatchOrderKind.DeliverCargo
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
                 : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
@@ -477,22 +483,22 @@ public sealed partial class HumanPlayerInput : Node
                 : null;
             if (buildingOrder != null)
             {
-                IssueRightClickOrder(buildingOrder.Value, hitBuilding, hitPoint, shiftHeld, cursorPos);
+                IssueRightClickOrder(buildingOrder.Value, hitBuilding, hitPoint, addHeld, cursorPos);
                 return;
             }
 
-            if ((!shiftHeld && TryRightClickPost(hitBuilding)) || TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            if ((!addHeld && TryRightClickPost(hitBuilding)) || TryRightClickRetrain(hitBuilding, addHeld, cursorPos))
             {
                 return;
             }
         }
 
-        if (hitEntity == null && !shiftHeld && (TryRightClickGlade(hitPoint) || TryRightClickRoad(hitPoint)))
+        if (hitEntity == null && !addHeld && (TryRightClickGlade(hitPoint) || TryRightClickRoad(hitPoint)))
         {
             return;
         }
 
-        IssueRightClickOrder(MatchOrderKind.Move, null, hitPoint, shiftHeld, cursorPos);
+        IssueRightClickOrder(MatchOrderKind.Move, null, hitPoint, addHeld, cursorPos);
     }
 
     private bool IsEnemyVisibleToPlayer(SideEntity enemy)
@@ -511,32 +517,32 @@ public sealed partial class HumanPlayerInput : Node
         return enemy.IsVisibleToPlayer;
     }
 
-    public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
+    public void PerformClickSelection(Vector2 screenPos, bool addHeld)
     {
         if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _) && TryClickTell(clicked))
         {
             return;
         }
 
-        if (!shiftHeld && TryClickGladeAt(screenPos))
+        if (!addHeld && TryClickGladeAt(screenPos))
         {
             return;
         }
 
         // A click on something of another Side the player has gives Orders for that one from now on.
-        if (!shiftHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
+        if (!addHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
             && PlayerWorldPicking.FindAncestor<SideEntity>(hit) is { IsAlive: true } entity)
         {
             ActiveMatch?.PlayAs(entity.Side);
         }
 
-        PlayerWorldPicking.PerformClickSelection(_mainCamera, SelectableSide, _selection, screenPos, shiftHeld);
+        PlayerWorldPicking.PerformClickSelection(_mainCamera, SelectableSide, _selection, screenPos, addHeld);
     }
 
-    public void PerformBoxSelection(Vector2 startScreenPos, Vector2 endScreenPos, bool shiftHeld)
+    public void PerformBoxSelection(Vector2 startScreenPos, Vector2 endScreenPos, bool addHeld)
     {
         PlayerWorldPicking.PerformBoxSelection(
-            _mainCamera, ActiveMatch, SelectableSide, _selection, _boxCandidates, startScreenPos, endScreenPos, shiftHeld);
+            _mainCamera, ActiveMatch, SelectableSide, _selection, _boxCandidates, startScreenPos, endScreenPos, addHeld);
     }
 
     private bool SelectAllCombatUnits(bool addToSelection, MatchController match)

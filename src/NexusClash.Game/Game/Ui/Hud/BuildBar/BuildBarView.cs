@@ -143,7 +143,7 @@ public sealed partial class BuildBarView : Node
             (hasTwoColumns && i % 2 == 1 ? _rightTabs : _leftTabs).AddChild(tab);
             tab.CustomMinimumSize = tab.CustomMinimumSize with { Y = Mathf.Min(tab.CustomMinimumSize.Y, mostHeight) };
             tab.Text = menu.Pages[i].Title;
-            tab.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.BuildPageKey(i));
+            tab.Badge!.ShowAction(BuildMenu.PageAction(i));
             tab.Pressed += () => ClickTab(page);
             _tabs.Add(tab);
         }

@@ -67,7 +67,7 @@ public sealed class RetrainInputTests
         Unit worker = _match.GetUnits(SideId.Cyan)[0];
         EntityId id = worker.Id;
         _input.Selection.SelectSingleUnit(worker);
-        _input.HandleHotkey(Key.Key1, shiftHeld: false, _match, ctrlHeld: true);
+        _input.HandleHotkey(Key.Key1, addHeld: false, _match, attackMoveHeld: true);
         Refresh();
         AssertThat(_panel.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { UnitIds.CombatRobot, RetrainingRules.Pikeman });
         AssertThat(_panel.RetrainButtons[0].CostRow.AmountText(ShippedGoods.Metal)).IsEqual("6");
@@ -85,7 +85,7 @@ public sealed class RetrainInputTests
         _input._Process(0.0);
         AssertThat(_match.TryGetUnit(id, out _)).IsFalse();
         AssertThat(_input.Selection.HasUnitSelection).IsFalse();
-        AssertThat(_input.HandleHotkey(Key.Key1, shiftHeld: false, _match)).IsFalse();
+        AssertThat(_input.HandleHotkey(Key.Key1, addHeld: false, _match)).IsFalse();
         _input.Selection.SelectSingleBuilding(_yard);
         Refresh();
         AssertThat(_panel.DetailsLabel.Text).Contains("Inside 1/2");
@@ -94,7 +94,7 @@ public sealed class RetrainInputTests
         AssertThat(RunUntil(() => !IsInside(id))).IsTrue();
         AssertThat(_match.TryGetUnit(id, out Unit? fighter)).IsTrue();
         AssertThat(fighter!.Type).IsEqual(UnitIds.CombatRobot);
-        AssertThat(_input.HandleHotkey(Key.Key1, shiftHeld: false, _match)).IsTrue();
+        AssertThat(_input.HandleHotkey(Key.Key1, addHeld: false, _match)).IsTrue();
         AssertThat(_input.Selection.SelectedUnitIds.ToArray()).IsEqual(new[] { id });
         AssertThat(_refusals).IsEmpty();
     }
@@ -177,7 +177,7 @@ public sealed class RetrainInputTests
         AssertThat(_refusals.Single()).Contains("can't Retrain");
 
         _input.ToggleRetrainJob(RetrainingRules.Pikeman);
-        _input.HandleRightClickTarget(_host, worker.GlobalPosition + new Vector3(1f, 0f, 1f), shiftHeld: false);
+        _input.HandleRightClickTarget(_host, worker.GlobalPosition + new Vector3(1f, 0f, 1f), addHeld: false);
         AssertThat(_input.PickedRetrainJob).IsNull();
 
         _input.ToggleRetrainJob(RetrainingRules.Pikeman);
@@ -199,7 +199,7 @@ public sealed class RetrainInputTests
 
     private void Refresh() => _panel.Refresh(_input.Selection, _match.GetSide(SideId.Cyan), _match);
 
-    private void RightClickYard(bool shift = false) => _input.HandleRightClickTarget(_yard, _yard.GlobalPosition, shiftHeld: shift);
+    private void RightClickYard(bool shift = false) => _input.HandleRightClickTarget(_yard, _yard.GlobalPosition, addHeld: shift);
 
     private bool IsInside(EntityId id) => _match.Simulation!.UnitsInside.Any(unit => unit.Id == id);
 

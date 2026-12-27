@@ -139,7 +139,7 @@ public sealed partial class FirstMatchHints : Node
         if (news is AuctionOpened && _match!.ControlledSeat != null)
         {
             Explain(Auction, "The first auction",
-                $"Everybody bids for the same lot, and {ControlBindings.KeyLabel(ControlBindings.Bid)} bids for you. Only the winner pays. A Patent is a rule that holds for its owner alone.");
+                $"Everybody bids for the same lot, and {ControlBindings.Current.Label(GameActions.Bid)} bids for you. Only the winner pays. A Patent is a rule that holds for its owner alone.");
         }
     }
 

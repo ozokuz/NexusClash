@@ -59,19 +59,20 @@ public sealed partial class IdleFinderView : Node
         }
 
         _counts.Clear();
-        string hotkey = ControlBindings.KeyLabel(ControlBindings.FindIdleUnits);
         foreach (UnitDefinition unit in units)
         {
             var tile = UnitCountTile.Create(_countScene, _countRow, "Idle", unit);
-            UiKit.AddTooltip(tile.Button, new TooltipContent
-            {
-                Title = $"Idle {unit.DisplayName}s",
-                Hotkey = hotkey,
-                Body = $"Click to select them. {hotkey} jumps to the next Idle Unit; Shift+{hotkey} selects all."
-            });
+            UiKit.AddTooltip(tile.Button, () => TooltipFor(unit));
             tile.Picked += OnTilePicked;
             _counts[unit.DefinitionId] = (tile, 0);
         }
+    }
+
+    private static TooltipContent TooltipFor(UnitDefinition unit)
+    {
+        string hotkey = ControlBindings.Current.Label(GameActions.FindIdleUnits);
+        string keys = hotkey.Length > 0 ? $" {hotkey} jumps to the next Idle Unit; {ControlBindings.Current.Label(GameActions.AddModifier)}+{hotkey} selects all." : string.Empty;
+        return new TooltipContent { Title = $"Idle {unit.DisplayName}s", Hotkey = hotkey, Body = $"Click to select them.{keys}" };
     }
 
     /// <summary>Counts the Idle Units of <paramref name="boundMatch"/>'s local Side; clicks select through <paramref name="playerInput"/>.</summary>

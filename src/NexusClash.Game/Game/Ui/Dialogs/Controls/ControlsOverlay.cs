@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
 using NexusClash.Player;
@@ -10,7 +11,7 @@ namespace NexusClash.Ui.Dialogs.Controls;
 /// <summary>
 /// The Controls overlay: a rounded card listing every key. The card is authored in
 /// controls_overlay.tscn; its rows are instanced from controls_entry_row.tscn for each entry in
-/// ControlBindings.Sections, so a rebound key shows here. F1 toggles it; Esc closes it.
+/// ControlsGuide, so a rebound key shows here at once. A key of its own toggles it; Esc closes it.
 /// Entries that do not fit the screen scroll between the title and the Close button.
 /// Freezes time when opened over a running solo match.
 /// </summary>
@@ -42,6 +43,7 @@ public sealed partial class ControlsOverlay : CanvasLayer
     [Export] private UiButton _closeButton = null!;
     [Export] private PackedScene _sectionHeaderScene = null!;
     [Export] private PackedScene _entryRowScene = null!;
+    private readonly ControlBindings _bindings = ControlBindings.Current;
     private bool _isOpen;
     private ulong _lastClosedFrame;
 
@@ -59,13 +61,31 @@ public sealed partial class ControlsOverlay : CanvasLayer
     public override void _EnterTree()
     {
         UiGroups.JoinAsOnly(this, UiGroups.ControlsOverlay);
+        _bindings.Changed += ShowSections;
     }
 
     public override void _Ready()
     {
-        for (int i = 0; i < ControlBindings.Sections.Count; i++)
+        ShowSections();
+    }
+
+    public override void _ExitTree() => _bindings.Changed -= ShowSections;
+
+    private void ShowSections()
+    {
+        foreach (VBoxContainer column in new[] { _leftColumn, _rightColumn })
         {
-            AddSection(i < LeftColumnSections ? _leftColumn : _rightColumn, ControlBindings.Sections[i]);
+            foreach (Node old in column.GetChildren())
+            {
+                column.RemoveChild(old);
+                old.QueueFree();
+            }
+        }
+
+        IReadOnlyList<ControlsSection> sections = ControlsGuide.Sections(_bindings);
+        for (int i = 0; i < sections.Count; i++)
+        {
+            AddSection(i < LeftColumnSections ? _leftColumn : _rightColumn, sections[i]);
         }
 
         FitCardToScreen();
@@ -73,20 +93,17 @@ public sealed partial class ControlsOverlay : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventKey key && key.Pressed && !key.Echo)
+        if (_bindings.IsPress(GameActions.ToggleControls, @event))
         {
-            if (key.Keycode == ControlBindings.ToggleControls)
+            if (HandleToggleKey())
             {
-                if (HandleToggleKey())
-                {
-                    GetViewport()?.SetInputAsHandled();
-                }
-            }
-            else if (_isOpen && MatchFlowController.Find(this) == null && key.Keycode == Key.Escape)
-            {
-                Close();
                 GetViewport()?.SetInputAsHandled();
             }
+        }
+        else if (_isOpen && MatchFlowController.Find(this) == null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+        {
+            Close();
+            GetViewport()?.SetInputAsHandled();
         }
     }
 

@@ -83,7 +83,7 @@ public sealed class AuctionHudTests
         AssertThat(Bar.BidButton.Visible).IsTrue();
         AssertThat(Bar.GetCombinedMinimumSize()).IsEqual(before);
         AssertThat(_nav.GetViewport().GuiGetFocusOwner()).IsNull();
-        AssertThat(_nav.PlayerInput.HandleHotkey(ControlBindings.Bid, shiftHeld: false)).IsTrue();
+        AssertThat(_nav.PlayerInput.HandleHotkey(GameActions.Bid, addHeld: false)).IsTrue();
         _match.RunTicks(1);
         Refresh();
         AssertThat(_match.LastView!.AuctionHouse!.Current!.Leader).IsEqual(_match.LocalSide);

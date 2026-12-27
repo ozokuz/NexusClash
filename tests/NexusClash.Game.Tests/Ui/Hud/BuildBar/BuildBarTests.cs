@@ -143,24 +143,24 @@ public sealed class BuildBarTests
 
             // B then 1-7 pick/switch/cancel, Esc cancel, Shift keep placing, ignored while paused
             match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
+            input.HandleHotkey(GameActions.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key3, false, match)).IsTrue();
             AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.CrystalStation);
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
+            input.HandleHotkey(GameActions.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
             AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.Turret);
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
+            input.HandleHotkey(GameActions.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
 
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
+            input.HandleHotkey(GameActions.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key1, false, match)).IsTrue();
             flow.HandleEscapePressed();
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(flow.IsPaused).IsFalse();
 
             flow.PauseMatch();
-            input.HandleHotkey(ControlBindings.BuildMenu, false, match);
+            input.HandleHotkey(GameActions.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key1, false, match)).IsFalse();
             AssertThat(placement.IsPlacing).IsFalse();
             flow.ResumeMatch();
@@ -230,7 +230,7 @@ public sealed class BuildBarTests
                 (longCombined with { Environment = world, Factions = [new(faction.Id), new(faction.Id)] }).ApplyTo(config, MatchConfig.LoadDefaultRules());
                 IReadOnlyList<BuildPage> pages = config.BuildMenuOf(SideId.Cyan).Pages;
                 string[] titles = [.. pages.Select(page => page.Title)];
-                if (pages.Count > ControlBindings.PickBuilding.Length || titles.Any(title => title.Length == 0 || title.Any(char.IsDigit)))
+                if (pages.Count > GameActions.PickBuilding.Count || titles.Any(title => title.Length == 0 || title.Any(char.IsDigit)))
                 {
                     wrong.Add($"{faction.Id} in {world}: {string.Join(", ", pages.Select(page => $"{page.Title} {page.Buildings.Count}"))}");
                 }
@@ -259,7 +259,7 @@ public sealed class BuildBarTests
             string[] keys = card.Tooltip.GetContent()!.Hotkey!.Split(' ');
             AssertThat(keys.Length).IsEqual(3);
 
-            AssertThat(input.HandleHotkey(ControlBindings.BuildMenu, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(GameActions.BuildMenu, false, match)).IsTrue();
             AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(keys[1]), false, match)).IsTrue();
             AssertThat(card.Button.Visible).IsTrue();
             AssertThat(bar.CardFor(BuildingIds.Hq)!.Button.Visible).IsFalse();

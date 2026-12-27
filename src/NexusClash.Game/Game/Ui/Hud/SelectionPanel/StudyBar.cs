@@ -28,10 +28,10 @@ public sealed partial class StudyBar : VBoxContainer
     public string TitleText => IsVisibleInTree() ? _title.Text : string.Empty;
     public UiButton Button => _button;
 
-    public override void _Ready() => UiKit.AddTooltip(_button, new TooltipContent
+    public override void _Ready() => UiKit.AddTooltip(_button, () => new TooltipContent
     {
         Title = "Research",
-        Hotkey = ControlBindings.KeyLabel(ControlBindings.ToggleResearch),
+        Hotkey = ControlBindings.Current.Label(GameActions.ToggleResearch),
         Body = "Choose what this hall studies. What it leaves keeps its Knowledge, but all of it is lost with the building.",
     });
 

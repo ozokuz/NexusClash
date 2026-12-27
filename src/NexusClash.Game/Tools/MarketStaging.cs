@@ -4,6 +4,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -219,7 +220,7 @@ internal static class MarketStaging
         }
         else
         {
-            nav.Hud!.Market.HandleKey(Key.M, shiftHeld: false);
+            nav.Hud!.Market.HandleKey(GameActions.ToggleMarket.Defaults[0], addHeld: false);
         }
     }
 

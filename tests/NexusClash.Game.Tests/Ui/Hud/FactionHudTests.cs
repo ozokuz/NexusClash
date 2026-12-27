@@ -82,14 +82,14 @@ public sealed class FactionHudTests
         AssertThat(bar.Cards.Select(card => card.Type).ToArray()).IsEqual(SecondFaction.Buildings);
         AssertThat(bar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4" });
 
-        input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-        input.HandleHotkey(Key.Key4, shiftHeld: false, match);
+        input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+        input.HandleHotkey(Key.Key4, addHeld: false, match);
         AssertThat(nav.Arena.PlacementController.IsPlacing).IsTrue();
         AssertThat(nav.Arena.PlacementController.ActiveBuildingType == SecondFaction.Workshop).IsTrue();
         nav.Arena.PlacementController.CancelPlacement();
 
-        input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-        input.HandleHotkey(Key.Key5, shiftHeld: false, match);
+        input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+        input.HandleHotkey(Key.Key5, addHeld: false, match);
         AssertThat(nav.Arena.PlacementController.IsPlacing).IsFalse();
     }
 
@@ -111,8 +111,8 @@ public sealed class FactionHudTests
         AssertThat(panel.QueueButtons[0].Button.Badge!.Key).IsEqual("Z");
         AssertThat(panel.RingTooltip()!.Body).IsEqual("Queue a unit with Z.");
 
-        AssertThat(input.HandleHotkey(Key.X, shiftHeld: false, match)).IsFalse();
-        AssertThat(input.HandleHotkey(Key.Z, shiftHeld: false, match)).IsTrue();
+        AssertThat(input.HandleHotkey(Key.X, addHeld: false, match)).IsFalse();
+        AssertThat(input.HandleHotkey(Key.Z, addHeld: false, match)).IsTrue();
         match.RunTicks(1);
         AssertThat(workshop.ProductionBuilding!.ActiveUnit).IsEqual(SecondFaction.Hauler);
     }
@@ -379,7 +379,7 @@ public sealed class FactionHudTests
         MatchController match = nav.MatchController;
         HumanPlayerInput input = nav.Arena!.PlayerInput;
         input.Selection.SelectSingleUnit(SpawnCombatRobot(match));
-        input.HandleHotkey(ControlBindings.RearmCombatUnits, shiftHeld: false, match);
+        input.HandleHotkey(GameActions.RearmCombatUnits, addHeld: false, match);
         match.RunTicks(1);
         return nav.Hud!.Notice.Message;
     }

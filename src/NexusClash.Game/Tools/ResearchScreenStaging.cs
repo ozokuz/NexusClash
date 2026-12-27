@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -112,7 +113,7 @@ internal static class ResearchScreenStaging
         {
             // The question before the way of the pipes closes.
             nav.Hud.Research.PickTechnology(new DefinitionId("cargo_balloons"));
-            nav.Hud.Research.HandleKey(Key.Space);
+            nav.Hud.Research.HandleKey(GameActions.QueueTechnology.Defaults[0]);
         }
         else if (shotId == SpectatorShot)
         {

@@ -81,7 +81,7 @@ public sealed class CorvinaInputTests
         _match.RunTicks(10 * TickRate.TicksPerSecond);
         Select();
         AssertThat(CrowsButton().CooldownText).IsNotEmpty();
-        _input.HandleHotkey(Key.X, shiftHeld: false, _match);
+        _input.HandleHotkey(Key.X, addHeld: false, _match);
         AssertThat(_input.AimedAbility).IsNull();
         AssertThat(_refusals.Single()).StartsWith("Murder of Crows is ready in ");
     }
@@ -97,7 +97,7 @@ public sealed class CorvinaInputTests
         Select();
         AssertThat(_panel.DetailsLabel.Text).Contains("Orange has ").Contains(" Wood");
 
-        _input.HandleHotkey(Key.C, shiftHeld: false, _match);
+        _input.HandleHotkey(Key.C, addHeld: false, _match);
         _input.ConfirmAim(site, Vector3.Zero, Vector2.Zero);
         AssertThat(_refusals.Single()).IsEqual("Pick a finished building");
         AssertThat(factory.ConditionIcon!.Visible).IsFalse();
@@ -148,7 +148,7 @@ public sealed class CorvinaInputTests
 
     private void CastAt(Key hotkey, AbilitySlot slot, Vector3 point)
     {
-        _input.HandleHotkey(hotkey, shiftHeld: false, _match);
+        _input.HandleHotkey(hotkey, addHeld: false, _match);
         AssertThat(_input.AimedAbility).IsEqual(slot);
         _input.ConfirmAim(null, point, Vector2.Zero);
         _match.RunTicks(2);

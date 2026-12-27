@@ -52,9 +52,9 @@ public sealed partial class HumanPlayerInput
         return result;
     }
 
-    public void IssueResourceStationRightClickForLocalPlayer(IReadOnlyList<Unit> units, Building station, bool altHeld)
+    public void IssueResourceStationRightClickForLocalPlayer(IReadOnlyList<Unit> units, Building station, bool otherHeld)
     {
-        if (altHeld)
+        if (otherHeld)
         {
             IssueDeliverCargoOrderForLocalPlayer(units, station);
         }

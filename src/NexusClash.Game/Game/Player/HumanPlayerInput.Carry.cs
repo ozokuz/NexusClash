@@ -37,19 +37,19 @@ public sealed partial class HumanPlayerInput
         }
 
         return !building.IsUnderConstruction && TryFindEndsOfCarry(shown, out _, out EntityId from)
-            ? from.IsNone ? $"Alt+right-click to carry Goods to the {building.DisplayName}" : $"Alt+right-click to carry Goods away from the {building.DisplayName}"
+            ? from.IsNone ? $"{OtherClick} to carry Goods to the {building.DisplayName}" : $"{OtherClick} to carry Goods away from the {building.DisplayName}"
             : string.Empty;
     }
 
     /// <summary>Takes a right-click on the own <paramref name="building"/> as a Carry Order; false when it means something else.</summary>
-    private bool TryRightClickCarry(Building building, bool altHeld, bool queued)
+    private bool TryRightClickCarry(Building building, bool otherHeld, bool queued)
     {
         if (!GoodsLieInStores || building.Shown is not BuildingView shown || RefusalToGiveOrders() != null || CarriersOf(queued) is not { Count: > 0 } carriers)
         {
             return false;
         }
 
-        if (!altHeld && !LacksGoodsThereAre(shown))
+        if (!otherHeld && !LacksGoodsThereAre(shown))
         {
             return false;
         }

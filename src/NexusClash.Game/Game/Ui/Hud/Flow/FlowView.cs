@@ -15,7 +15,7 @@ using NexusClash.World.Carts;
 namespace NexusClash.Ui.Hud.Flow;
 
 /// <summary>
-/// What flows, while <see cref="ControlBindings.ShowFlow"/> is held, authored in flow_view.tscn: the world turns grey, every line stands
+/// What flows, while <see cref="GameActions.ShowFlow"/> is held, authored in flow_view.tscn: the world turns grey, every line stands
 /// between its two ends with what it brought there and back in its last cycle, Goods on the way are dots in their colours, and crossings go
 /// from grey to red by how long Carts wait there. Hoists, balloons and pipes stand between their ends in the same way. It lies behind the panels of the HUD.
 /// </summary>
@@ -58,7 +58,7 @@ public sealed partial class FlowView : Control
     public override void _Process(double delta)
     {
         bool isWanted = _match != null && IsInstanceValid(_match) && _match.LastView?.Carts != null
-            && (IsKept || (Input.IsKeyPressed(ControlBindings.ShowFlow) && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)));
+            && (IsKept || (ControlBindings.Current.IsHeld(GameActions.ShowFlow) && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)));
         UiKit.SetActive(this, isWanted);
         if (isWanted)
         {

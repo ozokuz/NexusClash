@@ -71,11 +71,11 @@ public sealed partial class ResearchScreen : PanelContainer
         _playersKeys = _keys.Text;
         _board.Picked += number => Pick(number);
         _board.Resized += ShowAgain;
-        UiKit.AddTooltip(_details.QueueButton, new TooltipContent
+        UiKit.AddTooltip(_details.QueueButton, () => new TooltipContent
         {
             Title = "What comes next",
-            Hotkey = ControlBindings.KeyLabel(Key.Space),
-            Body = "Every hall that has finished takes the first of the queue. Move one with Shift and the left and right keys.",
+            Hotkey = ControlBindings.Current.Label(GameActions.QueueTechnology),
+            Body = $"Every hall that has finished takes the first of the queue. Move one with {ControlBindings.Current.Label(GameActions.AddModifier)} and the left and right keys.",
         });
     }
 

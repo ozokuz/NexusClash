@@ -115,11 +115,11 @@ public sealed partial class UnitTileGrid : VBoxContainer
         }
     }
 
-    private void OnTileClicked(UnitTile tile, bool shiftHeld)
+    private void OnTileClicked(UnitTile tile, bool addHeld)
     {
         if (!tile.UnitId.IsNone)
         {
-            TileClicked?.Invoke(tile.UnitId, shiftHeld);
+            TileClicked?.Invoke(tile.UnitId, addHeld);
         }
     }
 }

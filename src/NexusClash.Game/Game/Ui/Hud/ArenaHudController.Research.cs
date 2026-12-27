@@ -24,10 +24,10 @@ public sealed partial class ArenaHudController
         _researchButton.Pressed += _research.Toggle;
         _selectionView.LearningBar.MoveAsked += laboratory => _placementController?.BeginMove(laboratory);
         _selectionView.StudyBar.TreeAsked += hall => _research.Open(hall);
-        UiKit.AddTooltip(_researchButton, new TooltipContent
+        UiKit.AddTooltip(_researchButton, () => new TooltipContent
         {
             Title = "Research",
-            Hotkey = ControlBindings.KeyLabel(ControlBindings.ToggleResearch),
+            Hotkey = ControlBindings.Current.Label(GameActions.ToggleResearch),
             Body = "What you can learn, what you study now, and what is known of the others.",
         });
     }

@@ -166,18 +166,17 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        if (@event is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
         {
-            if (keyEvent.Keycode == Key.Escape)
-            {
-                CancelPlacement();
-                GetViewport()?.SetInputAsHandled();
-            }
-            else if (keyEvent.Keycode == ControlBindings.RotatePlacement)
-            {
-                RotatePlacement();
-                GetViewport()?.SetInputAsHandled();
-            }
+            CancelPlacement();
+            GetViewport()?.SetInputAsHandled();
+            return;
+        }
+
+        if (ControlBindings.Current.IsPress(GameActions.RotatePlacement, @event))
+        {
+            RotatePlacement();
+            GetViewport()?.SetInputAsHandled();
             return;
         }
 
@@ -216,7 +215,7 @@ public sealed partial class BuildingPlacementController : Node
                 }
                 else
                 {
-                    TryConfirmPlacement(mouseButton.Position, mouseButton.ShiftPressed);
+                    TryConfirmPlacement(mouseButton.Position, ControlBindings.Current.IsHeld(GameActions.AddModifier, mouseButton));
                 }
 
                 viewport?.SetInputAsHandled();

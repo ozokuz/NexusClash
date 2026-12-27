@@ -122,7 +122,7 @@ public sealed class PileInputTests
         _match.RunTicks(TickRate.TicksPerSecond);
         AssertThat(ScrapHeld()).IsEqual(0);
 
-        _input.HandleRightClickTarget(_match.PlayerHq, _match.PlayerHq!.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(_match.PlayerHq, _match.PlayerHq!.GlobalPosition, addHeld: false);
         AssertThat(RunUntil(() => ScrapHeld() > 0)).IsTrue();
         AssertThat(_refusals).IsEmpty();
     }

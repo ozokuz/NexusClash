@@ -1,13 +1,14 @@
 using System;
 using Godot;
+using NexusClash.Player;
 using NexusClash.Ui.Screens;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
-/// <summary>Right-clicks on the Minimap as orders for the selection: a move, or an Attack-move with Ctrl; queued with Shift.</summary>
+/// <summary>Right-clicks on the Minimap as orders for the selection: a move, or an Attack-move with <see cref="GameActions.AttackMoveModifier"/> held; queued with <see cref="GameActions.AddModifier"/>.</summary>
 public sealed partial class MinimapView
 {
-    /// <summary>Raised with the world point under a right-click, whether Ctrl (Attack-move) and Shift (queue) were held.</summary>
+    /// <summary>Raised with the world point under a right-click, whether it is an Attack-move and whether it is queued.</summary>
     public event Action<Vector3, bool, bool>? OrderRequested;
 
     private void HandleOrderClick(InputEventMouseButton click)
@@ -25,7 +26,8 @@ public sealed partial class MinimapView
 
         float u = Mathf.Clamp(click.Position.X / size.X, 0f, 1f);
         float v = Mathf.Clamp(1f - click.Position.Y / size.Y, 0f, 1f);
-        OrderRequested?.Invoke(NormalizedMapPointToWorld(new Vector2(u, v)), click.CtrlPressed, click.ShiftPressed);
+        ControlBindings keys = ControlBindings.Current;
+        OrderRequested?.Invoke(NormalizedMapPointToWorld(new Vector2(u, v)), keys.IsHeld(GameActions.AttackMoveModifier, click), keys.IsHeld(GameActions.AddModifier, click));
         AcceptEvent();
     }
 }

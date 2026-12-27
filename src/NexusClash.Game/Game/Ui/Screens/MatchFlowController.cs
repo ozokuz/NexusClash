@@ -174,18 +174,15 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventKey key && key.Pressed && !key.Echo)
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
         {
-            if (key.Keycode == Key.Escape)
-            {
-                HandleEscapePressed();
-                GetViewport()?.SetInputAsHandled();
-            }
-            else if (key.Keycode == Key.F3)
-            {
-                ToggleDebugMenu();
-                GetViewport()?.SetInputAsHandled();
-            }
+            HandleEscapePressed();
+            GetViewport()?.SetInputAsHandled();
+        }
+        else if (ControlBindings.Current.IsPress(GameActions.ToggleDebugMenu, @event))
+        {
+            ToggleDebugMenu();
+            GetViewport()?.SetInputAsHandled();
         }
     }
 

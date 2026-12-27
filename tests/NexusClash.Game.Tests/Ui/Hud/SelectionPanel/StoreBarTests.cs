@@ -81,7 +81,7 @@ public sealed class StoreBarTests
         _input.Selection.AddUnits(_match.GetUnits(SideId.Cyan));
         AssertThat(_input.CarryHintFor(site)).IsEqual("Right-click to bring Goods and build the Depot");
 
-        _input.HandleRightClickTarget(site.HitBody, site.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(site.HitBody, site.GlobalPosition, addHeld: false);
         for (int second = 0; second < 90 && site.IsUnderConstruction; second++)
         {
             _match.RunTicks(TickRate.TicksPerSecond);

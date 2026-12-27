@@ -1,11 +1,11 @@
 using System;
-using Godot;
+using System.Collections.Generic;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
 
-/// <summary>Placing buildings by keyboard: B, the number of a page where the <see cref="BuildMenu"/> has pages, and the building's key.</summary>
+/// <summary>Placing buildings by keyboard: the key of the build menu, the number of a page where the <see cref="BuildMenu"/> has pages, and the building's key.</summary>
 public sealed partial class HumanPlayerInput
 {
     private bool _isBuildMenuArmed;
@@ -24,10 +24,10 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>
-    /// True when <paramref name="key"/> comes right after B, or a page's number after that, and is a key of the build menu. It has then opened that
+    /// True when <paramref name="press"/> comes right after the key of the build menu, or a page's number after that, and is a key of the build menu. It has then opened that
     /// page or picked a building, and <paramref name="isUsed"/> tells whether that worked. Any other key closes the menu.
     /// </summary>
-    private bool IsForBuildMenu(Key key, MatchController match, out bool isUsed)
+    private bool IsForBuildMenu(Binding press, MatchController match, out bool isUsed)
     {
         isUsed = false;
         if (!_isBuildMenuArmed)
@@ -37,28 +37,29 @@ public sealed partial class HumanPlayerInput
 
         // Only the very next key counts: a digit then picks a building instead of a Command group.
         _isBuildMenuArmed = false;
+        int place = ControlBindings.Current.IndexIn(GameActions.PickBuilding, press);
         BuildMenu menu = match.Config.BuildMenuOf(match.LocalSide);
         if (menu.HasPages && _armedPage == null)
         {
-            int page = ControlBindings.BuildPageForKey(key);
-            if (page < 0 || page >= menu.Pages.Count)
+            if (place < 0 || place >= menu.Pages.Count)
             {
                 return false;
             }
 
             _isBuildMenuArmed = true;
-            _armedPage = page;
-            BuildPageOpened?.Invoke(page);
+            _armedPage = place;
+            BuildPageOpened?.Invoke(place);
             isUsed = true;
             return true;
         }
 
-        if (!ControlBindings.TryGetBuildingForKey(key, menu.Pages[_armedPage ?? 0].Buildings, out DefinitionId building))
+        IReadOnlyList<DefinitionId> buildings = menu.Pages[_armedPage ?? 0].Buildings;
+        if (place < 0 || place >= buildings.Count)
         {
             return false;
         }
 
-        isUsed = PickBuilding(building);
+        isUsed = PickBuilding(buildings[place]);
         return true;
     }
 

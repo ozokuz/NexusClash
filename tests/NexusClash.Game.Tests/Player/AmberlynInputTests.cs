@@ -103,7 +103,7 @@ public sealed class AmberlynInputTests
 
     private void CastOn(Key hotkey, AbilitySlot slot, Node3D target)
     {
-        _input.HandleHotkey(hotkey, shiftHeld: false, _match);
+        _input.HandleHotkey(hotkey, addHeld: false, _match);
         AssertThat(_input.AimedAbility).IsEqual(slot);
         _input.ConfirmAim(target, Vector3.Zero, Vector2.Zero);
         _match.RunTicks(2);

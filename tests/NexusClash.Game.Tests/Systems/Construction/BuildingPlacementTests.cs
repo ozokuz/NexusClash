@@ -57,8 +57,8 @@ public sealed partial class BuildingPlacementTests
             AssertThat(expected.Length).IsEqual(10);
             for (int i = 0; i < expected.Length; i++)
             {
-                input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-                bool handled = input.HandleHotkey(ControlBindings.PickBuilding[i], shiftHeld: false, match);
+                input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+                bool handled = input.HandleHotkey(GameActions.PickBuilding[i], addHeld: false, match);
                 AssertThat(handled).IsTrue();
                 AssertThat(placement.IsPlacing).IsTrue();
                 AssertThat(placement.ActiveBuildingType).IsEqual(expected[i]);
@@ -66,22 +66,22 @@ public sealed partial class BuildingPlacementTests
             }
 
             // Pressing the currently active hotkey again toggles placement off.
-            input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            bool toggledOff = input.HandleHotkey(ControlBindings.PickBuilding[expected.Length - 1], shiftHeld: false, match);
+            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+            bool toggledOff = input.HandleHotkey(GameActions.PickBuilding[expected.Length - 1], addHeld: false, match);
             AssertThat(toggledOff).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(placement.PreviewObject).IsNull();
 
             // Escape cancels placement.
-            input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            input.HandleHotkey(ControlBindings.PickBuilding[0], shiftHeld: false, match);
+            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+            input.HandleHotkey(GameActions.PickBuilding[0], addHeld: false, match);
             AssertThat(placement.IsPlacing).IsTrue();
             placement._UnhandledInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
             AssertThat(placement.IsPlacing).IsFalse();
 
             // Right-click cancels placement.
-            input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            input.HandleHotkey(ControlBindings.PickBuilding[3], shiftHeld: false, match);
+            input.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+            input.HandleHotkey(GameActions.PickBuilding[3], addHeld: false, match);
             AssertThat(placement.IsPlacing).IsTrue();
             placement._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
             AssertThat(placement.IsPlacing).IsFalse();
@@ -280,7 +280,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.GridOverlay.ShownCells.All(cell => !cell.IsFootprint || cell.IsFree)).IsTrue();
 
             // R turns the ghost a quarter (and does not Rearm); the order carries the turn.
-            bool handled = arena.PlayerInput.HandleHotkey(ControlBindings.RotatePlacement, shiftHeld: false, match);
+            bool handled = arena.PlayerInput.HandleHotkey(GameActions.RotatePlacement, addHeld: false, match);
             AssertThat(handled).IsTrue();
             AssertThat(placement.Rotation).IsEqual(BuildRotation.Deg90);
             AssertThat(placement.PreviewObject.Rotation.Y).IsEqualApprox(Mathf.Pi / 2f, 0.001f);

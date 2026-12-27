@@ -83,7 +83,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
 
     public override void _Ready()
     {
-        _pauseButton.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause);
+        _pauseButton.Badge!.ShowAction(GameActions.ToggleProductionPause);
         UiKit.AddTooltip(_pauseButton, PauseTooltip);
         UiKit.AddTooltip(_ringControl, () => RingTooltip()!);
 
@@ -232,11 +232,10 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
     {
         MatchConfig? config = _match != null ? _match.Config : null;
         UnitDefinition? unit = _shownUnits!.Find(type);
-        Key hotkey = ControlBindings.QueueUnitKey(type, _shownProduced);
         TooltipContent content = new()
         {
             Title = $"Queue {_shownUnits!.GetDisplayName(type)}",
-            Hotkey = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty,
+            Hotkey = ControlBindings.Current.Label(GameActions.For(type, _shownProduced, GameActions.QueueUnit)),
             Body = unit?.Describe(config?.Pace) ?? string.Empty
         };
 
@@ -317,7 +316,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
 
         if (_factory.IsPaused)
         {
-            return new TooltipContent { Title = "Paused", Body = "Production paused. Press P to resume." };
+            return new TooltipContent { Title = "Paused", Body = "Production paused.", Hotkey = ControlBindings.Current.Label(GameActions.ToggleProductionPause) };
         }
 
         if (!string.IsNullOrEmpty(_waitingReason))
@@ -331,11 +330,8 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
     /// <summary>"Queue a unit with Z or X.", naming the keys of the Units this factory makes.</summary>
     private string IdleHint()
     {
-        IEnumerable<string> keys = _shownProduced
-            .Select(unit => ControlBindings.QueueUnitKey(unit, _shownProduced))
-            .Where(key => key != Key.None)
-            .Select(ControlBindings.KeyLabel);
-        return $"Queue a unit with {string.Join(" or ", keys)}.";
+        string[] keys = [.. GameActions.QueueUnit.Take(_shownProduced.Count).Select(ControlBindings.Current.Label).Where(key => key.Length > 0)];
+        return keys.Length > 0 ? $"Queue a unit with {string.Join(" or ", keys)}." : "Queue a unit.";
     }
 
     private TooltipContent PauseTooltip()
@@ -344,7 +340,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         return new TooltipContent
         {
             Title = paused ? "Resume production" : "Pause production",
-            Hotkey = ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause),
+            Hotkey = ControlBindings.Current.Label(GameActions.ToggleProductionPause),
             Body = paused ? "Start building from the queue again." : "Hold the queue. Nothing is refunded."
         };
     }

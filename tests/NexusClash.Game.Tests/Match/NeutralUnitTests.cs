@@ -63,9 +63,9 @@ public sealed class NeutralUnitTests
         Unit own = match.GetUnits(SideId.Cyan)[0];
 
         input.Selection.SelectSingleUnit(own);
-        input.PerformClickSelection(onScreen, shiftHeld: true);
+        input.PerformClickSelection(onScreen, addHeld: true);
         AssertThat(input.Selection.SelectedUnits).ContainsExactly(own);
-        input.PerformClickSelection(onScreen, shiftHeld: false);
+        input.PerformClickSelection(onScreen, addHeld: false);
         AssertThat(input.Selection.SelectedUnits).ContainsExactly(unit);
         AssertThat(input.Selection.CanTakeOrders).IsFalse();
         SelectionPanelView card = nav.Hud!.SelectionView;

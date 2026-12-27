@@ -210,7 +210,7 @@ public sealed class HeroInputTests
         _match.RunTicks(1);
         AssertThat(_input.CrewHintFor(home)).IsEqual("Right-click to heal Foreman-01 inside The Switch Room");
 
-        _input.HandleRightClickTarget(home, home.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(home, home.GlobalPosition, addHeld: false);
         AssertThat(RunUntil(() => home.ShownDetail?.Interior?.Units.Count == 1)).IsTrue();
         Press(Key.H);
         AssertThat(_input.Selection.SelectedBuilding).IsSame(home);
@@ -341,7 +341,7 @@ public sealed class HeroInputTests
         _input._Process(0.0);
         AssertThat(_input.CrewHintFor(shed)).IsEqual("Right-click to rebuild what Boss Grizzik left behind inside The Walker Shed");
 
-        _input.HandleRightClickTarget(shed, shed.GlobalPosition, shiftHeld: false);
+        _input.HandleRightClickTarget(shed, shed.GlobalPosition, addHeld: false);
         AssertThat(RunUntil(() => shed.ShownDetail?.Interior?.Units.Count == 1)).IsTrue();
         _match.RunTicks(1);
         _input.Selection.SelectSingleBuilding(shed);

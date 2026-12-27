@@ -417,6 +417,24 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("%OkUnique", result.stdout)
         self.assertIn("type 'Sample' is missing an XML <summary>", result.stdout)
 
+    def test_only_fixed_inputs_are_named_outside_the_table_of_actions(self) -> None:
+        (self.game / "Game/Player").mkdir(parents=True, exist_ok=True)
+        for name in ("GameActions", "Sample"):
+            (self.game / f"Game/Player/{name}.cs").write_text(
+                "// Key.A in a comment\n"
+                "if (key == Key.Escape || group.Key.Count > 0) { }\n"
+                f"var {name} = Key.F3;\n"
+                "bool held = click.ShiftPressed;\n",
+                encoding="utf-8",
+            )
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Sample.cs:3: 'Key.F3' is no fixed input", result.stdout)
+        self.assertIn("Sample.cs:4: '.ShiftPressed' is no fixed input", result.stdout)
+        self.assertEqual(result.stdout.count("is no fixed input"), 2)
+
     def test_a_changed_resource_or_an_edited_number_makes_the_shipped_numbers_stale(self) -> None:
         for file in (self.game / "Game/Units/guard.tres", self.numbers):
             with self.subTest(file=file.name):

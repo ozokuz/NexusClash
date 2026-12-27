@@ -177,7 +177,7 @@ public sealed class FizzInputTests
         return building!;
     }
 
-    private void Press(Key key) => _input.HandleHotkey(key, shiftHeld: false, _match);
+    private void Press(Key key) => _input.HandleHotkey(key, addHeld: false, _match);
 
     private AbilityButton ButtonOf(AbilitySlot slot) => _panel.AbilityButtons.Single(button => button.Slot == slot);
 

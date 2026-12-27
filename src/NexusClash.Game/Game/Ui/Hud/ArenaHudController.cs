@@ -131,10 +131,10 @@ public sealed partial class ArenaHudController : CanvasLayer
             Hotkey = "Esc",
             Body = "Pause the match, restart or quit to the title."
         });
-        UiKit.AddTooltip(_hudControlsButton, new TooltipContent
+        UiKit.AddTooltip(_hudControlsButton, () => new TooltipContent
         {
             Title = "Controls",
-            Hotkey = ControlBindings.KeyLabel(ControlBindings.ToggleControls),
+            Hotkey = ControlBindings.Current.Label(GameActions.ToggleControls),
             Body = "Show all keys and mouse controls."
         });
     }

@@ -135,32 +135,6 @@ public sealed class CameraAndSelectionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void ControlBindingsRegistersInputMapActionsAndBuildingKeys()
-    {
-        ControlBindings.EnsureInputMapActions();
-
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraPanUp)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraPanDown)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraPanLeft)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraPanRight)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraCenterHq)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraRotateLeft)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraRotateRight)).IsTrue();
-        AssertThat(InputMap.HasAction(ControlBindings.ActionCameraResetHeading)).IsTrue();
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.CameraRotateLeft)).IsEqual(",");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.CameraResetHeading)).IsEqual("Home");
-        AssertThat(InputMap.HasAction(ControlBindings.ActionSelectCombatUnits)).IsTrue();
-
-        AssertThat(ControlBindings.TryGetBuildingForKey(Key.Key1, BuildingCatalog.Default.Buildable, out DefinitionId first)).IsTrue();
-        AssertThat(first).IsEqual(BuildingIds.WoodStation);
-        AssertThat(ControlBindings.PickBuildingKey(BuildingIds.Turret, BuildingCatalog.Default.Buildable)).IsEqual(Key.Key7);
-        AssertThat(ControlBindings.KeyLabel(Key.Key3)).IsEqual("3");
-        AssertThat(ControlBindings.Sections.Count).IsEqual(10);
-        AssertThat(InputMap.HasAction(ControlBindings.ActionBuildMenu)).IsTrue();
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
     public async Task SelectionClickShiftBoxAndRightClickMoveOrdersWork()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
@@ -199,7 +173,7 @@ public sealed class CameraAndSelectionTests
 
             // Box selection across full viewport selects all 4 friendly opening Workers (and no Orange Workers).
             Vector2 vpSize = arena.CameraController.GetViewport().GetVisibleRect().Size;
-            input.PerformBoxSelection(Vector2.Zero, vpSize, shiftHeld: false);
+            input.PerformBoxSelection(Vector2.Zero, vpSize, addHeld: false);
             AssertThat(sel.SelectedUnits.Count).IsEqual(4);
             AssertThat(sel.HasBuildingSelection).IsFalse();
             for (int i = 0; i < sel.SelectedUnits.Count; i++)
@@ -220,7 +194,7 @@ public sealed class CameraAndSelectionTests
 
             // Q hotkey selects Combat units.
             Unit combat = arena.MatchController.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(-26f, 0f, -26f));
-            AssertThat(input.HandleHotkey(Key.Q, shiftHeld: false, arena.MatchController)).IsTrue();
+            AssertThat(input.HandleHotkey(Key.Q, addHeld: false, arena.MatchController)).IsTrue();
             AssertThat(sel.SelectedUnits.Count).IsEqual(1);
             AssertThat(sel.SelectedUnits[0]).IsEqual(combat);
         }

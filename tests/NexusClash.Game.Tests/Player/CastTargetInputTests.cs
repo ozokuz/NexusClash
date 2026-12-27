@@ -216,7 +216,7 @@ public sealed class CastTargetInputTests
 
     private Node3D[] Targets() => _input.Aim is var (hero, ability) ? [.. _input.TargetsOf(hero, ability)] : [];
 
-    private void Press(Key key) => _input.HandleHotkey(key, shiftHeld: false, _match);
+    private void Press(Key key) => _input.HandleHotkey(key, addHeld: false, _match);
 
     private void Refresh() => _panel.Refresh(_input.Selection, _match.GetSide(SideId.Cyan), _match);
 }

@@ -52,7 +52,8 @@ public sealed partial class ArenaHudController
         {
             case AuctionOpened opened:
                 NexusClashAudio.PlayCue(this, AudioCue.Gavel);
-                string key = reader == null ? string.Empty : $": {ControlBindings.KeyLabel(ControlBindings.Bid)} bids";
+                string bidKey = ControlBindings.Current.Label(GameActions.Bid);
+                string key = reader == null || bidKey.Length == 0 ? string.Empty : $": {bidKey} bids";
                 ShowNotice($"The auction for {AuctionText.Lot(opened.Lot, opened.Patent)} begins{key}");
                 break;
             case AuctionClosed sold:

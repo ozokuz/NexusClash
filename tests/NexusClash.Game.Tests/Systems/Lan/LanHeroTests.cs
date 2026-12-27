@@ -71,10 +71,10 @@ public sealed class LanHeroTests
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, ready);
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
-        input.HandleHotkey(Key.H, shiftHeld: false, guest);
+        input.HandleHotkey(Key.H, addHeld: false, guest);
         AssertThat(input.Selection.SelectedUnits.Single().Id).IsEqual(hero);
 
-        input.HandleHotkey(Key.X, shiftHeld: false, guest);
+        input.HandleHotkey(Key.X, addHeld: false, guest);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.CastAbility);
         AssertThat((AbilitySlot)received.Value).IsEqual(AbilitySlot.SecondCombat);
@@ -121,7 +121,7 @@ public sealed class LanHeroTests
         HumanPlayerInput input = nav.PlayerInput;
         SelectionPanelView panel = nav.Hud!.SelectionView;
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, walking);
-        input.HandleHotkey(Key.H, shiftHeld: false, guest);
+        input.HandleHotkey(Key.H, addHeld: false, guest);
         AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.Grizzik);
 
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, ejected);
@@ -190,8 +190,8 @@ public sealed class LanHeroTests
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, sworn);
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
-        input.HandleHotkey(Key.H, shiftHeld: false, guest);
-        input.HandleHotkey(Key.C, shiftHeld: false, guest);
+        input.HandleHotkey(Key.H, addHeld: false, guest);
+        input.HandleHotkey(Key.C, addHeld: false, guest);
         panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
         RuleDefinition rule = guest.Config!.GetRule(SideId.Orange, OathsRecord.Rule)!;
         AssertThat(panel.ChoiceButtons.Select(button => button.Text).ToArray()).IsEqual(offers.Skip(1).Select(oath => rule.SubjectOf(oath)!.DisplayName).ToArray());
@@ -224,7 +224,7 @@ public sealed class LanHeroTests
         MatchController guest = nav.MatchController;
         SelectionPanelView panel = nav.Hud!.SelectionView;
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, drumming);
-        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.H, addHeld: false, guest);
         panel.Refresh(nav.PlayerInput.Selection, guest.GetSide(SideId.Orange), guest);
 
         AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.FirstCombat).IsLit).IsTrue();
@@ -263,7 +263,7 @@ public sealed class LanHeroTests
         AssertThat(guest.LastView!.TryGetUnit(hero, out _)).IsFalse();
         string? refusal = null;
         nav.PlayerInput.OrderRefused += text => refusal = text;
-        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.H, addHeld: false, guest);
         AssertThat(refusal).IsEqual($"Your Hero is back in {ShippedAbilities.WholeSeconds(ShippedAbilities.Effect<FetchFromDeposit>(HeroIds.Vexarra).AwaySeconds)} s");
     }
 
@@ -320,9 +320,9 @@ public sealed class LanHeroTests
 
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
-        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
-        nav.PlayerInput.HandleHotkey(Key.X, shiftHeld: false, guest);
-        nav.PlayerInput.HandleHotkey(Key.Key2, shiftHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.H, addHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.X, addHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.Key2, addHeld: false, guest);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat((received!.Slot, received.Choice)).IsEqual((AbilitySlot.SecondCombat, 2));
         AssertThat(panel.ChoiceButtons.Count).IsEqual(0);
@@ -413,7 +413,7 @@ public sealed class LanHeroTests
         MatchOrder? received = null;
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         AssertThat(guest.TryGetUnit(rival, out Unit? target)).IsTrue();
-        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.H, addHeld: false, guest);
         nav.PlayerInput.UseAbility(AbilitySlot.FirstCombat);
         nav.PlayerInput.ConfirmAim(target, Vector3.Zero, Vector2.Zero);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();

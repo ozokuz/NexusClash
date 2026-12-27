@@ -94,8 +94,8 @@ public sealed class PathMarkersTests
             match.RunTicks(1);
             AssertThat(match.TryGetUnit(enemyId, out Unit? seenEnemy)).IsTrue();
             Unit enemy = seenEnemy!;
-            input.HandleRightClickTarget(root, first, shiftHeld: false);
-            input.HandleRightClickTarget(root, second, shiftHeld: true);
+            input.HandleRightClickTarget(root, first, addHeld: false);
+            input.HandleRightClickTarget(root, second, addHeld: true);
             QueueOrderResult attack = input.IssueQueuedOrderForLocalPlayer(
                 [worker], MatchOrderKind.Attack, enemy, enemy.GlobalPosition);
             AssertThat(attack.AnyAccepted).IsTrue();
@@ -136,7 +136,7 @@ public sealed class PathMarkersTests
             Unit worker = match.GetUnits(SideId.Cyan)[0];
             input.Selection.SelectSingleUnit(worker);
             Vector3 point = OpenGround.Near(match, worker.GlobalPosition + new Vector3(5f, 0f, 0f), 1f);
-            input.HandleRightClickTarget(root, point, shiftHeld: false);
+            input.HandleRightClickTarget(root, point, addHeld: false);
             match.RunTicks(1);
             markers.Refresh();
             AssertThat(markers.Routes.Count).IsEqual(1);
@@ -176,7 +176,7 @@ public sealed class PathMarkersTests
             MatchStaging.SetAmmo(combat, combat.MagazineCapacity);
             input.Selection.SelectSingleUnit(combat);
             Vector3 point = OpenGround.Near(match, combat.GlobalPosition + new Vector3(6f, 0f, 0f), 1f);
-            input.HandleRightClickTarget(root, point, shiftHeld: false, ctrlHeld: true);
+            input.HandleRightClickTarget(root, point, addHeld: false, attackMoveHeld: true);
             match.RunTicks(1);
             markers.Refresh();
 

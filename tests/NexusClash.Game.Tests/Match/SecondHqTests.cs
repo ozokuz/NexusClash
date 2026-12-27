@@ -81,11 +81,11 @@ public sealed class SecondHqTests
         {
             MatchController match = arena.MatchController;
             await runner.SimulateFrames(1);
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.WoodStation, match.Config.BuildableBy(SideId.Cyan))).IsEqual("B 1");
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.Hq, match.Config.BuildableBy(SideId.Cyan))).IsEqual("B 0");
+            AssertThat(BuildMenu.OnOnePage(match.Config.BuildableBy(SideId.Cyan)).LabelOf(BuildingIds.WoodStation)).IsEqual("B 1");
+            AssertThat(BuildMenu.OnOnePage(match.Config.BuildableBy(SideId.Cyan)).LabelOf(BuildingIds.Hq)).IsEqual("B 0");
 
-            arena.PlayerInput.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            arena.PlayerInput.HandleHotkey(Key.Key0, shiftHeld: false, match);
+            arena.PlayerInput.HandleHotkey(GameActions.BuildMenu, addHeld: false, match);
+            arena.PlayerInput.HandleHotkey(Key.Key0, addHeld: false, match);
 
             AssertThat(arena.PlacementController.IsPlacing).IsTrue();
             AssertThat(arena.PlacementController.ActiveBuildingType).IsEqual(BuildingIds.Hq);

@@ -10,6 +10,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Simulation;
 using NexusClash.Tools;
 using NexusClash.Tests.Shared;
@@ -48,7 +49,7 @@ public sealed class WorkerRenameTests
         }
 
         bool foundQueueWorker = false;
-        foreach (ControlsSection section in ControlBindings.Sections)
+        foreach (ControlsSection section in ControlsGuide.Sections(ControlBindings.Current))
         {
             foreach (ControlsEntry entry in section.Entries)
             {

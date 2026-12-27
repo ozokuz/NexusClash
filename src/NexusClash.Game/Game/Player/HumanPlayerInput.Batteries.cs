@@ -23,26 +23,26 @@ public sealed partial class HumanPlayerInput
     /// <summary>What a right-click on <paramref name="unit"/> does for its battery; empty when nothing.</summary>
     public string RobotHintFor(Unit unit)
     {
-        if (BatteryOrderFor(unit, altHeld: false, out _) is MatchOrderKind plain)
+        if (BatteryOrderFor(unit, otherHeld: false, out _) is MatchOrderKind plain)
         {
             bool isFlat = unit.Shown!.Conditions.HasFlag(UnitConditionFlags.Flat);
             return plain switch
             {
-                MatchOrderKind.GiveCharge => $"Right-click to give the {unit.DisplayName} some charge{(isFlat ? "  •  Alt: push it aside" : string.Empty)}",
+                MatchOrderKind.GiveCharge => $"Right-click to give the {unit.DisplayName} some charge{(isFlat ? $"  •  {OtherClick}: push it aside" : string.Empty)}",
                 MatchOrderKind.PushAside => $"Right-click to push the {unit.DisplayName} aside",
                 _ => $"Right-click to carry the {unit.DisplayName} home",
             };
         }
 
-        return BatteryOrderFor(unit, altHeld: true, out _) == MatchOrderKind.CarryOff ? $"Alt+right-click to carry the {unit.DisplayName} home" : string.Empty;
+        return BatteryOrderFor(unit, otherHeld: true, out _) == MatchOrderKind.CarryOff ? $"{OtherClick} to carry the {unit.DisplayName} home" : string.Empty;
     }
 
     /// <summary>What a right-click on <paramref name="building"/> does for the selected Robots; empty when they don't charge there.</summary>
     public string ChargeHintFor(Building? building) => building != null && ChargesAt(building).Count > 0 ? $"Right-click to charge at the {building.DisplayName}" : string.Empty;
 
-    private bool TryRightClickRobot(Unit clicked, bool altHeld)
+    private bool TryRightClickRobot(Unit clicked, bool otherHeld)
     {
-        if (RefusalToGiveOrders() != null || BatteryOrderFor(clicked, altHeld, out List<EntityId> able) is not MatchOrderKind kind)
+        if (RefusalToGiveOrders() != null || BatteryOrderFor(clicked, otherHeld, out List<EntityId> able) is not MatchOrderKind kind)
         {
             return false;
         }
@@ -71,7 +71,7 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>What the selected Units would do about the battery of <paramref name="clicked"/>, and who of them; null for nothing, so that the click means something else.</summary>
-    private MatchOrderKind? BatteryOrderFor(Unit clicked, bool altHeld, out List<EntityId> able)
+    private MatchOrderKind? BatteryOrderFor(Unit clicked, bool otherHeld, out List<EntityId> able)
     {
         able = [];
         if (clicked is not { IsAlive: true, Shown: UnitView robot } || ActiveMatch is not { HasMatchEnded: false, Definitions: { } definitions, BatteryRules: { } rules } match || robot.Side == SideId.Neutral)
@@ -86,11 +86,11 @@ public sealed partial class HumanPlayerInput
         {
             // Those with weapons shoot at it, unless they are told otherwise.
             able = [.. others.Where(unit => definitions.GetUnit(unit.Definition).Hero == null).Select(unit => unit.Id)];
-            return isFlat && able.Count >= rules.Carriers && (altHeld || others.TrueForAll(unit => definitions.GetUnit(unit.Definition).Weapon == null)) ? MatchOrderKind.CarryOff : null;
+            return isFlat && able.Count >= rules.Carriers && (otherHeld || others.TrueForAll(unit => definitions.GetUnit(unit.Definition).Weapon == null)) ? MatchOrderKind.CarryOff : null;
         }
 
         List<EntityId> givers = [.. others.Where(unit => unit.Detail?.Battery is { PerMille: > 0 }).Select(unit => unit.Id)];
-        if (givers.Count > 0 && !(altHeld && isFlat) && (isFlat || robot.Detail?.Battery is { } low && low.PerMille < rules.HelpPerMille))
+        if (givers.Count > 0 && !(otherHeld && isFlat) && (isFlat || robot.Detail?.Battery is { } low && low.PerMille < rules.HelpPerMille))
         {
             able = givers;
             return MatchOrderKind.GiveCharge;

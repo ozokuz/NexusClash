@@ -72,7 +72,7 @@ public sealed class LanCrewTests
         LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
         input.Selection.SelectSingleUnit(drawn!);
         AssertThat(input.CrewHintFor(building)).Contains("(0/2)");
-        input.HandleRightClickTarget(building, building.GlobalPosition, shiftHeld: false);
+        input.HandleRightClickTarget(building, building.GlobalPosition, addHeld: false);
         AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
         AssertThat(received!.Kind).IsEqual(MatchOrderKind.Crew);
         AssertThat(received.Target).IsEqual(bloomery);

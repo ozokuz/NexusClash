@@ -85,7 +85,7 @@ public sealed class LinkViewsTests
         Unit selected = _match.GetUnits(SideId.Cyan).Single(unit => unit.Id == shooter);
         MatchStaging.SetAmmo(selected, 5);
         _nav.PlayerInput.Selection.SelectSingleUnit(selected);
-        _nav.PlayerInput.HandleRightClickTarget(balloon.GetNode("HitBody"), balloon.GlobalPosition, shiftHeld: false);
+        _nav.PlayerInput.HandleRightClickTarget(balloon.GetNode("HitBody"), balloon.GlobalPosition, addHeld: false);
         _match.RunTicks(1);
         AssertThat(_match.Simulation.GetUnit(shooter).Weapon!.Order).IsEqual(CombatOrder.Attacking);
     }

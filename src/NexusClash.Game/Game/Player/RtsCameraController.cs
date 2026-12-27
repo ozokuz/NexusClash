@@ -37,12 +37,13 @@ public sealed partial class RtsCameraController : Camera3D
     private float _currentZoomDistance;
     private float _startHeadingDegrees = StartHeading.Fallback;
     private float _headingDegrees = StartHeading.Fallback;
+    private bool _wasCenterHeld;
 
     public float PitchDegrees => _pitchDegrees;
     /// <summary>The way the camera faces now, in compass degrees (0° along +Z, 90° along +X).</summary>
     public float HeadingDegrees => _headingDegrees;
 
-    /// <summary>The way the camera faced when the match started; Home turns it back here.</summary>
+    /// <summary>The way the camera faced when the match started; the reset turns it back here.</summary>
     public float StartHeadingDegrees => _startHeadingDegrees;
     public float FieldOfView => _fieldOfView;
     public float MinZoomDistance => _minZoomDistance;
@@ -54,7 +55,6 @@ public sealed partial class RtsCameraController : Camera3D
 
     public override void _Ready()
     {
-        ControlBindings.EnsureInputMapActions();
         EnsureCameraConfigured();
         ApplyTransform();
     }
@@ -104,23 +104,26 @@ public sealed partial class RtsCameraController : Camera3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseMotion motion && (motion.ButtonMask & MouseButtonMask.Middle) != 0)
+        ControlBindings keys = ControlBindings.Current;
+        if (@event is InputEventMouseMotion motion)
         {
-            // Dragging right turns the view right, like looking around.
-            ApplyRotationDelta(-motion.Relative.X * _dragRotateDegreesPerPixel);
-            return;
+            if (keys.IsHeld(GameActions.RotateDrag, motion))
+            {
+                // Dragging right turns the view right, like looking around.
+                ApplyRotationDelta(-motion.Relative.X * _dragRotateDegreesPerPixel);
+            }
         }
-
-        if (@event is InputEventMouseButton mouseButton && mouseButton.Pressed)
+        else if (keys.IsPress(GameActions.ZoomIn, @event, orRepeats: true))
         {
-            if (mouseButton.ButtonIndex == MouseButton.WheelUp)
-            {
-                ApplyZoomDelta(1f);
-            }
-            else if (mouseButton.ButtonIndex == MouseButton.WheelDown)
-            {
-                ApplyZoomDelta(-1f);
-            }
+            ApplyZoomDelta(1f);
+        }
+        else if (keys.IsPress(GameActions.ZoomOut, @event, orRepeats: true))
+        {
+            ApplyZoomDelta(-1f);
+        }
+        else if (!IsKeyboardTaken && keys.IsPress(GameActions.ResetHeading, @event))
+        {
+            ResetHeading();
         }
     }
 
@@ -156,7 +159,7 @@ public sealed partial class RtsCameraController : Camera3D
         }
     }
 
-    /// <summary>The HQ Space centers on when nothing is selected: see <see cref="PickNearerOrOtherHq"/>.</summary>
+    /// <summary>The HQ the camera centers on when nothing is selected: see <see cref="PickNearerOrOtherHq"/>.</summary>
     private Node3D? PickHqToCenter(MatchController? match)
     {
         return PickNearerOrOtherHq(match) ?? match?.LocalHq;
@@ -254,11 +257,9 @@ public sealed partial class RtsCameraController : Camera3D
 
     private void HandlePan(float deltaTime)
     {
-        Vector2 panInput = IsKeyboardTaken ? Vector2.Zero : Input.GetVector(
-            ControlBindings.ActionCameraPanLeft,
-            ControlBindings.ActionCameraPanRight,
-            ControlBindings.ActionCameraPanDown,
-            ControlBindings.ActionCameraPanUp);
+        ControlBindings keys = ControlBindings.Current;
+        Vector2 panInput = IsKeyboardTaken ? Vector2.Zero
+            : new Vector2(keys.Axis(GameActions.PanLeft, GameActions.PanRight), keys.Axis(GameActions.PanDown, GameActions.PanUp));
 
         if (panInput.LengthSquared() <= 0.0001f && _edgePanEnabled && DisplayServer.GetName() != "headless")
         {
@@ -285,24 +286,23 @@ public sealed partial class RtsCameraController : Camera3D
             return;
         }
 
-        float turn = Input.GetAxis(ControlBindings.ActionCameraRotateRight, ControlBindings.ActionCameraRotateLeft);
+        float turn = ControlBindings.Current.Axis(GameActions.RotateRight, GameActions.RotateLeft);
         if (Mathf.Abs(turn) > 0.0001f)
         {
             ApplyRotationDelta(turn * _rotateSpeedDegrees * deltaTime);
-        }
-
-        if (Input.IsActionJustPressed(ControlBindings.ActionCameraResetHeading))
-        {
-            ResetHeading();
         }
     }
 
     private void HandleCenterOnHq()
     {
-        if (!IsKeyboardTaken && Input.IsActionJustPressed(ControlBindings.ActionCameraCenterHq))
+        // Asked for each frame, as a HUD button that was clicked last has the focus and keeps the event of Space to itself.
+        bool isHeld = ControlBindings.Current.IsHeld(GameActions.CenterCamera);
+        if (isHeld && !_wasCenterHeld && !IsKeyboardTaken)
         {
             CenterOnSelectionOrHq();
         }
+
+        _wasCenterHeld = isHeld;
     }
 
     /// <summary>Clamps to the pan bounds and puts the focus on the base ground level, whatever the terrain there.</summary>
