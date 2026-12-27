@@ -16,7 +16,7 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Player;
 
-/// <summary>I cycles through Idle Units one at a time and centers the camera; Shift+I selects all of them.</summary>
+/// <summary>The Idle finder's key cycles through Idle Units one at a time and centers the camera; adding selects all of them.</summary>
 [TestSuite]
 public sealed class IdleFinderTests
 {

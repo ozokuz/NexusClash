@@ -306,6 +306,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         _boundInput = input;
+        _flow.PlayerInput = input;
+        _market.PlayerInput = input;
         if (_boundInput != null)
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;

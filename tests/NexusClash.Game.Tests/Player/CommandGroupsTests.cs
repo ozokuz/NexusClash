@@ -18,7 +18,7 @@ namespace NexusClash.Tests.Player;
 
 /// <summary>
 /// Command groups on the digit keys: Ctrl+digit sets, Shift+digit adds, digit recalls,
-/// double-tapping the digit centers the camera, and B then a digit picks a building.
+/// double-tapping the digit centers the camera, and in building mode a digit picks a building.
 /// </summary>
 [TestSuite]
 public sealed class CommandGroupsTests

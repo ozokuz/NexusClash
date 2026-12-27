@@ -43,6 +43,9 @@ public sealed partial class FlowView : Control
     private readonly List<Rect2> _plates = [];
     private MatchController? _match;
 
+    /// <summary>Knows whether the key counts now.</summary>
+    public HumanPlayerInput? PlayerInput { get; set; }
+
     /// <summary>Shows it without the key: for screenshots and tests.</summary>
     public bool IsKept { get; set; }
 
@@ -58,7 +61,7 @@ public sealed partial class FlowView : Control
     public override void _Process(double delta)
     {
         bool isWanted = _match != null && IsInstanceValid(_match) && _match.LastView?.Carts != null
-            && (IsKept || (ControlBindings.Current.IsHeld(GameActions.ShowFlow) && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)));
+            && (IsKept || (ControlBindings.Current.IsHeld(GameActions.ShowFlow) && PlayerInput?.IsLive(GameActions.ShowFlow) == true && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)));
         UiKit.SetActive(this, isWanted);
         if (isWanted)
         {

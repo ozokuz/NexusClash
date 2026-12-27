@@ -1,17 +1,21 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Buildings.StudyHall;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
@@ -126,6 +130,34 @@ public sealed class ResearchHudTests
     }
 
     /// <summary>Nobody closes a way by a slip of the hand: the first press only says what is lost, for the queue too.</summary>
+    /// <summary>An action does nothing outside of its context, also where no other one has its key.</summary>
+    [TestCase]
+    public void WithABuildingInHandOrTheScreenOpenOtherActionsOfTheMatchDoNothing()
+    {
+        using IDisposable isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_contexts_244.cfg");
+        _staged = new StagedTechnologies();
+        Begin();
+        HumanPlayerInput input = _nav.PlayerInput;
+        ControlBindings keys = GameSettings.From(null)!.Bindings;
+        keys.Set(GameActions.RearmCombatUnits, [Key.F9]);
+        input.Selection.SelectSingleUnit(_match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, _match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f)));
+        AssertThat(input.HandleHotkey(GameActions.RearmCombatUnits, addHeld: false, _match)).IsTrue();
+
+        BuildingPlacementController placement = _nav.Arena!.PlacementController;
+        placement.BeginPlacement(_match.Config.BuildableBy(SideId.Cyan)[0]);
+        AssertThat(placement.IsPlacing).IsTrue();
+        AssertThat(input.HandleHotkey(GameActions.RearmCombatUnits, addHeld: false, _match)).IsFalse();
+        AssertThat(input.HandleHotkey(GameActions.RotatePlacement, addHeld: false, _match)).IsTrue();
+        placement.CancelPlacement();
+
+        AssertThat(input.IsLive(GameActions.ShowFlow)).IsTrue();
+        Screen.Open();
+        AssertThat(GameActions.All.Where(input.IsLive).All(action => action.Context is InputContext.Always or InputContext.Research)).IsTrue();
+        AssertThat(input.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, _match)).IsFalse();
+        Screen.Close();
+        AssertThat(input.IsLive(GameActions.ShowFlow)).IsTrue();
+    }
+
     [TestCase]
     public void AForkAsksBeforeItClosesTheOtherWay()
     {

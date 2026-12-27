@@ -1,3 +1,4 @@
+using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -187,8 +188,8 @@ public sealed class HudSceneTests
                 AssertThat(factory.Slot(i).Name.ToString()).IsEqual($"Slot_{i}");
             }
 
-            AssertThat(factory.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual("Q");
-            AssertThat(factory.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual("W");
+            AssertThat(factory.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueWorker));
+            AssertThat(factory.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual(ControlBindings.Current.Label(GameActions.QueueCombatUnit));
             AssertThat(factory.ProductionPauseButton.Badge!.Key).IsEqual("P");
         }
         finally

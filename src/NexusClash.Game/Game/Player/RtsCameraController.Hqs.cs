@@ -7,7 +7,7 @@ using NexusClash.Simulation;
 namespace NexusClash.Player;
 
 /// <summary>
-/// Space with nothing selected and two finished HQs: center on the HQ nearer the current view, and
+/// <see cref="GameActions.CenterCamera"/> with nothing selected and two finished HQs: center on the HQ nearer the current view, and
 /// pressing it again (without panning away) toggles to the other HQ.
 /// </summary>
 public sealed partial class RtsCameraController

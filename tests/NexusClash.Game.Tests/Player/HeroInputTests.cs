@@ -40,7 +40,7 @@ public sealed class HeroInputTests
     }
 
     [TestCase]
-    public void HSelectsTheHeroShiftHAddsItAndADoubleTapCentersTheCamera()
+    public void TheKeySelectsTheHeroOrAddsItAndADoubleTapCentersTheCamera()
     {
         (Unit hero, _) = Start("clankers", HeroIds.SwitchRoom);
         MoveTo(hero, new Vector3(9f, 0f, 6f));
@@ -186,8 +186,10 @@ public sealed class HeroInputTests
     }
 
     [TestCase]
-    public void TheQueueKeysStillWorkAFactoryWithoutTheHeroSelected()
+    public void AKeyTheFactorySharesWithAnAbilityWorksTheFactoryWithoutTheHeroSelected()
     {
+        using IDisposable isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_shared_key_244.cfg");
+        AssertThat(ControlBindings.Current.Set(GameActions.QueueWorker, GameActions.HeroFirstCombat.Defaults)).IsEqual(BindOutcome.Bound);
         Start("clankers", HeroIds.SwitchRoom);
         Building factory = Place(BuildingIds.RobotFactory);
         _input.Selection.SelectSingleBuilding(factory);

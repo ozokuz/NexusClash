@@ -17,7 +17,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Carrying from the local player, in a Match mode without a Stockpile: a right-click on an own Construction site has the selected Workers
-/// bring what it lacks before they build, and Alt with a right-click has them carry Goods to a building, or away from a Station.
+/// bring what it lacks before they build, and <see cref="GameActions.OtherOrderModifier"/> with a right-click has them carry Goods to a building, or away from a Station.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {

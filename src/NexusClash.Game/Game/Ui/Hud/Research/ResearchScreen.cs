@@ -116,6 +116,7 @@ public sealed partial class ResearchScreen : PanelContainer
         _hall = hall;
         _side = _match!.ControlledSide ?? _side;
         _isOpen = true;
+        AddToGroup(UiGroups.OpenResearch);
         HoldKeyboard(true);
         Refresh();
         Opened?.Invoke();
@@ -124,6 +125,7 @@ public sealed partial class ResearchScreen : PanelContainer
     public void Close()
     {
         _isOpen = false;
+        RemoveFromGroup(UiGroups.OpenResearch);
         _question = null;
         HoldKeyboard(false);
         UiKit.SetActive(this, false);

@@ -86,8 +86,8 @@ public static class GameActions
 
     public static readonly GameAction RotatePlacement = Press("rotate_placement", "Rotate building 90°", Building, InputContext.BuildingInHand, Key.R);
 
-    public static readonly GameAction QueueWorker = Press("queue_worker", "Queue the first Unit", Production, InputContext.Factory, Key.Q);
-    public static readonly GameAction QueueCombatUnit = Press("queue_combat_unit", "Queue the second Unit", Production, InputContext.Factory, Key.W);
+    public static readonly GameAction QueueWorker = Press("queue_worker", "Queue the first Unit", Production, InputContext.Factory, Key.Z);
+    public static readonly GameAction QueueCombatUnit = Press("queue_combat_unit", "Queue the second Unit", Production, InputContext.Factory, Key.X);
     public static readonly GameAction ToggleProductionPause = Press("toggle_production_pause", "Pause / resume production", Production, InputContext.Factory, Key.P);
 
     /// <summary>Unit i that the selected factory makes is on action i, and later ones have none.</summary>

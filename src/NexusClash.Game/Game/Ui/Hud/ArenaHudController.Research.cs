@@ -8,7 +8,7 @@ using NexusClash.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Research in the HUD: its button, and the screen that it, the K key and a Study Hall open.</summary>
+/// <summary>Research in the HUD: its button, and the screen that it, its key and a Study Hall open.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private ResearchScreen _research = null!;

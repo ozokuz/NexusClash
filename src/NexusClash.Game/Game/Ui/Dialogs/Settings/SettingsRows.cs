@@ -46,7 +46,7 @@ public static partial class SettingsRows
     private static SettingRowDefinition[] Game(GameSettings settings) =>
     [
         new SliderRow("UI scale", settings.UiScale) { WaitsForRelease = true },
-        ChoiceRow.Of("Team colours", settings.SideColours, colours => colours == SideColours.Standard ? "Standard" : "Colour-blind") with
+        ChoiceRow.Of("Side colours", settings.SideColours, colours => colours == SideColours.Standard ? "Standard" : "Colour-blind") with
         {
             Note = "Colour-blind: the Sides differ in brightness, too.",
             ShowsSideColours = true

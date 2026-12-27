@@ -19,8 +19,6 @@ public sealed partial class HumanPlayerInput
     private Binding _heldCast;
     private bool _wasKeyboardTakenBeforeCast;
 
-    private bool IsKeyboardTaken => GetTree().GetFirstNodeInGroup(UiGroups.KeyboardHolder) != null;
-
     /// <summary>What casts the aimed ability, as the cursor says it.</summary>
     private string CastWord => _heldCast.IsNone ? "Left-click" : $"Let go of {_heldCast.Label}";
 
@@ -73,7 +71,7 @@ public sealed partial class HumanPlayerInput
         else if (how == QuickCast.OnRelease)
         {
             _heldCast = press;
-            _wasKeyboardTakenBeforeCast = IsKeyboardTaken;
+            _wasKeyboardTakenBeforeCast = UiGroups.IsKeyboardTaken(this);
         }
     }
 
@@ -95,7 +93,7 @@ public sealed partial class HumanPlayerInput
 
     /// <summary>True once a menu or a part of the HUD took the keyboard from a key held to aim.</summary>
     private bool IsHeldCastInterrupted =>
-        !_heldCast.IsNone && (MatchFlowController.IsOverlayActiveIn(this) || (IsKeyboardTaken && !_wasKeyboardTakenBeforeCast));
+        !_heldCast.IsNone && (MatchFlowController.IsOverlayActiveIn(this) || (UiGroups.IsKeyboardTaken(this) && !_wasKeyboardTakenBeforeCast));
 
     private UnitDefinition? DefinitionOf(UnitView hero) => (ActiveMatch?.Config?.Units ?? UnitCatalog.Default).Find(hero.Detail?.Hero?.Hero ?? hero.Definition);
 }

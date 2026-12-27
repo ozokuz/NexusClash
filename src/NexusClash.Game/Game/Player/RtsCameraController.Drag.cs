@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 
 namespace NexusClash.Player;
@@ -63,7 +64,7 @@ public sealed partial class RtsCameraController
     private void BeginDrag(InputEvent press)
     {
         _isDragHeld = true;
-        _wasKeyboardTakenBeforeDrag = IsKeyboardTaken;
+        _wasKeyboardTakenBeforeDrag = UiGroups.IsKeyboardTaken(this);
         IsDragging = GetViewport().GuiGetHoveredControl() == null;
         _grabbedPoint = IsDragging ? GroundAt(press is InputEventMouse mouse ? mouse.Position : GetViewport().GetMousePosition()) : null;
     }
@@ -82,7 +83,7 @@ public sealed partial class RtsCameraController
             return;
         }
 
-        if (!ControlBindings.Current.IsHeld(GameActions.DragCamera) || MatchFlowController.IsOverlayActiveIn(this) || (IsKeyboardTaken && !_wasKeyboardTakenBeforeDrag))
+        if (!ControlBindings.Current.IsHeld(GameActions.DragCamera) || MatchFlowController.IsOverlayActiveIn(this) || (UiGroups.IsKeyboardTaken(this) && !_wasKeyboardTakenBeforeDrag))
         {
             EndDrag();
             return;

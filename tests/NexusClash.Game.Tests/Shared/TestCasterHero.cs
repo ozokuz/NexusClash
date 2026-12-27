@@ -11,7 +11,7 @@ namespace NexusClash.Tests.Shared;
 
 /// <summary>
 /// Gives Foreman-01 test-only casts for as long as the returned token lives, so its building brings a Hero that names
-/// a friendly Unit (Z), an enemy Unit or an enemy building (X), and one of three choices (C).
+/// a friendly Unit first, an enemy Unit or an enemy building second, and one of three choices as support.
 /// </summary>
 internal static class TestCasterHero
 {

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 
@@ -67,7 +66,7 @@ public sealed partial class HumanPlayerInput
     }
 
     private bool CanBuild => _placementController != null && ActiveMatch is { HasMatchEnded: false, IsSpectating: false, ControlledSide: not null } match
-        && match.Config.BuildMenuOf(match.LocalSide).Pages.Any(page => page.Buildings.Count > 0);
+        && match.Config.HasBuildMenu(match.LocalSide);
 
     private bool CloseBuildPage()
     {
