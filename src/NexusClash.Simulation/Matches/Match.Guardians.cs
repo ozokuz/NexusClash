@@ -92,7 +92,7 @@ public sealed partial class Match
 
     /// <summary>What the In-tray of <paramref name="building"/> should hold for the guardians that hold it.</summary>
     private IEnumerable<GoodAmount> GuardianMealsAt(BuildingState building) => _guardians.Count == 0 || !ServesPosts(Definitions.GetBuilding(building.Definition)) ? []
-        : _guardians.Where(guardian => guardian.Post == building.Id && guardian.Meal != null).Select(guardian => guardian.Meal!.Value with { Amount = guardian.Meal.Value.Amount * MealsAtPost });
+        : _guardians.Where(guardian => guardian.Post == building.Id && guardian.Side == building.Side && guardian.Meal != null).Select(guardian => guardian.Meal!.Value with { Amount = guardian.Meal.Value.Amount * MealsAtPost });
 
     /// <summary>One tick of all guardians: once a second each eats when it is time, or goes hungry.</summary>
     private void TickGuardians()

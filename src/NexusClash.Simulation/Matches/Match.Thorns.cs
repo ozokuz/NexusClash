@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Buildings that prick whoever hits them from close by (<see cref="ThornsRecord"/>).</summary>
 public sealed partial class Match
 {
-    /// <summary>Who was pricked in this tick. It is empty again before the tick ends, so it is no state.</summary>
+    /// <summary>Who was pricked and not hurt yet: a Hero of a Bot strikes after <see cref="TickThorns"/>, so that waits for the next tick.</summary>
     private readonly List<(EntityId Unit, int Damage)> _pricks = [];
 
     private void NotePrick(BuildingState building, EntityId by, int amount)
@@ -28,5 +28,13 @@ public sealed partial class Match
         }
 
         _pricks.Clear();
+    }
+
+    private static (EntityId Unit, int Damage) WalkPrick(IStateWalker walker, (EntityId Unit, int Damage) prick)
+    {
+        (int unit, int damage) = (prick.Unit.Value, prick.Damage);
+        walker.Walk(ref unit);
+        walker.Walk(ref damage);
+        return (new EntityId(unit), damage);
     }
 }

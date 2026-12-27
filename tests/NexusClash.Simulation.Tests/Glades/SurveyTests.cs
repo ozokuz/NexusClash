@@ -99,6 +99,28 @@ public sealed class SurveyTests
         Assert.Null(match.FindGoodsError());
     }
 
+    /// <summary>What a Side put down that gives up is its own again: nobody else can finish the Choice with it.</summary>
+    [Fact]
+    public void WhoeverIsOutTakesItsPartBack()
+    {
+        Match match = Begin(events: null, MatchFormat.FreeForAllThree);
+        EntityId cyan = match.SpawnUnit(Cyan, TestMatches.Worker, new Vector3(-9f, 0f, 0f));
+        EntityId orange = match.SpawnUnit(Orange, TestMatches.Worker, new Vector3(16f, 0f, 0f));
+        EntityId glade = Called(match, 0);
+        TestMapEvents.RunTo(match, First - Notice + 1);
+        Assert.Equal(OrderRejection.None, Send(match, Cyan, cyan, glade, 6));
+        Assert.Equal(OrderRejection.None, Send(match, Orange, orange, glade, 8));
+        Assert.True(TestMatches.RunUntil(match, () => Seen(match, glade).IsOpen, 40f));
+        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Cyan, glade, _together));
+
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.Surrender(Cyan)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => Seen(match, glade).Call!.Parties.Any(party => party is { Side: Orange, TurnSeconds: not null }), 8f));
+        Assert.Equal(40, Wood(match, Cyan));
+        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Orange, glade, _together));
+        Assert.Equal(new GladePayment(_together, Orange, new GoodAmount(ShippedGoods.Wood, 8)), Assert.Single(Seen(match, glade).Content!.Choices.Single(choice => choice.Id == _together).Payments));
+        Assert.Equal((40, 40), (Ore(match, Cyan), Ore(match, Orange)));
+    }
+
     /// <summary>Whoever lets its turn pass goes home with its whole cart, and once nobody can come any more the Glade is over.</summary>
     [Fact]
     public void ATurnPassesAndACallEnds()
@@ -129,9 +151,9 @@ public sealed class SurveyTests
 
     private static Match Begin() => Begin(events: null);
 
-    private static Match Begin(MapEventsRecord? events)
+    private static Match Begin(MapEventsRecord? events, MatchFormat format = MatchFormat.OneVsOne)
     {
-        Match match = TestMapEvents.OnFlatGround(events, glades: _glades);
+        Match match = TestMapEvents.OnFlatGround(events, format, glades: _glades);
         match.AddGlade(new Vector3(2f, 0f, 0f), TestGlades.WarmStove, TestGlades.Thicket, cells: 10);
         match.AddGlade(new Vector3(0f, 0f, -20f), TestGlades.WarmStove, TestGlades.Thicket, cells: 10);
         return match;
