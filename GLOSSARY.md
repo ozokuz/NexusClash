@@ -184,8 +184,12 @@ A computer-controlled **Side**. It plays by the same rules, buildings and **Unit
 _Avoid_: AI, mirrored AI, CPU, computer
 
 **Character**:
-How a **Bot** plays a **Match mode** that is won on the **Market**: how much **Debt** it dares, when it buys rivals out and what it signs. The **Host** picks one for each Bot's **Seat** in **Match setup** or leaves it to chance, and everyone sees its name: Miller, Shark, Gambler or Gossip.
+How a **Bot** plays a **Match mode** that is won on the **Market**: how much **Debt** it dares, when it buys rivals out and what it signs. The **Host** picks one for each Bot's **Seat** in **Match setup** or leaves it to chance, and everyone sees its name: Miller, Shark, Gambler or Gossip. In Long Combined a Bot has a **Level** instead.
 _Avoid_: Personality, difficulty, profile
+
+**Level**:
+How well a **Bot** judges **Glades**, **Map events** and neutral peoples in Long Combined: Easy, Normal or Hard. The **Host** picks one for each Bot's **Seat** in **Match setup** or leaves it to chance. No Level gets more Goods or sees more than another.
+_Avoid_: Difficulty, **Tier** (that is a colony's)
 
 **Surrender**:
 Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender. During a **Final Call** on the Side it completes the **Buyout** at once.
