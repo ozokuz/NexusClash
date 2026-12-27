@@ -500,7 +500,7 @@ MODELS: tuple[Model, ...] = (
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
         for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
     ),
-    # land.blend: what the land of both worlds is made of. Crowns of trees reach over their Deposits.
+    # land.blend: what the land of both worlds is made of. Crowns reach over their Deposits.
     *(
         prop(f"land_{look}", f"Entities/Deposits/Models/{look}", widest=2.0)
         for look in (
