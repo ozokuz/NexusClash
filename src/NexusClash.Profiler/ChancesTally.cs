@@ -33,6 +33,7 @@ internal sealed class ChancesTally(SideId[] sides)
     private readonly long[] _paid = new long[sides.Length];
     private readonly Dictionary<string, int> _closed = [];
     private readonly HashSet<SideId> _there = [];
+    private readonly ChanceLog _log = new(sides);
     private int _called;
     private MapEventEnd? _last;
 
@@ -48,7 +49,9 @@ internal sealed class ChancesTally(SideId[] sides)
 
     /// <param name="Closed">How many events of each kind closed.</param>
     /// <param name="Called">How many Glades were called.</param>
-    internal sealed record Offered(Dictionary<string, int> Closed, int Called, int Glades);
+    /// <param name="Events">Every event in turn.</param>
+    /// <param name="Answers">Every answer in a Glade in turn.</param>
+    internal sealed record Offered(Dictionary<string, int> Closed, int Called, int Glades, IReadOnlyList<ChanceLog.EventLine> Events, IReadOnlyList<ChanceLog.AnswerLine> Answers);
 
     /// <summary>True for an Order about an event, a Glade or a people.</summary>
     public static bool IsChance(MatchOrderKind kind) => _eventOrders.Contains(kind) || _otherOrders.Contains(kind);
@@ -76,12 +79,17 @@ internal sealed class ChancesTally(SideId[] sides)
             {
                 _called++;
             }
+            else if (happened is MapEventTurned { IsOver: false })
+            {
+                _log.Call(match);
+            }
             else if (happened is GladeOpened opened && Array.IndexOf(sides, opened.Side) is >= 0 and int opener)
             {
                 _opened[opener]++;
             }
             else if (happened is GladeAnswered answered && Array.IndexOf(sides, answered.Side) is >= 0 and int seat && match.FindGlade(answered.Glade) is GladeState glade)
             {
+                _log.Answer(match, glade, answered.Side, answered.Choice);
                 Add(_answered[seat], $"{match.ContentOf(glade).Id.Value}.{answered.Choice.Value}");
             }
         }
@@ -105,15 +113,18 @@ internal sealed class ChancesTally(SideId[] sides)
                 }
             }
 
+            _log.Close(match, end, end.Sides.Where(share => share.Rank == 1 && _there.Contains(share.Side)).Select(share => share.Side));
             _there.Clear();
         }
+
+        _log.Note(match);
     }
 
     public SideChances Report(Match match, int seat) => new(
         _went[seat], _won[seat], (int)(_paid[seat] / 100), _answered[seat], _opened[seat], _orders[seat], match.RenownOf(sides[seat]),
         Observer.Observe(match, Viewer.Of(sides[seat])).Peoples.Count(people => people.Flag == sides[seat]));
 
-    public Offered Report(Match match) => new(_closed, _called, match.Glades.Count);
+    public Offered Report(Match match) => new(_closed, _called, match.Glades.Count, _log.Events, _log.Answers);
 
     private static void Add(Dictionary<string, int> counts, string name) => counts[name] = counts.GetValueOrDefault(name) + 1;
 }
