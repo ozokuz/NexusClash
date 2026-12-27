@@ -38,11 +38,10 @@ public sealed partial class Match
         return null;
     }
 
-    private bool IsAnybodyOn(GladeState glade, int cell)
-    {
-        NavFootprint ground = GroundOf(glade, cell);
-        return _units.Exists(unit => unit.IsAlive && IsAtGround(unit, ground)) || _piles.Exists(pile => glade.Screen.CellAt(pile.Position) == cell);
-    }
+    private bool IsAnybodyOn(GladeState glade, int cell) =>
+        IsAnybodyAt(GroundOf(glade, cell)) || _piles.Exists(pile => glade.Screen.CellAt(pile.Position) == cell);
+
+    private bool IsAnybodyAt(NavFootprint ground) => _units.Exists(unit => unit.IsAlive && IsAtGround(unit, ground));
 
     void IEventHost.ThinCovers(ContestResult result, int cells, int within)
     {

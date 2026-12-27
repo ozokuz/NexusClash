@@ -24,5 +24,5 @@ We rejected effects of cards for everything a Relic does. A card has a duration 
 
 - A new Relic made of powers that exist is a `.tres` file. A new power costs a record, its Resource, and one question in the system it changes.
 - Several powers of one kind can't add up, because only one Relic of a Side works.
-- A change to the Map while a match is played only opens ways, or shuts again what was shut when the match began. A **Cover** grows back only where it stood, and keeps the way into an open Glade. So every HQ that could be reached at the start can still be reached.
+- A change to the Map while a match is played only opens ways, or shuts again what was shut when the match began. A **Cover** grows back only where it stood. It keeps the way into an open Glade, except where a Twist says that it closes ([ADR 0047](0047-a-glade-is-put-together-from-parts-by-one-set-of-rules.md)). So every HQ that could be reached at the start can still be reached.
 - A Ruin that works for everybody near it can be used by the rival who builds beside it. We want that: it is a reason to go there.

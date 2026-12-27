@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
@@ -167,7 +168,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Cover stands again wherever it did, and roads through it are gone. It waits while anybody is in a lane, and leaves a way alone that was built straight through.</summary>
+    /// <summary>The Cover stands again wherever it did, and roads through it are gone. It waits while anybody is in a lane, pushes what lies there into the open space, and leaves a way alone that was built straight through.</summary>
     private void CloseCover(GladeState glade)
     {
         if (glade.HasWay || glade.Cuts.Count == 0)
@@ -176,13 +177,23 @@ public sealed partial class Match
             return;
         }
 
-        if (glade.ShutCuts > 0 || glade.Cuts.Exists(cell => IsAnybodyOn(glade, cell) || IsCartOn(glade, cell)))
+        if (glade.ShutCuts > 0 || glade.Cuts.Exists(cell => IsAnybodyAt(GroundOf(glade, cell)) || IsCartOn(glade, cell)))
         {
             glade.ClosesAt = _tick + TickRate.TicksPerSecond;
             return;
         }
 
         glade.ClosesAt = null;
+        foreach (GroundPile pile in _piles.Where(pile => glade.Cuts.Contains(glade.Screen.CellAt(pile.Position))))
+        {
+            Vector3 beside = Enumerable.Range(0, glade.Screen.Count)
+                .Where(cell => !glade.Screen.IsOfRing(cell) && !(CentreOf(glade) is NavFootprint centre && Overlaps(centre, glade.Screen.CenterOf(cell), 0f, 0f)))
+                .Select(glade.Screen.CenterOf)
+                .MinBy(cell => SimMath.DistanceSquared(cell, pile.Position));
+            pile.RollTo(beside with { Y = GroundHeightAt(beside) });
+        }
+
+        GladeLane[] done = [.. glade.Lanes.Where(lane => lane.Front == null)];
         foreach (int cell in glade.Cuts.ToArray())
         {
             GrowBack(glade, cell);
@@ -190,6 +201,12 @@ public sealed partial class Match
             {
                 _roads.Set(road, default);
             }
+        }
+
+        // Nobody works at those any more: whoever wants a way in again begins a new one, and pays for it.
+        foreach (GladeLane lane in done)
+        {
+            lane.Next = lane.Cells.Count;
         }
 
         PushCover(_glades.IndexOf(glade));

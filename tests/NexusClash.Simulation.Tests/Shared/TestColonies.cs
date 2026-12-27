@@ -76,6 +76,17 @@ internal static class TestColonies
         return match;
     }
 
+    /// <summary>The same ground and HQ for Cyan, which plays <paramref name="own"/>, against <paramref name="rival"/>.</summary>
+    public static Match BeginBetween(DefinitionId own, DefinitionId rival)
+    {
+        EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
+        MatchDefinitions definitions = ShippedDefinitions.Create().ReachableBy([own, rival], played.RawResources.Select(raw => raw.Good), Mode, played);
+        Match match = new(SettingsOf(played, own) with { Factions = [own, rival], MapSize = new Vector2(64f, 64f) }, definitions, TestMaps.FlatPathfinder(64, 64));
+        StageTier(match, LongTiers.Capital);
+        match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
+        return match;
+    }
+
     private static void StageTier(Match match, int tier)
     {
         match.StageTier(SideId.Cyan, tier);
