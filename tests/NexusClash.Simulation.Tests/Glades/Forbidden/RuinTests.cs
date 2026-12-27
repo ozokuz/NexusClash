@@ -1,11 +1,13 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
@@ -42,6 +44,41 @@ public sealed class RuinTests
         TestMatches.RunTicks(match, 1);
         Assert.True(near.Hp < near.MaxHp);
         Assert.Equal(left, far.Hp);
+    }
+
+    /// <summary>Where the Nail turns the Storm away the roads stay dry: a Cart there goes as fast as in the Calm, on a road and on a Track.</summary>
+    [Theory]
+    [InlineData(RoadKind.Dirt)]
+    [InlineData(RoadKind.Track)]
+    public void NoMudHoldsACartUpRoundTheNail(RoadKind kind)
+    {
+        (Match match, EntityId west, EntityId east, EntityId id) = TestCarts.TwoDepots();
+        if (kind == RoadKind.Track)
+        {
+            Vector3 from = new(-7.5f, 0f, 14.5f);
+            Vector3 to = new(15.5f, 0f, 14.5f);
+            match.StageRoad(RoadKind.None, TestRoads.CellOf(match, from), TestRoads.CellOf(match, to));
+            match.StageTechnologies(Cyan, [new("rough_tracks")]);
+            TestRoads.Lay(match, kind, from, to);
+        }
+
+        match.AddGlade(new Vector3(0f, 0f, -20f), new("nail"), TestGlades.Thicket);
+        match.AddBuilding(Cyan, new("nail"), new Vector3(4f, 0f, 22f));
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        CartState cart = TestCarts.CartOf(match, id);
+        Assert.True(TestMatches.RunUntil(match, () => cart is { IsOnRoad: true, Load: not null } && cart.Position.X > -4f, 60f), TestCarts.Describe(cart));
+        float dry = InASecond();
+        match.StageWeather(WeatherPhase.Storm, 5f);
+        TestMatches.RunTicks(match, 1);
+        Assert.NotNull(match.MudNow);
+        Assert.Equal(dry, InASecond(), 0.1f);
+
+        float InASecond()
+        {
+            float before = cart.Position.X;
+            TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+            return cart.Position.X - before;
+        }
     }
 
     /// <summary>The Mould makes its Good from Raw resources, and the same Good stops coming from anywhere else of its Side, but not from a rival's.</summary>

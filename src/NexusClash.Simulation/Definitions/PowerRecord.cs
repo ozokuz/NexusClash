@@ -67,6 +67,9 @@ public sealed record BuildingPowerRecord
 
     /// <summary>True for a Pylon, or whatever does its work.</summary>
     public bool HasWires => WireReach > 0;
+
+    /// <summary>The same with a Relic in it that feeds and carries power as far as <paramref name="cells"/> cells.</summary>
+    public BuildingPowerRecord ReachingAtLeast(int cells) => this with { WireReach = SimMath.Max(WireReach, cells), FeedReach = SimMath.Max(FeedReach, cells) };
 }
 
 /// <summary>What power means for a Faction, in a Match mode that has it.</summary>

@@ -95,6 +95,7 @@ public sealed partial class Match
         }
 
         fleet.Traffic.Mud = MudNow;
+        fleet.Traffic.StaysDry = _ruins.Count > 0 ? IsStormTurned : null;
         fleet.Traffic.Gates = GateSpeeds();
         TickConvoys(fleet);
         TickTakenCarts(fleet);

@@ -95,6 +95,11 @@ public sealed partial class PowerViews : Node3D
             }
         }
 
+        foreach (GladeBurdenView burden in view.Glades?.Burdens ?? [])
+        {
+            code.Add((burden.At, burden.IsAtWork));
+        }
+
         int wires = code.ToHashCode();
         if (wires != _shownWires)
         {
@@ -117,7 +122,7 @@ public sealed partial class PowerViews : Node3D
         List<PowerWire> wires = [];
         foreach (SideId side in view.Buildings.Where(building => building.Power != null).Select(building => building.Side).Distinct())
         {
-            PowerForecast forecast = new(view, side, match.Config.PlayedFactionOf(side), definitions, withSites: false);
+            PowerForecast forecast = new(view, side, match.Config.PlayedFactionOf(side), definitions, definitions.ModeOrDefault(match.Config.Mode).Glades, withSites: false);
             foreach ((BuildingView from, BuildingView to) in forecast.Wires())
             {
                 if (match.TryGetBuilding(from.Id, out Building? start) && match.TryGetBuilding(to.Id, out Building? end))
@@ -183,8 +188,7 @@ public sealed partial class PowerViews : Node3D
 
     private void DrawReach(MatchView view)
     {
-        if (_matchController is not MatchController { Definitions: MatchDefinitions definitions } match || SelectedPylon(view, match) is not BuildingView pylon
-            || definitions.GetBuilding(pylon.Definition).Power is not { HasWires: true } power)
+        if (_matchController is not MatchController { Definitions: MatchDefinitions definitions } match || SelectedPylon(view, match) is not BuildingView pylon)
         {
             _shownReach = default;
             _reach.Clear();
@@ -197,7 +201,13 @@ public sealed partial class PowerViews : Node3D
         }
 
         _shownReach = (pylon.Id, _shownWires);
-        PowerForecast forecast = new(view, pylon.Side, match.Config.PlayedFactionOf(pylon.Side), definitions, withSites: false);
+        PowerForecast forecast = new(view, pylon.Side, match.Config.PlayedFactionOf(pylon.Side), definitions, definitions.ModeOrDefault(match.Config.Mode).Glades, withSites: false);
+        if (forecast.PowerOf(pylon) is not { HasWires: true } power)
+        {
+            _reach.Clear();
+            return;
+        }
+
         _reach.Show(pylon.Position.ToGodot(), pylon.Footprint.ToGodot(), power, forecast.ReachOf(pylon.Id), match.Map?.Terrain);
     }
 

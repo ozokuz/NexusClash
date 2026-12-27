@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
@@ -19,20 +20,24 @@ public sealed class PowerForecast
     private readonly List<BuildingView> _pylons = [];
     private readonly List<PowerNode> _nodes = [];
     private readonly List<BuildingView> _others = [];
+    private readonly EntityId _relicAt;
+    private readonly int _relicReach;
 
+    /// <param name="glades">The Glades of the mode, whose Relics may carry power; null without any.</param>
     /// <param name="withSites">True to count what is still being built as if it stood, for who plans ahead.</param>
-    public PowerForecast(MatchView view, SideId side, FactionRecord faction, MatchDefinitions definitions, bool withSites)
+    public PowerForecast(MatchView view, SideId side, FactionRecord faction, MatchDefinitions definitions, GladesRecord? glades, bool withSites)
     {
         ArgumentNullException.ThrowIfNull(view);
         (_definitions, _faction) = (definitions, faction);
+        (_relicAt, _relicReach) = RelicOf(view, side, glades);
         foreach (BuildingView building in view.Buildings)
         {
-            if (building.Side != side || building.IsRemembered || !(building.IsUnderConstruction == true ? withSites && MayUsePower(building.Definition) : building.Power != null))
+            if (building.Side != side || building.IsRemembered || !(building.IsUnderConstruction == true ? withSites && MayUsePower(building.Definition) : building.Power != null || building.Id == _relicAt))
             {
                 continue;
             }
 
-            BuildingPowerRecord? power = definitions.GetBuilding(building.Definition).Power;
+            BuildingPowerRecord? power = PowerOf(building);
             if (power?.Drive != null || building.KnowHow is { DrivenPercent: > 0 })
             {
                 // A drive and what it drives hang on no wires.
@@ -78,6 +83,13 @@ public sealed class PowerForecast
         return index < 0 ? null : _pylons[index];
     }
 
+    /// <summary>What <paramref name="building"/> does for a network, with what a Relic in it adds; null for nothing.</summary>
+    public BuildingPowerRecord? PowerOf(BuildingView building)
+    {
+        BuildingPowerRecord? power = _definitions.GetBuilding(building.Definition).Power;
+        return building.Id == _relicAt && !_relicAt.IsNone ? (power ?? new BuildingPowerRecord()).ReachingAtLeast(_relicReach) : power;
+    }
+
     /// <summary>What <paramref name="pylon"/> hangs on, and what it feeds.</summary>
     public PylonReach ReachOf(EntityId pylon)
     {
@@ -98,6 +110,20 @@ public sealed class PowerForecast
 
     /// <summary>False for a Pylon that is broken or being taken apart: no wires hang on it, though it stands.</summary>
     public static bool Carries(BuildingView pylon) => pylon.IsDeconstructing != true && !pylon.Conditions.HasFlag(BuildingConditionFlags.Broken);
+
+    /// <summary>The building in which a Relic of <paramref name="side"/> gives power now, and how far.</summary>
+    private static (EntityId At, int Reach) RelicOf(MatchView view, SideId side, GladesRecord? glades)
+    {
+        foreach (GladeBurdenView burden in view.Glades?.Burdens ?? [])
+        {
+            if (burden.IsAtWork && burden.Side == side && glades?.FindBurden(burden.Kind)?.Relic?.PowerOf<GivePower>() is GivePower power)
+            {
+                return (burden.At, power.Reach);
+            }
+        }
+
+        return (EntityId.None, 0);
+    }
 
     private PylonReach ReachOf(IReadOnlyList<PowerNode> nodes, int index)
     {

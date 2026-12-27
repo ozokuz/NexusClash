@@ -79,7 +79,7 @@ public sealed class PowerNetworkTests
         Assert.Equal(PowerState.Full, TestPower.ShareOf(match, alone));
 
         PowerForecast Forecast(bool withSites) =>
-            new(Observer.Observe(match, Viewer.Of(SideId.Cyan)), SideId.Cyan, match.FactionOf(SideId.Cyan), match.Definitions, withSites);
+            new(Observer.Observe(match, Viewer.Of(SideId.Cyan)), SideId.Cyan, match.FactionOf(SideId.Cyan), match.Definitions, match.Mode.Glades, withSites);
     }
 
     /// <summary>Two rows of Pylons with an Accumulator too many for an even split, so that every rounding goes by something.</summary>
