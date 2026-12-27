@@ -2,6 +2,7 @@ using Godot;
 
 namespace NexusClash.World.Land;
 
+/// <summary>Lightens and darkens the colours of the land.</summary>
 internal static class LandColour
 {
     /// <summary><paramref name="colour"/>, <paramref name="shade"/> times as light and solid.</summary>
