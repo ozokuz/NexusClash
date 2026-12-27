@@ -1223,7 +1223,7 @@ Neutrals with a settlement of their own on the **Map** in Long Combined, such as
 _Avoid_: Tribe, natives, faction, minor civilization
 
 **Liking**:
-What a **People** thinks of one **Side**, from 0 to 5. It goes up by one after a **Weather cycle** in which the Side did all they wanted, and falls to 0 with a grudge. Everyone reads it, and why it changed.
+What a **People** thinks of one **Side**, from 0 to 5. It goes up by one after a **Weather cycle** in which the Side did all they wanted, and falls to 0 with a grudge. An answer in a **Glade** that the People watches moves it by one as well. Everyone reads it, and why it changed.
 _Avoid_: Reputation, relations, friendship points
 
 **Flag**:

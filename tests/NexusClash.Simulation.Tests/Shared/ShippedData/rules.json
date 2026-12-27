@@ -9790,8 +9790,8 @@
             { "HasFallenStone": true, "Id": "wrong_stone" },
             { "HasTenant": true, "Id": "moved_in", "Tags": ["lodged"], "Value": 1 },
             {
-              "ForGentle": [{ "$type": "GiveRenown", "Renown": 2 }],
-              "ForRude": [{ "$type": "GiveRenown", "Renown": -2 }],
+              "ForGentle": [{ "$type": "GiveRenown", "Renown": 2 }, { "$type": "ImpressNeighbours", "Liking": 1 }],
+              "ForRude": [{ "$type": "GiveRenown", "Renown": -2 }, { "$type": "ImpressNeighbours", "Liking": -1 }],
               "Id": "good_neighbours",
               "Tags": ["watched"],
               "Value": 1

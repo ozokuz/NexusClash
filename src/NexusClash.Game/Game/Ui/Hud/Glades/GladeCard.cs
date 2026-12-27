@@ -205,7 +205,7 @@ public sealed partial class GladeCard : PanelContainer
         Say(_stones, inside == null ? glade.HasFallenStone ? GladeText.OneStoneDown : GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
         Say(_sign, inside == null ? GladeText.Signs(glade, match.Config) : string.Empty);
         Say(_story, _hasRoom && !IsTight && inside != null ? inside.Description : string.Empty);
-        Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!.Glades!, rules) : string.Empty);
+        Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!, rules) : string.Empty);
         Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
 
         bool sleeps = glade.Content is { IsOver: false, Unrest: not null };

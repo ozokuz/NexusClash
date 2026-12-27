@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Units;
@@ -424,6 +425,28 @@ public sealed partial class Match : IPeopleHost
                 RaiseFlag(rules, people);
             }
         }
+    }
+
+    void IEventHost.ImpressNeighbours(ContestResult result, int liking)
+    {
+        if (result.Glade is not GladeState glade || PeopleRules is not PeoplesRecord rules || Neighbours.NearestTo(glade.Position, _peoples.Select(PlaceOf)) is not (>= 0 and int nearest))
+        {
+            return;
+        }
+
+        PeopleState people = _peoples[nearest];
+        foreach (SideId side in result.Winners)
+        {
+            PeopleTie tie = people.Of(side);
+            int now = tie.AngryUntil > 0 ? tie.Liking : SimMath.Max(0, SimMath.Min(rules.MostLiking, tie.Liking + liking));
+            if (now != tie.Liking)
+            {
+                tie.Liking = now;
+                Note(rules, tie, liking > 0 ? LikingReason.WasGentle : LikingReason.WasRude);
+            }
+        }
+
+        RaiseFlag(rules, people);
     }
 
     /// <summary>How much of <paramref name="amount"/> damage a building takes: all of it, unless a people lives there. That is laid low at 1 HP, and what it had falls out of it, once.</summary>

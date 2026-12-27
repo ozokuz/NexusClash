@@ -25,6 +25,12 @@ public enum LikingReason
 
     /// <summary>Its fighters were the first to cross the border of another Side.</summary>
     CrossedBorder = 6,
+
+    /// <summary>It was gentle in a Glade next to them.</summary>
+    WasGentle = 7,
+
+    /// <summary>It was rude there.</summary>
+    WasRude = 8,
 }
 
 /// <summary>One change of the liking of a people for a Side, which everybody can read.</summary>

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://Game/Glades/Signs/cold_ashes.tres" id="cold_ashes"]
 [ext_resource type="Script" path="res://Game/Glades/Parts/GladeTwistDefinition.cs" id="GladeTwist"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ImpressNeighboursDefinition.cs" id="ImpressNeighbours"]
 [ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/weaver_above.tres" id="weaver_above"]
 [ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/two_dead.tres" id="two_dead"]
 [ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/hungry_robbers.tres" id="hungry_robbers"]
@@ -153,6 +154,14 @@ Renown = 2
 script = ExtResource("GiveRenown")
 Renown = -2
 
+[sub_resource type="Resource" id="twists_6_forgentle_1"]
+script = ExtResource("ImpressNeighbours")
+Liking = 1
+
+[sub_resource type="Resource" id="twists_6_forrude_1"]
+script = ExtResource("ImpressNeighbours")
+Liking = -1
+
 [sub_resource type="Resource" id="twists_6"]
 script = ExtResource("GladeTwist")
 Id = "good_neighbours"
@@ -160,8 +169,8 @@ DisplayName = "Good neighbours"
 Description = "A settlement lives behind the next trees and watches. What you do here, everybody hears."
 Tags = PackedStringArray("watched")
 Value = 1
-ForGentle = [SubResource("twists_6_forgentle_0")]
-ForRude = [SubResource("twists_6_forrude_0")]
+ForGentle = [SubResource("twists_6_forgentle_0"), SubResource("twists_6_forgentle_1")]
+ForRude = [SubResource("twists_6_forrude_0"), SubResource("twists_6_forrude_1")]
 GentleText = "The neighbours like it: {ForGentle.0.Renown} Renown."
 RudeText = "The neighbours don't forget it: {ForRude.0.Renown} Renown."
 

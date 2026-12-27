@@ -537,6 +537,7 @@ One changed rule per Glade, shown in the panel when you open it.
 - **Twins** are near the HQs of two rivals, one each. In a match of three somebody would be left over, so there are none.
 - **It closes** once. The Cover waits until nobody is in the lane. Whoever is inside then cuts a way out, or stays.
 - **Moved in** brings a weaver above, two standing dead or three hungry robbers. They slow all work down, and have Choices of their own that leave the others. Any other answer drives them off as well, and then there is nothing more to get from them. Creatures of two kinds never share a Glade, so nobody moves in with the Lamp Mother.
+- **Good neighbours** are the people whose settlement lies nearest to the Glade, and the card names them. A gentle Choice gives 2 Renown and raises their liking by 1 at once, a rude one takes as much of both. So one deed can raise a flag, or lower it. They are neighbours by distance only: no settlement is put beside a Glade. In a match without peoples there is only the Renown. In Short Economy the market hears of it instead, and the price of your Shares moves for two minutes.
 - **The Prize** goes to the first who answers in Long Combined, where one crew can answer often, and to every party in Short Economy.
 - **Not built:** Blue ice, Fogbank and Dune, which no world has as a Cover. So rule 2 is about Salt, which neither water nor plants stand.
 

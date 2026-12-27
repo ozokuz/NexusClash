@@ -29,6 +29,9 @@ internal partial interface IEventHost
     /// <summary>Gives <paramref name="side"/> <paramref name="renown"/>, or takes some with a number below 0.</summary>
     void GiveRenown(SideId side, int renown);
 
+    /// <summary>The people nearest to the Glade of <paramref name="result"/> likes every winner <paramref name="liking"/> more, or less with a number below 0.</summary>
+    void ImpressNeighbours(ContestResult result, int liking);
+
     /// <summary>Remembers that <paramref name="side"/> did something to everybody that a neutral people may hear complaints of.</summary>
     void NoteOffence(SideId side, OffenceKind offence);
 

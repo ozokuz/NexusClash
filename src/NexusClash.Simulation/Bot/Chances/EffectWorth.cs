@@ -37,6 +37,8 @@ internal static class EffectWorth
             PlayCardFor play => Share(play.Whose, values) * values.WorthOf(play.Card, play.Good),
             PassStarOn pass => values.WorthOf(pass.Card, null) - pass.Price,
             GiveRenown give => give.Renown * values.RenownWorth * values.Daring.RenownPerMille / 1000d,
+            // As many steps of Liking as a flag takes are worth about the Renown of that flag.
+            ImpressNeighbours impress => impress.Liking * values.RenownWorth * values.Daring.RenownPerMille / 1000d,
             GivePeople people => Share(people.Whose, values) * people.Count * guesses.PersonCredits * (people.AreHurt || people.UntilStorm ? 0.5d : 1d),
             FoundBase found => found.Homes * 4 * guesses.PersonCredits,
             GiveKnowledge give => give.Knowledge * guesses.KnowledgeCredits,

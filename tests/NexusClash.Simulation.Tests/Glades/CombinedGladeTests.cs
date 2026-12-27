@@ -250,6 +250,29 @@ public sealed class CombinedGladeTests
         Assert.Equal(sign, System.Math.Sign(match.RenownOf(Cyan)));
     }
 
+    /// <summary>The nearest people is the neighbour, and no other hears of it. Its flag goes up or down at once.</summary>
+    [Theory]
+    [InlineData("mend", 2, 3)]
+    [InlineData("brass", 3, 2)]
+    [InlineData("brass", 0, 0)]
+    public void TheNearestPeopleIsTheNeighbour(string choice, int before, int after)
+    {
+        Match match = Staged("star_floor", new() { Twist = new("good_neighbours"), Prize = _notes, Hint = _tracks });
+        DefinitionId[] peoples = [.. match.Mode.Events!.Peoples!.Catalogue.Where(each => each.River == null).Take(2).Select(each => each.Id)];
+        EntityId far = match.StagePeople(peoples[0], TestGlades.Middle + new Vector3(0f, 0f, 34f));
+        EntityId near = match.StagePeople(peoples[1], TestGlades.Middle + new Vector3(0f, 0f, -22f));
+        Assert.False(far.IsNone || near.IsNone);
+        match.StageLiking(far, Cyan, 1);
+        match.StageLiking(near, Cyan, before);
+
+        TestGlades.Answer(match, new(choice));
+
+        PeopleView[] seen = [.. TestDeals.Seen(match, Cyan).Peoples];
+        Assert.Equal(1, seen.Single(people => people.Id == far).Likings[0].Liking);
+        Assert.Equal(after, seen.Single(people => people.Id == near).Likings[0].Liking);
+        Assert.Equal(after >= 3 ? Cyan : null, seen.Single(people => people.Id == near).Flag);
+    }
+
     /// <summary>A Choice that can be given often would give many.</summary>
     [Fact]
     public void ThePrizeComesOnce()
