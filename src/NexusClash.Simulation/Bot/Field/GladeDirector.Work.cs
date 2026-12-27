@@ -168,12 +168,14 @@ internal sealed partial class GladeDirector
         double before = isUp ? 0d : desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds + (desk.WayTo(glade.Position) * 2d);
         (EntityId Relic, Vector3 Place, int Seconds)? stop = isUp && desk.InsideOf(camp!) > 0 && content.SecondsLeft != null ? StopBeside(desk, glade, camp!) : null;
         Outlook outlook = new(desk, rules, glade, GladeGuess.WithoutTenant(content, rules, desk.Faction), fighters, before - (stop?.Seconds ?? 0), before, 0d, isUp);
+        // Who gives an answer together with somebody stays with it.
+        DefinitionId? shared = camp != null && OwnCamp(glade, camp.Id) is { Partner: not null } half ? half.Choice : null;
         GladeChoiceRecord? best = null;
         bool isByWay = false;
         double most = 0d;
         foreach (GladeChoiceView choice in content.Choices)
         {
-            if (record.Find(choice.Id) is not GladeChoiceRecord whole)
+            if (record.Find(choice.Id) is not GladeChoiceRecord whole || (shared != null && choice.Id != shared))
             {
                 continue;
             }

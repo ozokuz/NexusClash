@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 158;
+    public const int Current = 160;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -156,5 +156,7 @@ public static class SimulationVersion
         "156: in Short Economy and Long Combined each Side beyond two adds half the ground a Map has for two, places that everybody shares leave room for each other in the middle, and HQs move until every kind of place there should be has room, so nearly every Map has a Forbidden Glade and three peoples (#209)",
         "157: Bots go to Glades, Map events and neutral peoples where that pays, in Short Economy by character and in Long Combined by level, which Match settings give each Bot; they feed their people first and begin no more sites than their Workers can supply; whoever walks home from a Map event with beasts, wagons or a load heads for free ground beside the HQ (#214)",
         "158: Glades are put together from a Centre, the ground around it, a Prize, a Twist and who moved in, by rules the page of Glades gives; Factions have Choices of their own, books can be read, and Covers can close again (#210)",
+        "159: a number left free for work that goes in between (#134)",
+        "160: Bots use the Relics they hold, fetch one again whose carrier died, build on emptied Glades and carry home what is made there, reckon with who moved in, a Prize that is gone, a Cover that closes and a twin once they know of them, cut their way out, share a Choice, jam the machine and freeze a price (#214)",
     ];
 }

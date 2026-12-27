@@ -19,6 +19,8 @@ public sealed partial class BotNamesNothingTests
         foreach (MatchModeRecord mode in ShippedDefinitions.Create().Modes)
         {
             names.UnionWith(mode.Glades?.Catalogue.SelectMany(glade => new[] { glade.Id.Value, glade.Sign.Value }) ?? []);
+            names.UnionWith(mode.Glades?.EveryEffect.SelectMany(effect => effect.Burdens).Select(burden => burden.Id.Value) ?? []);
+            names.UnionWith(mode.Glades?.Parts?.All.Select(part => part.Id.Value) ?? []);
             names.UnionWith(mode.Events?.Catalogue.Select(each => each.Id.Value) ?? []);
             names.UnionWith(mode.Events?.Peoples?.Catalogue.Select(people => people.Id.Value) ?? []);
         }
