@@ -1,0 +1,605 @@
+[gd_resource type="Resource" script_class="GladePartsDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladePartsDefinition.cs" id="GladeParts"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeClashDefinition.cs" id="GladeClash"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeHintDefinition.cs" id="GladeHint"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/strange_tracks.tres" id="strange_tracks"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/sounds_twice.tres" id="sounds_twice"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/leaves_listen.tres" id="leaves_listen"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/hair_on_end.tres" id="hair_on_end"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/cold_ashes.tres" id="cold_ashes"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTwistDefinition.cs" id="GladeTwist"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="CreatureTask"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeGroundDefinition.cs" id="GladeGround"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladePrizeDefinition.cs" id="GladePrize"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveKnowledgeDefinition.cs" id="GiveKnowledge"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfGladesDefinition.cs" id="TellOfGlades"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_long.tres" id="honest_bell_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/empty_coat.tres" id="empty_coat"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/slow_hour_long.tres" id="slow_hour_long"]
+
+[sub_resource type="Resource" id="clashes_0"]
+script = ExtResource("GladeClash")
+One = "salt"
+Other = "wet"
+
+[sub_resource type="Resource" id="clashes_1"]
+script = ExtResource("GladeClash")
+One = "salt"
+Other = "plants"
+
+[sub_resource type="Resource" id="clashes_2"]
+script = ExtResource("GladeClash")
+One = "salt"
+Other = "webs"
+
+[sub_resource type="Resource" id="clashes_3"]
+script = ExtResource("GladeClash")
+One = "nest"
+Other = "webs"
+
+[sub_resource type="Resource" id="clashes_4"]
+script = ExtResource("GladeClash")
+One = "caged_storm"
+Other = "charged"
+
+[sub_resource type="Resource" id="clashes_5"]
+script = ExtResource("GladeClash")
+One = "crowd"
+Other = "robbers"
+
+[sub_resource type="Resource" id="clashes_6"]
+script = ExtResource("GladeClash")
+One = "haunted"
+Other = "dead_visitors"
+
+[sub_resource type="Resource" id="clashes_7"]
+script = ExtResource("GladeClash")
+One = "dead"
+Other = "dead_visitors"
+
+[sub_resource type="Resource" id="clashes_8"]
+script = ExtResource("GladeClash")
+One = "people"
+Other = "dead_visitors"
+
+[sub_resource type="Resource" id="hints_0"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("strange_tracks")
+Tags = PackedStringArray("visited", "lodged", "watched")
+
+[sub_resource type="Resource" id="hints_1"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("sounds_twice")
+Tags = PackedStringArray("doubled", "lodged")
+
+[sub_resource type="Resource" id="hints_2"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("leaves_listen")
+Tags = PackedStringArray("growing", "watched", "doubled")
+
+[sub_resource type="Resource" id="hints_3"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("hair_on_end")
+Tags = PackedStringArray("charged", "growing")
+
+[sub_resource type="Resource" id="hints_4"]
+script = ExtResource("GladeHint")
+Sign = ExtResource("cold_ashes")
+Tags = PackedStringArray("visited", "charged")
+
+[sub_resource type="Resource" id="twists_0"]
+script = ExtResource("GladeTwist")
+Id = "somebody_was_here"
+DisplayName = "Somebody was here"
+Description = "\"{Choice}\" is half done and costs what is left. Whoever began it ran, and didn't say why."
+Tags = PackedStringArray("visited")
+Value = 2
+BegunPercent = 50
+
+[sub_resource type="Resource" id="twists_1"]
+script = ExtResource("GladeTwist")
+Id = "twins"
+DisplayName = "Twins"
+Description = "Somewhere else is the same place. What is done here is done there as well, for whoever is in it."
+Tags = PackedStringArray("doubled")
+IsTwin = true
+
+[sub_resource type="Resource" id="twists_2"]
+script = ExtResource("GladeTwist")
+Id = "it_closes"
+DisplayName = "It closes"
+Description = "The Cover grows shut again {ClosesAfterSeconds:minutes} minutes after it was opened, once. Whoever is inside then cuts their own way out."
+Tags = PackedStringArray("growing")
+Value = -1
+ClosesAfterSeconds = 300
+
+[sub_resource type="Resource" id="twists_3"]
+script = ExtResource("GladeTwist")
+Id = "storm_only"
+DisplayName = "Only in the Storm"
+Description = "People can only work here while a Storm blows. Everybody else sits in a shelter then."
+Tags = PackedStringArray("charged")
+Value = -1
+StormSeconds = 600
+
+[sub_resource type="Resource" id="twists_4"]
+script = ExtResource("GladeTwist")
+Id = "wrong_stone"
+DisplayName = "Wrong stone"
+Description = "Two stones, and one lay in the grass. You counted, or you didn't."
+HasFallenStone = true
+
+[sub_resource type="Resource" id="twists_5"]
+script = ExtResource("GladeTwist")
+Id = "moved_in"
+DisplayName = "Moved in"
+Description = "Somebody else lives here too, and gets in the way until you deal with them."
+Tags = PackedStringArray("lodged")
+Value = 1
+HasTenant = true
+
+[sub_resource type="Resource" id="twists_6_forgentle_0"]
+script = ExtResource("GiveRenown")
+Renown = 2
+
+[sub_resource type="Resource" id="twists_6_forrude_0"]
+script = ExtResource("GiveRenown")
+Renown = -2
+
+[sub_resource type="Resource" id="twists_6"]
+script = ExtResource("GladeTwist")
+Id = "good_neighbours"
+DisplayName = "Good neighbours"
+Description = "A settlement lives behind the next trees and watches. What you do here, everybody hears."
+Tags = PackedStringArray("watched")
+Value = 1
+ForGentle = [SubResource("twists_6_forgentle_0")]
+ForRude = [SubResource("twists_6_forrude_0")]
+GentleText = "The neighbours like it: {ForGentle.0.Renown} Renown."
+RudeText = "The neighbours don't forget it: {ForRude.0.Renown} Renown."
+
+[sub_resource type="Resource" id="tenants_0_atopen_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 3
+Reach = 14.0
+
+[sub_resource type="Resource" id="tenants_0_atopen_0"]
+script = ExtResource("SendCreature")
+Unit = "weaver"
+Count = 1
+From = 0
+Task = SubResource("tenants_0_atopen_0_task")
+
+[sub_resource type="Resource" id="tenants_0_bothers_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="tenants_0_bothers_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("tenants_0_bothers_0_task")
+
+[sub_resource type="Resource" id="tenants_0_choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "coal"
+Amount = 6
+OtherwiseGood = "wood"
+OtherwiseAmount = 9
+
+[sub_resource type="Resource" id="tenants_0_choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="tenants_0_choices_0_effects_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("tenants_0_choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="tenants_0_choices_0_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 8})
+
+[sub_resource type="Resource" id="tenants_0_choices_0"]
+script = ExtResource("GladeChoice")
+Id = "smoke_her_out"
+DisplayName = "Smoke her out first"
+Description = "She leaves, and what she caught is yours: {Effects.1.Goods.cloth} Cloth. The rest is left as it was."
+Crew = 2
+Seconds = 30
+Price = [SubResource("tenants_0_choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("tenants_0_choices_0_effects_0"), SubResource("tenants_0_choices_0_effects_1")]
+
+[sub_resource type="Resource" id="tenants_0_choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 20})
+
+[sub_resource type="Resource" id="tenants_0_choices_1"]
+script = ExtResource("GladeChoice")
+Id = "fight_her_off"
+DisplayName = "Fight her"
+Description = "{Effects.0.Goods.cloth} Cloth out of her web. The rest is left as it was."
+Crew = 0
+BeatsCreatures = true
+LeavesOthers = true
+Effects = [SubResource("tenants_0_choices_1_effects_0")]
+
+[sub_resource type="Resource" id="tenants_0"]
+script = ExtResource("GladeTenant")
+Id = "weaver_above"
+DisplayName = "A weaver above"
+Description = "She hangs over it, and work takes half as long again under her webs. She only bites back. Any answer that is loud, warm or wet drives her off."
+Tags = PackedStringArray("webs")
+Value = -1
+TimePercent = 150
+AtOpen = [SubResource("tenants_0_atopen_0")]
+Bothers = [SubResource("tenants_0_bothers_0")]
+Choices = [SubResource("tenants_0_choices_0"), SubResource("tenants_0_choices_1")]
+
+[sub_resource type="Resource" id="tenants_1_atopen_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 3
+Reach = 6.0
+
+[sub_resource type="Resource" id="tenants_1_atopen_0"]
+script = ExtResource("SendCreature")
+Unit = "standing_dead"
+Count = 2
+From = 0
+Task = SubResource("tenants_1_atopen_0_task")
+
+[sub_resource type="Resource" id="tenants_1_bothers_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="tenants_1_bothers_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("tenants_1_bothers_0_task")
+
+[sub_resource type="Resource" id="tenants_1_choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 8
+
+[sub_resource type="Resource" id="tenants_1_choices_0_effects_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("tenants_1_choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="tenants_1_choices_0_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"jewels": 1})
+
+[sub_resource type="Resource" id="tenants_1_choices_0"]
+script = ExtResource("GladeChoice")
+Id = "walk_them_home"
+DisplayName = "Walk them home"
+Description = "They only forgot the way, and leave you {Effects.1.Goods.jewels} Jewel. The rest is left as it was."
+Crew = 1
+Seconds = 40
+LeavesOthers = true
+Effects = [SubResource("tenants_1_choices_0_effects_0"), SubResource("tenants_1_choices_0_effects_1")]
+
+[sub_resource type="Resource" id="tenants_1_choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 12})
+
+[sub_resource type="Resource" id="tenants_1_choices_1"]
+script = ExtResource("GladeChoice")
+Id = "knock_them_over"
+DisplayName = "Knock them over"
+Description = "{Effects.0.Goods.metal} Metal of what they wore. The rest is left as it was."
+Crew = 0
+BeatsCreatures = true
+LeavesOthers = true
+Effects = [SubResource("tenants_1_choices_1_effects_0")]
+
+[sub_resource type="Resource" id="tenants_1"]
+script = ExtResource("GladeTenant")
+Id = "two_dead"
+DisplayName = "Two standing dead"
+Description = "They stand exactly where you want to work, so everything takes half as long again. They don't fight unless you do."
+Tags = PackedStringArray("dead_visitors")
+Value = -1
+TimePercent = 150
+AtOpen = [SubResource("tenants_1_atopen_0")]
+Bothers = [SubResource("tenants_1_bothers_0")]
+Choices = [SubResource("tenants_1_choices_0"), SubResource("tenants_1_choices_1")]
+
+[sub_resource type="Resource" id="tenants_2_atopen_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 3
+Reach = 8.0
+
+[sub_resource type="Resource" id="tenants_2_atopen_0"]
+script = ExtResource("SendCreature")
+Unit = "king_subject"
+Count = 3
+From = 0
+Task = SubResource("tenants_2_atopen_0_task")
+
+[sub_resource type="Resource" id="tenants_2_bothers_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="tenants_2_bothers_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("tenants_2_bothers_0_task")
+
+[sub_resource type="Resource" id="tenants_2_choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "rations"
+Amount = 8
+OtherwiseGood = "meat"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="tenants_2_choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="tenants_2_choices_0_effects_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("tenants_2_choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="tenants_2_choices_0_effects_1"]
+script = ExtResource("GivePeople")
+Count = 1
+
+[sub_resource type="Resource" id="tenants_2_choices_0"]
+script = ExtResource("GladeChoice")
+Id = "feed_them"
+DisplayName = "Feed them"
+Description = "One of them stays with you, and the others go home. The rest is left as it was."
+Crew = 1
+Seconds = 15
+Price = [SubResource("tenants_2_choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("tenants_2_choices_0_effects_0"), SubResource("tenants_2_choices_0_effects_1")]
+
+[sub_resource type="Resource" id="tenants_2_choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"planks": 10, "tools": 2})
+
+[sub_resource type="Resource" id="tenants_2_choices_1"]
+script = ExtResource("GladeChoice")
+Id = "chase_them_off"
+DisplayName = "Chase them off"
+Description = "{Effects.0.Goods.planks} Planks and {Effects.0.Goods.tools} Tools, most of them yours. The rest is left as it was."
+Crew = 0
+BeatsCreatures = true
+LeavesOthers = true
+Effects = [SubResource("tenants_2_choices_1_effects_0")]
+
+[sub_resource type="Resource" id="tenants_2"]
+script = ExtResource("GladeTenant")
+Id = "hungry_robbers"
+DisplayName = "Three hungry robbers"
+Description = "They live in the bushes and carry off your tools at night, so everything takes twice as long. They hit back, not very well."
+Tags = PackedStringArray("robbers")
+Value = -1
+TimePercent = 200
+AtOpen = [SubResource("tenants_2_atopen_0")]
+Bothers = [SubResource("tenants_2_bothers_0")]
+Choices = [SubResource("tenants_2_choices_0"), SubResource("tenants_2_choices_1")]
+
+[sub_resource type="Resource" id="grounds_0_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "crystal"
+Yield = 120
+Count = 1
+
+[sub_resource type="Resource" id="grounds_0_deposits_1"]
+script = ExtResource("OpenDeposit")
+Good = "water"
+Yield = 200
+Count = 1
+
+[sub_resource type="Resource" id="grounds_0"]
+script = ExtResource("GladeGround")
+Id = "crystal_and_water"
+DisplayName = "On the ground"
+Description = "a Crystal Deposit with {Deposits.0.Yield} and Water beside it."
+Value = 2
+Environments = PackedStringArray("forest_world")
+Deposits = [SubResource("grounds_0_deposits_0"), SubResource("grounds_0_deposits_1")]
+
+[sub_resource type="Resource" id="grounds_1_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "clay"
+Yield = 180
+Count = 2
+
+[sub_resource type="Resource" id="grounds_1"]
+script = ExtResource("GladeGround")
+Id = "clay_only"
+DisplayName = "On the ground"
+Description = "{Deposits.0.Count} Clay Deposits with {Deposits.0.Yield} each, and nothing else."
+Value = 1
+Environments = PackedStringArray("forest_world")
+Deposits = [SubResource("grounds_1_deposits_0")]
+
+[sub_resource type="Resource" id="grounds_2_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "coal"
+Yield = 500
+Count = 1
+
+[sub_resource type="Resource" id="grounds_2"]
+script = ExtResource("GladeGround")
+Id = "coal_hill"
+DisplayName = "On the ground"
+Description = "one huge Coal Deposit with {Deposits.0.Yield}."
+Value = 2
+Environments = PackedStringArray("forest_world")
+Deposits = [SubResource("grounds_2_deposits_0")]
+
+[sub_resource type="Resource" id="grounds_3_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "herbs"
+Yield = 80
+Count = 2
+
+[sub_resource type="Resource" id="grounds_3_deposits_1"]
+script = ExtResource("OpenDeposit")
+Good = "ore"
+Yield = 150
+Count = 1
+
+[sub_resource type="Resource" id="grounds_3"]
+script = ExtResource("GladeGround")
+Id = "herbs_and_ore"
+DisplayName = "On the ground"
+Description = "{Deposits.0.Count} patches of Herbs with {Deposits.0.Yield} each, and Ore under one of them."
+Value = 2
+Environments = PackedStringArray("forest_world")
+Deposits = [SubResource("grounds_3_deposits_0"), SubResource("grounds_3_deposits_1")]
+
+[sub_resource type="Resource" id="grounds_4_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "crystal"
+Yield = 120
+Count = 1
+
+[sub_resource type="Resource" id="grounds_4_deposits_1"]
+script = ExtResource("OpenDeposit")
+Good = "ice"
+Yield = 200
+Count = 1
+
+[sub_resource type="Resource" id="grounds_4"]
+script = ExtResource("GladeGround")
+Id = "crystal_and_ice"
+DisplayName = "On the ground"
+Description = "a Crystal Deposit with {Deposits.0.Yield} and Ice beside it."
+Value = 2
+Environments = PackedStringArray("mineral_planet")
+Deposits = [SubResource("grounds_4_deposits_0"), SubResource("grounds_4_deposits_1")]
+
+[sub_resource type="Resource" id="grounds_5_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "salt"
+Yield = 150
+Count = 2
+
+[sub_resource type="Resource" id="grounds_5"]
+script = ExtResource("GladeGround")
+Id = "salt_only"
+DisplayName = "On the ground"
+Description = "{Deposits.0.Count} Salt Deposits with {Deposits.0.Yield} each, and nothing else."
+Value = 1
+Environments = PackedStringArray("mineral_planet")
+Deposits = [SubResource("grounds_5_deposits_0")]
+
+[sub_resource type="Resource" id="grounds_6_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "gas"
+Yield = 500
+Count = 1
+
+[sub_resource type="Resource" id="grounds_6"]
+script = ExtResource("GladeGround")
+Id = "gas_vent"
+DisplayName = "On the ground"
+Description = "one huge Gas Deposit with {Deposits.0.Yield}."
+Value = 2
+Environments = PackedStringArray("mineral_planet")
+Deposits = [SubResource("grounds_6_deposits_0")]
+
+[sub_resource type="Resource" id="grounds_7_deposits_0"]
+script = ExtResource("OpenDeposit")
+Good = "petrified_wood"
+Yield = 120
+Count = 2
+
+[sub_resource type="Resource" id="grounds_7_deposits_1"]
+script = ExtResource("OpenDeposit")
+Good = "sulphur"
+Yield = 120
+Count = 1
+
+[sub_resource type="Resource" id="grounds_7"]
+script = ExtResource("GladeGround")
+Id = "stone_trunks"
+DisplayName = "On the ground"
+Description = "{Deposits.0.Count} petrified trunks with {Deposits.0.Yield} each, and Sulphur under one of them."
+Value = 2
+Environments = PackedStringArray("mineral_planet")
+Deposits = [SubResource("grounds_7_deposits_0"), SubResource("grounds_7_deposits_1")]
+
+[sub_resource type="Resource" id="prizes_0_gives_0"]
+script = ExtResource("GiveKnowledge")
+Knowledge = 15
+
+[sub_resource type="Resource" id="prizes_0"]
+script = ExtResource("GladePrize")
+Id = "field_notes"
+DisplayName = "With every Choice"
+Description = "somebody's field notes, worth {Gives.0.Knowledge} Knowledge, for the first to answer."
+Value = 2
+Weight = 3
+Gives = [SubResource("prizes_0_gives_0")]
+
+[sub_resource type="Resource" id="prizes_1_gives_0"]
+script = ExtResource("TellOfGlades")
+Count = 2
+
+[sub_resource type="Resource" id="prizes_1"]
+script = ExtResource("GladePrize")
+Id = "traders_map"
+DisplayName = "With every Choice"
+Description = "a Trader's map, for the first to answer: you learn what is inside the {Gives.0.Count} nearest closed Glades."
+Value = 2
+Weight = 3
+Gives = [SubResource("prizes_1_gives_0")]
+
+[sub_resource type="Resource" id="prizes_2_gives_0"]
+script = ExtResource("GivePeople")
+Count = 1
+
+[sub_resource type="Resource" id="prizes_2"]
+script = ExtResource("GladePrize")
+Id = "lost_worker"
+DisplayName = "With every Choice"
+Description = "a lost Worker, for the first to answer, who was only looking for the way out."
+Value = 3
+Weight = 3
+Gives = [SubResource("prizes_2_gives_0")]
+
+[sub_resource type="Resource" id="prizes_3_gives_0_otherwise_0"]
+script = ExtResource("GiveKnowledge")
+Knowledge = 15
+
+[sub_resource type="Resource" id="prizes_3_gives_0"]
+script = ExtResource("HandOutRelic")
+IsExtra = true
+Relics = [ExtResource("honest_bell_long"), ExtResource("empty_coat"), ExtResource("slow_hour_long")]
+Otherwise = [SubResource("prizes_3_gives_0_otherwise_0")]
+
+[sub_resource type="Resource" id="prizes_3"]
+script = ExtResource("GladePrize")
+Id = "old_relic"
+DisplayName = "With every Choice"
+Description = "something wrapped in an old coat, for the first to answer. It is a Relic, or {Gives.0.Otherwise.0.Knowledge} Knowledge about one that somebody else found."
+Value = 3
+Gives = [SubResource("prizes_3_gives_0")]
+
+[resource]
+script = ExtResource("GladeParts")
+CombinedPercent = 50
+TwistPercent = 67
+FavourPercent = 25
+LeastValue = 2
+MostValue = 8
+Clashes = [SubResource("clashes_0"), SubResource("clashes_1"), SubResource("clashes_2"), SubResource("clashes_3"), SubResource("clashes_4"), SubResource("clashes_5"), SubResource("clashes_6"), SubResource("clashes_7"), SubResource("clashes_8")]
+Hints = [SubResource("hints_0"), SubResource("hints_1"), SubResource("hints_2"), SubResource("hints_3"), SubResource("hints_4")]
+Twists = [SubResource("twists_0"), SubResource("twists_1"), SubResource("twists_2"), SubResource("twists_3"), SubResource("twists_4"), SubResource("twists_5"), SubResource("twists_6")]
+Tenants = [SubResource("tenants_0"), SubResource("tenants_1"), SubResource("tenants_2")]
+Grounds = [SubResource("grounds_0"), SubResource("grounds_1"), SubResource("grounds_2"), SubResource("grounds_3"), SubResource("grounds_4"), SubResource("grounds_5"), SubResource("grounds_6"), SubResource("grounds_7")]
+Prizes = [SubResource("prizes_0"), SubResource("prizes_1"), SubResource("prizes_2"), SubResource("prizes_3")]

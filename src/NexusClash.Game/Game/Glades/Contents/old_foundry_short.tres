@@ -13,6 +13,9 @@
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Texture2D" path="res://Game/Cards/Icons/false_shortage.svg" id="false_shortage"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="MovePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/AskGoodsDefinition.cs" id="AskGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
 
 [sub_resource type="Resource" id="feed_price_0"]
 script = ExtResource("price")
@@ -69,6 +72,7 @@ Description = "Its hands work for you: your nearest building that makes somethin
 Crew = 0
 Price = [SubResource("valves_price_0")]
 Effects = [SubResource("valves_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="door_effect_0"]
 script = ExtResource("GiveGoods")
@@ -105,6 +109,54 @@ Card = SubResource("clock_end_0_card")
 script = ExtResource("clock")
 AtEnd = [SubResource("clock_end_0")]
 
+[sub_resource type="Resource" id="relieve_effects_0_card_effects_0"]
+script = ExtResource("ChangeSpeed")
+PerMille = 1500
+
+[sub_resource type="Resource" id="relieve_effects_0_card"]
+script = ExtResource("card")
+Id = "relieved_shift"
+DisplayName = "The shift is relieved"
+Description = "Works {Effects.0.PerMille:change} faster."
+StatusText = "The old shift works here"
+Icon = ExtResource("self_winding_engine")
+Target = 1
+Effects = [SubResource("relieve_effects_0_card_effects_0")]
+Seconds = 600
+
+[sub_resource type="Resource" id="relieve_effects_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("relieve_effects_0_card")
+
+[sub_resource type="Resource" id="relieve_effects_1_parts_0_otherwise_0"]
+script = ExtResource("HoldUpBuildings")
+Whose = 0
+Count = 1
+Seconds = 30
+
+[sub_resource type="Resource" id="relieve_effects_1_parts_0"]
+script = ExtResource("AskGoods")
+Good = "metal"
+Amount = 10
+Otherwise = [SubResource("relieve_effects_1_parts_0_otherwise_0")]
+
+[sub_resource type="Resource" id="relieve_effects_1"]
+script = ExtResource("Repeat")
+On = 0
+EverySeconds = 60
+Times = 4
+Parts = [SubResource("relieve_effects_1_parts_0")]
+
+[sub_resource type="Resource" id="relieve"]
+script = ExtResource("choice")
+Id = "relieve"
+DisplayName = "Relieve the shift"
+Description = "It checks a serial number and hands over: your nearest building that makes something is {Effects.0.Card.Effects.0.PerMille:change} faster for {Effects.0.Card.Seconds:minutes} minutes. It still wants its old order: {Effects.1.Parts.0.Amount} Metal every {Effects.1.EverySeconds} seconds, {Effects.1.Times} times. What you don't pay holds up a building of yours for {Effects.1.Parts.0.Otherwise.0.Seconds} seconds."
+Crew = 0
+Faction = "clankers"
+Manner = 1
+Effects = [SubResource("relieve_effects_0"), SubResource("relieve_effects_1")]
+
 [resource]
 script = ExtResource("1")
 Id = "old_foundry"
@@ -115,5 +167,7 @@ Description = "A foundry that makes plates for an order from long ago. The needl
 Sign = ExtResource("hum")
 Prop = ExtResource("old_foundry_prop")
 ClockText = "If nobody answers, it bursts, and Metal costs {Clock.AtEnd.0.Card.Effects.0.PerMille:change} more for {Clock.AtEnd.0.Card.Seconds} seconds."
-Choices = [SubResource("feed"), SubResource("valves"), SubResource("door")]
+Choices = [SubResource("feed"), SubResource("valves"), SubResource("door"), SubResource("relieve")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("machine", "warm")
+Value = 1

@@ -30,6 +30,7 @@ Crew = 2
 Seconds = 40
 Price = [SubResource("keep_price_0")]
 Effects = [SubResource("keep_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="cuttings_price_0"]
 script = ExtResource("price")
@@ -84,6 +85,7 @@ Description = "{Effects.0.Goods.berries} Berries and {Effects.0.Goods.wood} Wood
 Crew = 4
 Seconds = 60
 Effects = [SubResource("harvest_effect_0"), SubResource("harvest_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -97,3 +99,5 @@ Prop = ExtResource("prop")
 Choices = [SubResource("keep"), SubResource("cuttings"), SubResource("harvest")]
 Environments = PackedStringArray("forest_world")
 PointsToPeril = true
+Tags = PackedStringArray("alive", "plants")
+Value = 1

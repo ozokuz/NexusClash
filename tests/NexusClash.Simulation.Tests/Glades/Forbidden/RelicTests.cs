@@ -68,7 +68,7 @@ public sealed class RelicTests
         Match match = AtHome();
         EntityId bell = TheRelic(match).Id;
         BurdenRecord coat = match.Mode.Glades!.Catalogue.SelectMany(glade => glade.AllEffects).OfType<HandOutRelic>().SelectMany(effect => effect.Relics).First(relic => relic.Id == new DefinitionId("empty_coat"));
-        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Cyan, 1, 1)]) { Glade = match.Glades[0] }, [coat]);
+        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Cyan, 1, 1)]) { Glade = match.Glades[0] }, new HandOutRelic([coat]));
         EntityId second = TestPerils.Burdens(match).Single(relic => relic.Id != bell).Id;
         EntityId carrier = TestGlades.Workers(match, Cyan, 1)[0];
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.CarryBurden(Cyan, [carrier], second)).Rejection);

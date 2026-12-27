@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -26,6 +28,12 @@ public sealed partial class MatchController
     /// <summary>The Event seed of the Replay this match plays back; null for a match that draws its own.</summary>
     internal int? RecordedEventSeed { get; set; }
 
+    /// <summary>The used Centres of the recorded match (<see cref="MatchStartSettings.UsedCentres"/>).</summary>
+    private IReadOnlyList<DefinitionId> _recordedUsedCentres = [];
+
+    /// <summary>True when this match drew its own Event seed, so that what this machine hosted before counts and this match will.</summary>
+    private bool _isDrawnFresh;
+
     /// <summary>
     /// The settings the match starts from: the Match settings, the Map and who knows the enemy HQs. Without the
     /// Event seed, which only the match itself gets: a LAN Guest makes these settings too and may not know it.
@@ -51,7 +59,19 @@ public sealed partial class MatchController
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         // Nobody may work the Event seed out from the Map seed or an earlier match, so it comes from the system's secure randomness.
-        int eventSeed = RecordedEventSeed ?? App.SceneRoutes.EventSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
-        _simulation = new SimulationMatch(StartSettings() with { EventSeed = eventSeed }, Definitions!, pathfinder);
+        int? givenSeed = RecordedEventSeed ?? App.SceneRoutes.EventSeed;
+        int eventSeed = givenSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
+        _isDrawnFresh = givenSeed == null;
+        IReadOnlyList<DefinitionId> used = _isDrawnFresh ? App.GameSettings.From(this)?.UsedCentres ?? [] : _recordedUsedCentres;
+        _simulation = new SimulationMatch(StartSettings() with { EventSeed = eventSeed, UsedCentres = used }, Definitions!, pathfinder);
+    }
+
+    /// <summary>The next match this machine hosts prefers other Glades than this one had.</summary>
+    private void RememberGlades()
+    {
+        if (_isDrawnFresh && _simulation is SimulationMatch played)
+        {
+            App.GameSettings.From(this)?.AddUsedCentres(played.GladeCentres);
+        }
     }
 }

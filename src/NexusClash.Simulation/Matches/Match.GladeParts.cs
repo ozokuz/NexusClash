@@ -240,7 +240,7 @@ public sealed partial class Match
     /// <summary>True when the crew of <paramref name="camp"/> works for something that only its Faction can do, so that <paramref name="viewer"/> only sees that it does something.</summary>
     internal bool IsPuzzlingTo(SideId viewer, GladeState glade, GladeCamp camp) => ContentOf(glade).Find(camp.Choice) is GladeChoiceRecord choice && !IsKnownTo(viewer, choice);
 
-    void IEventHost.ReadBooks(ContestResult result, Whose whose)
+    void IEventHost.ReadRivalBooks(ContestResult result, Whose whose)
     {
         foreach (SideId reader in result.Winners)
         {

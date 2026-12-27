@@ -120,6 +120,7 @@ public sealed partial class GameSettings : Node
         }
 
         ReadHints(cfg);
+        ReadUsedCentres(cfg);
         _loaded = true;
     }
 
@@ -217,6 +218,7 @@ public sealed partial class GameSettings : Node
         _matchSettings.WriteTo(cfg, MatchSettingsSectionName);
         _presets.WriteTo(cfg);
         WriteHints(cfg);
+        WriteUsedCentres(cfg);
         cfg.Save(_settingsPath);
     }
 

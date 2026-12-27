@@ -33,3 +33,4 @@ HasGate = true
 Gate = ExtResource("3")
 Look = ExtResource("2")
 MapColor = Color(0.55, 0.5, 0.42, 1)
+Tags = PackedStringArray("stone")

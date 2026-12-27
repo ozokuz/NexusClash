@@ -2,7 +2,7 @@ using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Glades;
 
-/// <summary><paramref name="Reader"/> sees all that <paramref name="Owner"/> has for the rest of the match (<see cref="Events.Effects.ReadBooks"/>).</summary>
+/// <summary><paramref name="Reader"/> sees all that <paramref name="Owner"/> has for the rest of the match (<see cref="Events.Effects.ReadRivalBooks"/>).</summary>
 internal readonly record struct OpenBook(SideId Reader, SideId Owner)
 {
     public static OpenBook Walk(IStateWalker walker, OpenBook book)

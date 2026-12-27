@@ -22,6 +22,7 @@ DisplayName = "Let it out"
 Description = "The next shock hits now, for everybody."
 Crew = 0
 Effects = [SubResource("let_out_effect_0")]
+Manner = 2
 
 [sub_resource type="Resource" id="ground_price_0"]
 script = ExtResource("price")
@@ -58,6 +59,7 @@ Description = "Your nearest building that makes something is {Effects.0.Card.Eff
 Crew = 0
 Price = [SubResource("ground_price_0")]
 Effects = [SubResource("ground_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="run_effect_0"]
 script = ExtResource("GiveGoods")
@@ -82,3 +84,4 @@ Description = "Somebody caught a storm and built a fence around it. Crystals gro
 Sign = ExtResource("rumble")
 Prop = ExtResource("penned_storm_prop")
 Choices = [SubResource("let_out"), SubResource("ground"), SubResource("run")]
+Tags = PackedStringArray("machine", "caged_storm")

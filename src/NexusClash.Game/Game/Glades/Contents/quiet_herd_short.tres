@@ -38,6 +38,7 @@ Crew = 0
 Times = 2
 Price = [SubResource("lead_price_0")]
 Effects = [SubResource("lead_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="fence_price_0"]
 script = ExtResource("price")
@@ -82,6 +83,7 @@ Description = "{Effects.0.Goods.rations} Rations at once."
 Crew = 0
 Price = [SubResource("hunt_price_0")]
 Effects = [SubResource("hunt_effect_0"), SubResource("hunt_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -93,3 +95,5 @@ Description = "Animals the size of houses. They have stood still for so long tha
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("lead"), SubResource("fence"), SubResource("hunt")]
+Tags = PackedStringArray("alive", "beasts")
+Value = 1

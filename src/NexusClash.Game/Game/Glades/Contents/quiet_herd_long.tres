@@ -43,6 +43,7 @@ Crew = 1
 Seconds = 60
 Price = [SubResource("lead_price_0")]
 Effects = [SubResource("lead_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="fence_price_0"]
 script = ExtResource("price")
@@ -82,6 +83,7 @@ Description = "{Effects.0.Goods.meat} Meat. The noise starts the clock of the ne
 Crew = 4
 Seconds = 30
 Effects = [SubResource("hunt_effect_0"), SubResource("hunt_effect_1"), SubResource("hunt_effect_2")]
+Manner = 2
 
 [sub_resource type="Resource" id="clock_effect_0"]
 script = ExtResource("ClearMiddle")
@@ -103,3 +105,5 @@ Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("lead"), SubResource("fence"), SubResource("hunt")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("alive", "beasts")
+Value = 1

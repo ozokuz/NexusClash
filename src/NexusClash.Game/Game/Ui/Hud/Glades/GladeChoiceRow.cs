@@ -62,8 +62,8 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         GladeCampView[] camps = [.. glade.Camps];
         GladeCampView? own = camps.Where(camp => camp.Side == side).Select(camp => (GladeCampView?)camp).FirstOrDefault();
         SurveyPartyView? turn = glade.Call?.Parties.Where(party => party.Side == side && party.TurnSeconds != null).Select(party => (SurveyPartyView?)party).FirstOrDefault();
-        UiKit.SetText(_name, definition.DisplayName);
-        UiKit.SetText(_takes, GladeText.Takes(definition, choice.Price, match.Config.GladesPlayed?.Camp != null, match.Config));
+        UiKit.SetText(_name, definition.Faction.Length > 0 ? $"{definition.DisplayName} (only {match.Config.GetFactionDisplayName(new DefinitionId(definition.Faction))})" : definition.DisplayName);
+        UiKit.SetText(_takes, GladeText.Takes(definition, choice.Price, choice.Seconds, match.Config.GladesPlayed?.Camp != null, match.Config));
         UiKit.SetText(_gives, Gives(choice, definition));
         UiKit.SetActive(_gives, hasRoom);
         UiKit.AddTooltip(_choose, new TooltipContent { Title = definition.DisplayName, Body = Gives(choice, definition) });
@@ -97,7 +97,8 @@ public sealed partial class GladeChoiceRow : VBoxContainer
 
     /// <summary>What it gives, with the technology that would be now.</summary>
     private string Gives(GladeChoiceView choice, GladeChoiceDefinition definition) =>
-        choice.Lesson is DefinitionId lesson ? $"{definition.Describe()} That would be {_match.Config.TechnologyNameOf(lesson)} now." : definition.Describe();
+        definition.Describe() + (choice.Lesson is DefinitionId lesson ? $" That would be {_match.Config.TechnologyNameOf(lesson)} now." : string.Empty)
+            + GladeText.WatchedBy(definition, _match.Config.GladesPlayed?.Parts?.FindTwist(_glade.Content?.Parts.Twist));
 
     private void ShowWay(GladeWayView? way, GladeChoiceDefinition definition, GladeChoiceView choice, bool canChoose)
     {
@@ -112,7 +113,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
             UiKit.AddTooltip(_byWay, new TooltipContent
             {
                 Title = technology.DisplayName,
-                Body = isPossible ? $"{GladeText.ByWay(definition, choice.Price, way!, _match.Config)}\n\n{technology.Describe()}" : GladeText.Blocked(choice.BlockedByWay, definition),
+                Body = isPossible ? $"{GladeText.ByWay(definition, choice.Price, choice.Seconds, way!, _match.Config)}\n\n{technology.Describe()}" : GladeText.Blocked(choice.BlockedByWay, definition),
             });
         }
     }

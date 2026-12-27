@@ -11,7 +11,7 @@ public sealed record HandOutRelic(ValueList<BurdenRecord> Relics) : EventEffect
     /// <summary>What the winner has when all of them were found.</summary>
     public ValueList<EventEffect> Otherwise { get; init; } = [];
 
-    /// <summary>True when it comes on top of what a Choice is about, so that who breaks in does without.</summary>
+    /// <summary>True when it comes on top of what a Choice is about, so that who breaks in does without. It is none that another Glade of the match hands out as its own.</summary>
     public bool IsExtra { get; init; }
 
     internal override IEnumerable<EventEffect> WithParts() => Otherwise.SelectMany(part => part.WithParts()).Prepend(this);
@@ -25,7 +25,7 @@ public sealed record HandOutRelic(ValueList<BurdenRecord> Relics) : EventEffect
     /// <summary>Half of a Relic is a stone.</summary>
     internal override EventEffect? Broken(int percent) => null;
 
-    internal override void Apply(IEventHost host, ContestResult result) => host.HandOutRelic(result, Relics, Otherwise);
+    internal override void Apply(IEventHost host, ContestResult result) => host.HandOutRelic(result, this);
 
     internal override bool Suits(EconomyRecord economy) => Relics.All(relic => relic.Relic?.Powers.All(power => power.Suits(economy)) != false);
 

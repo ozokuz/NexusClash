@@ -37,6 +37,7 @@ DisplayName = "Cut two loose"
 Description = "One has an idea worth {Effects.0.Claims} Claim, the other pays you {Effects.1.Credits} Credits."
 Crew = 0
 Effects = [SubResource("cut_effect_0"), SubResource("cut_effect_1")]
+Manner = 1
 
 [sub_resource type="Resource" id="feed_price_0"]
 script = ExtResource("price")
@@ -55,6 +56,7 @@ Description = "She lets one go, who knows where {Effects.0.Goods.medicine} Medic
 Crew = 0
 Price = [SubResource("feed_price_0")]
 Effects = [SubResource("feed_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="grab_effect_0"]
 script = ExtResource("GiveGoods")
@@ -80,6 +82,7 @@ DisplayName = "Take the wagon"
 Description = "{Effects.0.Goods.cloth} Cloth and {Effects.0.Goods.tools} Tools. She wakes and follows you: one of your buildings stands still for {Effects.1.Task.Seconds} seconds."
 Crew = 0
 Effects = [SubResource("grab_effect_0"), SubResource("grab_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -92,3 +95,5 @@ Sign = ExtResource("still_air")
 Prop = ExtResource("weaver_web_prop")
 AtOpen = [SubResource("open_0")]
 Choices = [SubResource("cut"), SubResource("feed"), SubResource("grab")]
+Tags = PackedStringArray("alive", "beasts", "nest")
+Value = 2

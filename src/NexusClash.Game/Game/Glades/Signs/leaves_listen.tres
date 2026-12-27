@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "leaves_listen"
+DisplayName = "The leaves listen"
+Meaning = "They turn towards you when you speak, and the gaps between them are smaller than a minute ago."

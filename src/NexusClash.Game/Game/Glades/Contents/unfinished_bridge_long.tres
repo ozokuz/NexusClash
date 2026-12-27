@@ -33,6 +33,7 @@ Crew = 4
 Seconds = 120
 Price = [SubResource("finish_price_0"), SubResource("finish_price_1")]
 Effects = [SubResource("finish_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="gate_price_0"]
 script = ExtResource("price")
@@ -82,6 +83,7 @@ Description = "{Effects.0.Goods.stone} Stone. Nobody ever gets a way through her
 Crew = 4
 Seconds = 60
 Effects = [SubResource("sell_effect_0"), SubResource("sell_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -93,3 +95,4 @@ Description = "Two stone piers and a stack of cut blocks. The builders stopped f
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("finish"), SubResource("gate"), SubResource("sell")]
+Tags = PackedStringArray("stone")

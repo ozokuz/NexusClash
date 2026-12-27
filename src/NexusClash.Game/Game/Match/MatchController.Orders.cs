@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
@@ -45,15 +46,16 @@ public sealed partial class MatchController
     /// Plays the orders <paramref name="recorded"/> gives instead of taking new ones, on a match
     /// whose Fog of war starts with <paramref name="sidesKnowingEnemyHqs"/> knowing the enemy
     /// starting HQs as the recorded match did and whose neutral things and events follow
-    /// <paramref name="eventSeed"/>; call before the match initializes. No Bot is seated.
+    /// <paramref name="eventSeed"/> and <paramref name="usedCentres"/>; call before the match initializes. No Bot is seated.
     /// </summary>
-    public void PlayOrdersFrom(IOrderSource recorded, IReadOnlyList<SideId> sidesKnowingEnemyHqs, int eventSeed)
+    public void PlayOrdersFrom(IOrderSource recorded, IReadOnlyList<SideId> sidesKnowingEnemyHqs, int eventSeed, IReadOnlyList<DefinitionId>? usedCentres = null)
     {
         ArgumentNullException.ThrowIfNull(recorded);
         ArgumentNullException.ThrowIfNull(sidesKnowingEnemyHqs);
         _recordedOrders = recorded;
         _recordedSidesKnowingEnemyHqs = sidesKnowingEnemyHqs;
         RecordedEventSeed = eventSeed;
+        _recordedUsedCentres = usedCentres ?? [];
         SetBotEnabled(false);
     }
 

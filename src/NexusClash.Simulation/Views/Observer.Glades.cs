@@ -72,7 +72,7 @@ public static partial class Observer
             Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp, side))] : [],
             ShutSeconds = isOpen && glade.ShutCuts > 0 ? SecondsUntil(match, glade.ShutUntil) : 0f,
             Forces = glade.Forces.Count > 0 && (side is not SideId onlooker || match.SeesInto(onlooker, glade)) ? [.. glade.Forces.Select(force => new GladeForceView(
-                force.Side, force.Choice, SimMath.Min(1000, force.Work * 1000 / (match.ContentOf(glade).Find(force.Choice)!.Seconds * TickRate.TicksPerSecond)), match.CountForce(glade, force)))] : [],
+                force.Side, force.Choice, SimMath.Min(1000, force.Work * 1000 / (match.SecondsOf(glade, match.ContentOf(glade).Find(force.Choice)!) * TickRate.TicksPerSecond)), match.CountForce(glade, force)))] : [],
             Call = rules.Survey is GladeSurveyRecord survey && match.IsCalled(glade) ? CallOf(match, survey, glade, side) : null,
         };
     }

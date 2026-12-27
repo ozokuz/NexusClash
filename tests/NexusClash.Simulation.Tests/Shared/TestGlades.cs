@@ -52,7 +52,7 @@ internal static class TestGlades
     }
 
     /// <summary>Short Economy as it ships, on flat ground, with <paramref name="content"/> in the middle and called almost at once.</summary>
-    public static Match BeginShort(DefinitionId content, DefinitionId? world = null)
+    public static Match BeginShort(DefinitionId content, DefinitionId? world = null, DefinitionId? faction = null)
     {
         DefinitionId mode = new("short_economy");
         MatchDefinitions shipped = ShippedDefinitions.Create();
@@ -65,7 +65,7 @@ internal static class TestGlades
             Glades = glades with { Survey = glades.Survey! with { FirstSeconds = 10, NoticeSeconds = 5, EverySeconds = 300, StaySeconds = 60, OpenSeconds = 1, QuietSeconds = 1 } },
         }]);
         Match match = new(
-            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode, Environment = played.Id, Factions = [ShippedElarans.Id, ShippedElarans.Id], FogOfWar = false, MapSize = new(64f, 64f) },
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode, Environment = played.Id, Factions = [faction ?? ShippedElarans.Id, ShippedElarans.Id], FogOfWar = false, MapSize = new(64f, 64f) },
             definitions,
             TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-22f, 0f, 0f));

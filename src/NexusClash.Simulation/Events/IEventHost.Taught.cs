@@ -20,7 +20,7 @@ internal partial interface IEventHost
     DefinitionId? CheaperOf(SideId side, ValueList<DefinitionId> technologies);
 
     /// <summary>The winner sees what <paramref name="whose"/> has from now on.</summary>
-    void ReadBooks(ContestResult result, Whose whose);
+    void ReadRivalBooks(ContestResult result, Whose whose);
 
     void GiveKnowledge(ContestResult result, int knowledge);
 

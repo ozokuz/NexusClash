@@ -49,6 +49,7 @@ Seconds = 120
 KeepsCrew = true
 NeedsStillness = true
 Effects = [SubResource("cut_effect_0"), SubResource("cut_effect_1"), SubResource("cut_renown")]
+Manner = 1
 
 [sub_resource type="Resource" id="feed_price_0"]
 script = ExtResource("price")
@@ -76,6 +77,7 @@ Seconds = 15
 Price = [SubResource("feed_price_0")]
 Times = 3
 Effects = [SubResource("feed_effect_0"), SubResource("feed_renown")]
+Manner = 1
 
 [sub_resource type="Resource" id="smoke_price_0"]
 script = ExtResource("price")
@@ -109,6 +111,7 @@ Crew = 2
 Seconds = 40
 Price = [SubResource("smoke_price_0")]
 Effects = [SubResource("smoke_effect_0"), SubResource("smoke_effect_1"), SubResource("smoke_renown")]
+Manner = 2
 
 [sub_resource type="Resource" id="fight_effect_0"]
 script = ExtResource("GivePeople")
@@ -215,3 +218,5 @@ ClockText = "She wakes hungry, spins over your lane for {Clock.AtEnd.1.WeatherCy
 AtOpen = [SubResource("open_0")]
 Choices = [SubResource("cut"), SubResource("feed"), SubResource("smoke"), SubResource("fight"), SubResource("lead")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("alive", "beasts", "nest")
+Value = 2
