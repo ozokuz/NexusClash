@@ -92,5 +92,7 @@ internal static class ExpectedBotTuning
         FoodWarnings = v.FoodWarnings,
         CareLowShare = v.CareLowShare,
         CareHqShare = v.CareHqShare,
+        JamSeconds = v.JamSeconds,
+        SitesAtOnce = v.SitesAtOnce,
     };
 }

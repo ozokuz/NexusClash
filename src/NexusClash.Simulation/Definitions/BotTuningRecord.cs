@@ -205,4 +205,10 @@ public sealed record BotTuningRecord
 
     /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
     public float CareHqShare { get; init; }
+
+    /// <summary>How long a Worker walks without getting anywhere before the Bot sends it back, in seconds.</summary>
+    public float JamSeconds { get; init; }
+
+    /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them: at more of them builders wait for what nobody carries.</summary>
+    public int SitesAtOnce { get; init; }
 }

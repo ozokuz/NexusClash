@@ -60,6 +60,13 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
         w.GetVisibleEnemyBuildings(_enemyBuildings);
         _enemyBuildings.RemoveAll(building => !w.IsDefensive(building) || building.Conditions.IsBroken);
 
+        if (w.Abroad.Contains(unit.Id))
+        {
+            // It holds its place there and fights with all it has.
+            UseAbilities(w, unit, hero, record, combat);
+            return;
+        }
+
         float hpShare = unit.Hp / (float)unit.MaxHp;
         _isRetreating = !combat.IsLastPush && !combat.IsAllIn && hpShare < (_isRetreating ? w.Tuning.HeroHealedHpShare : w.Tuning.HeroRetreatHpShare);
         if (hero.IsWall)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -110,12 +111,35 @@ public sealed partial class Match
     /// <summary>A crossing belongs to the Side with the nearest finished building, as roads have no owner.</summary>
     (int Crossings, int Lit) IPeopleHost.CrossingsOf(SideId side, DefinitionId lamp, float reach)
     {
-        if (_roads is not RoadNetwork roads)
+        List<Vector3> crossings = CrossingsNear(side);
+        return (crossings.Count, crossings.Count(place => IsLit(side, lamp, place, reach)));
+    }
+
+    /// <summary>The first crossing of its roads at which <paramref name="side"/> has no <paramref name="lamp"/> yet, one it is building included; null when there is none.</summary>
+    internal Vector3? DarkCrossingOf(SideId side, DefinitionId lamp, float reach)
+    {
+        foreach (Vector3 place in CrossingsNear(side))
         {
-            return default;
+            if (!_buildings.Exists(each => each.Side == side && each.Definition == lamp && each.IsAlive && UnitMover.FlatDistance(each.Position, place) <= reach))
+            {
+                return place;
+            }
         }
 
-        (int crossings, int lit) = (0, 0);
+        return null;
+    }
+
+    private bool IsLit(SideId side, DefinitionId lamp, Vector3 place, float reach) =>
+        _buildings.Exists(each => each.Side == side && each.Definition == lamp && each.IsOperational && UnitMover.FlatDistance(each.Position, place) <= reach);
+
+    private List<Vector3> CrossingsNear(SideId side)
+    {
+        List<Vector3> crossings = [];
+        if (_roads is not RoadNetwork roads)
+        {
+            return crossings;
+        }
+
         System.ReadOnlySpan<byte> codes = roads.Codes;
         for (int cell = 0; cell < codes.Length; cell++)
         {
@@ -126,16 +150,13 @@ public sealed partial class Match
             }
 
             Vector3 place = roads.CenterOf(cell);
-            if (NearestOwner(place) != side)
+            if (NearestOwner(place) == side)
             {
-                continue;
+                crossings.Add(place);
             }
-
-            crossings++;
-            lit += _buildings.Exists(each => each.Side == side && each.Definition == lamp && each.IsOperational && UnitMover.FlatDistance(each.Position, place) <= reach) ? 1 : 0;
         }
 
-        return (crossings, lit);
+        return crossings;
     }
 
     private static bool IsJunctionAt(RoadNetwork roads, int cell, RoadSides side) => roads.NextTo(cell, side) is >= 0 and int next && roads.Codes[next] != 0 && roads.IsJunction(next);

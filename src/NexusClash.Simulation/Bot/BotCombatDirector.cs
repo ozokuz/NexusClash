@@ -314,7 +314,7 @@ internal sealed partial class BotCombatDirector
     {
         BotTuningRecord tuning = w.Tuning;
         float regroupRadiusSqr = tuning.RegroupRadius * tuning.RegroupRadius;
-        bool presses = _oaths.Stance == BotStance.Press;
+        bool presses = _oaths.Stance == BotStance.Press || w.Foremost != null;
         if (IsAwaitingRegroup && !presses)
         {
             foreach (EntityId id in _reserveUnits)

@@ -2,9 +2,36 @@
 
 [ext_resource type="Script" path="res://Game/Match/BusinessBotDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/BotCharacterDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/BotDaringDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Match/WorthGuessDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="guesses"]
+script = ExtResource("4")
+OddCredits = 120
+PersonCredits = 60
+HarmCredits = 60
+BuildingPerMille = 1000
+YieldPerMille = 200
+RivalPerMille = 400
+LongestMinutes = 6
+
+[sub_resource type="Resource" id="miller_daring"]
+script = ExtResource("3")
+NervePerMille = 900
+GuessPerMille = 900
+MostDanger = 2
+ReadsSigns = true
+HeedPerMille = 850
+LeastSeconds = 6
+MostSeconds = 20
+PauseSeconds = 3
+MostHands = 3
+DeceitPerMille = 50
+TrustPerMille = 350
 
 [sub_resource type="Resource" id="miller"]
 script = ExtResource("2")
+Daring = SubResource("miller_daring")
 Id = "miller"
 DisplayName = "Miller"
 Description = "Builds whole chains, sells patiently, pays off its Debt early and buys its own Shares."
@@ -31,8 +58,23 @@ SchemeNervePerMille = 700
 SchemePursePerMille = 250
 BidPerMille = 900
 
+[sub_resource type="Resource" id="shark_daring"]
+script = ExtResource("3")
+NervePerMille = 800
+GuessPerMille = 700
+MostDanger = 2
+ReadsSigns = true
+HeedPerMille = 700
+LeastSeconds = 4
+MostSeconds = 16
+PauseSeconds = 2
+MostHands = 2
+DeceitPerMille = 600
+TrustPerMille = 600
+
 [sub_resource type="Resource" id="shark"]
 script = ExtResource("2")
+Daring = SubResource("shark_daring")
 Id = "shark"
 DisplayName = "Shark"
 Description = "Keeps its base small and its purse full, and buys rivals out as soon as it can."
@@ -59,8 +101,22 @@ SchemeNervePerMille = 1000
 SchemePursePerMille = 300
 BidPerMille = 700
 
+[sub_resource type="Resource" id="gambler_daring"]
+script = ExtResource("3")
+NervePerMille = 1400
+GuessPerMille = 1100
+MostDanger = 3
+HeedPerMille = 950
+LeastSeconds = 2
+MostSeconds = 10
+PauseSeconds = 1
+MostHands = 5
+DeceitPerMille = 400
+TrustPerMille = 900
+
 [sub_resource type="Resource" id="gambler"]
 script = ExtResource("2")
+Daring = SubResource("gambler_daring")
 Id = "gambler"
 DisplayName = "Gambler"
 Description = "Lives on Debt from the first minute, signs the largest contracts and bets on a buyout."
@@ -88,8 +144,23 @@ SchemeNervePerMille = 1200
 SchemePursePerMille = 500
 BidPerMille = 1400
 
+[sub_resource type="Resource" id="gossip_daring"]
+script = ExtResource("3")
+NervePerMille = 1100
+GuessPerMille = 1000
+MostDanger = 3
+ReadsSigns = true
+HeedPerMille = 1000
+LeastSeconds = 2
+MostSeconds = 8
+PauseSeconds = 1
+MostHands = 5
+DeceitPerMille = 500
+TrustPerMille = 200
+
 [sub_resource type="Resource" id="gossip"]
 script = ExtResource("2")
+Daring = SubResource("gossip_daring")
 Id = "gossip"
 DisplayName = "Gossip"
 Description = "Always has a Scheme or two in its pocket, finds most Tells and never misses a Trader."
@@ -121,6 +192,9 @@ BidPerMille = 800
 
 [resource]
 script = ExtResource("1")
+Guesses = SubResource("guesses")
+EventMarginPerMille = 150
+EventLastSeconds = 8
 DecisionSeconds = 0.5
 OutlookMinutes = 6.0
 InputSeconds = 30.0

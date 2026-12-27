@@ -4856,6 +4856,17 @@
         "NewChoicePerMille": 1500,
         "SpareClaimPerMille": 500,
         "ExpectedDebtPerMille": 500,
+        "Guesses": {
+          "OddCredits": 120,
+          "PersonCredits": 60,
+          "HarmCredits": 60,
+          "BuildingPerMille": 1000,
+          "YieldPerMille": 200,
+          "RivalPerMille": 400,
+          "LongestMinutes": 6
+        },
+        "EventMarginPerMille": 150,
+        "EventLastSeconds": 8,
         "Characters": [
           {
             "Id": "miller",
@@ -4880,7 +4891,20 @@
             "SchemePauseSeconds": 240,
             "SchemeNervePerMille": 700,
             "SchemePursePerMille": 250,
-            "BidPerMille": 900
+            "BidPerMille": 900,
+            "Daring": {
+              "NervePerMille": 900,
+              "GuessPerMille": 900,
+              "MostDanger": "Perilous",
+              "ReadsSigns": true,
+              "HeedPerMille": 850,
+              "LeastSeconds": 6,
+              "MostSeconds": 20,
+              "PauseSeconds": 3,
+              "MostHands": 3,
+              "DeceitPerMille": 50,
+              "TrustPerMille": 350
+            }
           },
           {
             "Id": "shark",
@@ -4905,7 +4929,20 @@
             "SchemePauseSeconds": 180,
             "SchemeNervePerMille": 1000,
             "SchemePursePerMille": 300,
-            "BidPerMille": 700
+            "BidPerMille": 700,
+            "Daring": {
+              "NervePerMille": 800,
+              "GuessPerMille": 700,
+              "MostDanger": "Perilous",
+              "ReadsSigns": true,
+              "HeedPerMille": 700,
+              "LeastSeconds": 4,
+              "MostSeconds": 16,
+              "PauseSeconds": 2,
+              "MostHands": 2,
+              "DeceitPerMille": 600,
+              "TrustPerMille": 600
+            }
           },
           {
             "Id": "gambler",
@@ -4931,7 +4968,19 @@
             "SchemePauseSeconds": 150,
             "SchemeNervePerMille": 1200,
             "SchemePursePerMille": 500,
-            "BidPerMille": 1400
+            "BidPerMille": 1400,
+            "Daring": {
+              "NervePerMille": 1400,
+              "GuessPerMille": 1100,
+              "MostDanger": "Forbidden",
+              "HeedPerMille": 950,
+              "LeastSeconds": 2,
+              "MostSeconds": 10,
+              "PauseSeconds": 1,
+              "MostHands": 5,
+              "DeceitPerMille": 400,
+              "TrustPerMille": 900
+            }
           },
           {
             "Id": "gossip",
@@ -4959,7 +5008,18 @@
             "SchemePauseSeconds": 90,
             "SchemeNervePerMille": 1500,
             "SchemePursePerMille": 500,
-            "BidPerMille": 800
+            "BidPerMille": 800,
+            "Daring": {
+              "NervePerMille": 1100,
+              "MostDanger": "Forbidden",
+              "ReadsSigns": true,
+              "LeastSeconds": 2,
+              "MostSeconds": 8,
+              "PauseSeconds": 1,
+              "MostHands": 5,
+              "DeceitPerMille": 500,
+              "TrustPerMille": 200
+            }
           }
         ]
       }
@@ -9331,7 +9391,85 @@
         "MostAtLane": 3,
         "Camp": { "Building": "camp", "MostAtWork": 4, "StandsSeconds": 60 }
       },
-      "GroundPerMoreSidePercent": 50
+      "GroundPerMoreSidePercent": 50,
+      "FieldBot": {
+        "Guesses": {
+          "OddCredits": 150,
+          "PersonCredits": 80,
+          "RenownCredits": 150,
+          "KnowledgeCredits": 3,
+          "HarmCredits": 120,
+          "BuildingPerMille": 1000,
+          "YieldPerMille": 200,
+          "RivalPerMille": 400,
+          "LongestMinutes": 10
+        },
+        "HandCredits": 40,
+        "HomeHands": 6,
+        "AwayPerMille": 350,
+        "ReachMeters": 90,
+        "FirstSeconds": 240,
+        "StallSeconds": 180,
+        "RestSeconds": 240,
+        "StormSeconds": 40,
+        "SpendPerMille": 500,
+        "FleeMeters": 8,
+        "TownMeters": 20,
+        "FightersPerCreature": 2,
+        "MarginPerMille": 1200,
+        "KeptBeds": 1,
+        "CloseRenownPerMille": 2500,
+        "Levels": [
+          {
+            "Id": "easy",
+            "Daring": {
+              "NervePerMille": 800,
+              "GuessPerMille": 700,
+              "HeedPerMille": 500,
+              "LeastSeconds": 30,
+              "MostSeconds": 90,
+              "PauseSeconds": 20,
+              "MostHands": 4,
+              "TrustPerMille": 800,
+              "RenownPerMille": 600
+            }
+          },
+          {
+            "Id": "normal",
+            "Daring": {
+              "GuessPerMille": 900,
+              "MostDanger": "Perilous",
+              "ReadsSigns": true,
+              "HeedPerMille": 800,
+              "LeastSeconds": 10,
+              "MostSeconds": 40,
+              "PauseSeconds": 8,
+              "MostHands": 8,
+              "DeceitPerMille": 200,
+              "TrustPerMille": 500,
+              "Courts": 1
+            }
+          },
+          {
+            "Id": "hard",
+            "Daring": {
+              "NervePerMille": 1200,
+              "MostDanger": "Forbidden",
+              "ReadsSigns": true,
+              "HeedPerMille": 950,
+              "LeastSeconds": 3,
+              "MostSeconds": 12,
+              "PauseSeconds": 3,
+              "MostHands": 12,
+              "DeceitPerMille": 350,
+              "TrustPerMille": 250,
+              "Courts": 2,
+              "RenownPerMille": 1300
+            }
+          }
+        ],
+        "Usual": "normal"
+      }
     }
   ],
   "Environments": [
@@ -9833,7 +9971,9 @@
     "HelpWorkers": 4,
     "FoodWarnings": 2,
     "CareLowShare": 0.5,
-    "CareHqShare": 0.25
+    "CareHqShare": 0.25,
+    "JamSeconds": 6,
+    "SitesAtOnce": 3
   },
   "StandardMap": {
     "Shape": "Square",

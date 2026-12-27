@@ -593,6 +593,7 @@ Short Combat Bots react. A Bot in this mode must want something for an hour. It 
 - **How it works:** the **Planner** picks one Victory condition, from its Faction, the world and what the others do. It thinks again at each new Tier and in every third Calm, not every second. The **Quartermaster** builds from tested pieces, such as *Depot with Sawmill and four Houses*, and reads the same "why has it stopped" chain as you. The **Marshal** has a budget: so many Units, so many minutes, and a target from the raid table.
 - **What you notice:** a Bot gives itself away. One that wants the Nexus buys Crystal at minute thirty. One that wants Prosperity asks for your Bread. It keeps a small list of who robbed it and who paid on time, and it won't trade with a thief for three cycles.
 - **What can go wrong:** a perfect Bot that never has a jam is no fun, and one that starves in the fourth Storm isn't either. **Easy** Bots solve one problem a minute, **Hard** ones six. They get no extra Goods, and see no more than you.
+- **As built:** so far the levels are about [Glades](glades.md), [Map events](map-events.md) and neutral peoples only. An Easy Bot goes to quiet Glades and to few events, and takes its time. A Normal one dares Perilous Glades and courts one people. A Hard one dares Forbidden Glades, courts two and goes for a victory by Renown. In the base all three play alike.
 
 ### Pause and speed in Solo
 

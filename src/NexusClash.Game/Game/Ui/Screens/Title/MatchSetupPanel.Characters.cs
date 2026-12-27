@@ -9,7 +9,7 @@ namespace NexusClash.Ui.Screens.Title;
 
 /// <summary>
 /// The characters of the Bots in Match setup: in a Match mode whose Bots have them, each Seat row lists every
-/// character, after a Bot whose character is left to chance.
+/// character, after a Bot whose character is left to chance. Where characters are levels, nothing is left to chance.
 /// </summary>
 public sealed partial class MatchSetupPanel
 {
@@ -21,7 +21,7 @@ public sealed partial class MatchSetupPanel
 
     /// <summary>Picks a Bot with <paramref name="character"/> (null: chance picks one) in <paramref name="side"/>'s Seat row, as the Host would.</summary>
     public void ChooseBot(SideId side, DefinitionId? character) =>
-        SeatRow(side).Pick(SeatItems(side).FindIndex(item => item.Occupant == SeatOccupant.Bot && item.CharacterId == character));
+        SeatRow(side).Pick(SeatItems(side).FindIndex(item => item.Occupant == SeatOccupant.Bot && item.CharacterId == (character ?? MatchConfig.UsualCharacterIn(Settings.Mode))));
 
     /// <summary>The items of <paramref name="side"/>'s Seat row in the chosen Match mode, in order.</summary>
     private List<SeatItem> SeatItems(SideId side)
@@ -29,7 +29,11 @@ public sealed partial class MatchSetupPanel
         List<SeatItem> items = [];
         foreach (SeatOccupant occupant in SeatChoices(side))
         {
-            items.Add(new SeatItem(occupant));
+            if (occupant != SeatOccupant.Bot || MatchConfig.UsualCharacterIn(Settings.Mode) == null)
+            {
+                items.Add(new SeatItem(occupant));
+            }
+
             if (occupant == SeatOccupant.Bot)
             {
                 items.AddRange(Settings.CharacterChoices.Select(character => new SeatItem(occupant, character)));
@@ -58,10 +62,10 @@ public sealed partial class MatchSetupPanel
     {
         SeatOccupant occupant = Settings.Seats[side];
         return occupant != SeatOccupant.Bot ? new SeatItem(occupant)
-            : new SeatItem(occupant, Settings.CharacterChoices.FirstOrDefault(character => character.Id == Settings.CharacterOf(side)?.Value));
+            : new SeatItem(occupant, Settings.CharacterChoices.FirstOrDefault(character => character.Id == (Settings.CharacterOf(side) ?? MatchConfig.UsualCharacterIn(Settings.Mode))?.Value));
     }
 
-    /// <summary>"Host", "Guest", "Bot", and in a Match mode with characters "Bot: Miller" or "Bot: random".</summary>
+    /// <summary>"Host", "Guest", "Bot", and in a Match mode with characters "Bot: Miller", "Bot: random" or "Bot: Hard".</summary>
     private string NameOf(SeatItem item)
     {
         string name = SeatOccupants.Name(item.Occupant);

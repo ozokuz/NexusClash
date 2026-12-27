@@ -24,6 +24,10 @@ matches took and how they ended, who won by character, Seat and Faction, and whi
 traded. A change to such a mode starts with modes.<id>, such as
 modes.short_economy.BusinessBot.Characters.shark.AttackFromSeconds=600.
 
+`--mode long_combined` plays colonies, whose Bots have levels in place of characters, and reports
+how matches ended and what the Bots did at Map events, in Glades and among neutral peoples
+(colony_matches.py, chance_matches.py). A match nobody won after 60 minutes is given up.
+
 `--patents ID,...` plays each of those matches again for each Patent and Seat, with that Side given
 the Patent when the first auction would be, and says how much more it was worth with it
 (patent_matches.py). There are no auctions in these matches, so nobody has any other Patent. Bots
@@ -46,6 +50,8 @@ from statistics import mean
 from typing import Any
 
 from business_matches import FORMATS, format_business_report, plan_business_jobs
+from colony_matches import MODES as COLONY_MODES
+from colony_matches import format_colony_report, plan_colony_jobs
 from patent_matches import format_patent_report, plan_patent_jobs
 from profile_sim import PROFILER_PROJECT, ROOT, build_profiler, render_table
 
@@ -225,7 +231,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "faction", nargs="?", help="The Faction's definition id, such as snaggletooths."
     )
     parser.add_argument(
-        "--mode", help="Play this Match mode, won on the Market, with all Factions."
+        "--mode", help="Play this Match mode with all Factions: short_economy or long_combined."
     )
     parser.add_argument(
         "--formats", default=",".join(FORMATS), help="With --mode: the Formats, comma-separated."
@@ -279,7 +285,8 @@ def main(argv: list[str] | None = None) -> int:
         seeds = FRESH_SEEDS if args.fresh else seeds
         versions = parse_variants(args.variant, args.set)
         if args.mode:
-            jobs = plan_business_jobs(args.mode, args.formats.split(","), seeds, versions)
+            plan = plan_colony_jobs if args.mode in COLONY_MODES else plan_business_jobs
+            jobs = plan(args.mode, args.formats.split(","), seeds, versions)
             jobs = plan_patent_jobs(jobs, args.patents.split(",")) if args.patents else jobs
         else:
             jobs = plan_jobs(args.faction, args.against.split(","), seeds, versions, args.full)
@@ -289,7 +296,8 @@ def main(argv: list[str] | None = None) -> int:
     if matches and args.patents:
         print(format_patent_report(matches, args.price))
     elif matches and args.mode:
-        print(format_business_report(matches))
+        report = format_colony_report if args.mode in COLONY_MODES else format_business_report
+        print(report(matches))
     elif matches:
         print(format_report(matches, args.faction))
         for variant in dict.fromkeys(match["variant"] for match in matches):

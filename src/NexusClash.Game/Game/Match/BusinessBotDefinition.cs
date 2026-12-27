@@ -314,6 +314,15 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>How much of the Debt it lets itself owe a Bot reckons with when it thinks about a lot that makes Debt cheaper, in thousandths.</summary>
     [Export] public int ExpectedDebtPerMille { get; set; }
 
+    /// <summary>What it reckons those things are worth that have no price.</summary>
+    [Export] public WorthGuessDefinition? Guesses { get; set; }
+
+    /// <summary>What Goods for an event or a Glade have to bring besides what they cost and the work, in thousandths of what they cost.</summary>
+    [Export] public int EventMarginPerMille { get; set; }
+
+    /// <summary>How long before the Close of an event a Bot does what is best done last, in seconds.</summary>
+    [Export] public int EventLastSeconds { get; set; }
+
     /// <summary>The characters a Bot can have, in the order Match setup shows them.</summary>
     [Export] public BotCharacterDefinition[] Characters { get; set; } = [];
 
@@ -421,6 +430,9 @@ public sealed partial class BusinessBotDefinition : Resource
         NewChoicePerMille = NewChoicePerMille,
         SpareClaimPerMille = SpareClaimPerMille,
         ExpectedDebtPerMille = ExpectedDebtPerMille,
+        Guesses = Guesses?.ToRecord() ?? new WorthGuessRecord(),
+        EventMarginPerMille = EventMarginPerMille,
+        EventLastSeconds = EventLastSeconds,
         Characters = [.. Characters.Select(character => character.ToRecord())],
     };
 }

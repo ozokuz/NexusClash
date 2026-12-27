@@ -274,6 +274,8 @@ HelpWorkers = 4
 FoodWarnings = 2
 CareLowShare = 0.5
 CareHqShare = 0.25
+JamSeconds = 6.0
+SitesAtOnce = 3
 
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")

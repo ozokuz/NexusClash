@@ -110,6 +110,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How Bots play it when it is won on the Market; null when they fight.</summary>
     [Export] public BusinessBotDefinition? BusinessBot { get; set; }
 
+    /// <summary>How Bots go about Glades, Map events and peoples in a mode without a Market, and their levels; null when they leave them alone.</summary>
+    [Export] public FieldBotDefinition? FieldBot { get; set; }
+
     /// <summary>The Match settings only this mode has; null for none.</summary>
     [Export] public ModeSettingsDefinition? OwnSettings { get; set; }
 
@@ -146,5 +149,6 @@ public sealed partial class MatchModeDefinition : Resource
         Buildings = AuthoredIds.ToIds(Buildings),
         DepositGrowth = DepositGrowth?.ToRecord(),
         BusinessBot = BusinessBot?.ToRecord(),
+        FieldBot = FieldBot?.ToRecord(),
     };
 }

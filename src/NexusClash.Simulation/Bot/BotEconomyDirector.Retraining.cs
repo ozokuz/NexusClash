@@ -173,7 +173,7 @@ internal sealed partial class BotEconomyDirector
         foreach (UnitState unit in w.Units)
         {
             if (!unit.IsAlive || unit.Definition != job || unit.Retraining != null || !unit.Crewing.IsNone
-                || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
+                || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id) || w.IsAbroad(unit.Id))
             {
                 continue;
             }
