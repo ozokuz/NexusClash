@@ -45,15 +45,14 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
 
         foreach ((string name, Ending end) in names.Zip(ends))
         {
-            ResearchPath path = PathOf(name);
-            Assert.Empty(path.Technologies.Take(2).SelectMany(each => each).Except(end.Player.Learned.Select(each => each.Technology.Value)));
+            Assert.Empty(end.Wanted.Except(end.Player.Learned.Select(each => each.Technology.Value)));
             Assert.All(ends.Where(other => other != end), other => Assert.NotEmpty(end.Buildings.Except(other.Buildings)));
         }
 
         Assert.True(ends[1].Player.FighterCount >= 10 && ends[0].Player.FighterCount == 0 && ends[2].Player.FighterCount == 0, "Only the Long Fist keeps an army.");
     }
 
-    private sealed record Ending(ColonyPlayer Player, HashSet<DefinitionId> Buildings, List<string> Log);
+    private sealed record Ending(ColonyPlayer Player, string[] Wanted, HashSet<DefinitionId> Buildings, List<string> Log);
 
     private static Ending PlayWhole(string name)
     {
@@ -79,7 +78,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
         log.Add($"{name} ends with {player.FighterCount} fighters, {colony.Match.Fleet!.Carts.Count(cart => cart.Side == SideId.Cyan)} Carts and {string.Join(", ", stands.CountBy(building => building.Definition).Select(each => $"{each.Value} {each.Key}"))}.");
         log.Add($"{name} hall: {player.HallTime}.");
         log.Add($"{name}: {player.State().ReplaceLineEndings(" ")}");
-        return new Ending(player, [.. stands.Select(building => building.Definition)], log);
+        return new Ending(player, [.. path.OfferedIn(colony.Match, 0), .. path.OfferedIn(colony.Match, 1)], [.. stands.Select(building => building.Definition)], log);
     }
 
     private static float MinuteOf(long tick) => tick / TickRate.TicksPerSecond / 60f;
@@ -119,7 +118,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
         StagedMatch colony = builder.Build();
         int start = ResearchPaceTests.TierMinutes[tier];
         int end = tier < 3 ? ResearchPaceTests.TierMinutes[tier + 1] + 45 : 150;
-        string[] wanted = path.Technologies[tier];
+        string[] wanted = path.OfferedIn(colony.Match, tier);
         for (int minute = start; minute < end && !wanted.All(id => player.Learned.Any(each => each.Technology.Value == id)); minute += 5)
         {
             colony.RunFor(300f, _ => Assert.Null(colony.Match.FindGoodsError()));
@@ -130,6 +129,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
             output.WriteLine($"LEARNED {name} {tier}: {technology} at {start + MinuteOf(tick):0.0}");
         }
 
+        output.WriteLine($"WANTED {name} {tier}: {string.Join(", ", wanted)}");
         output.WriteLine($"HALLTIME {name} {tier}: {player.HallTime}");
         output.WriteLine($"USED {name} {tier}: {string.Join(", ", player.Used.Select(each => $"{each.Key} {each.Value}"))}");
         output.WriteLine($"STATE {player.State().ReplaceLineEndings(" ")} fighters {player.FighterCount}");

@@ -868,7 +868,7 @@ Colonies in code follow the three paths with nothing but Orders. Each Tier was p
 | The Long Fist | 36 to 45 | 77 to 85 | 105 to 108 | 118 to 122 |
 | The Good Neighbour | 35 to 53 | 54 to 62 | 99 to 115 | 123 to 129, on one Map not at all |
 
-- **What stands in for hidden ones:** nobody is shown Waking the Ruins, Read the Edge, Careful Hands, Crowbars and Tame Guardians on a Map without Glades, or Envoys without settlements. The paths leave them out, and what needs them counts them as known.
+- **What stands in for hidden ones:** nobody is shown Waking the Ruins, Read the Edge, Careful Hands, Crowbars and Tame Guardians on a Map without Glades, or Envoys on a Map without neutral peoples. The paths leave them out, and what needs them counts them as known. The table is from before there were Glades and peoples, when no path studied any of these.
 - **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
 - **What waits longest:** a Great Study Hall without power. On eight Maps, two of the 24 Capitals had theirs dark for so long that they never learned their last technology. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 

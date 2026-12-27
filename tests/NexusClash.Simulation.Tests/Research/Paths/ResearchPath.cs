@@ -1,18 +1,23 @@
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Colonies;
 
 namespace NexusClash.Simulation.Tests.Research.Paths;
 
 /// <summary>
-/// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. Technologies that nobody can study before there are Glades are left out; their Needs count as met.
+/// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. What is about Glades and peoples is left out on a Map without them; their Needs count as met.
 /// </summary>
 /// <param name="Technologies">For each Tier what it studies there, in this order.</param>
 /// <param name="Fighters">How many it has at most for each Tier.</param>
 internal sealed record ResearchPath(string Name, DefinitionId Faction, string[][] Technologies, int[] Fighters)
 {
     private static readonly DefinitionId _world = new("forest_world");
+    private static readonly string[] _notEverywhere = ["envoys", "read_the_edge", "careful_hands", "tame_guardians", "waking_the_ruins"];
+
+    /// <summary>What it can study in <paramref name="tier"/> in <paramref name="match"/>.</summary>
+    public string[] OfferedIn(Match match, int tier) => [.. Technologies[tier].Where(id => !_notEverywhere.Contains(id) || match.ShownTo(SideId.Cyan).Contains(match.ResearchOf(SideId.Cyan)!.Tree.NumberOf(new DefinitionId(id))!.Value))];
 
     public IEnumerable<string> All => Technologies.SelectMany(each => each);
 
@@ -50,7 +55,7 @@ internal sealed record ResearchPath(string Name, DefinitionId Faction, string[][
         [
             ["storm_cellars", "ration_cards", "swing_crews", "field_camps", "waystations", "second_seam"],
             ["storm_catchers", "wind_and_water", "sounding_line", "blasting_powder"],
-            ["storm_harvest", "common_store"],
+            ["storm_harvest", "common_store", "waking_the_ruins"],
             ["weather_engine"],
         ], [0, 0, 0, 0]);
 
@@ -64,9 +69,9 @@ internal sealed record ResearchPath(string Name, DefinitionId Faction, string[][
 
     public static readonly ResearchPath GoodNeighbour = new("The Good Neighbour", new("elarans"),
         [
-            ["standing_contracts", "ration_cards", "waystations", "border_stones", "swing_crews", "field_camps"],
-            ["paid_ears", "every_hand_carries", "citizen_levy"],
-            ["free_port", "master_works", "stretcher_teams"],
+            ["standing_contracts", "read_the_edge", "ration_cards", "waystations", "border_stones", "swing_crews", "field_camps"],
+            ["envoys", "careful_hands", "paid_ears", "every_hand_carries", "citizen_levy"],
+            ["free_port", "master_works", "tame_guardians", "stretcher_teams"],
             ["the_assembly"],
         ], [0, 0, 0, 0]);
 }
