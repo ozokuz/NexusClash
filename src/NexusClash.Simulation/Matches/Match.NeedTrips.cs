@@ -137,7 +137,7 @@ public sealed partial class Match
     /// <summary>One tick of a Unit on its break: the walk, the meal or what else it came for, and back.</summary>
     private void TickNeedTrip(UnitState unit, NeedTrip trip)
     {
-        bool isForage = _depositsById.TryGetValue(trip.At, out DepositState? deposit);
+        bool isForage = _deposits.TryGet(trip.At, out DepositState? deposit);
         BuildingStores? table = isForage ? null : _stores!.At(trip.At);
         bool isForCare = trip.Need == NeedKind.Care;
         NeedRecord? care = isForCare ? CareOf(unit.Side) : null;
@@ -206,7 +206,7 @@ public sealed partial class Match
         }
     }
 
-    private bool TryPlanWalkForNeed(UnitState unit, EntityId at, out Vector3 point, out Vector3[]? path) => _depositsById.TryGetValue(at, out DepositState? deposit)
+    private bool TryPlanWalkForNeed(UnitState unit, EntityId at, out Vector3 point, out Vector3[]? path) => _deposits.TryGet(at, out DepositState? deposit)
         ? TryFindInteractionPoint(unit, deposit.Position, Settings.DepositFootprint, InteractionReachOf(unit), out point, out path)
         : TryPlanWalkTo(unit, _buildingsById[at], out point, out path);
 }

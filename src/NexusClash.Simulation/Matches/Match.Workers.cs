@@ -392,7 +392,7 @@ public sealed partial class Match
         Vector3 unitPosition = worker.Position;
 
         List<DepositState> candidates = new();
-        foreach (DepositState deposit in _deposits)
+        foreach (DepositState deposit in _deposits.Near(stationPosition, maxRange))
         {
             if (deposit.IsLeftAlone || !IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
             {
@@ -438,7 +438,7 @@ public sealed partial class Match
 
     private bool TryGetLiveDeposit(SideId side, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit) && IsGatherableBy(side, deposit);
+        return _deposits.TryGet(id, out deposit) && IsGatherableBy(side, deposit);
     }
 
     private bool TryGetStationGood(BuildingState building, out DefinitionId good)

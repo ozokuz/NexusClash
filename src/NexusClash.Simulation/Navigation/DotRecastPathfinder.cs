@@ -217,6 +217,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public IReadOnlyDictionary<EntityId, NavFootprint> Footprints => _footprints;
 
+    public int FootprintsVersion { get; private set; }
+
     public IReadOnlyCollection<EntityId> PendingRemovals => _pendingRemovals;
 
     /// <summary>How many tiles the navmesh's grid has.</summary>

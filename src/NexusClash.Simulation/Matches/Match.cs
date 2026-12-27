@@ -26,8 +26,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private readonly List<DepositState> _deposits = new();
-    private readonly Dictionary<EntityId, DepositState> _depositsById = new();
+    private readonly DepositField _deposits;
+
     /// <summary>Exactly one of the two holds the Goods, as the Match mode's logistics say.</summary>
     private readonly SideStockpiles? _stockpiles;
     private readonly LocalStores? _stores;
@@ -50,6 +50,7 @@ public sealed partial class Match
         Mode = definitions.ModeOrDefault(Mode.Id);
         Definitions = definitions;
         Pathfinder = pathfinder;
+        _deposits = new DepositField(settings.Map?.Size ?? settings.MapSize, Mode.DepositGrowth);
         Random = new MatchRandom(settings.MapSeed);
         EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
@@ -187,12 +188,12 @@ public sealed partial class Match
 
     public bool TryGetDeposit(EntityId id, out DepositState deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit!);
+        return _deposits.TryGet(id, out deposit!);
     }
 
     public DepositState GetDeposit(EntityId id)
     {
-        return _depositsById.TryGetValue(id, out DepositState? deposit)
+        return _deposits.TryGet(id, out DepositState? deposit)
             ? deposit
             : throw new KeyNotFoundException($"The match has no Deposit {id}.");
     }
@@ -309,13 +310,11 @@ public sealed partial class Match
         if (walker.IsReading)
         {
             _deposits.Clear();
-            _depositsById.Clear();
             for (int i = 0; i < depositCount; i++)
             {
                 DepositState deposit = new();
                 deposit.Walk(walker);
                 _deposits.Add(deposit);
-                _depositsById.Add(deposit.Id, deposit);
             }
 
             Random.Restore(random);
@@ -450,7 +449,6 @@ public sealed partial class Match
     {
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield), DepositKindOf(good));
         _deposits.Add(deposit);
-        _depositsById.Add(deposit.Id, deposit);
         Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
         return deposit;
     }

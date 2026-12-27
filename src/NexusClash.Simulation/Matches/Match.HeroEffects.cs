@@ -207,7 +207,7 @@ public sealed partial class Match
     {
         DepositState? nearest = null;
         float best = hauling.PickupRange;
-        foreach (DepositState deposit in _deposits)
+        foreach (DepositState deposit in _deposits.Near(unit.Position, best + (Settings.DepositFootprint.X * 0.5f), best + (Settings.DepositFootprint.Y * 0.5f)))
         {
             if (deposit.IsLeftAlone || !IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
             {

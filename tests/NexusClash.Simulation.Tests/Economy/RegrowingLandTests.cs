@@ -72,6 +72,33 @@ public sealed class RegrowingLandTests
         Assert.False(match.GetDeposit(row[12]).IsDepleted);
     }
 
+    /// <summary>Whether a last way stays open takes a search of the whole Map, so of several that need one no tick lets more than one return. Whose turn it is outlives a Keyframe.</summary>
+    [Fact]
+    public void OfSeveralThatMightCloseTheLastWayOneReturnsInATickUntilOneWayIsLeft()
+    {
+        Match match = TestLand.OnFlatGround(definitions: Growing(TestLand.Definitions()));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-16f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(16f, 0f, 0f));
+        EntityId[] row = [.. Enumerable.Range(0, 24).Select(i => match.AddDeposit(i % 5 == 2 ? ShippedGoods.Wood : ShippedGoods.Ore, new Vector3(0f, 0f, -23f + (2f * i)), Yield))];
+        EntityId[] gaps = [.. row.Where((_, i) => i % 5 == 2)];
+        foreach (EntityId gap in gaps)
+        {
+            match.ExtractFromDeposit(gap, Yield);
+        }
+
+        int Open() => gaps.Count(gap => match.GetDeposit(gap).IsDepleted);
+        int open = gaps.Length;
+        for (int tick = 0; tick < (ReturnSeconds + 5) * TickRate.TicksPerSecond; tick++)
+        {
+            // Runs a copy from a Keyframe beside it.
+            ScenarioKeyframes.Step(match);
+            Assert.InRange(Open(), open - 1, open);
+            open = Open();
+        }
+
+        Assert.Equal(1, open);
+    }
+
     [Theory]
     [InlineData("ore")]
     [InlineData("wood")]

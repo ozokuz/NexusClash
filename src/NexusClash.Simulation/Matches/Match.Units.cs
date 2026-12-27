@@ -386,6 +386,9 @@ public sealed partial class Match
     /// <summary>The walls <see cref="_avoidance"/> knows.</summary>
     private IReadOnlyList<NavWall>? _avoidedWalls;
 
+    /// <summary>Which of the footprints <see cref="_avoidance"/> knows (<see cref="IPathfinder.FootprintsVersion"/>).</summary>
+    private int? _avoidedFootprints;
+
     private void RunMovementPhaseCore()
     {
         MatchRulesRecord rules = Definitions.Rules;
@@ -411,7 +414,12 @@ public sealed partial class Match
         _stepAsideClaims.Clear();
         StepOffConstructionSites();
         StepAsideForTeammates();
-        _avoidance.SetFootprints(FootprintsInIdOrder());
+        if (_avoidedFootprints != Pathfinder.FootprintsVersion)
+        {
+            _avoidedFootprints = Pathfinder.FootprintsVersion;
+            _avoidance.SetFootprints(FootprintsInIdOrder());
+        }
+
         _avoidance.Clear();
         foreach (UnitState unit in _units)
         {

@@ -54,7 +54,7 @@ public sealed partial class Match
     private bool IsFreeForDeposit(Vector3 spot, Vector2 half)
     {
         Vector2 size = 2f * half;
-        return ((IEventHost)this).IsOnMap(spot) && !OverlapsBuilding(spot, half.X, half.Y, _ => true) && !_deposits.Exists(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y))
+        return ((IEventHost)this).IsOnMap(spot) && !OverlapsBuilding(spot, half.X, half.Y, _ => true) && !DepositsTouching(spot, half.X, half.Y).Any(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y))
             && !HasRoadOn(new NavFootprint(spot, size)) && !_eventGrounds.Exists(ground => ground.Overlaps(spot, half.X, half.Y))
             && !_glades.Exists(glade => glade.Screen.CellAt(spot) >= 0)
             && TrySampleNavMesh(spot, BuildGrid.CellSize, out Vector3 open) && SimMath.Abs(open.Y - GroundHeightAt(spot)) < 1f
@@ -64,7 +64,7 @@ public sealed partial class Match
     int IEventHost.RefillDeposits(DefinitionId good, Vector3 at, float radius, int perMille)
     {
         int count = 0;
-        foreach (DepositState deposit in _deposits)
+        foreach (DepositState deposit in _deposits.Near(at, radius))
         {
             if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit.Position)))
             {
@@ -223,7 +223,7 @@ public sealed partial class Match
 
     void IEventHost.StripDeposit(EntityId deposit)
     {
-        if (_depositsById.TryGetValue(deposit, out DepositState? stripped))
+        if (_deposits.TryGet(deposit, out DepositState? stripped))
         {
             Extract(stripped, stripped.RemainingYield);
         }

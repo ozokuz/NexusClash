@@ -22,6 +22,9 @@ public sealed class DepositState
     private float _secondsUntilReturn;
     private DepositYouth _youth;
 
+    /// <summary>Where it reports every change; null before the match has it. Not state: the match sets it again after a restore.</summary>
+    internal DepositField? Field { get; set; }
+
     internal DepositState()
     {
     }
@@ -49,7 +52,18 @@ public sealed class DepositState
     public DepositKind Kind => _kind;
 
     /// <summary>Whether it still has to grow up. The match walks it, only where Deposits do.</summary>
-    public DepositYouth Youth { get => _youth; internal set => _youth = value; }
+    public DepositYouth Youth
+    {
+        get => _youth;
+        internal set
+        {
+            if (_youth != value)
+            {
+                _youth = value;
+                Field?.NoteChanged(this);
+            }
+        }
+    }
 
     /// <summary>True for one that is not grown yet: it gives no cover.</summary>
     public bool IsYoung => _youth is DepositYouth.Regrown or DepositYouth.Planted;
@@ -70,6 +84,7 @@ public sealed class DepositState
         {
             int given = SimMath.Max(0, SimMath.Min(amount, (int)SimMath.Floor(_growth)));
             _growth -= given;
+            Field?.NoteChanged(this);
             return given;
         }
 
@@ -91,6 +106,7 @@ public sealed class DepositState
             _youth = DepositYouth.None;
         }
 
+        Field?.NoteChanged(this);
         return extracted;
     }
 
@@ -117,11 +133,20 @@ public sealed class DepositState
         }
     }
 
+    /// <summary>False while <see cref="Tick"/> would change nothing until something else does: a full one, one that never grows, and a Steady one with the next ready.</summary>
+    internal bool HasTimeAhead(DepositGrowthRecord growth, float seconds) => _youth != DepositYouth.FallenIn && _kind switch
+    {
+        DepositKind.Steady => _growth < 1f + (_maxYield / growth.SteadySeconds * seconds),
+        DepositKind.Renewable => _remainingYield < _maxYield,
+        _ => false,
+    };
+
     /// <summary>Gives it back <paramref name="yield"/>, up to what it held at first; an empty one is there again.</summary>
     internal void Refill(int yield)
     {
         _remainingYield = SimMath.Min(_maxYield, _remainingYield + yield);
         _secondsUntilReturn = _remainingYield > 0 ? 0f : _secondsUntilReturn;
+        Field?.NoteChanged(this);
     }
 
     /// <summary>Puts an empty Deposit back, small.</summary>
@@ -130,6 +155,7 @@ public sealed class DepositState
     {
         _youth = youth;
         _remainingYield = SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
+        Field?.NoteChanged(this);
     }
 
     private void Grow(DepositGrowthRecord growth, float seconds)
@@ -137,11 +163,17 @@ public sealed class DepositState
         float healthy = _maxYield * growth.HealthyShare;
         _growth += seconds * (_remainingYield >= healthy ? (_maxYield - healthy) / growth.RefillSeconds : healthy / growth.SlowRefillSeconds);
         int grown = (int)SimMath.Floor(_growth);
+        DepositYouth before = _youth;
         _remainingYield = SimMath.Min(_maxYield, _remainingYield + grown);
         _growth = _remainingYield == _maxYield ? 0f : _growth - grown;
         if (IsYoung && _remainingYield >= _maxYield * growth.GrownShare)
         {
             _youth = _youth == DepositYouth.Planted ? DepositYouth.PlantedAndGrown : DepositYouth.None;
+        }
+
+        if (grown > 0 || _youth != before)
+        {
+            Field?.NoteChanged(this);
         }
     }
 

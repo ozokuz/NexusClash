@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -13,6 +14,12 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>Those that may return in this tick. Only of use within it.</summary>
+    private readonly List<DepositState> _dueDeposits = [];
+
+    /// <summary>The tick <see cref="MaySearchWays"/> last said yes in. Not state: no tick starts with it.</summary>
+    private long? _searchedWaysAt;
+
     /// <summary>What becomes of the Deposits of <paramref name="good"/> in this match: what the Good says, unless the Match mode or the Environment has them run out.</summary>
     public DepositKind DepositKindOf(DefinitionId good)
     {
@@ -54,7 +61,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>In entity-id order, lets every Deposit grow and those that can come back. Their footprints join the tick's navmesh batch.</summary>
+    /// <summary>In entity-id order, lets the Deposits grow that can, and those return that are due. Their footprints join the tick's navmesh batch.</summary>
     private void TickDeposits()
     {
         if (Mode.DepositGrowth is not DepositGrowthRecord growth || _outcome.IsOver)
@@ -62,22 +69,95 @@ public sealed partial class Match
             return;
         }
 
-        foreach (DepositState deposit in _deposits)
+        _dueDeposits.Clear();
+        _deposits.Grow(TickRate.TickSeconds, _dueDeposits);
+        if (WaysStayOpen)
         {
-            if (deposit.Tick(growth, TickRate.TickSeconds) && IsPlaceFree(deposit.Position))
+            ReturnWhereWaysStayOpen(growth);
+            return;
+        }
+
+        foreach (DepositState deposit in _dueDeposits)
+        {
+            if (HasRoomForDeposit(deposit.Position))
             {
-                deposit.Return(growth, Definitions.GetGood(deposit.Good).GrowsUp && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
-                Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
+                Return(deposit, growth);
             }
         }
     }
 
     /// <summary>
-    /// True when nothing is in the place of the empty Deposit at <paramref name="position"/>, or of one that is still buried, with the room around it that placement
-    /// leaves around a Deposit: no building or Construction site, no road, no stake, no Unit of any Side and no Hero standing as a wall. In a mode with
-    /// Claims it must also leave a way between the HQs, as every building there must.
+    /// Lets those that are due return where they close no way between HQs. Once a second all of them look, and one that can be walked round returns then.
+    /// Any other needs a search over the whole Map, and no tick has more than one: the first of them searches with that look, the next one a tick later, and so on.
+    /// Whose turn it is follows from the tick and from who waits, so there is no queue to keep.
+    /// </summary>
+    private void ReturnWhereWaysStayOpen(DepositGrowthRecord growth)
+    {
+        bool isLook = _tick % TickRate.TicksPerSecond == 0;
+        if (_tick % TickRate.TicksPerSecond >= _dueDeposits.Count)
+        {
+            return;
+        }
+
+        List<DepositState> waiting = _dueDeposits.FindAll(deposit => HasRoomForDeposit(deposit.Position));
+        List<DepositState> searching = waiting.FindAll(deposit => !CanWalkRound(FootprintOf(deposit)));
+        int seconds = SimMath.Max(1, (searching.Count + TickRate.TicksPerSecond - 1) / TickRate.TicksPerSecond);
+        int turn = (int)(_tick % (seconds * TickRate.TicksPerSecond));
+        DepositState? next = turn < searching.Count ? searching[turn] : null;
+        if (!isLook)
+        {
+            if (next != null && MaySearchWays() && KeepsWaysOpen(FootprintOf(next)))
+            {
+                Return(next, growth);
+            }
+
+            return;
+        }
+
+        foreach (DepositState deposit in waiting)
+        {
+            // Asked again: one that has just returned may stand beside it.
+            if (CanWalkRound(FootprintOf(deposit)) || ((next ?? deposit) == deposit && MaySearchWays() && KeepsWaysOpen(FootprintOf(deposit))))
+            {
+                Return(deposit, growth);
+            }
+        }
+    }
+
+    private void Return(DepositState deposit, DepositGrowthRecord growth)
+    {
+        deposit.Return(growth, Definitions.GetGood(deposit.Good).GrowsUp && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
+        Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
+    }
+
+    /// <summary>True once in a tick: what waits for a way of its own accord shares one search, as each takes a while.</summary>
+    private bool MaySearchWays()
+    {
+        bool may = _searchedWaysAt != _tick;
+        _searchedWaysAt = _tick;
+        return may;
+    }
+
+    /// <summary>
+    /// True when nothing is in the place of the empty Deposit at <paramref name="position"/>, or of one that is still buried (<see cref="HasRoomForDeposit"/>). In a
+    /// mode with Claims it must also leave a way between the HQs, as every building there must; one that waits for that looks once a second.
     /// </summary>
     private bool IsPlaceFree(Vector3 position)
+    {
+        if (!HasRoomForDeposit(position))
+        {
+            return false;
+        }
+
+        NavFootprint place = new(position, Settings.DepositFootprint);
+        return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && (CanWalkRound(place) || (MaySearchWays() && KeepsWaysOpen(place))));
+    }
+
+    /// <summary>
+    /// True when nothing stands where a Deposit at <paramref name="position"/> would, with the room around it that placement leaves around a
+    /// Deposit: no building or Construction site, no road, no stake, no Unit of any Side and no Hero standing as a wall.
+    /// </summary>
+    private bool HasRoomForDeposit(Vector3 position)
     {
         Vector2 half = Settings.DepositFootprint * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
@@ -98,7 +178,6 @@ public sealed partial class Match
             }
         }
 
-        // Searching the ways takes a while, so one that waits for a way looks once a second.
-        return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && KeepsWaysOpen(new NavFootprint(position, Settings.DepositFootprint), AllSolids(), _ => true));
+        return true;
     }
 }

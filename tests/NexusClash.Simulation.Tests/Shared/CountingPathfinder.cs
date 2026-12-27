@@ -15,6 +15,8 @@ internal sealed class CountingPathfinder(IPathfinder inner) : IPathfinder
 
     public IReadOnlyDictionary<EntityId, NavFootprint> Footprints => inner.Footprints;
 
+    public int FootprintsVersion => inner.FootprintsVersion;
+
     public IReadOnlyCollection<EntityId> PendingRemovals => inner.PendingRemovals;
 
     public IReadOnlyList<NavWall> TerrainWalls => inner.TerrainWalls;

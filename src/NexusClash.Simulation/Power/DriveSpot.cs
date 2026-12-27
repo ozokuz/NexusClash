@@ -18,6 +18,9 @@ public enum DriveSpot : byte
 /// <summary>Finds what would turn a drive at a place, for the match and for a preview from a view alike.</summary>
 internal static class DriveSpots
 {
+    /// <summary>How far from the middle of a building <paramref name="length"/> metres long the middle of a Deposit <paramref name="depositLength"/> long can be and still turn its <paramref name="drive"/>.</summary>
+    public static float ReachOf(DriveRecord drive, float length, float depositLength) => (drive.SpotReachCells * MapTerrain.CellSize) + ((length + depositLength) * 0.5f);
+
     /// <summary>The first of the <paramref name="drive"/>'s spots there is at <paramref name="place"/>; none when it has nothing to turn it.</summary>
     /// <param name="terrain">The Map's ground; null for a match without one, which is flat.</param>
     /// <param name="deposits">The Deposits to go by.</param>
