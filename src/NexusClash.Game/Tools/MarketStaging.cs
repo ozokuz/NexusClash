@@ -171,7 +171,7 @@ internal static class MarketStaging
         {
             arena.PlayerInput.Selection.SelectSingleBuilding(arena.PlayerHq);
         }
-        else if (shotId != SpectatorShot
+        else if (shotId is not (SpectatorShot or PanelShot or PanelMovedShot or PanelMinimisedShot)
             && ParityUiStaging.PlaceCompleted(match, BuildingIds.RobotFactory, arena.PlayerHq.GlobalPosition + new Vector3(1.5f, 0f, 8.5f)) is Building factory)
         {
             arena.PlayerInput.Selection.SelectSingleBuilding(factory);
@@ -204,7 +204,7 @@ internal static class MarketStaging
             nav.Hud!.Panels.Open(HudPanelTable.Rivals);
             if (shotId != PanelShot)
             {
-                Drag(nav.Hud.Rivals.Panel, new Vector2(-330f, 190f));
+                Drag(nav.Hud.Rivals.Panel, new Vector2(-40f, 260f));
                 nav.Hud.Rivals.Panel.PinButton.InvokeClick();
             }
 

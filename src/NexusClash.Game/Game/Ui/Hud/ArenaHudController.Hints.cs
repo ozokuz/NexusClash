@@ -42,7 +42,7 @@ public sealed partial class ArenaHudController
         Vector2 size = hint.GetCombinedMinimumSize();
         float right = _hudRoot.Size.X + _hintCorner.X;
         Rect2 selection = _selectionView.Panel.GetGlobalRect();
-        var place = _panels.Below(new Rect2(right - size.X, _hintCorner.Y, size));
+        Rect2 place = _panels.Below(new Rect2(right - size.X, _hintCorner.Y, size));
         if (_selectionView.Panel.Visible && place.End.Y > selection.Position.Y)
         {
             right = selection.Position.X - MarketGap;

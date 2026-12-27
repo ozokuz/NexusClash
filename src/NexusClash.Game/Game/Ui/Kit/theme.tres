@@ -87,6 +87,7 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/normal.tres" id="85_6wpmm"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/pressed.tres" id="86_fl8la"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_open_button.tres" id="panel_open"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_frame.tres" id="panel_frame"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_header.tres" id="panel_header"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_attention_mark.tres" id="panel_mark"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_content.tres" id="panel_content"]
@@ -480,7 +481,8 @@ PanelAttentionMark/base_type = &"Panel"
 PanelAttentionMark/styles/panel = ExtResource("panel_mark")
 PanelContent/base_type = &"PanelContainer"
 PanelContent/styles/panel = ExtResource("panel_content")
-PanelFrame/base_type = &"HudPanel"
+PanelFrame/base_type = &"PanelContainer"
+PanelFrame/styles/panel = ExtResource("panel_frame")
 PanelHeader/base_type = &"PanelContainer"
 PanelHeader/styles/panel = ExtResource("panel_header")
 PanelHeaderButton/base_type = &"HudSmallButton"

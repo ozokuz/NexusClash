@@ -108,6 +108,7 @@ public static partial class ParityShotStaging
         Engine.TimeScale = 1.0;
         SceneRoutes.UseMatchSettings(MatchSettings.Default);
         LanSession.From(null)?.ShutdownSession(silent: true);
+        GameSettings.From(null)?.ResetPanels();
         if (TooltipService.FromMainLoop() is TooltipService tooltips)
         {
             tooltips.SetProcess(true);

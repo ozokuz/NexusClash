@@ -459,7 +459,9 @@ def shapes_for(name: str) -> list[Shape]:
     elif name == "sides":
         for x, top in ((3.5, 6.0), (10.5, 2.0)):
             s.append(RoundRect(x, top, 1.6, 17.5 - top, 0.8, COLOR_WHITE))
-            s.append(polygon(COLOR_WHITE, x + 1.6, top + 0.4, x + 7.4, top + 3.2, x + 1.6, top + 6.0))
+            s.append(
+                polygon(COLOR_WHITE, x + 1.6, top + 0.4, x + 7.4, top + 3.2, x + 1.6, top + 6.0)
+            )
     elif name == "pin":
         s.append(RoundRect(5.5, 1.5, 9.0, 2.6, 1.2, COLOR_WHITE))
         s.append(RoundRect(7.2, 3.5, 5.6, 6.0, 0.0, COLOR_WHITE))

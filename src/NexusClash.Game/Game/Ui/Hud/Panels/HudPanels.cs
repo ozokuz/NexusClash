@@ -15,6 +15,8 @@ namespace NexusClash.Ui.Hud.Panels;
 /// </summary>
 public sealed partial class HudPanels : Control
 {
+    private const float IconSize = 20f;
+
     /// <summary>A <see cref="UiButton"/> with a mark for attention.</summary>
     [Export] private PackedScene _buttonScene = null!;
 
@@ -225,8 +227,6 @@ public sealed partial class HudPanels : Control
         UiKit.AddTooltip(button, () => new TooltipContent { Title = definition.Name, Hotkey = ControlBindings.Current.Label(definition.Action), Body = definition.Description });
         return button;
     }
-
-    private const float IconSize = 20f;
 
     private void Redraw()
     {

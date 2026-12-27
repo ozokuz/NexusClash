@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -9,6 +10,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Settings;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.Panels;
+using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
 
@@ -127,10 +129,10 @@ public sealed class HudPanelsTests
         nav.Hud.Panels.UseLayout("short_economy", isWatching: false);
         AssertThat(panel.IsOpen).IsTrue();
 
-        SettingsPanel settings = SettingsPanel.Ensure(_host!);
+        var settings = SettingsPanel.Ensure(_host!);
         settings.Open();
         settings.ShowTab(SettingsTab.Game);
-        Settings.ResetPanels();
+        UiTestHelper.FindAllOfType<UiButton>(settings.PageOf(SettingsTab.Game)).Single(button => button.Text == "Reset the layout").InvokeClick();
         AssertThat(panel.Visible).IsFalse();
         AssertThat(Settings.HasPanelLayout).IsFalse();
         nav.Hud.Panels.Open(HudPanelTable.Rivals);

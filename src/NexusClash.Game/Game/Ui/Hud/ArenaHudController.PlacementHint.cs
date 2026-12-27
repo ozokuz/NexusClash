@@ -1,5 +1,10 @@
 using System.Linq;
 using Godot;
+using NexusClash.Data;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Systems.Construction;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.World;
 
@@ -108,5 +113,40 @@ public sealed partial class ArenaHudController
         float middle = Mathf.Clamp(_hudRoot.Size.X * 0.5f, left + (size.X * 0.5f), Mathf.Max(left, right - (size.X * 0.5f)));
         MoveTo(_placementHint.Panel, new Vector2(middle - (_hudRoot.Size.X * 0.5f), top));
         return top + size.Y;
+    }
+
+    public void RefreshBuildMenuVisuals()
+    {
+        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
+        MatchConfig? config = match?.Config;
+        bool isPlacing = _placementController != null && _placementController.IsPlacing;
+        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
+
+        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
+
+        if (_placementHint != null)
+        {
+            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
+            {
+                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
+            }
+            else if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+            }
+            else if (isPlacing)
+            {
+                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
+                    _shownSpot = PlacementSpotText(),
+                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
+            }
+            else
+            {
+                _placementHint.Hide();
+            }
+        }
+
+        PlaceUnderStockpileBar();
     }
 }

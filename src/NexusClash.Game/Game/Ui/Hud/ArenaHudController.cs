@@ -434,41 +434,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         ShowNotice(message);
     }
 
-    public void RefreshBuildMenuVisuals()
-    {
-        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
-        MatchConfig? config = match?.Config;
-        bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
-
-        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
-
-        if (_placementHint != null)
-        {
-            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
-            {
-                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
-            }
-            else if (_placementController is { IsDrawingRoad: true })
-            {
-                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
-            }
-            else if (isPlacing)
-            {
-                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
-                    _shownSpot = PlacementSpotText(),
-                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
-            }
-            else
-            {
-                _placementHint.Hide();
-            }
-        }
-
-        PlaceUnderStockpileBar();
-    }
-
     private void UnbindAll()
     {
         BindBuyouts(null);

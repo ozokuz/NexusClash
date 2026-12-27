@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
@@ -48,6 +49,9 @@ public sealed class BuyoutHudTests
 
         AssertThat(nav.Hud!.BuyoutNotice.Text).IsEqual("Final Call: Orange buys you in 0:03. Take a Share from it to stop it");
         AssertThat(nav.Hud.FinalCallClocks.Shown.Single().Text).IsEqual("0:03\nOrange buys you");
+        AssertThat(nav.Hud.Rivals.Panel.WantsAttention).IsTrue();
+        nav.Hud.Panels.Open(HudPanelTable.Rivals);
+        AssertThat(nav.Hud.Rivals.Panel.WantsAttention).IsFalse();
         RivalRow own = nav.Hud.Rivals.Rows[0];
         AssertThat(own.CallText).IsEqual("0:03  Orange buys you");
 
