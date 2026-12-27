@@ -44,7 +44,7 @@ internal static class WorldLookStaging
         ["long_map"] = ("Highlands", "long_combined", MatchFormat.FreeForAllFour),
     };
 
-    private static readonly string[] _views = ["near", "far", "edge", "play", "spent", "cliffs", "crystal", .. _maps.Keys];
+    private static readonly string[] _views = ["near", "far", "edge", "play", "spent", "cliffs", "high", "crystal", .. _maps.Keys];
 
     /// <summary>Every world from every view.</summary>
     public static readonly string[] Shots = [.. _worlds.SelectMany(world => _views.Select(view => $"{ShotPrefix}{world}_{view}"))];
@@ -66,7 +66,7 @@ internal static class WorldLookStaging
 
         SceneRoutes.UseMatchSettings(settings with
         {
-            Map = settings.Fit(settings.Map) with { ObstacleDensity = 80, ElevationLevels = IsOf(shotId, "cliffs") ? 2 : 0, ElevationCoverage = 35 },
+            Map = settings.Fit(settings.Map) with { ObstacleDensity = 80, ElevationLevels = IsOf(shotId, "high") ? 3 : IsOf(shotId, "cliffs") ? 2 : 0, ElevationCoverage = 35 },
         });
     }
 
@@ -93,25 +93,36 @@ internal static class WorldLookStaging
                 .MaxBy(at => Mathf.Max(Mathf.Abs(at.X) - (match.MapSize.X * 0.5f), Mathf.Abs(at.Z) - (match.MapSize.Y * 0.5f)));
         }
 
+        if (IsOf(shotId, "high"))
+        {
+            // Trees on the highest ground, which the player has been to but doesn't see now: all of them has to lie under the Fog.
+            arena.FogOfWar.ExploreWholeMap();
+            hq = match.Simulation!.Deposits.Where(deposit => deposit.Good == StagedGoods.Wood).Select(deposit => deposit.Position.ToGodot()).OrderByDescending(at => Mathf.Round(at.Y)).ThenByDescending(at => at.DistanceTo(hq)).First();
+        }
+
         // The middle of the nearest side of the Map, seen from the HQ.
         Vector2 half = match.MapSize * 0.5f;
         bool alongX = half.X - Mathf.Abs(hq.X) < half.Y - Mathf.Abs(hq.Z);
         Vector3 outwards = alongX ? new Vector3(Mathf.Sign(hq.X), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(hq.Z));
         Vector3 aside = new(outwards.Z, 0f, -outwards.X);
         Vector3 edge = alongX ? new Vector3(half.X * outwards.X, 0f, hq.Z) : new Vector3(hq.X, 0f, half.Y * outwards.Z);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4 && !IsOf(shotId, "high"); i++)
         {
             match.SpawnUnit(SideId.Cyan, i < 3 ? UnitIds.CombatRobot : UnitIds.Worker, hq + (outwards * (4.5f + (i % 2))) + (aside * ((i * 1.6f) - 2f)));
         }
 
-        match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, hq + (outwards * 8f) + (aside * 3f));
+        if (!IsOf(shotId, "high"))
+        {
+            match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, hq + (outwards * 8f) + (aside * 3f));
+        }
+
         match.RunTicks(2);
         if (IsOf(shotId, "spent"))
         {
             UseUp(match);
         }
 
-        if (!arena.FogOfWar.IsFullMapRevealEnabled && !IsOf(shotId, "play") && !IsOf(shotId, "spent"))
+        if (!arena.FogOfWar.IsFullMapRevealEnabled && !IsOf(shotId, "play") && !IsOf(shotId, "spent") && !IsOf(shotId, "high"))
         {
             arena.FogOfWar.ToggleFullMapReveal();
         }
