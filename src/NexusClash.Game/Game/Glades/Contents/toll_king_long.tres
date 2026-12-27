@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
 
 [sub_resource type="Resource" id="open_0_task"]
 script = ExtResource("task")
@@ -82,6 +83,7 @@ Parts = [SubResource("recognise_effect_1_part_0")]
 [sub_resource type="Resource" id="recognise"]
 script = ExtResource("choice")
 Id = "recognise"
+TalksTo = "creatures"
 DisplayName = "Recognise him"
 Description = "He guards this place against everybody but your Team. After each Storm he asks for {Effects.1.Parts.0.Amount} of whatever you have most of, and if you don't have it, that was all."
 Crew = 1
@@ -160,6 +162,7 @@ Parts = [SubResource("toll_effect_1_part_0")]
 [sub_resource type="Resource" id="toll"]
 script = ExtResource("choice")
 Id = "toll"
+TalksTo = "creatures"
 DisplayName = "Pay the toll"
 Description = "He opens {Effects.0.Count} Crystal Deposits with {Effects.0.Yield} each. After each Storm he takes {Effects.1.Parts.0.Amount} of whatever you have most of, and if you don't have it, he declares war."
 Crew = 1
@@ -186,15 +189,19 @@ script = ExtResource("TurnAwayPeople")
 People = "settlements"
 PeopleName = "settlement"
 
+[sub_resource type="Resource" id="gate_renown"]
+script = ExtResource("GiveRenown")
+Renown = -3
+
 [sub_resource type="Resource" id="gate"]
 script = ExtResource("choice")
 Id = "gate"
 DisplayName = "Take the store"
-Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run, and no settlement talks to you again."
+Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run, and no settlement talks to you again: {Effects.4.Renown} Renown."
 Crew = 0
 Seconds = 40
 Fighters = 6
-Effects = [SubResource("gate_effect_0"), SubResource("gate_effect_1"), SubResource("gate_effect_2"), SubResource("gate_effect_3")]
+Effects = [SubResource("gate_effect_0"), SubResource("gate_effect_1"), SubResource("gate_effect_2"), SubResource("gate_effect_3"), SubResource("gate_renown")]
 
 [sub_resource type="Resource" id="clock_end_0_task"]
 script = ExtResource("task")

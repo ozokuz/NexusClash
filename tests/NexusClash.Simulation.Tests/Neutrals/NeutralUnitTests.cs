@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -84,7 +85,17 @@ public sealed class NeutralUnitTests
         foreach (BuildingRecord record in definitions.Buildings.Where(building => !building.IsHq && building.HeroHome == null && building.Plants == null && building.KnowHow?.RockCharge == null))
         {
             Match match = TestMatches.OnFlatGround(definitions: definitions);
-            Fell(match, match.AddBuilding(SideId.Neutral, record.Id, Vector3.Zero));
+            EntityId building = match.AddBuilding(SideId.Neutral, record.Id, Vector3.Zero);
+            if (record.Ruin is Rebuilt)
+            {
+                // Whoever brings a woken Ruin down has it.
+                TestDamage.QueueDestroy(match, building, by: SideId.Cyan);
+                TestMatches.RunTicks(match, 2);
+                Assert.Equal(SideId.Cyan, match.GetBuilding(building).Side);
+                continue;
+            }
+
+            Fell(match, building);
         }
 
         foreach (UnitRecord record in definitions.Units.Where(unit => unit.Hero == null))

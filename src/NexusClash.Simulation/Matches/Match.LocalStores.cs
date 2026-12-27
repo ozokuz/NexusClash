@@ -192,6 +192,7 @@ public sealed partial class Match
             limits.AddRange(CampNeedsOf(building));
             limits.AddRange(GoodsToLearnFrom(building));
             limits.AddRange(PostNeedsOf(building));
+            limits.AddRange(GuardianMealsAt(building));
             if (record.AirSupply is AirSupplyRecord air && Environment.Air != null)
             {
                 limits.Add(new GoodAmount(air.Good, air.Batch * batches));

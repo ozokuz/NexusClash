@@ -105,6 +105,15 @@ public sealed partial class HumanPlayerInput
         }
     }
 
+    /// <summary>One of the selected Workers wraps <paramref name="relic"/> up, or looks at it at home.</summary>
+    public void WrapRelic(EntityId relic)
+    {
+        if (WorkersForGlade() is List<Unit> workers)
+        {
+            GiveGladeOrder(MatchOrder.WrapRelic(LocalSide, IdsOf(workers), relic));
+        }
+    }
+
     /// <summary>Takes a right-click at <paramref name="point"/> as an Order to open the Cover there; false when there is none or nobody selected can.</summary>
     private bool TryRightClickGlade(Vector3 point)
     {

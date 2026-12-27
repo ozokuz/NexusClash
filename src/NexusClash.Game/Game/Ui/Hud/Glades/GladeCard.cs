@@ -219,7 +219,7 @@ public sealed partial class GladeCard : PanelContainer
 
         UiKit.SetActive(_width, hasCover);
         _width.Text = _isWide ? "Lane: 3 wide" : "Lane: 1 wide";
-        UiKit.SetActive(_listen, glade is { Sign: null, Content: null } && rules.ListenSeconds > 0);
+        UiKit.SetActive(_listen, glade.Content == null && (glade.Sign == null || match.LastView?.Glades?.HearsAll == true) && rules.ListenSeconds > 0);
         UiKit.SetActive(_name, glade.Content == null && rules.NameAmount > 0);
         if (rules.NameAmount > 0)
         {

@@ -15,16 +15,18 @@ internal static class GladeSites
     }
 
     /// <summary>Why nothing can stand at <paramref name="center"/> because of one Glade: only a Camp does, inside one that is open and where its Side has none yet. Null when the Glade isn't there.</summary>
+    /// <param name="canWake">For a building that wakes a Ruin (<see cref="Ruins.Rebuilt"/>): true when the Glade is emptied, as dangerous as it asks for and has none yet. It covers what stands in the middle. Null for any other.</param>
     /// <param name="canEnter">True for one that is open, and not over.</param>
     /// <param name="centre">What stands in its middle.</param>
-    public static PlacementRejection? Check(CoverScreen screen, bool isCamp, bool canEnter, bool hasCamp, NavFootprint? centre, Vector3 center, float halfX, float halfZ)
+    public static PlacementRejection? Check(CoverScreen screen, bool isCamp, bool canEnter, bool hasCamp, NavFootprint? centre, Vector3 center, float halfX, float halfZ, bool? canWake = null)
     {
         if (!PlacementPreview.FootprintsOverlap(center, halfX, halfZ, screen.Position, new Vector2(screen.Cells * BuildGrid.CellSize)))
         {
             return null;
         }
 
-        return !isCamp ? PlacementRejection.InGlade
+        return canWake is bool wakes ? wakes && IsInside(screen, null, center, halfX, halfZ) ? PlacementRejection.None : PlacementRejection.NeedsEmptiedGlade
+            : !isCamp ? PlacementRejection.InGlade
             : !canEnter || !IsInside(screen, centre, center, halfX, halfZ) ? PlacementRejection.NeedsOpenGlade
             : hasCamp ? PlacementRejection.BuildingLimitReached
             : PlacementRejection.None;

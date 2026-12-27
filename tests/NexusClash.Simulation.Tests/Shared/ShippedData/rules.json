@@ -1816,7 +1816,67 @@
         ]
       }
     },
-    { "Id": "company_shop", "MaxHp": 150, "WidthCells": 2, "DepthCells": 2 }
+    { "Id": "company_shop", "MaxHp": 150, "WidthCells": 2, "DepthCells": 2 },
+    {
+      "Id": "ruin_well",
+      "Buildable": true,
+      "Cost": { "planks": 10, "stone": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 250,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "Rebuilt", "Danger": "Quiet", "TakenPercent": 30 }
+    },
+    {
+      "Id": "ruin_garden",
+      "Buildable": true,
+      "Cost": { "planks": 20 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 200,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "Rebuilt", "Danger": "Quiet", "TakenPercent": 30 }
+    },
+    {
+      "Id": "ruin_fort",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 30 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 900,
+      "SightRange": 30,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Ruin": { "$type": "Rebuilt", "Danger": "Perilous", "TakenPercent": 30 },
+      "Exposure": { "Height": 5.6, "IsMetal": false, "IsGrounded": false },
+      "KnowHow": { "PostPlaces": 6 }
+    },
+    {
+      "Id": "ruin_machine",
+      "Buildable": true,
+      "Cost": { "steel": 10, "parts": 6 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "Rebuilt", "Danger": "Forbidden", "TakenPercent": 30 }
+    },
+    {
+      "Id": "thicket_wall",
+      "Buildable": true,
+      "Cost": { "wood": 16 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 220,
+      "SightRange": 3,
+      "WidthCells": 4,
+      "DepthCells": 1,
+      "Thorns": { "Damage": 6, "Reach": 3 }
+    }
   ],
   "Recipes": [
     {
@@ -2971,6 +3031,9 @@
       "Modes": ["long_combined"]
     },
     { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] },
+    { "Id": "ruin_well", "Factory": "ruin_well", "Outputs": { "water": 2 }, "CycleSeconds": 12, "Modes": ["long_combined"] },
+    { "Id": "ruin_garden", "Factory": "ruin_garden", "Outputs": { "herbs": 2 }, "CycleSeconds": 15, "Modes": ["long_combined"] },
+    { "Id": "ruin_machine", "Factory": "ruin_machine", "Outputs": { "instruments": 1 }, "CycleSeconds": 90, "Modes": ["long_combined"] },
     {
       "Id": "company_clothes",
       "Factory": "company_works",
@@ -4547,7 +4610,8 @@
             "Choices": [
               {
                 "Id": "stream",
-                "Price": [{ "Good": "stone", "Amount": 12, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "Price": [{ "Good": "stone", "Amount": 20, "Otherwise": { "Good": "planks", "Amount": 16 } }],
+                "LeastShare": 5,
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
               },
@@ -4575,6 +4639,16 @@
                 },
                 "Whose": "All",
                 "Good": "wood"
+              },
+              {
+                "$type": "PlayCardFor",
+                "Card": {
+                  "Id": "heart_grows",
+                  "Target": "OwnSide",
+                  "Effects": [{ "$type": "LowerSideCost", "Cost": "Charters", "PerMille": 1500 }],
+                  "Seconds": 300
+                },
+                "Whose": "All"
               }
             ]
           },
@@ -5685,7 +5759,7 @@
           {
             "Id": "read_the_edge",
             "Branch": "Exploration",
-            "Knowledge": 20,
+            "Knowledge": 30,
             "Goods": { "planks": 2 },
             "Breakthrough": [
               {
@@ -5706,7 +5780,7 @@
             "Id": "careful_hands",
             "Branch": "Exploration",
             "Tier": 1,
-            "Knowledge": 45,
+            "Knowledge": 70,
             "Goods": { "tools": 4 },
             "Needs": ["read_the_edge"],
             "ForkPartner": "crowbars",
@@ -5724,14 +5798,22 @@
               }
             ],
             "Effects": [
-              { "$type": "AddGladeWay", "TimePercent": 200, "Choices": 2, "RewardPercent": 100, "IsFree": false, "Wakes": false }
+              {
+                "$type": "AddGladeWay",
+                "TimePercent": 200,
+                "Choices": 2,
+                "RewardPercent": 100,
+                "IsFree": false,
+                "Wakes": false,
+                "TurnsAway": []
+              }
             ]
           },
           {
             "Id": "crowbars",
             "Branch": "Exploration",
             "Tier": 1,
-            "Knowledge": 45,
+            "Knowledge": 70,
             "Goods": { "tools": 4 },
             "Needs": ["read_the_edge"],
             "ForkPartner": "careful_hands",
@@ -5748,7 +5830,27 @@
                 "Goods": []
               }
             ],
-            "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
+            "Effects": [
+              {
+                "$type": "AddGladeWay",
+                "TimePercent": 5,
+                "Choices": 1,
+                "RewardPercent": 50,
+                "IsFree": true,
+                "Wakes": true,
+                "Woken": {
+                  "Kind": "Guard",
+                  "At": "Base",
+                  "Whose": "Nearest",
+                  "Radius": 10,
+                  "Reach": 16,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                },
+                "TurnsAway": ["creatures", "merchants", "trappers"]
+              }
+            ]
           },
           {
             "Id": "stretcher_teams",
@@ -5851,7 +5953,7 @@
             "Id": "tame_guardians",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 150,
+            "Knowledge": 225,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["careful_hands"],
             "Breakthrough": [
@@ -5864,7 +5966,7 @@
                 "IsOfOne": false,
                 "SecondsApart": 0,
                 "AwayPercent": 0,
-                "Goods": []
+                "Goods": ["berries", "meat", "rations", "grain", "herbs", "coal", "wood"]
               }
             ],
             "Effects": [{ "$type": "KeepGuardians", "Most": 2, "HungerCycles": 1 }]
@@ -5873,7 +5975,7 @@
             "Id": "waking_the_ruins",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 150,
+            "Knowledge": 225,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["sounding_line"],
             "Breakthrough": [
@@ -5889,7 +5991,10 @@
                 "Goods": []
               }
             ],
-            "Effects": [{ "$type": "RebuildGlades" }]
+            "Effects": [
+              { "$type": "RebuildGlades" },
+              { "$type": "OpenContent", "Content": ["ruin_well", "ruin_garden", "ruin_fort", "ruin_machine"] }
+            ]
           },
           {
             "Id": "envoys",
@@ -6336,7 +6441,12 @@
         "mould_clothes",
         "mould_engines",
         "deep_cellar",
-        "road_lamp"
+        "road_lamp",
+        "ruin_well",
+        "ruin_garden",
+        "ruin_fort",
+        "ruin_machine",
+        "thicket_wall"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -7276,7 +7386,7 @@
                 "Crew": 2,
                 "Seconds": 30,
                 "Effects": [
-                  { "$type": "SettleInGlade", "Building": "trapper_house" },
+                  { "$type": "SettleInGlade", "Building": "trapper_house", "HealthPercent": 100 },
                   { "$type": "LeaveGuest", "Guest": "old_pell", "MoodSteps": 1 }
                 ]
               },
@@ -7305,6 +7415,7 @@
                 "Crew": 2,
                 "Seconds": 10,
                 "Price": [{ "Good": "coal", "Amount": 10 }],
+                "TalksTo": "creatures",
                 "HoldsToClock": true,
                 "Effects": [
                   {
@@ -7379,7 +7490,26 @@
                 "BeatsCreatures": true,
                 "Effects": [
                   { "$type": "GiveGoods", "Amounts": { "meat": 120, "crystal": 20 } },
-                  { "$type": "SettleInGlade", "Building": "mother_lamp" }
+                  { "$type": "SettleInGlade", "Building": "mother_lamp", "HealthPercent": 100 }
+                ]
+              },
+              {
+                "Id": "lead",
+                "Crew": 2,
+                "Seconds": 10,
+                "Price": [{ "Good": "meat", "Amount": 12, "Otherwise": { "Good": "rations", "Amount": 12 } }],
+                "TalksTo": "creatures",
+                "HoldsToClock": true,
+                "Effects": [
+                  {
+                    "$type": "KeepGuardian",
+                    "Unit": "lamp_mother",
+                    "MealSeconds": 300,
+                    "Power": 0,
+                    "Radius": 9,
+                    "Reach": 16,
+                    "Meal": { "Good": "meat", "Amount": 6, "Otherwise": { "Good": "rations", "Amount": 6 } }
+                  }
                 ]
               }
             ],
@@ -7437,7 +7567,8 @@
                 "NeedsStillness": true,
                 "Effects": [
                   { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
-                  { "$type": "GiveGoods", "Amounts": { "medicine": 10, "cloth": 15 } }
+                  { "$type": "GiveGoods", "Amounts": { "medicine": 10, "cloth": 15 } },
+                  { "$type": "GiveRenown", "Renown": 3 }
                 ]
               },
               {
@@ -7445,8 +7576,12 @@
                 "Crew": 1,
                 "Seconds": 15,
                 "Price": [{ "Good": "meat", "Amount": 15, "Otherwise": { "Good": "rations", "Amount": 15 } }],
+                "TalksTo": "creatures",
                 "Times": 3,
-                "Effects": [{ "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveRenown", "Renown": 1 }
+                ]
               },
               {
                 "Id": "smoke",
@@ -7467,7 +7602,8 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveRenown", "Renown": 2 }
                 ]
               },
               {
@@ -7475,7 +7611,26 @@
                 "BeatsCreatures": true,
                 "Effects": [
                   { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
-                  { "$type": "GiveGoods", "Amounts": { "cloth": 30 } }
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 30 } },
+                  { "$type": "GiveRenown", "Renown": 3 }
+                ]
+              },
+              {
+                "Id": "lead",
+                "Crew": 1,
+                "Seconds": 45,
+                "Price": [{ "Good": "meat", "Amount": 10, "Otherwise": { "Good": "rations", "Amount": 10 } }],
+                "TalksTo": "creatures",
+                "Effects": [
+                  {
+                    "$type": "KeepGuardian",
+                    "Unit": "weaver",
+                    "MealSeconds": 300,
+                    "Power": 0,
+                    "Radius": 9,
+                    "Reach": 14,
+                    "Meal": { "Good": "meat", "Amount": 4, "Otherwise": { "Good": "rations", "Amount": 4 } }
+                  }
                 ]
               }
             ],
@@ -7551,7 +7706,7 @@
                 "Crew": 4,
                 "Seconds": 90,
                 "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "smelter" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "smelter", "HealthPercent": 100 }]
               },
               {
                 "Id": "feed",
@@ -7574,6 +7729,13 @@
                   { "$type": "Blast", "Cells": 4, "Damage": 40, "BurnsCover": false },
                   { "$type": "OpenDeposit", "Good": "ore", "Yield": 400, "Count": 1, "TakesCentre": true }
                 ]
+              },
+              {
+                "Id": "lead",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Effects": [{ "$type": "KeepGuardian", "Unit": "warden", "MealSeconds": 0, "Power": 3, "Radius": 10, "Reach": 16 }]
               }
             ],
             "Clock": {
@@ -7596,7 +7758,7 @@
                 "Crew": 3,
                 "Seconds": 90,
                 "Price": [{ "Good": "metal", "Amount": 12, "Otherwise": { "Good": "ore", "Amount": 24 } }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "storm_ground" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "storm_ground", "HealthPercent": 100 }]
               },
               {
                 "Id": "run",
@@ -7697,7 +7859,7 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }
+                  { "$type": "GiveRenown", "Renown": 2 }
                 ]
               },
               {
@@ -7904,6 +8066,7 @@
                 "Crew": 1,
                 "Seconds": 20,
                 "Price": [{ "Good": "clothes", "Amount": 5, "Otherwise": { "Good": "cloth", "Amount": 10 } }],
+                "TalksTo": "creatures",
                 "Effects": [
                   {
                     "$type": "DirectCreatures",
@@ -7991,6 +8154,7 @@
                 "Id": "toll",
                 "Crew": 1,
                 "Seconds": 15,
+                "TalksTo": "creatures",
                 "Effects": [
                   { "$type": "OpenDeposit", "Good": "crystal", "Yield": 150, "Count": 2, "TakesCentre": false },
                   {
@@ -8043,7 +8207,8 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "TurnAwayPeople", "People": "settlements" }
+                  { "$type": "TurnAwayPeople", "People": "settlements" },
+                  { "$type": "GiveRenown", "Renown": -3 }
                 ]
               }
             ],
@@ -8267,7 +8432,7 @@
                   { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 } },
                   { "Good": "planks", "Amount": 10 }
                 ],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "spring_bathhouse" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "spring_bathhouse", "HealthPercent": 100 }]
               },
               {
                 "Id": "pipe",
@@ -8277,7 +8442,7 @@
                   { "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 20 } },
                   { "Good": "parts", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 8 } }
                 ],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "steam_pipe" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "steam_pipe", "HealthPercent": 100 }]
               },
               {
                 "Id": "bottle",
@@ -8339,6 +8504,7 @@
                 "Crew": 1,
                 "Seconds": 60,
                 "Price": [{ "Good": "salt", "Amount": 10, "Otherwise": { "Good": "grain", "Amount": 20 } }],
+                "TalksTo": "creatures",
                 "Effects": [
                   {
                     "$type": "LeadHome",
@@ -8355,7 +8521,7 @@
                 "Crew": 3,
                 "Seconds": 60,
                 "Price": [{ "Good": "planks", "Amount": 15 }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "herd_pen" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "herd_pen", "HealthPercent": 100 }]
               },
               {
                 "Id": "hunt",
@@ -8382,7 +8548,7 @@
                 "Seconds": 120,
                 "LeavesOthers": true,
                 "Times": 2,
-                "Effects": [{ "$type": "TellOfGlades", "Count": 2, "WaitsForCalm": false }]
+                "Effects": [{ "$type": "TellOfGlades", "Count": 2, "WaitsForCalm": false }, { "$type": "GiveKnowledge", "Knowledge": 20 }]
               },
               {
                 "Id": "mend",
@@ -8405,7 +8571,7 @@
                 "Crew": 2,
                 "Seconds": 40,
                 "Price": [{ "Good": "water", "Amount": 5 }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "old_orchard" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "old_orchard", "HealthPercent": 100 }]
               },
               {
                 "Id": "cuttings",
@@ -8481,7 +8647,19 @@
                 "Effects": [
                   { "$type": "EndRepeats" },
                   { "$type": "KnowStorms", "Storms": 3 },
-                  { "$type": "GiveGoods", "Amounts": { "medicine": 12 } }
+                  {
+                    "$type": "CheapenTechnology",
+                    "Technologies": [
+                      "storm_harvest",
+                      "stretcher_teams",
+                      "storm_catchers",
+                      "lee_walls",
+                      "ration_cards",
+                      "storm_cellars",
+                      "great_dome"
+                    ],
+                    "PerMille": 500
+                  }
                 ]
               },
               {
@@ -8561,7 +8739,12 @@
                         "PacePerMille": 600,
                         "Gives": {},
                         "HatchCycles": 1,
-                        "Relic": { "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }], "StealSeconds": 20 }
+                        "Relic": {
+                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                          "StealSeconds": 20,
+                          "WrapSeconds": 10,
+                          "WrapPrice": { "Good": "cloth", "Amount": 5 }
+                        }
                       },
                       {
                         "Id": "empty_coat",
@@ -8602,10 +8785,7 @@
                 "Price": [{ "Good": "rations", "Amount": 30 }],
                 "LeavesOthers": true,
                 "Times": 2,
-                "Effects": [
-                  { "$type": "KeepCrew", "Count": 4 },
-                  { "$type": "GiveGoods", "Amounts": { "instruments": 12, "medicine": 20 } }
-                ]
+                "Effects": [{ "$type": "KeepCrew", "Count": 4 }, { "$type": "FinishTechnology", "Tier": -1, "Percent": 100 }]
               },
               { "Id": "dump", "Crew": 2, "Seconds": 30, "LeavesOthers": true, "Times": 99, "Effects": [{ "$type": "EndDanger" }] },
               {
@@ -8673,7 +8853,8 @@
                       },
                       { "$type": "GiveGoods", "Amounts": { "wood": 40 } }
                     ]
-                  }
+                  },
+                  { "$type": "LearnToBuild", "Building": "thicket_wall" }
                 ]
               },
               {
@@ -8697,7 +8878,8 @@
                 "Effects": [
                   { "$type": "EndRepeats" },
                   { "$type": "ClearMiddle" },
-                  { "$type": "GiveGoods", "Amounts": { "wood": 200, "herbs": 40 } }
+                  { "$type": "GiveGoods", "Amounts": { "wood": 200, "herbs": 40 } },
+                  { "$type": "FinishTechnology", "Tier": 2, "Percent": 100 }
                 ]
               }
             ],
@@ -8715,7 +8897,7 @@
                 "Crew": 6,
                 "Seconds": 180,
                 "Price": [{ "Good": "steel", "Amount": 15 }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "bound_star" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "bound_star", "HealthPercent": 100 }]
               },
               {
                 "Id": "put_out",
@@ -8827,7 +9009,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "steel", "Amount": 12 }],
-                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
             "Clock": {
@@ -8915,7 +9097,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "steel", "Amount": 12 }],
-                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
             "Clock": {
@@ -8973,7 +9155,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "steel", "Amount": 12 }],
-                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
             "Clock": {
@@ -9034,7 +9216,7 @@
                 "Crew": 6,
                 "Seconds": 240,
                 "Price": [{ "Good": "steel", "Amount": 20 }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "giant_shelter" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "giant_shelter", "HealthPercent": 100 }]
               }
             ]
           },
@@ -9050,7 +9232,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "stone", "Amount": 20 }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "nail" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "nail", "HealthPercent": 100 }]
               },
               {
                 "Id": "pull",
@@ -9076,21 +9258,21 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_steel" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_steel", "HealthPercent": 100 }]
               },
               {
                 "Id": "clothes",
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_clothes" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_clothes", "HealthPercent": 100 }]
               },
               {
                 "Id": "engines",
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines", "HealthPercent": 100 }]
               }
             ]
           },
@@ -9106,7 +9288,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "planks", "Amount": 20 }],
-                "Effects": [{ "$type": "SettleInGlade", "Building": "deep_cellar" }]
+                "Effects": [{ "$type": "SettleInGlade", "Building": "deep_cellar", "HealthPercent": 100 }]
               },
               {
                 "Id": "empty",
@@ -9244,7 +9426,8 @@
         { "Kind": "LightningScar", "Samples": 4, "Most": 2, "Spacing": 12 },
         { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
         { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
-        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
       ],
       "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
@@ -9424,7 +9607,8 @@
         { "Kind": "BurntNetwork", "Samples": 4, "Most": 2, "Spacing": 12 },
         { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
         { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
-        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
       ],
       "Covers": [{ "Id": "shade", "Yaw": 0.61086524, "GroundReach": 8 }],
       "MaxElevationLevels": 3,

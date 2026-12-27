@@ -8,21 +8,26 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfGladesDefinition.cs" id="TellOfGlades"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/KnowStormsDefinition.cs" id="KnowStorms"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveKnowledgeDefinition.cs" id="GiveKnowledge"]
 
 [sub_resource type="Resource" id="read_effect_0"]
 script = ExtResource("TellOfGlades")
 Count = 2
 
+[sub_resource type="Resource" id="read_knowledge"]
+script = ExtResource("GiveKnowledge")
+Knowledge = 20
+
 [sub_resource type="Resource" id="read"]
 script = ExtResource("choice")
 Id = "read"
 DisplayName = "Read the floor"
-Description = "You learn exactly what is inside the {Effects.0.Count} nearest closed Glades. The other Choices are left."
+Description = "{Effects.1.Knowledge} Knowledge, and you learn exactly what is inside the {Effects.0.Count} nearest closed Glades. The other Choices are left."
 Crew = 2
 Seconds = 120
 LeavesOthers = true
 Times = 2
-Effects = [SubResource("read_effect_0")]
+Effects = [SubResource("read_effect_0"), SubResource("read_knowledge")]
 
 [sub_resource type="Resource" id="mend_price_0"]
 script = ExtResource("price")

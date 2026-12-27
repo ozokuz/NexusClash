@@ -47,6 +47,7 @@ public sealed partial class Match
         {
             PowerNetwork network = PowerNetworkOf(side);
             bool isOff = IsSwitchedOff(side);
+            PowerGuardians(side, island: null, hasPower: false);
             foreach (PowerIsland island in network.Islands)
             {
                 int driven = island.Drive == null ? 0 : DrivePercentOf(island.Drive);
@@ -62,6 +63,7 @@ public sealed partial class Match
                         user.Power.Share = 0;
                     }
 
+                    PowerGuardians(side, island, hasPower: false);
                     continue;
                 }
 
@@ -71,6 +73,7 @@ public sealed partial class Match
                     user.Power.Share = balance.ShareOf(user.Power.Circuit);
                 }
 
+                PowerGuardians(side, island, balance.Shares.Vital >= PowerState.Full);
                 Store(island, balance.Made - balance.Used);
             }
 
@@ -105,7 +108,7 @@ public sealed partial class Match
             room += store.IsOperational ? RoomOf(store, holds) : 0;
         }
 
-        long vital = 0;
+        long vital = GuardianPowerOn(island);
         long work = 0;
         long rest = 0;
         foreach (BuildingState user in island.Users)

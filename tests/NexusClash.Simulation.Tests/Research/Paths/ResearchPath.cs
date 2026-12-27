@@ -7,7 +7,7 @@ using NexusClash.Simulation.Tests.Colonies;
 namespace NexusClash.Simulation.Tests.Research.Paths;
 
 /// <summary>
-/// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. Technologies that nobody can study before there are Glades are left out; their Needs count as met. The same goes for Envoys on a Map without peoples.
+/// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. The colony in code never goes into a Glade, so what is about Glades is left out: it would pay the full price for what its deeds never make cheaper, and use none of it. Envoys are left out on a Map without peoples.
 /// </summary>
 /// <param name="Technologies">For each Tier what it studies there, in this order.</param>
 /// <param name="Fighters">How many it has at most for each Tier.</param>

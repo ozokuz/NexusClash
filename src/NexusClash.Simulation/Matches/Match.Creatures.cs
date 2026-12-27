@@ -272,6 +272,10 @@ public sealed partial class Match
         if (index >= 0)
         {
             _creatures[index] = _creatures[index] with { LastHitBy = by };
+            if (FindGlade(_creatures[index].Glade) is { IsAsleep: true } glade)
+            {
+                WakeUp(glade);
+            }
         }
     }
 
@@ -304,7 +308,7 @@ public sealed partial class Match
             }
         }
 
-        if (beatenBy != SideId.Neutral && !isAnyLeft && ContentOf(glade).Choices.FirstOrDefault(choice => choice.BeatsCreatures && CanStillChoose(glade, choice.Id)) is GladeChoiceRecord beaten)
+        if (beatenBy != SideId.Neutral && !isAnyLeft && ContentOf(glade).Choices.FirstOrDefault(choice => choice.BeatsCreatures && CanStillChoose(glade, choice.Id, beatenBy)) is GladeChoiceRecord beaten)
         {
             AnswerGlade(glade, beaten, beatenBy, partner: null);
         }

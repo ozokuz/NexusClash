@@ -143,6 +143,14 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool ShinesForAll { get; set; }
     /// <summary>What it changes where it stands, as a Ruin out of a Glade; null for any other building.</summary>
     [Export] public RuinDefinition? Ruin { get; set; }
+
+    /// <summary>The HP that each hit from close by costs whoever dealt it; 0 for a building without thorns.</summary>
+    [ExportGroup("Thorns")]
+    [Export] public int ThornDamage { get; set; }
+
+    /// <summary>How close that is, in metres.</summary>
+    [Export] public float ThornReach { get; set; }
+    [ExportGroup("")]
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
@@ -286,6 +294,7 @@ public sealed partial class BuildingDefinition : Resource
         ForecastSeconds = ForecastSeconds,
         ShinesForAll = ShinesForAll,
         Ruin = Ruin?.ToRecord(),
+        Thorns = ThornDamage > 0 ? new ThornsRecord(ThornDamage, ThornReach) : null,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),

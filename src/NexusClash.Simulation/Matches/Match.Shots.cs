@@ -281,6 +281,11 @@ public sealed partial class Match
             }
 
             NoteHurt(attacker, unit.Side, toHp);
+            if (toHp > 0)
+            {
+                NoteHarmInGlade(unit);
+            }
+
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
             NoteHitOnPeople(target, attacker);
@@ -323,6 +328,7 @@ public sealed partial class Match
             NoteDeedBy(attacker, building.Side, DeedKind.HaveBuildingDamaged, amount > 0 ? 1 : 0, of: attacker is SideId one ? (int)one + 1 : 0, what: target.Value);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
             StealWithHit(source, target, building.Side, building.Position);
+            NotePrick(building, source, amount);
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
             {
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));

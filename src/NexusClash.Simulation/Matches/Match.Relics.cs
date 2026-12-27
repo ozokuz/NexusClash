@@ -48,7 +48,7 @@ public sealed partial class Match
 
     /// <summary>The power of type <typeparamref name="T"/> that works for <paramref name="side"/> now; null without one.</summary>
     internal T? RelicPowerOf<T>(SideId side)
-        where T : RelicPower => _burdens.Count == 0 || WorkingRelicOf(side) is not GladeBurden relic ? null : RelicOf(relic)!.PowerOf<T>();
+        where T : RelicPower => _burdens.Count == 0 || WorkingRelicOf(side) is not { WrappedBy: SideId.Neutral } relic ? null : RelicOf(relic)!.PowerOf<T>();
 
     /// <summary>True for a Unit that is taking a Relic out of a building of another Side and hasn't got it yet.</summary>
     private bool IsStealing(UnitState unit, GladeBurden burden) => burden.IsThere && !AreAllies(HostOf(burden), unit.Side);
@@ -98,7 +98,7 @@ public sealed partial class Match
 
         foreach (GladeBurden burden in _burdens.ToArray())
         {
-            if (IsAtWork(burden) && RelicOf(burden)!.PowerOf<RingForRivals>() is RingForRivals bell)
+            if (burden.WrappedBy == SideId.Neutral && IsAtWork(burden) && RelicOf(burden)!.PowerOf<RingForRivals>() is RingForRivals bell)
             {
                 Ring(burden, bell);
             }

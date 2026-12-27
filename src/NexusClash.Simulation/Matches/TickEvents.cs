@@ -263,6 +263,9 @@ public enum KnowledgeSource : byte
 
     /// <summary>Something at a Map event explained the technology.</summary>
     Explained = 6,
+
+    /// <summary>Something that was found gave Knowledge for whatever is studied.</summary>
+    Found = 7,
 }
 
 /// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in; when it <paramref name="WentCold"/>, it was a furnace without fuel, and cracked. Its own Team is told, and who sees it.</summary>

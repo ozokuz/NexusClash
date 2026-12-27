@@ -361,7 +361,8 @@ public sealed partial class Match
         }
 
         // Right against a rock only the middle of a charge is ground that Units walk on.
-        return (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
+        // What wakes a Ruin takes the place of what stood in the middle of its Glade.
+        return record.Ruin is Glades.Ruins.Rebuilt || (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>

@@ -18,6 +18,8 @@ internal sealed class PowerNetwork
     private readonly List<(BuildingState Building, bool Works)> _drives = [];
     private readonly Func<BuildingState, bool> _makesPower;
     private readonly Dictionary<EntityId, PowerIsland> _byBuilding = [];
+    private readonly List<PowerNode> _nodes = [];
+    private readonly int[] _islandOf;
 
     /// <param name="buildings">Every live building of the Side.</param>
     /// <param name="useOf">What a building uses; an amount of 0 for one that uses nothing.</param>
@@ -44,7 +46,6 @@ internal sealed class PowerNetwork
         }
 
         placed.Sort(static (a, b) => a.Ground.CompareTo(b.Ground));
-        List<PowerNode> nodes = [];
         foreach ((PowerGround ground, BuildingState building, BuildingPowerRecord? power) in placed)
         {
             if (power is { HasWires: true })
@@ -52,13 +53,13 @@ internal sealed class PowerNetwork
                 _wired.Add((building, building.IsStanding));
                 if (building.IsStanding)
                 {
-                    nodes.Add(new PowerNode(ground, power.WireReach, power.FeedReach));
+                    _nodes.Add(new PowerNode(ground, power.WireReach, power.FeedReach));
                 }
             }
         }
 
-        int[] islandOf = PowerWires.IslandsOf(nodes);
-        foreach (int number in islandOf)
+        _islandOf = PowerWires.IslandsOf(_nodes);
+        foreach (int number in _islandOf)
         {
             if (number == Islands.Count)
             {
@@ -81,8 +82,7 @@ internal sealed class PowerNetwork
                 continue;
             }
 
-            int feeder = PowerWires.FeederOf(ground, nodes);
-            PowerIsland? island = feeder < 0 ? null : Islands[islandOf[feeder]];
+            PowerIsland? island = IslandAt(ground);
             if (island != null)
             {
                 _byBuilding.Add(building.Id, island);
@@ -152,6 +152,9 @@ internal sealed class PowerNetwork
 
     /// <summary>The island <paramref name="building"/> hangs on; null for none.</summary>
     public PowerIsland? IslandOf(EntityId building) => _byBuilding.GetValueOrDefault(building);
+
+    /// <summary>The island that feeds whatever stands on <paramref name="ground"/>; null where no Pylon reaches.</summary>
+    public PowerIsland? IslandAt(PowerGround ground) => PowerWires.FeederOf(ground, _nodes) is >= 0 and int feeder ? Islands[_islandOf[feeder]] : null;
 
     /// <summary>False once a Pylon began or stopped to work, as this no longer says what hangs together.</summary>
     public bool IsCurrent

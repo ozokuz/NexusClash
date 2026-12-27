@@ -309,6 +309,7 @@ public sealed partial class Match
     /// <summary><paramref name="carrier"/> has a load from here on, which <see cref="NoteLoadBrought"/> asks for. A load it goes on with keeps the place where it took it.</summary>
     private void NoteLoadTaken(UnitState carrier)
     {
+        NoteTakenFromGlade(carrier);
         if (WantsDeed(carrier.Side, DeedKind.CarryFar))
         {
             _loadedAt.TryAdd(carrier.Id, carrier.Position);

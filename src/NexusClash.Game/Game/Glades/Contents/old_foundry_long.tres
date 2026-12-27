@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/BlastDefinition.cs" id="Blast"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/KeepGuardianDefinition.cs" id="KeepGuardian"]
 
 [sub_resource type="Resource" id="valves_price_0"]
 script = ExtResource("price")
@@ -123,6 +124,30 @@ script = ExtResource("clock")
 Seconds = 240
 AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1")]
 
+[sub_resource type="Resource" id="lead_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 4
+OtherwiseGood = "planks"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="lead_effect_0"]
+script = ExtResource("KeepGuardian")
+Unit = "warden"
+Power = 3
+Radius = 10.0
+Reach = 16.0
+
+[sub_resource type="Resource" id="lead"]
+script = ExtResource("choice")
+Id = "lead"
+DisplayName = "Take the night watchman"
+Description = "The machine that still walks its rounds puts out the fire and comes with you. It holds one post for you, and takes {Effects.0.Power} power there all the time."
+Crew = 2
+Seconds = 60
+Price = [SubResource("lead_price_0")]
+Effects = [SubResource("lead_effect_0")]
+
 [resource]
 script = ExtResource("1")
 Id = "old_foundry"
@@ -133,5 +158,5 @@ Description = "A foundry that makes plates for an order from long ago. The needl
 Sign = ExtResource("hum")
 Prop = ExtResource("old_foundry_prop")
 ClockText = "The boiler bursts: {Clock.AtEnd.0.Damage} damage within {Clock.AtEnd.0.Cells} cells, and all of the Cover burns. A rich Ore Deposit with {Clock.AtEnd.1.Yield} lies open then."
-Choices = [SubResource("valves"), SubResource("feed"), SubResource("door"), SubResource("burst")]
+Choices = [SubResource("valves"), SubResource("feed"), SubResource("door"), SubResource("burst"), SubResource("lead")]
 Clock = SubResource("clock")

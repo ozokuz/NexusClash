@@ -480,6 +480,12 @@ public enum MatchOrderKind : ushort
     /// <summary>Whoever sits in the chair of a court for the Side forbids all attacks on the Map for a while.</summary>
     CallTruce = 488,
 
+    /// <summary>The guardian of a Glade whose Unit id is Value, which the Side keeps, holds building Target from now on.</summary>
+    PostGuardian = 489,
+
+    /// <summary>One of the Workers wraps the Relic in Target, which sits in a rival's building, in Cloth from the Side's HQ, so that it keeps still. In a building of its own Side one looks at it, and takes off what is round it.</summary>
+    WrapRelic = 490,
+
     /// <summary>Value Carts of the Side bring the Good in Definition to the Map event in Target, as long as it takes any; 0 calls them off.</summary>
     CartsToEvent = 515,
 

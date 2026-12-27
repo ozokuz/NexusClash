@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Research;
@@ -17,6 +19,9 @@ public sealed partial class Match
 {
     /// <summary>How far apart the points are that are tried for High ground, in cells of the Map.</summary>
     private const int HighGroundStep = 4;
+
+    /// <summary>How far outside a Glade its strange place lies, in metres.</summary>
+    private const float OutsideGlade = 5f;
 
     /// <summary>In the order they came to be.</summary>
     private readonly List<StrangePlace> _strangePlaces = [];
@@ -123,6 +128,16 @@ public sealed partial class Match
             }
 
             AddStrangePlace(record.Kind, place);
+        }
+    }
+
+    /// <summary>What came out of <paramref name="glade"/> lies outside the first cell of its Cover that was taken away.</summary>
+    private void AddStrangeGlade(GladeState glade)
+    {
+        if (glade.Cuts.Count > 0)
+        {
+            Vector3 lane = glade.Screen.CenterOf(glade.Cuts[0]) - glade.Position;
+            AddStrangePlace(StrangePlaceKind.OpenedGlade, glade.Position + (Vector3.Normalize(lane with { Y = 0f }) * ((glade.Screen.Cells / 2f * BuildGrid.CellSize) + OutsideGlade)));
         }
     }
 

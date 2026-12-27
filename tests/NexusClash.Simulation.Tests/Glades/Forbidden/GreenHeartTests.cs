@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -48,6 +50,33 @@ public sealed class GreenHeartTests
         int left = other.Cuts.Count;
         TestMatches.RunTicks(match, 130 * TickRate.TicksPerSecond);
         Assert.Equal(left, other.Cuts.Count);
+    }
+
+    /// <summary>Whoever gives it a garden, and nobody else, may plant hedges from then on, and each blow from close by costs the fighter some HP.</summary>
+    [Fact]
+    public void TheGardenTeachesHedgesThatPrick()
+    {
+        Match match = TestPerils.Closed("green_heart");
+        DefinitionId hedge = new("thicket_wall");
+        LockReason LockFor(SideId side) => match.MayMake(side, hedge, isBuilding: true).Lock;
+        Assert.Equal(LockReason.NeedsGlade, LockFor(Cyan));
+        TestGlades.Answer(match, new("garden"));
+        Assert.Equal((LockReason.None, LockReason.NeedsGlade), (LockFor(Cyan), LockFor(SideId.Orange)));
+
+        EntityId wall = match.AddBuilding(Cyan, hedge, _elsewhere);
+        EntityId fighter = match.SpawnUnit(SideId.Orange, TestPerils.Guard, _elsewhere + new Vector3(0f, 0f, 3f));
+        int whole = match.GetUnit(fighter).Hp;
+        int hits = 0;
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [fighter], wall).Succeeded);
+        for (int i = 0; i < 6; i++)
+        {
+            List<TickEvent> events = [];
+            TestMatches.RunUntil(match, () => false, 1f, events);
+            hits += events.OfType<EntityDamaged>().Count(hit => hit.Target == wall);
+        }
+
+        Assert.True(hits > 0, "Nobody struck the hedge.");
+        Assert.Equal(whole - (hits * match.Definitions.GetBuilding(hedge).Thorns!.Damage), match.GetUnit(fighter).Hp);
     }
 
     private static GladeState Other(Match match)

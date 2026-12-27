@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
 [ext_resource type="Resource" path="res://Game/Glades/Burdens/slow_hour_long.tres" id="slow_hour_long"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/FinishTechnologyDefinition.cs" id="FinishTechnology"]
 
 [sub_resource type="Resource" id="choices_0_price_0"]
 script = ExtResource("GladePrice")
@@ -53,21 +54,22 @@ Amount = 30
 script = ExtResource("KeepCrew")
 Count = 4
 
-[sub_resource type="Resource" id="choices_1_effects_1"]
-script = ExtResource("GiveGoods")
-Goods = Dictionary[String, int]({"instruments": 12, "medicine": 20})
+[sub_resource type="Resource" id="scholars_lesson"]
+script = ExtResource("FinishTechnology")
+Tier = -1
+Percent = 100
 
 [sub_resource type="Resource" id="choices_1"]
 script = ExtResource("GladeChoice")
 Id = "scholars"
 DisplayName = "Send the scholars"
-Description = "They come out after years of study, with the work of a lifetime: {Effects.1.Goods.instruments} Instruments and {Effects.1.Goods.medicine} Medicine. Then they retire."
+Description = "They come out after years of study and know one technology of your Tier from start to end. Then they retire."
 Crew = 4
 Seconds = 30
 Price = [SubResource("choices_1_price_0")]
 LeavesOthers = true
 Times = 2
-Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+Effects = [SubResource("choices_1_effects_0"), SubResource("scholars_lesson")]
 
 [sub_resource type="Resource" id="choices_2_effects_0"]
 script = ExtResource("EndDanger")

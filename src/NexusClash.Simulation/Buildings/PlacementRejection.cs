@@ -65,6 +65,12 @@ public enum PlacementRejection
     /// <summary>A Camp stands inside an open Glade with something left to choose. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGlade"/>.</summary>
     NeedsOpenGlade = 756,
 
+    /// <summary>What wakes a Ruin goes only inside an emptied Glade of its danger, where nobody has built one yet. The number is that of <see cref="Orders.OrderRejection.NeedsEmptiedGlade"/>.</summary>
+    NeedsEmptiedGlade = 792,
+
+    /// <summary>Only an answer in a Glade teaches how to build it. The number is that of <see cref="Orders.OrderRejection.NeedsGladeLesson"/>.</summary>
+    NeedsGladeLesson = 793,
+
     /// <summary>A technology the Side doesn't know opens it. The number is that of <see cref="Orders.OrderRejection.NeedsTechnology"/>.</summary>
     NeedsTechnology = 705,
 

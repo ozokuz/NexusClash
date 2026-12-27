@@ -17,6 +17,8 @@ public sealed record HandOut(BurdenRecord Burden, int Count, Whose To) : EventEf
 
     internal override IEnumerable<DefinitionId> Buildings => Burden.Becomes is DefinitionId building ? [building] : [];
 
+    internal override EventEffect Broken(int percent) => this with { Count = PartOf(Count, percent) };
+
     internal override void Apply(IEventHost host, ContestResult result) => host.HandOut(result, Burden, Count, To);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && (mode.Glades.Camp != null || Burden.Relic != null) && Burden.IsSane && Count >= 1 && System.Enum.IsDefined(To), owner);

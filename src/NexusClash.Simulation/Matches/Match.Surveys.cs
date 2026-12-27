@@ -227,7 +227,7 @@ public sealed partial class Match
             return;
         }
 
-        if (first.TurnEndsAt == 0 && ContentOf(glade).Choices.Any(choice => CheckChoice(glade, choice, first.Side) == OrderRejection.None && CanPayFromCart(first, choice)))
+        if (first.TurnEndsAt == 0 && ContentOf(glade).Choices.Any(choice => CheckChoice(glade, choice, first.Side) == OrderRejection.None && PartOf(glade, first, choice) != null))
         {
             SetSurvey(first with { TurnEndsAt = _tick + TicksOf(rules.TurnSeconds) });
         }
@@ -260,9 +260,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True when the cart of <paramref name="party"/> holds all that <paramref name="choice"/> costs.</summary>
-    internal bool CanPayFromCart(SurveyParty party, GladeChoiceRecord choice) => PriceOf(choice).All(price => price.Good == party.Good && price.Amount <= party.Load);
-
     private OrderRejection ChooseForSurvey(SideId side, GladeState glade, DefinitionId? id)
     {
         if (glade.IsOver || !glade.IsOpen || QueueAt(glade).Select(party => (SurveyParty?)party).FirstOrDefault() is not SurveyParty first || first.Side != side)
@@ -281,9 +278,17 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (!CanPayFromCart(first, choice))
+        if (PartOf(glade, first, choice) is not int part)
         {
             return OrderRejection.NotOnCart;
+        }
+
+        SetSurvey(first with { Load = first.Load - part });
+        GoHomeFromSurvey(_unitsById[first.Unit]);
+        if (choice.LeastShare > 0)
+        {
+            PutDown(glade, first, choice, part);
+            return OrderRejection.None;
         }
 
         foreach (GoodAmount price in PriceOf(choice))
@@ -291,8 +296,6 @@ public sealed partial class Match
             NoteUsedFromHand(price);
         }
 
-        SetSurvey(first with { Load = first.Load - PriceOf(choice).Sum(price => price.Amount) });
-        GoHomeFromSurvey(_unitsById[first.Unit]);
         AnswerGlade(glade, choice, side, partner: null);
         return OrderRejection.None;
     }

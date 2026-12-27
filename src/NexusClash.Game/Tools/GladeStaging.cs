@@ -62,11 +62,18 @@ internal static class GladeStaging
         ("hud_glade_lamps_lit", "lamp_road", "thicket", true, "raise"),
         ("hud_glade_giant", "old_shoulder", "thicket", true, "wash"),
         ("hud_glade_court", "empty_court", "thicket", true, null),
+        (LearnedShot, "weaver", "thicket", true, null),
     ];
+
+    /// <summary>A Choice and another way that crews have learned.</summary>
+    private const string LearnedShot = "hud_glade_learned";
+
+    /// <summary>What wakes Ruins and grows out of the Heart, side by side with the page of the build bar it is on.</summary>
+    private const string WokenShot = "hud_glade_woken";
 
     public const string CrustShot = "hud_glade_crust";
 
-    public static readonly string[] Shots = [ClosedShot, RockfallShot, RaceShot, OfferShot, GuestShot, CallShot, TurnShot, .. _staged.Select(each => each.Shot)];
+    public static readonly string[] Shots = [ClosedShot, RockfallShot, RaceShot, OfferShot, GuestShot, CallShot, TurnShot, WokenShot, .. _staged.Select(each => each.Shot)];
 
     public static void ChooseMatch(string shotId)
     {
@@ -87,6 +94,16 @@ internal static class GladeStaging
         {
             GladeView called = StageCall(match, isTurn: shotId == TurnShot);
             return called.Position.ToGodot();
+        }
+
+        if (shotId is LearnedShot or WokenShot)
+        {
+            match.Simulation!.StageTechnologies(SideId.Cyan, new("careful_hands"), new("tame_guardians"), new("waking_the_ruins"));
+        }
+
+        if (shotId == WokenShot)
+        {
+            return StageWoken(arena);
         }
 
         if (_staged.FirstOrDefault(each => each.Shot == shotId) is { Shot: not null } staged)
@@ -131,6 +148,23 @@ internal static class GladeStaging
         Choose(match, SideId.Orange, theirs, _gift);
         match.RunTicks(4 * TickRate.TicksPerSecond);
         return glade.Position.ToGodot();
+    }
+
+    /// <summary>The four buildings that wake Ruins, and a Thorn Hedge in front of them.</summary>
+    private static Vector3 StageWoken(ArenaBuildResult arena)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = match.GetHq(SideId.Cyan)!.GlobalPosition;
+        Vector3 spot = (hq + ((-hq with { Y = 0f }).Normalized() * 18f)).Round();
+        string[] ruins = ["ruin_well", "ruin_garden", "ruin_fort", "ruin_machine"];
+        for (int i = 0; i < ruins.Length; i++)
+        {
+            match.Simulation!.AddBuilding(SideId.Cyan, new DefinitionId(ruins[i]), (spot + new Vector3((i * 6f) - 9f, 0f, 0f)).ToNumerics());
+            match.Simulation.AddBuilding(SideId.Cyan, new DefinitionId("thicket_wall"), (spot + new Vector3((i * 4f) - 6f, 0f, 5f)).ToNumerics());
+        }
+
+        match.RunTicks(TickRate.TicksPerSecond);
+        return spot;
     }
 
     /// <summary>One more Glade, between the HQ of Cyan and the middle of the Map.</summary>
@@ -198,6 +232,10 @@ internal static class GladeStaging
     {
         nav.Hud!.EventCard.Refresh();
         nav.Hud.GladeCard.Refresh();
+        if (shotId == WokenShot)
+        {
+            nav.Hud.BuildBar.ShowPage(nav.Hud.BuildBar.Tabs.Count - 1);
+        }
     }
 
     /// <summary>The Glade with <paramref name="danger"/> closest to the HQ of <paramref name="side"/>.</summary>

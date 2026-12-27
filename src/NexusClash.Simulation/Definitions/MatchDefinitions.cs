@@ -264,6 +264,7 @@ public sealed partial class MatchDefinitions
             ValidateField(building);
             ValidatePower(building);
             ValidateWeather(building);
+            building.Thorns?.RequireSane($"building \"{building.Id}\"");
             ValidateAirSupply(building);
             ValidateCharging(building);
             ValidateCare(building);

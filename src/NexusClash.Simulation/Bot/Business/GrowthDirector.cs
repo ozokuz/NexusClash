@@ -321,7 +321,7 @@ internal sealed class GrowthDirector
             return null;
         }
 
-        CharterRecord charter = land.Charters[own.Charters];
+        CharterRecord charter = world.Match.CharterFor(world.Seat, land, own);
         Idea idea = new(IdeaKind.Charter, world.Seat, null, null, EntityId.None)
         {
             Goods = charter.Goods,
