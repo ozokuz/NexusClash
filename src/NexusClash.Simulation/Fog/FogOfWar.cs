@@ -39,10 +39,15 @@ public sealed partial class FogOfWar
     private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
     private VisibilityState[]? _scratch;
 
-    internal FogOfWar(Match match)
+    /// <summary>The Deposits that changed since the last <see cref="Refresh"/>; null without Fog of war.</summary>
+    private readonly DepositChanges? _changedDeposits;
+    private readonly List<DepositState> _seenDeposits = new();
+
+    internal FogOfWar(Match match, DepositField deposits)
     {
         _match = match;
         Enabled = match.Settings.FogOfWar;
+        _changedDeposits = Enabled ? deposits.Follow() : null;
         Vector2 size = match.Map?.Size ?? match.Settings.MapSize;
         (Width, Height, Origin) = SightStamp.GridFor(size);
         _index = new SightIndex(Origin, Width, Height);
@@ -148,10 +153,35 @@ public sealed partial class FogOfWar
             return;
         }
 
+        TakeChangedDeposits();
         foreach (TeamFog team in _teams)
         {
             RefreshTeam(team);
         }
+    }
+
+    /// <summary>Tells every Team's <see cref="TeamFog.Stale"/> which Deposits are not what the Team remembers any more.</summary>
+    private void TakeChangedDeposits()
+    {
+        if (_changedDeposits == null)
+        {
+            return;
+        }
+
+        foreach (TeamFog team in _teams)
+        {
+            if (_changedDeposits.HasStartedOver)
+            {
+                team.Stale.Clear();
+            }
+
+            foreach (DepositState deposit in _changedDeposits.Changed)
+            {
+                team.Stale.Set(deposit, _index.TileOf(deposit.Position), team.IsStale(deposit));
+            }
+        }
+
+        _changedDeposits.Clear();
     }
 
     /// <summary>
@@ -285,28 +315,29 @@ public sealed partial class FogOfWar
     /// </summary>
     private void RememberSeen(TeamFog team, SideId viewer)
     {
-        foreach (DepositState deposit in _match.Deposits)
+        // Gathers the sources, which tell where a Deposit could be seen at all.
+        TeamSources(viewer);
+        team.Stale.Find(_index, _match.SeesWithGuests(viewer), _seenDeposits);
+        foreach (DepositState deposit in _seenDeposits)
         {
-            if (team.TryGetLastSeenYield(deposit.Id, out int seen) && team.HasDiscoveredDeposit(deposit.Id)
-                && seen == (deposit.IsDepleted ? 0 : deposit.RemainingYield) && team.LastSeenYouthOf(deposit.Id) == deposit.Youth)
+            // One that somebody told the Team of in the meantime is no news. An empty one was found, or it would not be here.
+            if (team.IsStale(deposit))
             {
-                continue;
-            }
+                if (!(deposit.IsDepleted ? IsVisible(viewer, deposit.Position) : IsDepositVisible(viewer, deposit.Id)))
+                {
+                    continue;
+                }
 
-            if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))
-            {
                 if (!team.HasDiscoveredDeposit(deposit.Id))
                 {
                     _match.NoteFind(viewer, deposit);
                 }
 
-                team.NoteDeposit(deposit);
-            }
-            else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))
-            {
                 // A found Deposit seen empty is remembered empty, so its memory never shows the old yield again.
                 team.NoteDeposit(deposit);
             }
+
+            team.Stale.Set(deposit, _index.TileOf(deposit.Position), isStale: false);
         }
 
         // A found building gone from the match stays remembered until the Team sees its spot empty.

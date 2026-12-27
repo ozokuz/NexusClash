@@ -70,6 +70,7 @@ public sealed partial class Match
         _weather = CreateWeather();
         _moods = CreateMoods();
         _cover = CreateCover();
+        _coverChanges = _cover == null ? null : _deposits.Follow();
         _roads = CreateRoads();
         _fleet = CreateFleet();
         _offers = CreateOffers();
@@ -94,7 +95,7 @@ public sealed partial class Match
 
         UpdateWorths();
 
-        Fog = new FogOfWar(this);
+        Fog = new FogOfWar(this, _deposits);
         Fog.DiscoverKnownEnemyHqs();
         if (settings.Map != null)
         {

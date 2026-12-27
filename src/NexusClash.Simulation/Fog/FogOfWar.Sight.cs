@@ -198,20 +198,24 @@ public sealed partial class FogOfWar
 
     /// <summary>
     /// Until the result is disposed, what a Team sees with is gathered once for all sight questions about it in a row. Nothing may
-    /// move, appear or die before then.
+    /// move, appear or die before then. Within another such scope it changes nothing.
     /// </summary>
     internal StillScope WhileNothingMoves()
     {
+        bool wasStill = _isStill;
         _isStill = true;
-        return new StillScope(this);
+        return new StillScope(this, wasStill);
     }
 
-    internal readonly ref struct StillScope(FogOfWar fog)
+    internal readonly ref struct StillScope(FogOfWar fog, bool wasStill)
     {
         public void Dispose()
         {
-            fog._isStill = false;
-            fog._gatheredTeam = null;
+            if (!wasStill)
+            {
+                fog._isStill = false;
+                fog._gatheredTeam = null;
+            }
         }
     }
 

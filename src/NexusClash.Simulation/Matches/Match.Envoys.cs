@@ -268,6 +268,13 @@ public sealed partial class Match
     /// <summary>True when somebody on <paramref name="viewer"/>'s Team has a guide, and <paramref name="place"/> is near a settlement.</summary>
     private bool IsSeenByGuide(SideId viewer, Vector3 place)
     {
+        float range = GuideRangeOf(viewer);
+        return range > 0f && _peoples.Exists(people => UnitMover.FlatDistance(place, PlaceOf(people)) <= range);
+    }
+
+    /// <summary>How far round each people its guides see for <paramref name="viewer"/>'s Team; 0 without one.</summary>
+    private float GuideRangeOf(SideId viewer)
+    {
         float range = 0f;
         foreach (PeopleState people in _peoples)
         {
@@ -277,7 +284,7 @@ public sealed partial class Match
             }
         }
 
-        return range > 0f && _peoples.Exists(people => UnitMover.FlatDistance(place, PlaceOf(people)) <= range);
+        return range;
     }
 
     /// <summary><paramref name="attacker"/> hit <paramref name="victim"/>: the friends of that one have no envoy of the attacker any more.</summary>
