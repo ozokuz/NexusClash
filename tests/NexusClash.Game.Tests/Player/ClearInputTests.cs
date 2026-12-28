@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -108,6 +109,55 @@ public sealed class ClearInputTests
         AssertThat(_input.HandleHotkey(GameActions.PutBack, addHeld: false, _match)).IsTrue();
         AssertThat(_input.IsClearing).IsFalse();
         AssertThat(_input.HandleHotkey(GameActions.PutBack, addHeld: false, _match)).IsFalse();
+    }
+
+    /// <summary>A stroke with a bend and back over itself takes what the brush went over. What was ordered stays marked with nobody selected, and no longer once the Order ends.</summary>
+    [TestCase]
+    public void ABrushPaintsWhatIsClearedAndThatStaysMarkedWhileItIsOrdered()
+    {
+        Unit worker = _match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild);
+        _input.Selection.SelectSingleUnit(worker);
+        AssertThat(_input.HandleHotkey(GameActions.SwitchBrush, addHeld: false, _match)).IsFalse();
+        _input.ToggleClearing();
+        AssertThat(_input.HandleHotkey(GameActions.SwitchBrush, addHeld: false, _match)).IsTrue();
+        float before = _input.BrushRadius;
+        AssertThat(_input.HandleHotkey(GameActions.LargerBrush, addHeld: false, _match)).IsTrue();
+        AssertThat(_input.BrushRadius).IsGreater(before);
+
+        Vector3 wood = NearestKnownPiece().Position.ToGodot();
+        Camera3D camera = LookAt(wood, turnedBy: 0f);
+        Vector2 middle = camera.UnprojectPosition(wood);
+        _input.PressToClear(middle);
+        for (int i = 0; i <= 90; i++)
+        {
+            _input.MoveClearingTo(middle + (i <= 30 ? new Vector2(6f * i, 0f) : i <= 60 ? new Vector2(180f, 6f * (i - 30)) : new Vector2(180f, 6f * (90 - i))));
+        }
+
+        _overlay.Draw();
+        ClearArea area = _input.ClearDraft!.Area!.Value;
+        EntityId[] known = [.. View.Deposits.Where(deposit => deposit.Fill != null && !deposit.IsDepleted && area.Stroke!.Contains(deposit.Position)).Select(deposit => deposit.Id).Order()];
+        AssertThat(known.Length).IsGreater(1);
+        AssertThat(known).Contains(NearestKnownPiece().Id);
+        AssertThat(area.Stroke!.Corners.Count).IsBetween(4, 8);
+        AssertThat(_overlay.Marked.Order().ToArray()).IsEqual(known);
+        AssertThat(_input.ClearHint()).Contains("you know of");
+
+        _input.ReleaseToClear(middle + new Vector2(180f, 0f), queued: true);
+        AssertThat(_input.IsClearing).IsTrue();
+        _input.StopClearing();
+        _input.Selection.Clear();
+        _match.RunTicks(2);
+        _overlay.Draw();
+        AssertThat(_overlay.Marked.Count).IsEqual(0);
+        AssertThat(_overlay.Ordered.Order().ToArray()).IsEqual(known);
+        AssertThat(_match.TryGetDeposit(known[0], out Deposit? marked) && marked.Mark != null).IsTrue();
+
+        _match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker.Id], _match.PlayerHq!.GlobalPosition.ToNumerics() + new System.Numerics.Vector3(0f, 0f, 8f), 1f, 0.5f));
+        _match.RunTicks(2);
+        _overlay.Draw();
+        AssertThat(_overlay.Ordered.Count).IsEqual(0);
+        AssertThat(marked!.Mark).IsNull();
+        AssertThat(_refusals).IsEmpty();
     }
 
     [TestCase]

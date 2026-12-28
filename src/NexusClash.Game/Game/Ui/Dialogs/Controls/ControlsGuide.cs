@@ -64,6 +64,8 @@ public static class ControlsGuide
                 new("Assign to Station", FixedInputs.RightClick),
                 new("Build / resume a Construction site", FixedInputs.RightClick),
                 new("Clear trees or rocks: then click one, or drag", Of(GameActions.ClearGround)),
+                new("Clear them with a brush, or an area again", Of(GameActions.SwitchBrush)),
+                new("Smaller or larger brush", Of(GameActions.SmallerBrush), Of(GameActions.LargerBrush)),
                 new("Clear them after the current order", add, FixedInputs.LeftClick),
                 new("Pull a Cart", FixedInputs.RightClick),
                 new("Deliver Cargo (once), or carry Goods in Long Combined", other, FixedInputs.RightClick)),

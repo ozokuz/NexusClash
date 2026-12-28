@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Hud.Market;
@@ -10,7 +11,13 @@ namespace NexusClash.World.Clearing;
 /// <summary>The words for what Workers would clear away. All of it counts only what the player knows of.</summary>
 public static class ClearingText
 {
-    public const string HowTo = "Click a tree or a rock to clear it, or drag over an area";
+    public const string StrokeIsFull = "This stroke gets no longer";
+
+    public static string HowTo => KeyText.Fill($"Click a tree or a rock to clear it, or drag over an area\n{KeyText.Of(GameActions.SwitchBrush)} for a brush");
+
+    public static string HowToPaint => KeyText.Fill(
+        $"Hold the left button and paint over trees or rocks\n{KeyText.Of(GameActions.SmallerBrush)} {KeyText.Of(GameActions.LargerBrush)} for its size, {KeyText.Of(GameActions.SwitchBrush)} for an area");
+
     public const string GoesOn = "Workers go on as they discover more in it";
 
     /// <summary>"14 trees", "3 trees and 1 rock".</summary>
@@ -22,7 +29,7 @@ public static class ClearingText
     public static string OfPiece(ClearingPreview clearing, MatchConfig config, int workers) =>
         $"Left-click to clear {Pieces(clearing, config)}: {Time(clearing, workers)}";
 
-    /// <summary>What a dragged area says. More may fall than it counts, so it says that too.</summary>
+    /// <summary>What an area or a stroke says. More may fall than it counts, so it says that too.</summary>
     public static string OfArea(ClearingPreview clearing, MatchConfig config, int workers) => clearing.Pieces.Count == 0
         ? "Nothing known to clear here"
         : $"Clear {Pieces(clearing, config)} you know of: about {Time(clearing, workers)}\n{GoesOn}";

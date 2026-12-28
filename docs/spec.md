@@ -93,7 +93,7 @@ High ground matters in three ways:
 
 - Nothing sees up a Cliff to the level above.
 - A shot fired up a Cliff misses 30% of the time.
-- A Combat unit or defence building that shoots down from High ground is revealed to the target's Team for 2 s.
+- A Combat unit or defence building that shoots down from High ground is revealed to the target's Team for 2 s. So is one that fires from where woods or rock hide it.
 
 ## Gathering and construction
 
