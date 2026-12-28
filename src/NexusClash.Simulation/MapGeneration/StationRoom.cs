@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using System.Numerics;
 
@@ -15,16 +16,32 @@ internal static class StationRoom
     /// <summary>How far inside its reach a Station is looked for, in metres: the Bot's farthest site ring.</summary>
     private const float ReachMargin = 2f;
 
-    public static bool Exists(
-        MapTerrain terrain,
-        MapGenerationRules rules,
-        IReadOnlyList<Vector3> cluster,
-        IReadOnlyList<Vector3> allDeposits,
-        Func<int, bool> reachable)
+    public static bool Exists(MapTerrain terrain, MapGenerationRules rules, IReadOnlyList<Vector3> cluster, IReadOnlyList<Vector3> allDeposits, Func<int, bool> reachable) =>
+        Sites(terrain, rules, cluster, allDeposits, reachable).Any();
+
+    /// <summary>The site nearest to the Deposits of <paramref name="cluster"/>, all of them taken together; null when there is none.</summary>
+    public static Vector3? Nearest(MapTerrain terrain, MapGenerationRules rules, IReadOnlyList<Vector3> cluster, IReadOnlyList<Vector3> allDeposits, Func<int, bool> reachable)
+    {
+        Vector3? nearest = null;
+        float least = float.MaxValue;
+        foreach (Vector3 site in Sites(terrain, rules, cluster, allDeposits, reachable))
+        {
+            float sum = cluster.Sum(deposit => Horizontal(site, deposit));
+            if (sum < least)
+            {
+                nearest = site;
+                least = sum;
+            }
+        }
+
+        return nearest;
+    }
+
+    private static IEnumerable<Vector3> Sites(MapTerrain terrain, MapGenerationRules rules, IReadOnlyList<Vector3> cluster, IReadOnlyList<Vector3> allDeposits, Func<int, bool> reachable)
     {
         if (cluster.Count == 0)
         {
-            return false;
+            yield break;
         }
 
         int level = terrain.LevelAt(cluster[0]);
@@ -55,13 +72,11 @@ internal static class StationRoom
                         && reachable(cell)
                         && Fits(terrain, rules, centre, halfX, halfZ, allDeposits))
                     {
-                        return true;
+                        yield return centre;
                     }
                 }
             }
         }
-
-        return false;
     }
 
     /// <summary>
@@ -74,6 +89,10 @@ internal static class StationRoom
         float margin = MapTerrain.AgentRadius;
         return terrain.IsLevelArea(deposit, half + margin, half + margin) && !terrain.IsNearRamp(deposit, half, half, rules.RampBuildClearance);
     }
+
+    /// <summary>Whether a Resource Station fits centred on <paramref name="centre"/>, whoever owns the ground.</summary>
+    public static bool Fits(MapTerrain terrain, MapGenerationRules rules, Vector3 centre, IReadOnlyList<Vector3> deposits) =>
+        Fits(terrain, rules, centre, rules.StationFootprint.X * 0.5f, rules.StationFootprint.Y * 0.5f, deposits);
 
     private static bool Fits(MapTerrain terrain, MapGenerationRules rules, Vector3 centre, float halfX, float halfZ, IReadOnlyList<Vector3> deposits)
     {

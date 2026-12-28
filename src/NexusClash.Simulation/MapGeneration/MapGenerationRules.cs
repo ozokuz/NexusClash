@@ -108,6 +108,12 @@ public sealed record MapGenerationRules
     /// <summary>The room in the middle of the Map that whatever else is kept free must leave; null when nothing stands there.</summary>
     public MiddleRoomRules? MiddleRoom { get; init; }
 
+    /// <summary>What covers Maps between everything else, that of the Environment; null for open country.</summary>
+    public FillRecord? Fill { get; init; }
+
+    /// <summary>How a <see cref="Fill"/> is laid.</summary>
+    public required FillLayoutRules FillLayout { get; init; }
+
     // ---- Clusters ----
 
     /// <summary>Starter Clusters sit this far from their HQ by ground path, in metres.</summary>
@@ -344,6 +350,11 @@ public sealed record MapGenerationRules
         if (Reserved.Any(places => !places.IsSound) || ClosedRamp is { IsSound: false })
         {
             return "The places to keep free have a number that makes no sense.";
+        }
+
+        if (Fill != null && !FillLayout.IsSound)
+        {
+            return "The tuning of what covers a Map is incomplete.";
         }
 
         return string.Empty;

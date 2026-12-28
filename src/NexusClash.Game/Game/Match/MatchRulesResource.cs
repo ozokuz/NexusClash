@@ -6,6 +6,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
@@ -26,6 +27,9 @@ public sealed partial class MatchRulesResource : Resource
 
     /// <summary>The Environments, the default one first; null takes the shipped ones.</summary>
     [Export] public EnvironmentCatalogResource? EnvironmentCatalog { get; set; }
+
+    /// <summary>What will cover the worlds once it is listed there; only a developer's switch lists it so far (<see cref="FillSwitch"/>).</summary>
+    [Export] public UnlistedFillDefinition[] UnlistedFills { get; set; } = [];
 
     [Export] public MapGenerationDefinition? MapGeneration { get; set; }
 

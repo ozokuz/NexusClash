@@ -16,6 +16,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>Saved in Map presets, so it never changes.</summary>
     [Export] public string Id { get; set; } = string.Empty;
 
+    /// <summary>What Match setup calls it, such as "Woods".</summary>
+    [Export] public string DisplayName { get; set; } = string.Empty;
+
     /// <summary>What its pieces look like. Each takes one of these; without any they look like the Deposits of <see cref="Good"/>, as large as their footprint.</summary>
     [Export] public FillModelDefinition[] Models { get; set; } = [];
 
@@ -34,6 +37,9 @@ public sealed partial class FillDefinition : Resource
 
     /// <summary>True when Stations send Workers to it.</summary>
     [Export] public bool IsGathered { get; set; }
+
+    /// <summary>True when it takes the place of the Clusters of its Good. Match setup then hides their setting.</summary>
+    [Export] public bool ReplacesClusters { get; set; }
 
     /// <summary>Whether a removed piece comes back.</summary>
     [Export] public FillReturn Returns { get; set; }
@@ -65,6 +71,7 @@ public sealed partial class FillDefinition : Resource
         Dense = AmountOf(Dense, nameof(Dense)),
         SecondsToRemove = SecondsToRemove,
         IsGathered = IsGathered,
+        ReplacesClusters = ReplacesClusters,
         Returns = Returns,
         Covers = CoverDefinition.ToRecords(Covers),
         Height = Height,

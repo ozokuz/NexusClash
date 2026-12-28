@@ -26,6 +26,9 @@ public sealed partial class MapPresetDefinition : Resource
     [Export(PropertyHint.Range, "0,1,0.01")] public float ClusterSpread { get; set; }
     [Export] public bool PreferHighGround { get; set; }
 
+    /// <summary>How dense the fill is in a world with one.</summary>
+    [Export] public FillDensity FillDensity { get; set; } = FillDensity.Dense;
+
     public MapPreset ToPreset() => new(Name, new MapSettings(Shape, Width, Depth)
     {
         ElevationLevels = ElevationLevels,
@@ -36,5 +39,6 @@ public sealed partial class MapPresetDefinition : Resource
         StarterClustersPerSide = StarterClustersPerSide,
         ClusterSpread = ClusterSpread,
         PreferHighGround = PreferHighGround,
+        FillDensity = FillDensity,
     }, IsBuiltIn: true);
 }

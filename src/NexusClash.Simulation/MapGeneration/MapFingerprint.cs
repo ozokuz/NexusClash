@@ -88,6 +88,17 @@ internal static class MapFingerprint
             Add(ref hash, (int)place.Size.X);
         }
 
+        // A Map without a fill keeps the fingerprint it had before there were any.
+        if (map.Fill is GeneratedFill fill)
+        {
+            Add(ref hash, (int)fill.Density);
+            Add(ref hash, fill.Pieces.Count);
+            foreach (Vector3 piece in fill.Pieces)
+            {
+                Add(ref hash, piece);
+            }
+        }
+
         return hash.ToString("X16");
     }
 

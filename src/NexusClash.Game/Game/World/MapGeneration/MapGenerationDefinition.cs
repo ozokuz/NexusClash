@@ -83,6 +83,9 @@ public sealed partial class MapGenerationDefinition : Resource
     [Export] public int HqRingPerMille { get; set; }
     [Export] public int MiddleRoomPerMille { get; set; }
 
+    /// <summary>How the fill of a world is laid between everything else.</summary>
+    [Export] public FillLayoutDefinition? FillLayout { get; set; }
+
     /// <summary>The Obstacle footprints (X × height × Z, in metres) the generator draws from.</summary>
     [Export] public Vector3[] ObstacleShapes { get; set; } = [];
 
@@ -162,6 +165,7 @@ public sealed partial class MapGenerationDefinition : Resource
             HqRingAtPerMille = HqRingAtPerMille,
             HqRingPerMille = HqRingPerMille,
             MiddleRoomPerMille = MiddleRoomPerMille,
+            FillLayout = (FillLayout ?? new FillLayoutDefinition()).ToRecord(),
             ObstacleShapes = Array.AsReadOnly(ObstacleShapes.Select(shape => shape.ToNumerics()).ToArray()),
             HqFootprint = System.Numerics.Vector2.Zero,
             InteractionReach = 0f,

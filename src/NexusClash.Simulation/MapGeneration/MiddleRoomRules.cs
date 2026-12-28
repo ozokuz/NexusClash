@@ -17,15 +17,9 @@ public sealed record MiddleRoomRules(int Cells, int ClearCells)
             return true;
         }
 
-        NavFootprint[] taken =
-        [
-            .. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)),
-            .. draft.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new NavFootprint(deposit, draft.Rules.DepositFootprint)),
-            .. draft.Reserved.Select(place => place.Footprint),
-        ];
         MapTerrain terrain = draft.Terrain;
         Vector2 middle = terrain.Origin + (new Vector2(terrain.CellsX, terrain.CellsZ) * MapTerrain.CellSize * 0.5f);
-        if (Exchange.FindSpot(terrain, draft.Obstacles, room, draft.Rules.RampBuildClearance, taken) is Vector3 spot
+        if (room.FindSpot(draft) is Vector3 spot
             && Vector2.Distance(new Vector2(spot.X, spot.Z), middle) * 1000f <= terrain.CellsX * MapTerrain.CellSize * draft.Rules.MiddleRoomPerMille)
         {
             return true;
@@ -33,5 +27,17 @@ public sealed record MiddleRoomRules(int Cells, int ClearCells)
 
         failure = "There is no room near the middle of the Map.";
         return false;
+    }
+
+    /// <summary>Where it will stand on the Map of <paramref name="draft"/>: the match looks for the same spot; null where none has room.</summary>
+    internal Vector3? FindSpot(MapDraft draft)
+    {
+        NavFootprint[] taken =
+        [
+            .. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)),
+            .. draft.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new NavFootprint(deposit, draft.Rules.DepositFootprint)),
+            .. draft.Reserved.Select(place => place.Footprint),
+        ];
+        return Exchange.FindSpot(draft.Terrain, draft.Obstacles, this, draft.Rules.RampBuildClearance, taken);
     }
 }

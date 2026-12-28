@@ -455,6 +455,15 @@ public sealed partial class Match
                 CreateDeposit(cluster.Good, position, yield);
             }
         }
+
+        if (map.Fill is GeneratedFill laid)
+        {
+            FillRecord fill = Environment.FindFill(laid.Fill) ?? throw new ArgumentException($"The Map has fill \"{laid.Fill}\", which Environment \"{Environment.Id}\" doesn't.");
+            foreach (Vector3 position in laid.Pieces)
+            {
+                CreateFill(fill, position, laid.Density);
+            }
+        }
     }
 
     private DepositState CreateDeposit(DefinitionId good, Vector3 position, int yield)

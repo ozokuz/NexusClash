@@ -420,14 +420,15 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A point a spawned Unit must reach: the Map's centre, else in front of its Side's HQ.</summary>
-    private bool TryGetReachabilityReference(SideId side, out Vector3 reference)
-    {
-        if (TrySampleNavMesh(Vector3.Zero, 8f, out reference))
-        {
-            return true;
-        }
+    /// <summary>
+    /// A point a spawned Unit must reach: the Map's centre, else in front of its Side's HQ. On a Map with a fill, where closed woods may lie over the centre, the HQ comes first.
+    /// </summary>
+    private bool TryGetReachabilityReference(SideId side, out Vector3 reference) => Settings.Map?.Fill == null
+        ? TrySampleNavMesh(Vector3.Zero, 8f, out reference) || TryGetPointAtHq(side, out reference)
+        : TryGetPointAtHq(side, out reference) || TrySampleNavMesh(Vector3.Zero, 8f, out reference);
 
+    private bool TryGetPointAtHq(SideId side, out Vector3 reference)
+    {
         foreach (BuildingState hq in _buildings)
         {
             if (hq.Side != side || !hq.IsAlive || !IsHq(hq))
@@ -447,6 +448,12 @@ public sealed partial class Match
 
     private bool IsPathComplete(Vector3 from, Vector3 to)
     {
+        // In closed woods most spots lie in a hole of their own, and a search would go through all the ground there is before it said so.
+        if (Settings.Map?.Fill != null && Pathfinder.IslandAt(from) is int island && Pathfinder.IslandAt(to) is int other && island != 0 && other != 0 && island != other)
+        {
+            return false;
+        }
+
         Vector3[] path = FindPath(from, to);
         return path.Length > 0 && UnitMover.FlatDistance(path[^1], to) <= Definitions.Rules.PathEndpointTolerance;
     }

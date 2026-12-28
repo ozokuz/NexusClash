@@ -29,6 +29,9 @@ public sealed record FillRecord
     /// <summary>True when Stations send Workers to it. Else nobody takes from it unless told to.</summary>
     public bool IsGathered { get; init; }
 
+    /// <summary>True when Maps with it have no Clusters of its <see cref="Good"/>, however many the Map settings ask for.</summary>
+    public bool ReplacesClusters { get; init; }
+
     /// <summary>Whether a piece comes back once it is removed.</summary>
     public FillReturn Returns { get; init; }
 

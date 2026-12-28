@@ -23,7 +23,8 @@ public sealed class GeneratedMap
         FairnessReport? fairness = null,
         IReadOnlyList<GeneratedObstacle>? obstacles = null,
         IReadOnlyList<Vector3>? extraHqs = null,
-        IReadOnlyList<ReservedPlace>? reserved = null)
+        IReadOnlyList<ReservedPlace>? reserved = null,
+        GeneratedFill? fill = null)
     {
         Settings = settings;
         Seed = seed;
@@ -36,6 +37,7 @@ public sealed class GeneratedMap
         ExtraHqs = extraHqs ?? System.Array.Empty<Vector3>();
         Reserved = reserved ?? System.Array.Empty<ReservedPlace>();
         Fairness = fairness;
+        Fill = fill;
         Fingerprint = MapFingerprint.Compute(this);
     }
 
@@ -52,8 +54,13 @@ public sealed class GeneratedMap
         ExtraHqs = whole.ExtraHqs;
         Reserved = whole.Reserved;
         Fairness = whole.Fairness;
+        Fill = whole.Fill;
         Fingerprint = whole.Fingerprint;
     }
+
+    /// <summary>This Map with <paramref name="fill"/> on it.</summary>
+    internal GeneratedMap With(GeneratedFill fill) =>
+        new(Settings, Seed, Attempt, Terrain, PlayerHq, OrangeHq, Clusters, Fairness, Obstacles, ExtraHqs, Reserved, fill);
 
     /// <summary>What <see cref="Without"/> gave last, as a match and its views ask for the same again and again.</summary>
     private volatile Opened? _lastOpened;
@@ -108,7 +115,10 @@ public sealed class GeneratedMap
     /// <summary>The fairness measurements the Map passed, or null for an authored map.</summary>
     public FairnessReport? Fairness { get; }
 
-    /// <summary>A hex hash of the settings, terrain, Obstacles, HQs, Clusters and the places kept free.</summary>
+    /// <summary>What covers it between everything else; null for open country.</summary>
+    public GeneratedFill? Fill { get; }
+
+    /// <summary>A hex hash of the settings, terrain, Obstacles, HQs, Clusters, the places kept free and what covers it.</summary>
     public string Fingerprint { get; }
 
     /// <summary>Width (X) and Depth (Z) of the Map's bounds in metres, centred on the origin.</summary>

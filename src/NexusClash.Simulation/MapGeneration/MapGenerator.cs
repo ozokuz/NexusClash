@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading.Tasks;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -110,33 +111,23 @@ public static class MapGenerator
         }
 
         MapFailure lastFailure = MapFailure.None;
-        (GeneratedMap Map, PlaceShortage Shortage)? best = null;
 
         // A try that finds no room for closed places ends early, so half as many again cost little.
         int budget = SimMath.Max(1, rules.Reserved.Any(places => places.IsClosed) ? rules.RetryBudget * 3 / 2 : rules.RetryBudget);
         List<Attempt> tries = [];
-        for (int attempt = 0; attempt < budget; attempt++)
+
+        // A Map on which no fill is fair to everybody is as good as one that failed, and the next best takes its place.
+        (GeneratedMap Map, PlaceShortage Shortage)? best = ChooseBest();
+        for (int maps = 1; rules.Fill is FillRecord fill && best is { } bare; maps++)
         {
-            if (attempt == tries.Count)
+            if (FillPlacement.TryLay(tries[bare.Map.Attempt].Draft!, fill, seed, bare.Map.Attempt, out lastFailure) is GeneratedFill laid)
             {
-                // The first one is often good enough. After it several are made at once, and still judged one after the other, so how many a machine makes changes no Map.
-                var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(triesAtOnce, budget - attempt)];
-                Parallel.For(0, more.Length, i => more[i] = TryAttempt(settings, seed, attempt + i, budget, rules, isLastResort));
-                tries.AddRange(more);
-            }
-
-            (GeneratedMap? map, PlaceShortage shortage, lastFailure) = tries[attempt];
-            if (map != null && (best == null || shortage < best.Value.Shortage))
-            {
-                best = (map, shortage);
-            }
-
-            // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are. Closed places are worth a few tries more, and those that matter most three quarters of them.
-            if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Closed && attempt + 1 >= rules.ClosedTries)
-                || (found.Shortage == PlaceShortage.FirstClosed && (attempt + 1) * 4 >= budget * 3) || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= rules.RetryBudget)))
-            {
+                best = (bare.Map.With(laid), bare.Shortage);
                 break;
             }
+
+            tries[bare.Map.Attempt] = new Attempt(null, PlaceShortage.None, lastFailure);
+            best = maps < rules.FillLayout.MostMaps ? ChooseBest() : null;
         }
 
         if (best is null or { Shortage: PlaceShortage.All } && rules.Reserved.Any(places => places.IsClosed))
@@ -155,10 +146,40 @@ public static class MapGenerator
         }
 
         return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);
+
+        (GeneratedMap Map, PlaceShortage Shortage)? ChooseBest()
+        {
+            (GeneratedMap Map, PlaceShortage Shortage)? best = null;
+            for (int attempt = 0; attempt < budget; attempt++)
+            {
+                if (attempt == tries.Count)
+                {
+                    // The first one is often good enough. After it several are made at once, and still judged one after the other, so how many a machine makes changes no Map.
+                    var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(triesAtOnce, budget - attempt)];
+                    Parallel.For(0, more.Length, i => more[i] = TryAttempt(settings, seed, attempt + i, budget, rules, isLastResort));
+                    tries.AddRange(more);
+                }
+
+                (GeneratedMap? map, PlaceShortage shortage, lastFailure, _) = tries[attempt];
+                if (map != null && (best == null || shortage < best.Value.Shortage))
+                {
+                    best = (map, shortage);
+                }
+
+                // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are. Closed places are worth a few tries more, and those that matter most three quarters of them.
+                if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Closed && attempt + 1 >= rules.ClosedTries)
+                    || (found.Shortage == PlaceShortage.FirstClosed && (attempt + 1) * 4 >= budget * 3) || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= rules.RetryBudget)))
+                {
+                    break;
+                }
+            }
+
+            return best;
+        }
     }
 
     /// <summary>What one try made: a Map and how far it falls short of its places, or why there is none.</summary>
-    private readonly record struct Attempt(GeneratedMap? Map, PlaceShortage Shortage, MapFailure Failure);
+    private readonly record struct Attempt(GeneratedMap? Map, PlaceShortage Shortage, MapFailure Failure, MapDraft? Draft = null);
 
     private static Attempt TryAttempt(MapSettings settings, int seed, int attempt, int budget, MapGenerationRules rules, bool isLastResort)
     {
@@ -201,7 +222,7 @@ public static class MapGenerator
             draft.Obstacles,
             draft.Sides.Skip(2).Select(draft.HqPosition).ToArray(),
             [.. draft.Reserved]);
-        return new Attempt(map, draft.Shortage, MapFailure.None);
+        return new Attempt(map, draft.Shortage, MapFailure.None, rules.Fill == null ? null : draft);
     }
 
     private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out MapFailure failure)
@@ -241,7 +262,7 @@ public static class MapGenerator
 
         foreach (ClusterCount clusters in settings.Clusters)
         {
-            if (clusters.Count > 0 && !rules.RawResources.Any(resource => resource.Good == clusters.Good))
+            if (clusters.Count > 0 && !(rules.Fill is { ReplacesClusters: true } fill && fill.Good == clusters.Good) && !rules.RawResources.Any(resource => resource.Good == clusters.Good))
             {
                 failure = $"The Map settings ask for Clusters of \"{clusters.Good}\", which is not a Raw resource.";
                 return false;

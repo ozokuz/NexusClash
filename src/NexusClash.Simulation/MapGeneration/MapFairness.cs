@@ -188,7 +188,7 @@ public static class MapFairness
     }
 
     /// <summary>True when the smallest of <paramref name="values"/> falls short of the largest by at most <paramref name="tolerance"/> of it.</summary>
-    private static bool WithinShare(List<float> values, float tolerance)
+    internal static bool WithinShare(List<float> values, float tolerance)
     {
         float larger = 0f;
         float smaller = float.PositiveInfinity;
@@ -259,7 +259,8 @@ public static class MapFairness
         return nearest;
     }
 
-    private static int CountBuildableCells(MapDraft draft, SideId side, GroundDistanceField field)
+    /// <param name="isOpen">Which cells count besides, when something else stands on the Map.</param>
+    internal static int CountBuildableCells(MapDraft draft, SideId side, GroundDistanceField field, Func<int, bool>? isOpen = null)
     {
         MapTerrain terrain = draft.Terrain;
         int radiusCost = (int)(draft.Rules.BuildableAreaRadius * GroundDistanceField.StraightCost);
@@ -276,7 +277,7 @@ public static class MapFairness
         for (int i = 0; i < terrain.CellCount; i++)
         {
             int cost = field.CostAt(i);
-            if (cost > radiusCost || terrain.FlatDistanceMeters(i) < draft.Rules.BuildableEdgeClearance)
+            if (cost > radiusCost || isOpen?.Invoke(i) == false || terrain.FlatDistanceMeters(i) < draft.Rules.BuildableEdgeClearance)
             {
                 continue;
             }

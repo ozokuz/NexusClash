@@ -10809,7 +10809,8 @@
     "Clusters": [{ "Good": "wood", "Count": 12 }, { "Good": "ore", "Count": 12 }, { "Good": "crystal", "Count": 6 }],
     "StarterClustersPerSide": 2,
     "ClusterSpread": 0.5,
-    "PreferHighGround": false
+    "PreferHighGround": false,
+    "FillDensity": "Dense"
   },
   "MapRules": {
     "RetryBudget": 16,
@@ -10835,6 +10836,32 @@
     "MinFourSideMapSide": 96,
     "MinFourSideOutlinedMapSide": 104,
     "EnemyHqDistanceTolerance": 0.3,
+    "FillLayout": {
+      "HqClearing": 13,
+      "HqClearingSpread": 3,
+      "DepositClearing": 2.5,
+      "StationClearing": 1.5,
+      "PlaceClearing": 1.5,
+      "RampClearing": 3,
+      "WayWidthMin": 5,
+      "WayWidthMax": 7,
+      "WayApart": 10,
+      "MostDetourPercent": 150,
+      "PathWidth": 3,
+      "SmallMeadow": 6,
+      "LargeMeadow": 11,
+      "CellsPerMeadow": 9000,
+      "FeatureSize": 10,
+      "ThinPercent": 18,
+      "LeastPocketCells": 40,
+      "EdgeInset": 3,
+      "FirstWood": 8,
+      "FirstWoodPieces": 20,
+      "FirstWoodTolerance": 0.15,
+      "Draws": 3,
+      "TriesPerDraw": 5,
+      "MostMaps": 8
+    },
     "StarterClusterMinDistance": 10,
     "StarterClusterMaxDistance": 24,
     "ClusterSpacing": 11,
@@ -10890,5 +10917,110 @@
     "HqRingAtPerMille": 900,
     "HqRingPerMille": 140,
     "MiddleRoomPerMille": 240
-  }
+  },
+  "UnlistedFills": [
+    {
+      "Environment": "forest_world",
+      "Fill": {
+        "Id": "trees",
+        "Good": "wood",
+        "FootprintCells": 3,
+        "Light": { "SharePercent": 30, "Amount": 40 },
+        "Medium": { "SharePercent": 45, "Amount": 30 },
+        "Dense": { "SharePercent": 60, "Amount": 30 },
+        "SecondsToRemove": 24,
+        "IsGathered": true,
+        "ReplacesClusters": true,
+        "Returns": "GrowsBack",
+        "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+        "Height": 5,
+        "BlocksSight": true,
+        "SightDepth": 4
+      }
+    },
+    {
+      "Environment": "forest_world",
+      "Mode": "short_economy",
+      "Fill": {
+        "Id": "trees",
+        "Good": "wood",
+        "FootprintCells": 3,
+        "Light": { "SharePercent": 30, "Amount": 40 },
+        "Medium": { "SharePercent": 45, "Amount": 30 },
+        "Dense": { "SharePercent": 60, "Amount": 30 },
+        "SecondsToRemove": 24,
+        "IsGathered": true,
+        "ReplacesClusters": true,
+        "Returns": "GrowsBack",
+        "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+        "Height": 5,
+        "BlocksSight": true,
+        "SightDepth": 4
+      }
+    },
+    {
+      "Environment": "forest_world",
+      "Mode": "long_combined",
+      "Fill": {
+        "Id": "trees",
+        "Good": "wood",
+        "FootprintCells": 3,
+        "Light": { "SharePercent": 30, "Amount": 40 },
+        "Medium": { "SharePercent": 45, "Amount": 30 },
+        "Dense": { "SharePercent": 60, "Amount": 30 },
+        "SecondsToRemove": 24,
+        "IsGathered": true,
+        "ReplacesClusters": true,
+        "Returns": "GrowsBack",
+        "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+        "Height": 5,
+        "BlocksSight": true,
+        "SightDepth": 4
+      }
+    },
+    {
+      "Environment": "mineral_planet",
+      "Fill": {
+        "Id": "rocks",
+        "Good": "ore",
+        "FootprintCells": 3,
+        "Light": { "SharePercent": 25, "Amount": 5 },
+        "Medium": { "SharePercent": 32, "Amount": 4 },
+        "Dense": { "SharePercent": 40, "Amount": 3 },
+        "SecondsToRemove": 45,
+        "BlocksSight": true,
+        "SightDepth": 4
+      }
+    },
+    {
+      "Environment": "mineral_planet",
+      "Mode": "short_economy",
+      "Fill": {
+        "Id": "rocks",
+        "Good": "stone",
+        "FootprintCells": 3,
+        "Light": { "SharePercent": 25, "Amount": 5 },
+        "Medium": { "SharePercent": 32, "Amount": 4 },
+        "Dense": { "SharePercent": 40, "Amount": 3 },
+        "SecondsToRemove": 45,
+        "BlocksSight": true,
+        "SightDepth": 4
+      }
+    },
+    {
+      "Environment": "mineral_planet",
+      "Mode": "long_combined",
+      "Fill": {
+        "Id": "rocks",
+        "Good": "stone",
+        "FootprintCells": 3,
+        "Light": { "SharePercent": 25, "Amount": 5 },
+        "Medium": { "SharePercent": 32, "Amount": 4 },
+        "Dense": { "SharePercent": 40, "Amount": 3 },
+        "SecondsToRemove": 45,
+        "BlocksSight": true,
+        "SightDepth": 4
+      }
+    }
+  ]
 }

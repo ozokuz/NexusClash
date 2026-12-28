@@ -19,7 +19,7 @@ public sealed record EnvironmentRecord
     /// </summary>
     public required ValueList<RawResourceRules> RawResources { get; init; }
 
-    /// <summary>What covers its Maps between the Clusters; empty for open country. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
+    /// <summary>What covers its Maps between the Clusters; empty for open country. The Map generator lays the first, and the others are for what is put there later. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
     public ValueList<FillRecord> Fills { get; init; } = [];
 
     /// <summary>How far apart the centres of two Clusters stay on its Maps, in metres; 0 for the Map generator's own distance.</summary>
@@ -83,13 +83,21 @@ public sealed record EnvironmentRecord
     /// <summary>True when the Deposits of <paramref name="good"/> are dead matter here and never grow back.</summary>
     public bool IsLifeless(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.IsLifeless);
 
+    /// <summary>True when what covers its Maps takes the place of Clusters of <paramref name="good"/> (<see cref="FillRecord.ReplacesClusters"/>).</summary>
+    public bool IsReplaced(DefinitionId good) => Fills.FirstOrDefault() is { ReplacesClusters: true } fill && fill.Good == good;
+
+    /// <summary>The Goods that lie on its Maps with these <paramref name="settings"/>: those of its Clusters, and of what covers them.</summary>
+    public DefinitionId[] GoodsOn(MapSettings settings) =>
+        [.. RawResources.Select(raw => raw.Good).Where(good => settings.ClustersOf(good) > 0 && !IsReplaced(good)).Concat(Fills.Select(fill => fill.Good)).Distinct()];
+
     /// <summary><paramref name="rules"/> for a Map of this Environment.</summary>
     public MapGenerationRules ApplyTo(MapGenerationRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
         return rules with
         {
-            RawResources = RawResources,
+            RawResources = [.. RawResources.Where(raw => !IsReplaced(raw.Good))],
+            Fill = Fills.FirstOrDefault(),
             MaxElevationLevels = MaxElevationLevels,
             ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,
         };
@@ -124,6 +132,7 @@ public sealed record EnvironmentRecord
                     raw.Good, map.Clusters.Any(clusters => clusters.Good == raw.Good) ? map.ClustersOf(raw.Good) : raw.DefaultClusters)),
             ],
             ElevationLevels = SimMath.Min(map.ElevationLevels, MaxElevationLevels),
+            FillDensity = Fills.Count == 0 ? FillDensity.Dense : map.FillDensity,
         };
     }
 }

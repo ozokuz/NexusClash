@@ -10,9 +10,14 @@ internal sealed class CellCounts
     private readonly int[] _before;
 
     public CellCounts(MapTerrain terrain, Func<int, bool> isCounted)
+        : this(terrain.CellsX, terrain.CellsZ, isCounted)
     {
-        _cellsX = terrain.CellsX;
-        _cellsZ = terrain.CellsZ;
+    }
+
+    public CellCounts(int cellsX, int cellsZ, Func<int, bool> isCounted)
+    {
+        _cellsX = cellsX;
+        _cellsZ = cellsZ;
         _before = new int[(_cellsX + 1) * (_cellsZ + 1)];
         for (int z = 0; z < _cellsZ; z++)
         {

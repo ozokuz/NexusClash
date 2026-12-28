@@ -49,6 +49,9 @@ public sealed record MapSettings(MapShape Shape, int Width, int Depth)
     /// </summary>
     public bool PreferHighGround { get; init; }
 
+    /// <summary>How dense what covers the Map is (<see cref="FillRecord"/>); without meaning in open country.</summary>
+    public FillDensity FillDensity { get; init; } = FillDensity.Dense;
+
     /// <summary>Depth after the Shape is applied: a Square ignores Depth and uses Width.</summary>
     public int EffectiveDepth => Shape == MapShape.Square ? Width : Depth;
 

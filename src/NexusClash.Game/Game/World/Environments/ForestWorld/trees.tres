@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverDefinition.cs" id="cover"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak.glb" id="wood_oak"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_growth.tscn" id="tree_growth"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_fir.glb" id="wood_fir"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/fir_growth.tscn" id="fir_growth"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_fir_slim.glb" id="wood_fir_slim"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_low.glb" id="wood_oak_low"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_amber.glb" id="wood_oak_amber"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("amount")
+SharePercent = 30
+Amount = 40
+
+[sub_resource type="Resource" id="medium"]
+script = ExtResource("amount")
+SharePercent = 45
+Amount = 30
+
+[sub_resource type="Resource" id="dense"]
+script = ExtResource("amount")
+SharePercent = 60
+Amount = 30
+
+[sub_resource type="Resource" id="wood_oak_model"]
+script = ExtResource("model")
+Model = ExtResource("wood_oak")
+Growth = ExtResource("tree_growth")
+
+[sub_resource type="Resource" id="wood_fir_model"]
+script = ExtResource("model")
+Model = ExtResource("wood_fir")
+Growth = ExtResource("fir_growth")
+
+[sub_resource type="Resource" id="wood_fir_slim_model"]
+script = ExtResource("model")
+Model = ExtResource("wood_fir_slim")
+Growth = ExtResource("fir_growth")
+
+[sub_resource type="Resource" id="wood_oak_low_model"]
+script = ExtResource("model")
+Model = ExtResource("wood_oak_low")
+Growth = ExtResource("tree_growth")
+
+[sub_resource type="Resource" id="wood_oak_amber_model"]
+script = ExtResource("model")
+Model = ExtResource("wood_oak_amber")
+Growth = ExtResource("tree_growth")
+
+[sub_resource type="Resource" id="lee"]
+script = ExtResource("cover")
+Kind = "lee"
+Share = 34
+Reach = 4.0
+Spread = 3.5
+
+[resource]
+script = ExtResource("1")
+Id = "trees"
+DisplayName = "Woods"
+Models = Array[Resource]([SubResource("wood_oak_model"), SubResource("wood_fir_model"), SubResource("wood_fir_slim_model"), SubResource("wood_oak_low_model"), SubResource("wood_oak_amber_model")])
+FootprintCells = 3
+Good = "wood"
+Light = SubResource("light")
+Medium = SubResource("medium")
+Dense = SubResource("dense")
+SecondsToRemove = 24.0
+IsGathered = true
+ReplacesClusters = true
+Returns = 1
+Covers = Array[Resource]([SubResource("lee")])
+Height = 5.0
+BlocksSight = true
+SightDepth = 4.0

@@ -41,7 +41,7 @@ internal static class StandardMatches
             Factions = [.. factions],
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
         };
-        MatchDefinitions definitions = catalogue.ReachableBy(factions, rules.RawResources.Select(raw => raw.Good), played, world);
+        MatchDefinitions definitions = catalogue.ReachableBy(factions, world.PlayedIn(played).GoodsOn(settings), played, world);
         return new Match(start, change == null ? definitions : change(definitions), ownGround ? new DotRecastPathfinder(map.Terrain) : TestMaps.Pathfinder(map.Terrain));
     }
 }

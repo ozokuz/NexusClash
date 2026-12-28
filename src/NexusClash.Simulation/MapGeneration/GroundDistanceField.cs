@@ -60,8 +60,7 @@ public sealed class GroundDistanceField
     {
         int cornersX = terrain.CellsX + 1;
         int cornersZ = terrain.CellsZ + 1;
-        bool[] clear = terrain.ClearCorners.ToArray();
-        BlockFootprints(clear, cornersX, cornersZ, terrain.Origin, solidFootprints);
+        bool[] clear = ClearCorners(terrain, solidFootprints);
         bool[] beside = clear;
         if (cutsCorners)
         {
@@ -329,6 +328,14 @@ public sealed class GroundDistanceField
         }
 
         return seeded;
+    }
+
+    /// <summary>Which corners of the grid stay clear with <paramref name="solidFootprints"/> on the ground.</summary>
+    internal static bool[] ClearCorners(MapTerrain terrain, IReadOnlyList<GroundRect>? solidFootprints)
+    {
+        bool[] clear = terrain.ClearCorners.ToArray();
+        BlockFootprints(clear, terrain.CellsX + 1, terrain.CellsZ + 1, terrain.Origin, solidFootprints);
+        return clear;
     }
 
     /// <summary>Which corners are clear; one on the grid's edge never is, as it has no cells beyond it.</summary>

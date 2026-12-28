@@ -17,6 +17,11 @@
 [ext_resource type="Resource" path="res://Game/Data/research_recipes.tres" id="research_recipes"]
 [ext_resource type="Resource" path="res://Game/Data/ruin_recipes.tres" id="ruin_recipes"]
 [ext_resource type="Resource" path="res://Game/Data/company_recipes.tres" id="company_recipes"]
+[ext_resource type="Script" path="res://Game/World/MapGeneration/FillLayoutDefinition.cs" id="fill_layout"]
+[ext_resource type="Script" path="res://Game/World/Environments/UnlistedFillDefinition.cs" id="unlisted_fill"]
+[ext_resource type="Resource" path="res://Game/World/Environments/ForestWorld/trees.tres" id="trees"]
+[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/ore_rocks.tres" id="ore_rocks"]
+[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/stone_rocks.tres" id="stone_rocks"]
 
 [sub_resource type="Resource" id="metal_vent_recipe"]
 script = ExtResource("2")
@@ -279,6 +284,33 @@ CareHqShare = 0.25
 JamSeconds = 6.0
 SitesAtOnce = 3
 
+[sub_resource type="Resource" id="fill_layout"]
+script = ExtResource("fill_layout")
+HqClearing = 13.0
+HqClearingSpread = 3.0
+DepositClearing = 2.5
+StationClearing = 1.5
+PlaceClearing = 1.5
+RampClearing = 3.0
+WayWidthMin = 5.0
+WayWidthMax = 7.0
+WayApart = 10.0
+MostDetourPercent = 150
+PathWidth = 3.0
+SmallMeadow = 6.0
+LargeMeadow = 11.0
+CellsPerMeadow = 9000
+FeatureSize = 10
+ThinPercent = 18
+LeastPocketCells = 40
+EdgeInset = 3
+FirstWood = 8.0
+FirstWoodPieces = 20
+FirstWoodTolerance = 0.15
+Draws = 3
+TriesPerDraw = 5
+MostMaps = 8
+
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")
 RetryBudget = 16
@@ -350,6 +382,41 @@ OpenMiddleRadius = 12.0
 HqRingAtPerMille = 900
 HqRingPerMille = 140
 MiddleRoomPerMille = 240
+FillLayout = SubResource("fill_layout")
+
+[sub_resource type="Resource" id="trees_in_short_combat"]
+script = ExtResource("unlisted_fill")
+Environment = "forest_world"
+Fill = ExtResource("trees")
+
+[sub_resource type="Resource" id="trees_in_short_economy"]
+script = ExtResource("unlisted_fill")
+Environment = "forest_world"
+Mode = "short_economy"
+Fill = ExtResource("trees")
+
+[sub_resource type="Resource" id="trees_in_long_combined"]
+script = ExtResource("unlisted_fill")
+Environment = "forest_world"
+Mode = "long_combined"
+Fill = ExtResource("trees")
+
+[sub_resource type="Resource" id="rocks_in_short_combat"]
+script = ExtResource("unlisted_fill")
+Environment = "mineral_planet"
+Fill = ExtResource("ore_rocks")
+
+[sub_resource type="Resource" id="rocks_in_short_economy"]
+script = ExtResource("unlisted_fill")
+Environment = "mineral_planet"
+Mode = "short_economy"
+Fill = ExtResource("stone_rocks")
+
+[sub_resource type="Resource" id="rocks_in_long_combined"]
+script = ExtResource("unlisted_fill")
+Environment = "mineral_planet"
+Mode = "long_combined"
+Fill = ExtResource("stone_rocks")
 
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")
@@ -380,6 +447,7 @@ Clusters = Dictionary[String, int]({"wood": 14, "ore": 14, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.6
 PreferHighGround = false
+FillDensity = 0
 
 [sub_resource type="Resource" id="map_preset_highlands"]
 script = ExtResource("8")
@@ -419,6 +487,7 @@ UnitCatalog = ExtResource("6")
 FactionCatalog = ExtResource("9")
 ModeCatalog = ExtResource("11")
 EnvironmentCatalog = ExtResource("12")
+UnlistedFills = Array[Resource]([SubResource("trees_in_short_combat"), SubResource("trees_in_short_economy"), SubResource("trees_in_long_combined"), SubResource("rocks_in_short_combat"), SubResource("rocks_in_short_economy"), SubResource("rocks_in_long_combined")])
 MapGeneration = SubResource("map_generation")
 BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubResource("map_preset_open_field"), SubResource("map_preset_highlands"), SubResource("map_preset_maze")])
 MaxWaitingUnits = 24

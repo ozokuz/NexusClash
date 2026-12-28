@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using GdUnit4;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.World.MapGeneration;
@@ -25,7 +26,12 @@ public sealed class ShippedDataTests
     public void TheGeneratedNumbersAreWhatTheResourcesConvertTo()
     {
         var config = MatchConfig.LoadDefault();
-        Dictionary<string, string> files = ShippedData.Generate(config.BuildDefinitions(), MapGenerationRules.FromConfig(config), config.MapSettings);
+        ShippedFill[] fills =
+        [
+            .. MatchConfig.LoadDefaultRules().UnlistedFills.Select(fill => new ShippedFill(
+                new DefinitionId(fill.Environment), fill.Mode.Length == 0 ? null : new DefinitionId(fill.Mode), fill.Fill!.ToRecord())),
+        ];
+        Dictionary<string, string> files = ShippedData.Generate(config.BuildDefinitions(), MapGenerationRules.FromConfig(config), config.MapSettings, fills);
 
         if (Environment.GetEnvironmentVariable(FolderVariable) is { Length: > 0 } folder)
         {

@@ -19,7 +19,7 @@ public sealed partial class MatchConfig
     /// </summary>
     public MatchDefinitions BuildMatchDefinitions() =>
         BuildDefinitions().ReachableBy(
-            SideFactions, PlayedEnvironmentRecord.RawResources.Select(resource => resource.Good).Where(good => MapSettings.ClustersOf(good) > 0), Mode, PlayedEnvironmentRecord)
+            SideFactions, PlayedEnvironmentRecord.GoodsOn(MapSettings), Mode, PlayedEnvironmentRecord)
             .WithCostsIn(PlayedEnvironmentRecord);
 
     /// <summary>
