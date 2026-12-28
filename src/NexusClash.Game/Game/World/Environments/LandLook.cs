@@ -83,4 +83,10 @@ public sealed partial class LandLook : Resource
 
     /// <summary>What stands beyond the Map.</summary>
     [Export] public LandPieceDefinition[] Scenery { get; set; } = [];
+
+    /// <summary>
+    /// What the colours of the <see cref="Scenery"/> are mixed with, its alpha saying how much, so that nobody takes a tree or a rock out there for one that can be gathered or cleared.
+    /// What glows keeps its own.
+    /// </summary>
+    [Export] public Color SceneryTint { get; set; } = Colors.Transparent;
 }
