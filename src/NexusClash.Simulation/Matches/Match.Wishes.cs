@@ -26,7 +26,7 @@ public sealed partial class Match
     /// </summary>
     internal HashSet<DefinitionId> GoodsInReachOf(SideId side)
     {
-        HashSet<DefinitionId> onMap = [.. _deposits.Where(IsGatherable).Select(deposit => deposit.Good)];
+        HashSet<DefinitionId> onMap = [.. _deposits.Where(deposit => deposit.IsForStations && IsGatherable(deposit)).Select(deposit => deposit.Good)];
         HashSet<DefinitionId> goods = [];
         HashSet<DefinitionId> standing = [.. _buildings.Where(building => building.Side == side && building.IsAlive).Select(building => building.Definition)];
         bool CanPay(GoodAmounts cost) => cost.All(amount => goods.Contains(amount.Good) || Goods.Available(side, GoodsContext.SideWide, amount.Good) >= amount.Amount);

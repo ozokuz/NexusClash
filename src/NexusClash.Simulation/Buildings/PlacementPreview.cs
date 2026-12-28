@@ -294,7 +294,7 @@ public static class PlacementPreview
         {
             if (!deposit.IsDepleted
                 && DepositSites.Check(
-                    definitions, partOf ?? record.Id, partOf != null, new NavFootprint(position, footprint), deposit.Good, new NavFootprint(deposit.Position, settings.DepositFootprint), rules.PlacementDepositClearancePadding)
+                    definitions, partOf ?? record.Id, partOf != null, new NavFootprint(position, footprint), deposit.PlaceGood, new NavFootprint(deposit.Position, deposit.Footprint), rules.PlacementDepositClearancePadding)
                     is var onDeposit and not PlacementRejection.None)
             {
                 return onDeposit;
@@ -308,7 +308,7 @@ public static class PlacementPreview
 
         if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
             drive, terrain, new NavFootprint(position, footprint),
-            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position)), settings.DepositFootprint) == DriveSpot.None)
+            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.PlaceGood, new NavFootprint(deposit.Position, deposit.Footprint)))) == DriveSpot.None)
         {
             return PlacementRejection.NeedsDriveSpot;
         }
@@ -343,8 +343,8 @@ public static class PlacementPreview
         }
 
         if (!OpenGround.Suits(
-            record, definitions.ModeOrDefault(settings.Mode).Weather, terrain, position, definitions,
-            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position))))
+            record, definitions.ModeOrDefault(settings.Mode).Weather, terrain, position,
+            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (definitions.DepositHeightOf(deposit.Good, definitions.WorldOf(settings).FindFill(deposit.Fill)), deposit.Position))))
         {
             return PlacementRejection.NeedsOpenGround;
         }

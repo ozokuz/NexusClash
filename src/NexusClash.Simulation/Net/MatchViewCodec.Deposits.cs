@@ -13,6 +13,7 @@ namespace NexusClash.Simulation.Net;
 /// </summary>
 public static partial class MatchViewCodec
 {
+    /// <summary>Every bit has a meaning, so there is no unknown one to refuse.</summary>
     [System.Flags]
     private enum DepositChange : byte
     {
@@ -24,9 +25,16 @@ public static partial class MatchViewCodec
         /// <summary>All of it follows, for one the reader doesn't have.</summary>
         Whole = 8,
         Gone = 16,
-    }
 
-    private const DepositChange AllDepositChanges = DepositChange.IsVisible | DepositChange.Yield | DepositChange.Youth | DepositChange.Whole | DepositChange.Gone;
+        /// <summary>It never held anything and stands, as last seen (<see cref="DepositView.StandsEmpty"/>).</summary>
+        StandsEmpty = 32,
+
+        /// <summary>With <see cref="Whole"/>: it is a piece of a fill, which is named.</summary>
+        Fill = 64,
+
+        /// <summary>With <see cref="Whole"/>: Stations send nobody to it (<see cref="DepositView.IsForStations"/>).</summary>
+        NotForStations = 128,
+    }
 
     /// <summary>Writes what turns <paramref name="before"/> into <paramref name="after"/>, both in entity-id order.</summary>
     private static void WriteDeposits(PacketWriter writer, ValueList<DepositView> before, ValueList<DepositView> after)
@@ -65,6 +73,12 @@ public static partial class MatchViewCodec
                 writer.Write(deposit.Position);
                 writer.WriteCompact(deposit.MaxYield);
                 writer.Write((byte)deposit.Kind);
+                writer.Write(deposit.Footprint);
+            }
+
+            if (what.HasFlag(DepositChange.Fill))
+            {
+                writer.Write(deposit.Fill!.Value);
             }
 
             if (what.HasFlag(DepositChange.Yield))
@@ -81,10 +95,10 @@ public static partial class MatchViewCodec
 
     private static DepositChange ChangeOf(DepositView? known, DepositView deposit)
     {
-        DepositChange what = deposit.IsVisible ? DepositChange.IsVisible : DepositChange.None;
-        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth } != deposit)
+        DepositChange what = (deposit.IsVisible ? DepositChange.IsVisible : DepositChange.None) | (deposit.StandsEmpty ? DepositChange.StandsEmpty : DepositChange.None);
+        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth, StandsEmpty = deposit.StandsEmpty } != deposit)
         {
-            return what | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
+            return what | (deposit.Fill != null ? DepositChange.Fill : DepositChange.None) | (deposit.IsForStations ? DepositChange.None : DepositChange.NotForStations) | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
         }
 
         what |= known.Yield != deposit.Yield ? DepositChange.Yield : DepositChange.None;
@@ -121,16 +135,16 @@ public static partial class MatchViewCodec
 
             DepositView? known = old < before.Count && before[old].Id == id ? before[old++] : null;
             var what = (DepositChange)reader.ReadByte();
-            if ((what & ~AllDepositChanges) != 0)
-            {
-                throw new InvalidDataException($"Unknown change {(byte)what} of a Deposit.");
-            }
-
             if (what.HasFlag(DepositChange.Whole))
             {
                 DefinitionId good = reader.ReadDefinitionId();
                 Vector3 position = reader.ReadVector3();
-                known = new DepositView(id, good, position, ReadYield(reader), 0, false, reader.ReadEnum<DepositKind>());
+                known = new DepositView(id, good, position, ReadYield(reader), 0, false, reader.ReadEnum<DepositKind>())
+                {
+                    Footprint = reader.ReadVector2(),
+                    Fill = what.HasFlag(DepositChange.Fill) ? reader.ReadDefinitionId() : null,
+                    IsForStations = !what.HasFlag(DepositChange.NotForStations),
+                };
             }
 
             if (known == null)
@@ -146,6 +160,7 @@ public static partial class MatchViewCodec
             after.Add(known with
             {
                 IsVisible = what.HasFlag(DepositChange.IsVisible),
+                StandsEmpty = what.HasFlag(DepositChange.StandsEmpty),
                 Yield = what.HasFlag(DepositChange.Yield) ? ReadYield(reader) : known.Yield,
                 Youth = what.HasFlag(DepositChange.Youth) ? reader.ReadEnum<DepositYouth>() : known.Youth,
             });

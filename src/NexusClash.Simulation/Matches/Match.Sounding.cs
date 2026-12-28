@@ -82,13 +82,13 @@ public sealed partial class Match
         DefinitionId good = goods[(int)(random.NextDouble() * goods.Length)];
         Vector2 size = map?.Size ?? Settings.MapSize;
         int columns = ColumnsOf(sounder, size);
-        Vector2 half = Settings.DepositFootprint * 0.5f;
+        Vector2 half = Settings.ClusterDepositFootprint * 0.5f;
         float x = Within(cell % columns, half.X, size.X, random.NextDouble());
         float z = Within(cell / columns, half.Y, size.Y, random.NextDouble());
-        Vector3 at = BuildGrid.SnapFootprint(new Vector3(x, 0f, z), Settings.DepositFootprint);
+        Vector3 at = BuildGrid.SnapFootprint(new Vector3(x, 0f, z), Settings.ClusterDepositFootprint);
         at.Y = map?.Terrain.HeightAt(at) ?? 0f;
         bool isTaken = OverlapsObstacleOf(map, at, half.X, half.Y) || !LiesLevel(at, half)
-            || (map != null && map.Clusters.Any(cluster => cluster.Deposits.Any(position => Overlaps(new NavFootprint(position, Settings.DepositFootprint), at, half.X, half.Y))));
+            || (map != null && map.Clusters.Any(cluster => cluster.Deposits.Any(position => Overlaps(new NavFootprint(position, Settings.ClusterDepositFootprint), at, half.X, half.Y))));
         return isTaken ? null : new BuriedDeposit(cell, good, at, SimMath.Max(1, (int)(DepositYieldOf(good) * sounder.YieldShare)));
 
         float Within(int index, float margin, float length, double roll)
@@ -143,7 +143,7 @@ public sealed partial class Match
     {
         if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(cell))
         {
-            if (!HasDepositTurn || IsUnderDeposit(buried.Position) || !IsPlaceFree(buried.Position))
+            if (!HasDepositTurn || IsUnderDeposit(buried.Position) || !IsPlaceFree(new NavFootprint(buried.Position, Settings.ClusterDepositFootprint)))
             {
                 return;
             }
@@ -156,7 +156,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when a Deposit that came during the match, by a Map event, lies over <paramref name="position"/>.</summary>
-    private bool IsUnderDeposit(Vector3 position) => DepositsTouching(position, Settings.DepositFootprint.X * 0.5f, Settings.DepositFootprint.Y * 0.5f).Any(deposit => Overlaps(FootprintOf(deposit), position, Settings.DepositFootprint.X * 0.5f, Settings.DepositFootprint.Y * 0.5f));
+    private bool IsUnderDeposit(Vector3 position) => DepositsTouching(position, Settings.ClusterDepositFootprint.X * 0.5f, Settings.ClusterDepositFootprint.Y * 0.5f).Any(deposit => Overlaps(FootprintOf(deposit), position, Settings.ClusterDepositFootprint.X * 0.5f, Settings.ClusterDepositFootprint.Y * 0.5f));
 
     /// <summary>The share of the next strike or of the digging that <paramref name="building"/>'s crew has done, in percent.</summary>
     internal int SoundingPercentOf(BuildingState building, SounderRecord sounder) =>
@@ -180,7 +180,7 @@ public sealed partial class Match
             return OrderRejection.AlreadySet;
         }
 
-        Vector2 half = Settings.DepositFootprint * 0.5f;
+        Vector2 half = Settings.ClusterDepositFootprint * 0.5f;
         if (OverlapsBuilding(buried.Position, half.X, half.Y, _ => true) || IsUnderDeposit(buried.Position))
         {
             return OrderRejection.BuiltOver;

@@ -68,6 +68,40 @@ public sealed partial class MatchDefinitions
     private static ValueList<BillLineRecord> WithChoicesIn(ValueList<BillLineRecord> bill, ValueList<CostSwap> swaps) =>
         [.. bill.Select(line => new BillLineRecord(CostSwap.InChoices(line.Choices, swaps)))];
 
+    /// <summary>The Environment of a match with <paramref name="settings"/>, as its Match mode is played in it.</summary>
+    public EnvironmentRecord WorldOf(Matches.MatchStartSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return EnvironmentOrDefault(settings.Environment).PlayedIn(ModeOrDefault(settings.Mode).Id);
+    }
+
+    /// <summary>How high a Deposit of <paramref name="good"/> reaches over the ground, or a piece of <paramref name="fill"/> when it is one, in metres.</summary>
+    public float DepositHeightOf(DefinitionId good, FillRecord? fill) => fill?.Height ?? GetGood(good).DepositHeight;
+
+    /// <summary>The cover a grown Deposit of <paramref name="good"/> gives, or a piece of <paramref name="fill"/> when it is one.</summary>
+    public ValueList<CoverRecord> DepositCoversOf(DefinitionId good, FillRecord? fill) => fill?.Covers ?? GetGood(good).Covers;
+
+    private static void ValidateDeposits(DefinitionId environment, ValueList<RawResourceRules> raws, ValueList<FillRecord> fills)
+    {
+        if (raws.Any(raw => raw.Yield < 0))
+        {
+            throw new ArgumentException($"Environment \"{environment}\" has a Raw resource with a Yield below 0.");
+        }
+
+        HashSet<DefinitionId> named = [];
+        foreach (FillRecord fill in fills)
+        {
+            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f }
+                && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 });
+            if (!named.Add(fill.Id) || !makesSense)
+            {
+                throw new ArgumentException($"Environment \"{environment}\" has fill \"{fill.Id}\" twice, or with numbers that make no sense.");
+            }
+
+            ValidateCovers($"Fill \"{fill.Id}\"", fill.Covers);
+        }
+    }
+
     private void ValidateEnvironments()
     {
         if (Environments.Count == 0)
@@ -85,6 +119,7 @@ public sealed partial class MatchDefinitions
             ValidateShocks(environment);
             ValidateStorm(environment);
             ValidateCovers(environment);
+            ValidateDeposits(environment.Id, environment.RawResources, environment.Fills);
             ValidateAir(environment);
             if (environment.StrangePlaces.Any(place => place.Samples <= 0 || place.Most <= 0 || place.Spacing < 0f || environment.StrangePlaces.Count(other => other.Kind == place.Kind) > 1))
             {
@@ -98,6 +133,8 @@ public sealed partial class MatchDefinitions
                 {
                     throw new ArgumentException($"Environment \"{environment.Id}\" has Raw resources for a Match mode \"{own.Mode}\", which doesn't exist or already has some.");
                 }
+
+                ValidateDeposits(environment.Id, own.RawResources, own.Fills);
             }
         }
     }

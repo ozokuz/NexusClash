@@ -18,13 +18,13 @@ public enum DriveSpot : byte
 /// <summary>Finds what would turn a drive at a place, for the match and for a preview from a view alike.</summary>
 internal static class DriveSpots
 {
-    /// <summary>How far from the middle of a building <paramref name="length"/> metres long the middle of a Deposit <paramref name="depositLength"/> long can be and still turn its <paramref name="drive"/>.</summary>
-    public static float ReachOf(DriveRecord drive, float length, float depositLength) => (drive.SpotReachCells * MapTerrain.CellSize) + ((length + depositLength) * 0.5f);
+    /// <summary>How far from the middle of a building <paramref name="length"/> metres long the edge of a Deposit can be and still turn its <paramref name="drive"/>.</summary>
+    public static float ReachOf(DriveRecord drive, float length) => (drive.SpotReachCells * MapTerrain.CellSize) + (length * 0.5f);
 
     /// <summary>The first of the <paramref name="drive"/>'s spots there is at <paramref name="place"/>; none when it has nothing to turn it.</summary>
     /// <param name="terrain">The Map's ground; null for a match without one, which is flat.</param>
-    /// <param name="deposits">The Deposits to go by.</param>
-    public static DriveSpot At(DriveRecord drive, MapTerrain? terrain, NavFootprint place, IEnumerable<(DefinitionId Good, Vector3 Position)> deposits, Vector2 depositFootprint)
+    /// <param name="deposits">The Deposits to go by, each with the Good it is a place of (<see cref="Matches.DepositState.PlaceGood"/>).</param>
+    public static DriveSpot At(DriveRecord drive, MapTerrain? terrain, NavFootprint place, IEnumerable<(DefinitionId? Good, NavFootprint Place)> deposits)
     {
         float reach = drive.SpotReachCells * MapTerrain.CellSize;
         foreach (DriveSpotRecord spot in drive.Spots)
@@ -39,9 +39,9 @@ internal static class DriveSpots
                 continue;
             }
 
-            foreach ((DefinitionId lies, Vector3 at) in deposits)
+            foreach ((DefinitionId? lies, NavFootprint at) in deposits)
             {
-                if (lies == good && GapBetween(place, new NavFootprint(at, depositFootprint)) <= reach)
+                if (lies == good && GapBetween(place, at) <= reach)
                 {
                     return spot.Kind;
                 }

@@ -78,8 +78,17 @@ internal sealed class OwnBase
         }
     }
 
-    /// <summary>Ground-path metres from the HQ to <paramref name="point"/>; infinite when there is no HQ or no way.</summary>
-    public float FromHq(Vector3 point) => Hq == null ? float.PositiveInfinity : _world.Paths.ApproachFromHq(_world.Match, Hq, point, _world.Match.Settings.DepositFootprint, WorkerReach);
+    /// <summary>Ground-path metres from the HQ to <paramref name="deposit"/>; infinite when there is no HQ or no way.</summary>
+    public float FromHq(DepositState deposit)
+    {
+        ArgumentNullException.ThrowIfNull(deposit);
+        return FromHq(deposit.Position, deposit.Footprint);
+    }
+
+    /// <summary>As <see cref="FromHq(DepositState)"/>, to <paramref name="point"/> with something on it as large as a Deposit of a Cluster.</summary>
+    public float FromHq(Vector3 point) => FromHq(point, _world.Match.Settings.ClusterDepositFootprint);
+
+    private float FromHq(Vector3 point, Vector2 size) => Hq == null ? float.PositiveInfinity : _world.Paths.ApproachFromHq(_world.Match, Hq, point, size, WorkerReach);
 
     /// <summary>How near its Workers stand to what they use.</summary>
     public float WorkerReach => Workers.Count > 0 ? RecordOf(Workers[0]).InteractionReach : 1f;

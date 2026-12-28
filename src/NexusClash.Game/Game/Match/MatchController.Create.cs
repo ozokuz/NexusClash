@@ -47,7 +47,7 @@ public sealed partial class MatchController
         Factions = _config.SideFactions,
         StartingResourcesMultiplier = _config.StartingResourcesMultiplier,
         RampBuildClearance = _config.MapGeneration.RampBuildClearance,
-        DepositFootprint = _config.MapGeneration.DepositFootprint,
+        ClusterDepositFootprint = _config.MapGeneration.DepositFootprint,
         FogOfWar = _fogOfWar != null,
         MapSize = MapSize.ToNumerics(),
         SidesKnowingEnemyHqs = SidesKnowingEnemyHqs(),

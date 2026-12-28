@@ -142,7 +142,7 @@ public static class LandPreview
     private static IEnumerable<NavFootprint> SolidsOf(MatchView view, MatchDefinitions definitions, MatchStartSettings settings)
     {
         IEnumerable<NavFootprint> solids = view.Buildings.Where(building => !Match.IsRoof(definitions.GetBuilding(building.Definition))).Select(FootprintOf)
-            .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, settings.DepositFootprint)));
+            .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)));
         return view.Market?.Exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }
 

@@ -326,7 +326,7 @@ public sealed partial class LandDecoration : Node3D
 
         foreach (DepositView deposit in view.Deposits.Where(deposit => !deposit.IsDepleted))
         {
-            yield return Ground(deposit.Position, Vector2.One * LandPlan.DepositSize);
+            yield return Ground(deposit.Position, deposit.Footprint.ToGodot());
         }
 
         foreach (GladeView glade in view.Glades?.All ?? [])

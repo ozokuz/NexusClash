@@ -144,7 +144,7 @@ internal static class JobBook
         {
             // The distance first: a search asks this of many places, and hardly any Deposit is near one.
             if (BotWorld.HorizontalSqrDistance(deposit.Position, position) > range * range
-                || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit))
+                || !deposit.IsForStations || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit))
             {
                 continue;
             }

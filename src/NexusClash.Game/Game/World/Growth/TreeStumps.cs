@@ -53,7 +53,7 @@ public sealed partial class TreeStumps : MultiMeshInstance3D
         }
 
         Vector3[] stumps = [.. view.Deposits
-            .Where(deposit => deposit is { WillReturn: true, IsDepleted: true } && definitions.GetGood(deposit.Good).GrowsUp && !IsCoveredUp(view, deposit))
+            .Where(deposit => deposit is { WillReturn: true, IsDepleted: true } && (deposit.Fill != null || definitions.GetGood(deposit.Good).GrowsUp) && !IsCoveredUp(view, deposit))
             .Select(deposit => deposit.Position.ToGodot())];
         if (stumps.SequenceEqual(_shown))
         {
@@ -86,7 +86,7 @@ public sealed partial class TreeStumps : MultiMeshInstance3D
             return false;
         }
 
-        // The middle of a Deposit lies where four cells meet.
+        // A stump is small, so only the cells round the middle count: four that meet there, or the one it lies in.
         var grid = BuildGrid.For(_matchController!.StartSettings());
         return new[] { -0.4f, 0.4f }.SelectMany(x => new[] { -0.4f, 0.4f }.Select(z => deposit.Position + new System.Numerics.Vector3(x, 0f, z)))
             .Any(place => grid.TryCellAt(place, out int x, out int z) && roads.At(x, z).Kind != RoadKind.None);

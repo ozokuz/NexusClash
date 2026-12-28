@@ -149,7 +149,7 @@ public sealed partial class Match
         }
 
         bool isThere = isForage
-            ? IsWithinReach(unit, ClosestEdgePoint(deposit!.Position, Settings.DepositFootprint, unit.Position), InteractionReachOf(unit))
+            ? IsWithinReach(unit, ClosestEdgePoint(deposit!.Position, deposit.Footprint, unit.Position), InteractionReachOf(unit))
             : IsAtBuilding(unit, _buildingsById[trip.At]);
         if (!isThere)
         {
@@ -207,6 +207,6 @@ public sealed partial class Match
     }
 
     private bool TryPlanWalkForNeed(UnitState unit, EntityId at, out Vector3 point, out Vector3[]? path) => _deposits.TryGet(at, out DepositState? deposit)
-        ? TryFindInteractionPoint(unit, deposit.Position, Settings.DepositFootprint, InteractionReachOf(unit), out point, out path)
+        ? TryFindInteractionPoint(unit, deposit.Position, deposit.Footprint, InteractionReachOf(unit), out point, out path)
         : TryPlanWalkTo(unit, _buildingsById[at], out point, out path);
 }

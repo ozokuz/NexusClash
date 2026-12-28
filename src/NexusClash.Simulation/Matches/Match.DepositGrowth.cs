@@ -79,7 +79,7 @@ public sealed partial class Match
 
         foreach (DepositState deposit in _dueDeposits)
         {
-            if (HasDepositTurn && HasRoomForDeposit(deposit.Position))
+            if (HasDepositTurn && HasRoomForDeposit(FootprintOf(deposit)))
             {
                 Return(deposit, growth);
             }
@@ -100,7 +100,7 @@ public sealed partial class Match
             return;
         }
 
-        List<DepositState> waiting = _dueDeposits.FindAll(deposit => HasRoomForDeposit(deposit.Position));
+        List<DepositState> waiting = _dueDeposits.FindAll(deposit => HasRoomForDeposit(FootprintOf(deposit)));
         List<DepositState> searching = waiting.FindAll(deposit => !CanWalkRound(FootprintOf(deposit)));
         int seconds = SimMath.Max(1, (searching.Count + TickRate.TicksPerSecond - 1) / TickRate.TicksPerSecond);
         int turn = (int)(_tick % (seconds * TickRate.TicksPerSecond));
@@ -132,7 +132,7 @@ public sealed partial class Match
 
     private void Return(DepositState deposit, DepositGrowthRecord growth)
     {
-        deposit.Return(growth, Definitions.GetGood(deposit.Good).GrowsUp && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
+        deposit.Return(growth, (deposit.Fill != null || Definitions.GetGood(deposit.Good).GrowsUp) && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
         EnterNavmesh(deposit);
     }
 
@@ -145,29 +145,29 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// True when nothing is in the place of the empty Deposit at <paramref name="position"/>, or of one that is still buried (<see cref="HasRoomForDeposit"/>). In a
+    /// True when nothing is in the <paramref name="place"/> of an empty Deposit, or of one that is still buried (<see cref="HasRoomForDeposit"/>). In a
     /// mode with Claims it must also leave a way between the HQs, as every building there must; one that waits for that looks once a second.
     /// </summary>
-    private bool IsPlaceFree(Vector3 position)
+    private bool IsPlaceFree(NavFootprint place)
     {
-        if (!HasRoomForDeposit(position))
+        if (!HasRoomForDeposit(place))
         {
             return false;
         }
 
-        NavFootprint place = new(position, Settings.DepositFootprint);
         return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && (CanWalkRound(place) || (MaySearchWays() && KeepsWaysOpen(place))));
     }
 
     /// <summary>
-    /// True when nothing stands where a Deposit at <paramref name="position"/> would, with the room around it that placement leaves around a
+    /// True when nothing stands where a Deposit on <paramref name="place"/> would, with the room around it that placement leaves around a
     /// Deposit: no building or Construction site, no road, no stake, no Unit of any Side and no Hero standing as a wall.
     /// </summary>
-    private bool HasRoomForDeposit(Vector3 position)
+    private bool HasRoomForDeposit(NavFootprint place)
     {
-        Vector2 half = Settings.DepositFootprint * 0.5f;
+        Vector3 position = place.Center;
+        Vector2 half = place.Size * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (HasRoadOn(new NavFootprint(position, Settings.DepositFootprint)) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
+        if (HasRoadOn(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
             || _stakes.Exists(stake => stake.Overlaps(position, half.X + padding, half.Y + padding)))
         {
             return false;

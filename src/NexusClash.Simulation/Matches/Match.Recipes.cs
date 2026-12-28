@@ -69,6 +69,6 @@ public sealed partial class Match
 
     private bool CanRunAt(DefinitionId building, System.Numerics.Vector3 position, System.Numerics.Vector2 footprint, FactoryRecipeRecord recipe, System.Func<EntityId, bool>? counts = null) =>
         recipe.OnDeposit is not DefinitionId good
-        || DepositsTouching(position, footprint.X * 0.5f, footprint.Y * 0.5f).Any(deposit => DepositSites.Offers(Definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.Good == good && counts?.Invoke(deposit.Id) != false
-            && DepositSites.Covers(position, footprint * 0.5f, deposit.Position, Settings.DepositFootprint));
+        || DepositsTouching(position, footprint.X * 0.5f, footprint.Y * 0.5f).Any(deposit => DepositSites.Offers(Definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.PlaceGood == good && counts?.Invoke(deposit.Id) != false
+            && DepositSites.Covers(position, footprint * 0.5f, deposit.Position, deposit.Footprint));
 }

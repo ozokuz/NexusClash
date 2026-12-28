@@ -98,12 +98,16 @@ _Avoid_: Bees (when meaning the Faction), Combholds, the hive
 A **Unit** of the **Combhold**.
 _Avoid_: Combhold (when meaning one Bee), insect, wasp
 
+**Fill**:
+What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. No Environment has one yet.
+_Avoid_: Terrain, scenery (that is only drawn), **Obstacle** (nobody can remove one), **Thicket** (that closes a **Glade**)
+
 **Match mode**:
 The rules a match is played by: how it is won, how **Goods** are stored and moved, and which shared buildings every **Faction** may place. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
 **Environment**:
-The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. It can also swap one Good for another in every price, as Petrified Wood takes the place of **Wood** on the Mineral Planet in Long Combined. The **Host** chooses one in **Match setup**.
+The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, what **Fill** covers it, how many **Elevation levels** it can have, and how it looks. It can also swap one Good for another in every price, as Petrified Wood takes the place of **Wood** on the Mineral Planet in Long Combined. The **Host** chooses one in **Match setup**.
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
 **Format**:
@@ -316,7 +320,7 @@ A **Deposit** of Gas. In Short Combat nobody gathers from it. It is a place to b
 _Avoid_: Geyser, gas node
 
 **Yield**:
-How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that.
+How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that. An **Environment** can give its Deposits another one than is usual for their **Good**.
 
 **Pile**:
 An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from. In a **Match mode** without a **Stockpile** most Piles are **Crates**.

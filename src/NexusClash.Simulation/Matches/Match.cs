@@ -50,7 +50,7 @@ public sealed partial class Match
         Mode = definitions.ModeOrDefault(Mode.Id);
         Definitions = definitions;
         Pathfinder = pathfinder;
-        _deposits = new DepositField(settings.Map?.Size ?? settings.MapSize, Mode.DepositGrowth);
+        _deposits = new DepositField(settings.Map?.Size ?? settings.MapSize, Mode.DepositGrowth, LargestDepositFootprint());
         Random = new MatchRandom(settings.MapSeed);
         EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
@@ -205,7 +205,16 @@ public sealed partial class Match
     /// </summary>
     public EntityId AddDeposit(DefinitionId good, Vector3 position, int yield)
     {
-        EntityId id = CreateDeposit(good, BuildGrid.SnapFootprint(position, Settings.DepositFootprint), yield).Id;
+        EntityId id = CreateDeposit(good, BuildGrid.SnapFootprint(position, Settings.ClusterDepositFootprint), yield).Id;
+        Pathfinder.ApplyChanges();
+        return id;
+    }
+
+    /// <summary>Adds a piece of the Environment's fill <paramref name="fill"/> as it is at <paramref name="density"/>, snapped onto the Build grid nearest <paramref name="position"/>.</summary>
+    public EntityId AddFill(DefinitionId fill, Vector3 position, FillDensity density)
+    {
+        FillRecord record = Environment.FindFill(fill) ?? throw new ArgumentException($"The match has no fill \"{fill}\".", nameof(fill));
+        EntityId id = CreateFill(record, BuildGrid.SnapFootprint(position, record.Footprint), density).Id;
         Pathfinder.ApplyChanges();
         return id;
     }
@@ -222,8 +231,9 @@ public sealed partial class Match
     /// </summary>
     private int Extract(DepositState deposit, int amount)
     {
+        bool stood = !deposit.IsDepleted;
         int extracted = deposit.Extract(amount, Mode.DepositGrowth);
-        if (extracted > 0 && deposit.IsDepleted)
+        if (stood && deposit.IsDepleted)
         {
             _leaving.Add(deposit.Id);
             AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
@@ -233,7 +243,7 @@ public sealed partial class Match
     }
 
     /// <summary>The footprint Deposit <paramref name="deposit"/> cuts out of the navmesh.</summary>
-    private NavFootprint FootprintOf(DepositState deposit) => new(deposit.Position, Settings.DepositFootprint);
+    private static NavFootprint FootprintOf(DepositState deposit) => new(deposit.Position, deposit.Footprint);
 
     /// <summary>A hash of the whole match state (ADR 0009), from the same walk as <see cref="CaptureKeyframe"/>.</summary>
     public ulong ComputeStateHash()
@@ -315,7 +325,7 @@ public sealed partial class Match
             for (int i = 0; i < depositCount; i++)
             {
                 DepositState deposit = new();
-                deposit.Walk(walker);
+                deposit.Walk(walker, Environment.Fills, Settings.ClusterDepositFootprint);
                 _deposits.Add(deposit);
             }
 
@@ -361,7 +371,7 @@ public sealed partial class Match
 
         foreach (DepositState deposit in _deposits)
         {
-            deposit.Walk(walker);
+            deposit.Walk(walker, Environment.Fills, Settings.ClusterDepositFootprint);
         }
 
         WalkBuildings(walker);
@@ -449,10 +459,44 @@ public sealed partial class Match
 
     private DepositState CreateDeposit(DefinitionId good, Vector3 position, int yield)
     {
-        DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield), DepositKindOf(good));
+        DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield), DepositKindOf(good), Settings.ClusterDepositFootprint);
         _deposits.Add(deposit);
         EnterNavmesh(deposit);
         return deposit;
+    }
+
+    private DepositState CreateFill(FillRecord fill, Vector3 position, FillDensity density)
+    {
+        int amount = fill.At(density).Amount;
+        int yield = amount == 0 ? 0 : SimMath.Max(1, ScaledYield(amount));
+        DepositState deposit = new(
+            AllocateId(), fill.Good, position, yield, Mode.DepositGrowth == null ? DepositKind.Finite : fill.Kind, fill.Footprint, fill, NumberOf(fill));
+        _deposits.Add(deposit);
+        EnterNavmesh(deposit);
+        return deposit;
+    }
+
+    /// <summary>Which of the Environment's fills <paramref name="fill"/> is, counted from 1.</summary>
+    private int NumberOf(FillRecord fill)
+    {
+        int number = 1;
+        while (Environment.Fills[number - 1].Id != fill.Id)
+        {
+            number++;
+        }
+
+        return number;
+    }
+
+    private Vector2 LargestDepositFootprint()
+    {
+        Vector2 largest = Settings.ClusterDepositFootprint;
+        foreach (FillRecord fill in Environment.Fills)
+        {
+            largest = Vector2.Max(largest, fill.Footprint);
+        }
+
+        return largest;
     }
 
     private EntityId AllocateId() => new(_nextEntityId++);
@@ -460,8 +504,10 @@ public sealed partial class Match
     /// <summary>One Deposit's Yield of <paramref name="good"/> under the Deposit yield multiplier, rounded down.</summary>
     private int DepositYieldOf(DefinitionId good)
     {
-        int authored = Definitions.GetGood(good).DepositYield;
-        // Ignores float noise just below a whole number, as the game's Match settings do.
-        return (int)SimMath.Floor(authored * (double)Settings.DepositYieldMultiplier + 1e-4);
+        int own = Environment.OwnYieldOf(good);
+        return ScaledYield(own > 0 ? own : Definitions.GetGood(good).DepositYield);
     }
+
+    /// <summary>Ignores float noise just below a whole number, as the game's Match settings do.</summary>
+    private int ScaledYield(int authored) => (int)SimMath.Floor(authored * (double)Settings.DepositYieldMultiplier + 1e-4);
 }

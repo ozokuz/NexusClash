@@ -194,7 +194,7 @@ public sealed partial class Match
 
         float reach = InteractionReachOf(unit);
         if (job.Phase == GatheringPhase.Gathering && TryGetLiveDeposit(unit.Side, job.Deposit, out DepositState? deposit)
-            && !IsWithinReach(unit, ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, unit.Position), reach))
+            && !IsWithinReach(unit, ClosestEdgePoint(deposit.Position, deposit.Footprint, unit.Position), reach))
         {
             job.Phase = GatheringPhase.MovingToDeposit;
         }

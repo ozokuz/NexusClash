@@ -33,7 +33,7 @@ public sealed class BotEnvironmentTests
         Assert.True(RunUntil(runner, () => Factory(match) != null));
 
         BuildingState factory = Factory(match)!;
-        Assert.Contains(match.Deposits, deposit => deposit.Good == _vent && DepositSites.Covers(factory.Position, factory.Footprint * 0.5f, deposit.Position, match.Settings.DepositFootprint));
+        Assert.Contains(match.Deposits, deposit => deposit.Good == _vent && DepositSites.Covers(factory.Position, factory.Footprint * 0.5f, deposit.Position, match.Settings.ClusterDepositFootprint));
     }
 
     [Fact]

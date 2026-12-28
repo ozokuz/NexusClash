@@ -260,7 +260,7 @@ internal static class ScenarioStaging
         MatchRulesRecord rules = match.Definitions.Rules;
         float halfX = record.WidthCells * 0.5f;
         float halfZ = record.DepthCells * 0.5f;
-        Vector2 deposit = match.Settings.DepositFootprint;
+        Vector2 deposit = match.Settings.ClusterDepositFootprint;
         return !match.Units.Any(r => r.IsAlive && Within(r.Position, at, halfX + rules.PlacementUnitClearancePadding + 0.5f, halfZ + rules.PlacementUnitClearancePadding + 0.5f))
             && !match.Deposits.Any(d => !d.IsDepleted
                 && Within(d.Position, at, halfX + (deposit.X * 0.5f) + rules.PlacementDepositClearancePadding, halfZ + (deposit.Y * 0.5f) + rules.PlacementDepositClearancePadding))

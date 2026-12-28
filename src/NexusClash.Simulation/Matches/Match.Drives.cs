@@ -15,7 +15,7 @@ public sealed partial class Match
     /// <summary>What turns <paramref name="building"/>; none for one that turns by itself or by fire. Worked out once, as neither it nor a Deposit ever moves.</summary>
     internal DriveSpot DriveSpotOf(BuildingState building) => DriveOf(building) is not { Spots.Count: > 0 } drive ? DriveSpot.None
         : building.KnowHow.Spot ??= DriveSpots.At(
-            drive, Map?.Terrain, new NavFootprint(building.Position, building.Footprint), _deposits.Near(building.Position, DriveSpots.ReachOf(drive, building.Footprint.X, Settings.DepositFootprint.X), DriveSpots.ReachOf(drive, building.Footprint.Y, Settings.DepositFootprint.Y)).Select(deposit => (deposit.Good, deposit.Position)), Settings.DepositFootprint);
+            drive, Map?.Terrain, new NavFootprint(building.Position, building.Footprint), _deposits.Touching(building.Position, DriveSpots.ReachOf(drive, building.Footprint.X), DriveSpots.ReachOf(drive, building.Footprint.Y)).Select(deposit => (deposit.PlaceGood, FootprintOf(deposit))));
 
     /// <summary>How fast a drive whose pressure is in the red makes everything go, itself too, in percent; 100 for any other.</summary>
     private int DrivePercentOf(BuildingState drive) => IsInTheRed(drive, out PressureRecord? pressure) ? pressure.SpeedPercent : 100;

@@ -447,7 +447,7 @@ internal sealed partial class ColonyPlayer
         RoadNetwork roads = _match.Roads!;
         BuildGrid grid = _match.BuildGrid;
         IEnumerable<NavFootprint> solids = Own().Concat(_match.Buildings.Where(other => other.Side != side)).Select(other => other.NavFootprint)
-            .Concat(_match.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, _match.Settings.DepositFootprint)))
+            .Concat(_match.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)))
             .Concat(RoadGround.ObstaclesOf(_match.Map));
         RoadGround ground = new(grid, roads.Cells, _match.Map?.Terrain, solids, roads.Codes.ToArray(), _ => true);
         // Two roads that both end at the HQ don't meet there, so everything joins the largest net at its doors.

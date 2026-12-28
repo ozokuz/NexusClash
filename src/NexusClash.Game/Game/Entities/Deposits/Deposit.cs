@@ -61,6 +61,7 @@ public sealed partial class Deposit : Node3D
     private DefinitionId _good;
     private int _maxYield;
     private int _remainingYield;
+    private bool _isGone;
     private SimulationMatch? _match;
     private EntityId _id;
     private VisibilityState _playerVisibility = VisibilityState.Visible;
@@ -85,14 +86,15 @@ public sealed partial class Deposit : Node3D
     public DefinitionId Good => State?.Good ?? _good;
     public int MaxYield => State?.MaxYield ?? _maxYield;
     public int RemainingYield => State?.RemainingYield ?? _remainingYield;
-    public bool IsDepleted => RemainingYield <= 0;
+    /// <summary>True once nothing of it stands any more. A piece of a fill that gives nothing stands with a Yield of 0.</summary>
+    public bool IsDepleted => State?.IsDepleted ?? _isGone;
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
     public VisibilityState PlayerVisibility => _playerVisibility;
     public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
 
     /// <summary>True when the local viewer sees or remembers it empty, whatever has become of it since.</summary>
-    public bool IsShownDepleted => _remainingYield <= 0;
+    public bool IsShownDepleted => _isGone;
 
     public bool IsRenderedForPlayer => !IsShownDepleted && !_isBuiltOver && (_revealToPlayer || IsDiscoveredByPlayer);
 
@@ -173,6 +175,7 @@ public sealed partial class Deposit : Node3D
         _good = good;
         _maxYield = Mathf.Max(1, totalYield);
         _remainingYield = _maxYield;
+        _isGone = false;
         _footprintSize = footprint;
         UpdatePropScale();
         UpdateVisualScale();
@@ -211,10 +214,30 @@ public sealed partial class Deposit : Node3D
         PlaceLookShape();
     }
 
+    /// <summary>Sizes the prop and the box at its foot, which the scene has for its own footprint, to <paramref name="footprint"/>.</summary>
+    private void FitTo(Vector2 footprint)
+    {
+        if (footprint == _footprintSize)
+        {
+            return;
+        }
+
+        float growth = footprint.X / _footprintSize.X;
+        foreach (CollisionShape3D foot in _hitBody.GetChildren().OfType<CollisionShape3D>().Where(shape => shape != _lookShape))
+        {
+            foot.Scale *= growth;
+        }
+
+        _footprintSize = footprint;
+        UpdatePropScale();
+    }
+
     /// <summary>Makes this node a LAN Guest's view of the Host's Deposit, as no match runs behind it.</summary>
     internal void BecomeRemoteView(DepositView view)
     {
         Configure(_good, view.MaxYield, _footprintSize);
+        _maxYield = view.MaxYield;
+        FitTo(view.Footprint.ToGodot());
         ShowView(view);
     }
 
@@ -229,6 +252,11 @@ public sealed partial class Deposit : Node3D
     {
         _match = match;
         _id = id;
+        if (State is { } state)
+        {
+            FitTo(state.Footprint.ToGodot());
+        }
+
         SyncView();
     }
 
@@ -246,28 +274,28 @@ public sealed partial class Deposit : Node3D
 
         _good = state.Good;
         _maxYield = state.MaxYield;
-        ShowYield(state.RemainingYield, state.Youth);
+        ShowYield(state.RemainingYield, state.Youth, state.IsDepleted);
     }
 
     /// <summary>Shows the Yield the local viewer sees or remembers.</summary>
     internal void ShowView(DepositView view)
     {
-        ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield), view.Youth);
+        ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield), view.Youth, view.IsDepleted);
     }
 
-    private void ShowYield(int remaining, DepositYouth youth)
+    private void ShowYield(int remaining, DepositYouth youth, bool isGone)
     {
-        if (_remainingYield == remaining && _youth == youth)
+        if (_remainingYield == remaining && _youth == youth && _isGone == isGone)
         {
             return;
         }
 
-        bool wasDepleted = _remainingYield <= 0;
-        (_remainingYield, _youth) = (remaining, youth);
+        bool wasDepleted = _isGone;
+        (_remainingYield, _youth, _isGone) = (remaining, youth, isGone);
         ShowGrowth();
         ShowFallenIn();
         UpdateVisualScale();
-        bool depleted = _remainingYield <= 0;
+        bool depleted = _isGone;
         if (wasDepleted && !depleted)
         {
             ApplyDepletedState(depleted: false);

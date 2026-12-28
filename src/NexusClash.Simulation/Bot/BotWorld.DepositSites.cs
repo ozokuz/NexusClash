@@ -40,12 +40,12 @@ internal sealed partial class BotWorld
         List<(float Meters, DepositState Deposit)> found = [];
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (deposit.IsDepleted || deposit.Good != good || HorizontalDistance(hq.Position, deposit.Position) > Tuning.DepositSiteMaxDistance || IsKnownBuiltOver(deposit))
+            if (deposit.IsDepleted || deposit.PlaceGood != good || HorizontalDistance(hq.Position, deposit.Position) > Tuning.DepositSiteMaxDistance || IsKnownBuiltOver(deposit))
             {
                 continue;
             }
 
-            float meters = ApproachFromHq(hq, deposit.Position, Match.Settings.DepositFootprint);
+            float meters = ApproachFromHq(hq, deposit.Position, deposit.Footprint);
             if (meters <= Tuning.DepositSiteMaxDistance)
             {
                 found.Add((meters, deposit));
