@@ -113,19 +113,27 @@ So give **CastsShadow** to all that closes the land off, such as trees and large
 
 **Fills** lists what covers a large part of the Maps and closes the way until somebody removes it, such as a forest or a field of rocks. Each piece of a fill is a Deposit with a footprint and rules of its own ([ADR 0049](adr/0049-a-fill-is-made-of-deposits.md)). An Environment without **Fills** is open country, and its Maps are what they always were.
 
-**No shipped Environment has a fill yet, and the Map generator places none** ([#263](https://github.com/ozokuz/NexusClash/issues/263)). A test puts a piece down with `Match.AddFill`. The numbers below are where we start, and playing will change them.
+**No shipped Environment lists a fill yet** ([#263](https://github.com/ozokuz/NexusClash/issues/263)). The trees of the Forest World (`ForestWorld/trees.tres`) and the rocks of the Mineral Planet (`MineralPlanet/ore_rocks.tres`, and `stone_rocks.tres` for the longer modes) are ready, and wait in **UnlistedFills** of `match_rules.tres` with the world and Match mode each is for. To start the game with them, give it the user argument `--fills`:
+
+```sh
+"$GODOT_BIN" --path src/NexusClash.Game -- --fills
+```
+
+It is for developers, off by default, and in no menu. A game started with it calls itself another version (`+fills`), so over LAN it plays only with others started so. A test asks for the fills with `FillSwitch.IsOn` in the game or `FilledMaps` in the simulation; every other test gets Maps without. To switch a fill on for good, move it from **UnlistedFills** into **Fills** of its world, or of the world's `EnvironmentModeDefinition`. The numbers below are where we start, and playing will change them.
 
 1. Add a `FillDefinition` to **Fills**:
 
    | Field | Meaning | Trees | Rocks |
    |---|---|---|---|
-   | **Id** | Saved in Map presets, so never change it | | |
+   | **Id** | Saved in Keyframes and Replays, so never change it | trees | rocks |
+   | **DisplayName** | What Match setup calls it | Woods | Rock fields |
    | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
    | **Good** | What a piece gives. One that gives nothing names a Good too | Wood | Ore or Stone |
-   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 30 % with 40, 45 % with 30, 60 % with 30 | 25 % with 5, 40 % with 3 |
+   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 30 % with 40, 45 % with 30, 60 % with 30 | 25 % with 5, 32 % with 4, 40 % with 3 |
    | **SecondsToRemove** | How long one Worker takes for a whole piece, however much is in it | 24 | 45 |
    | **IsGathered** | True when Stations send Workers to it | yes | no |
+   | **ReplacesClusters** | True when it takes the place of the Clusters of its **Good**. The generator lays none, and Match setup hides their setting | yes | no |
    | **Returns** | `Never`, or `GrowsBack` in a Match mode whose Deposits grow | GrowsBack | Never |
    | **Covers** | The cover each piece gives | lee, 4 m | |
    | **Height** | How high it reaches for Lightning. 0 draws none and doesn't burn | 5 | 0 |
@@ -140,9 +148,20 @@ A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or 
 
 The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
 
-To see and measure a fill before a world has one, `Tools/FillStaging.cs` puts a dense one into the shipped rules. `uv run tools/measure_fill_drawing.py` measures it, and `res://Tools/fill_pictures.tscn` saves pictures of it.
+`uv run tools/measure_fill_drawing.py` measures a dense fill, and `res://Tools/fill_pictures.tscn` saves pictures of it.
 
-Nothing reads **SharePercent**, **BlocksSight** and **SightDepth** yet.
+Nothing reads **BlocksSight** and **SightDepth** yet.
+
+### How the generator lays it
+
+First comes the Map as it would be without a fill, then the fill on top. `FillPlacement` keeps open what has to stay open, covers the rest to the share that was asked for, plants the pieces and closes the gaps between them:
+
+- Open are a clearing round each HQ, the ground at each Cluster, Glade, Ramp and place kept for a Map event, two winding ways between each pair of neighbouring HQs, small meadows and one large one, and a path to whatever else would be shut in.
+- Most of the cover is closed: nobody gets through until somebody removes pieces. The rest is thin, with gaps to walk through.
+- HQs get about as much ground to build on, as short a way to the first piece and as many pieces in reach. Where one has more, its edge of the wood is cut back. If that isn't enough the next draw is tried, and then the next Map.
+- If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is, and Match setup shows it. This happens on small Maps with many Clusters: Long Combined at 112 m has room for about half of the dense share.
+
+The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), the same for every world. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset. `FillPlacementTests` checks a sample of Maps on the navmesh.
 
 ## Deposits for a Match mode
 
