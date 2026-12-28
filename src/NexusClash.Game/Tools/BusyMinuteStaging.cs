@@ -30,12 +30,17 @@ internal static class BusyMinuteStaging
     public const string SideShot = "hud_busy_minute_spectator_side";
     public const string ShortShot = "hud_busy_minute_spectator_short";
     public const string EightShot = "hud_busy_minute_spectator_eight";
+    public const string LargeShot = "hud_busy_minute_150";
+    public const string LargeSpectatorShot = "hud_busy_minute_spectator_150";
     public const string ReplayShot = "hud_busy_minute_spectator_replay";
 
     private const int ReplaySeconds = 60;
     private const int MostSeconds = 900;
 
-    public static readonly string[] Shots = [PlayerShot, PanelShot, SpectatorShot, SideShot, ShortShot, EightShot, ReplayShot];
+    public static readonly string[] Shots = [PlayerShot, PanelShot, SpectatorShot, SideShot, ShortShot, EightShot, ReplayShot, LargeShot, LargeSpectatorShot];
+
+    /// <summary>The UI scale for <paramref name="shotId"/>: two of them show the largest.</summary>
+    public static float UiScaleOf(string shotId) => shotId is LargeShot or LargeSpectatorShot ? 1.5f : 1f;
 
     public static void ChooseMatch(string shotId)
     {
