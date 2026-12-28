@@ -88,7 +88,7 @@ public sealed class ShippedFactionAssetsTests
             Require(HasText(good.DisplayName) && HasText(good.Use), "a name and use", id);
             if (GoodCatalog.GetDepositDefinition(id) is DepositDefinition deposit)
             {
-                Require(HasModel<Deposit>(deposit.Scene), "a Deposit model", id);
+                Require(HasModel<DepositScene>(deposit.Scene), "a Deposit model", id);
                 Require(BuildingCatalog.Default.All.Any(building => building.StationGoodId == id), "a Resource Station", id);
             }
         }

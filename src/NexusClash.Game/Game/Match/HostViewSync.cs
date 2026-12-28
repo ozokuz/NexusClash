@@ -115,19 +115,8 @@ internal sealed class HostViewSync
             return;
         }
 
-        bool inTree = deposit.IsInsideTree();
-        Vector3 position = inTree ? deposit.GlobalPosition : deposit.Position;
-        EntityId id = _simulation.AddDeposit(deposit.Good, position.ToNumerics(), deposit.MaxYield);
-        Vector3 snapped = _simulation.GetDeposit(id).Position.ToGodot();
-        if (inTree)
-        {
-            deposit.GlobalPosition = snapped;
-        }
-        else
-        {
-            deposit.Position = snapped;
-        }
-
+        EntityId id = _simulation.AddDeposit(deposit.Good, deposit.GlobalPosition.ToNumerics(), deposit.MaxYield);
+        deposit.GlobalPosition = _simulation.GetDeposit(id).Position.ToGodot();
         deposit.Bind(_simulation, id);
     }
 
@@ -396,7 +385,7 @@ internal sealed class HostViewSync
         SpawnPlanted(view);
         foreach (Deposit deposit in _nodes.Deposits)
         {
-            if (!deposit.IsBound || !GodotObject.IsInstanceValid(deposit))
+            if (!deposit.IsBound)
             {
                 continue;
             }
@@ -424,7 +413,7 @@ internal sealed class HostViewSync
         {
             if (!_nodes.Entities.TryGetDeposit(shown.Id, out _) && _simulation.TryGetDeposit(shown.Id, out DepositState state))
             {
-                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer, _match.Map));
+                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _match.Map));
             }
         }
     }
@@ -444,19 +433,13 @@ internal sealed class HostViewSync
                 continue;
             }
 
-            if (_simulation.TryGetDeposit(deposit.Id, out DepositState state) && !IsPlanted(state) && GodotObject.IsInstanceValid(deposit))
+            if (_simulation.TryGetDeposit(deposit.Id, out DepositState state) && !IsPlanted(state))
             {
                 drawn.Add(deposit.Id);
                 continue;
             }
 
-            deposits.RemoveAt(i);
-            _nodes.Entities.Remove(deposit);
-            if (GodotObject.IsInstanceValid(deposit))
-            {
-                deposit.GetParent()?.RemoveChild(deposit);
-                deposit.QueueFree();
-            }
+            _nodes.UnlistDepositAt(i);
         }
 
         if (_nodes.DepositsContainer == null)
@@ -468,7 +451,7 @@ internal sealed class HostViewSync
         {
             if (!drawn.Contains(state.Id) && !IsPlanted(state))
             {
-                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer, _match.Map));
+                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _match.Map));
             }
         }
     }

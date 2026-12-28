@@ -49,10 +49,7 @@ internal static class ResearchStaging
             return;
         }
 
-        foreach (Deposit deposit in arena.MatchController.Deposits.Where(deposit => deposit.GlobalPosition.DistanceTo(spot) < 22f))
-        {
-            deposit.Visible = false;
-        }
+        DepositStaging.Clear(arena.MatchController, spot, 22f);
 
         switch (shotId)
         {

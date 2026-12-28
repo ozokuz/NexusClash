@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -80,7 +81,7 @@ public static class ArenaBuilder
         }
 
         // 4. Runtime Deposits container (filled from the Map's Clusters when the match initializes)
-        Node3D depositsRoot = new() { Name = "Deposits" };
+        DepositBatches depositsRoot = new() { Name = "Deposits" };
         arenaRoot.AddChild(depositsRoot);
 
         // 5. Runtime Units container

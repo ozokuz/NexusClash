@@ -147,14 +147,14 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit deposit = deposits[i];
-            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsShownDepleted)
+            if (deposit.IsShownDepleted)
             {
                 continue;
             }
 
             VisibilityState state = fullReveal || IsDepositSeenByView(deposit)
                 ? VisibilityState.Visible
-                : GetPlayerVisibilityAt(GetWorldPosition(deposit)) == VisibilityState.Unexplored
+                : GetPlayerVisibilityAt(deposit.GlobalPosition) == VisibilityState.Unexplored
                     ? VisibilityState.Unexplored
                     : VisibilityState.Explored;
             ShowDeposit(deposit, state, fullReveal);

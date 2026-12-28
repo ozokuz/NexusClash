@@ -18,12 +18,12 @@ public sealed partial class HumanPlayerInput
     {
         if (_mainCamera == null || _isBoxDragging || _placementController is { IsPlacing: true }
             || ActiveMatch is not { LastView: MatchView view, Config: MatchConfig config }
-            || !PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Godot.Node? hitNode, out Godot.Vector3 hitPoint))
+            || !PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out _, out Deposit? deposit, out Godot.Vector3 hitPoint))
         {
             return string.Empty;
         }
 
-        DepositView? shown = PlayerWorldPicking.FindAncestor<Deposit>(hitNode) is Deposit deposit
+        DepositView? shown = deposit != null
             ? view.TryGetDeposit(deposit.Id, out DepositView hit) ? hit : null
             : ReturningDepositAt(view, hitPoint.ToNumerics());
         return shown == null ? string.Empty : DepositHintFor(shown);

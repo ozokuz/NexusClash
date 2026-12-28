@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
@@ -142,7 +143,7 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        if (!TryAim(ability, screenPos, out Node3D? target, out Vector3 point))
+        if (!TryAim(ability, screenPos, out ICastTarget? target, out Vector3 point))
         {
             OrderRefusedAtCursor?.Invoke(NothingThere, screenPos);
             return;
@@ -159,7 +160,7 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        if (!TryAim(ability, screenPos, out Node3D? target, out Vector3 point))
+        if (!TryAim(ability, screenPos, out ICastTarget? target, out Vector3 point))
         {
             return ability.DisplayName;
         }
@@ -174,7 +175,7 @@ public sealed partial class HumanPlayerInput
         PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out point);
 
     /// <summary>Casts the aimed ability at <paramref name="target"/> or <paramref name="point"/>, whichever it takes.</summary>
-    public void ConfirmAim(Node3D? target, Vector3 point, Vector2 screenPos)
+    public void ConfirmAim(ICastTarget? target, Vector3 point, Vector2 screenPos)
     {
         if (AimedAbility is not AbilitySlot slot || Aim is not var (hero, ability))
         {
@@ -188,7 +189,7 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        Cast(hero, slot, point, IdOf(target), _aimedChoice);
+        Cast(hero, slot, point, target?.Id ?? EntityId.None, _aimedChoice);
         CancelAim();
     }
 

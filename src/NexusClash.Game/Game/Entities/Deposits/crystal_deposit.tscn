@@ -5,4 +5,5 @@
 
 [node name="CrystalDeposit" instance=ExtResource("1")]
 
-[node name="Model" parent="Visuals/Prop" instance=ExtResource("2")]
+[node name="Model" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true

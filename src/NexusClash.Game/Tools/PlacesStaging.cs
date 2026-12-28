@@ -49,10 +49,7 @@ internal static partial class PlacesStaging
 
     public static void Stage(ArenaBuildResult arena, Node3D container, Vector3 spot, string shotId)
     {
-        foreach (Deposit deposit in arena.MatchController.Deposits.Where(deposit => deposit.GlobalPosition.DistanceTo(spot) < 22f))
-        {
-            deposit.Visible = false;
-        }
+        DepositStaging.Clear(arena.MatchController, spot, 22f);
 
         _shots[shotId].Stage(arena, container, spot);
     }

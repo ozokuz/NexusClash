@@ -149,7 +149,7 @@ public sealed class LanFogOfWarTests
             EntityId hostWorkerId = hostWorker.Id;
             EntityId hostHqId = hostHq.Id;
             EntityId targetDepositId = guestTargetDeposit.Id;
-            Transform3D drawnByHost = guestTargetDeposit.GetNode<Node3D>("Visuals/Prop").Transform;
+            Transform3D drawnByHost = guestTargetDeposit.Place;
 
             hostFog.RefreshVisibility();
             byte[] snapOpening = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -204,7 +204,7 @@ public sealed class LanFogOfWarTests
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedDepositIds, targetDepositId)).IsTrue();
             AssertThat(guestMatch.TryGetDeposit(targetDepositId, out Deposit? guestDepositProxy)).IsTrue();
             AssertThat(guestDepositProxy!.PlayerVisibility).IsEqual(VisibilityState.Visible);
-            AssertThat(guestDepositProxy.GetNode<Node3D>("Visuals/Prop").Transform.IsEqualApprox(drawnByHost)).IsTrue();
+            AssertThat(guestDepositProxy.Place.IsEqualApprox(drawnByHost)).IsTrue();
             AssertThat(guestMinimap.IsDepositVisibleOnMinimap(guestDepositProxy)).IsTrue();
             AssertThat(guestMinimap.IsDepositDimmedOnMinimap(guestDepositProxy)).IsFalse();
 

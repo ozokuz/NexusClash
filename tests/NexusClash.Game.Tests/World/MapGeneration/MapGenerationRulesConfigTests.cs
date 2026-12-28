@@ -1,5 +1,6 @@
 using System.Linq;
 using GdUnit4;
+using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
@@ -42,9 +43,8 @@ public sealed class MapGenerationRulesConfigTests
         AssertThat(rules.InteractionReach).IsEqual(config.Units.Worker.InteractionReach);
         foreach (RawResourceDefinition raw in MatchConfig.AvailableEnvironments.SelectMany(environment => environment.RawResources))
         {
-            Deposit deposit = (raw.DepositScene ?? GoodCatalog.GetDepositDefinition(new DefinitionId(raw.Good))!.Value.Scene).Instantiate<Deposit>();
-            AssertThat(deposit.FootprintSize).IsEqual(rules.DepositFootprint.ToGodot());
-            deposit.Free();
+            PackedScene scene = raw.DepositScene ?? GoodCatalog.GetDepositDefinition(new DefinitionId(raw.Good))!.Value.Scene;
+            AssertThat(DepositLook.Of(scene).Footprint).IsEqual(rules.DepositFootprint.ToGodot());
         }
     }
 

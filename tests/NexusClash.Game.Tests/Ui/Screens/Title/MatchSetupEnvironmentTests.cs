@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Deposits.Growth;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -107,7 +108,7 @@ public sealed class MatchSetupEnvironmentTests
         AssertThat(arena.Ground.GetNode<MeshInstance3D>("GroundMesh").MaterialOverride).IsSame(world.Definition.Look!.Ground);
         AssertThat(arena.StaticTerrainRoot.GetNode<MeshInstance3D>("Obstacle1/Visual").MaterialOverride).IsSame(world.Definition.Look.Obstacles);
         Deposit wood = nav.MatchController.Deposits.First(deposit => deposit.Good == ShippedGoods.Wood);
-        AssertThat(wood.SceneFilePath).IsEqual(world.Definition.RawResources[2].DepositScene!.ResourcePath);
+        AssertThat(ReferenceEquals(wood.Shape, DepositLook.Of(world.Definition.RawResources[2].DepositScene!).ShapeOf(0, TreeStep.Grown))).IsTrue();
 
         CloseScene();
         GameSettings.From(null)!.Reload();

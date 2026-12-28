@@ -92,7 +92,7 @@ public sealed partial class WorkerBehavior : Node
     private Deposit? ResolveDeposit(EntityId id)
     {
         return !id.IsNone && Controller is MatchController controller
-            && controller.TryGetDeposit(id, out Deposit? deposit) && deposit != null && GodotObject.IsInstanceValid(deposit)
+            && controller.TryGetDeposit(id, out Deposit? deposit)
             ? deposit
             : null;
     }

@@ -17,6 +17,8 @@ public sealed partial class GoodDefinition : Resource
     [Export] public Texture2D? Icon { get; set; }
     /// <summary>The colour of its Deposits on the Minimap and the Map preview.</summary>
     [Export] public Color MapColor { get; set; } = Colors.White;
+    /// <summary>On to show its Deposits on the Minimap as an area where several stand close together, as a wood does, not each as a dot.</summary>
+    [Export] public bool IsAreaOnMinimap { get; set; }
     /// <summary>The fill of a cargo bar holding it.</summary>
     [Export] public Color BarColor { get; set; } = Colors.White;
     /// <summary>What it is packed in where it is carried or stacked, in its <see cref="BarColor"/>.</summary>

@@ -47,10 +47,7 @@ internal static class LogisticsStaging
     {
         // A cell of the Build grid is centred on half metres.
         Vector3 corner = new Vector3(Mathf.Floor(spot.X), 0f, Mathf.Floor(spot.Z)) + new Vector3(-11.5f, 0f, -3.5f);
-        foreach (Deposit deposit in arena.MatchController.Deposits.Where(deposit => deposit.GlobalPosition.DistanceTo(spot) < 18f))
-        {
-            deposit.Visible = false;
-        }
+        DepositStaging.Clear(arena.MatchController, spot, 18f);
 
         LayRoads(container, corner);
         Add(container, Roads + "right_of_way.tscn", corner + new Vector3(9.42f, 0f, 4.42f), 90f, SideId.Cyan);

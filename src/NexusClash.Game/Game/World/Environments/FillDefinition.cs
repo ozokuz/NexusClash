@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.World.Environments;
@@ -15,7 +16,7 @@ public sealed partial class FillDefinition : Resource
     /// <summary>Saved in Map presets, so it never changes.</summary>
     [Export] public string Id { get; set; } = string.Empty;
 
-    /// <summary>What its pieces look like. Each takes one of these.</summary>
+    /// <summary>What its pieces look like. Each takes one of these; without any they look like the Deposits of <see cref="Good"/>, as large as their footprint.</summary>
     [Export] public FillModelDefinition[] Models { get; set; } = [];
 
     /// <summary>The width and depth of a piece, in cells.</summary>
@@ -48,6 +49,9 @@ public sealed partial class FillDefinition : Resource
 
     /// <summary>How far a Unit sees into it then, in metres.</summary>
     [Export] public float SightDepth { get; set; }
+
+    /// <summary>The width and depth of a piece, in metres.</summary>
+    public Vector2 FootprintSize => Vector2.One * (FootprintCells * BuildGrid.CellSize);
 
     public static ValueList<FillRecord> ToRecords(FillDefinition[] fills) => [.. fills.Select(fill => fill.ToRecord())];
 

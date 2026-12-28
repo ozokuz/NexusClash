@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
@@ -57,7 +58,7 @@ public sealed class CastTargetInputTests
         Press(GameActions.HeroFirstCombat);
         AssertThat(Targets()).Contains(near).NotContains(far, enemy, _hero);
 
-        foreach (Node3D? wrong in new Node3D?[] { null, enemy, _match.PlayerHq, _hero, far })
+        foreach (ICastTarget? wrong in new ICastTarget?[] { null, enemy, _match.PlayerHq, _hero, far })
         {
             _input.ConfirmAim(wrong, Vector3.Zero, Vector2.Zero);
         }
@@ -108,7 +109,7 @@ public sealed class CastTargetInputTests
         _match.RunTicks(1);
         AssertThat(_match.TryGetBuilding(id, out Building? factory)).IsTrue();
         Press(GameActions.HeroSecondCombat);
-        AssertThat(Targets()).IsEqual(new Node3D[] { factory! });
+        AssertThat(Targets()).IsEqual(new ICastTarget[] { factory! });
 
         _input.ConfirmAim(robot, Vector3.Zero, Vector2.Zero);
         _input.ConfirmAim(_match.PlayerHq, Vector3.Zero, Vector2.Zero);
@@ -379,7 +380,7 @@ public sealed class CastTargetInputTests
 
     private int Metal() => _match.LastView!.SideOf(SideId.Cyan)!.Goods!.Value[ShippedGoods.Metal];
 
-    private Node3D[] Targets() => _input.Aim is var (hero, ability) ? [.. _input.TargetsOf(hero, ability)] : [];
+    private ICastTarget[] Targets() => _input.Aim is var (hero, ability) ? [.. _input.TargetsOf(hero, ability)] : [];
 
     private void Press(GameAction key) => _input.HandleHotkey(key, addHeld: false, _match);
 

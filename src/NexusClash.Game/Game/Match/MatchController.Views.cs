@@ -41,15 +41,7 @@ public sealed partial class MatchController
         }
 
         _hostViews?.Bind(deposit);
-        if (!deposit.Id.IsNone)
-        {
-            _nodes.Entities.Add(deposit);
-        }
-
-        if (!_nodes.Deposits.Contains(deposit))
-        {
-            _nodes.Deposits.Add(deposit);
-        }
+        _nodes.List(deposit);
     }
 
     /// <summary>Draws what the Host sent: the Guest's view from <see cref="MatchSnapshot.View"/>, then its events.</summary>

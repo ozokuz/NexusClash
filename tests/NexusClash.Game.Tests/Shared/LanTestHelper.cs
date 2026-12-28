@@ -422,13 +422,12 @@ internal static class LanTestHelper
     {
         foreach (Deposit d in match.Deposits)
         {
-            if (d == null || d.IsDepleted)
+            if (d.IsDepleted)
             {
                 continue;
             }
 
-            Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
-            if (!fog.IsDepositVisibleTo(side, d) && !fog.IsPositionVisibleTo(side, pos))
+            if (!fog.IsDepositVisibleTo(side, d) && !fog.IsPositionVisibleTo(side, d.GlobalPosition))
             {
                 return d;
             }

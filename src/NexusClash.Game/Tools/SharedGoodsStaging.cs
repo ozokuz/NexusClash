@@ -60,11 +60,7 @@ public static class SharedGoodsStaging
     public static void StageDeposits(Node3D container, Vector3 spot, Vector3 right)
     {
         DefinitionId[] goods = [.. GoodCatalog.All.Where(good => GoodCatalog.GetDepositDefinition(good) != null).OrderBy(good => good.Value == "wood")];
-        ForEachInRows(goods, 5, 2.7f, spot, right, (good, at, index) =>
-        {
-            Deposit deposit = DepositSpawner.CreateDeposit(good, Deposit.GetGoodDefinition(good), at, 0f, 1f, container, 900 + index);
-            deposit.SetPlayerVisibility(VisibilityState.Visible, reveal: true);
-        });
+        ForEachInRows(goods, 5, 2.7f, spot, right, (good, at, _) => DepositStaging.Add(container, good, at));
     }
 
     /// <summary>Every Resource Station that no Faction lists, in catalogue order, four to a row.</summary>

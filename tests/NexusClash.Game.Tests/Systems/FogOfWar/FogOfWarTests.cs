@@ -75,7 +75,7 @@ public sealed class FogOfWarTests
             AssertThat(fog.GridWidth).IsEqual(96);
             AssertThat(fog.GridHeight).IsEqual(96);
 
-            Deposit centerDeposit = CreateTestDeposit(arena.DepositsRoot, new Vector3(0f, 0f, 0f), ShippedGoods.Crystal);
+            Deposit centerDeposit = CreateTestDeposit(new Vector3(0f, 0f, 0f), ShippedGoods.Crystal);
             match.RegisterDeposit(centerDeposit);
             EntityId centerOrangeUnit = MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.Worker, new Vector3(2f, 0f, 0f));
             Building centerOrangeBuilding = ArenaBuilder.CreateBuildingNode("CenterOrangeStation", new Vector3(-2f, 0f, 4f), SideId.Orange, BuildingIds.OreStation, config, arena.BuildingsRoot);
@@ -91,7 +91,7 @@ public sealed class FogOfWarTests
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Unexplored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Unexplored);
             AssertThat(centerDeposit.IsRenderedForPlayer).IsFalse();
-            AssertThat(AnyVisualVisible(centerDeposit)).IsFalse();
+            AssertThat(match.DepositsContainer!.Shown.Contains(centerDeposit)).IsFalse();
             AssertThat(match.TryGetUnit(centerOrangeUnit, out _)).IsFalse();
             AssertThat(match.TryGetBuilding(buildingId, out _)).IsFalse();
             AssertThat(match.TryGetBuilding(siteId, out _)).IsFalse();
@@ -107,7 +107,7 @@ public sealed class FogOfWarTests
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Visible);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Visible);
-            AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
+            AssertThat(match.DepositsContainer!.Shown.Contains(centerDeposit)).IsTrue();
             AssertThat(match.TryGetUnit(centerOrangeUnit, out Unit? seenUnit)).IsTrue();
             AssertThat(seenUnit!.IsVisibleToPlayer).IsTrue();
             AssertThat(AnyVisualVisible(seenUnit)).IsTrue();
@@ -121,7 +121,7 @@ public sealed class FogOfWarTests
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.IsDiscoveredByPlayer).IsTrue();
-            AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
+            AssertThat(match.DepositsContainer!.Shown.Contains(centerDeposit)).IsTrue();
             AssertThat(match.TryGetUnit(centerOrangeUnit, out _)).IsFalse();
             AssertThat(match.TryGetBuilding(buildingId, out _)).IsFalse();
         }
@@ -269,12 +269,10 @@ public sealed class FogOfWarTests
         }
     }
 
-    private static Deposit CreateTestDeposit(Node parent, Vector3 pos, DefinitionId type)
+    private static Deposit CreateTestDeposit(Vector3 pos, DefinitionId type)
     {
-        var dep = Deposit.Instantiate(type);
-        dep.Name = $"TestDeposit_{type}";
-        dep.Position = pos;
-        parent.AddChild(dep);
+        var dep = Deposit.Create(type);
+        dep.GlobalPosition = pos;
         return dep;
     }
 
