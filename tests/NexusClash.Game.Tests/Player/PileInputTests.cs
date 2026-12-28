@@ -24,6 +24,7 @@ namespace NexusClash.Tests.Player;
 public sealed class PileInputTests
 {
     private IDisposable _rules = null!;
+    private OpenCountry _country = null!;
     private Node3D? _host;
     private MatchController _match = null!;
     private HumanPlayerInput _input = null!;
@@ -35,6 +36,7 @@ public sealed class PileInputTests
     public void SetUp()
     {
         _rules = WreckageRules.Install();
+        _country = new OpenCountry();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
         _match = nav.MatchController;
         _input = nav.PlayerInput;
@@ -50,6 +52,7 @@ public sealed class PileInputTests
     public void TearDown()
     {
         UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+        _country.Dispose();
         _rules.Dispose();
     }
 

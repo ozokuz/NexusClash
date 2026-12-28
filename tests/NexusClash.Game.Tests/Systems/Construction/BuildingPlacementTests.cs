@@ -241,6 +241,7 @@ public sealed partial class BuildingPlacementTests
     [RequireGodotRuntime]
     public async Task TheGhostSnapsToTheBuildGridShowsItsCellsAndTurnsAQuarterWithR()
     {
+        using OpenCountry country = new();
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementGridScene" });
         Node3D root = new() { Name = "PlacementGridRoot" };
         runner.Scene().AddChild(root);
