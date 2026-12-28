@@ -119,6 +119,7 @@ public sealed partial class LanLoopbackTestDriver
 
     private EntityId StageHall(MatchController match, SideId side, Vector3 at)
     {
+        MatchStaging.ClearGround(match, at, 9f);
         EntityId hall = MatchStaging.AddFinished(match, side, new DefinitionId("study_hall"), at);
         DefinitionId worker = match.Config!.UnitsOf(side).First(unit => unit.CanGather).DefinitionId;
         EntityId[] crew = [.. Enumerable.Range(0, 2).Select(i => MatchStaging.SpawnUnit(match, side, worker, at + new Vector3(i, 0f, at.Z < 0f ? 4f : -4f)))];
