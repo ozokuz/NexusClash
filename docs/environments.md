@@ -136,7 +136,7 @@ It is for developers, off by default, and in no menu. A game started with it cal
    | **IsGathered** | True when Stations send Workers to it | yes | no |
    | **StationReach** | How far from their Station Workers go to it, in metres. 0 is as far as to any other Deposit (12). A piece holds little, so a Station needs more of them in reach | 18 | |
    | **ReplacesClusters** | True when it takes the place of the Clusters of its **Good**. The generator lays none, and Match setup hides their setting | yes | no |
-   | **Returns** | `Never`, or `GrowsBack` in a Match mode whose Deposits grow | GrowsBack | Never |
+   | **Returns** | `Never`, or `GrowsBack` in a Match mode whose Deposits grow ([how](#how-a-fill-comes-back)) | GrowsBack | Never |
    | **Covers** | The cover each piece gives | lee, 4 m | |
    | **Height** | How high it reaches for Lightning. 0 draws none and doesn't burn | 5 | 0 |
    | **BlocksSight**, **SightDepth** | Whether nobody sees through a closed part, and how many metres a Unit sees into it | yes, 4 | yes, 4 |
@@ -172,6 +172,22 @@ Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.
 - An attacker whose target gets away behind trees goes on to where it was last seen, fighting whom it meets. Without a fill that blocks sight it stops, as before.
 
 A piece that grows up again hides from the moment it stands there.
+
+### How a fill comes back
+
+In a Match mode with a **DepositGrowth** (Short Economy and Long Combined), a removed piece of a fill that **Returns** leaves a *stump*. After **ReturnSeconds** the piece is back, but never on a path in use (`Match.Regrowth.cs`):
+
+- A stump's time starts again whenever anybody on foot is on it or within **PathMargin** (1 m) of it: friend or enemy, neutral creatures too, walking or standing. Whoever is in the air doesn't count, nor do Carts, whose roads keep the ground free anyway.
+- For the last **ShootSeconds** (60) a shoot shows beside the stump.
+- Roads and planned roads, stakes, buildings, sites and Piles keep their place free for good: no shoot comes up there, and one that is up goes. Once the place is free again, the shoot comes up at once and the piece after **ShootSeconds**.
+- If the piece would shut any Unit or building in, the whole time starts again. This is looked at before the shoot and before the piece. One tick searches at most once and brings back at most one piece.
+- It comes back with **ReturnShare** of its yield, and where the mode has a **GrownShare** it is young until it has grown up. A young piece closes the way and hides what is behind it, but gives no lee, doesn't burn, and Workers leave it alone unless told otherwise.
+
+All this goes for fills alone. Other living Deposits, planted trees among them, come back as [below](#deposits-that-grow-back).
+
+A stump's own time is secret, as it would tell of enemies who passed in the Fog of war. What the card of a stump says comes from `StumpForecast`, which works from the player's views alone: from when they saw the piece gone, or somebody pass. So it says "within", and the piece may be back sooner, but not later unless somebody passes unseen. The shoot is a `DepositYouth`, so Teams see and remember it like the rest of a Deposit.
+
+`World/Growth/TreeStumps.cs` draws all stumps and shoots, and `res://Tools/stump_pictures.tscn` saves pictures of them.
 
 ### How the generator lays it
 

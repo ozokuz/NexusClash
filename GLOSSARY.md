@@ -102,6 +102,14 @@ _Avoid_: Combhold (when meaning one Bee), insect, wasp
 What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. Where it hides what is behind it, one sees only a few metres in, unless from higher ground or from the air. The **Host** picks how dense it is, and where that much doesn't fit the **Map preview** says so. No shipped Environment has one yet.
 _Avoid_: Terrain, scenery (that is only drawn), **Obstacle** (nobody can remove one), **Thicket** (that closes a **Glade**)
 
+**Stump**:
+The place a removed piece of a **Fill** left, where the piece comes back in time. Its time starts again whenever anybody on foot passes, and nothing comes back under a **Road**, a building or a stake, or where it would close the last way. Rocks leave none, and in Short Combat nothing comes back.
+_Avoid_: Empty Deposit, hole
+
+**Shoot**:
+What shows beside a **Stump** shortly before its piece comes back. It is in nobody's way.
+_Avoid_: Sapling (that is planted), young tree (that stands there already)
+
 **Clear**:
 The **Order** for **Workers** to take away pieces of a **Fill**, one or all in an area. They begin with what they can reach and work inwards, and go on as their **Team** discovers more there. A **Construction site** or planned **Road** on such pieces is cleared the same way before it is built. Each Worker keeps its first load of the **Good**. The rest lies there as a **Pile** for a few minutes, or is lost in Short Combat.
 _Avoid_: Fell, mine, demolish (that is a building), **Assign to Station** (which takes pieces for their Good)
@@ -316,7 +324,7 @@ One load on its way from one building to another. The **Goods** and the room for
 _Avoid_: Delivery, trip, job, transport
 
 **Deposit**:
-A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building, no stake and no **Unit** is in its place. Where ground takes **Claims** it also waits while it would close the last way between two HQs. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building, no stake and no **Unit** is in its place. A piece of a **Fill** leaves a **Stump** instead, with rules of its own. Where ground takes **Claims** it also waits while it would close the last way between two HQs. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
 _Avoid_: Node, field, vein
 
 **Gas Vent**:

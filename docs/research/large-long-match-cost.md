@@ -620,3 +620,18 @@ each, compiled up front (`DOTNET_TieredCompilation=0`).
 
 The slowest 1 % are the ticks in which a tree burns down and the navmesh round it is made anew. Every tick over 15 ms was there before too, and is .NET compiling. In the game, drawing the marks of the lee anew when a tree falls adds
 less than can be told from the noise.
+
+## Trees that grow back (#274)
+
+Measured on 28 December 2026 on titan with simulation version 163, as above: `woods_growing_back`, half of the 1,289 trees of the largest dense Map felled at once and due back after 80 s, while 200 Units march through them. That is far more
+at once than a match brings. Before and after stumps kept paths in use free, in ms a tick, two runs each.
+
+| | Mean | Slowest 5 % of ticks | Slowest 1 % of ticks | Slowest | MB a tick |
+| --- | --- | --- | --- | --- | --- |
+| Before | 8.0 | 39 | 47 to 52 | 146 | 24 |
+| After | 2.8 | 7.4 | 11 | 32 | 1.6 |
+
+To look for stumps near those who walk costs nothing that can be measured: 1.14 and 1.12 ms a tick while no stump is due. It starts from the Units, each looked at every fifth tick, and an index of the stumps by square.
+
+Before, each tree that was due looked for the last way with a search of its own for each HQ. Now one search a tick tells which parts of the ground are left, and one tree a tick comes back. Ticks over 15 ms are those in which all 200 Units are
+sent off (15 to 20 ms for their paths, before too), the first of them with .NET compiling the search on top, a garbage collection, and a tree that comes back in the same tick as a search (19 ms, once in 2,700 ticks).
