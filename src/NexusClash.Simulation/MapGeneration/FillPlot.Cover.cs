@@ -97,10 +97,10 @@ internal sealed partial class FillPlot
         CoverAbove(lie, best, fillsAll);
     }
 
-    /// <summary>Covers every cell above <paramref name="least"/> where that makes no belt too narrow to close, and the small spaces nobody would get into. Returns how many it covers.</summary>
+    /// <summary>Covers every cell above <paramref name="least"/> where that makes no belt too narrow for a piece, and the small spaces nobody would get into. Returns how many it covers.</summary>
     private int CoverAbove(double[] lie, double least, bool fillsAll)
     {
-        bool[] wide = Widened(cell => CanCover(cell) && lie[cell] >= least);
+        bool[] wide = Widened(cell => CanCover(cell) && lie[cell] >= least, Fill.FootprintCells);
         for (int cell = 0; cell < _covered.Length; cell++)
         {
             _covered[cell] = wide[cell] && CanCover(cell);
@@ -122,11 +122,11 @@ internal sealed partial class FillPlot
 
     private bool CanCover(int cell) => !_open[cell] && _terrain.IsWalkable(cell) && !_terrain.IsRamp(cell);
 
-    /// <summary>The cells that lie in some square of <see cref="LeastWidth"/> cells full of those chosen. Ground nobody walks on fills a square as well.</summary>
-    private bool[] Widened(Func<int, bool> isChosen)
+    /// <summary>The cells that lie in some square of <paramref name="width"/> cells full of those chosen. Ground nobody walks on fills a square as well.</summary>
+    private bool[] Widened(Func<int, bool> isChosen, int width = LeastWidth)
     {
         // A square may reach over the edge of the grid, so there is one for each cell and for each of so many rows and columns before the first.
-        const int before = LeastWidth - 1;
+        int before = width - 1;
         CellCounts gaps = new(_cellsX, _cellsZ, cell => _terrain.IsWalkable(cell) && !isChosen(cell));
         int columns = _cellsX + before;
         CellCounts full = new(columns, _cellsZ + before, square => IsFull((square % columns) - before, (square / columns) - before));
@@ -150,11 +150,11 @@ internal sealed partial class FillPlot
         return PartsOf(cell => _terrain.IsWalkable(cell) && !_covered[cell] && !reached[cell]);
     }
 
-    /// <summary>Chooses the thin parts: where the country is easiest next to open ground, away from the HQs, whose first wood is all alike.</summary>
+    /// <summary>Chooses the thin parts: what is too narrow to close, and where the country is easiest next to open ground, away from the HQs, whose first wood is all alike.</summary>
     private void Thin(double[] lie)
     {
         int covered = _covered.Count(cell => cell);
-        double[] ease = FillNoise.Make(_random, _cellsX, _cellsZ, _layout.FeatureSize + (_layout.FeatureSize / 2));
+        double[] ease = FillNoise.Make(_random, _cellsX, _cellsZ, _featureSize + (_featureSize / 2));
         bool MayThin(int cell) => _covered[cell] && lie[cell] == _lie[cell];
         double[] order = [.. Enumerable.Range(0, _covered.Length).Where(MayThin).Select(cell => ease[cell]).OrderDescending()];
         int count = SimMath.Min(order.Length, (int)((long)covered * _layout.ThinPercent / 100));
@@ -166,7 +166,7 @@ internal sealed partial class FillPlot
             _closed[cell] = _covered[cell] && thick[cell] && !(thin[cell] && MayThin(cell));
         }
 
-        // A thin part nobody can walk into, or one of two or three pieces, is closed like the rest.
+        // A thin part nobody can walk into, or one of two or three pieces, is closed like the rest, as far as it isn't too narrow for that.
         bool[] reached = Flood(_draft.HqCells, cell => !_closed[cell]);
         foreach (List<int> part in PartsOf(cell => _covered[cell] && !_closed[cell]))
         {
@@ -174,6 +174,18 @@ internal sealed partial class FillPlot
             {
                 part.ForEach(cell => _closed[cell] = true);
             }
+        }
+
+        OpenNarrow();
+    }
+
+    /// <summary>What is too narrow to close counts as thin: its pieces stand loosely, and somebody walks between them.</summary>
+    private void OpenNarrow()
+    {
+        bool[] wide = Widened(cell => _closed[cell]);
+        for (int cell = 0; cell < _closed.Length; cell++)
+        {
+            _closed[cell] &= wide[cell];
         }
     }
 

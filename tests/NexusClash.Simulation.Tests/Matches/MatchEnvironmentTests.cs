@@ -56,7 +56,7 @@ public sealed class MatchEnvironmentTests
         DefinitionId colony = new("test_colony");
         RawResourceRules wood = new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f };
         RawResourceRules slowOre = wood with { Good = ShippedGoods.Ore, GatherSpeed = 0.5f };
-        FillRecord trees = new() { Id = new DefinitionId("trees"), Good = ShippedGoods.Wood, FootprintCells = 3, Light = new(30, 40), Medium = new(45, 30), Dense = new(60, 30), SecondsToRemove = 24f };
+        FillRecord trees = new() { Id = new DefinitionId("trees"), Good = ShippedGoods.Wood, FootprintCells = 3, Light = new(30, 40), Medium = new(45, 30), Dense = new(60, 30), UsualDensity = FillDensity.Dense, SecondsToRemove = 24f };
         FillRecord rocks = trees with { Id = new DefinitionId("rocks"), Good = ShippedGoods.Ore };
         EnvironmentRecord world = _other with { RawResources = [wood], Fills = [trees], Modes = [new EnvironmentModeRecord { Mode = colony, RawResources = [slowOre], Fills = [rocks] }] };
         MatchDefinitions both = TestMatches.Definitions().With(modes: [TestMatches.ShortCombat, TestMatches.ShortCombat with { Id = colony }], environments: [world]);

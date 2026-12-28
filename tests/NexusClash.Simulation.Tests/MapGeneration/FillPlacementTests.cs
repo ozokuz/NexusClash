@@ -34,6 +34,11 @@ public sealed class FillPlacementTests
             // The navmesh cuts the corner of a piece by some centimetres, so the middle of a cell half a metre inside has to be nearer than that.
             int[] walked = [.. deep.Where(cell => ways.Contains(IslandNear(pathfinder, terrain.GroundPoint(cell), 0.25f)))];
             bool isOne = ways.All(way => way > 0 && way == ways[0]);
+            if (FilledMapChecks.TooNarrow(map).ToArray() is { Length: > 0 } narrow)
+            {
+                return $"{c}: {narrow.Length} cells are called closed in strips too narrow for it, first {terrain.CellCenter(narrow[0])}";
+            }
+
             return isOne && walked.Length == 0 && deep.Length > 0 ? "" : $"{c}: {walked.Length} of {deep.Length} deep cells can be walked to, HQs on {string.Join(", ", ways)}, first {(walked.Length > 0 ? terrain.CellCenter(walked[0]) : default)}";
         });
 
@@ -101,9 +106,10 @@ public sealed class FillPlacementTests
     }
 
     [Fact]
-    public void NoLongRowOfPiecesStandsAlongAnEdgeOfTheMap()
+    public void PiecesStandInNoRowsAlongAnEdgeOfTheMapNorLikeAnOrchard()
     {
         const int mostInARow = 6;
+        const float mostInLines = 0.12f;
         string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => c.Map.Shape is MapShape.Square or MapShape.Rectangle)], c =>
         {
             if (c.Make(out string problem) is not GeneratedMap map)
@@ -112,7 +118,8 @@ public sealed class FillPlacementTests
             }
 
             int row = FilledMapChecks.LongestRowAtAnEdge(map, c.Played.Fills[0].Footprint.X);
-            return row <= mostInARow ? "" : $"{c}: {row} in a row";
+            float inLines = FilledMapChecks.ShareInLines(map, 4);
+            return row <= mostInARow && inLines <= mostInLines ? "" : $"{c}: {row} in a row at an edge, {inLines:P1} in even lines";
         });
 
         AssertNone(problems);
@@ -122,7 +129,7 @@ public sealed class FillPlacementTests
     [Fact]
     public void ANewUnitStepsOutWhereItGetsToItsHqThoughClosedWoodsCoverTheMiddle()
     {
-        const int seed = 12;
+        const int seed = 7;
         Match match = StandardMatches.Create(seed, MatchFormat.OneVsOne, [TestFactions.Clankers, TestFactions.Clankers], catalogue: FilledMaps.Definitions);
         IPathfinder pathfinder = match.Pathfinder;
         foreach (SideId side in MatchFormats.Sides(MatchFormat.OneVsOne))

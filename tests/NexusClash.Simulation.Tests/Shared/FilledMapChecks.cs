@@ -45,6 +45,40 @@ internal static class FilledMapChecks
         }
     }
 
+    /// <summary>The closed cells that lie in no closed square of five cells: nobody could be kept out of there. Ground nobody walks on fills a square as well.</summary>
+    public static IEnumerable<int> TooNarrow(GeneratedMap map)
+    {
+        const int width = 5;
+        MapTerrain terrain = map.Terrain;
+        return Enumerable.Range(0, terrain.CellCount).Where(cell => map.Fill!.IsClosed(cell)
+            && !Enumerable.Range(0, width * width).Any(at => IsFull(terrain.XOf(cell) - (at % width), terrain.ZOf(cell) - (at / width))));
+
+        bool IsFull(int minX, int minZ) => Enumerable.Range(0, width * width).All(at => minX + (at % width) is int x && minZ + (at / width) is int z
+            && (!terrain.IsWalkable(x, z) || map.Fill!.IsClosed(terrain.Index(x, z))));
+    }
+
+    /// <summary>What share of the pieces stand in a line along the grid with at least <paramref name="least"/> in all, each as far from the next, at no more than twice their width.</summary>
+    public static float ShareInLines(GeneratedMap map, int least)
+    {
+        // In half metres: the middle of a piece may lie on a corner or in a cell.
+        HashSet<(int X, int Z)> pieces = [.. map.Fill!.Pieces.Select(piece => ((int)System.MathF.Round(piece.X * 2f), (int)System.MathF.Round(piece.Z * 2f)))];
+        int cells = map.Fill.FootprintCells;
+        return pieces.Count(piece => Enumerable.Range(cells, cells + 1).Any(gap => Line(piece, 2 * gap, 0) >= least || Line(piece, 0, 2 * gap) >= least)) / (float)pieces.Count;
+
+        int Line((int X, int Z) from, int stepX, int stepZ) => 1 + Along(from, stepX, stepZ) + Along(from, -stepX, -stepZ);
+
+        int Along((int X, int Z) from, int stepX, int stepZ)
+        {
+            int count = 0;
+            while (pieces.Contains((from.X + ((count + 1) * stepX), from.Z + ((count + 1) * stepZ))))
+            {
+                count++;
+            }
+
+            return count;
+        }
+    }
+
     /// <summary>The corners of the grid somebody walks to from <paramref name="from"/>, straight or across, with half a metre between their middle and every piece and wall, and round every Deposit and closed place.</summary>
     public static bool[] Walked(GeneratedMap map, MapGenerationRules rules, Vector3 from)
     {

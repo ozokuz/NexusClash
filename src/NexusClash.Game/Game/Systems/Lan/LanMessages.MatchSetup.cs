@@ -108,7 +108,7 @@ public static partial class LanMessages
         writer.Write(settings.MapPresetName);
         writer.Write(settings.MatchPresetName);
         writer.Write(settings.MapSeed);
-        writer.Write((byte)((int)settings.Map.Shape | ((int)(FillDensity.Dense - settings.Map.FillDensity) << DensityShift)));
+        writer.Write((byte)((int)settings.Map.Shape | ((settings.Map.FillDensity is { } density ? FillDensity.Dense - density : UsualDensity) << DensityShift)));
         writer.Write(settings.Map.Width);
         writer.Write(settings.Map.Depth);
         writer.Write((byte)settings.Map.Clusters.Count);
@@ -291,11 +291,15 @@ public static partial class LanMessages
     /// </summary>
     private const int DensityShift = 4;
 
+    /// <summary>Stands there for the density a fill usually has.</summary>
+    private const int UsualDensity = 3;
+
     private static MapSettings ReadMap(PacketReader reader)
     {
         int first = reader.ReadByte();
         MapShape shape = LevelOf<MapShape>(first & ((1 << DensityShift) - 1));
-        FillDensity density = LevelOf<FillDensity>((int)FillDensity.Dense - (first >> DensityShift));
+        int down = first >> DensityShift;
+        FillDensity? density = down == UsualDensity ? null : LevelOf<FillDensity>((int)FillDensity.Dense - down);
         return new MapSettings(shape, reader.ReadInt32(), reader.ReadInt32())
         {
             FillDensity = density,

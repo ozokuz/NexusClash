@@ -31,6 +31,7 @@ public sealed class EnvironmentFillTests
         Light = new(30, 40),
         Medium = new(45, 30),
         Dense = new(60, 30),
+        UsualDensity = FillDensity.Dense,
         SecondsToRemove = 24f,
         IsGathered = true,
         Returns = FillReturn.GrowsBack,
@@ -45,6 +46,7 @@ public sealed class EnvironmentFillTests
         Light = new(25, 5),
         Medium = new(40, 3),
         Dense = new(50, 0),
+        UsualDensity = FillDensity.Dense,
         SecondsToRemove = 45f,
     };
 

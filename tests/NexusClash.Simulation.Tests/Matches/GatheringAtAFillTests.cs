@@ -28,6 +28,7 @@ public sealed class GatheringAtAFillTests
         Light = new(30, 25),
         Medium = new(45, 25),
         Dense = new(60, 25),
+        UsualDensity = FillDensity.Dense,
         SecondsToRemove = 20f,
         IsGathered = true,
         StationReach = 15f,

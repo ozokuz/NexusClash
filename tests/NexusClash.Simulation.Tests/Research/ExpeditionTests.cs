@@ -40,7 +40,7 @@ public sealed class ExpeditionTests
     [Fact]
     public void AUsedUpPieceOfAFillIsNotStrange()
     {
-        FillRecord wood = new() { Id = new("wood"), Good = ShippedGoods.Wood, FootprintCells = 3, Light = new(30, 30), Medium = new(45, 30), Dense = new(60, 30), SecondsToRemove = 24f };
+        FillRecord wood = new() { Id = new("wood"), Good = ShippedGoods.Wood, FootprintCells = 3, Light = new(30, 30), Medium = new(45, 30), Dense = new(60, 30), UsualDensity = FillDensity.Dense, SecondsToRemove = 24f };
         Match match = TestColonies.BeginWith(whole =>
         {
             MatchDefinitions learning = With(whole, Three());

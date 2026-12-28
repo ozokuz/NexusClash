@@ -9,9 +9,6 @@ namespace NexusClash.Simulation.MapGeneration;
 /// <summary>Puts the pieces of a fill on the ground it covers.</summary>
 internal sealed partial class FillPlot
 {
-    /// <summary>How many cells a stretch of pieces runs before its direction changes.</summary>
-    private const int StretchCells = 10;
-
     /// <summary>How many cells stay free all round a piece in a thin part.</summary>
     private const int ThinGap = 1;
 
@@ -34,7 +31,10 @@ internal sealed partial class FillPlot
 
     public IEnumerable<GroundRect> Footprints() => _pieces.Select(piece => GroundRect.Around(MiddleOf(piece), Fill.Footprint));
 
-    /// <summary>Plants the closed parts as close as pieces go and the thin ones with room between, and then closes every gap that leads through a closed part.</summary>
+    /// <summary>
+    /// Plants the closed parts as close as pieces go and the thin ones with room between, and then closes every gap that leads through a closed part.
+    /// The places are taken in no order: pieces laid side by side stood like an orchard, and no closer in the end.
+    /// </summary>
     public void Plant()
     {
         int[] shuffled = [.. Enumerable.Range(0, _covered.Length).Where(cell => _covered[cell])];
@@ -46,9 +46,7 @@ internal sealed partial class FillPlot
 
         int[] fromEdge = ChamferDistance.From(_cellsX, _cellsZ, cell => !_terrain.IsInside(cell), borderIsSource: true);
         bool IsClearOfEdge(int cell) => fromEdge[cell] > _layout.EdgeInset * GroundDistanceField.StraightCost * Ruggedness(cell);
-        // Along the edge of the Map no rows: they would show it as the end of a board.
-        int edge = (_layout.EdgeInset + Fill.FootprintCells) * GroundDistanceField.StraightCost;
-        foreach (int cell in Rows().Where(cell => fromEdge[cell] > edge && fromEdge[cell + ((Fill.FootprintCells - 1) * (_cellsX + 1))] > edge).Concat(shuffled))
+        foreach (int cell in shuffled)
         {
             if (Fits(cell, under => _closed[under] && !_planted[under] && IsClearOfEdge(under)))
             {
@@ -70,45 +68,6 @@ internal sealed partial class FillPlot
 
     /// <summary>How far from the edge something begins to grow at a spot, from not at all to as far as anywhere: one spot in three right at it.</summary>
     private float Ruggedness(int cell) => SimMath.Clamp((float)(_ragged[cell] * 2) - 0.6f, 0f, 1f);
-
-    /// <summary>The places of pieces in short rows, whose direction and beginning change from stretch to stretch and which bend with the ground: close, but no pattern.</summary>
-    private IEnumerable<int> Rows()
-    {
-        int size = Fill.FootprintCells;
-        int columns = (_cellsX / StretchCells) + 2;
-        int[] turns = new int[columns * ((_cellsZ / StretchCells) + 2)];
-        for (int i = 0; i < turns.Length; i++)
-        {
-            turns[i] = _random.Next(0, 2 * size);
-        }
-
-        int TurnAt(int cell)
-        {
-            int x = (int)(_terrain.XOf(cell) + (5 * _lie[cell])) / StretchCells;
-            int z = (int)(_terrain.ZOf(cell) + (5 * _ragged[cell])) / StretchCells;
-            return turns[(z * columns) + x];
-        }
-
-        for (int cell = 0; cell < _closed.Length; cell++)
-        {
-            if (_closed[cell] && TurnAt(cell) is int turn && turn % 2 == 0 && (_terrain.ZOf(cell) + (turn / 2)) % size == 0)
-            {
-                yield return cell;
-            }
-        }
-
-        for (int x = 0; x < _cellsX; x++)
-        {
-            for (int z = 0; z < _cellsZ; z++)
-            {
-                int cell = _terrain.Index(x, z);
-                if (_closed[cell] && TurnAt(cell) is int turn && turn % 2 == 1 && (x + (turn / 2)) % size == 0)
-                {
-                    yield return cell;
-                }
-            }
-        }
-    }
 
     /// <summary>True when a piece whose first cell is <paramref name="cell"/> stands on one level, and <paramref name="isFree"/> of every cell under it.</summary>
     private bool Fits(int cell, Func<int, bool> isFree)

@@ -44,7 +44,7 @@ public sealed class LanMatchSettingsMessageTests
                                 ElevationCoverage = 10 * (int)yield + 5 * (int)starting,
                                 ObstacleDensity = 15 * (int)shape + 5 * (int)yield,
                                 ObstacleBias = 100 - 20 * (int)shape - 5 * (int)starting,
-                                FillDensity = (FillDensity)((int)shape % 3)
+                                FillDensity = (int)shape % 4 is int density and < 3 ? (FillDensity)density : null
                             })
                         {
                             Mode = mode == 0 ? MatchSettings.ShortCombat : new DefinitionId("long_combined"),

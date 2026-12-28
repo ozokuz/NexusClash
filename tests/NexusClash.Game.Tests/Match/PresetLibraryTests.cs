@@ -102,6 +102,26 @@ public sealed class PresetLibraryTests
     }
 
     [TestCase]
+    public void TheWoodsAreAsDenseAsUsualInEachModeUnlessTheHostChoseOtherwise()
+    {
+        using OfferedModes modes = new();
+        PresetLibrary library = PresetLibrary.BuiltIn;
+        MatchSettings usual = library.WithPresetNames(MatchSettings.Default);
+        AssertThat(DensityIn(usual)).IsEqual(FillDensity.Medium);
+        AssertThat(DensityIn(library.ApplyMode(usual, _longCombined))).IsEqual(FillDensity.Dense);
+
+        // Choosing what is usual anyway is no change, and another density stays in every mode and in the settings file.
+        AssertThat(library.WithPresetNames(usual with { Map = usual.Fit(usual.Map with { FillDensity = FillDensity.Medium }) }).MapPresetName).IsEqual("Standard");
+        MatchSettings light = library.ApplyMode(library.WithPresetNames(usual with { Map = usual.Map with { FillDensity = FillDensity.Light } }), _longCombined);
+        ConfigFile file = new();
+        light.WriteTo(file, "match");
+        AssertThat(DensityIn(MatchSettings.ReadFrom(file, "match"))).IsEqual(FillDensity.Light);
+
+        static FillDensity? DensityIn(MatchSettings settings) =>
+            settings.Map.FillDensity ?? MatchConfig.FindEnvironment(settings.Environment)!.ToRecord().PlayedIn(settings.Mode).Fills[0].UsualDensity;
+    }
+
+    [TestCase]
     public void NeitherPresetHoldsFormatSeatsOrTheSeed()
     {
         PresetLibrary library = PresetLibrary.BuiltIn.SaveMap("Island", _islandMap);

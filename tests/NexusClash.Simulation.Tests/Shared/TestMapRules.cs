@@ -102,6 +102,7 @@ internal static class TestMapRules
             LargeMeadow = 0f,
             CellsPerMeadow = 0,
             FeatureSize = 0,
+            DenseFeatureSize = 0,
             ThinPercent = 0,
             LeastPocketCells = 0,
             EdgeInset = 0,

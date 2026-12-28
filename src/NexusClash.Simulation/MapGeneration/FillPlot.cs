@@ -17,6 +17,8 @@ internal sealed partial class FillPlot
     private readonly FillLayoutRules _layout;
     private readonly FillGround _ground;
     private readonly MapRandom _random;
+    private readonly FillDensity _density;
+    private readonly int _featureSize;
     private readonly int _cellsX;
     private readonly int _cellsZ;
     private readonly int _cornersX;
@@ -34,7 +36,7 @@ internal sealed partial class FillPlot
     private bool[] _keptOpen = [];
     private bool[] _keptJoined = [];
 
-    public FillPlot(MapDraft draft, FillRecord fill, FillGround ground, MapRandom random)
+    public FillPlot(MapDraft draft, FillRecord fill, FillDensity density, FillGround ground, MapRandom random)
     {
         _draft = draft;
         _terrain = draft.Terrain;
@@ -45,9 +47,11 @@ internal sealed partial class FillPlot
         _cellsX = _terrain.CellsX;
         _cellsZ = _terrain.CellsZ;
         _cornersX = _cellsX + 1;
-        _lie = FillNoise.Make(random, _cellsX, _cellsZ, _layout.FeatureSize);
+        _density = density;
+        _featureSize = _layout.FeatureSizeAt(density);
+        _lie = FillNoise.Make(random, _cellsX, _cellsZ, _featureSize);
         _ragged = FillNoise.Make(random, _cellsX, _cellsZ, RaggedSize);
-        _drift = FillNoise.Make(random, _cellsX, _cellsZ, 2 * _layout.FeatureSize);
+        _drift = FillNoise.Make(random, _cellsX, _cellsZ, 2 * _featureSize);
         _open = new bool[_terrain.CellCount];
         _covered = new bool[_terrain.CellCount];
         _closed = new bool[_terrain.CellCount];
@@ -158,8 +162,10 @@ internal sealed partial class FillPlot
         }
     }
 
-    public GeneratedFill Finish(FillDensity density)
+    public GeneratedFill Finish()
     {
+        // Closing gaps and cutting back may have left some.
+        OpenNarrow();
         int inside = 0;
         int covered = 0;
         for (int i = 0; i < _terrain.CellCount; i++)
@@ -169,7 +175,7 @@ internal sealed partial class FillPlot
         }
 
         return new GeneratedFill(
-            Fill, density, [.. _pieces.Select(MiddleOf)], _covered, _closed, _ways, (int)((long)covered * 1000 / SimMath.Max(1, inside)));
+            Fill, _density, [.. _pieces.Select(MiddleOf)], _covered, _closed, _ways, (int)((long)covered * 1000 / SimMath.Max(1, inside)));
     }
 
     private int CornerOf(Vector3 at)

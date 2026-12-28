@@ -53,26 +53,22 @@ internal sealed partial class FillPlot
         // A way that winds too far is straightened: the thickest country then costs hardly more than the easiest.
         first = Straightened(first, prices, start, end, shortest);
 
-        // The second keeps away from the first but where both leave an HQ. Where the ground is too narrow for that, as between Cliffs, it goes right beside it.
-        int[] apartPrices = [];
+        // The second keeps away from the first but where both leave an HQ. Where the ground is too narrow for that or the way round too long, as between Cliffs, it goes right beside it,
+        // and where a Ramp lies just outside a clearing, as far from the HQ as the largest clearing.
         List<int> second = [];
-        foreach (float apart in (float[])[_layout.WayApart, _layout.WayWidthMax])
+        foreach ((float apart, float shared) in ((float, float)[])[(_layout.WayApart, 0f), (_layout.WayWidthMax, 0f), (_layout.WayWidthMax, _layout.HqClearing + _layout.HqClearingSpread)])
         {
-            apartPrices = AwayFrom(first, prices, apart, at => FlatDistance(at, hqs[from]) < clearings[from] || FlatDistance(at, hqs[to]) < clearings[to]);
-            second = Route(apartPrices, [start], corner => corner == end);
-            if (second.Count > 0)
+            int[] apartPrices = AwayFrom(first, prices, apart, at => FlatDistance(at, hqs[from]) < SimMath.Max(shared, clearings[from]) || FlatDistance(at, hqs[to]) < SimMath.Max(shared, clearings[to]));
+            second = Straightened(Route(apartPrices, [start], corner => corner == end), apartPrices, start, end, shortest);
+            if (second.Count > 0 && LengthOf(second) * 100 <= shortest * _layout.MostDetourPercent)
             {
                 break;
             }
+
+            second = [];
         }
 
         if (second.Count == 0)
-        {
-            return false;
-        }
-
-        second = Straightened(second, apartPrices, start, end, shortest);
-        if (LengthOf(second) * 100 > shortest * _layout.MostDetourPercent)
         {
             return false;
         }

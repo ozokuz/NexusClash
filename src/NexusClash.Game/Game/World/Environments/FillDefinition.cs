@@ -35,6 +35,9 @@ public sealed partial class FillDefinition : Resource
     [Export] public FillAmountDefinition? Medium { get; set; }
     [Export] public FillAmountDefinition? Dense { get; set; }
 
+    /// <summary>How dense it is when nobody chose.</summary>
+    [Export] public FillDensity UsualDensity { get; set; } = FillDensity.Dense;
+
     /// <summary>How long one Worker takes to remove a whole piece.</summary>
     [Export] public float SecondsToRemove { get; set; }
 
@@ -75,6 +78,7 @@ public sealed partial class FillDefinition : Resource
         Light = AmountOf(Light, nameof(Light)),
         Medium = AmountOf(Medium, nameof(Medium)),
         Dense = AmountOf(Dense, nameof(Dense)),
+        UsualDensity = UsualDensity,
         SecondsToRemove = SecondsToRemove,
         IsGathered = IsGathered,
         StationReach = StationReach,

@@ -52,6 +52,7 @@ internal static class FillPlacement
     private static GeneratedFill? TryDraw(MapDraft draft, FillRecord fill, FillGround ground, int seed, out MapFailure failure)
     {
         FillLayoutRules layout = draft.Rules.FillLayout;
+        FillDensity density = draft.Settings.FillDensity ?? fill.UsualDensity;
         float[] clearings = [.. draft.Sides.Select(_ => layout.HqClearing)];
         float[] leanings = new float[draft.Sides.Count];
         FillPlot? plot = null;
@@ -60,7 +61,7 @@ internal static class FillPlacement
         {
             if (plot == null)
             {
-                plot = new FillPlot(draft, fill, ground, new MapRandom(seed));
+                plot = new FillPlot(draft, fill, density, ground, new MapRandom(seed));
                 if (!plot.TryKeepOpen(clearings, out failure))
                 {
                     return null;
@@ -71,11 +72,11 @@ internal static class FillPlacement
                 plot.Restart();
             }
 
-            plot.Cover(fill.At(draft.Settings.FillDensity).SharePercent, clearings, leanings);
+            plot.Cover(fill.At(density).SharePercent, clearings, leanings);
             plot.Plant();
             for (int again = 0; again < Openings && plot.OpenLongWays(); again++)
             {
-                plot.Cover(fill.At(draft.Settings.FillDensity).SharePercent, clearings, leanings);
+                plot.Cover(fill.At(density).SharePercent, clearings, leanings);
                 plot.Plant();
             }
 
@@ -96,7 +97,7 @@ internal static class FillPlacement
 
             if (!fill.IsGathered)
             {
-                return plot.Finish(draft.Settings.FillDensity);
+                return plot.Finish();
             }
 
             failure = new RawResourceFailure(RawResourceFailureKind.UnfairDistance, fill.Good);
@@ -126,7 +127,7 @@ internal static class FillPlacement
             }
 
             return MapFairness.WithinShare([.. measured.InReach], layout.FirstWoodTolerance) && MapFairness.WithinShare([.. measured.Room], draft.Rules.BuildableAreaTolerance) && plot.IsJoined()
-                && AreAsNear(measured.FirstPiece) && AreAsNear(measured.NearestPiece) ? plot.Finish(draft.Settings.FillDensity) : null;
+                && AreAsNear(measured.FirstPiece) && AreAsNear(measured.NearestPiece) ? plot.Finish() : null;
         }
 
         return null;

@@ -1,7 +1,9 @@
+using NexusClash.Simulation.Definitions;
+
 namespace NexusClash.Simulation.MapGeneration;
 
 /// <summary>
-/// How the generator lays a fill (<see cref="Definitions.FillRecord"/>) over a finished Map: what stays open, how wide the ways are and how fair it has to be. The same for every
+/// How the generator lays a fill (<see cref="FillRecord"/>) over a finished Map: what stays open, how wide the ways are and how fair it has to be. The same for every
 /// world; what the fill is and how much of the Map it covers is the Environment's. Lengths are in metres.
 /// </summary>
 public sealed record FillLayoutRules
@@ -44,8 +46,9 @@ public sealed record FillLayoutRules
     /// <summary>One more small meadow for every so many cells of ground.</summary>
     public required int CellsPerMeadow { get; init; }
 
-    /// <summary>Roughly how wide a wood or an open space between two is.</summary>
+    /// <summary>Roughly how wide a wood or an open space between two is. Smaller where little is covered, so that no large open ground stays; a dense fill has little of that anyway.</summary>
     public required int FeatureSize { get; init; }
+    public required int DenseFeatureSize { get; init; }
 
     /// <summary>How much of the fill is thin enough to walk through, in percent.</summary>
     public required int ThinPercent { get; init; }
@@ -70,8 +73,10 @@ public sealed record FillLayoutRules
     public required int TriesPerDraw { get; init; }
     public required int MostMaps { get; init; }
 
+    public int FeatureSizeAt(FillDensity density) => density == FillDensity.Dense ? DenseFeatureSize : FeatureSize;
+
     /// <summary>True when a fill can be laid with these numbers.</summary>
     public bool IsSound => HqClearing > 0f && HqClearingSpread >= 0f && HqClearingSpread < HqClearing && DepositClearing > 0f && StationClearing >= 0f && PlaceClearing >= 0f && RampClearing >= 0f
         && WayWidthMin >= 2f && WayWidthMax >= WayWidthMin && WayApart >= WayWidthMax && MostDetourPercent >= 100 && PathWidth >= 2f && SmallMeadow > 0f && LargeMeadow >= SmallMeadow
-        && CellsPerMeadow > 0 && FeatureSize > 0 && ThinPercent is >= 0 and <= 100 && LeastPocketCells >= 0 && EdgeInset >= 0 && FirstWood >= 0f && FirstWoodPieces >= 0 && FirstWoodTolerance is >= 0f and < 1f && Draws > 0 && TriesPerDraw > 0 && MostMaps > 0;
+        && CellsPerMeadow > 0 && FeatureSize > 0 && DenseFeatureSize > 0 && ThinPercent is >= 0 and <= 100 && LeastPocketCells >= 0 && EdgeInset >= 0 && FirstWood >= 0f && FirstWoodPieces >= 0 && FirstWoodTolerance is >= 0f and < 1f && Draws > 0 && TriesPerDraw > 0 && MostMaps > 0;
 }

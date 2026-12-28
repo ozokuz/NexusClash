@@ -48,7 +48,7 @@ internal sealed class FillGround
             if (StationRoom.Nearest(terrain, rules, cluster.Deposits, deposits, cell => !draft.IsReserved(terrain.CellCenter(cell), rules.StationFootprint.X * 0.5f, rules.StationFootprint.Y * 0.5f)) is Vector3 station)
             {
                 Kept.Add(GroundRect.Around(station, rules.StationFootprint + new Vector2(2f * layout.StationClearing)));
-                Errands.Add(new Errand(station, rules.StationFootprint, rules.InteractionReach));
+                Errands.Add(new Errand(station, rules.StationFootprint, 0f));
             }
         }
 
@@ -63,7 +63,8 @@ internal sealed class FillGround
 
             if (!isShut)
             {
-                Errands.Add(new Errand(place.Position, place.Size, rules.InteractionReach));
+                // Onto open ground, not only up to its corner. What will stand in the middle of the others is reached from beside it.
+                Errands.Add(new Errand(place.Position, place.Size, place.WayRound > 0f ? rules.InteractionReach : 0f));
             }
         }
 

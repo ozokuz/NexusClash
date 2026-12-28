@@ -26,8 +26,8 @@ public sealed partial class MapPresetDefinition : Resource
     [Export(PropertyHint.Range, "0,1,0.01")] public float ClusterSpread { get; set; }
     [Export] public bool PreferHighGround { get; set; }
 
-    /// <summary>How dense the fill is in a world with one.</summary>
-    [Export] public FillDensity FillDensity { get; set; } = FillDensity.Dense;
+    /// <summary>How dense the fill is in a world with one, as a <see cref="Simulation.Definitions.FillDensity"/>; -1 for as dense as it usually is in the Match mode.</summary>
+    [Export(PropertyHint.Enum, "Usual:-1,Light:0,Medium:1,Dense:2")] public int FillDensity { get; set; } = -1;
 
     public MapPreset ToPreset() => new(Name, new MapSettings(Shape, Width, Depth)
     {
@@ -39,6 +39,6 @@ public sealed partial class MapPresetDefinition : Resource
         StarterClustersPerSide = StarterClustersPerSide,
         ClusterSpread = ClusterSpread,
         PreferHighGround = PreferHighGround,
-        FillDensity = FillDensity,
+        FillDensity = FillDensity < 0 ? null : (FillDensity)FillDensity,
     }, IsBuiltIn: true);
 }

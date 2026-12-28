@@ -231,7 +231,7 @@ public sealed partial record MatchSettings(
         file.SetValue(section, MapElevationCoverageKey, map.ElevationCoverage);
         file.SetValue(section, MapObstacleDensityKey, map.ObstacleDensity);
         file.SetValue(section, MapObstacleBiasKey, map.ObstacleBias);
-        file.SetValue(section, MapFillDensityKey, (int)map.FillDensity);
+        file.SetValue(section, MapFillDensityKey, (int?)map.FillDensity ?? -1);
     }
 
     /// <summary>
@@ -254,7 +254,7 @@ public sealed partial record MatchSettings(
             ElevationCoverage = ReadInt(file, section, MapElevationCoverageKey, fallback.ElevationCoverage),
             ObstacleDensity = ReadInt(file, section, MapObstacleDensityKey, fallback.ObstacleDensity),
             ObstacleBias = ReadInt(file, section, MapObstacleBiasKey, fallback.ObstacleBias),
-            FillDensity = ReadLevel(file, section, MapFillDensityKey, fallback.FillDensity),
+            FillDensity = TryReadLevel(ReadInt(file, section, MapFillDensityKey, -1), out FillDensity density) ? density : null,
         };
     }
 

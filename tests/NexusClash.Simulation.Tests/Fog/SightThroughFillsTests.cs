@@ -32,6 +32,7 @@ public sealed class SightThroughFillsTests
         Light = new(30, Amount),
         Medium = new(45, Amount),
         Dense = new(60, Amount),
+        UsualDensity = FillDensity.Dense,
         SecondsToRemove = 5f,
         Returns = FillReturn.Never,
         BlocksSight = true,

@@ -25,6 +25,7 @@ public sealed class RegrowthTests
         Light = new(30, 10),
         Medium = new(45, 10),
         Dense = new(60, 10),
+        UsualDensity = FillDensity.Dense,
         SecondsToRemove = 5f,
         Returns = FillReturn.GrowsBack,
         BlocksSight = true,

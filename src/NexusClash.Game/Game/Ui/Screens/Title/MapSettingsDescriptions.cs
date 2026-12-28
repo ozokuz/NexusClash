@@ -29,10 +29,10 @@ public static class MapSettingsDescriptions
         ? Tooltip("High ground", $"{names} Clusters prefer High ground. Has no effect on a Flat Map.")
         : Tooltip("Anywhere", $"{names} Clusters may sit on any level.");
 
-    /// <summary>What <paramref name="fill"/> is like at one density.</summary>
-    public static TooltipContent Fill(FillDefinition fill, FillDensity density)
+    /// <summary>What <paramref name="fill"/>, played by <paramref name="rules"/>, is like at one density.</summary>
+    public static TooltipContent Fill(FillDefinition fill, FillRecord rules, FillDensity density)
     {
-        FillAmountRecord amount = fill.ToRecord().At(density);
+        FillAmountRecord amount = rules.At(density);
         string gives = amount.Amount > 0 ? $" Each piece gives {amount.Amount} {GoodCatalog.GetDisplayName(new DefinitionId(fill.Good))} at Standard yield." : string.Empty;
         return Tooltip(density.ToString(), $"{fill.DisplayName} cover about {amount.SharePercent}% of the Map, or as much as there is room for. Nobody gets through the thick parts until somebody clears a way.{gives}");
     }

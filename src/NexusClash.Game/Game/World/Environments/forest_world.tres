@@ -14,6 +14,7 @@
 [ext_resource type="Material" path="res://Game/World/Roads/omen_puddles.tres" id="puddles"]
 [ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
 [ext_resource type="Resource" path="res://Game/World/Environments/ForestWorld/trees.tres" id="trees"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillSharesDefinition.cs" id="fill_shares"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -147,13 +148,26 @@ FormsStarterClusters = false
 PrefersHighGround = false
 MaxClusters = 12
 
+[sub_resource type="Resource" id="woods_in_short_economy"]
+script = ExtResource("fill_shares")
+LightPercent = 49
+MediumPercent = 55
+DensePercent = 60
+
 [sub_resource type="Resource" id="short_economy"]
 script = ExtResource("9")
 Mode = "short_economy"
 Description = "A forest that closes the way until somebody clears it. Stone, Ore and Berries in plenty, but little Coal and Crystal."
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs")])
 Fills = [ExtResource("trees")]
+FillShares = SubResource("woods_in_short_economy")
 ClusterSpacing = 9.0
+
+[sub_resource type="Resource" id="woods_in_long_combined"]
+script = ExtResource("fill_shares")
+LightPercent = 45
+MediumPercent = 50
+DensePercent = 55
 
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
@@ -161,6 +175,7 @@ Mode = "long_combined"
 Description = "A forest that closes the way until somebody clears it. Stone, Ore, Clay, Berries and Water in plenty, but little Coal and Crystal."
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_clay"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs"), SubResource("many_water")])
 Fills = [ExtResource("trees")]
+FillShares = SubResource("woods_in_long_combined")
 ClusterSpacing = 9.0
 
 [sub_resource type="Resource" id="lee"]

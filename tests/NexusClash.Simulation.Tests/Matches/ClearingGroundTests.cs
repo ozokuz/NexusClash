@@ -31,6 +31,7 @@ public sealed class ClearingGroundTests
         Light = new(30, Amount),
         Medium = new(45, Amount),
         Dense = new(60, Amount),
+        UsualDensity = FillDensity.Dense,
         SecondsToRemove = SecondsEach,
         Returns = FillReturn.GrowsBack,
         BlocksSight = true,

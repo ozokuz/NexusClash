@@ -132,7 +132,7 @@ public sealed record EnvironmentRecord
                     raw.Good, map.Clusters.Any(clusters => clusters.Good == raw.Good) ? map.ClustersOf(raw.Good) : raw.DefaultClusters)),
             ],
             ElevationLevels = SimMath.Min(map.ElevationLevels, MaxElevationLevels),
-            FillDensity = Fills.Count == 0 ? FillDensity.Dense : map.FillDensity,
+            FillDensity = Fills.Count == 0 || map.FillDensity == Fills[0].UsualDensity ? null : map.FillDensity,
         };
     }
 }

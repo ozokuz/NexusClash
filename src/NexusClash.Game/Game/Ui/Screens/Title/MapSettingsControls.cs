@@ -37,6 +37,7 @@ public sealed partial class MapSettingsControls : Node
     private MapSettings? _shown;
     private string[]? _elevationLevelNames;
     private FillDefinition? _fill;
+    private FillRecord? _fillRules;
 
     /// <summary>The Map settings on show; the default (Standard) ones until <see cref="Display"/> is called.</summary>
     private MapSettings Shown => _shown ??= MatchSettings.Default.Map;
@@ -72,7 +73,7 @@ public sealed partial class MapSettingsControls : Node
         _shapeRow.ItemChosen += index => Choose(Shown with { Shape = (MapShape)index });
         _elevationLevelsRow.ItemChosen += index => Choose(Shown with { ElevationLevels = index });
         _highGroundRow.ItemChosen += index => Choose(Shown with { PreferHighGround = index == 1 });
-        _fillDensityRow.ItemChosen += index => Choose(Shown with { FillDensity = (FillDensity)index });
+        _fillDensityRow.ItemChosen += index => Choose(Shown with { FillDensity = (FillDensity)index == _fillRules?.UsualDensity ? null : (FillDensity)index });
         _widthRow.ValueChosen += value => Choose(Shown with { Width = value });
         _depthRow.ValueChosen += value => Choose(Shown with { Depth = value });
         _elevationCoverageRow.ValueChosen += value => Choose(Shown with { ElevationCoverage = value });
@@ -98,6 +99,7 @@ public sealed partial class MapSettingsControls : Node
         _elevationLevelsRow.SetItems(_elevationLevelNames[..(rules.MaxElevationLevels + 1)]);
         AddClusterRows(rules.RawResources, maxClusters);
         _fill = fill;
+        _fillRules = rules.Fill;
         _fillDensityRow.Visible = fill != null;
         _fillDensityRow.SetOptionName(fill?.DisplayName ?? string.Empty);
         Display(Shown);
@@ -125,7 +127,7 @@ public sealed partial class MapSettingsControls : Node
         _starterClustersRow.Display(map.StarterClustersPerSide);
         _clusterSpreadRow.Display((int)Math.Round(map.ClusterSpread * 100f));
         _highGroundRow.Select(map.PreferHighGround ? 1 : 0);
-        _fillDensityRow.Select((int)map.FillDensity);
+        _fillDensityRow.Select((int)(map.FillDensity ?? _fillRules?.UsualDensity ?? FillDensity.Dense));
     }
 
     public void SetReadOnly(bool readOnly)
@@ -183,9 +185,9 @@ public sealed partial class MapSettingsControls : Node
         _shapeRow.SetDescriptions(index => MapSettingsDescriptions.Shape((MapShape)index));
         _elevationLevelsRow.SetDescriptions(MapSettingsDescriptions.ElevationLevels);
         _highGroundRow.SetDescriptions(index => MapSettingsDescriptions.HighGround(index, NamesOf(raw => raw.PrefersHighGround)));
-        if (_fill is { } fill)
+        if (_fill is { } fill && _fillRules is { } rules)
         {
-            _fillDensityRow.SetDescriptions(index => MapSettingsDescriptions.Fill(fill, (FillDensity)index));
+            _fillDensityRow.SetDescriptions(index => MapSettingsDescriptions.Fill(fill, rules, (FillDensity)index));
         }
 
         _widthRow.SetDescription(MapSettingsDescriptions.Width);

@@ -22,6 +22,7 @@ public sealed partial class FillLayoutDefinition : Resource
     [Export] public float LargeMeadow { get; set; }
     [Export] public int CellsPerMeadow { get; set; }
     [Export] public int FeatureSize { get; set; }
+    [Export] public int DenseFeatureSize { get; set; }
     [Export] public int ThinPercent { get; set; }
     [Export] public int LeastPocketCells { get; set; }
     [Export] public int EdgeInset { get; set; }
@@ -49,6 +50,7 @@ public sealed partial class FillLayoutDefinition : Resource
         LargeMeadow = LargeMeadow,
         CellsPerMeadow = CellsPerMeadow,
         FeatureSize = FeatureSize,
+        DenseFeatureSize = DenseFeatureSize,
         ThinPercent = ThinPercent,
         LeastPocketCells = LeastPocketCells,
         EdgeInset = EdgeInset,

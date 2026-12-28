@@ -14,17 +14,17 @@
 
 [sub_resource type="Resource" id="light"]
 script = ExtResource("amount")
-SharePercent = 30
+SharePercent = 50
 Amount = 40
 
 [sub_resource type="Resource" id="medium"]
 script = ExtResource("amount")
-SharePercent = 45
+SharePercent = 57
 Amount = 30
 
 [sub_resource type="Resource" id="dense"]
 script = ExtResource("amount")
-SharePercent = 60
+SharePercent = 66
 Amount = 30
 
 [sub_resource type="Resource" id="wood_oak_model"]
@@ -70,6 +70,7 @@ Good = "wood"
 Light = SubResource("light")
 Medium = SubResource("medium")
 Dense = SubResource("dense")
+UsualDensity = 1
 SecondsToRemove = 24.0
 IsGathered = true
 StationReach = 18.0

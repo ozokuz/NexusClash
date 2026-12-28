@@ -23,6 +23,9 @@ public sealed record FillRecord
     public required FillAmountRecord Medium { get; init; }
     public required FillAmountRecord Dense { get; init; }
 
+    /// <summary>How dense it is when nobody chose (<see cref="MapGeneration.MapSettings.FillDensity"/>).</summary>
+    public required FillDensity UsualDensity { get; init; }
+
     /// <summary>How long one Worker takes to remove a whole piece, however much it gives.</summary>
     public required float SecondsToRemove { get; init; }
 
