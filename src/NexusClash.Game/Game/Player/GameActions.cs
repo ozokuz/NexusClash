@@ -70,7 +70,15 @@ public static class GameActions
 
     /// <summary>The selected Workers clear the piece clicked next, or the area dragged over.</summary>
     public static readonly GameAction ClearGround = Press("clear_ground", "Clear trees or rocks with selected Workers", Orders, InputContext.Units, Key.X);
+
+    /// <summary>While something is to be cleared: paint it, or drag over an area.</summary>
+    public static readonly GameAction SwitchBrush = Press("clear_brush", "Clear with a brush, or an area", Orders, InputContext.Units, Key.Backslash);
+    public static readonly GameAction SmallerBrush = Press("clear_brush_smaller", "Smaller brush", Orders, InputContext.Units, Key.Pagedown);
+    public static readonly GameAction LargerBrush = Press("clear_brush_larger", "Larger brush", Orders, InputContext.Units, Key.Pageup);
     public static readonly GameAction FindIdleUnits = Press("find_idle_units", "Next Idle Unit", Orders, InputContext.Match, Key.C);
+
+    /// <summary>The key for what a right-click does with anything in hand, and then for the open page of the build bar.</summary>
+    public static readonly GameAction PutBack = Press("put_back", "Put back what you place or aim", Orders, InputContext.Match, Key.Backspace);
 
     public static readonly GameAction SelectHero = Press("select_hero", "Select your Hero", Hero, InputContext.Match, Key.H);
     public static readonly GameAction HeroFirstCombat = Press("hero_first_combat", "First combat ability", Hero, InputContext.Hero, Key.Q);

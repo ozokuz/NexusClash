@@ -11,7 +11,7 @@ using NexusClash.World;
 
 namespace NexusClash.Player;
 
-/// <summary>A Relic of the local player that works on a place or on a Good: one picked on the card of its Glade waits for a left-click there, until a right-click or Esc puts it back.</summary>
+/// <summary>A Relic of the local player that works on a place or on a Good: one picked on the card of its Glade waits for a left-click there, until a right-click puts it back.</summary>
 public sealed partial class HumanPlayerInput
 {
     /// <summary>The Relic waiting for its target; none when none is.</summary>
@@ -71,7 +71,7 @@ public sealed partial class HumanPlayerInput
         return null;
     }
 
-    /// <summary>Takes a click or Esc while a Relic waits for its target; true when it used it.</summary>
+    /// <summary>Takes a click while a Relic waits for its target; true when it used it.</summary>
     private bool HandleRelicInput(InputEvent @event)
     {
         if (RelicInHand() is not BurdenDefinition relic)
@@ -90,7 +90,6 @@ public sealed partial class HumanPlayerInput
 
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 AimedRelic = EntityId.None;
                 return true;
             default:

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
 
@@ -139,13 +138,11 @@ public static class HudPanelTable
         Icon = "effects",
     };
 
-    /// <summary>In Short Combat there is little else to see, and it always stood there.</summary>
     public static readonly HudPanelDefinition RuleStates = new("rule_states", "Faction rules", "What each Faction's own rule has going, such as an Oath or a Hoard, and what you may choose.",
         GameActions.ToggleRuleStates, PanelPlace.TopLeft(14f, 112f))
     {
         Icon = "rule_states",
         IsQuiet = true,
-        PinnedIn = MatchSettings.ShortCombat,
     };
 
     /// <summary>Only a Spectator has it. The lines of the Sides open it, one for each Side, so it has neither a button nor a key.</summary>

@@ -120,10 +120,9 @@ public sealed class ResearchHudTests
         Screen.HandleKey(Key.Tab);
         AssertThat(Screen.ShownSide).IsEqual(SideId.Orange);
         AssertThat(Screen.Details.StudyButton.IsVisibleInTree()).IsFalse();
-        AssertThat(Screen.HandleKey(Key.Escape)).IsFalse();
-        AssertThat(_nav.Hud.Panels.ClosedByEscape).IsEqual(HudPanelTable.Research);
-        Close();
+        _nav.GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true });
         AssertThat(Screen.IsOpen).IsFalse();
+        AssertThat(_nav.MatchFlow!.IsPaused).IsFalse();
         AssertThat(hall.GetNode<StudyVisuals>("StudyVisuals").IsLit).IsTrue();
 
         bool Pick(Key key)
@@ -177,7 +176,7 @@ public sealed class ResearchHudTests
         Press(Key.Space);
         AssertThat(Screen.Details.StateText).IsEqual("This closes Buried Pipes to you for good");
         AssertThat(Screen.NowText).IsEqual("Nothing is being studied");
-        Press(Key.Escape);
+        Press(Key.Space);
         AssertThat(Screen.IsOpen).IsTrue();
         AssertThat(Screen.IsAsking).IsFalse();
 

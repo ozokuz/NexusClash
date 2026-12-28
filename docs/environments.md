@@ -158,6 +158,8 @@ Workers of a Station take a fill back ring by ring around the Station, whichever
 
 Workers clear pieces on an Order or for a site or road that stands on them (`Match.Clearing.cs`, `Match.SiteClearing.cs`). What nobody has a hand free for lies there for **ClearedGoodsSeconds** of the Match mode, 0 for not at all. An Order goes by what the Side knows, never by what stands there, as its answer would tell. What a player is shown comes from `ClearingPreview`, which reads only their view.
 
+An Order names one piece, an area or a stroke of the brush (`Orders/ClearStroke.cs`): the size of the brush and at most 128 corners, never the pieces. `Player/BrushPath.cs` makes the corners of the way the brush went. A view lists the Clear Orders of its Team (`MatchView.ClearOrders`), queued ones too, and says only where. `ClearingOverlay` marks the pieces of its own view there.
+
 The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
 
 `uv run tools/measure_fill_drawing.py` measures a dense fill, and `res://Tools/fill_pictures.tscn` saves pictures of it.
@@ -168,6 +170,8 @@ Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.
 
 - Whoever stands on higher ground than a piece looks over it, and so does a manned Watchtower over a wood on its own level.
 - Whoever is in the air (`UnitState.IsAloft`: Take Wing, Eject!, Grapple) sees over all of it, and is seen over it. So are balloons.
+- Two Units on level ground that see equally far see each other or neither does. The lines of both count (`FogOfWar.IsBehindFill`), so one can show at the edge of the dark. The fog as it is drawn goes by the lines of the Team alone.
+- Whoever fires from where woods or rock hide it shows to the Side it fires at for **HighGroundRevealSeconds**, as on a Cliff, buildings too. It doesn't matter what let it see its target. Strikes and abilities show nobody.
 - A Team knows every piece that hides something from it. That is how a Guest works out the same fog from its own view as the Host.
 - An attacker whose target gets away behind trees goes on to where it was last seen, fighting whom it meets. Without a fill that blocks sight it stops, as before.
 

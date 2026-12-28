@@ -99,7 +99,7 @@ A **Unit** of the **Combhold**.
 _Avoid_: Combhold (when meaning one Bee), insect, wasp
 
 **Fill**:
-What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. Where it hides what is behind it, one sees only a few metres in, unless from higher ground or from the air. The **Host** picks how dense it is, and where that much doesn't fit the **Map preview** says so. The Forest World is covered by its trees; the Mineral Planet has none yet.
+What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. Where it hides what is behind it, one sees only a few metres in, unless from higher ground or from the air. Two **Units** on level ground that see equally far see each other through it or neither does, and whoever fires out of it shows for a moment to the **Side** it fires at. The **Host** picks how dense it is; where that much doesn't fit, the Map takes what fits. The Forest World is covered by its trees; the Mineral Planet has none yet.
 _Avoid_: Terrain, scenery (that is only drawn), **Obstacle** (nobody can remove one), **Thicket** (that closes a **Glade**)
 
 **Stump**:
@@ -111,7 +111,7 @@ What shows beside a **Stump** shortly before its piece comes back. It is in nobo
 _Avoid_: Sapling (that is planted), young tree (that stands there already)
 
 **Clear**:
-The **Order** for **Workers** to take away pieces of a **Fill**, one or all in an area. They begin with what they can reach and work inwards, and go on as their **Team** discovers more there. A **Construction site** or planned **Road** on such pieces is cleared the same way before it is built. Each Worker keeps its first load of the **Good**. The rest lies there as a **Pile** for a few minutes, or is lost in Short Combat.
+The **Order** for **Workers** to take away pieces of a **Fill**: one, all in an area, or all that a brush painted over. They begin with what they can reach and work inwards, and go on as their **Team** discovers more there. A **Construction site** or planned **Road** on such pieces is cleared the same way before it is built. What a **Team** was ordered to clear stays marked for that Team alone, until it is gone or the Order ends. Each Worker keeps its first load of the **Good**. The rest lies there as a **Pile** for a few minutes, or is lost in Short Combat.
 _Avoid_: Fell, mine, demolish (that is a building), **Assign to Station** (which takes pieces for their Good)
 
 **Match mode**:

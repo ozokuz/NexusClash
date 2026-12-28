@@ -35,6 +35,9 @@ public sealed record MatchView(
     /// <summary>The storms and portals the viewer's Team made or sees, in the order they were cast.</summary>
     public ValueList<AbilityAreaView> Areas { get; init; } = [];
 
+    /// <summary>What Units of the viewer's Team were told to clear; none for a Spectator.</summary>
+    public ValueList<ClearOrderView> ClearOrders { get; init; } = [];
+
     /// <summary>What lies on the ground where the viewer sees now, in entity-id order.</summary>
     public ValueList<GroundPileView> Piles { get; init; } = [];
 

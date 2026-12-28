@@ -148,14 +148,13 @@ public sealed class CastTargetInputTests
     }
 
     [TestCase]
-    public void AChoiceIsMadeByButtonAndPutBackByEscOrItsKey()
+    public void AChoiceIsMadeByButtonAndPutBackByARightClickOrItsKey()
     {
         Start();
         Press(GameActions.HeroSupport);
         Refresh();
-        _nav.MatchFlow!.HandleEscapePressed();
+        _input._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
         AssertThat(_input.ChoosingAbility).IsNull();
-        AssertThat(_nav.MatchFlow.CurrentScreen).IsEqual(NexusClash.Ui.Screens.MatchFlowScreen.Playing);
 
         Press(GameActions.HeroSupport);
         Press(GameActions.HeroSupport);
@@ -254,6 +253,10 @@ public sealed class CastTargetInputTests
         // Its button is under the cursor, so there it still takes a click.
         _panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).Button.InvokeClick();
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.SecondCombat);
+
+        // A right-click puts it back there too, though the HUD keeps clicks to itself.
+        Send(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = Cursor });
+        AssertThat(_input.AimedAbility).IsNull();
     }
 
     [TestCase]

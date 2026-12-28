@@ -21,8 +21,8 @@ public sealed partial class MarketGoodPanel : Node
     private const int Few = MarketTrade.Few;
     private const int Many = MarketTrade.Many;
 
-    private const string TraderKeys = "Up/Down: Good.  Left/Right: sell, buy 1, {key:modifier_add} 10.  Enter: lines.  Esc: leave.";
-    private const string SpectatorKeys = "Up/Down: Good.  Esc: leave.";
+    private const string TraderKeys = "Up/Down: Good.  Left/Right: sell, buy 1, {key:modifier_add} 10.  Enter: lines.  {key:market_keyboard}: leave.";
+    private const string SpectatorKeys = "Up/Down: Good.  {key:market_keyboard}: leave.";
 
     [Export] private Control _panel = null!;
     [Export] private Label _title = null!;

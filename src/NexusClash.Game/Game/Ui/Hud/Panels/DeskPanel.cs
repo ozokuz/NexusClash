@@ -29,9 +29,6 @@ public sealed class DeskPanel(HudPanelDefinition definition, Func<Vector2> measu
     /// <summary>Where it stands now: at home or where it was dragged, or beside that where something is in the way.</summary>
     internal PanelPlace Spot { get; set; }
 
-    /// <summary>Whether it was opened during the match, so that Escape closes it.</summary>
-    internal bool IsOpenedNow { get; set; }
-
     internal Vector2 Size => measure();
 
     /// <summary>How large it was when it got its place.</summary>

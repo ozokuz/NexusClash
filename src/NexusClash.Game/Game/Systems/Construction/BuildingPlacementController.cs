@@ -12,13 +12,14 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
+using NexusClash.Ui.Screens;
 using NexusClash.World;
 
 namespace NexusClash.Systems.Construction;
 
 /// <summary>
 /// Manages the player's building placement preview, live validation feedback,
-/// left-click confirmation, <see cref="GameActions.AddModifier"/> multi-place, and right-click / Esc cancellation.
+/// left-click confirmation, <see cref="GameActions.AddModifier"/> multi-place, and right-click cancellation.
 /// The ghost snaps to the Build grid cells under the cursor, turns a quarter with <see cref="GameActions.RotatePlacement"/> and stands
 /// over a local grid overlay tinting each cell free or blocked (ADR 0014).
 /// </summary>
@@ -131,8 +132,14 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        bool overHud = viewport.GuiGetHoveredControl() != null;
-        if (overHud)
+        bool isUnderMenu = MatchFlowController.IsOverlayActiveIn(this);
+        if (isUnderMenu)
+        {
+            // The button may be let go over the menu, which isn't heard here.
+            _roadStart = null;
+        }
+
+        if (isUnderMenu || viewport.GuiGetHoveredControl() != null)
         {
             if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject))
             {
@@ -162,15 +169,8 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        if (!_isPlacing)
+        if (!_isPlacing || MatchFlowController.IsOverlayActiveIn(this))
         {
-            return;
-        }
-
-        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
-        {
-            CancelPlacement();
-            GetViewport()?.SetInputAsHandled();
             return;
         }
 

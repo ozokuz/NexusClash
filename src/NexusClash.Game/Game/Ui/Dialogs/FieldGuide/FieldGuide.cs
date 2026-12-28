@@ -61,7 +61,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Orders"),
         new("Place and build your first Stations",
             "Build a Wood Station, then an Ore Station. Click them in the Build bar, or press {key:building_mode} for building mode and then the key on the card. Place each near matching Deposits in friendly sight. "
-            + "Left-click a valid preview to spend Wood and Ore and place the site. Esc cancels placement.\n\n"
+            + "Left-click a valid preview to spend Wood and Ore and place the site. Right-click cancels placement.\n\n"
             + "Select Workers and right-click a friendly Construction site to start or resume work. Extra Workers speed it up.\n\n"
             + "Waiting for Worker means nobody is in reach. The site keeps its progress and damage while work is paused.",
             "Construction"),
@@ -75,6 +75,11 @@ public sealed partial class FieldGuide : CanvasLayer
             + "They start at the edge and work inwards. The count is of what you know; they go on as they discover more. Hold {key:modifier_add} to queue it.\n\n"
             + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build.\n\n"
             + "Each Worker keeps the first load. In Short Combat the rest is lost; in the longer modes it lies there for a few minutes, for anyone to gather.",
+            "StationOrders"),
+        new("Clearing with a brush",
+            "While you choose what to clear, {key:clear_brush} gives you a brush, and gives you the area back. Hold the left button and paint over trees and rocks. {key:clear_brush_smaller} and {key:clear_brush_larger} change its size.\n\n"
+            + "Hold {key:modifier_add} to paint a further stroke, which your Workers clear after the first.\n\n"
+            + "What your Team is about to clear stays marked until it is gone or the order ends, whoever is selected.",
             "StationOrders"),
         new("Trees that come back",
             "In Short Economy and Long Combined a felled tree of a wood leaves a stump, and in time the tree comes back. Rocks never do, and in Short Combat nothing does.\n\n"

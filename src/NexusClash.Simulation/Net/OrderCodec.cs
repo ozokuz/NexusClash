@@ -49,6 +49,11 @@ public static class OrderCodec
         {
             Offers.OfferTerms.Walk(new PacketWritingWalker(writer), order.Offer ?? throw new System.ArgumentException("The order has no offer.", nameof(order)));
         }
+
+        if (order.HasStroke)
+        {
+            ClearStroke.Walk(new PacketWritingWalker(writer), order.Stroke ?? throw new System.ArgumentException("The order has no stroke.", nameof(order)));
+        }
     }
 
     public static TaggedOrder Read(PacketReader reader)
@@ -73,6 +78,7 @@ public static class OrderCodec
             Placement = placement,
             Price = kind.HasPrice() ? new Credits(reader.ReadInt64()) : default,
             Offer = kind.HasOffer() ? Offers.OfferTerms.Walk(new PacketReadingWalker(reader), null) : null,
+            Stroke = order.HasStroke ? ClearStroke.Walk(new PacketReadingWalker(reader), null) : null,
         });
     }
 }

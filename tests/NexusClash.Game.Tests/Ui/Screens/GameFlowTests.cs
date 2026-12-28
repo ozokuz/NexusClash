@@ -41,19 +41,10 @@ public sealed class GameFlowTests
         try
         {
             MatchController match = nav.Arena!.MatchController;
-            BuildingPlacementController placement = nav.Arena.PlacementController;
             MatchFlowController? flow = nav.MatchFlow;
 
-            // 1. Esc cancels placement before opening pause
-            placement.BeginPlacement(BuildingIds.WoodStation);
-            AssertThat(placement.IsPlacing).IsTrue();
+            // Esc opens pause and freezes time scale to 0
             flow!.HandleEscapePressed();
-            AssertThat(placement.IsPlacing).IsFalse();
-            AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
-            AssertThat(Engine.TimeScale).IsEqualApprox(1.0, 0.001);
-
-            // 2. Esc opens pause and freezes time scale to 0
-            flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Paused);
             AssertThat(flow.IsPauseScreenVisible).IsTrue();
             AssertThat(flow.PauseResumeButton!.HasFocus()).IsTrue();

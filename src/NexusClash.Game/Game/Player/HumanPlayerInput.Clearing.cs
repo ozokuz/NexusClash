@@ -11,6 +11,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
+using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Clearing;
 
@@ -18,13 +19,13 @@ namespace NexusClash.Player;
 
 /// <summary>What a click or the end of a drag would have the selected Workers clear.</summary>
 /// <param name="Piece">The one piece under the cursor; none for an area.</param>
-/// <param name="Area">The area dragged over; null for one piece.</param>
+/// <param name="Area">The area dragged over or painted; null for one piece.</param>
 /// <param name="Preview">What of it the player knows of.</param>
 public sealed record ClearDraft(EntityId Piece, ClearArea? Area, ClearingPreview Preview);
 
 /// <summary>
 /// Clear Orders from the local player: <see cref="GameActions.ClearGround"/> or the button of the selection panel has the selected Workers clear the piece clicked next, or the area
-/// dragged over, until a right-click or Esc puts that back. The area lies square to the camera. Everything shown comes from the view, so it never tells of a piece the Team hasn't found.
+/// dragged over or painted (HumanPlayerInput.Brush.cs), until a right-click or the same key puts that back. The area lies square to the camera. Everything shown comes from the view, so it never tells of a piece the Team hasn't found.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -87,7 +88,8 @@ public sealed partial class HumanPlayerInput
         }
 
         int workers = SelectedClearers(match).Count;
-        return ClearDraft is not ClearDraft draft ? ClearingText.HowTo
+        return IsBrushing ? BrushHint(match, workers)
+            : ClearDraft is not ClearDraft draft ? ClearingText.HowTo
             : draft.Area == null ? ClearingText.OfPiece(draft.Preview, match.Config, workers)
             : ClearingText.OfArea(draft.Preview, match.Config, workers);
     }
@@ -95,6 +97,12 @@ public sealed partial class HumanPlayerInput
     /// <summary>Moves the cursor to <paramref name="screenPos"/>, as the game does every frame: a new view may know more, and the camera may have moved.</summary>
     public void MoveClearingTo(Vector2 screenPos)
     {
+        if (IsClearing && IsBrushing && ActiveMatch is { LastView: MatchView seen, Definitions: MatchDefinitions known } painted)
+        {
+            PaintTo(painted, seen, known, screenPos);
+            return;
+        }
+
         ClearDraft = null;
         if (!IsClearing || ActiveMatch is not { LastView: MatchView view, Definitions: MatchDefinitions definitions } match)
         {
@@ -130,6 +138,7 @@ public sealed partial class HumanPlayerInput
         {
             _clearFrom = (screenPos, OnMap(match, ground));
             _isClearDragging = false;
+            _brushPath = null;
         }
     }
 
@@ -185,7 +194,7 @@ public sealed partial class HumanPlayerInput
     private List<Unit> SelectedClearers(MatchController match) =>
         [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && shown.Side == match.LocalSide && Clearers.Has(match, shown))];
 
-    /// <summary>Takes a click or Esc while something is to be cleared; true when it used it.</summary>
+    /// <summary>Takes a click while something is to be cleared; true when it used it.</summary>
     private bool HandleClearInput(InputEvent @event)
     {
         if (!IsClearing)
@@ -202,7 +211,6 @@ public sealed partial class HumanPlayerInput
                 ReleaseToClear(release.Position, ControlBindings.Current.IsHeld(GameActions.AddModifier, release));
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 return StopClearing();
             default:
                 return false;
@@ -213,6 +221,7 @@ public sealed partial class HumanPlayerInput
     {
         _clearFrom = null;
         _isClearDragging = false;
+        _brushPath = null;
         ClearDraft = null;
     }
 
@@ -227,6 +236,11 @@ public sealed partial class HumanPlayerInput
         if (!CanClear || _placementController is { IsPlacing: true })
         {
             StopClearing();
+        }
+        else if (MatchFlowController.IsOverlayActiveIn(this))
+        {
+            // The button may be let go over the menu, which isn't heard here.
+            LetGoOfArea();
         }
         else if (GetViewport() is Viewport viewport)
         {

@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>
 /// How far one sees into woods and rock fields: a line of sight ends once it has crossed <see cref="FillRecord.SightDepth"/> metres of ground under the
 /// pieces of a fill that <see cref="FillRecord.BlocksSight"/>. Pieces on a lower Elevation level than the eyes don't count. It goes by the cells of the fog grid, so the
-/// fog as it is drawn and every other question about sight have one answer.
+/// fog as it is drawn and every other question about sight go by the same lines.
 ///
 /// What is hidden from a cell is worked out once and kept until a piece that is seen from there falls or comes back. A piece nobody sees from there is behind what hides
 /// it, so it makes no difference. For the same reason a LAN Guest, who knows only what its Team saw, comes to the same result: every piece that hides something is itself seen.
@@ -154,6 +154,9 @@ internal sealed class FillSight
         view ??= Look(column, row, levelsUp, views.Rays);
         return new FillShade(view.Seen, view.Number, column, row, reach);
     }
+
+    /// <summary>The Elevation level of the ground at <paramref name="place"/>.</summary>
+    public int LevelAt(Vector3 place) => _levels?[(SimMath.Clamp(Row(place.Z), 0, _height - 1) * _width) + SimMath.Clamp(Column(place.X), 0, _width - 1)] ?? 0;
 
     /// <summary>The cell under <paramref name="place"/>, on the Map or not.</summary>
     public (int X, int Z) CellOf(Vector3 place) => (Column(place.X), Row(place.Z));

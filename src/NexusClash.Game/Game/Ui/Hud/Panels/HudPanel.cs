@@ -76,7 +76,7 @@ public sealed partial class HudPanel : PanelContainer
         UiKit.AddTooltip(_pinButton, () => new TooltipContent
         {
             Title = _place?.Panel.State.IsPinned == true ? "Pinned" : "Pin",
-            Body = "A pinned panel stays open when another opens in its place, and Esc doesn't close it.",
+            Body = "A pinned panel stays open when another opens in its place.",
         });
         UiKit.AddTooltip(_closeButton, () => new TooltipContent { Title = "Close", Hotkey = _place?.Panel.Definition.Action is GameAction action ? ControlBindings.Current.Label(action) : null });
     }

@@ -36,7 +36,7 @@ public sealed partial class HumanPlayerInput
     /// <summary><paramref name="count"/> Carts bring <paramref name="good"/> to <paramref name="mapEvent"/> from now on; 0 calls them off.</summary>
     public void SendCartsToEvent(EntityId mapEvent, DefinitionId good, int count) => OrderForEvent(MatchOrder.CartsToEvent(LocalSide, mapEvent, good, count));
 
-    /// <summary>Takes a click or Esc while an answer waits for its place; true when it used it.</summary>
+    /// <summary>Takes a click while an answer waits for its place; true when it used it.</summary>
     private bool HandleAnswerInput(InputEvent @event)
     {
         if (AimedAnswer is not EventAnswer answer)
@@ -55,7 +55,6 @@ public sealed partial class HumanPlayerInput
 
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 AimedAnswer = null;
                 return true;
             default:

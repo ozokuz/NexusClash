@@ -124,7 +124,7 @@ public sealed partial class HumanPlayerInput : Node
         KeepBuildingWhileItIsPossible();
         ShowAimCursor();
 
-        if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
+        if ((ActiveMatch != null && ActiveMatch.HasMatchEnded) || MatchFlowController.IsOverlayActiveIn(this))
         {
             CancelBoxDrag();
         }
@@ -274,12 +274,16 @@ public sealed partial class HumanPlayerInput : Node
             }
         }
 
-        return Does(GameActions.BuildingMode) ? ToggleBuildingMode()
+        return Does(GameActions.PutBack) ? PutBack() || CloseBuildPage()
+            : Does(GameActions.BuildingMode) ? ToggleBuildingMode()
             : Does(GameActions.SelectHero) ? SelectHero(addHeld, match)
             : Does(GameActions.SelectCombatUnits) ? SelectAllCombatUnits(addHeld, match)
             : Does(GameActions.RearmCombatUnits) ? RearmSelectedCombatUnits(match, addHeld)
             : Does(GameActions.ToggleAutoRearm) ? ToggleAutoRearmOnSelection()
             : Does(GameActions.ClearGround) ? ToggleClearing()
+            : Does(GameActions.SwitchBrush) ? SwitchBrush()
+            : Does(GameActions.SmallerBrush) ? ResizeBrush(-1)
+            : Does(GameActions.LargerBrush) ? ResizeBrush(1)
             : Does(GameActions.FindIdleUnits) ? (addHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match))
             : PlaceIn(GameActions.CommandGroups) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
     }

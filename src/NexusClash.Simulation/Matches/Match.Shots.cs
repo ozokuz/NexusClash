@@ -171,7 +171,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Fires one <paramref name="shot"/> at its target, or at the enemy Hero standing as a wall in its way:
-    /// reveals a High-ground shooter to the target's Side, rolls an uphill miss and then the target's
+    /// reveals a shooter on High ground, or one that woods or rock hide, to the target's Side, rolls an uphill miss and then the target's
     /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
     private void ResolveShot(Shot shot)
@@ -189,7 +189,7 @@ public sealed partial class Match
 
         MapTerrain? terrain = Map?.Terrain;
         MatchRulesRecord rules = Definitions.Rules;
-        if (terrain != null && terrain.IsHighGroundOver(shot.From, shape.Center) && rules.HighGroundRevealSeconds > 0f)
+        if (rules.HighGroundRevealSeconds > 0f && ((terrain != null && terrain.IsHighGroundOver(shot.From, shape.Center)) || Fog.IsHiddenByFill(shape.Side, shot.Shooter, shape.Center)))
         {
             Fog.Reveal(shape.Side, shot.Shooter, rules.HighGroundRevealSeconds);
         }

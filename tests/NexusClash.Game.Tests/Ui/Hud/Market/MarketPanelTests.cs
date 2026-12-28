@@ -146,10 +146,23 @@ public sealed class MarketPanelTests
         Play(nav, 1);
         AssertThat(LinesOnWood(match)).IsNull();
 
+        // Esc is for the pause menu, also out of a field, which then hears no more letters. The keys are still the Market's after it.
+        Press(nav, Key.Enter);
         Press(nav, Key.Escape);
+        AssertThat(nav.MatchFlow!.IsPaused).IsTrue();
+        AssertThat(market.GoodPanel.IsTyping).IsFalse();
+        Press(nav, Key.Escape);
+        AssertThat(nav.MatchFlow.IsPaused).IsFalse();
+        AssertThat(market.HasKeys && market.GoodPanel.Panel.Visible).IsTrue();
+
+        // Their own key leaves the field first, and then the Market.
+        Press(nav, Key.Enter);
+        Press(nav, Key.F4);
+        AssertThat(market.GoodPanel.IsTyping).IsFalse();
+        AssertThat(market.HasKeys).IsTrue();
+        Press(nav, Key.F4);
         AssertThat(market.GoodPanel.Panel.Visible).IsFalse();
         AssertThat(market.IsInGroup(UiGroups.KeyboardHolder)).IsFalse();
-        AssertThat(MatchFlowController.IsOverlayActiveIn(nav)).IsFalse();
     }
 
     [TestCase]

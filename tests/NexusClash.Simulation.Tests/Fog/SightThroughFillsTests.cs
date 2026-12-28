@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -60,6 +61,53 @@ public sealed class SightThroughFillsTests
         Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(Cyan, new Vector3(3.5f, 0f, 0.5f)));
         Assert.Equal(isSeen, match.Fog.CellAt(Cyan, new Vector3(4.5f, 0f, 0.5f)) == VisibilityState.Visible);
         Assert.True(match.Fog.IsDepositVisible(Cyan, wood[^5]));
+    }
+
+    /// <summary>
+    /// Pairs anywhere between the trees and rocks of a real Map, on one level: they see each other or neither does, however the lines between them fall on the cells.
+    /// </summary>
+    [Theory]
+    [InlineData("forest_world")]
+    [InlineData("mineral_planet")]
+    public void TwoOfAKindSeeEachOtherThroughTheTreesOrNeitherDoes(string world)
+    {
+        DefinitionId clankers = new("clankers");
+        Match match = StandardMatches.Create(5, MatchFormat.OneVsOne, [clankers, clankers], environment: new DefinitionId(world), catalogue: FilledMaps.Definitions);
+        MapTerrain terrain = match.Map!.Terrain;
+        UnitState one = match.GetUnit(match.SpawnUnit(Cyan, TestMatches.CombatRobot, default));
+        UnitState other = match.GetUnit(match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, default));
+        float range = match.Definitions.GetUnit(TestMatches.CombatRobot).SightRange;
+        MatchRandom random = new(9);
+        int hidden = 0;
+        int seen = 0;
+        List<string> oneSided = [];
+        while (hidden + seen < 20_000)
+        {
+            Vector3 from = new(((float)random.NextDouble() - 0.5f) * match.Map.Size.X, 0f, ((float)random.NextDouble() - 0.5f) * match.Map.Size.Y);
+            Vector3 to = from + (SimMath.Direction((float)random.NextDouble() * MathF.Tau) * range * (0.5f + ((float)random.NextDouble() * 0.5f)));
+            if (!IsOpen(from) || !IsOpen(to) || IsNearOthers(from) || terrain.LevelAt(from) != terrain.LevelAt(to) || terrain.CrossesCliffUpward(from, to) || terrain.CrossesCliffUpward(to, from))
+            {
+                continue;
+            }
+
+            (one.Position, other.Position) = (from, to);
+            bool isSeen = match.Fog.IsVisibleTo(Cyan, other.Id);
+            _ = isSeen ? seen++ : hidden++;
+            if (isSeen != match.Fog.IsVisibleTo(SideId.Orange, one.Id))
+            {
+                oneSided.Add($"{from} and {to}");
+            }
+        }
+
+        Assert.True(hidden > 500 && seen > 500, $"{hidden} hidden, {seen} seen.");
+        Assert.True(oneSided.Count == 0, $"{oneSided.Count} of {hidden + seen} pairs ({hidden} hidden), such as {oneSided.FirstOrDefault()}");
+
+        // An HQ and its Workers see for their Side too.
+        bool IsNearOthers(Vector3 at) => match.Buildings.Any(hq => Vector3.Distance(hq.Position with { Y = 0f }, at) < 35f)
+            || match.Units.Any(unit => unit != one && unit != other && Vector3.Distance(unit.Position with { Y = 0f }, at) < 30f);
+
+        bool IsOpen(Vector3 at) => MathF.Abs(at.X) < match.Map.Size.X * 0.5f && MathF.Abs(at.Z) < match.Map.Size.Y * 0.5f
+            && !match.Deposits.Any(piece => MathF.Abs(piece.Position.X - at.X) < piece.Footprint.X * 0.5f && MathF.Abs(piece.Position.Z - at.Z) < piece.Footprint.Y * 0.5f);
     }
 
     [Fact]
@@ -135,6 +183,38 @@ public sealed class SightThroughFillsTests
         Assert.True(knight.Forced.IsLeap);
         Assert.False(knight.IsAloft);
         Assert.False(match.Fog.IsVisibleTo(Cyan, hidden));
+    }
+
+    /// <summary>A scout beside the target lets somebody behind the trees fire at it. The target sees it then and fires back by itself, until a while after the last shot.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhoeverFiresFromBehindTreesShowsForAWhile(bool isTurret)
+    {
+        MatchDefinitions rules = Definitions(_hedge);
+        Match match = NewMatch(rules.With(rules: rules.Rules with { HighGroundRevealSeconds = 2f }));
+        Wall(match, columns: 2);
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ammo, 10);
+        EntityId target = TestCaster.Shooter(match, Cyan, _before + new Vector3(0.5f, 0f, 0f));
+        EntityId shooter = isTurret ? match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(7f, 0f, 1f)) : TestCaster.Shooter(match, SideId.Orange, new Vector3(6.5f, 0f, 0.5f));
+        TestMatches.RunTicks(match, 1);
+        Assert.False(match.Fog.CanTarget(Cyan, shooter));
+        Assert.False(match.Fog.CanTarget(SideId.Orange, target));
+
+        EntityId scout = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(-0.5f, 0f, 7.5f));
+        Assert.True(TestMatches.RunUntil(match, () => match.Fog.CanTarget(Cyan, shooter), 3f));
+        Assert.True(Observer.Observe(match, Viewer.Of(Cyan)).Sees(shooter));
+        Assert.NotEqual(VisibilityState.Visible, match.Fog.CellAt(Cyan, new Vector3(7.5f, 0f, 0.5f)));
+        TestMatches.Order(match, SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, scout));
+        if (!isTurret)
+        {
+            Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(shooter).Hp < match.GetUnit(shooter).MaxHp, 2f));
+        }
+
+        TestMatches.Order(match, Cyan, MatchOrder.DebugDestroy(Cyan, target));
+        Assert.True(match.Fog.CanTarget(Cyan, shooter));
+        TestMatches.RunTicks(match, (int)(2.1f * TickRate.TicksPerSecond));
+        Assert.False(match.Fog.CanTarget(Cyan, shooter));
     }
 
     /// <summary>A fighter whose target slips behind the trees goes on to where it saw it last, and fights it there.</summary>
@@ -247,5 +327,7 @@ public sealed class SightThroughFillsTests
 
     private static MatchDefinitions Definitions(FillRecord fill) => TestMatches.Definitions().With(environments: [TestMatches.Forest with { Fills = [fill] }]);
 
-    private static Match NewMatch(FillRecord fill) => TestMatches.OnFlatGround(fogOfWar: true, definitions: Definitions(fill));
+    private static Match NewMatch(FillRecord fill) => NewMatch(Definitions(fill));
+
+    private static Match NewMatch(MatchDefinitions definitions) => TestMatches.OnFlatGround(fogOfWar: true, definitions: definitions);
 }

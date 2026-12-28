@@ -83,7 +83,7 @@ public sealed partial class Match
     /// <summary>Whether <paramref name="side"/> knows of anything to clear there. A piece it remembers and that is gone counts: its Workers find that out.</summary>
     private OrderRejection ValidateClear(SideId side, ClearErrand errand)
     {
-        if (!HasFills)
+        if (!HasFills || errand.Area.Stroke is { IsValid: false })
         {
             return OrderRejection.InvalidOrder;
         }
@@ -352,7 +352,7 @@ public sealed partial class Match
                 covered.UnionWith(RoadGround.CellsUnder(BuildGrid, FootprintOf(deposit)));
             }
 
-            if (area.Contains(deposit.Position) && SimMath.Abs(deposit.Position.X - place.X) <= reach.X && SimMath.Abs(deposit.Position.Z - place.Z) <= reach.Y && StandsFor(side, deposit))
+            if (SimMath.Abs(deposit.Position.X - place.X) <= reach.X && SimMath.Abs(deposit.Position.Z - place.Z) <= reach.Y && area.Contains(deposit.Position) && StandsFor(side, deposit))
             {
                 meant.Add(deposit);
             }
@@ -430,7 +430,9 @@ public sealed partial class Match
         walker.Walk(ref halfWidth);
         walker.Walk(ref halfDepth);
         walker.Walk(ref turn);
-        area = new ClearArea(center, halfWidth, halfDepth, turn);
+        bool isPainted = area.Stroke != null;
+        walker.Walk(ref isPainted);
+        area = new ClearArea(center, halfWidth, halfDepth, turn) { Stroke = isPainted ? ClearStroke.Walk(walker, area.Stroke) : null };
     }
 
     /// <summary>Who clears what, and which sites wait for their ground; only where the match has a fill.</summary>

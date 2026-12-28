@@ -153,19 +153,20 @@ public sealed class HeroInputTests
     }
 
     [TestCase]
-    public void ARightClickAndEscPutTheAimBackWithoutCastingOrMoving()
+    public void ARightClickPutsTheAimBackWithoutCastingOrMovingAndTheMenuLeavesIt()
     {
         (Unit hero, _) = Start("clankers", HeroIds.SwitchRoom);
         SelectHero(hero);
 
         Press(GameActions.HeroSecondCombat);
+        _nav.MatchFlow!.HandleEscapePressed();
+        AssertThat(_nav.MatchFlow.IsPaused).IsTrue();
+        _input._Process(0.0);
+        _nav.MatchFlow.HandleEscapePressed();
+        AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.SecondCombat);
+
         _input._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = new Vector2(400f, 300f) });
         AssertThat(_input.AimedAbility).IsNull();
-
-        Press(GameActions.HeroSecondCombat);
-        _nav.MatchFlow!.HandleEscapePressed();
-        AssertThat(_input.AimedAbility).IsNull();
-        AssertThat(_nav.MatchFlow.CurrentScreen).IsEqual(NexusClash.Ui.Screens.MatchFlowScreen.Playing);
 
         _match.RunTicks(1);
         AssertThat(_match.Simulation!.GetUnit(hero.Id).Queue.Count).IsEqual(0);

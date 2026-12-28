@@ -111,6 +111,8 @@ public sealed record MatchRulesRecord
 
     /// <summary>Chance, from 0 to 1, that a shot fired uphill misses.</summary>
     public float UphillMissChance { get; init; }
+
+    /// <summary>How long a shot from High ground, or from where woods or rock hide the shooter, shows it to the Side it fires at.</summary>
     public float HighGroundRevealSeconds { get; init; }
 
     /// <summary>The playback speeds a match with no human in any Seat can run at, slowest first; always holds 1.</summary>

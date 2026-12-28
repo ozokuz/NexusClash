@@ -22,20 +22,17 @@ public sealed partial class HumanPlayerInput
     /// <summary>What casts the aimed ability, as the cursor says it.</summary>
     private string CastWord => _heldCast.IsNone ? "Left-click" : $"Let go of {_heldCast.Label}";
 
-    /// <summary>While a key is held to aim: letting go of it casts and a right-click puts the ability back, also over the HUD, which would keep both to itself.</summary>
+    /// <summary>What the HUD would keep to itself: a right-click over it puts back what is in hand, and letting go of a key held to aim casts.</summary>
     public override void _Input(InputEvent @event)
     {
-        if (_heldCast.IsNone)
-        {
-            return;
-        }
-
         if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
         {
-            CancelAim();
-            GetViewport().SetInputAsHandled();
+            if (!MatchFlowController.IsOverlayActiveIn(this) && GetViewport().GuiGetHoveredControl() != null && PutBack())
+            {
+                GetViewport().SetInputAsHandled();
+            }
         }
-        else if (!@event.IsPressed() && Binding.Of(@event) == _heldCast)
+        else if (!_heldCast.IsNone && !@event.IsPressed() && Binding.Of(@event) == _heldCast)
         {
             // What ended the aim since the last frame counts, too.
             KeepAimWhileItCanBeCast();
