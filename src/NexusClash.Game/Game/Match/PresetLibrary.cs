@@ -147,7 +147,7 @@ public sealed partial class PresetLibrary
     {
         ArgumentNullException.ThrowIfNull(settings);
         MapPreset preset = FindMap(name) ?? throw new ArgumentException($"No Map preset named \"{name}\".", nameof(name));
-        return WithPresetNames(settings with { Map = settings.Fit(preset.Map), MapPresetName = preset.Name });
+        return WithPresetNames(settings with { Map = Fit(settings, preset), MapPresetName = preset.Name });
     }
 
     /// <summary><paramref name="settings"/> in <paramref name="environment"/>, with the Map settings fitted to it.</summary>
@@ -169,7 +169,10 @@ public sealed partial class PresetLibrary
     /// of the Map preset they match, so that going there and back loses nothing, or else as they are.
     /// </summary>
     private MatchSettings Refit(MatchSettings moved) =>
-        WithPresetNames(moved with { Map = moved.Fit(FindMap(moved.MapPresetName)?.Map ?? moved.Map) });
+        WithPresetNames(moved with { Map = FindMap(moved.MapPresetName) is { } named ? Fit(moved, named) : moved.Fit(moved.Map) });
+
+    /// <summary>The Map settings of <paramref name="preset"/> for the Environment and Match mode of <paramref name="settings"/>. Only Standard has another size in some modes: the Host's own presets keep theirs.</summary>
+    private MapSettings Fit(MatchSettings settings, MapPreset preset) => preset == Standard ? settings.FitStandard(preset.Map) : settings.Fit(preset.Map);
 
     /// <summary>
     /// <paramref name="settings"/> with everything the Match preset <paramref name="name"/> holds,
@@ -193,7 +196,7 @@ public sealed partial class PresetLibrary
             MapPresetName = map.Name,
             MatchPresetName = preset.Name,
         };
-        return applied with { Map = applied.Fit(map.Map) };
+        return applied with { Map = Fit(applied, map) };
     }
 
     /// <summary>
@@ -204,9 +207,9 @@ public sealed partial class PresetLibrary
     public MatchSettings WithPresetNames(MatchSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        MapPreset? map = FindMap(settings.MapPresetName) is { } named && settings.Fit(named.Map) == settings.Map
+        MapPreset? map = FindMap(settings.MapPresetName) is { } named && Fit(settings, named) == settings.Map
             ? named
-            : _maps.FirstOrDefault(p => settings.Fit(p.Map) == settings.Map);
+            : _maps.FirstOrDefault(p => Fit(settings, p) == settings.Map);
         string mapName = map?.Name ?? CustomName;
 
         MatchPreset? match = FindMatch(settings.MatchPresetName) is { } chosen && Matches(chosen, settings, map)

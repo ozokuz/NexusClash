@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Ui.Hud.Minimap;
 using NexusClash.World.MapGeneration;
@@ -15,13 +16,16 @@ namespace NexusClash.Ui.Screens.Title;
 /// <summary>
 /// Match setup's Map preview, authored in match_setup.tscn: the Map the current Map settings and
 /// Map seed generate, drawn like the Minimap with everything revealed — the outline, Elevation
-/// levels, Cliffs, Ramps, Obstacles, both HQs and every Cluster's Deposits. Generation can take a
+/// levels, Cliffs, Ramps, Obstacles, what covers it, both HQs and every Cluster's Deposits. Generation can take a
 /// moment on a large Map, so it runs off the main thread; only the latest request is shown, and
 /// <see cref="Updated"/> fires when its result arrives. Under Hidden map the Map is still generated,
 /// so a failure is still reported, but nothing of it is drawn.
 /// </summary>
 public sealed partial class MapPreviewView : Control
 {
+    /// <summary>How strongly the colour of a fill lies over the ground, as on the Minimap.</summary>
+    private const float FillStrength = 0.8f;
+
     [Export] private Label _overlayLabel = null!;
 
     private readonly record struct PreviewRequest(MapGenerationRules Rules, MapSettings Map, int Seed, SideId ViewingSide);
@@ -177,7 +181,7 @@ public sealed partial class MapPreviewView : Control
             return;
         }
 
-        var terrainColors = TerrainColors.From(this);
+        var terrainColors = TerrainColors.From(this, request.Rules.Fill?.Good);
         _task = Task.Run(() => Render(request, terrainColors));
     }
 
@@ -254,6 +258,10 @@ public sealed partial class MapPreviewView : Control
                 {
                     Color ground = terrain.IsWalkableAt(world.ToNumerics()) ? colors.Ground : colors.Obstacle;
                     color = MinimapTerrainShading.Shade(ground, MinimapTerrainShading.Lift(terrain, world), MinimapTerrainShading.IsCliffTop(terrain, world));
+                    if (result.Map.Fill?.Covers(terrain.Index(x, z)) == true)
+                    {
+                        color = color.Lerp(colors.Fill, FillStrength);
+                    }
                 }
 
                 WritePixel(pixels, py * side + px, color);
@@ -273,11 +281,12 @@ public sealed partial class MapPreviewView : Control
     }
 
     /// <summary>The Minimap theme colours a terrain render needs, read on the main thread.</summary>
-    private readonly record struct TerrainColors(Color Outside, Color Ground, Color Obstacle)
+    private readonly record struct TerrainColors(Color Outside, Color Ground, Color Obstacle, Color Fill)
     {
-        public static TerrainColors From(Control control) => new(
+        public static TerrainColors From(Control control, DefinitionId? fill) => new(
             control.GetThemeColor("outside", MinimapView.ThemeType),
             control.GetThemeColor("visible_ground", MinimapView.ThemeType),
-            control.GetThemeColor("visible_obstacle", MinimapView.ThemeType));
+            control.GetThemeColor("visible_obstacle", MinimapView.ThemeType),
+            fill is { } good ? GoodCatalog.GetMapColor(good) : Colors.White);
     }
 }

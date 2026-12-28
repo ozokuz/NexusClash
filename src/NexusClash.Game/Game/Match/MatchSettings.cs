@@ -75,6 +75,14 @@ public sealed partial record MatchSettings(
     /// <summary><paramref name="map"/>, such as a Map preset's, for these settings' Environment and Match mode (<see cref="EnvironmentRecord.Fit"/>).</summary>
     public MapSettings Fit(MapSettings map) => MatchConfig.FindEnvironment(Environment)?.ToRecord().Fit(map, Mode) ?? map;
 
+    /// <summary><paramref name="standard"/>, the Standard Map preset's settings, as <see cref="Fit"/> has them, and as large as a Standard Map is in these settings' Match mode (<see cref="MatchModeDefinition.StandardMapSide"/>).</summary>
+    public MapSettings FitStandard(MapSettings standard)
+    {
+        ArgumentNullException.ThrowIfNull(standard);
+        int side = MatchConfig.FindMode(Mode)?.StandardMapSide ?? 0;
+        return Fit(side > 0 ? standard with { Width = side, Depth = side } : standard);
+    }
+
     /// <summary>How many Sides the match has and how they form Teams.</summary>
     public MatchFormat Format { get; init; } = MatchFormat.OneVsOne;
 
@@ -177,7 +185,10 @@ public sealed partial record MatchSettings(
         WriteMap(file, section, Map);
     }
 
-    /// <summary>Reads settings saved by <see cref="WriteTo"/>; any missing or invalid value falls back to its default.</summary>
+    /// <summary>
+    /// Reads settings saved by <see cref="WriteTo"/>; any missing or invalid value falls back to its default. Those from before fills, which hold the Standard Map
+    /// as it was in every Match mode then, get the Standard Map of theirs.
+    /// </summary>
     public static MatchSettings ReadFrom(ConfigFile file, string section)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -198,7 +209,8 @@ public sealed partial record MatchSettings(
             Glades = ReadGlades(file, section),
             GladeDangers = ReadGladeDangers(file, section),
         };
-        return read with { Map = read.Fit(ReadMap(file, section)) };
+        MapSettings map = read.Fit(ReadMap(file, section));
+        return read with { Map = !file.HasSectionKey(section, MapFillDensityKey) && map == read.Fit(Default.Map) ? read.FitStandard(Default.Map) : map };
     }
 
     /// <summary>Stores the Map settings alone in <paramref name="section"/> of <paramref name="file"/>.</summary>
@@ -219,6 +231,7 @@ public sealed partial record MatchSettings(
         file.SetValue(section, MapElevationCoverageKey, map.ElevationCoverage);
         file.SetValue(section, MapObstacleDensityKey, map.ObstacleDensity);
         file.SetValue(section, MapObstacleBiasKey, map.ObstacleBias);
+        file.SetValue(section, MapFillDensityKey, (int)map.FillDensity);
     }
 
     /// <summary>
@@ -240,7 +253,8 @@ public sealed partial record MatchSettings(
             ElevationLevels = ReadInt(file, section, MapElevationLevelsKey, fallback.ElevationLevels),
             ElevationCoverage = ReadInt(file, section, MapElevationCoverageKey, fallback.ElevationCoverage),
             ObstacleDensity = ReadInt(file, section, MapObstacleDensityKey, fallback.ObstacleDensity),
-            ObstacleBias = ReadInt(file, section, MapObstacleBiasKey, fallback.ObstacleBias)
+            ObstacleBias = ReadInt(file, section, MapObstacleBiasKey, fallback.ObstacleBias),
+            FillDensity = ReadLevel(file, section, MapFillDensityKey, fallback.FillDensity),
         };
     }
 
@@ -264,6 +278,7 @@ public sealed partial record MatchSettings(
     private const string MapElevationCoverageKey = "map_elevation_coverage";
     private const string MapObstacleDensityKey = "map_obstacle_density";
     private const string MapObstacleBiasKey = "map_obstacle_bias";
+    private const string MapFillDensityKey = "map_fill_density";
 
     /// <summary>The key of one Raw resource's Cluster count, such as <c>map_wood_clusters</c>.</summary>
     private static string MapClustersKey(DefinitionId good) => $"map_{good}_clusters";

@@ -462,6 +462,11 @@ theme_type_variation = &"SectionCaptionLabel"
 text = "Clusters"
 vertical_alignment = 1
 
+[node name="FillDensityRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
+visible = false
+layout_mode = 2
+ItemNames = PackedStringArray("Light", "Medium", "Dense")
+
 [node name="ClusterRows" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
 mouse_filter = 2
@@ -522,7 +527,7 @@ theme_type_variation = &"PrimaryButton"
 theme_type_variation = &"ButtonLabelLarge"
 text = "Start"
 
-[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("_shapeRow", "_widthRow", "_depthRow", "_elevationLevelsRow", "_elevationCoverageRow", "_obstacleDensityRow", "_obstacleBiasRow", "_clusterRows", "_starterClustersRow", "_clusterSpreadRow", "_highGroundRow")]
+[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("_shapeRow", "_widthRow", "_depthRow", "_elevationLevelsRow", "_elevationCoverageRow", "_obstacleDensityRow", "_obstacleBiasRow", "_clusterRows", "_starterClustersRow", "_clusterSpreadRow", "_highGroundRow", "_fillDensityRow")]
 script = ExtResource("11")
 _shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
 _widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
@@ -536,6 +541,7 @@ _clusterRowScene = ExtResource("9")
 _starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/StarterClustersRow")
 _clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ClusterSpreadRow")
 _highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/HighGroundRow")
+_fillDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/FillDensityRow")
 
 [node name="FactionPicker" parent="." instance=ExtResource("19")]
 layout_mode = 1

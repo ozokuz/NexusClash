@@ -351,6 +351,7 @@ EventsCanChange = true
 [resource]
 script = ExtResource("1")
 Id = "short_economy"
+StandardMapSide = 128
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
 Offered = true

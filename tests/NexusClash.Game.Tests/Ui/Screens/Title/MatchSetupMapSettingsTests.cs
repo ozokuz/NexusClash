@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens.Title;
@@ -49,6 +50,7 @@ public sealed class MatchSetupMapSettingsTests
         }
 
         _host = null;
+        FillSwitch.IsOn = false;
         _isolatedSettings?.Dispose();
         _isolatedSettings = null;
     }
@@ -170,6 +172,39 @@ public sealed class MatchSetupMapSettingsTests
         AssertThat(map.HighGroundRow.NameLabel.Text).IsEqual("Metal and Crystal on");
         AssertThat(chosen!.ClustersOf(ShippedGoods.Metal)).IsEqual(7);
         AssertThat(chosen.ClustersOf(ShippedGoods.Ore)).IsEqual(12);
+    }
+
+    [TestCase]
+    public void AWorldWithAFillOffersItsDensityInPlaceOfTheClustersItReplacesAndSaysWhenLessFits()
+    {
+        MatchSetupPanel setup = OpenSetup();
+        AssertThat(setup.MapControls.FillDensityRow.IsVisibleInTree()).IsFalse();
+        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+
+        FillSwitch.IsOn = true;
+        setup = OpenSetup();
+        MapSettingsControls map = setup.MapControls;
+        AssertThat(map.FillDensityRow.IsVisibleInTree()).IsTrue();
+        AssertThat(map.ClustersRow(ShippedGoods.Ore).GetParent().GetChildren().Select(row => row.Name.ToString()).ToArray())
+            .IsEqual(new[] { "OreClustersRow", "CrystalClustersRow" });
+
+        map.WidthRow.Slider.Value = 64;
+        setup.Preview.WaitForMap();
+        GeneratedFill dense = setup.Preview.Map!.Fill!;
+        AssertThat(dense.CoveredPerMille).IsLess(dense.WantedPercent * 9);
+        AssertThat(setup.MapStatusLabel.IsVisibleInTree()).IsTrue();
+        AssertThat(setup.MapStatusLabel.Text).Contains($"instead of {dense.WantedPercent}%");
+        AssertThat(setup.StartButton.Interactable).IsTrue();
+
+        map.WidthRow.Slider.Value = 128;
+        map.FillDensityRow.Pick((int)FillDensity.Light);
+        setup.Preview.WaitForMap();
+        AssertThat(setup.MapStatusLabel.Visible).IsFalse();
+        AssertThat(StartAndCaptureLoad(setup)).IsEqual(SceneRoutes.MatchSceneName);
+        MatchController match = LoadStartedMatch();
+        AssertThat(match.Map!.Fill!.Density).IsEqual(FillDensity.Light);
+        AssertThat(match.Map.Fingerprint).IsEqual(setup.Preview.Map!.Fingerprint);
+        AssertThat(match.Deposits.Count(deposit => deposit.IsPartOfFill)).IsEqual(match.Map.Fill.Pieces.Count);
     }
 
     [TestCase]

@@ -73,6 +73,33 @@ public sealed class PresetLibraryTests
     }
 
     [TestCase]
+    public void OnlyTheStandardMapIsLargerInTheLongerModes()
+    {
+        using OfferedModes modes = new();
+        PresetLibrary library = PresetLibrary.BuiltIn.SaveMap("Own", MatchSettings.Default.Map with { ClusterSpread = 0.25f });
+        int side = MatchConfig.FindMode(_longCombined)!.StandardMapSide;
+        AssertThat(side).IsGreater(library.Standard.Map.Width);
+
+        MatchSettings standard = library.ApplyMode(library.WithPresetNames(MatchSettings.Default), _longCombined);
+        AssertThat((standard.Map.Width, standard.Map.Depth, standard.MapPresetName)).IsEqual((side, side, "Standard"));
+        AssertThat(library.ApplyMode(standard, MatchSettings.ShortCombat).Map).IsEqual(library.Standard.Map);
+        AssertThat(library.ApplyMapPreset(standard, "Own").Map.Width).IsEqual(library.Standard.Map.Width);
+
+        // Settings last used before fills had a Standard Map of the old size, and other sizes were chosen.
+        MatchSettings old = MatchSettings.Default with { Mode = _longCombined };
+        AssertThat(ReadBack(old.Fit(old.Map)).Map).IsEqual(standard.Map);
+        AssertThat(ReadBack(old.Fit(old.Map) with { Width = 104 }).Map.Width).IsEqual(104);
+
+        MatchSettings ReadBack(MapSettings map)
+        {
+            ConfigFile file = new();
+            (old with { Map = map }).WriteTo(file, "match");
+            file.EraseSectionKey("match", "map_fill_density");
+            return MatchSettings.ReadFrom(file, "match");
+        }
+    }
+
+    [TestCase]
     public void NeitherPresetHoldsFormatSeatsOrTheSeed()
     {
         PresetLibrary library = PresetLibrary.BuiltIn.SaveMap("Island", _islandMap);
@@ -221,7 +248,7 @@ public sealed class PresetLibraryTests
             AssertThat(standIn.Presets.MapPresets.Count).IsEqual(PresetLibrary.BuiltIn.MapPresets.Count);
 
             PresetLibrary saved = standIn.Presets
-                .SaveMap("Island", _islandMap)
+                .SaveMap("Island", _islandMap with { FillDensity = FillDensity.Medium })
                 .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island") with { Mode = _longCombined, Environment = TestWorld.Id });
             standIn.SetPresets(saved);
 

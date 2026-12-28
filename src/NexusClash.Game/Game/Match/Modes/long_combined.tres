@@ -552,6 +552,7 @@ DetourFactor = 1.5
 [resource]
 script = ExtResource("1")
 Id = "long_combined"
+StandardMapSide = 128
 DisplayName = "Long Combined"
 Description = "Grow a colony with roads, power and food, and win in one of several ways."
 Victory = 1

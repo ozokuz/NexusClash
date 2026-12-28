@@ -26,8 +26,10 @@ internal sealed class MapSpots
     {
         (_terrain, _wornReach) = (map.Terrain, look.WornReach);
         _hqs = [.. Enumerable.Range(0, map.HqCount).Select(i => Flat(map.GetHqPosition((Simulation.SideId)i)))];
+        Vector2 piece = Vector2.One * ((map.Fill?.FootprintCells ?? 0) * Simulation.Buildings.BuildGrid.CellSize);
         List<TakenGround> others =
         [
+            .. (map.Fill?.Pieces ?? []).Select(at => new TakenGround(Flat(at), piece)),
             .. map.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new TakenGround(Flat(deposit), Vector2.One * LandPlan.DepositSize)),
             .. map.Obstacles.Select(rock => new TakenGround(Flat(rock.GroundCenter), new Vector2(rock.Size.X, rock.Size.Z))),
         ];

@@ -26,6 +26,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>True once it can really be played: Match setup lists it. The debug menu starts the others.</summary>
     [Export] public bool Offered { get; set; }
 
+    /// <summary>The width and depth of the Standard Map preset in it, in metres; 0 for as large as the preset says.</summary>
+    [Export] public int StandardMapSide { get; set; }
+
     /// <summary>The rule that decides Defeat and the match's end.</summary>
     [Export] public VictoryRuleKind Victory { get; set; }
 

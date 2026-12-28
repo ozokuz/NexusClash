@@ -108,7 +108,7 @@ public static partial class LanMessages
         writer.Write(settings.MapPresetName);
         writer.Write(settings.MatchPresetName);
         writer.Write(settings.MapSeed);
-        writer.Write((byte)settings.Map.Shape);
+        writer.Write((byte)((int)settings.Map.Shape | ((int)(FillDensity.Dense - settings.Map.FillDensity) << DensityShift)));
         writer.Write(settings.Map.Width);
         writer.Write(settings.Map.Depth);
         writer.Write((byte)settings.Map.Clusters.Count);
@@ -285,10 +285,20 @@ public static partial class LanMessages
         };
     }
 
+    /// <summary>
+    /// Where in the byte of the Shape the density of the fill is, counted down from dense: settings from before there were fills have a 0 there and read as dense,
+    /// so neither they nor the Replays that hold them need a format of their own.
+    /// </summary>
+    private const int DensityShift = 4;
+
     private static MapSettings ReadMap(PacketReader reader)
     {
-        return new MapSettings(ReadLevel<MapShape>(reader), reader.ReadInt32(), reader.ReadInt32())
+        int first = reader.ReadByte();
+        MapShape shape = LevelOf<MapShape>(first & ((1 << DensityShift) - 1));
+        FillDensity density = LevelOf<FillDensity>((int)FillDensity.Dense - (first >> DensityShift));
+        return new MapSettings(shape, reader.ReadInt32(), reader.ReadInt32())
         {
+            FillDensity = density,
             Clusters = ReadClusters(reader),
             StarterClustersPerSide = reader.ReadInt32(),
             ClusterSpread = reader.ReadSingle(),
@@ -311,9 +321,10 @@ public static partial class LanMessages
         return [.. clusters];
     }
 
-    private static T ReadLevel<T>(PacketReader reader) where T : struct, Enum
+    private static T ReadLevel<T>(PacketReader reader) where T : struct, Enum => LevelOf<T>(reader.ReadByte());
+
+    private static T LevelOf<T>(int raw) where T : struct, Enum
     {
-        int raw = reader.ReadByte();
         if (!MatchSettings.TryReadLevel(raw, out T level))
         {
             throw new InvalidDataException($"Unknown {typeof(T).Name} value {raw}.");

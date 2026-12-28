@@ -6,6 +6,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.World.Environments;
 
 namespace NexusClash.Ui.Screens.Title;
 
@@ -30,10 +31,12 @@ public sealed partial class MapSettingsControls : Node
     [Export] private MatchSliderRow _starterClustersRow = null!;
     [Export] private MatchSliderRow _clusterSpreadRow = null!;
     [Export] private MatchDropdownRow _highGroundRow = null!;
+    [Export] private MatchDropdownRow _fillDensityRow = null!;
 
     private readonly List<(RawResourceRules Raw, MatchSliderRow Row)> _clusters = [];
     private MapSettings? _shown;
     private string[]? _elevationLevelNames;
+    private FillDefinition? _fill;
 
     /// <summary>The Map settings on show; the default (Standard) ones until <see cref="Display"/> is called.</summary>
     private MapSettings Shown => _shown ??= MatchSettings.Default.Map;
@@ -51,11 +54,12 @@ public sealed partial class MapSettingsControls : Node
     public MatchSliderRow StarterClustersRow => _starterClustersRow;
     public MatchSliderRow ClusterSpreadRow => _clusterSpreadRow;
     public MatchDropdownRow HighGroundRow => _highGroundRow;
+    public MatchDropdownRow FillDensityRow => _fillDensityRow;
 
     /// <summary>The Cluster slider of <paramref name="good"/>, one of the Raw resources in the generator rules.</summary>
     public MatchSliderRow ClustersRow(DefinitionId good) => _clusters.First(c => c.Raw.Good == good).Row;
 
-    private MatchDropdownRow[] Dropdowns => [_shapeRow, _elevationLevelsRow, _highGroundRow];
+    private MatchDropdownRow[] Dropdowns => [_shapeRow, _elevationLevelsRow, _highGroundRow, _fillDensityRow];
 
     private MatchSliderRow[] Sliders =>
     [
@@ -68,6 +72,7 @@ public sealed partial class MapSettingsControls : Node
         _shapeRow.ItemChosen += index => Choose(Shown with { Shape = (MapShape)index });
         _elevationLevelsRow.ItemChosen += index => Choose(Shown with { ElevationLevels = index });
         _highGroundRow.ItemChosen += index => Choose(Shown with { PreferHighGround = index == 1 });
+        _fillDensityRow.ItemChosen += index => Choose(Shown with { FillDensity = (FillDensity)index });
         _widthRow.ValueChosen += value => Choose(Shown with { Width = value });
         _depthRow.ValueChosen += value => Choose(Shown with { Depth = value });
         _elevationCoverageRow.ValueChosen += value => Choose(Shown with { ElevationCoverage = value });
@@ -79,9 +84,10 @@ public sealed partial class MapSettingsControls : Node
 
     /// <summary>
     /// Takes the Width, Depth and Elevation limits and the Raw resources to show from the
-    /// generator rules, and the most Clusters to offer of each from <paramref name="maxClusters"/>.
+    /// generator rules, and the most Clusters to offer of each from <paramref name="maxClusters"/>. The Map is covered with
+    /// <paramref name="fill"/>; null for open country, which has no density to choose.
     /// </summary>
-    public void ApplyLimits(MapGenerationRules rules, Func<DefinitionId, int> maxClusters)
+    public void ApplyLimits(MapGenerationRules rules, Func<DefinitionId, int> maxClusters, FillDefinition? fill = null)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(maxClusters);
@@ -91,6 +97,9 @@ public sealed partial class MapSettingsControls : Node
         _elevationLevelNames ??= _elevationLevelsRow.ItemNames;
         _elevationLevelsRow.SetItems(_elevationLevelNames[..(rules.MaxElevationLevels + 1)]);
         AddClusterRows(rules.RawResources, maxClusters);
+        _fill = fill;
+        _fillDensityRow.Visible = fill != null;
+        _fillDensityRow.SetOptionName(fill?.DisplayName ?? string.Empty);
         Display(Shown);
     }
 
@@ -116,6 +125,7 @@ public sealed partial class MapSettingsControls : Node
         _starterClustersRow.Display(map.StarterClustersPerSide);
         _clusterSpreadRow.Display((int)Math.Round(map.ClusterSpread * 100f));
         _highGroundRow.Select(map.PreferHighGround ? 1 : 0);
+        _fillDensityRow.Select((int)map.FillDensity);
     }
 
     public void SetReadOnly(bool readOnly)
@@ -151,6 +161,7 @@ public sealed partial class MapSettingsControls : Node
         HighlightIf(_starterClustersRow, previous.StarterClustersPerSide != current.StarterClustersPerSide);
         HighlightIf(_clusterSpreadRow, !previous.ClusterSpread.Equals(current.ClusterSpread));
         HighlightIf(_highGroundRow, previous.PreferHighGround != current.PreferHighGround);
+        HighlightIf(_fillDensityRow, previous.FillDensity != current.FillDensity);
     }
 
     public void ClearHighlights()
@@ -172,6 +183,11 @@ public sealed partial class MapSettingsControls : Node
         _shapeRow.SetDescriptions(index => MapSettingsDescriptions.Shape((MapShape)index));
         _elevationLevelsRow.SetDescriptions(MapSettingsDescriptions.ElevationLevels);
         _highGroundRow.SetDescriptions(index => MapSettingsDescriptions.HighGround(index, NamesOf(raw => raw.PrefersHighGround)));
+        if (_fill is { } fill)
+        {
+            _fillDensityRow.SetDescriptions(index => MapSettingsDescriptions.Fill(fill, (FillDensity)index));
+        }
+
         _widthRow.SetDescription(MapSettingsDescriptions.Width);
         _depthRow.SetDescription(MapSettingsDescriptions.Depth);
         _elevationCoverageRow.SetDescription(MapSettingsDescriptions.ElevationCoverage);

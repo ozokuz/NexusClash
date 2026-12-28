@@ -63,7 +63,7 @@ internal static class MatchSetup
         MatchViewNodes nodes)
     {
         nodes.ClearDeposits();
-        if (map == null || map.Clusters.Count == 0)
+        if (map == null || (map.Clusters.Count == 0 && map.Fill == null))
         {
             return;
         }

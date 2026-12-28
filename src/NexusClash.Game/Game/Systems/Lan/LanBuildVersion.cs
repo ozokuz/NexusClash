@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Net;
@@ -25,9 +26,9 @@ public sealed record LanBuildVersion(string GameVersion, int MapGeneratorVersion
         return new LanBuildVersion(handshake.Build, handshake.MapGeneratorVersion, handshake.SimulationVersion);
     }
 
-    /// <summary>The version of this running build.</summary>
+    /// <summary>The version of this running build. One whose worlds have their unlisted fills (<see cref="FillSwitch"/>) makes other Maps, so it says so, and plays only with others like it.</summary>
     public static LanBuildVersion Current => new(
-        $"{ProjectSettings.GetSetting("application/config/version", string.Empty).AsString()}+sim{Simulation.SimulationVersion.Current}",
+        $"{ProjectSettings.GetSetting("application/config/version", string.Empty).AsString()}+sim{Simulation.SimulationVersion.Current}{(FillSwitch.IsOn ? "+fills" : string.Empty)}",
         MapGenerator.Version);
 
     /// <summary>The version as shown to players, such as "v2.0.0+sim2 (Map generator 4)".</summary>
