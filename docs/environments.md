@@ -196,7 +196,7 @@ First comes the Map as it would be without a fill, then the fill on top. `FillPl
 - Open are a clearing round each HQ, the ground at each Cluster, Glade, Ramp and place kept for a Map event, two winding ways between each pair of neighbouring HQs, small meadows and one large one, and a path to whatever else would be shut in.
 - Most of the cover is closed: nobody gets through until somebody removes pieces. The rest is thin, with gaps to walk through.
 - HQs get about as much ground to build on, as short a way to the first piece and as many pieces in reach. Where one has more, its edge of the wood is cut back. If that isn't enough the next draw is tried, and then the next Map.
-- If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is, and Match setup shows it. This happens on small Maps with many Clusters: Long Combined at 112 m has room for about half of the dense share.
+- If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is; Match setup says nothing about it. This happens on small Maps with many Clusters: Long Combined at 112 m has room for about half of the dense share.
 
 The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), the same for every world. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset. `FillPlacementTests` checks a sample of Maps on the navmesh.
 

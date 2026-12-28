@@ -541,7 +541,7 @@ Pieces = ExtResource("land_pieces")
 Decoration = [SubResource("land_decoration_1"), SubResource("land_decoration_2"), SubResource("land_decoration_3"), SubResource("land_decoration_4")]
 Groups = [SubResource("land_group_undergrowth"), SubResource("land_group_thicket"), SubResource("land_group_ferns"), SubResource("land_group_butterbur"), SubResource("land_group_deadfall"), SubResource("land_group_meadow"), SubResource("land_group_tall_grass")]
 Scenery = [SubResource("land_scenery_1"), SubResource("land_scenery_2"), SubResource("land_scenery_3"), SubResource("land_scenery_4"), SubResource("land_scenery_5"), SubResource("land_scenery_6"), SubResource("land_scenery_7"), SubResource("land_scenery_8"), SubResource("land_scenery_9")]
-SceneryTint = Color(0.25, 0.32, 0.35, 0.7)
+SceneryTint = Color(0.25, 0.32, 0.35, 0.5)
 
 [resource]
 script = ExtResource("1")

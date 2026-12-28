@@ -97,7 +97,7 @@ The lee is the first thing to teach, because players understand it at once and t
 
 - **What you see:** trees that protect something have a soft outline when you place a building or order a felling. If a felling would open a roof, the cursor says whose.
 - **As built:** the Omen shows an arrow for the wind and marks the covered ground until the Storm is over. The outline and the cursor work once the wind is known, so from the Omen on, or a little earlier with a Weather Vane. While you place a building the hint says whether it would stand in the lee, and the ground it would cover itself is green.
-- **Growing it back:** a felled tree leaves a stump and comes back after fifteen minutes, small. A **Sapling** costs 5 Wood and a few seconds of a Worker. Both give no lee until they are grown, about ten minutes later, and until then no Worker fells them unasked. A planted tree has half the Wood of a wild one, and is never felled unasked, so a belt stays a belt.
+- **Growing it back:** a felled tree leaves a stump and comes back after eight minutes, small. A **Sapling** costs 5 Wood and a few seconds of a Worker. Both give no lee until they are grown, about ten minutes later, and until then no Worker fells them unasked. A planted tree has half the Wood of a wild one, and is never felled unasked, so a belt stays a belt.
 - **The trade-off:** near trees are the quickest Wood. Far trees need a road, Carts and an escort. The lazy choice works for exactly one Weather cycle.
 - **A rival's answer:** they can cut your trees. It isn't an attack on a building, few people guard a wood, and they even get paid for it.
 

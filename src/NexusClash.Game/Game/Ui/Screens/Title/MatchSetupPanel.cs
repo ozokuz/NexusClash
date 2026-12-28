@@ -493,8 +493,7 @@ public sealed partial class MatchSetupPanel : Panel
         string reason = seatProblem.Length > 0 ? seatProblem
             : _seedError.Length > 0 ? _seedError
             : _preview.IsGenerating ? string.Empty : _preview.FailureReason;
-        string note = reason.Length == 0 && _fill != null && _preview.Map?.Fill is { } made ? MapSettingsDescriptions.FillShortfall(_fill, made) : string.Empty;
-        UiKit.SetStatusText(_mapStatus, reason.Length > 0 ? reason : note, isError: reason.Length > 0);
+        UiKit.SetStatusText(_mapStatus, reason, isError: true);
         _mapStatus.Visible = _mapStatus.Text.Length > 0;
         RefreshStartButton();
     }

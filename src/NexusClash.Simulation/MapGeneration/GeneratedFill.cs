@@ -13,7 +13,7 @@ public sealed class GeneratedFill
     private readonly bool[] _covered;
     private readonly bool[] _closed;
 
-    internal GeneratedFill(FillRecord fill, FillDensity density, IReadOnlyList<Vector3> pieces, bool[] covered, bool[] closed, IReadOnlyList<FillWay> ways, int coveredPerMille, int wantedPercent)
+    internal GeneratedFill(FillRecord fill, FillDensity density, IReadOnlyList<Vector3> pieces, bool[] covered, bool[] closed, IReadOnlyList<FillWay> ways, int coveredPerMille)
     {
         Fill = fill.Id;
         FootprintCells = fill.FootprintCells;
@@ -23,7 +23,6 @@ public sealed class GeneratedFill
         _closed = closed;
         Ways = ways;
         CoveredPerMille = coveredPerMille;
-        WantedPercent = wantedPercent;
     }
 
     public DefinitionId Fill { get; }
@@ -38,11 +37,8 @@ public sealed class GeneratedFill
     /// <summary>The ways between neighbouring HQs, two for each pair; the first of a pair is the one more people will take.</summary>
     public IReadOnlyList<FillWay> Ways { get; }
 
-    /// <summary>How much of the Map it covers, in thousandths. That is less than <see cref="WantedPercent"/> where the rest has to stay open.</summary>
+    /// <summary>How much of the Map it covers, in thousandths. That is less than asked for (<see cref="FillAmountRecord.SharePercent"/>) where the rest has to stay open.</summary>
     public int CoveredPerMille { get; }
-
-    /// <summary>How much of the Map it should cover (<see cref="FillAmountRecord.SharePercent"/>).</summary>
-    public int WantedPercent { get; }
 
     /// <summary>True when cell <paramref name="index"/> of the terrain lies in it, under a piece or between them.</summary>
     public bool Covers(int index) => _covered[index];

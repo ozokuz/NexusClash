@@ -21,9 +21,6 @@ public sealed partial class MatchSetupPanel
     private (DefinitionId Environment, DefinitionId Mode, MapEventSettings Events, bool HasTraders, GladeAmount Glades, GladeDangers Dangers)? _shownEnvironment;
     private MapGenerationRules? _mapRules;
 
-    /// <summary>What covers the Maps of that Environment; null for open country.</summary>
-    private FillDefinition? _fill;
-
     public MatchDropdownRow EnvironmentRow => _environmentRow;
 
     private void ShowEnvironmentChoices()
@@ -56,8 +53,8 @@ public sealed partial class MatchSetupPanel
         _environmentRow.SetDescriptions(index => MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode));
         _mapRules = MapGenerationRules.FromConfig(config);
         _preview.SetRules(_mapRules);
-        _fill = _mapRules.Fill is { } played ? System.Array.Find(config.PlayedEnvironment.FillsIn(config.PlayedMode), fill => fill.Id == played.Id.Value) : null;
-        _mapControls.ApplyLimits(_mapRules, good => rawResources.First(raw => raw.Good == good.Value).MaxClusters, _fill);
+        FillDefinition? cover = _mapRules.Fill is { } played ? System.Array.Find(config.PlayedEnvironment.FillsIn(config.PlayedMode), fill => fill.Id == played.Id.Value) : null;
+        _mapControls.ApplyLimits(_mapRules, good => rawResources.First(raw => raw.Good == good.Value).MaxClusters, cover);
         _mapControls.SetReadOnly(IsGuestView);
         _mapControls.ApplyDescriptions();
         _depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(matchRules, rawResources, (DepositYieldLevel)level));

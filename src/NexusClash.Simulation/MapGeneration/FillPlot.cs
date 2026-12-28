@@ -169,7 +169,7 @@ internal sealed partial class FillPlot
         }
 
         return new GeneratedFill(
-            Fill, density, [.. _pieces.Select(MiddleOf)], _covered, _closed, _ways, (int)((long)covered * 1000 / SimMath.Max(1, inside)), Fill.At(density).SharePercent);
+            Fill, density, [.. _pieces.Select(MiddleOf)], _covered, _closed, _ways, (int)((long)covered * 1000 / SimMath.Max(1, inside)));
     }
 
     private int CornerOf(Vector3 at)

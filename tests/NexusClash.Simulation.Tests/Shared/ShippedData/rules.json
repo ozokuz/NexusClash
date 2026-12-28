@@ -6799,7 +6799,7 @@
         "HealthyShare": 0.33,
         "RefillSeconds": 600,
         "SlowRefillSeconds": 900,
-        "ReturnSeconds": 900,
+        "ReturnSeconds": 480,
         "ReturnShare": 0.1,
         "GrownShare": 0.33,
         "ShootSeconds": 60,

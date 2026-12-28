@@ -9,9 +9,6 @@ namespace NexusClash.Ui.Screens.Title;
 /// <summary>Tooltips for the Map settings in Match setup, saying what each one does to the Map.</summary>
 public static class MapSettingsDescriptions
 {
-    /// <summary>How far a fill may fall short before Match setup says so, in percent of the Map.</summary>
-    private const int ShortfallWorthSaying = 2;
-
     public static TooltipContent Shape(MapShape shape) => shape switch
     {
         MapShape.Square => Tooltip("Square", "A square Map, Width on each side. Depth is not used."),
@@ -38,15 +35,6 @@ public static class MapSettingsDescriptions
         FillAmountRecord amount = fill.ToRecord().At(density);
         string gives = amount.Amount > 0 ? $" Each piece gives {amount.Amount} {GoodCatalog.GetDisplayName(new DefinitionId(fill.Good))} at Standard yield." : string.Empty;
         return Tooltip(density.ToString(), $"{fill.DisplayName} cover about {amount.SharePercent}% of the Map, or as much as there is room for. Nobody gets through the thick parts until somebody clears a way.{gives}");
-    }
-
-    /// <summary>Says how much of the Map <paramref name="fill"/> covers when the chosen density doesn't fit; empty when it does.</summary>
-    public static string FillShortfall(FillDefinition fill, GeneratedFill made)
-    {
-        int covered = (made.CoveredPerMille + 5) / 10;
-        return made.WantedPercent - covered > ShortfallWorthSaying
-            ? $"{fill.DisplayName} cover {covered}% of this Map instead of {made.WantedPercent}%: the HQs, the Clusters and the ways between them need the rest."
-            : string.Empty;
     }
 
     public static TooltipContent Width => Tooltip("Width", "How wide the Map is for two Sides, in metres. In Short Economy and Long Combined every further Side adds ground, so the Map gets larger than this.");

@@ -178,7 +178,7 @@ public sealed class MatchSetupMapSettingsTests
     }
 
     [TestCase]
-    public void AWorldWithAFillOffersItsDensityInPlaceOfTheClustersItReplacesAndSaysWhenLessFits()
+    public void AWorldWithAFillOffersItsDensityInPlaceOfTheClustersItReplaces()
     {
         MatchSetupPanel setup = OpenSetup();
         AssertThat(setup.MapControls.FillDensityRow.IsVisibleInTree()).IsFalse();
@@ -191,18 +191,8 @@ public sealed class MatchSetupMapSettingsTests
         AssertThat(map.ClustersRow(ShippedGoods.Ore).GetParent().GetChildren().Select(row => row.Name.ToString()).ToArray())
             .IsEqual(new[] { "OreClustersRow", "CrystalClustersRow" });
 
-        map.WidthRow.Slider.Value = 64;
-        setup.Preview.WaitForMap();
-        GeneratedFill dense = setup.Preview.Map!.Fill!;
-        AssertThat(dense.CoveredPerMille).IsLess(dense.WantedPercent * 9);
-        AssertThat(setup.MapStatusLabel.IsVisibleInTree()).IsTrue();
-        AssertThat(setup.MapStatusLabel.Text).Contains($"instead of {dense.WantedPercent}%");
-        AssertThat(setup.StartButton.Interactable).IsTrue();
-
-        map.WidthRow.Slider.Value = 128;
         map.FillDensityRow.Pick((int)FillDensity.Light);
         setup.Preview.WaitForMap();
-        AssertThat(setup.MapStatusLabel.Visible).IsFalse();
         AssertThat(StartAndCaptureLoad(setup)).IsEqual(SceneRoutes.MatchSceneName);
         MatchController match = LoadStartedMatch();
         AssertThat(match.Map!.Fill!.Density).IsEqual(FillDensity.Light);
