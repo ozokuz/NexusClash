@@ -20,7 +20,7 @@ public static class GoodsInOneRow
             return shown;
         }
 
-        Dictionary<DefinitionId, int> uses = costs.SelectMany(cost => cost.Distinct()).CountBy(good => good).ToDictionary();
+        var uses = costs.SelectMany(cost => cost.Distinct()).CountBy(good => good).ToDictionary();
         HashSet<DefinitionId> kept = [.. shown.OrderByDescending(good => uses.GetValueOrDefault(good)).Take(most)];
         return [.. shown.Where(kept.Contains)];
     }
