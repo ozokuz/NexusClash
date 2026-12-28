@@ -292,6 +292,18 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Takes away the pieces of a fill within <paramref name="reach"/> of <paramref name="center"/>, along X and Z, for a match that is staged. The navmesh follows within a few ticks.</summary>
+    public void StageCleared(Vector3 center, Vector2 reach)
+    {
+        foreach (DepositState piece in _deposits.Touching(center, reach.X, reach.Y))
+        {
+            if (piece.Fill != null && !piece.IsDepleted)
+            {
+                Extract(piece, piece.RemainingYield);
+            }
+        }
+    }
+
     /// <summary>True for a piece of a fill that stands as far as <paramref name="side"/> knows.</summary>
     internal bool StandsFor(SideId side, DepositState deposit)
     {

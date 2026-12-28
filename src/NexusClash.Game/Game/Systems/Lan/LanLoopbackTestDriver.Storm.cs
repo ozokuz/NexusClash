@@ -49,6 +49,8 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_step == 1 && !TryStartFromMatchSetup() && RunningLongCombined() is { } match)
         {
+            // In the lee of a wood nobody would be hurt.
+            ClearGuestGround(match);
             for (int i = 0; i < PeopleTooMany; i++)
             {
                 MatchStaging.SpawnUnit(match, SideId.Orange, _worker, AtGuest(match, 14f + i, 14f));

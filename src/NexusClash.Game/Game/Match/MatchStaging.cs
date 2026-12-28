@@ -222,6 +222,13 @@ public static class MatchStaging
         match.RedrawStaged();
     }
 
+    /// <summary>Takes away what a fill has within <paramref name="reach"/> metres of <paramref name="center"/>, along X and Z.</summary>
+    public static void ClearGround(MatchController match, Vector3 center, float reach)
+    {
+        SimulationOf(match).StageCleared(center.ToNumerics(), new System.Numerics.Vector2(reach));
+        match.RedrawStaged();
+    }
+
     /// <summary>Puts Goods into one store of <paramref name="building"/>, in a Match mode where they lie in trays and Depots.</summary>
     public static void AddGoods(MatchController match, EntityId building, StoreRole role, GoodAmounts goods)
     {

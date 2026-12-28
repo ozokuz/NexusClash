@@ -18,7 +18,7 @@ using NexusClash.World;
 namespace NexusClash.Systems.Lan;
 
 /// <summary>
-/// The "long-combined" two-process scenario on open ground. The Guest lays a road between its HQ and a Depot and draws a line along it, which a
+/// The "long-combined" two-process scenario, on ground cleared for it. The Guest lays a road between its HQ and a Depot and draws a line along it, which a
 /// Cart serves. Its Worker then cuts a road of the Host's, and its raider robs the Host's Depot there and brings home what it took. At last the
 /// Host stages a town for the Guest and measures what the Guest is sent, against <see cref="GuestBudget"/>.
 /// </summary>
@@ -48,6 +48,9 @@ public sealed partial class LanLoopbackTestDriver
         return hq + new Vector3(hq.X < 0f ? x : -x, 0f, hq.Z < 0f ? z : -z);
     }
 
+    /// <summary>Fells the trees where something is to be staged for the Guest: they would stand in the buildings and hide what it is to see.</summary>
+    private static void ClearGuestGround(MatchController match) => MatchStaging.ClearGround(match, AtGuest(match, 18f, 18f), 28f);
+
     private static (int X, int Z) CellAt(MatchController match, Vector3 at)
     {
         BuildGrid.For(match.StartSettings()).TryCellAt(at.ToNumerics(), out int x, out int z);
@@ -57,7 +60,7 @@ public sealed partial class LanLoopbackTestDriver
     private MatchController? RunningLongCombined() =>
         (GetTree()?.CurrentScene as NavSceneRoot)?.Arena?.MatchController is { IsInitialized: true, LastView: not null, OrangeHq: not null } match && LanSession.From(this) is { IsGameplayReady: true } ? match : null;
 
-    /// <summary>Host: opens Match setup for a LAN match of Long Combined, on open ground so that no Deposit stands where something is to go. Each Side plays the next of <paramref name="factions"/>, if any are named.</summary>
+    /// <summary>Host: opens Match setup for a LAN match of Long Combined, on a Map without Clusters and Obstacles so that none stands where something is to go. Each Side plays the next of <paramref name="factions"/>, if any are named.</summary>
     private void HostLongCombined(TitleScreenController title, params DefinitionId[] factions)
     {
         title.EnsureTitleUi();
@@ -130,6 +133,7 @@ public sealed partial class LanLoopbackTestDriver
     private static void StageColonies(MatchController match)
     {
         EntityId home = match.OrangeHq!.Id;
+        ClearGuestGround(match);
         MatchStaging.AddGoods(match, home, StoreRole.Depot, [new GoodAmount(new DefinitionId("planks"), 100), new GoodAmount(new DefinitionId("bricks"), 60)]);
         MatchStaging.AddFinished(match, SideId.Orange, _depot, AtGuest(match, 20f, 0f));
         MatchStaging.AddCart(match, SideId.Orange, home);
