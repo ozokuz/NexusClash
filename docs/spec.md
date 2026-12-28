@@ -29,7 +29,7 @@ Short Economy and Long Combined have their own Deposits, Goods, recipes and [sha
 
 An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). There are two:
 
-- The **Forest World** has green ground with Wood, Ore and Crystal.
+- The **Forest World** has green ground with Ore and Crystal, and a forest that covers much of it. Its trees give Wood, close the way and hide what is behind them until Workers clear them. In Short Economy and Long Combined they grow back where nobody walks or builds.
 - The **Mineral Planet** is grey dust under a black sky. Petrified trees stand where Wood would and give Wood too, but take longer to gather. Ore and Crystal are as in the Forest World. It also has contested **Gas Vents**, which nobody gathers from in Short Combat: they are places to build. A building that makes Metal or Scrap may stand on one, and needs no Wood to run there. In Short Combat and Short Economy its air and its weather harm nobody. In Long Combined living Units carry a **tank** of air for two minutes, fill it by buildings and **Air Posts** and turn back in time by themselves unless told to go on. With an empty tank a Unit loses HP until it breathes again; its Side is told before that. **Flares** burn whoever isn't in the shade and every power network that isn't switched off, and **Dust** hides the land.
 
 In Short Economy and Long Combined each world has a longer list of Raw resources. The Forest World adds Stone, Coal, Berries and Herbs, and in Long Combined Clay and Water. The Mineral Planet adds Stone, Salt, Ice and Sulphur, and has Petrified Wood, a Good of its own in place of Wood. A Stone saw cuts it into Planks, and in Long Combined buildings cost it wherever they would cost Wood. Its Gas Vents can also be gathered from there.
@@ -53,8 +53,8 @@ Every match generates a new Map from the Map settings and a Map seed ([ADR 0008]
 
 - Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps). In Short Economy and Long Combined that is the size for two Sides: each further Side adds half as much ground again, so a Standard Map, 128 m wide in those modes, is 157 m for three Sides and 181 m for four. No side gets longer than 192 m.
 - Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
-- The number of Clusters of each of the Environment's Raw resources (Wood, Ore and Crystal in the Forest World), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
-- In an Environment with a Fill, how dense it is: light, medium or dense (the default). A Fill that gives a Raw resource can take the place of its Clusters. No shipped Environment has one yet.
+- The number of Clusters of each of the Environment's Raw resources (Ore and Crystal in the Forest World, where trees give the Wood), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
+- In an Environment with a Fill, how dense it is: light, medium or dense (the default). A Fill that gives a Raw resource can take the place of its Clusters. The Forest World has one, its trees, which stand in for its Wood Clusters. The Mineral Planet has none yet.
 
 Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. In a Match mode with Deposits of its own the Environment supplies all of them. Four are built in:
 
@@ -65,11 +65,11 @@ Nothing outside the Map's outline can be walked on. Map presets work in every En
 | Highlands | Square, 112 m | 12 / 12 / 6 | Two Elevation levels, Crystal prefers High ground |
 | Maze | Square, 112 m | 12 / 12 / 6 | Dense Obstacles |
 
-HQs sit inset from the edge. In 1v1 they are roughly as far apart by ground path as the Map allows, in a free-for-all they are spread out, and in 2v2 allies start near each other on their own half. Each Side gets Starter Wood and Ore Clusters 10–24 m from its HQ. Contested Clusters come in sets of one per Side at matching ground distances, and any left over go near the middle.
+HQs sit inset from the edge. In 1v1 they are roughly as far apart by ground path as the Map allows, in a free-for-all they are spread out, and in 2v2 allies start near each other on their own half. Each Side gets Starter Wood and Ore Clusters 10–24 m from its HQ. In the Forest World no Wood Clusters are laid: the woods begin about as near to each HQ, with as many trees in reach of a first Wood Station, and two ways between neighbouring HQs, clearings and a path to every other Deposit stay open. Contested Clusters come in sets of one per Side at matching ground distances, and any left over go near the middle.
 
-The generator measures each Map for fairness: the ground distance from each HQ to its nearest Wood, Ore and Crystal (within 6 m of each other), the buildable area around each HQ (within 15%) and, with more than two Sides, the distances between enemy HQs (within 30%). HQs and Clusters must all be joined by ground. It re-rolls a Map that fails, up to 16 attempts, using seeds derived from the Map seed. If none passes, Match setup reports the failure and Start stays disabled. The settings are never relaxed.
+The generator measures each Map for fairness: the ground distance from each HQ to its nearest Wood (Cluster or tree), Ore and Crystal (within 6 m of each other), the buildable area around each HQ (within 15%) and, with more than two Sides, the distances between enemy HQs (within 30%). HQs and Clusters must all be joined by ground. It re-rolls a Map that fails, up to 16 attempts, using seeds derived from the Map seed. If none passes, Match setup reports the failure and Start stays disabled. The settings are never relaxed.
 
-On the Standard preset in 1v1 the Clusters are:
+On the Standard preset in 1v1 the Clusters are, with Wood only where no Fill replaces it:
 
 | Raw resource | Clusters | Deposits per Cluster | Yield per Deposit |
 | --- | --- | ---: | ---: |

@@ -5,9 +5,10 @@ Usage: uv run tools/measure_fill_drawing.py [--world=forest_world|mineral_planet
                                             [--quality=low|medium|high]
                                             [--size=1920x1080] [--no-build] [--quick]
 
-Without a choice it measures every world, Map and fill one after the other, about 45 s each. Bots
-play and an army of each Side marches; the frame is measured from three heights, without vsync. The
-game is built optimised, as an export is.
+Without a choice it measures every world, Map and fill one after the other, about 45 s each. The
+Forest World has its forest either way, so it is measured once. Bots play and an army of each Side
+marches; the frame is measured from three heights, without vsync. The game is built optimised, as
+an export is.
 
 --quick measures only the dense fill of the Forest World on both Maps, for less time each, builds
 nothing and gives up after 90 s, whatever happens.
@@ -85,6 +86,8 @@ def main() -> None:
     )
     deadline = time.monotonic() + QUICK_LIMIT if args.quick else None
     for world, size_of_map, fill in chosen:
+        if (world, fill) == (WORLDS[0], "none") and not args.fill:
+            continue
         try:
             subprocess.run(
                 [

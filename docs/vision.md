@@ -77,7 +77,7 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
 
 Each match takes place in a distinct world/environment that changes available raw resources, production chains, and hazards:
 
-- **Forest World:** Wood and Ore, and in the longer modes Stone, Coal, Berries, Herbs, Clay and Water. Long matches have rain and lightning, and a lee behind trees and high ground. Later: wildlife, glades.
+- **Forest World:** A real forest that gives Wood, closes the way until somebody fells it and hides what is behind. Ore, and in the longer modes Stone, Coal, Berries, Herbs, Clay and Water. Long matches have rain and lightning, and a lee behind trees and high ground. Later: wildlife.
 - **Mineral Planet (Space):** No living resources. Petrified trees replace Wood, factories can stand on Gas Vents, and in the longer modes Salt, Ice and Sulphur feed both industry and the people. In Long matches there is no air, and Flares and Dust come in turn.
 
 Both can be played. In the longer modes living Deposits grow back, so a Forest World lasts, while most of what the Mineral Planet has runs out.

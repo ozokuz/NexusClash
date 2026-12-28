@@ -111,15 +111,15 @@ So give **CastsShadow** to all that closes the land off, such as trees and large
 
 ## What fills the land
 
-**Fills** lists what covers a large part of the Maps and closes the way until somebody removes it, such as a forest or a field of rocks. Each piece of a fill is a Deposit with a footprint and rules of its own ([ADR 0049](adr/0049-a-fill-is-made-of-deposits.md)). An Environment without **Fills** is open country, and its Maps are what they always were.
+**Fills** lists what covers a large part of the Maps and closes the way until somebody removes it, such as a forest or a field of rocks. Each piece of a fill is a Deposit with a footprint and rules of its own ([ADR 0049](adr/0049-a-fill-is-made-of-deposits.md)). An Environment without **Fills** is open country, and its Maps are what they always were. The Forest World has one in every Match mode, its trees (`ForestWorld/trees.tres`).
 
-**No shipped Environment lists a fill yet** ([#263](https://github.com/ozokuz/NexusClash/issues/263)). The trees of the Forest World (`ForestWorld/trees.tres`) and the rocks of the Mineral Planet (`MineralPlanet/ore_rocks.tres`, and `stone_rocks.tres` for the longer modes) are ready, and wait in **UnlistedFills** of `match_rules.tres` with the world and Match mode each is for. To start the game with them, give it the user argument `--fills`:
+**The Mineral Planet lists none yet** ([#263](https://github.com/ozokuz/NexusClash/issues/263)). Its rocks (`MineralPlanet/ore_rocks.tres`, and `stone_rocks.tres` for the longer modes) are ready, and wait in **UnlistedFills** of `match_rules.tres` with the Match mode each is for. To start the game with them, give it the user argument `--fills`:
 
 ```sh
 "$GODOT_BIN" --path src/NexusClash.Game -- --fills
 ```
 
-It is for developers, off by default, and in no menu. A game started with it calls itself another version (`+fills`), so over LAN it plays only with others started so. A test asks for the fills with `FillSwitch.IsOn` in the game or `FilledMaps` in the simulation; every other test gets Maps without. To switch a fill on for good, move it from **UnlistedFills** into **Fills** of its world, or of the world's `EnvironmentModeDefinition`. The numbers below are where we start, and playing will change them.
+It is for developers, off by default, and in no menu. A game started with it calls itself another version (`+fills`), so over LAN it plays only with others started so. A test asks for them with `FillSwitch.IsOn` in the game or `FilledMaps` in the simulation. A test of something else that needs open ground takes the worlds without any fill from `OpenCountry`. To switch a fill on for good, move it from **UnlistedFills** into **Fills** of its world, or of the world's `EnvironmentModeDefinition`. The numbers below are where we start, and playing will change them.
 
 1. Add a `FillDefinition` to **Fills**:
 
@@ -191,7 +191,7 @@ A stump's own time is secret, as it would tell of enemies who passed in the Fog 
 
 ### How the generator lays it
 
-First comes the Map as it would be without a fill, then the fill on top. `FillPlacement` keeps open what has to stay open, covers the rest to the share that was asked for, plants the pieces and closes the gaps between them:
+First comes the Map as it would be without a fill, then the fill on top. `FillPlacement` keeps open what has to stay open, covers the rest to the share that was asked for, plants the pieces and closes the gaps between them. Then it opens each way to a Glade, a people or the ground of a Map event that the pieces have made too long for one Side beside the others (**UnfairPerMille** of the place), and covers the rest again:
 
 - Open are a clearing round each HQ, the ground at each Cluster, Glade, Ramp and place kept for a Map event, two winding ways between each pair of neighbouring HQs, small meadows and one large one, and a path to whatever else would be shut in.
 - Most of the cover is closed: nobody gets through until somebody removes pieces. The rest is thin, with gaps to walk through.

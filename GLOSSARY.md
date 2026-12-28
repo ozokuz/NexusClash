@@ -99,7 +99,7 @@ A **Unit** of the **Combhold**.
 _Avoid_: Combhold (when meaning one Bee), insect, wasp
 
 **Fill**:
-What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. Where it hides what is behind it, one sees only a few metres in, unless from higher ground or from the air. The **Host** picks how dense it is, and where that much doesn't fit the **Map preview** says so. No shipped Environment has one yet.
+What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. Where it hides what is behind it, one sees only a few metres in, unless from higher ground or from the air. The **Host** picks how dense it is, and where that much doesn't fit the **Map preview** says so. The Forest World is covered by its trees; the Mineral Planet has none yet.
 _Avoid_: Terrain, scenery (that is only drawn), **Obstacle** (nobody can remove one), **Thicket** (that closes a **Glade**)
 
 **Stump**:
@@ -363,7 +363,7 @@ A group of **Deposits** of one **Raw resource** placed slightly apart from each 
 _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 
 **Starter Cluster**:
-A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them. In the Forest World those are **Wood** and **Ore**, but not **Crystal**. The longer **Match modes** add Stone.
+A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them. On the Mineral Planet those are **Wood** and **Ore**, but not **Crystal**. In the Forest World only **Ore**, as its **Fill** gives the Wood. The longer **Match modes** add Stone.
 _Avoid_: Home Cluster
 
 ## Market

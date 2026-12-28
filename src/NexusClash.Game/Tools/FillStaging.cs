@@ -8,7 +8,7 @@ using NexusClash.World;
 
 namespace NexusClash.Tools;
 
-/// <summary>A match for a shot or a measurement, in a world as shipped or with its dense fill, which no shipped Environment lists yet (<see cref="FillSwitch"/>).</summary>
+/// <summary>A match for a shot or a measurement, in a world as shipped or with its dense fill, which the Mineral Planet doesn't list yet (<see cref="FillSwitch"/>).</summary>
 internal static class FillStaging
 {
     private const int MapSeed = 309841;

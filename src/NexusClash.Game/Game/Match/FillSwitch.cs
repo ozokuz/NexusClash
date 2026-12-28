@@ -7,7 +7,7 @@ using NexusClash.World.Environments;
 namespace NexusClash.Match;
 
 /// <summary>
-/// For developers: covers the worlds with the fills that are ready but not listed in them yet (<see cref="MatchRulesResource.UnlistedFills"/>), in every match of this run of the game. The user
+/// For developers: covers the Mineral Planet with the rocks that are ready but not listed there yet (<see cref="MatchRulesResource.UnlistedFills"/>), in every match of this run of the game. The user
 /// argument <c>-- --fills</c> turns it on. Nothing in the menu does, and it is off by default.
 /// </summary>
 public static class FillSwitch

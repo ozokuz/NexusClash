@@ -88,7 +88,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "MineralPlanet"),
         new("What the longer modes add",
             "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy and Long Combined differ.\n\n"
-            + "There living Deposits such as Wood and Berries grow back, faster while enough is left. An emptied one stays gone for a long while, then comes back small if nothing stands in its place. Water and Gas never run out, but give only so much a minute.\n\n"
+            + "There living Deposits such as Berries grow back, faster while enough is left. An emptied one stays gone for a long while, then comes back small if nothing stands in its place. Water and Gas never run out, but give only so much a minute.\n\n"
             + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. {key:toggle_stock} lists them by the work in them.\n\n"
             + "Grey Units and buildings are neutral: they belong to no Side. Click a neutral Unit to read what it does. Your Units leave it alone until it attacks your Team or you order them to attack. No Map has any yet.",
             "StationOrders"),
