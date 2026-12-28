@@ -1,0 +1,147 @@
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+using NexusClash.Systems.Construction;
+using NexusClash.Tests.Shared;
+using NexusClash.Tools;
+using NexusClash.World;
+using NexusClash.World.Clearing;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Player;
+
+/// <summary>Selected Workers clear what the player clicks or drags over, and the ground of what is placed in a wood; all that is shown and counted is what the player knows of.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class ClearInputTests
+{
+    private readonly List<string> _refusals = [];
+    private Node3D? _host;
+    private NavSceneRoot _nav = null!;
+    private MatchController _match = null!;
+    private HumanPlayerInput _input = null!;
+    private ClearingOverlay _overlay = null!;
+
+    private MatchView View => _match.LastView!;
+
+    [BeforeTest]
+    public void SetUp()
+    {
+        FillSwitch.IsOn = true;
+        _nav = UiTestHelper.CreateMatchScene(out _host);
+        _match = _nav.MatchController;
+        _input = _nav.PlayerInput;
+        _overlay = _nav.GetNode<ClearingOverlay>("%ClearingOverlay");
+        _match.SetBotEnabled(false);
+        _match.RunTicks(1);
+        _refusals.Clear();
+        _input.OrderRefused += _refusals.Add;
+        _input.OrderRefusedAtCursor += (reason, _) => _refusals.Add(reason);
+    }
+
+    [AfterTest]
+    public void TearDown()
+    {
+        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+        FillSwitch.IsOn = false;
+    }
+
+    [TestCase]
+    public void ADragSquareToTheCameraClearsAnAreaAndCountsOnlyWhatIsKnown()
+    {
+        Unit worker = _match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild);
+        _input.Selection.SelectSingleUnit(worker);
+        AssertThat(_nav.Hud!.SelectionView.ClearButton.Visible).IsTrue();
+        AssertThat(_input.HandleHotkey(GameActions.ClearGround, addHeld: false, _match)).IsTrue();
+        AssertThat(_input.ClearHint()).IsEqual(ClearingText.HowTo);
+
+        Vector3 wood = NearestKnownPiece().Position.ToGodot();
+        Camera3D camera = LookAt(wood, turnedBy: Mathf.DegToRad(30f));
+        Vector2 from = camera.UnprojectPosition(wood) - new Vector2(260f, 160f);
+        Vector2 to = camera.UnprojectPosition(wood) + new Vector2(260f, 160f);
+        _input.PressToClear(from);
+        _input.MoveClearingTo(to);
+        _overlay.Draw();
+
+        ClearArea area = _input.ClearDraft!.Area!.Value;
+        AssertThat(new Vector2(area.Along.X, area.Along.Z).AngleTo(new Vector2(camera.GlobalBasis.X.X, camera.GlobalBasis.X.Z))).IsEqualApprox(0f, 0.001f);
+        EntityId[] known = [.. View.Deposits.Where(deposit => deposit.Fill != null && !deposit.IsDepleted && area.Contains(deposit.Position)).Select(deposit => deposit.Id).Order()];
+        int standing = _match.Deposits.Count(deposit => deposit.IsPartOfFill && !deposit.IsDepleted && area.Contains(deposit.GlobalPosition.ToNumerics()));
+        AssertThat(known.Length).IsGreater(1).IsLess(standing);
+        AssertThat(_overlay.Marked.Order().ToArray()).IsEqual(known);
+        AssertThat(_overlay.Framed).IsEqual(area);
+        AssertThat(_input.ClearHint()).Contains($"{known.Length} trees you know of").Contains(ClearingText.GoesOn);
+
+        _input.ReleaseToClear(to, queued: false);
+        _match.RunTicks(2);
+        AssertThat(_input.IsClearing).IsFalse();
+        AssertThat(worker.ShownDetail!.Activity.Kind).IsEqual(UnitActivityKind.Clearing);
+        AssertThat(_refusals).IsEmpty();
+    }
+
+    [TestCase]
+    public void WhatStandsInTheDarkIsNeitherShownNorOrdered()
+    {
+        _input.Selection.SelectSingleUnit(_match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild));
+        _input.ToggleClearing();
+        var known = View.Deposits.Select(deposit => deposit.Id).ToHashSet();
+        Vector3 dark = _match.Deposits.Where(deposit => deposit.IsPartOfFill && !known.Contains(deposit.Id)).MaxBy(deposit => deposit.GlobalPosition.DistanceSquaredTo(_match.PlayerHq!.GlobalPosition))!.GlobalPosition;
+
+        Camera3D camera = LookAt(dark, turnedBy: 0f);
+        _input.PressToClear(camera.UnprojectPosition(dark) - new Vector2(20f, 20f));
+        _input.MoveClearingTo(camera.UnprojectPosition(dark) + new Vector2(20f, 20f));
+        AssertThat(_input.ClearDraft!.Preview.Pieces.Count).IsEqual(0);
+        AssertThat(_input.ClearHint()).IsEqual("Nothing known to clear here");
+        _input.ReleaseToClear(camera.UnprojectPosition(dark) + new Vector2(20f, 20f), queued: false);
+        AssertThat(_refusals).ContainsExactly("Nothing known to clear there");
+    }
+
+    [TestCase]
+    public void ABuildingInAWoodSaysWhatItsWorkersClearFirst()
+    {
+        BuildingPlacementController placement = _nav.PlacementController;
+        placement.BeginPlacement(BuildingIds.MunitionsFactory);
+        DepositView[] near = [.. View.Deposits.Where(deposit => deposit is { Fill: not null, IsVisible: true }).OrderBy(DistanceFromHq)];
+        foreach (DepositView piece in near)
+        {
+            placement.UpdatePreviewAt(piece.Position.ToGodot(), Vector2.Zero);
+            if (placement.PreviewState != PlacementPreviewState.Invalid)
+            {
+                break;
+            }
+        }
+
+        AssertThat(placement.PreviewState).IsNotEqual(PlacementPreviewState.Invalid);
+        AssertThat(placement.Clearing!.Pieces.Count).IsGreater(0);
+        AssertThat(placement.ClearingHint).StartsWith($"Clears {placement.Clearing.Pieces.Count} tree");
+        _overlay.Draw();
+        AssertThat(_overlay.Marked.Count).IsEqual(placement.Clearing.Pieces.Count);
+        placement.CancelPlacement();
+        _overlay.Draw();
+        AssertThat(_overlay.Marked.Count).IsEqual(0);
+    }
+
+    private DepositView NearestKnownPiece() => View.Deposits.Where(deposit => deposit is { Fill: not null, IsVisible: true }).MinBy(DistanceFromHq)!;
+
+    private float DistanceFromHq(DepositView deposit) => deposit.Position.ToGodot().DistanceSquaredTo(_match.PlayerHq!.GlobalPosition);
+
+    /// <summary>The camera keeps to its own place with every frame, so it is stopped first.</summary>
+    private Camera3D LookAt(Vector3 place, float turnedBy)
+    {
+        Camera3D camera = _nav.GetViewport().GetCamera3D();
+        camera.SetProcess(false);
+        camera.GlobalPosition = place + new Vector3(0f, 28f, 20f).Rotated(Vector3.Up, turnedBy);
+        camera.LookAt(place);
+        return camera;
+    }
+}

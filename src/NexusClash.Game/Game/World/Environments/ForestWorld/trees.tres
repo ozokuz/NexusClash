@@ -63,6 +63,7 @@ Spread = 3.5
 script = ExtResource("1")
 Id = "trees"
 DisplayName = "Woods"
+PieceName = "tree"
 Models = Array[Resource]([SubResource("wood_oak_model"), SubResource("wood_fir_model"), SubResource("wood_fir_slim_model"), SubResource("wood_oak_low_model"), SubResource("wood_oak_amber_model")])
 FootprintCells = 3
 Good = "wood"

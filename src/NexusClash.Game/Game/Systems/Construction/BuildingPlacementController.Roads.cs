@@ -104,6 +104,7 @@ public sealed partial class BuildingPlacementController
         _isRoadShown = false;
         RoadOffer = null;
         RoadText = string.Empty;
+        ForgetClearing();
         _previewed = ([], -1);
         RoadViews.FindFor(ActiveMatch)?.ShowDraft(null, []);
     }
@@ -174,6 +175,7 @@ public sealed partial class BuildingPlacementController
     private void Preview(MatchController match, MatchView view, RoadViews views, List<int> line)
     {
         RoadKind kind = RoadTools.KindOf(_activeBuildingType);
+        ForgetClearing();
         if (kind == RoadKind.None)
         {
             HashSet<int> planned = [.. (view.Roads?.Plans ?? []).Where(plan => plan.Side == match.LocalSide).Select(plan => plan.Cell)];
@@ -186,6 +188,7 @@ public sealed partial class BuildingPlacementController
 
         RoadOffer offer = RoadPreview.Of(view, match.Definitions!, match.StartSettings(), views.CellsOf(match), match.LocalSide, kind, line);
         RoadOffer = offer;
+        Clearing = ClearingPreview.ForRoad(view, match.Definitions!, match.StartSettings(), offer.Cells);
         views.ShowDraft(offer, []);
         int free = offer.Cells.Count(cell => cell.Answer == RoadAnswer.Free);
         RoadText = free == 0 ? string.Empty

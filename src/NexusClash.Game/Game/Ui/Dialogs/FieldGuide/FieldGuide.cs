@@ -70,6 +70,12 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Hold {key:modifier_other_order} and right-click a finished friendly Station to Deliver Cargo once. Workers with matching cargo unload and go idle.\n\n"
             + "When you switch a Worker to a different resource, it unloads its current cargo at the closest reachable matching Station before starting the new job.",
             "StationOrders"),
+        new("Clearing trees and rocks",
+            "In some worlds trees or rocks cover much of the Map and close the way. Workers can take them away: select some, press {key:clear_ground} or the button on the selection panel, and click a tree or a rock, or drag over an area. "
+            + "They start at the edge and work inwards. The count is of what you know; they go on as they discover more. Hold {key:modifier_add} to queue it.\n\n"
+            + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build.\n\n"
+            + "Each Worker keeps the first load. In Short Combat the rest is lost; in the longer modes it lies there for a few minutes, for anyone to gather.",
+            "StationOrders"),
         new("Factories with several recipes",
             "Some factories know more than one recipe, such as those that may stand on a Gas Vent. Select the factory to see a card for each, with what it takes and makes, and click one to switch.\n\n"
             + "The batch in the machine is lost, and the factory stands still for a while before it starts the new recipe. Everyone who sees the factory sees what it is switching to.\n\n"

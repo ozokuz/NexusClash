@@ -44,6 +44,7 @@ public sealed class Deposit : ICastTarget
     private bool _revealToPlayer;
     private bool _isBuiltOver;
     private DepositYouth _youth;
+    private Material? _mark;
     private Material? _outline;
 
     private Deposit(DefinitionId good, GoodDefinition definition, DepositLook look, int totalYield)
@@ -108,6 +109,17 @@ public sealed class Deposit : ICastTarget
         set
         {
             _outline = value;
+            Batches?.Show(this);
+        }
+    }
+
+    /// <summary>Drawn over it while the player picks what to clear, in place of its <see cref="Outline"/>; null for none.</summary>
+    public Material? Mark
+    {
+        get => _mark;
+        set
+        {
+            _mark = value;
             Batches?.Show(this);
         }
     }

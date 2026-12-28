@@ -47,9 +47,12 @@ public sealed partial class MatchConfig
     {
         GoodDefinition definition = GetGoodDefinition(good) ?? Deposit.GetGoodDefinition(good);
         PackedScene scene = Deposit.SceneOf(good, definition, EnvironmentDepositScene(good));
-        FillDefinition? piece = fill is { } id ? Array.Find(PlayedEnvironment.FillsIn(PlayedMode), known => known.Id == id.Value) : null;
+        FillDefinition? piece = fill is { } id ? FindFill(id) : null;
         return (definition, piece != null ? DepositLook.Of(piece, scene) : DepositLook.Of(scene));
     }
+
+    /// <summary>The fill <paramref name="id"/> of this match's Environment; null when it has no such one.</summary>
+    public FillDefinition? FindFill(DefinitionId id) => Array.Find(PlayedEnvironment.FillsIn(PlayedMode), known => known.Id == id.Value);
 
     private static EnvironmentDefinition? Find(EnvironmentDefinition[] environments, DefinitionId id) => Array.Find(environments, environment => environment.Id == id.Value);
 

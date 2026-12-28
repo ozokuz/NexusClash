@@ -322,6 +322,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             BindSelection(_boundInput.Selection);
             BindMinimapOrders();
             BindAutoRearmToggle();
+            BindClearButton();
             BindCrewReleases();
             BindRetrainJobs();
             BindHero();

@@ -35,6 +35,7 @@ Scale = 2.0
 script = ExtResource("1")
 Id = "rocks"
 DisplayName = "Rock fields"
+PieceName = "rock"
 Models = Array[Resource]([SubResource("stone_deposit_model"), SubResource("ore_deposit_model")])
 FootprintCells = 3
 Good = "stone"

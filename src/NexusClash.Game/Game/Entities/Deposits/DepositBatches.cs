@@ -129,7 +129,7 @@ public sealed partial class DepositBatches : Node3D
         }
 
         Vector3 at = deposit.GlobalPosition;
-        Key key = new(deposit.Shape, deposit.Outline, Mathf.FloorToInt(at.X / Part), Mathf.FloorToInt(at.Z / Part));
+        Key key = new(deposit.Shape, deposit.Mark ?? deposit.Outline, Mathf.FloorToInt(at.X / Part), Mathf.FloorToInt(at.Z / Part));
         if (_slots.TryGetValue(deposit, out Slot slot))
         {
             if (slot.Batch.Key == key && slot.Square == SquareAt(at))

@@ -14,6 +14,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
+using NexusClash.World.Clearing;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -69,6 +70,7 @@ public sealed partial class SelectionPanelView
 
             Show();
             RefreshAutoRearmButton(null);
+            RefreshClearButton(null);
             _batteryBar.Clear();
             _airBar.Clear();
             RefreshRetrainButtons(null);
@@ -165,6 +167,7 @@ public sealed partial class SelectionPanelView
 
         Show();
         RefreshAutoRearmButton(_selectedViews);
+        RefreshClearButton(_selectedViews);
         _batteryBar.Refresh(_selectedViews, _match, _side != null);
         _airBar.Refresh(_selectedViews, _match, _side != null);
         if (_selectedViews.Count == 1)
@@ -214,6 +217,10 @@ public sealed partial class SelectionPanelView
             else if (builders <= 0)
             {
                 UiKit.SetText(_detailsText, pct > 0 ? $"Waiting for Worker  •  {pct}%" : "Waiting for Worker");
+            }
+            else if (ClearedFirst(building) is { Pieces.Count: > 0 } clearing)
+            {
+                UiKit.SetText(_detailsText, $"Clearing the ground: {ClearingText.Pieces(clearing, _match!.Config)} to go  •  {(builders == 1 ? "1 Worker" : $"{builders} Workers")}");
             }
             else if (IsShortOfGoods(building))
             {

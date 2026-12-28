@@ -139,6 +139,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
+            ForgetClearing();
             HideRoad();
             ClearMarks();
             CursorMessageHidden?.Invoke(false);
@@ -292,6 +293,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
+            ForgetClearing();
             HideRoad();
             ClearMarks();
             CursorMessageHidden?.Invoke(false);
@@ -345,6 +347,7 @@ public sealed partial class BuildingPlacementController : Node
         ShowPower(match, localSide);
         ShowChargeReach(match, localSide, _lastValidation.PlacementPosition);
         ShowLee(match);
+        ShowClearing(match);
         SiteRecipe = SiteRecipeOf(match);
         SupplyText = SupplyTextOf(match);
 
@@ -523,6 +526,7 @@ public sealed partial class BuildingPlacementController : Node
         }
         _previewObject = null;
         _previewRenderers = null;
+        ForgetClearing();
         ClearMarks();
         if (_gridOverlay != null && GodotObject.IsInstanceValid(_gridOverlay.Root) && !_gridOverlay.Root.IsQueuedForDeletion())
         {

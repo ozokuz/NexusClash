@@ -67,6 +67,9 @@ public static class GameActions
     public static readonly GameAction SelectCombatUnits = Press("select_combat_units", "Select all Combat units", Orders, InputContext.Match, Key.A);
     public static readonly GameAction RearmCombatUnits = Press("rearm_combat_units", "Rearm selected Combat units", Orders, InputContext.EmptyHands, Key.R);
     public static readonly GameAction ToggleAutoRearm = Press("toggle_auto_rearm", "Toggle Auto-rearm on selected Combat units", Orders, InputContext.Match, Key.T);
+
+    /// <summary>The selected Workers clear the piece clicked next, or the area dragged over.</summary>
+    public static readonly GameAction ClearGround = Press("clear_ground", "Clear trees or rocks with selected Workers", Orders, InputContext.Units, Key.X);
     public static readonly GameAction FindIdleUnits = Press("find_idle_units", "Next Idle Unit", Orders, InputContext.Match, Key.C);
 
     public static readonly GameAction SelectHero = Press("select_hero", "Select your Hero", Hero, InputContext.Match, Key.H);

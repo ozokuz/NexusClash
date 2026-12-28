@@ -120,6 +120,7 @@ public sealed partial class HumanPlayerInput : Node
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
         KeepSchemeWhileItIsHeld();
+        KeepClearingWhileItIsPossible();
         KeepBuildingWhileItIsPossible();
         ShowAimCursor();
 
@@ -158,7 +159,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleRelicInput(@event) || HandleAimInput(@event))
+        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleRelicInput(@event) || HandleClearInput(@event) || HandleAimInput(@event))
         {
             GetViewport()?.SetInputAsHandled();
             return;
@@ -278,6 +279,7 @@ public sealed partial class HumanPlayerInput : Node
             : Does(GameActions.SelectCombatUnits) ? SelectAllCombatUnits(addHeld, match)
             : Does(GameActions.RearmCombatUnits) ? RearmSelectedCombatUnits(match, addHeld)
             : Does(GameActions.ToggleAutoRearm) ? ToggleAutoRearmOnSelection()
+            : Does(GameActions.ClearGround) ? ToggleClearing()
             : Does(GameActions.FindIdleUnits) ? (addHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match))
             : PlaceIn(GameActions.CommandGroups) is int group and >= 0 && HandleCommandGroupKey(group, addHeld, attackMoveHeld, match);
     }

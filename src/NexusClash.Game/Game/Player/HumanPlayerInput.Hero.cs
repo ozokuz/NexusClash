@@ -131,6 +131,7 @@ public sealed partial class HumanPlayerInput
     private void ReadyForAim()
     {
         _placementController?.TryCancelPlacement();
+        StopClearing();
         SetRetrainJob(null);
     }
 

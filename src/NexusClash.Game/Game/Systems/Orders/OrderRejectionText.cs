@@ -365,6 +365,7 @@ public static class OrderRejectionText
             OrderRejection.OnlyWorkersThere => "Only Workers can go there",
             OrderRejection.TooLateThere => "It is too late for that one",
             OrderRejection.NoClaimForSale => "No Claim is for sale",
+            OrderRejection.NothingToClear => "Nothing known to clear there",
             OrderRejection.NothingLeftThere => "Nothing is left there",
             OrderRejection.NobodyThere => "Somebody of yours has to stand there first",
             OrderRejection.NoRoadToEvent => "No road leads there from an HQ or Depot of yours",

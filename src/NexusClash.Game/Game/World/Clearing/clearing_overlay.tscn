@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Clearing/ClearingOverlay.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+render_priority = 3
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.36, 0.85)
+
+[sub_resource type="StandardMaterial3D" id="mark"]
+render_priority = 3
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.74, 0.26, 0.17)
+
+[node name="ClearingOverlay" type="Node3D" node_paths=PackedStringArray("_frame")]
+script = ExtResource("1")
+_frame = NodePath("Frame")
+_mark = SubResource("mark")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("frame")
+cast_shadow = 0

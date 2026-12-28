@@ -23,6 +23,9 @@ public enum InputContext
     /// <summary>With a building in hand, to place.</summary>
     BuildingInHand,
 
+    /// <summary>With no factory selected, for what Units are told to do.</summary>
+    Units,
+
     /// <summary>With the Hero selected.</summary>
     Hero,
 
@@ -70,6 +73,7 @@ public static class InputContexts
         InputContext.Building => situation.IsBuilding,
         InputContext.EmptyHands => !situation.HasBuildingInHand,
         InputContext.BuildingInHand => situation.HasBuildingInHand,
+        InputContext.Units => situation.Selected != InputContext.Factory,
         InputContext.Hero or InputContext.Factory => situation.Selected == context,
         _ => true,
     };

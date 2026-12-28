@@ -24,7 +24,19 @@ public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Se
     {
         ArgumentNullException.ThrowIfNull(definitions);
         BuildingRecord record = definitions.GetBuilding(building);
-        NavFootprint ground = new(BuildGrid.For(settings).CenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation));
+        return ForGround(view, definitions, settings, record, new NavFootprint(BuildGrid.For(settings).CenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation)));
+    }
+
+    /// <summary>What still stands in the way of the Construction <paramref name="site"/>.</summary>
+    public static ClearingPreview ForSite(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, BuildingView site)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        ArgumentNullException.ThrowIfNull(site);
+        return ForGround(view, definitions, settings, definitions.GetBuilding(site.Definition), new NavFootprint(site.Position, site.Footprint));
+    }
+
+    private static ClearingPreview ForGround(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, BuildingRecord record, NavFootprint ground)
+    {
         float padding = definitions.Rules.PlacementDepositClearancePadding;
         return Of(view, definitions, settings, piece => Match.IsClearedFor(definitions.WorldOf(settings), record, PlacementPurpose.Site) && Match.IsInWayOf(ground, piece.Position, piece.Footprint, padding));
     }
@@ -37,6 +49,10 @@ public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Se
         HashSet<int> cells = [.. draft.Where(cell => cell.Answer == RoadAnswer.Free).Select(cell => cell.Cell)];
         return Of(view, definitions, settings, piece => RoadGround.CellsUnder(grid, new NavFootprint(piece.Position, piece.Footprint)).Any(cells.Contains));
     }
+
+    /// <summary>What a Clear Order for <paramref name="piece"/> takes; nothing when it isn't one the viewer knows of.</summary>
+    public static ClearingPreview ForPiece(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, EntityId piece) =>
+        Of(view, definitions, settings, known => known.Id == piece);
 
     /// <summary>What a Clear Order for <paramref name="area"/> begins with.</summary>
     public static ClearingPreview ForArea(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, ClearArea area) =>

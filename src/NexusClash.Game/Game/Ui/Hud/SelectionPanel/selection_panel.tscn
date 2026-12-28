@@ -233,6 +233,20 @@ theme_type_variation = &"HudSmallButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Auto-rearm: Off"
 
+[node name="ClearButton" parent="Margin/Content/Scroll/Sections" instance=ExtResource("3")]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="HotkeyBadge" parent="Margin/Content/Scroll/Sections/ClearButton/Content" index="0"]
+visible = true
+_actionId = "clear_ground"
+
+[node name="Label" parent="Margin/Content/Scroll/Sections/ClearButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Clear trees or rocks"
+
 [node name="RetrainButtons" type="GridContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
 layout_mode = 2
@@ -423,7 +437,7 @@ layout_mode = 2
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_landBar", "_neighbourhoodBar", "_cardBar", "_coverBar", "_paidArrivalBar", "_storeBar", "_haulingBar", "_linesBar", "_powerBar", "_workshopBar", "_tierBar", "_homeBar", "_commonsBar", "_postBar", "_batteryBar", "_airBar", "_reasonBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton", "_marketPostBar", "_studyBar", "_knowHowBar", "_settlementBar", "_statecraftBar", "_learningBar")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_landBar", "_neighbourhoodBar", "_cardBar", "_coverBar", "_paidArrivalBar", "_storeBar", "_haulingBar", "_linesBar", "_powerBar", "_workshopBar", "_tierBar", "_homeBar", "_commonsBar", "_postBar", "_batteryBar", "_airBar", "_reasonBar", "_removalBar", "_autoRearmButton", "_clearButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton", "_marketPostBar", "_studyBar", "_knowHowBar", "_settlementBar", "_statecraftBar", "_learningBar")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -470,6 +484,7 @@ _batteryBar = NodePath("../Margin/Content/Scroll/Sections/BatteryBar")
 _airBar = NodePath("../Margin/Content/Scroll/Sections/AirBar")
 _removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/Scroll/Sections/AutoRearmButton")
+_clearButton = NodePath("../Margin/Content/Scroll/Sections/ClearButton")
 _retrainGrid = NodePath("../Margin/Content/Scroll/Sections/RetrainButtons")
 _retrainButtonScene = ExtResource("13")
 _crewRoot = NodePath("../Margin/Content/Scroll/Sections/Crew")
@@ -493,6 +508,7 @@ _exitButton = NodePath("../Margin/Content/Scroll/Sections/HeroHome/ExitButton")
 [connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/Scroll/Sections/FactoryControls" method="OnProductionPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton" to="SelectionPanelLogic" method="OnAutoFactoryPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoRearmButton" to="SelectionPanelLogic" method="OnAutoRearmClicked"]
+[connection signal="pressed" from="Margin/Content/Scroll/Sections/ClearButton" to="SelectionPanelLogic" method="OnClearClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton" to="SelectionPanelLogic" method="OnReleaseAllClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/HeroHome/ReviveButton" to="SelectionPanelLogic" method="OnReviveClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/HeroHome/ExitButton" to="SelectionPanelLogic" method="OnExitHeroClicked"]
@@ -502,6 +518,7 @@ _exitButton = NodePath("../Margin/Content/Scroll/Sections/HeroHome/ExitButton")
 [editable path="Margin/Content/Scroll/Sections/AutoFactory/ProgressBar"]
 [editable path="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton"]
 [editable path="Margin/Content/Scroll/Sections/AutoRearmButton"]
+[editable path="Margin/Content/Scroll/Sections/ClearButton"]
 [editable path="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton"]
 [editable path="Margin/Content/Scroll/Sections/HeroHome/HeroHp"]
 [editable path="Margin/Content/Scroll/Sections/HeroHome/ReviveButton"]

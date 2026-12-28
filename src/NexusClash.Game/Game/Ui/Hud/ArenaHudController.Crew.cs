@@ -49,6 +49,11 @@ public sealed partial class ArenaHudController
             return relic;
         }
 
+        if (input.IsClearing)
+        {
+            return input.ClearHint();
+        }
+
         if (input.TellHintAt(pointer) is { Length: > 0 } tell)
         {
             return tell;

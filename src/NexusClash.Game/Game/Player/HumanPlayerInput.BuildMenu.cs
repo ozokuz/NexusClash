@@ -57,7 +57,7 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
-        if (PutSchemeBack() || CancelAim() || _placementController?.TryCancelPlacement() == true || CloseBuildPage())
+        if (PutSchemeBack() || StopClearing() || CancelAim() || _placementController?.TryCancelPlacement() == true || CloseBuildPage())
         {
             return true;
         }

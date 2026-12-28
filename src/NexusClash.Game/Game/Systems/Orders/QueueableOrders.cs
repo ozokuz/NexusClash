@@ -15,7 +15,7 @@ public static class QueueableOrders
     /// <summary>True for an Order kind that can be queued at all.</summary>
     public static bool IsQueueable(MatchOrderKind kind) => kind is MatchOrderKind.Move or MatchOrderKind.AttackMove
         or MatchOrderKind.Attack or MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo
-        or MatchOrderKind.Rearm or MatchOrderKind.GatherPile or MatchOrderKind.Steal or MatchOrderKind.Carry;
+        or MatchOrderKind.Rearm or MatchOrderKind.GatherPile or MatchOrderKind.Steal or MatchOrderKind.Carry or MatchOrderKind.Clear;
 
     /// <summary>Whether a Unit of <paramref name="definition"/> can take a queued Order of <paramref name="kind"/>, and why not. A fighter <paramref name="raids"/> in a Match mode where Goods lie in stores, and one that <paramref name="hasPack"/> Rearms without a Magazine too.</summary>
     public static bool CanTake(UnitDefinition? definition, MatchOrderKind kind, out string reason, bool raids = false, bool hasPack = false)
@@ -30,7 +30,8 @@ public static class QueueableOrders
             MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.GatherPile
                 => definition is { CanGather: true } ? string.Empty : OrderRejectionText.CannotGather,
             MatchOrderKind.Carry => definition is { CanGather: true } ? string.Empty : OrderRejectionText.CannotCarry,
-            MatchOrderKind.Build => definition is { CanBuild: true } ? string.Empty : OrderRejectionText.CannotBuild,
+            MatchOrderKind.Clear when definition is { CanGather: true } => string.Empty,
+            MatchOrderKind.Build or MatchOrderKind.Clear => definition is { CanBuild: true } ? string.Empty : OrderRejectionText.CannotBuild,
             MatchOrderKind.Rearm => hasPack || definition is { HasMagazine: true } ? string.Empty : OrderRejectionText.CannotRearm,
             _ => NotQueueableRefusal,
         };

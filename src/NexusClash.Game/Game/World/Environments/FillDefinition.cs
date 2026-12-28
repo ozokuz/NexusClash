@@ -19,6 +19,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>What Match setup calls it, such as "Woods".</summary>
     [Export] public string DisplayName { get; set; } = string.Empty;
 
+    /// <summary>What one of its pieces is called, such as "tree". Texts add an "s" for more.</summary>
+    [Export] public string PieceName { get; set; } = string.Empty;
+
     /// <summary>What its pieces look like. Each takes one of these; without any they look like the Deposits of <see cref="Good"/>, as large as their footprint.</summary>
     [Export] public FillModelDefinition[] Models { get; set; } = [];
 
