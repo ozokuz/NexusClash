@@ -108,13 +108,13 @@ public sealed class GreatDomeTests
     public void FireStopsAtTheDome()
     {
         const string strikes = "environments.forest_world.Storm.Hazards.lightning.Strikes.";
-        Match match = TestColonies.Begin(TestFactions.Clankers, changes: [strikes + "Reach=200", strikes + "FirePercent=100"]);
+        Match match = TestColonies.BeginWith(OpenCountry.Clear, TestFactions.Clankers, changes: [strikes + "Reach=200", strikes + "FirePercent=100"]);
         EntityId dome = TestPower.Add(match, _dome, _place.X, _place.Z);
         AddPower(match);
         float edge = _place.X + (match.GetBuilding(dome).Footprint.X * 0.5f);
         EntityId[] trees = [.. new[] { 3f, 1f, -1f }.Select(from => match.AddDeposit(TestCarts.Wood, new Vector3(edge + from, 0f, _place.Z), 100))];
         match.StageWeather(WeatherPhase.Storm);
-        Assert.True(TestMatches.RunUntil(match, () => trees[..2].All(tree => match.GetDeposit(tree).RemainingYield < 100), 60f), "The fire didn't go from one to the other.");
+        Assert.True(TestMatches.RunUntil(match, () => trees[..2].All(tree => match.GetDeposit(tree).RemainingYield < 100), 20f), "The fire didn't go from one to the other.");
         Assert.Equal(100, match.GetDeposit(trees[2]).RemainingYield);
     }
 
