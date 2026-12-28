@@ -56,11 +56,16 @@ public sealed partial class MatchConfig
     /// <summary>The fill <paramref name="id"/> of this match's Environment; null when it has no such one.</summary>
     public FillDefinition? FindFill(DefinitionId id) => Array.Find(PlayedEnvironment.FillsIn(PlayedMode), known => known.Id == id.Value);
 
+    /// <summary>What a piece of a fill is called in any of the worlds, such as "tree" and "rock", in the order of the worlds.</summary>
+    public static IEnumerable<string> PieceNames => AllFills.Select(fill => fill.PieceName).Distinct();
+
+    private static IEnumerable<FillDefinition> AllFills => AvailableEnvironments.SelectMany(world => world.Fills.Concat(world.Modes.SelectMany(mode => mode.Fills)));
+
     /// <summary>The colour of <paramref name="fill"/> on a Map drawn small: that of its look as one mass, or else of its Good.</summary>
     public static Color MapColourOf(FillRecord fill)
     {
         ArgumentNullException.ThrowIfNull(fill);
-        return AvailableEnvironments.SelectMany(world => world.Fills.Concat(world.Modes.SelectMany(mode => mode.Fills))).FirstOrDefault(known => known.Id == fill.Id.Value)?.MassLook?.MapColour
+        return AllFills.FirstOrDefault(known => known.Id == fill.Id.Value)?.MassLook?.MapColour
             ?? GoodCatalog.GetMapColor(fill.Good);
     }
 
