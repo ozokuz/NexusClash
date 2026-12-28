@@ -170,6 +170,7 @@ public sealed partial class TooltipService : Node
     /// Computes the tooltip's top-left corner in Godot screen/canvas coordinates
     /// (origin at top-left, Y increases downward): right of and above the pointer;
     /// flipped left at the right edge and below at the top edge; clamped 8 units inside the screen.
+    /// It is a whole number of units, as between them the box's size rounds up and down while the pointer moves.
     /// </summary>
     public static Vector2 ComputeTopLeft(Vector2 pointer, Vector2 size, Vector2 area)
     {
@@ -189,7 +190,7 @@ public sealed partial class TooltipService : Node
         x = Mathf.Max(x, ScreenMargin);
         y = Mathf.Min(y, area.Y - ScreenMargin - size.Y);
         y = Mathf.Max(y, ScreenMargin);
-        return new Vector2(x, y);
+        return new Vector2(x, y).Floor();
     }
 
     private void PositionAt(Vector2 screenPointer)
