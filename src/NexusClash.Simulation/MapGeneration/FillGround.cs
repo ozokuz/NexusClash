@@ -26,7 +26,11 @@ internal sealed class FillGround
     /// <summary>The pairs of HQs with ways between them: a ring through all of them, the shortest there is.</summary>
     public IReadOnlyList<(int From, int To)> Ring { get; }
 
-    public readonly record struct Errand(Vector3 Center, Vector2 Size, float Reach);
+    /// <param name="Center">The middle of it.</param>
+    /// <param name="Size">X by Z, in metres.</param>
+    /// <param name="Reach">How far from its edge will do, in metres.</param>
+    /// <param name="IsFaced">True when the path has to come to the middle of a side, not only to a corner.</param>
+    public readonly record struct Errand(Vector3 Center, Vector2 Size, float Reach, bool IsFaced = false);
 
     public FillGround(MapDraft draft)
     {
@@ -54,17 +58,13 @@ internal sealed class FillGround
 
         foreach (ReservedPlace place in draft.Reserved)
         {
+            // Houses, wagons and more come to stand on open places as well, so no way leads across one either.
             bool isShut = place.Use == rules.ClosedRamp?.Use;
             Kept.Add(GroundRect.Around(place.Position, place.Size + new Vector2(2f * (place.WayRound + layout.PlaceClearing))));
-            if (isShut || place.WayRound > 0f)
-            {
-                solids.Add(GroundRect.Around(place.Position, place.Size));
-            }
-
+            solids.Add(GroundRect.Around(place.Position, place.Size));
             if (!isShut)
             {
-                // Onto open ground, not only up to its corner. What will stand in the middle of the others is reached from beside it.
-                Errands.Add(new Errand(place.Position, place.Size, place.WayRound > 0f ? rules.InteractionReach : 0f));
+                Errands.Add(new Errand(place.Position, place.Size, rules.InteractionReach, IsFaced: place.WayRound == 0f));
             }
         }
 

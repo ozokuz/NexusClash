@@ -318,9 +318,11 @@ internal sealed partial class FillPlot
     private bool IsThere(FillGround.Errand errand, int corner)
     {
         Vector3 at = AtCorner(corner);
-        float gapX = SimMath.Max(0f, SimMath.Abs(at.X - errand.Center.X) - (errand.Size.X * 0.5f));
-        float gapZ = SimMath.Max(0f, SimMath.Abs(at.Z - errand.Center.Z) - (errand.Size.Y * 0.5f));
-        return (gapX * gapX) + (gapZ * gapZ) <= errand.Reach * errand.Reach;
+        float offX = SimMath.Abs(at.X - errand.Center.X);
+        float offZ = SimMath.Abs(at.Z - errand.Center.Z);
+        float gapX = SimMath.Max(0f, offX - (errand.Size.X * 0.5f));
+        float gapZ = SimMath.Max(0f, offZ - (errand.Size.Y * 0.5f));
+        return (!errand.IsFaced || offX <= errand.Size.X / 3f || offZ <= errand.Size.Y / 3f) && (gapX * gapX) + (gapZ * gapZ) <= errand.Reach * errand.Reach;
     }
 
     private void Open(List<int> path)

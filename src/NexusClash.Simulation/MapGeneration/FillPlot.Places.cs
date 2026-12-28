@@ -28,7 +28,7 @@ internal sealed partial class FillPlot
         int[] even = [.. _ground.Clear.Select(isClear => isClear ? OpenPrice : Shut)];
         foreach ((SideId from, ReservedPlace to) in tooLong)
         {
-            FillGround.Errand errand = new(to.Position, to.Size, _draft.Rules.InteractionReach);
+            FillGround.Errand errand = new(to.Position, to.Size, _draft.Rules.InteractionReach, IsFaced: to.WayRound == 0f);
             List<int> way = Route(even, [CornerOf(_draft.HqPosition(from))], corner => IsThere(errand, corner));
             if (way.Count > 0)
             {

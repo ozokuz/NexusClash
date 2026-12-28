@@ -79,7 +79,7 @@ internal static class FilledMapChecks
         }
     }
 
-    /// <summary>The corners of the grid somebody walks to from <paramref name="from"/>, straight or across, with half a metre between their middle and every piece and wall, and round every Deposit and closed place.</summary>
+    /// <summary>The corners of the grid somebody walks to from <paramref name="from"/>, straight or across, with half a metre between their middle and every piece and wall, and round every Deposit and every place the Map keeps free, as a house may come to stand there.</summary>
     public static bool[] Walked(GeneratedMap map, MapGenerationRules rules, Vector3 from)
     {
         MapTerrain terrain = map.Terrain;
@@ -89,7 +89,7 @@ internal static class FilledMapChecks
         [
             .. map.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => (deposit, rules.DepositFootprint, 0f)),
             .. map.Fill!.Pieces.Select(piece => (piece, rules.Fill!.Footprint, 0.5f)),
-            .. map.Reserved.Where(place => place.WayRound > 0f || place.Use == rules.ClosedRamp?.Use).Select(place => (place.Position, place.Size, 0f)),
+            .. map.Reserved.Select(place => (place.Position, place.Size, 0f)),
         ];
         foreach ((Vector3 at, Vector2 size, float room) in standing)
         {
