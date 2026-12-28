@@ -214,7 +214,7 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Gorrakai: Oaths"
-Body = "With a Moot Stone the orcs swear Oaths: choose one of three in the Faction rules panel ({key:toggle_rule_states}). Every player sees it. Kept in time, it pays Glory; broken, your Units deal {Oaths.BrokenDamageFactor:%} less damage for {Oaths.BrokenSeconds} s.
+Body = "With a Moot Stone the orcs swear Oaths: choose one of three in the Faction rules panel. Every player sees it. Kept in time, it pays Glory; broken, your Units deal {Oaths.BrokenDamageFactor:%} less damage for {Oaths.BrokenSeconds} s.
 
 Workers arrive while there is room; Hide Tents add some. In a Fighting Ring they Retrain for free into Cleavers, who strike faster the more they are hurt, or Drummers, who have no weapon but make orcs near them stronger and faster.
 
