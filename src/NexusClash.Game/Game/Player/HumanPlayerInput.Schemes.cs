@@ -30,7 +30,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>The Scheme waiting for its target; null when none is.</summary>
     public DefinitionId? AimedScheme { get; private set; }
 
-    /// <summary>Raised when <see cref="AimedScheme"/> changes.</summary>
+    /// <summary>Raised when <see cref="AimedScheme"/> changes, or a Relic is picked.</summary>
     public event Action? AimedSchemeChanged;
 
     /// <summary>Picks <paramref name="scheme"/> to be played on the next target clicked; picking it again puts it back. One for the player's own Side has nothing to pick and is played at once.</summary>
@@ -158,10 +158,16 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
+    /// <summary>Whether the picked Scheme or Relic waits for a Good.</summary>
+    public bool AimsAtAGood => (AimedScheme is DefinitionId scheme && MatchConfig.FindCard(scheme)?.Target == CardTargetKind.Good) || (RelicInHand() is { } relic && IsForGood(relic));
+
+    /// <summary>Whether the picked Scheme waits for a Side.</summary>
+    public bool AimsAtASide => AimedScheme is DefinitionId scheme && MatchConfig.FindCard(scheme)?.Target is CardTargetKind.RivalSide or CardTargetKind.AnySide;
+
     /// <summary>Plays the picked Scheme on <paramref name="side"/>; false when none waits for a Side.</summary>
     public bool ConfirmSchemeOnSide(SideId side)
     {
-        if (AimedScheme is not DefinitionId scheme || MatchConfig.FindCard(scheme)?.Target is not (CardTargetKind.RivalSide or CardTargetKind.AnySide) || ActiveMatch is not { ControlledSeat: SideId player } match)
+        if (AimedScheme is not DefinitionId scheme || !AimsAtASide || ActiveMatch is not { ControlledSeat: SideId player } match)
         {
             return false;
         }
@@ -203,8 +209,8 @@ public sealed partial class HumanPlayerInput
         return card.Target switch
         {
             CardTargetKind.Good => "Pick a Good in the Market",
-            CardTargetKind.RivalSide => isRival ? null : "Pick a rival, here or in the list on the right",
-            CardTargetKind.AnySide => building != null ? null : "Pick a Side, here or in the list on the right",
+            CardTargetKind.RivalSide => isRival ? null : "Pick a rival, here or in the panel of the Sides",
+            CardTargetKind.AnySide => building != null ? null : "Pick a Side, here or in the panel of the Sides",
             CardTargetKind.Ground => hit != null && ground != null ? null : "Pick a place on the ground",
             CardTargetKind.RivalPlace => (isRival && building!.IsUnderConstruction) || (PlayerWorldPicking.FindAncestor<ClaimStake>(hit) is ClaimStake stake && !MatchController.AreAllied(match, stake.Shown.Side, player))
                 ? null : "Pick a stake or a Construction site of a rival",

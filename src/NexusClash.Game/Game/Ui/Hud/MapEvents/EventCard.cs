@@ -17,7 +17,7 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.MapEvents;
 
 /// <summary>
-/// The card of the Map event the viewer has heard of, authored in event_card.tscn: what goes round before the Call, then what to do, what that brings, what happens if nobody does and the time left, with the
+/// The card of the Map event the viewer has heard of in the panel "Events", authored in event_card.tscn: what goes round before the Call, then what to do, what that brings, what happens if nobody does and the time left, with the
 /// <see cref="ContestBoard"/> of its contest below. Once it is over it says for a while how it ended, and between two steps of a chain of events how that stands. A click on its head folds it to the head and the board. Hidden while there is nothing to say.
 /// </summary>
 public sealed partial class EventCard : PanelContainer
@@ -45,7 +45,6 @@ public sealed partial class EventCard : PanelContainer
     private ContestBoard? _board;
     private EntityId _shownEvent;
     private bool _isFolded;
-    private bool _hasRoom = true;
     private bool _isLeftOpen;
     private int _nextPlace;
 
@@ -65,29 +64,17 @@ public sealed partial class EventCard : PanelContainer
     public Button Head => _head;
     public ContestBoard? Board => _board;
 
-    /// <summary>False while something else needs the room of its lines: it is as if it were folded.</summary>
-    public bool HasRoom
-    {
-        get => _hasRoom;
-        set
-        {
-            _hasRoom = value;
-            Fold();
-        }
-    }
+    /// <summary>How tall it may get, in pixels; what is longer scrolls.</summary>
+    public float Room { get; set; } = float.MaxValue;
 
-    /// <summary>How low it may reach on the screen, in pixels; what is longer scrolls.</summary>
-    public float Lowest { get; set; } = float.MaxValue;
-
-    /// <summary>Takes the height that what it shows needs, up to <see cref="Lowest"/>.</summary>
-    public void Fit()
+    /// <summary>Takes the height that what it shows needs, up to <see cref="Room"/>.</summary>
+    private void Fit()
     {
         float needed = _boardRoot.GetCombinedMinimumSize().Y;
-        float room = Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        float room = Room - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
         _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
         _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(needed, room)));
         UiKit.SetActive(_scroll, _boardRoot.Visible && needed > 0f);
-        ResetSize();
     }
 
     public override void _Ready() => UiKit.AddTooltip(_head, () => new TooltipContent
@@ -237,7 +224,7 @@ public sealed partial class EventCard : PanelContainer
 
     private void Fold()
     {
-        _lines.Visible = _hasRoom && !_isFolded;
+        _lines.Visible = !_isFolded;
         _boardRoot.Visible = !(_isLeftOpen && _isFolded);
     }
 
@@ -251,6 +238,13 @@ public sealed partial class EventCard : PanelContainer
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         _isFolded = !_isFolded;
+        Fold();
+    }
+
+    /// <summary>Unfolds it for a player who asked for it.</summary>
+    public void Unfold()
+    {
+        _isFolded = false;
         Fold();
     }
 

@@ -17,6 +17,7 @@ using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.World;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
@@ -130,10 +131,10 @@ public sealed class HudLayoutTests
     {
         NavSceneRoot nav = Start(new DefinitionId("combhold"), 1f, _shortEconomy);
         nav.MatchController.RunTicks(1);
-        MarketPanelView market = nav.Hud!.Market;
+        nav.Hud!.Panels.Open(HudPanelTable.Market);
+        nav.Hud.Market.AllButton.InvokeClick();
+        MarketList market = nav.Hud.Market.Full;
         Root.ContentScaleFactor = 0.6f;
-        await LayOut();
-        market.Refresh();
         await LayOut();
         AssertThat(market.Panel.Size.Y).IsGreater(600f);
         Root.ContentScaleFactor = 1f;
@@ -150,7 +151,8 @@ public sealed class HudLayoutTests
 
         // One more Good would still fit.
         float pitch = market.Rows[1].GlobalPosition.Y - market.Rows[0].GlobalPosition.Y;
-        AssertThat(market.Panel.GetGlobalRect().End.Y + pitch).IsLessEqual(market.Panel.GetParentControl().GetGlobalRect().End.Y);
+        AssertThat(market.Panel.GetGlobalRect().End.Y + pitch).IsLessEqual(nav.Hud.BuildBar.Panel.GetGlobalRect().Position.Y);
+        AssertThat(market.Panel.GetGlobalRect().Intersects(nav.Hud.HudRoot.GetNode<Control>("Minimap").GetGlobalRect())).IsFalse();
     }
 
     /// <summary>With a stake to set, Goods to wait for and Freight to pay, it says the most it ever does.</summary>
@@ -162,17 +164,18 @@ public sealed class HudLayoutTests
         MatchController match = nav.MatchController;
         MatchStaging.SetGoods(match, SideId.Cyan, default);
         match.RunTicks(1);
+        AssertThat(nav.Hud!.Panels.Open(HudPanelTable.Rivals)).IsTrue();
         nav.PlacementController.SetProcess(false);
         nav.PlacementController.BeginPlacement(BuildingIds.RobotFactory);
         Vector3 spot = LandStaging.FindSpot(match, SideId.Cyan, BuildingIds.RobotFactory, match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 0f))!.Value.PlacementPosition;
         nav.PlacementController.UpdatePreviewAt(spot, Vector2.Zero);
-        nav.Hud!.RefreshBuildMenuVisuals();
+        nav.Hud.RefreshBuildMenuVisuals();
         await LayOut();
 
         Control hint = nav.Hud.PlacementHint.Panel;
         AssertThat(nav.Hud.PlacementHint.ActionText).Contains(PlacementHintChip.StakeText).Contains("waiting for").Contains("Freight");
         AssertInside(Screen(), hint, "the hint");
-        foreach (Control panel in new Control[] { nav.Hud.Market.Panel, nav.Hud.Rivals.Panel, nav.Hud.Deals.Panel })
+        foreach (Control panel in new Control[] { nav.Hud.Market.Small.Panel, nav.Hud.Rivals.Panel, nav.Hud.Notices })
         {
             AssertThat(panel.Visible).IsTrue();
             AssertThat(panel.GetGlobalRect().Intersects(hint.GetGlobalRect()))
@@ -181,9 +184,9 @@ public sealed class HudLayoutTests
         }
     }
 
-    /// <summary>The deals and the list of effects below them leave the middle of the Map free.</summary>
+    /// <summary>The list of effects makes room for an open panel, and the alerts for both.</summary>
     [TestCase]
-    public async Task TheAlertsStandBelowTheDealsPanelAndTheEffects()
+    public async Task TheEffectsStandClearOfAnOpenPanelAndTheAlertsBelowThem()
     {
         NavSceneRoot nav = Start(_clankers, 1f, _shortEconomy);
         MatchController match = nav.MatchController;
@@ -198,12 +201,13 @@ public sealed class HudLayoutTests
             alert.Visible = true;
         }
 
+        nav.Hud.Deals.Refresh();
+        nav.Hud.Panels.Open(HudPanelTable.Deals);
         await LayOut();
         Rect2 deals = nav.Hud.Deals.Panel.GetGlobalRect();
         Rect2 effects = nav.Hud.Effects.Panel.GetGlobalRect();
         AssertThat(nav.Hud.Deals.Panel.IsVisibleInTree() && nav.Hud.Effects.Panel.IsVisibleInTree()).IsTrue();
-        AssertThat(effects.Position.Y).IsGreaterEqual(deals.End.Y);
-        AssertThat(effects.End.Y).IsLess(Screen().GetCenter().Y);
+        AssertThat(effects.Intersects(deals)).OverrideFailureMessage($"The effects {effects} lie under the panel {deals}.").IsFalse();
         foreach (Control alert in alerts)
         {
             AssertThat(alert.GetGlobalRect().Position.Y).OverrideFailureMessage($"{alert.Name} {alert.GetGlobalRect()} covers the effects {effects}.").IsGreaterEqual(effects.End.Y);
@@ -217,13 +221,13 @@ public sealed class HudLayoutTests
         ArenaHudController hud = nav.Hud!;
         nav.MatchController.RunTicks(1);
         await LayOut();
-        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
+        AssertThat(hud.Panels.ButtonOf(HudPanelTable.Events).IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
         AssertClear();
 
         // With more numbers in it the bar is wider, and the buttons stand in two rows.
         hud.StockpileBar.Panel.CustomMinimumSize = hud.StockpileBar.Panel.Size + new Vector2(80f, 0f);
         await LayOut();
-        AssertThat(hud.TopLeftButtons.Columns).IsEqual(3);
+        AssertThat(Mathf.CeilToInt(hud.TopLeftButtons.GetChildren().OfType<Control>().Count(button => button.Visible) / (float)hud.TopLeftButtons.Columns)).IsEqual(2);
         AssertClear();
 
         void AssertClear()

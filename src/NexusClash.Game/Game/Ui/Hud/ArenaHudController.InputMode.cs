@@ -17,7 +17,7 @@ public sealed partial class ArenaHudController
     private void MakeRoomForInputMode()
     {
         _buildBar.PagePicked += page => _modeInput?.OpenBuildPage(page);
-        foreach (Control panel in new[] { _buildBar.Panel, _ticker.Panel })
+        foreach (Control panel in new[] { _buildBar.Panel, Ticker.Panel })
         {
             panel.ItemRectChanged += PlaceInputMode;
             panel.VisibilityChanged += PlaceInputMode;
@@ -56,14 +56,14 @@ public sealed partial class ArenaHudController
         _inputMode.Refresh();
     }
 
-    /// <summary>The switch is there where there is a build bar, above it and the ticker, and the notices stand above the switch.</summary>
+    /// <summary>The switch is there where there is a build bar, above it and the pinned ticker, and the notices stand above the switch.</summary>
     private void PlaceInputMode()
     {
         UiKit.SetActive(_inputMode.Button, _buildBar.Panel.Visible);
         Rect2 bar = _buildBar.Panel.GetGlobalRect();
-        float below = _ticker.Panel.Visible ? Mathf.Min(bar.Position.Y, _ticker.Panel.GetGlobalRect().Position.Y) : bar.Position.Y;
+        float below = Ticker.Panel.Visible ? Mathf.Min(bar.Position.Y, Ticker.Panel.GetGlobalRect().Position.Y) : bar.Position.Y;
         _inputMode.PlaceOn(below, bar.Position.X);
-        _notice.Lift = (_ticker.Panel.Visible ? _ticker.Panel.Size.Y + MarketGap : 0f)
+        _notice.Lift = (Ticker.Panel.Visible ? Ticker.Panel.Size.Y + PanelGap : 0f)
             + (_inputMode.Button.Visible ? _inputMode.Button.CustomMinimumSize.Y + InputModeView.Gap : 0f);
     }
 }

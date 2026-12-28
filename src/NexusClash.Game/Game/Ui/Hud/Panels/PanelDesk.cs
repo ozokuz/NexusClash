@@ -1,0 +1,299 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace NexusClash.Ui.Hud.Panels;
+
+/// <summary>
+/// The rules of the panels, without any node: where each stands, what closes when another opens, and what Escape closes. <see cref="HudPanels"/> draws it and remembers it.
+/// </summary>
+public sealed class PanelDesk
+{
+    /// <summary>What stays free between a panel and what it steps aside for.</summary>
+    public const float Gap = 8f;
+
+    private const int LooksAfterOpening = 5;
+
+    private readonly List<DeskPanel> _panels = [];
+
+    /// <summary>Those that are open, the last opened at the end.</summary>
+    private readonly List<DeskPanel> _opened = [];
+
+    private Vector2 _window;
+    private Rect2[] _bars = [];
+
+    /// <summary>Raised when anything is to be drawn anew.</summary>
+    public event Action? Changed;
+
+    /// <summary>Raised when the player changed what is remembered of a panel.</summary>
+    public event Action<DeskPanel>? StateChanged;
+
+    public IReadOnlyList<DeskPanel> Panels => _panels;
+
+    /// <param name="measure">How large it is now, minimised or not.</param>
+    public DeskPanel Add(HudPanelDefinition definition, Func<Vector2> measure)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        DeskPanel panel = new(definition, measure) { State = definition.StartOf(isWatching: false), Spot = definition.Home };
+        _panels.Add(panel);
+        return panel;
+    }
+
+    /// <summary>Makes every panel what <paramref name="stateOf"/> says, as at the start of a match.</summary>
+    public void Restore(Func<HudPanelDefinition, PanelState> stateOf)
+    {
+        ArgumentNullException.ThrowIfNull(stateOf);
+        _opened.Clear();
+        foreach (DeskPanel panel in _panels)
+        {
+            panel.State = stateOf(panel.Definition);
+            panel.Spot = panel.State.Place ?? panel.Definition.Home;
+            panel.IsOpenedNow = false;
+            if (panel.State.IsOpen)
+            {
+                _opened.Add(panel);
+            }
+        }
+
+        Settle();
+    }
+
+    /// <summary>The room there is, and what stands in it that is no panel. A panel that has just opened finds its place anew once it has its real size, and later one that grew over something. Panels at home keep clear of the <paramref name="bars"/>; where one was dragged is the player's affair.</summary>
+    public void Fit(Vector2 window, IEnumerable<Rect2> bars)
+    {
+        Rect2[] standing = [.. bars];
+        bool isMoving = window != _window || !standing.SequenceEqual(_bars);
+        foreach (DeskPanel panel in _opened.Where(panel => panel.IsShown && panel.State.Place == null))
+        {
+            isMoving |= panel.Size != panel.PlacedSize && (panel.LooksLeft > 0 || CoversSomething(panel));
+            panel.LooksLeft = Mathf.Max(0, panel.LooksLeft - 1);
+        }
+
+        if (isMoving)
+        {
+            (_window, _bars) = (window, standing);
+            Settle();
+        }
+    }
+
+    public void SetAvailable(DeskPanel panel, bool isAvailable)
+    {
+        if (panel.IsAvailable != isAvailable)
+        {
+            panel.IsAvailable = isAvailable;
+            Settle();
+        }
+    }
+
+    /// <summary>What <paramref name="panel"/> takes of the window, or would.</summary>
+    public Rect2 RectOf(DeskPanel panel) => panel.Spot.In(_window, panel.Size);
+
+    /// <summary>
+    /// Shows all of <paramref name="panel"/>. It steps aside for pinned ones where there is room, and unpinned ones that it would still cover close. False when this match hasn't got it.
+    /// </summary>
+    public bool Open(DeskPanel panel)
+    {
+        if (!panel.IsAvailable)
+        {
+            return false;
+        }
+
+        panel.WantsAttention = false;
+        if (!panel.IsOpen)
+        {
+            bool isUnfolding = panel.IsShown;
+            Set(panel, panel.State with { IsOpen = true, IsMinimised = false });
+            _opened.Remove(panel);
+            _opened.Add(panel);
+            panel.IsOpenedNow = true;
+            panel.LooksLeft = LooksAfterOpening;
+            if (!isUnfolding)
+            {
+                panel.Spot = panel.State.Place ?? panel.Definition.Home;
+                StepAside(panel, OthersShown(panel).Where(other => other.State.IsPinned));
+            }
+
+            CloseUnder(panel);
+        }
+
+        Changed?.Invoke();
+        return true;
+    }
+
+    public void Close(DeskPanel panel)
+    {
+        if (panel.State.IsOpen)
+        {
+            CloseQuietly(panel);
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>What its key and its button do: a minimised one opens again.</summary>
+    public bool Toggle(DeskPanel panel)
+    {
+        if (!panel.IsOpen)
+        {
+            return Open(panel);
+        }
+
+        Close(panel);
+        return true;
+    }
+
+    /// <summary>The panel that Escape closes: the last one opened. Pinned ones and those open since the start of the match stay. Null when there is none.</summary>
+    public DeskPanel? Last => _opened.LastOrDefault(panel => panel is { IsShown: true, IsOpenedNow: true, State.IsPinned: false });
+
+    /// <summary>What Escape does: closes <see cref="Last"/>. False when there is none.</summary>
+    public bool CloseLast()
+    {
+        if (Last is not DeskPanel last)
+        {
+            return false;
+        }
+
+        Close(last);
+        return true;
+    }
+
+    public void SetMinimised(DeskPanel panel, bool isMinimised)
+    {
+        if (!isMinimised)
+        {
+            Open(panel);
+        }
+        else if (panel.IsOpen)
+        {
+            Set(panel, panel.State with { IsMinimised = true });
+            Changed?.Invoke();
+        }
+    }
+
+    public void SetPinned(DeskPanel panel, bool isPinned)
+    {
+        Set(panel, panel.State with { IsPinned = isPinned });
+        Changed?.Invoke();
+    }
+
+    /// <summary>Moves <paramref name="panel"/> with the mouse, as far as the window goes.</summary>
+    public void Drag(DeskPanel panel, Vector2 corner)
+    {
+        Rect2 place = PanelPlace.TopLeft(corner.X, corner.Y).In(_window, panel.Size);
+        panel.Spot = PanelPlace.Of(place, _window);
+        Changed?.Invoke();
+    }
+
+    /// <summary>The mouse let go of <paramref name="panel"/>: that is its place from now on.</summary>
+    public void Drop(DeskPanel panel) => Set(panel, panel.State with { Place = panel.Spot });
+
+    public void CallAttention(DeskPanel panel, bool wants)
+    {
+        bool isUnseen = wants && !panel.IsOpen;
+        if (panel.WantsAttention != isUnseen)
+        {
+            panel.WantsAttention = isUnseen;
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Where something of <paramref name="size"/> that belongs to <paramref name="panel"/> stands: at its side, level with its top where it can, and never over the panel. It keeps off the
+    /// middle of the screen, and then off everything else as far as there is room.
+    /// </summary>
+    public Rect2 Beside(DeskPanel panel, Vector2 size)
+    {
+        Rect2 owner = RectOf(panel);
+        Rect2[] taken = [.. OthersShown(panel).Select(RectOf), .. _bars];
+        float[] lefts = [owner.End.X + Gap, owner.Position.X - Gap - size.X, owner.Position.X];
+        float[] tops = [owner.Position.Y, owner.End.Y - size.Y, owner.End.Y + Gap, owner.Position.Y - Gap - size.Y, .. taken.SelectMany(each => new[] { each.Position.Y - Gap - size.Y, each.End.Y + Gap })];
+        var wanted = new Vector2(lefts[0], tops[0]);
+        return (from left in lefts
+                from top in tops
+                let place = new Rect2(left, top, size)
+                where new Rect2(Vector2.Zero, _window).Encloses(place) && !place.Intersects(owner)
+                orderby place.HasPoint(_window * 0.5f), taken.Sum(each => each.Intersection(place).Area), place.Position.DistanceSquaredTo(wanted)
+                select (Rect2?)place).FirstOrDefault() ?? PanelPlace.TopLeft(wanted.X, wanted.Y).In(_window, size);
+    }
+
+    /// <summary><paramref name="wanted"/>, or the nearest place clear of the panels, the bars and what else is <paramref name="taken"/>, rather to its side than below it; the same place when there is no room.</summary>
+    public Rect2 RoomFor(Rect2 wanted, IEnumerable<Rect2> taken)
+    {
+        Rect2[] all = [.. _opened.Where(panel => panel.IsShown).Select(RectOf), .. _bars, .. taken];
+        return all.Any(each => each.Intersects(wanted)) && FindRoom(wanted, all, isBesideFirst: true) is Vector2 corner ? wanted with { Position = corner } : wanted;
+    }
+
+    private void Set(DeskPanel panel, PanelState state)
+    {
+        if (panel.State != state)
+        {
+            panel.State = state;
+            StateChanged?.Invoke(panel);
+        }
+    }
+
+    private void CloseQuietly(DeskPanel panel)
+    {
+        _opened.Remove(panel);
+        Set(panel, panel.State with { IsOpen = false, IsMinimised = false });
+    }
+
+    private void CloseUnder(DeskPanel panel)
+    {
+        Rect2 place = RectOf(panel);
+        foreach (DeskPanel covered in OthersShown(panel).Where(other => !other.State.IsPinned && RectOf(other).Intersects(place)).ToArray())
+        {
+            CloseQuietly(covered);
+        }
+    }
+
+    private bool CoversSomething(DeskPanel panel)
+    {
+        Rect2 place = RectOf(panel);
+        return _bars.Any(bar => bar.Intersects(place)) || OthersShown(panel).Any(other => RectOf(other).Intersects(place));
+    }
+
+    private IEnumerable<DeskPanel> OthersShown(DeskPanel panel) => _opened.Where(other => other != panel && other.IsShown);
+
+    /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already.</summary>
+    private void Settle()
+    {
+        List<DeskPanel> standing = [.. _opened.Where(panel => panel.IsShown && panel.State.Place != null)];
+        foreach (DeskPanel panel in _opened.Where(panel => panel.IsShown && panel.State.Place == null))
+        {
+            panel.Spot = panel.Definition.Home;
+            StepAside(panel, standing);
+            panel.PlacedSize = panel.Size;
+            standing.Add(panel);
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>Moves <paramref name="panel"/> clear of <paramref name="others"/>, and of the bars unless it was dragged. Where there is no room for that it keeps clear of the others only, or stays.</summary>
+    private void StepAside(DeskPanel panel, IEnumerable<DeskPanel> others)
+    {
+        Rect2 wanted = RectOf(panel);
+        Rect2[] panels = [.. others.Select(RectOf)];
+        Rect2[] all = panel.State.Place == null ? [.. panels, .. _bars] : panels;
+        if (all.Any(each => wanted.Intersects(each)) && (FindRoom(wanted, all) ?? FindRoom(wanted, panels)) is Vector2 corner)
+        {
+            panel.Spot = PanelPlace.Of(new Rect2(corner, wanted.Size), _window);
+        }
+    }
+
+    /// <summary>The corner nearest to <paramref name="wanted"/> where it covers none of <paramref name="taken"/>, rather not over the middle of the screen; null when there is no room.</summary>
+    private Vector2? FindRoom(Rect2 wanted, Rect2[] taken, bool isBesideFirst = false)
+    {
+        Vector2 size = wanted.Size;
+        float[] lefts = [wanted.Position.X, .. taken.SelectMany(each => new[] { each.Position.X - Gap - size.X, each.End.X + Gap })];
+        float[] tops = [wanted.Position.Y, .. taken.SelectMany(each => new[] { each.Position.Y - Gap - size.Y, each.End.Y + Gap })];
+        var window = new Rect2(Vector2.Zero, _window);
+        return (from left in lefts
+                from top in tops
+                let place = new Rect2(left, top, size)
+                where window.Encloses(place) && !taken.Any(each => place.Intersects(each))
+                orderby place.HasPoint(_window * 0.5f), isBesideFirst ? Mathf.Abs(top - wanted.Position.Y) : 0f, place.Position.DistanceSquaredTo(wanted.Position)
+                select (Vector2?)place.Position).FirstOrDefault();
+    }
+}

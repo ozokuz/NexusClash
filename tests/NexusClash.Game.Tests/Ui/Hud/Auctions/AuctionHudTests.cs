@@ -18,6 +18,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Auctions;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
@@ -91,6 +92,23 @@ public sealed class AuctionHudTests
         AssertThat(Bar.GetCombinedMinimumSize()).IsEqual(before);
         AssertThat(_nav.Arena.PlacementController.IsPlacing).IsTrue();
         AssertThat(_nav.PlayerInput.Selection.SelectedBuilding).IsEqual(hq);
+    }
+
+    /// <summary>The notice says what is new until its panel was open, and a click on it opens that.</summary>
+    [TestCase]
+    public void AClickOnTheNoticeOfAnAuctionOpensItsPanel()
+    {
+        HudPanels panels = _nav.Hud!.Panels;
+        RunToAuction();
+        Refresh();
+        _nav.Hud.Notices.Refresh();
+        AssertThat(panels.IsOpen(HudPanelTable.Deals)).IsFalse();
+        AssertThat(panels[HudPanelTable.Deals].WantsAttention).IsTrue();
+
+        _nav.Hud.Notices.Rows.Single(row => row.Notice!.Key == $"auction {_match.LastView!.AuctionHouse!.Current!.Id}").Head.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(Bar.BidButton.IsVisibleInTree()).IsTrue();
+        AssertThat(panels[HudPanelTable.Deals].WantsAttention).IsFalse();
     }
 
     [TestCase]

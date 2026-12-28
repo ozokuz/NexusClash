@@ -7,77 +7,135 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
-using NexusClash.Ui.Screens;
 
 namespace NexusClash.Ui.Hud.Market;
 
 /// <summary>
-/// The Market on the left of the HUD, authored in market_panel.tscn: a <see cref="MarketRow"/> for each Good and the panel of the picked
-/// one. It shows only in a match that has a Market. A Spectator sees every Side's Goods and lines, and trades nothing.
-/// The whole of it works by keyboard: M takes the keys, and gives them back.
+/// The Market in the HUD: a <see cref="MarketList"/> of the Goods in use and a small one of those with a star, the panel of the picked Good beside the list it was picked in, and the ticker, in the
+/// full Market or pinned above the Build bar. It shows only in a match that has a Market. A Spectator sees every Side's Goods and lines, and trades nothing.
+/// <para>All of it works by keyboard (MarketPanelView.Keys.cs), in either list.</para>
 /// </summary>
 public sealed partial class MarketPanelView : Node
 {
-    /// <summary>The room for the list and the Good's panel beside it.</summary>
-    [Export] private Control _area = null!;
-    [Export] private UiPanel _panel = null!;
-    [Export] private Container _list = null!;
-    [Export] private ScrollContainer _scroll = null!;
-    [Export] private PackedScene _rowScene = null!;
-    [Export] private Container _sideHeads = null!;
-    [Export] private Label _ownHead = null!;
+    /// <summary>What the pinned ticker is called in the layout.</summary>
+    private const string TickerPart = "ticker";
+
+    /// <summary>Under which name a Spectator's stars are kept.</summary>
+    private const string WatchingStars = "watching";
+
+    [Export] private MarketList _full = null!;
+    [Export] private MarketList _small = null!;
     [Export] private MarketGoodPanel _goodPanel = null!;
 
-    /// <summary>How high a row is: as high as the room allows, between these two.</summary>
-    [Export] private float _minRowHeight = 12f;
-    [Export] private float _maxRowHeight = 26f;
+    /// <summary>In the full Market: shows every Good, or only those in use.</summary>
+    [Export] private UiButton _allButton = null!;
+    [Export] private TickerView _ticker = null!;
+    [Export] private UiButton _pinTicker = null!;
+    [Export] private TickerView _looseTicker = null!;
 
-    private readonly List<MarketRow> _rows = [];
-    private readonly List<Label> _heads = [];
+    private readonly UsedGoods _used = new();
     private MatchController? _match;
     private MatchView? _shown;
     private IReadOnlyList<MarketGood> _goods = [];
+    private (SideId Side, IReadOnlyList<DefinitionId> Goods)? _first;
     private DefinitionId? _picked;
-    private bool _hasKeys;
+    private bool _picksInSmall;
+    private bool _showsAll;
+    private bool _mustChange;
+    private HudPanels? _panels;
 
     /// <summary>The player sold a Good by hand, or set a line that sells it.</summary>
     public event Action? SaleMade;
 
+    /// <summary>Raised with the news the player wants to look into, on either ticker.</summary>
+    public event Action<TickerEntry>? NewsAsked;
+
     /// <summary>Told of a Good clicked; when it answers true, the click was for a Scheme that waits for its Good.</summary>
     public Func<DefinitionId, bool>? AimedAt { get; set; }
 
-    public Control Panel => _panel;
+    /// <summary>The panel system both lists are in.</summary>
+    public HudPanels? Panels
+    {
+        get => _panels;
+        set
+        {
+            if (_panels == null && value != null)
+            {
+                _panels = value;
+                value.OpenedByPlayer += TakeKeysWhenOpened;
+                value.LayoutChanged += FollowPanels;
+            }
+        }
+    }
 
-    /// <summary>The rows, in the Market's order of Goods.</summary>
-    public IReadOnlyList<MarketRow> Rows => _rows;
-
+    public MarketList Full => _full;
+    public MarketList Small => _small;
     public MarketGoodPanel GoodPanel => _goodPanel;
+    public TickerView LooseTicker => _looseTicker;
+
+    /// <summary>Pins the ticker to the screen on its own, or puts it back.</summary>
+    public UiButton PinTickerButton => _pinTicker;
+
+    /// <summary>Shows every Good in the full Market, or only those in use.</summary>
+    public UiButton AllButton => _allButton;
 
     /// <summary>The Good whose panel is open; null for none.</summary>
     public DefinitionId? Picked => _picked;
 
-    /// <summary>True while the Market has the keyboard.</summary>
-    public bool HasKeys => _hasKeys;
+    private MarketList PickedIn => _picksInSmall ? _small : _full;
+    private HudPanelDefinition PickedPanel => _picksInSmall ? HudPanelTable.SmallMarket : HudPanelTable.Market;
 
     public override void _Ready()
     {
-        _heads.Add(_ownHead);
         _goodPanel.OrderAsked += Give;
         _goodPanel.CloseAsked += Close;
-        _area.GetParentControl().Resized += FitRows;
+        foreach (MarketList list in new[] { _full, _small })
+        {
+            list.Clicked += good => Click(good, list);
+            list.TradeAsked += _goodPanel.Trade;
+            list.StarAsked += ToggleStar;
+        }
+
+        foreach (TickerView ticker in new[] { _ticker, _looseTicker })
+        {
+            ticker.LookAsked += news => NewsAsked?.Invoke(news);
+        }
+
+        _allButton.Pressed += () =>
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _showsAll = !_showsAll;
+            _mustChange = true;
+            Refresh();
+        };
+        _pinTicker.Pressed += () =>
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _panels?.SetPartPinned(TickerPart, !_panels.IsPartPinned(TickerPart));
+        };
+        UiKit.AddTooltip(_allButton, new TooltipContent { Title = "Which Goods", Body = "At first only those that you have or that somebody trades." });
+        UiKit.AddTooltip(_pinTicker, () => new TooltipContent
+        {
+            Title = _panels?.IsPartPinned(TickerPart) == true ? "Pinned to the screen" : "Pin the news",
+            Body = "Pinned, the news of the Market also stand above the build bar, whether the Market is open or not.",
+        });
     }
 
     /// <summary>Shows the Market in <paramref name="match"/>'s views from now on.</summary>
-    /// <summary>Knows whether the key that takes the keys counts now.</summary>
-    public HumanPlayerInput? PlayerInput { get; set; }
-
     public void Bind(MatchController? match)
     {
         _match = match;
+        _used.Clear();
+        _first = null;
+        _showsAll = false;
         _picked = null;
+        _ticker.Bind(match);
+        _looseTicker.Bind(match);
         SetKeys(false);
         Refresh();
     }
@@ -90,7 +148,7 @@ public sealed partial class MarketPanelView : Node
         }
 
         // A field that the mouse went into needs the letters too, which the camera would otherwise read.
-        HoldKeyboard(_hasKeys || _goodPanel.IsTyping);
+        HoldKeyboard((_hasKeys && !IsHidden) || _goodPanel.IsTyping);
     }
 
     /// <summary>Redraws everything from the newest view now.</summary>
@@ -99,27 +157,33 @@ public sealed partial class MarketPanelView : Node
         MatchController? match = _match != null && GodotObject.IsInstanceValid(_match) ? _match : null;
         _shown = match?.LastView;
         _goods = match != null ? MarketGood.AllOf(match) : [];
-        UiKit.SetActive(_panel, _goods.Count > 0);
-        ShowHeads();
-        KeepRows(_goods.Count);
-        for (int i = 0; i < _goods.Count; i++)
+        if (_shown != null && _goods.Count > 0)
         {
-            _rows[i].ShowGood(_goods[i], _goods[i].Id == _picked);
+            var normal = _goods.ToDictionary(good => good.Id, good => good.Good.NormalShelf);
+            _used.Learn(_shown, good => normal[good]);
         }
 
-        FitRows();
+        _full.Panel.IsAvailable = _goods.Count > 0;
+        _small.Panel.IsAvailable = _goods.Count > 0;
+        HashSet<DefinitionId> stars = [.. Stars()];
+        _full.ShowGoods(_goods, good => _showsAll || _used.Contains(good) || stars.Contains(good), _picksInSmall ? null : _picked, stars.Contains, _mustChange);
+        _small.ShowGoods(_goods, stars.Contains, _picksInSmall ? _picked : null, stars.Contains, _mustChange);
+        _mustChange = false;
+        _allButton.Text = _showsAll ? "Only in use" : $"Show all {_goods.Count}";
         _goodPanel.ShowGood(_goods.FirstOrDefault(good => good.Id == _picked), _hasKeys);
+        FollowPanels();
     }
 
-    /// <summary>Opens the panel of <paramref name="good"/>.</summary>
+    /// <summary>Opens the panel of <paramref name="good"/> beside the list that is open, the full one first; without any it opens that.</summary>
     public void Pick(DefinitionId good)
     {
-        _picked = good;
-        Refresh();
-        int index = IndexOfPicked();
-        if (index >= 0)
+        if (OpenList() is MarketList open)
         {
-            _scroll.EnsureControlVisible(_rows[index]);
+            Pick(good, open);
+        }
+        else if (Panels?.Open(HudPanelTable.Market) == true)
+        {
+            Pick(good, _full);
         }
     }
 
@@ -132,219 +196,79 @@ public sealed partial class MarketPanelView : Node
         Refresh();
     }
 
-    public override void _Input(InputEvent @event)
+    private void Pick(DefinitionId good, MarketList list)
     {
-        if (!_panel.Visible || MatchFlowController.IsOverlayActiveIn(this))
+        (_picked, _picksInSmall) = (good, list == _small);
+        Refresh();
+        list.Reveal(good);
+    }
+
+    private MarketList? OpenList() => Panels?.IsOpen(HudPanelTable.Market) == true ? _full : Panels?.IsOpen(HudPanelTable.SmallMarket) == true ? _small : null;
+
+    /// <summary>The Goods of the small Market: those the player starred, or the ones the Faction needs first.</summary>
+    private IReadOnlyList<DefinitionId> Stars() => StarsKey() is not string key ? [] : GameSettings.From(this)?.StarsOf(key) ?? FirstStars();
+
+    private string? StarsKey() => _goods.Count == 0 ? null : _match!.IsSpectating ? WatchingStars : _match.Config.FactionOf(_match.LocalSide).Id.Value;
+
+    private IReadOnlyList<DefinitionId> FirstStars()
+    {
+        SideId side = _match!.IsSpectating ? _shown!.Sides[0].Side : _match.LocalSide;
+        if (_first?.Side != side)
+        {
+            _first = (side, FirstGoods.Of(_match.Config, side, _goods.Select(good => good.Id)));
+        }
+
+        return _first!.Value.Goods;
+    }
+
+    private void ToggleStar(DefinitionId good)
+    {
+        if (StarsKey() is string key)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            IReadOnlyList<DefinitionId> stars = Stars();
+            GameSettings.From(this)?.SetStarsOf(key, stars.Contains(good) ? stars.Where(each => each != good) : stars.Append(good));
+            Refresh();
+        }
+    }
+
+    /// <summary>The Good's panel goes with the list it belongs to, and stands beside it wherever that is.</summary>
+    private void FollowPanels()
+    {
+        if (_panels == null)
         {
             return;
         }
 
-        // Somebody else's text field, such as the debug menu's.
-        if (GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit && !_goodPanel.IsTyping)
+        bool isPinned = _panels.IsPartPinned(TickerPart);
+        _looseTicker.IsWanted = isPinned;
+        _looseTicker.Refresh();
+        _pinTicker.ThemeTypeVariation = isPinned ? UiStyles.PanelHeaderButtonOn : UiStyles.PanelHeaderButton;
+        if ((_picked != null || _hasKeys) && !_panels.IsOpen(PickedPanel))
         {
-            return;
+            Close();
         }
-
-        // A click anywhere else ends the typing, as the Map doesn't take the focus itself.
-        if (@event is InputEventMouseButton { Pressed: true } click && _goodPanel.IsTyping
-            && GetViewport().GuiGetFocusOwner() is Control field && !field.GetGlobalRect().HasPoint(click.Position))
+        else if (_goodPanel.Panel.Visible)
         {
-            _goodPanel.StopTyping();
-        }
-        else if (@event is InputEventKey or InputEventMouseButton && @event.IsPressed()
-            && HandleKey(Binding.Of(@event), ControlBindings.Current.IsHeld(GameActions.AddModifier, @event), @event.IsEcho()))
-        {
-            GetViewport().SetInputAsHandled();
+            _panels.PlaceBeside(_goodPanel.Panel, PickedPanel);
         }
     }
 
-    /// <summary>
-    /// What <paramref name="press"/> does on the Market; false when it is nothing of the Market's. <see cref="GameActions.ToggleMarket"/> takes the keys and gives them back.
-    /// Then Up and Down pick a Good, Left sells and Right buys one of it, or ten with <paramref name="addHeld"/>, and Enter goes to its lines.
-    /// </summary>
-    public bool HandleKey(Binding press, bool addHeld, bool isEcho = false)
+    private void Click(DefinitionId good, MarketList list)
     {
-        if (_goodPanel.IsTyping)
-        {
-            // Everything else is for the field. Enter starts the line and is done with it.
-            if (press == Key.Escape)
-            {
-                _goodPanel.StopTyping();
-            }
-
-            return press == Key.Escape;
-        }
-
-        if (!isEcho && ControlBindings.Current.Has(GameActions.ToggleMarket, press) && PlayerInput?.IsLive(GameActions.ToggleMarket) != false)
-        {
-            if (_hasKeys)
-            {
-                Close();
-            }
-            else if (_goods.Count > 0)
-            {
-                SetKeys(true);
-                Pick(_picked ?? _goods[0].Id);
-            }
-
-            return true;
-        }
-
-        if (!_hasKeys)
-        {
-            return false;
-        }
-
-        int amount = addHeld ? MarketGoodPanel.Many : MarketGoodPanel.Few;
-        switch (press.Key)
-        {
-            case Key.Up:
-                PickNext(-1);
-                return true;
-            case Key.Down:
-                PickNext(1);
-                return true;
-            case Key.Left:
-                _goodPanel.Trade(-amount);
-                return true;
-            case Key.Right:
-                _goodPanel.Trade(amount);
-                return true;
-            case Key.Enter or Key.KpEnter:
-                _goodPanel.StartTyping();
-                return true;
-            case Key.Escape:
-                Close();
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private int IndexOfPicked() => _goods.ToList().FindIndex(good => good.Id == _picked);
-
-    private void PickNext(int step)
-    {
-        if (_goods.Count > 0)
-        {
-            Pick(_goods[Mathf.PosMod(IndexOfPicked() + step, _goods.Count)].Id);
-        }
-    }
-
-    private void SetKeys(bool hasKeys)
-    {
-        _hasKeys = hasKeys;
-        HoldKeyboard(hasKeys);
-    }
-
-    private void HoldKeyboard(bool holds)
-    {
-        if (holds != IsInGroup(UiGroups.KeyboardHolder))
-        {
-            if (holds)
-            {
-                AddToGroup(UiGroups.KeyboardHolder);
-            }
-            else
-            {
-                RemoveFromGroup(UiGroups.KeyboardHolder);
-            }
-        }
-    }
-
-    /// <summary>Over the Goods held: "You" for a player, a Side's colour for each Side a Spectator sees.</summary>
-    private void ShowHeads()
-    {
-        IReadOnlyList<SideView> sides = _goods.Count > 0 ? _goods[0].Sides : [];
-        bool isOwn = _goods.Count > 0 && _goods[0].IsOwn;
-        while (_heads.Count < sides.Count)
-        {
-            var more = (Label)_ownHead.Duplicate();
-            _sideHeads.AddChild(more);
-            _heads.Add(more);
-        }
-
-        for (int i = 0; i < _heads.Count; i++)
-        {
-            UiKit.SetActive(_heads[i], i < sides.Count);
-            if (i < sides.Count)
-            {
-                UiKit.SetText(_heads[i], isOwn ? "You" : SideNames.Of(sides[i].Side)[..3]);
-                _heads[i].SelfModulate = isOwn ? Colors.White : SidePaletteResource.Default.Of(sides[i].Side).Colour;
-            }
-        }
-    }
-
-    private void KeepRows(int count)
-    {
-        if (_rows.Count == count)
-        {
-            return;
-        }
-
-        while (_rows.Count > count)
-        {
-            MarketRow last = _rows[^1];
-            _rows.RemoveAt(_rows.Count - 1);
-            _list.RemoveChild(last);
-            last.QueueFree();
-        }
-
-        while (_rows.Count < count)
-        {
-            MarketRow row = _rowScene.Instantiate<MarketRow>();
-            int index = _rows.Count;
-            row.Pressed += () => Click(index);
-            _list.AddChild(row);
-            _rows.Add(row);
-        }
-    }
-
-    /// <summary>Makes the rows as high as the room allows, and the list as long as its rows. Below the least height it scrolls.</summary>
-    private void FitRows()
-    {
-        if (_rows.Count == 0)
-        {
-            return;
-        }
-
-        float gap = _list.GetThemeConstant("separation");
-        // What the anchors give, as the area itself never gets smaller than the rows it holds now.
-        float given = (_area.GetParentControl().Size.Y * (_area.AnchorBottom - _area.AnchorTop)) + _area.OffsetBottom - _area.OffsetTop;
-        float room = given - (_panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
-        float height = Mathf.Clamp(Mathf.Floor((room + gap) / _rows.Count) - gap, _minRowHeight, _maxRowHeight);
-        var size = new Vector2(_rows[0].ContentSize.X, height);
-        foreach (MarketRow row in _rows)
-        {
-            SetLeastSize(row, size);
-        }
-
-        SetLeastSize(_scroll, new Vector2(0f, Mathf.Min(room, (_rows.Count * (height + gap)) - gap)));
-    }
-
-    private static void SetLeastSize(Control control, Vector2 size)
-    {
-        if (control.CustomMinimumSize != size)
-        {
-            control.CustomMinimumSize = size;
-        }
-    }
-
-    private void Click(int index)
-    {
-        if (AimedAt?.Invoke(_goods[index].Id) == true)
+        if (AimedAt?.Invoke(good) == true)
         {
             return;
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (_goods[index].Id == _picked)
+        if (good == _picked && list == PickedIn)
         {
             Close();
         }
         else
         {
-            Pick(_goods[index].Id);
+            Pick(good, list);
         }
     }
 

@@ -86,6 +86,13 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/hover.tres" id="84_7see8"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/normal.tres" id="85_6wpmm"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/pressed.tres" id="86_fl8la"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_open_button.tres" id="panel_open"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_frame.tres" id="panel_frame"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_header.tres" id="panel_header"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_attention_mark.tres" id="panel_mark"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_content.tres" id="panel_content"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_row.tres" id="notice_row"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_row_loud.tres" id="notice_row_loud"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/panel_container.tres" id="87_gdd61"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/pill_panel.tres" id="88_m7w0v"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PrimaryButton/disabled.tres" id="89_2f2n4"]
@@ -443,6 +450,10 @@ Minimap/colors/visible_road = Color(0.6, 0.53, 0.4, 1)
 Minimap/colors/worse_storm = Color(0.56, 0.36, 0.78, 0.3)
 NoticePanel/base_type = &"PanelContainer"
 NoticePanel/styles/panel = ExtResource("80_jxjne")
+NoticeRow/base_type = &"PanelContainer"
+NoticeRow/styles/panel = ExtResource("notice_row")
+NoticeRowLoud/base_type = &"PanelContainer"
+NoticeRowLoud/styles/panel = ExtResource("notice_row_loud")
 ListRow/base_type = &"PanelContainer"
 ListRow/styles/panel = ExtResource("lr_normal")
 ListRowHover/base_type = &"PanelContainer"
@@ -472,6 +483,19 @@ PanelButton/styles/focus = ExtResource("83_j6648")
 PanelButton/styles/hover = ExtResource("84_7see8")
 PanelButton/styles/normal = ExtResource("85_6wpmm")
 PanelButton/styles/pressed = ExtResource("86_fl8la")
+PanelAttentionMark/base_type = &"Panel"
+PanelAttentionMark/styles/panel = ExtResource("panel_mark")
+PanelContent/base_type = &"PanelContainer"
+PanelContent/styles/panel = ExtResource("panel_content")
+PanelFrame/base_type = &"PanelContainer"
+PanelFrame/styles/panel = ExtResource("panel_frame")
+PanelHeader/base_type = &"PanelContainer"
+PanelHeader/styles/panel = ExtResource("panel_header")
+PanelHeaderButton/base_type = &"HudSmallButton"
+PanelHeaderButtonOn/base_type = &"HudSmallAmberButton"
+PanelHeaderLabel/base_type = &"SmallBoldLabel"
+PanelOpenButton/base_type = &"PanelButton"
+PanelOpenButton/styles/normal = ExtResource("panel_open")
 PanelContainer/styles/panel = ExtResource("87_gdd61")
 PillPanel/base_type = &"PanelContainer"
 PillPanel/styles/panel = ExtResource("88_m7w0v")

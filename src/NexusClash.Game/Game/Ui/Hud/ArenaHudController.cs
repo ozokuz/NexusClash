@@ -104,10 +104,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
-        MakeRoomForMarket();
         MakeRoomForInputMode();
-        MakeRoomForRivals();
-        MakeRoomForDeals();
+        MakeRoomForPanels();
+        MakeRoomForNotices();
         MakeRoomForEffects();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
@@ -153,6 +152,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshPlacementSpot();
         RefreshTrade();
         RefreshMapEvents();
+        RefreshGlades();
+        RefreshNotices();
         RefreshResearch();
         RefreshPeoples();
 
@@ -231,9 +232,11 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMapEvents(match);
         BindPeoples(match);
         BindGlades(match);
+        BindNotices(match);
         _flow.Bind(match);
         if (_boundMatch != null)
         {
+            UseLayoutOf(_boundMatch);
             _boundMatch.HqDamaged += HandleHqDamaged;
             _boundMatch.MatchEnded += HandleMatchEnded;
             _boundMatch.SideDefeated += HandleSideDefeated;
@@ -275,12 +278,14 @@ public sealed partial class ArenaHudController : CanvasLayer
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged -= RefreshSelectionPanel;
+            _selectionManager.SelectionChanged -= FollowSelectedCamp;
         }
 
         _selectionManager = selection;
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged += RefreshSelectionPanel;
+            _selectionManager.SelectionChanged += FollowSelectedCamp;
         }
 
         RefreshSelectionPanel();
@@ -297,6 +302,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
+            _boundInput.GladePicked -= FollowPickedGlade;
             UnbindInputMode();
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
@@ -308,10 +314,12 @@ public sealed partial class ArenaHudController : CanvasLayer
         _boundInput = input;
         _flow.PlayerInput = input;
         _market.PlayerInput = input;
+        _panels.PlayerInput = input;
         if (_boundInput != null)
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;
             _boundInput.SelectionBoxHidden += HideSelectionBox;
+            _boundInput.GladePicked += FollowPickedGlade;
             BindInputMode();
             _boundInput.OrderRefused += RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
@@ -326,6 +334,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _idleFinder.Bind(_boundMatch, _boundInput);
         _eventCard.Bind(_boundMatch, _boundInput);
+        _eventDeck.Bind(_boundMatch, _boundInput);
         _gladeCard.Bind(_boundMatch, _boundInput);
         _peoples.Bind(_boundMatch, _boundInput);
     }
@@ -432,41 +441,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         ShowNotice(message);
     }
 
-    public void RefreshBuildMenuVisuals()
-    {
-        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
-        MatchConfig? config = match?.Config;
-        bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
-
-        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
-
-        if (_placementHint != null)
-        {
-            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
-            {
-                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
-            }
-            else if (_placementController is { IsDrawingRoad: true })
-            {
-                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
-            }
-            else if (isPlacing)
-            {
-                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
-                    _shownSpot = PlacementSpotText(),
-                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
-            }
-            else
-            {
-                _placementHint.Hide();
-            }
-        }
-
-        PlaceUnderStockpileBar();
-    }
-
     private void UnbindAll()
     {
         BindBuyouts(null);
@@ -489,10 +463,12 @@ public sealed partial class ArenaHudController : CanvasLayer
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged -= RefreshSelectionPanel;
+            _selectionManager.SelectionChanged -= FollowSelectedCamp;
         }
 
         if (_boundInput != null)
         {
+            _boundInput.GladePicked -= FollowPickedGlade;
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
             _boundInput.OrderRefused -= RefuseWithNotice;

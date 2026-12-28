@@ -1,11 +1,17 @@
+using System.Linq;
 using Godot;
+using NexusClash.Data;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Systems.Construction;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the deals the alerts and notices.
-/// In a match with a Market the hint stands between the Market's list and the rivals panel, below the deals.</summary>
+/// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the list of effects the alerts and passing news.
+/// The hint stands beside the open panels, or below them.</summary>
 public sealed partial class ArenaHudController
 {
     private const float LeastHintWidth = 400f;
@@ -14,21 +20,39 @@ public sealed partial class ArenaHudController
     /// <summary>How tall the mood panel is when it says everything.</summary>
     private float _wholeMoodHeight;
 
+    private bool _isPlacingUnderBar;
+
     private void MakeRoomForPlacementHint()
     {
-        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
+        foreach (Control panel in new Control[] { _effects.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
         {
             panel.ItemRectChanged += PlaceUnderStockpileBar;
             panel.VisibilityChanged += PlaceUnderStockpileBar;
         }
+
+        _panels.LayoutChanged += PlaceUnderStockpileBar;
     }
 
     /// <summary>Puts the placement hint, the HQ alert and the notices under the Stockpile bar, however many rows it has.</summary>
     private void PlaceUnderStockpileBar()
     {
+        // Each edge that is moved here says that something moved.
+        if (_isPlacingUnderBar)
+        {
+            return;
+        }
+
+        _isPlacingUnderBar = true;
+        PlaceAllUnderStockpileBar();
+        _isPlacingUnderBar = false;
+    }
+
+    private void PlaceAllUnderStockpileBar()
+    {
         UiPanel bar = _stockpileBar.Panel;
         // The bar tells how long the food lasts and how people feel, so a tall panel scrolls before it covers that.
-        _selectionView.TopRoom = bar.Visible && bar.GetGlobalRect().End.X > _selectionView.Panel.GetGlobalRect().Position.X ? bar.GetGlobalRect().End.Y + HqAlertGap : 0f;
+        float belowBar = bar.Visible && bar.GetGlobalRect().End.X > _selectionView.Panel.GetGlobalRect().Position.X ? bar.GetGlobalRect().End.Y + HqAlertGap : 0f;
+        _selectionView.TopRoom = Mathf.Max(belowBar, BelowNotices);
         float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
         float top = PlacementHintChip.TopOffset + down;
         float belowHint = down;
@@ -55,8 +79,12 @@ public sealed partial class ArenaHudController
 
         if (_offerCard.Visible)
         {
-            _offerCard.OffsetTop = _offerCard.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
-            belowHint += _offerCard.Size.Y + HintGap;
+            float hangsAt = PlacementHintChip.TopOffset + belowHint;
+            Vector2 size = _offerCard.GetCombinedMinimumSize();
+            Rect2 place = _panels.RoomFor(new Rect2((_hudRoot.Size.X - size.X) * 0.5f, hangsAt, size));
+            MoveTo(_offerCard, new Vector2(place.GetCenter().X - (_hudRoot.Size.X * 0.5f), place.Position.Y));
+            // Beside an open panel it hangs over nothing.
+            belowHint += Mathf.IsEqualApprox(place.Position.Y, hangsAt) ? size.Y + HintGap : 0f;
         }
 
         if (_assemblyCard.Visible)
@@ -66,39 +94,73 @@ public sealed partial class ArenaHudController
         }
 
         PlaceTrade();
-        // What the deals panel and the effects show can be clicked, so nothing hangs over it.
-        float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + MarketGap : 0f;
-        _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
+        // The effects can be clicked, so nothing hangs over them.
+        _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, BelowEffects());
         _theftNotice.PlaceUnderAlert(belowHint);
         _newsNotice.PlaceUnderAlerts(belowHint, buildBar - HintGap);
-        _buyoutNotice.PlaceUnderAlerts(belowHint, belowDeals);
+        _buyoutNotice.PlaceUnderAlerts(belowHint, BelowEffects());
     }
 
     /// <summary>Places the hint at <paramref name="top"/>, or lower where a panel leaves it no room.</summary>
     /// <returns>Where it ends.</returns>
     private float PlacePlacementHint(float top)
     {
-        float left = MarketGap;
-        float right = _hudRoot.Size.X - MarketGap;
-        if (_market.Panel.Visible)
+        float left = PanelGap;
+        float right = _hudRoot.Size.X - PanelGap;
+        top = Mathf.Max(top, BelowEffects());
+        foreach (Rect2 panel in _panels.ShownPlaces().Append(_notices.Visible ? _notices.GetGlobalRect() : default).OrderBy(panel => panel.Position.Y).Where(panel => panel.Position.Y < top + PlacementHintChip.TopOffset && panel.End.Y > top))
         {
-            left = _market.Panel.GetGlobalRect().End.X + MarketGap;
-            top = DealsArea() is Rect2 deals ? Mathf.Max(top, deals.End.Y + MarketGap) : top;
-        }
-
-        Rect2 rivals = _rivals.Panel.GetGlobalRect();
-        if (_rivals.Panel.Visible && rivals.Position.X - MarketGap - left >= LeastHintWidth)
-        {
-            right = rivals.Position.X - MarketGap;
-        }
-        else if (_rivals.Panel.Visible)
-        {
-            top = Mathf.Max(top, rivals.End.Y + MarketGap);
+            bool isRight = panel.GetCenter().X > _hudRoot.Size.X * 0.5f;
+            float newLeft = isRight ? left : Mathf.Max(left, panel.End.X + PanelGap);
+            float newRight = isRight ? Mathf.Min(right, panel.Position.X - PanelGap) : right;
+            if (newRight - newLeft >= LeastHintWidth)
+            {
+                (left, right) = (newLeft, newRight);
+            }
+            else
+            {
+                top = Mathf.Max(top, panel.End.Y + PanelGap);
+            }
         }
 
         Vector2 size = _placementHint.FitTo(right - left);
         float middle = Mathf.Clamp(_hudRoot.Size.X * 0.5f, left + (size.X * 0.5f), Mathf.Max(left, right - (size.X * 0.5f)));
         MoveTo(_placementHint.Panel, new Vector2(middle - (_hudRoot.Size.X * 0.5f), top));
         return top + size.Y;
+    }
+
+    public void RefreshBuildMenuVisuals()
+    {
+        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
+        MatchConfig? config = match?.Config;
+        bool isPlacing = _placementController != null && _placementController.IsPlacing;
+        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
+
+        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
+
+        if (_placementHint != null)
+        {
+            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
+            {
+                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
+            }
+            else if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+            }
+            else if (isPlacing)
+            {
+                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
+                    _shownSpot = PlacementSpotText(),
+                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
+            }
+            else
+            {
+                _placementHint.Hide();
+            }
+        }
+
+        PlaceUnderStockpileBar();
     }
 }

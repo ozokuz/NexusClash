@@ -24,11 +24,12 @@ public sealed partial class HumanPlayerInput
     /// <summary>The Glade whose card the player wants to read; none for no Glade.</summary>
     public EntityId PickedGlade { get; private set; }
 
+    /// <summary>Raised for each click on a Glade, also on the same one again, and when the player lets go of it.</summary>
     public event Action? GladePicked;
 
     public void PickGlade(EntityId glade)
     {
-        if (PickedGlade != glade)
+        if (PickedGlade != glade || !glade.IsNone)
         {
             PickedGlade = glade;
             GladePicked?.Invoke();

@@ -1,6 +1,7 @@
 using System.Linq;
 using NexusClash.Glades;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -31,7 +32,7 @@ public sealed partial class FirstMatchHints
             if (glade.Call is GladeCallView call && rules.Survey is GladeSurveyDefinition survey && IsNew(GladeCall))
             {
                 Explain(GladeCall, "The first Glade that is called",
-                    $"{(call.SecondsToCall > 0f ? $"In {ShockText.Clock(call.SecondsToCall)} everybody" : "Everybody")} may send one party there. Its card is open: pick a Good and how much of it, and press Send. The first {survey.MostAnswers} to arrive each choose one thing, in that order, and pay for it from the cart. The sign tells what they may want.");
+                    $"{(call.SecondsToCall > 0f ? $"In {ShockText.Clock(call.SecondsToCall)} everybody" : "Everybody")} may send one party there. Open its card with {KeyText.Of(GameActions.ToggleGlades)} or a click on its notice: pick a Good and how much of it, and press Send. The first {survey.MostAnswers} to arrive each choose one thing, in that order, and pay for it from the cart. The sign tells what they may want.");
             }
 
             if (glade is { Danger: GladeDanger danger, Content: null } && IsNew(WhiteStones))
@@ -43,14 +44,14 @@ public sealed partial class FirstMatchHints
             if (rules.Camp is GladeCampDefinition camp && glade is { IsOpen: true, Content.IsOver: false } && IsNew(GladeOpen))
             {
                 Explain(GladeOpen, "The first Glade you can walk into",
-                    $"Its card shows what you can choose there. Build a {_match.Config.Buildings.GetDisplayName(new DefinitionId(camp.Building))} inside with a few Workers, tell it which Choice it works for, and have the Goods brought. The first bar that is full wins, and rivals may be faster.{(glade.Content.SecondsLeft is float left ? $" A clock runs: in {ShockText.Clock(left)} something happens unless somebody has answered, and the card says what." : string.Empty)}");
+                    $"Click it for its card, which shows what you can choose there. Build a {_match.Config.Buildings.GetDisplayName(new DefinitionId(camp.Building))} inside with a few Workers, tell it which Choice it works for, and have the Goods brought. The first bar that is full wins, and rivals may be faster.{(glade.Content.SecondsLeft is float left ? $" A clock runs: in {ShockText.Clock(left)} something happens unless somebody has answered, and the card says what." : string.Empty)}");
             }
         }
 
         if (glades.Burdens.Any(burden => burden.Side == player && _match.Config.FindBurden(burden.Kind)?.Relic != null))
         {
             Explain(Relic, "Your first Relic",
-                "It works for you once somebody has carried it into one of your buildings, and only from there. Its card says what it does. Everybody may come and take it out again, so think about which building you put it in, and who guards that.");
+                "It works for you once somebody has carried it into one of your buildings, and only from there. The card of its Glade says what it does. Everybody may come and take it out again, so think about which building you put it in, and who guards that.");
         }
     }
 

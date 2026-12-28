@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -46,9 +47,13 @@ internal static class ShocksStaging
     }
 
     /// <summary>Brings the panels and the weather up to date once the HUD has its size.</summary>
-    public static void Settle(NavSceneRoot nav)
+    public static void Settle(NavSceneRoot nav, string shotId)
     {
-        nav.Hud!.Deals.Refresh();
+        if (shotId == MarketStaging.ForecastShot)
+        {
+            nav.Hud!.Panels.Open(HudPanelTable.Forecasts);
+        }
+
         nav.ShockWeather!.Advance(SettleSeconds);
     }
 

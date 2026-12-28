@@ -189,7 +189,7 @@ public sealed partial class FirstMatchHints : Node
 
         string shares = $"{rules.SharesNeeded} of the Shares of {SideNames.Of(call.Side)}";
         Explain(FinalCall, "The first Final Call", call.Side == player
-            ? $"{SideNames.Of(call.Buyer)} has {rules.SharesNeeded} of your Shares. Take one back in the list of Sides before the clock runs out, or you become its Branch."
+            ? $"{SideNames.Of(call.Buyer)} has {rules.SharesNeeded} of your Shares. Take one back in the list of Sides {KeyText.Of(GameActions.ToggleRivals)} before the clock runs out, or you become its Branch."
             : call.Buyer == player
                 ? $"You have {shares}. Keep them until the clock runs out and it becomes your Branch. Anyone can stop it by taking one from you."
                 : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you.");

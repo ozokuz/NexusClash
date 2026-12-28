@@ -1,4 +1,3 @@
-using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
@@ -6,39 +5,28 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Glades;
+using NexusClash.Ui.Hud.Panels;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Glades in the HUD: the card of one below that of a Map event, and what is heard and marked on the Minimap when one is called, opened or answered.</summary>
+/// <summary>Glades in the HUD: the panel with the card of one, and what is heard and marked on the Minimap when one is called, opened or answered.</summary>
 public sealed partial class ArenaHudController
 {
-    private const float GladeCardWidth = 430f;
-
-    /// <summary>With nothing beside it, so that its texts are shorter and it stays above the Minimap.</summary>
-    private const float WideGladeCardWidth = 540f;
-
     [Export] private GladeCard _gladeCard = null!;
 
     private MatchController? _gladesOf;
 
+    /// <summary>Whether the panel opened for a Glade the player clicked, and so goes when they let go of that.</summary>
+    private bool _isOpenForGlade;
+
+    /// <summary>What the panel says while there is no card in it.</summary>
+    [Export] private Label _noGlade = null!;
+
     public GladeCard GladeCard => _gladeCard;
 
-    private void MakeRoomForGlades()
-    {
-        _gladeCard.LookAsked += LookAt;
-        _gladeCard.TightChanged += PlaceGladeCard;
-        _eventCard.ItemRectChanged += PlaceGladeCard;
-        _eventCard.VisibilityChanged += PlaceGladeCard;
-        _gladeCard.VisibilityChanged += PlaceEventCard;
-        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard, _weather.Board, _ticker.Panel, _buildBar.Panel, _rivals.Panel })
-        {
-            panel.ItemRectChanged += PlaceGladeCard;
-            panel.VisibilityChanged += PlaceGladeCard;
-        }
-
-        PlaceGladeCard();
-    }
+    private void MakeRoomForGlades() => _gladeCard.LookAsked += LookAt;
 
     private void BindGlades(MatchController? match)
     {
@@ -55,37 +43,34 @@ public sealed partial class ArenaHudController
         }
     }
 
-    /// <summary>Below the card of a Map event beside the Market's list. Without a list it takes that place, below the alarms, so that the Glade and an offer about it stay in sight.</summary>
-    private void PlaceGladeCard()
+    private void RefreshGlades()
     {
-        bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
-        _gladeCard.CustomMinimumSize = new Vector2(!isAtSide ? WidthBesideRivals() : _offerCard.Visible ? GladeCardWidth : WidthBesideWeather(), 0f);
-        _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : TopOfBottomBars() - EffectsGap;
-        _gladeCard.Fit();
-        _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
-        if (isAtSide)
-        {
-            Rect2 alarms = _alarms.GetGlobalRect();
-            MoveTo(_gladeCard, _alarms.Visible ? new Vector2(alarms.Position.X, alarms.End.Y + EffectsGap) : alarms.Position);
-            return;
-        }
-
-        Rect2 above = _eventCard.GetGlobalRect();
-        MoveTo(_gladeCard, _eventCard.Visible ? new Vector2(above.Position.X, above.End.Y + EffectsGap) : BelowStockpileBar(above.Position, _gladeCard));
+        _panels[HudPanelTable.Glades].IsAvailable = _gladeCard.HasGlades;
+        _gladeCard.Room = CardRoom();
+        UiKit.SetActive(_noGlade, !_gladeCard.Visible);
     }
 
-    /// <summary>Where the build bar begins, or the Market's news above it, or the edge of the screen without either.</summary>
-    private float TopOfBottomBars() => new Control[] { _ticker.Panel, _buildBar.Panel }.Where(bar => bar.IsVisibleInTree()).Select(bar => bar.GetGlobalRect().Position.Y).Append(_gladeCard.GetViewportRect().Size.Y).Min();
+    /// <summary>A player who clicks a Glade wants its card.</summary>
+    private void FollowPickedGlade() => FollowGlade(_boundInput?.PickedGlade.IsNone == false);
 
-    /// <summary>Wider only when its texts don't fit, as it lies over the middle of the Map there.</summary>
-    private float WidthBesideRivals() => _gladeCard.IsTight && _rivals.Panel.Visible
-        ? Mathf.Clamp(_rivals.Panel.GetGlobalRect().Position.X - _gladeCard.GlobalPosition.X - EffectsGap, GladeCardWidth, WideGladeCardWidth)
-        : GladeCardWidth;
+    /// <summary>So does one who selects a Camp, which is told there what to work for.</summary>
+    private void FollowSelectedCamp() => FollowGlade(_gladeCard.HasCampSelected);
 
-    /// <summary>As wide as it can be without lying over the Weather's forecast, which stands at the top of the middle during an Omen.</summary>
-    private float WidthBesideWeather() => _weather.Board.Visible
-        ? Mathf.Clamp(_weather.Board.GetGlobalRect().Position.X - _alarms.GetGlobalRect().Position.X - EffectsGap, GladeCardWidth, WideGladeCardWidth)
-        : WideGladeCardWidth;
+    private void FollowGlade(bool isAskedNow)
+    {
+        if (isAskedNow)
+        {
+            _isOpenForGlade = (_isOpenForGlade || !_panels.IsOpen(HudPanelTable.Glades)) && _panels.Open(HudPanelTable.Glades);
+        }
+        else if (_isOpenForGlade && _boundInput?.PickedGlade.IsNone != false && !_gladeCard.HasCampSelected)
+        {
+            _isOpenForGlade = false;
+            if (!_panels.IsPinned(HudPanelTable.Glades))
+            {
+                _panels.Close(HudPanelTable.Glades);
+            }
+        }
+    }
 
     private void HearGlade(TickEvent news)
     {
@@ -110,7 +95,8 @@ public sealed partial class ArenaHudController
             _ => AudioCue.GladeOpens,
         });
         string text = GladeText.News(news, glade, _gladesOf!.ControlledSeat, _gladesOf.Config);
-        if (text.Length > 0)
+        // A call is a notice until its parties are back.
+        if (text.Length > 0 && news is not GladeCalled)
         {
             ShowNotice(text);
         }

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="HudPanelButton" instance=ExtResource("btn")]
+visible = false
+custom_minimum_size = Vector2(42, 42)
+focus_mode = 0
+theme_type_variation = &"PanelButton"
+
+[node name="Label" parent="Content" index="1"]
+offset_left = 4.0
+offset_right = -4.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="AttentionMark" type="Panel" parent="." index="1"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 12.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"PanelAttentionMark"

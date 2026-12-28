@@ -7,12 +7,12 @@ using NexusClash.Ui.Hud.Effects;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>The list of what affects the player's buildings in the HUD: right below the deals panel, or in its place. A click on an effect looks at its building and selects that.</summary>
+/// <summary>The list of what affects the player's buildings in the HUD: below the top strip, or the nearest place clear of the open panels and the bars. A click on an effect looks at its building and selects that.</summary>
 public sealed partial class ArenaHudController
 {
-    private const float EffectsGap = 4f;
-
     [Export] private EffectsListView _effects = null!;
+
+    private Vector2 _effectsCorner;
 
     public EffectsListView Effects => _effects;
 
@@ -20,16 +20,13 @@ public sealed partial class ArenaHudController
     {
         _deals.BackMarket.IsListedElsewhere = _effects.Lists;
         _effects.LookAsked += LookAtEffect;
-        _deals.Panel.ItemRectChanged += PlaceEffects;
-        _deals.Panel.VisibilityChanged += PlaceEffects;
+        _effectsCorner = new Vector2(_effects.Panel.OffsetLeft, _effects.Panel.OffsetTop);
+        _effects.Panel.MinimumSizeChanged += PlaceEffects;
+        _panels.LayoutChanged += PlaceEffects;
         PlaceEffects();
     }
 
-    private void PlaceEffects()
-    {
-        Rect2 deals = _deals.Panel.GetGlobalRect();
-        MoveTo(_effects.Panel, new Vector2(deals.Position.X, _deals.Panel.Visible ? deals.End.Y + EffectsGap : deals.Position.Y));
-    }
+    private void PlaceEffects() => MoveTo(_effects.Panel, _panels.RoomFor(new Rect2(_effectsCorner, _effects.Panel.GetCombinedMinimumSize())).Position);
 
     private void LookAtEffect(Vector3 place, EntityId building)
     {
@@ -44,10 +41,6 @@ public sealed partial class ArenaHudController
         }
     }
 
-    /// <summary>What the deals panel and the list below it take of the screen together; null while neither shows.</summary>
-    private Rect2? DealsArea()
-    {
-        Rect2? area = _deals.Panel.Visible ? _deals.Panel.GetGlobalRect() : null;
-        return !_effects.Panel.Visible ? area : area?.Merge(_effects.Panel.GetGlobalRect()) ?? _effects.Panel.GetGlobalRect();
-    }
+    /// <summary>Where what hangs in the middle has to begin to leave the list free; 0 while there is none.</summary>
+    private float BelowEffects() => _effects.Panel.Visible ? _effects.Panel.GetGlobalRect().End.Y + PanelGap : 0f;
 }

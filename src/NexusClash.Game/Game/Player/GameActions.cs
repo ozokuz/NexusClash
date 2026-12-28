@@ -34,6 +34,7 @@ public static class GameActions
     private const string Production = "Production building";
     private const string Market = "Market";
     private const string Research = "Research";
+    private const string Panels = "Panels";
     private const string Other = "Other";
 
     private static readonly List<GameAction> _all = [];
@@ -93,13 +94,25 @@ public static class GameActions
     /// <summary>Unit i that the selected factory makes is on action i, and later ones have none.</summary>
     public static readonly IReadOnlyList<GameAction> QueueUnit = [QueueWorker, QueueCombatUnit];
 
-    public static readonly GameAction ToggleMarket = Press("toggle_market", "Trade by keyboard / stop", Market, InputContext.Market, Key.M);
+    public static readonly GameAction MarketKeyboard = Press("market_keyboard", "Trade by keyboard / stop", Market, InputContext.Market, Key.F4);
     public static readonly GameAction Bid = Press("bid", "Bid at the auction", Market, InputContext.Match, Key.G);
 
     public static readonly GameAction ToggleResearch = Press("toggle_research", "Open / close the tree", Research, InputContext.Always, Key.K);
     public static readonly GameAction QueueTechnology = Press("research_queue", "Put it in the queue, or take it out", Research, InputContext.Research, Key.Space);
     public static readonly GameAction NextHall = Press("research_next_hall", "Next Study Hall", Research, InputContext.Research, Key.H);
     public static readonly GameAction NextResearchSide = Press("research_next_side", "Research of the next Side", Research, InputContext.Research, Key.Tab);
+
+    public static readonly GameAction ToggleMarket = Press("toggle_market", "Market", Panels, InputContext.Market, Key.M);
+    public static readonly GameAction ToggleSmallMarket = Press("toggle_small_market", "Small Market", Panels, InputContext.Market, Key.J);
+    public static readonly GameAction ToggleRivals = Press("toggle_rivals", "Sides", Panels, InputContext.Match, Key.S);
+    public static readonly GameAction ToggleDeals = Press("toggle_deals", "Contracts and auctions", Panels, InputContext.Match, Key.V);
+    public static readonly GameAction ToggleSchemes = Press("toggle_schemes", "Back Market and Schemes", Panels, InputContext.Match, Key.B);
+    public static readonly GameAction ToggleForecasts = Press("toggle_forecasts", "Forecasts", Panels, InputContext.Match, Key.Y);
+    public static readonly GameAction ToggleEvents = Press("toggle_events", "Events", Panels, InputContext.Match, Key.N);
+    public static readonly GameAction ToggleGlades = Press("toggle_glades", "Glades", Panels, InputContext.Match, Key.L);
+
+    /// <summary>Everything but urgent warnings, until it is pressed again.</summary>
+    public static readonly GameAction HideAll = Press("hide_all", "Hide all, and bring it back", Panels, InputContext.Match, Key.F2);
 
     public static readonly GameAction ShowFlow = Hold("show_flow", "What flows on the roads (hold)", Other, InputContext.Match, Key.F);
     public static readonly GameAction ToggleControls = Press("toggle_controls", "Controls", Other, InputContext.Always, Key.F1);

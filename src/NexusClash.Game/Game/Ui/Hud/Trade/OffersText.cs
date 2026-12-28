@@ -37,6 +37,19 @@ public static class OffersText
         return text.Length > 0 ? text : "nothing";
     }
 
+    /// <summary>"Orange offers you a trade": who wants what of whom it is made to.</summary>
+    public static string Title(OfferCardView card, MatchView? view)
+    {
+        System.ArgumentNullException.ThrowIfNull(card);
+        if (card.From is not SideId from)
+        {
+            return (OfferTerms.HelpIn(card.Terms.Asks) ?? OfferTerms.HelpIn(card.Terms.Gives)) is EntityId asker ? $"{NameOf(asker, view)} asks for help" : "An offer";
+        }
+
+        string other = SideNames.Of(from);
+        return card.Terms.Gives.Count == 0 ? $"{other} asks you for something" : card.Terms.Asks.Count == 0 ? $"{other} wants to give you something" : $"{other} offers you a trade";
+    }
+
     /// <summary>What the Map event <paramref name="mapEvent"/> is called.</summary>
     public static string NameOf(EntityId mapEvent, MatchView? view) =>
         new[] { view?.Events?.Current, view?.Events?.LeftOpen }.FirstOrDefault(each => each?.Id == mapEvent) is MapEventView known ? MatchConfig.GetMapEventDisplayName(known.Event) : "a Map event";
