@@ -22,6 +22,9 @@ internal static class FillPlacement
     /// <summary>How often the first woods of the HQs with the most are cut back.</summary>
     private const int Cuts = 4;
 
+    /// <summary>How often the ways to the places of the Map are opened where the fill made them too long. Each time it covers other ground, which may stand in another way.</summary>
+    private const int Openings = 3;
+
     /// <summary>The fill of <paramref name="draft"/>, or null with a reason when no try is fair to everybody.</summary>
     public static GeneratedFill? TryLay(MapDraft draft, FillRecord fill, int seed, int attempt, out MapFailure failure)
     {
@@ -70,6 +73,12 @@ internal static class FillPlacement
 
             plot.Cover(fill.At(draft.Settings.FillDensity).SharePercent, clearings, leanings);
             plot.Plant();
+            for (int again = 0; again < Openings && plot.OpenLongWays(); again++)
+            {
+                plot.Cover(fill.At(draft.Settings.FillDensity).SharePercent, clearings, leanings);
+                plot.Plant();
+            }
+
             if (!plot.IsJoined())
             {
                 failure = "What covers the Map closes something off.";
