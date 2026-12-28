@@ -34,7 +34,7 @@ public static class DepositSites
         {
             foreach (DepositView deposit in view.Deposits)
             {
-                if (Offers(definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.Good == good && Covers(position, half, deposit.Position, settings.DepositFootprint))
+                if (Offers(definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.PlaceGood == good && Covers(position, half, deposit.Position, deposit.Footprint))
                 {
                     return true;
                 }
@@ -68,12 +68,12 @@ public static class DepositSites
     internal static bool StandsOver(Vector3 building, Vector2 footprint, Vector3 deposit) => Covers(building, footprint * 0.5f, deposit, Vector2.Zero);
 
     /// <summary>
-    /// What a <paramref name="deposit"/> of <paramref name="good"/> says to a <paramref name="building"/> on <paramref name="place"/>
+    /// What a <paramref name="deposit"/> that is a place of <paramref name="good"/>, or of none (<see cref="DepositState.PlaceGood"/>), says to a <paramref name="building"/> on <paramref name="place"/>
     /// that keeps <paramref name="padding"/> clear of the others. A place that <paramref name="isCell"/> is one cell of
     /// such a building, which alone can't cover the Deposit and needn't.
     /// </summary>
     internal static PlacementRejection Check(
-        MatchDefinitions definitions, DefinitionId building, bool isCell, NavFootprint place, DefinitionId good, NavFootprint deposit, float padding)
+        MatchDefinitions definitions, DefinitionId building, bool isCell, NavFootprint place, DefinitionId? good, NavFootprint deposit, float padding)
     {
         bool isClear = SimMath.Abs(place.Center.X - deposit.Center.X) >= (place.Size.X + deposit.Size.X) * 0.5f + padding
             || SimMath.Abs(place.Center.Z - deposit.Center.Z) >= (place.Size.Y + deposit.Size.Y) * 0.5f + padding;
@@ -82,7 +82,7 @@ public static class DepositSites
             return PlacementRejection.None;
         }
 
-        if (!definitions.StandsOn(building, good))
+        if (good is not DefinitionId known || !definitions.StandsOn(building, known))
         {
             return PlacementRejection.BlockedByDeposit;
         }

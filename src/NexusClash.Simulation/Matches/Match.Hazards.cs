@@ -321,10 +321,10 @@ public sealed partial class Match
     private static bool IsUnderRoof(DepositState deposit, List<BuildingState>? roofs) =>
         roofs?.Exists(roof => PlacementPreview.FootprintsOverlap(deposit.Position, 0f, 0f, roof.Position, roof.Footprint)) == true;
 
-    /// <summary>True for a grown Deposit of a Good that reaches up, which a strike or a fire finds.</summary>
+    /// <summary>True for a grown Deposit that reaches up, which a strike or a fire finds.</summary>
     private bool IsTall(DepositState deposit, out float height)
     {
-        height = Definitions.GetGood(deposit.Good).DepositHeight;
+        height = Definitions.DepositHeightOf(deposit.Good, deposit.Fill);
         return height > 0f && !deposit.IsDepleted && !deposit.IsYoung;
     }
 }

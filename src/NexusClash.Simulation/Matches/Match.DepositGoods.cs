@@ -17,17 +17,27 @@ public sealed partial class Match
 
     /// <summary>
     /// How fast Workers gather the Good of <paramref name="deposit"/>, as a share of their usual speed; 0 when they can't. In a mode with
-    /// an economy whoever builds on a Deposit has it to itself.
+    /// an economy whoever builds on a Deposit has it to itself. A fill has its own pace (<see cref="FillRecord.SecondsToRemove"/>), and nobody gathers what gives nothing.
     /// </summary>
     private float GatherSpeedAt(DepositState deposit)
     {
-        float speed = Environment.GatherSpeedOf(deposit.Good);
+        float speed = UsualGatherSpeedAt(deposit);
         return speed > 0f && Mode.Economy != null && IsBuiltOver(deposit) ? 0f : speed;
     }
 
+    private float UsualGatherSpeedAt(DepositState deposit) => deposit.Fill == null ? Environment.GatherSpeedOf(deposit.Good) : deposit.MaxYield > 0 ? 1f : 0f;
+
+    /// <summary>
+    /// How long one Worker takes at <paramref name="deposit"/> for the next of the <paramref name="good"/>, or the next <paramref name="times"/> from a Station that is
+    /// Bigger. A load of <paramref name="capacity"/> takes it as long as any other, but a piece of a fill says how long all of it takes.
+    /// </summary>
+    private static float SecondsPerUnitAt(DepositState deposit, DefinitionId good, GatheringRecord worker, int times, int capacity) => deposit.Fill is FillRecord fill && good == deposit.Good
+        ? fill.SecondsToRemove / deposit.MaxYield
+        : SimMath.Max(0.1f, worker.FillSeconds) * times / capacity;
+
     private bool IsBuiltOver(DepositState deposit)
     {
-        System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
+        System.Numerics.Vector2 half = deposit.Footprint * 0.5f;
         return OverlapsPlace(deposit.Position, half.X, half.Y) || BuildingsOver(deposit).Exists(building => building.IsAlive);
     }
 

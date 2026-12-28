@@ -44,7 +44,7 @@ public sealed partial class Match
             return OrderRejection.InvalidTarget;
         }
 
-        Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, hero.Position);
+        Vector3 edge = ClosestEdgePoint(deposit.Position, deposit.Footprint, hero.Position);
         target = new CastTarget(id, deposit.Position, UnitMover.FlatDistance(edge, hero.Position));
         return OrderRejection.None;
     }

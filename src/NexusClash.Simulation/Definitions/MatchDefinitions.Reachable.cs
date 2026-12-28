@@ -14,7 +14,7 @@ public sealed partial class MatchDefinitions
     /// those Factions, and every Good, Unit, building and recipe they open with, place, make, bring, Retrain into, house as a Hero or
     /// name in an ability, directly or through each other.
     /// <list type="bullet">
-    /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
+    /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them, and so does what the fills of <paramref name="world"/> give.</item>
     /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks or Storms come, and so do the
     /// Goods its Charters cost. With a Market every Good that can be traded stays, and can be gathered, though nobody here makes or uses it.</item>
     /// <item>What makes air stays only where <paramref name="world"/> has none for one of the Factions, and what takes strikes only where some come down.</item>
@@ -33,7 +33,8 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
         MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen).WithBotPlansIn(world?.PlayedIn(chosen.Id));
-        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id), world?.PlayedIn(chosen.Id));
+        EnvironmentRecord? here = world?.PlayedIn(chosen.Id);
+        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods, .. here?.Fills.Select(fill => fill.Good) ?? []], played.ModeOrDefault(chosen.Id), here);
     }
 
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen, EnvironmentRecord? world)

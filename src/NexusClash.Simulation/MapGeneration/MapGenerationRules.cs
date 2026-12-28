@@ -136,7 +136,7 @@ public sealed record MapGenerationRules
     public required float DepositSpacingInCluster { get; init; }
 
     /// <summary>
-    /// A Deposit's solid footprint (X × Z, in metres), which Units walk around. Matches the
+    /// The solid footprint of a Cluster's Deposit (X × Z, in metres), which Units walk around. A piece of a fill has its own (<see cref="FillRecord.Footprint"/>). Matches the
     /// Deposit scene's footprint, which carves the navmesh.
     /// </summary>
     public required Vector2 DepositFootprint { get; init; }

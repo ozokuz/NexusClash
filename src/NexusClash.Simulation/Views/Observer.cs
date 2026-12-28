@@ -199,18 +199,18 @@ public static partial class Observer
         {
             if (side == null || !fog.Enabled)
             {
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind) { Youth = deposit.Youth });
+                deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty));
                 continue;
             }
 
             if (fog.IsDepositVisible(side.Value, deposit.Id) || (deposit.IsDepleted && teamFog!.HasDiscoveredDeposit(deposit.Id) && fog.IsVisible(side.Value, deposit.Position)))
             {
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind) { Youth = deposit.Youth });
+                deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty));
             }
             else if (teamFog!.HasDiscoveredDeposit(deposit.Id))
             {
                 int yield = teamFog.TryGetLastSeenYield(deposit.Id, out int seen) ? seen : deposit.MaxYield;
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, false, deposit.Kind) { Youth = teamFog.LastSeenYouthOf(deposit.Id) });
+                deposits.Add(Shown(deposit, yield, isVisible: false, teamFog.LastSeenYouthOf(deposit.Id), deposit.MaxYield == 0 && !teamFog.RemembersGone(deposit.Id)));
             }
         }
 
@@ -462,6 +462,16 @@ public static partial class Observer
 
         return visible;
     }
+
+    /// <summary><paramref name="deposit"/> with what the viewer knows of what can change about it.</summary>
+    private static DepositView Shown(DepositState deposit, int yield, bool isVisible, DepositYouth youth, bool standsEmpty) =>
+        new(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, isVisible, deposit.Kind)
+        {
+            Footprint = deposit.Footprint,
+            Fill = deposit.Fill?.Id,
+            Youth = youth,
+            StandsEmpty = standsEmpty,
+        };
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
         new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null) { Tier = memory.Tier };

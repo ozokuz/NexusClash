@@ -22,6 +22,9 @@ public sealed class DepositState
     private float _secondsUntilReturn;
     private DepositYouth _youth;
 
+    // Which fill of the Environment it is a piece of, counted from 1; 0 for none.
+    private int _fillNumber;
+
     /// <summary>Where it reports every change; null before the match has it. Not state: the match sets it again after a restore.</summary>
     internal DepositField? Field { get; set; }
 
@@ -29,8 +32,12 @@ public sealed class DepositState
     {
     }
 
-    internal DepositState(EntityId id, DefinitionId good, Vector3 position, int maxYield, DepositKind kind)
+    internal DepositState(EntityId id, DefinitionId good, Vector3 position, int maxYield, DepositKind kind, Vector2 footprint, FillRecord? fill = null, int fillNumber = 0)
     {
+        Footprint = footprint;
+        Fill = fill;
+        _fillNumber = fillNumber;
+        StandsEmpty = maxYield <= 0;
         _id = id;
         _good = good;
         _position = position;
@@ -45,9 +52,27 @@ public sealed class DepositState
     /// <summary>The centre of the Deposit's footprint on the ground.</summary>
     public Vector3 Position => _position;
 
+    /// <summary>The ground it covers, X by Z in metres, which nobody walks or builds on while it stands.</summary>
+    public Vector2 Footprint { get; private set; }
+
+    /// <summary>The fill it is a piece of; null for a Deposit of a Cluster, or one that was planted, dug up or put down.</summary>
+    public FillRecord? Fill { get; private set; }
+
+    /// <summary>
+    /// Its Good for whatever looks for a Deposit of that Good as a place: to build on or beside, or for a Map event. Null for a piece of a fill, which only
+    /// stands in the way there.
+    /// </summary>
+    public DefinitionId? PlaceGood => Fill == null ? _good : null;
+
+    /// <summary>What it holds when it is full; 0 for a piece of a fill that gives nothing.</summary>
     public int MaxYield => _maxYield;
     public int RemainingYield => _remainingYield;
-    public bool IsDepleted => _remainingYield <= 0;
+
+    /// <summary>True once nothing of it is left: its place is open.</summary>
+    public bool IsDepleted => _remainingYield <= 0 && !StandsEmpty;
+
+    /// <summary>True for one that never held anything and still stands in the way.</summary>
+    public bool StandsEmpty { get; private set; }
 
     public DepositKind Kind => _kind;
 
@@ -68,15 +93,18 @@ public sealed class DepositState
     /// <summary>True for one that is not grown yet: it gives no cover.</summary>
     public bool IsYoung => _youth is DepositYouth.Regrown or DepositYouth.Planted;
 
-    /// <summary>True for one that Workers take only when they are told to, and Heroes not by themselves: it is young, or somebody planted it to have it stand there.</summary>
-    internal bool IsLeftAlone => _youth != DepositYouth.None;
+    /// <summary>True for one that Workers take only when they are told to, and Heroes not by themselves: it is young, somebody planted it to have it stand there, or it is a fill that isn't gathered.</summary>
+    internal bool IsLeftAlone => _youth != DepositYouth.None || !IsForStations;
+
+    /// <summary>False for a fill that Stations send nobody to.</summary>
+    internal bool IsForStations => Fill?.IsGathered != false;
 
     /// <summary>False while a Steady Deposit has given all it can for now.</summary>
     internal bool HasSomethingReady => _kind == DepositKind.Steady ? _growth >= 1f : !IsDepleted;
 
     /// <summary>
     /// Takes up to <paramref name="amount"/> Yield out; returns how much came out. A Steady Deposit gives what is
-    /// ready and keeps its Yield.
+    /// ready and keeps its Yield. One that <see cref="StandsEmpty"/> is gone after that, and gives nothing.
     /// </summary>
     internal int Extract(int amount, DepositGrowthRecord? growth)
     {
@@ -88,13 +116,14 @@ public sealed class DepositState
             return given;
         }
 
-        if (amount <= 0 || _remainingYield <= 0)
+        if (amount <= 0 || IsDepleted)
         {
             return 0;
         }
 
         int extracted = SimMath.Min(amount, _remainingYield);
         _remainingYield -= extracted;
+        StandsEmpty = false;
         if (IsDepleted && _kind == DepositKind.Renewable && growth != null)
         {
             _growth = 0f;
@@ -137,7 +166,7 @@ public sealed class DepositState
     internal bool HasTimeAhead(DepositGrowthRecord growth, float seconds) => _youth != DepositYouth.FallenIn && _kind switch
     {
         DepositKind.Steady => _growth < 1f + (_maxYield / growth.SteadySeconds * seconds),
-        DepositKind.Renewable => _remainingYield < _maxYield,
+        DepositKind.Renewable => IsDepleted || _remainingYield < _maxYield,
         _ => false,
     };
 
@@ -145,7 +174,8 @@ public sealed class DepositState
     internal void Refill(int yield)
     {
         _remainingYield = SimMath.Min(_maxYield, _remainingYield + yield);
-        _secondsUntilReturn = _remainingYield > 0 ? 0f : _secondsUntilReturn;
+        StandsEmpty = _maxYield == 0;
+        _secondsUntilReturn = !IsDepleted ? 0f : _secondsUntilReturn;
         Field?.NoteChanged(this);
     }
 
@@ -156,8 +186,10 @@ public sealed class DepositState
     /// <param name="youth">None for one that is grown from the start.</param>
     internal void Return(DepositGrowthRecord growth, DepositYouth youth = DepositYouth.None)
     {
-        _youth = youth;
-        _remainingYield = SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
+        // What holds nothing has no Yield to grow up by.
+        StandsEmpty = _maxYield == 0;
+        _youth = StandsEmpty ? DepositYouth.None : youth;
+        _remainingYield = StandsEmpty ? 0 : SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
         Field?.NoteChanged(this);
     }
 
@@ -180,8 +212,9 @@ public sealed class DepositState
         }
     }
 
-    /// <summary>Visits every field, for the keyframe and the state hash alike.</summary>
-    internal void Walk(IStateWalker walker)
+    /// <summary>Visits every field, for the keyframe and the state hash alike. What only a fill has is there only where the match has <paramref name="fills"/>.</summary>
+    /// <param name="usualFootprint">What a Deposit covers that is no piece of a fill.</param>
+    internal void Walk(IStateWalker walker, ValueList<FillRecord> fills, Vector2 usualFootprint)
     {
         int id = _id.Value;
         walker.Walk(ref id);
@@ -195,5 +228,18 @@ public sealed class DepositState
         _kind = (DepositKind)kind;
         walker.Walk(ref _growth);
         walker.Walk(ref _secondsUntilReturn);
+        if (fills.Count > 0)
+        {
+            walker.Walk(ref _fillNumber);
+            bool standsEmpty = StandsEmpty;
+            walker.Walk(ref standsEmpty);
+            StandsEmpty = standsEmpty;
+        }
+
+        if (walker.IsReading)
+        {
+            Fill = _fillNumber == 0 ? null : fills[_fillNumber - 1];
+            Footprint = Fill?.Footprint ?? usualFootprint;
+        }
     }
 }

@@ -196,25 +196,25 @@ public sealed partial class Match
             return;
         }
 
-        if (hero.AdvanceHauling(TickRate.TickSeconds * Environment.GatherSpeedOf(deposit.Good), hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
+        if (hero.AdvanceHauling(TickRate.TickSeconds * UsualGatherSpeedAt(deposit), hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
         {
             hero.Load(deposit.Good, extracted);
         }
     }
 
-    /// <summary>The nearest Deposit with Yield left that the Hero may haul from where it stands, of the Good it already hauls if any. Like a Worker it leaves young and planted ones alone.</summary>
+    /// <summary>The nearest Deposit with Yield left that the Hero may haul from where it stands, of the Good it already hauls if any. Like a Worker it leaves young and planted ones alone, and a fill that isn't gathered.</summary>
     private DepositState? NearestDepositFor(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
         DepositState? nearest = null;
         float best = hauling.PickupRange;
-        foreach (DepositState deposit in _deposits.Near(unit.Position, best + (Settings.DepositFootprint.X * 0.5f), best + (Settings.DepositFootprint.Y * 0.5f)))
+        foreach (DepositState deposit in _deposits.Touching(unit.Position, best, best))
         {
             if (deposit.IsLeftAlone || !IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
             {
                 continue;
             }
 
-            Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, unit.Position);
+            Vector3 edge = ClosestEdgePoint(deposit.Position, deposit.Footprint, unit.Position);
             float distance = Movement.UnitMover.FlatDistance(edge, unit.Position);
             if (distance <= best && (nearest == null || distance < best) && (!hauling.IsFair || MayFetchFairly(unit.Side, deposit)))
             {

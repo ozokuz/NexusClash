@@ -177,8 +177,8 @@ internal sealed class Appraiser
         float least = world.Rules.Reach;
         foreach (DepositState deposit in world.Match.Deposits)
         {
-            if (deposit.Good == recipe.OnDeposit && home.Knows(deposit) && !home.Buildings.Exists(building => BotWorld.HorizontalSqrDistance(building.Position, deposit.Position) < 4f)
-                && home.FromHq(deposit.Position) is float way && way < least)
+            if (deposit.PlaceGood == recipe.OnDeposit && home.Knows(deposit) && !home.Buildings.Exists(building => BotWorld.HorizontalSqrDistance(building.Position, deposit.Position) < 4f)
+                && home.FromHq(deposit) is float way && way < least)
             {
                 (nearest, least) = (deposit.Position, way);
             }

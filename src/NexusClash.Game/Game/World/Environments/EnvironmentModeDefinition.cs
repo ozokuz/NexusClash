@@ -18,6 +18,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>Every Raw resource its Maps have in that mode, in the order Match setup lists them. Reordering them changes the Map a Map seed generates.</summary>
     [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
 
+    /// <summary>What covers its Maps in that mode, in place of the Environment's own <see cref="EnvironmentDefinition.Fills"/>; empty for open country.</summary>
+    [Export] public FillDefinition[] Fills { get; set; } = [];
+
     /// <summary>How far apart the centres of two Clusters stay in that mode, in metres; 0 for the Map generator's own distance. Closer Clusters leave room for more of them.</summary>
     [Export] public float ClusterSpacing { get; set; }
 
@@ -34,6 +37,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
     {
         Mode = new DefinitionId(Mode),
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
+        Fills = FillDefinition.ToRecords(Fills),
         ClusterSpacing = ClusterSpacing,
         Air = Air?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],

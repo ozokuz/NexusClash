@@ -122,7 +122,7 @@ internal sealed partial class BotPlacementPlanner
         bool closes = !after.StillReachesEverywhere(_openGround)
             || after.CountApproaches(position, footprint, w.Roster.WorkerInteractionReach) < w.Tuning.NeighbourOpenSpots
             || w.Buildings.Any(building => building.IsAlive && IsHemmedIn(building.Position, building.Footprint))
-            || w.Match.Deposits.Any(deposit => !deposit.IsDepleted && IsHemmedIn(deposit.Position, w.Match.Settings.DepositFootprint));
+            || w.Match.Deposits.Any(deposit => !deposit.IsDepleted && IsHemmedIn(deposit.Position, deposit.Footprint));
         if (closes)
         {
             _closing.Add((type, cells));
@@ -155,7 +155,7 @@ internal sealed partial class BotPlacementPlanner
         _openGround = null;
         _solids.Clear();
         _solids.AddRange(known.Select(building => Solid(building.Position, building.Footprint)));
-        _solids.AddRange(deposits.Select(deposit => GroundRect.Around(deposit.Position, w.Match.Settings.DepositFootprint)));
+        _solids.AddRange(deposits.Select(deposit => GroundRect.Around(deposit.Position, deposit.Footprint)));
     }
 
     /// <summary>A building's footprint, a little larger so that nobody walks along the seam between two that touch.</summary>

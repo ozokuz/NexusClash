@@ -9,7 +9,7 @@ namespace NexusClash.Entities.Deposits;
 /// <summary>The words for how full a Deposit is and what becomes of it.</summary>
 public static class DepositText
 {
-    /// <summary>"Wood 140/200, growing", "Ore 75/200", "Water, never runs out", "Berries, emptied: grows back in time"; ends in "(last seen)" out of sight.</summary>
+    /// <summary>"Wood 140/200, growing", "Ore 75/200", "Water, never runs out", "Stone, gives nothing", "Berries, emptied: grows back in time"; ends in "(last seen)" out of sight.</summary>
     /// <param name="deposit">What the viewer sees or remembers of it.</param>
     /// <param name="good">Its Good's name.</param>
     /// <param name="growth">How the match's Deposits grow; null when none do.</param>
@@ -17,6 +17,7 @@ public static class DepositText
     {
         string text = deposit.Kind switch
         {
+            _ when deposit.StandsEmpty => $"{good}, gives nothing",
             _ when deposit.IsYoung && !deposit.IsDepleted => $"{(deposit.Youth == DepositYouth.Planted ? "Planted" : "Young")} {good.ToLowerInvariant()} {deposit.Yield}/{deposit.MaxYield}, too small to give a lee",
             DepositKind.Steady => $"{good}, never runs out",
             DepositKind.Renewable when deposit.WillReturn => $"{good}, emptied: grows back in time",

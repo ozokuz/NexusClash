@@ -19,6 +19,9 @@ public sealed record EnvironmentRecord
     /// </summary>
     public required ValueList<RawResourceRules> RawResources { get; init; }
 
+    /// <summary>What covers its Maps between the Clusters; empty for open country. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
+    public ValueList<FillRecord> Fills { get; init; } = [];
+
     /// <summary>How far apart the centres of two Clusters stay on its Maps, in metres; 0 for the Map generator's own distance.</summary>
     public float ClusterSpacing { get; init; }
 
@@ -47,11 +50,11 @@ public sealed record EnvironmentRecord
     public ValueList<ShockRecord> Shocks { get; init; } = [];
 
     /// <summary>
-    /// This Environment as a match in <paramref name="mode"/> is played in it, with that mode's Raw resources. Everything
+    /// This Environment as a match in <paramref name="mode"/> is played in it, with that mode's Raw resources and fills. Everything
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Air = played.Air, Covers = [.. Covers, .. played.Covers], Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Air = played.Air, Covers = [.. Covers, .. played.Covers], Modes = [] }
         : this;
 
     /// <summary>How fast Workers gather <paramref name="good"/> from its Deposits here, as a share of their usual speed; 0 when they can't.</summary>
@@ -68,8 +71,14 @@ public sealed record EnvironmentRecord
         return 1f;
     }
 
-    /// <summary>True when its Maps have Deposits of <paramref name="good"/> that Workers gather at their full speed.</summary>
-    public bool GathersAtFullSpeed(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.GatherSpeed >= 1f);
+    /// <summary>True when its Maps have Deposits of <paramref name="good"/> that Workers gather at their full speed, or a fill that Stations gather it from.</summary>
+    public bool GathersAtFullSpeed(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.GatherSpeed >= 1f) || Fills.Any(fill => fill.Good == good && fill.IsGathered);
+
+    /// <summary>The Yield of a new Deposit of <paramref name="good"/> here, before the Deposit yield Match setting, when it isn't the Good's own; else 0.</summary>
+    public int OwnYieldOf(DefinitionId good) => RawResources.FirstOrDefault(raw => raw.Good == good)?.Yield ?? 0;
+
+    /// <summary>The fill <paramref name="id"/>; null for none, or when it has no such fill.</summary>
+    public FillRecord? FindFill(DefinitionId? id) => id is DefinitionId named ? Fills.FirstOrDefault(fill => fill.Id == named) : null;
 
     /// <summary>True when the Deposits of <paramref name="good"/> are dead matter here and never grow back.</summary>
     public bool IsLifeless(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.IsLifeless);

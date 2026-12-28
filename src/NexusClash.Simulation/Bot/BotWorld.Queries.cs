@@ -96,7 +96,6 @@ internal sealed partial class BotWorld
             return new List<DepositState>();
         }
 
-        Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
             if (d.IsLeftAlone || !Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
@@ -104,7 +103,7 @@ internal sealed partial class BotWorld
                 continue;
             }
 
-            float meters = ApproachFromHq(Hq, d.Position, footprint);
+            float meters = ApproachFromHq(Hq, d.Position, d.Footprint);
             if (!float.IsInfinity(meters))
             {
                 found.Add((meters, d));

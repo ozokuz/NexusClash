@@ -78,9 +78,9 @@ public sealed partial class Match
 
         foreach (DepositState deposit in changes.Changed)
         {
-            if (!deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).Covers is { Count: > 0 } covers)
+            if (!deposit.IsDepleted && !deposit.IsYoung && Definitions.DepositCoversOf(deposit.Good, deposit.Fill) is { Count: > 0 } covers)
             {
-                cover.Stand(deposit.Id, covers, deposit.Position, Settings.DepositFootprint, TeamId.Neutral);
+                cover.Stand(deposit.Id, covers, deposit.Position, deposit.Footprint, TeamId.Neutral);
             }
             else
             {

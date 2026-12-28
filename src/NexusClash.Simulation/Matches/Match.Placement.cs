@@ -205,7 +205,7 @@ public sealed partial class Match
 
         if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
             drive, terrain, new NavFootprint(position, footprint),
-            KnownDepositsNear(side, position, DriveSpots.ReachOf(drive, footprint.X, Settings.DepositFootprint.X), DriveSpots.ReachOf(drive, footprint.Y, Settings.DepositFootprint.Y)), Settings.DepositFootprint) == DriveSpot.None)
+            KnownDepositsNear(side, position, DriveSpots.ReachOf(drive, footprint.X), DriveSpots.ReachOf(drive, footprint.Y)).Select(deposit => (deposit.PlaceGood, FootprintOf(deposit)))) == DriveSpot.None)
         {
             return PlacementRejection.NeedsDriveSpot;
         }
@@ -231,8 +231,9 @@ public sealed partial class Match
         }
 
         if (!OpenGround.Suits(
-            record, Mode.Weather, terrain, position, Definitions,
-            KnownDepositsNear(side, position, Mode.Weather?.VaneOpenRadius ?? 0f, Mode.Weather?.VaneOpenRadius ?? 0f)))
+            record, Mode.Weather, terrain, position,
+            KnownDepositsNear(side, position, Mode.Weather?.VaneOpenRadius ?? 0f, Mode.Weather?.VaneOpenRadius ?? 0f)
+                .Select(deposit => (Definitions.DepositHeightOf(deposit.Good, deposit.Fill), deposit.Position))))
         {
             return PlacementRejection.NeedsOpenGround;
         }
@@ -368,24 +369,24 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>
     private bool KnowsDeposit(SideId side, EntityId deposit) =>
-        !Fog.Enabled || (Fog.TeamOf(side).TryGetLastSeenYield(deposit, out int yield) && yield > 0) || Fog.IsDepositVisible(side, deposit);
+        !Fog.Enabled || Fog.TeamOf(side).RemembersStanding(deposit) || Fog.IsDepositVisible(side, deposit);
 
     /// <summary>Whether <paramref name="side"/> has seen that a <paramref name="deposit"/> is used up.</summary>
     private bool KnowsUsedUp(SideId side, EntityId deposit) =>
-        !Fog.Enabled || (Fog.TeamOf(side).TryGetLastSeenYield(deposit, out int yield) && yield <= 0) || Fog.IsDepositVisible(side, deposit);
+        !Fog.Enabled || Fog.TeamOf(side).RemembersGone(deposit) || Fog.IsDepositVisible(side, deposit);
 
     /// <summary>The Deposits, empty ones too, whose footprint may lie over part of a rectangle <paramref name="halfX"/> and <paramref name="halfZ"/> to each side of <paramref name="center"/>, in entity-id order.</summary>
     private IReadOnlyList<DepositState> DepositsTouching(Vector3 center, float halfX, float halfZ) =>
-        _deposits.Near(center, halfX + (Settings.DepositFootprint.X * 0.5f), halfZ + (Settings.DepositFootprint.Y * 0.5f));
+        _deposits.Touching(center, halfX, halfZ);
 
-    /// <summary>What <paramref name="side"/> knows to hold something and to have its middle that near to <paramref name="place"/>, looked for only when somebody goes through it.</summary>
-    private IEnumerable<(DefinitionId Good, Vector3 Position)> KnownDepositsNear(SideId side, Vector3 place, float reachX, float reachZ)
+    /// <summary>What <paramref name="side"/> knows to stand that near to <paramref name="place"/>, and a few further off, looked for only when somebody goes through it.</summary>
+    private IEnumerable<DepositState> KnownDepositsNear(SideId side, Vector3 place, float reachX, float reachZ)
     {
-        foreach (DepositState deposit in _deposits.Near(place, reachX, reachZ))
+        foreach (DepositState deposit in _deposits.Touching(place, reachX, reachZ))
         {
             if (!deposit.IsDepleted && KnowsDeposit(side, deposit.Id))
             {
-                yield return (deposit.Good, deposit.Position);
+                yield return deposit;
             }
         }
     }
@@ -398,7 +399,7 @@ public sealed partial class Match
         {
             if ((!deposit.IsDepleted || _leaving.Contains(deposit.Id)) && counts(deposit.Id)
                 && DepositSites.Check(
-                    Definitions, partOf ?? building, partOf != null, new NavFootprint(center, footprint), deposit.Good, new NavFootprint(deposit.Position, Settings.DepositFootprint), padding)
+                    Definitions, partOf ?? building, partOf != null, new NavFootprint(center, footprint), deposit.PlaceGood, new NavFootprint(deposit.Position, deposit.Footprint), padding)
                     is var rejection and not PlacementRejection.None)
             {
                 return rejection;
@@ -459,7 +460,7 @@ public sealed partial class Match
     private bool IsOnNavMesh(Vector3 point)
     {
         // A Deposit is a hole in the navmesh. The checks before this one refuse every Deposit that may not lie there.
-        if (DepositsTouching(point, 0f, 0f).Any(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(point, 0f, 0f, deposit.Position, Settings.DepositFootprint)))
+        if (DepositsTouching(point, 0f, 0f).Any(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(point, 0f, 0f, deposit.Position, deposit.Footprint)))
         {
             return true;
         }

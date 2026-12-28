@@ -51,7 +51,8 @@ public sealed partial class Match
         DeedKind.UseWhatWasCarried => _stores != null && Definitions.Buildings.Any(building => FactionOf(side).CanPlace(building.Id)
             && Definitions.RecipesOf(building.Id).Any(recipe => deed.Goods.Any(good => recipe.Inputs[good] > 0))),
         DeedKind.SupplyWithoutRoad => _stores != null && _roads != null,
-        DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))),
+        DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good)))
+            || Environment.Fills.Any(fill => fill.IsGathered && (Mode.DepositGrowth == null || fill.Kind == DepositKind.Finite) && (deed.Goods.Count == 0 || deed.Goods.Contains(fill.Good))),
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),
         DeedKind.KeepCrew => CanPlaceAny(side, building => building.IsAutomaticFactory && Definitions.CrewOf(FactionOf(side), building.Id) != null),
         DeedKind.KeepWorking => CanPlaceAny(side, building => building.IsAutomaticFactory),
@@ -68,7 +69,8 @@ public sealed partial class Match
         DeedKind.SeeRivalColony => Fog.Enabled && _stores != null && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,
         DeedKind.StayFarAway => HighestUnitCapOf(side) >= deed.Amount || Mode.Tiers != null,
-        DeedKind.GatherOutside => _stores != null && Environment.RawResources.Any(raw => deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good)),
+        DeedKind.GatherOutside => _stores != null && (Environment.RawResources.Any(raw => deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))
+            || Environment.Fills.Any(fill => fill.IsGathered && (deed.Goods.Count == 0 || deed.Goods.Contains(fill.Good)))),
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
         DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq or DeedKind.LoseUnitInFight => HasEnemies(side),
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.DestroyLoadedCart or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),

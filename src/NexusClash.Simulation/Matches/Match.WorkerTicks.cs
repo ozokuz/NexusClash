@@ -89,7 +89,7 @@ public sealed partial class Match
         }
 
         float reach = InteractionReachOf(worker);
-        if (IsWithinReach(worker, ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, worker.Position), reach))
+        if (IsWithinReach(worker, ClosestEdgePoint(deposit.Position, deposit.Footprint, worker.Position), reach))
         {
             worker.Mover.Stop(this);
             job.Phase = GatheringPhase.Gathering;
@@ -100,7 +100,7 @@ public sealed partial class Match
         if (!worker.Mover.IsMoving && worker.RepathCooldown <= 0f)
         {
             worker.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-            if (TryFindInteractionPoint(worker, deposit.Position, Settings.DepositFootprint, reach, out Vector3 point, out Vector3[]? path))
+            if (TryFindInteractionPoint(worker, deposit.Position, deposit.Footprint, reach, out Vector3 point, out Vector3[]? path))
             {
                 worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
             }
@@ -129,10 +129,11 @@ public sealed partial class Match
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
         int times = TimesOf(_buildingsById[job.Station]);
         int capacity = LoadFrom(job.Station, record);
-        float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) * times / capacity;
+
+        DefinitionId good = GoodGatheredAt(job.Station, deposit);
+        float secondsPerUnit = SecondsPerUnitAt(deposit, good, record, times, capacity);
 
         // Never discard mismatched cargo; stop and keep it.
-        DefinitionId good = GoodGatheredAt(job.Station, deposit);
         if (job.CargoAmount > 0 && job.CargoType != good)
         {
             HandleStationLost(worker);

@@ -88,7 +88,7 @@ internal static class CartColony
         RoadNetwork roads = match.Roads!;
         BuildGrid grid = match.BuildGrid;
         IEnumerable<NavFootprint> solids = match.Buildings.Select(building => building.NavFootprint)
-            .Concat(match.Deposits.Select(deposit => new NavFootprint(deposit.Position, match.Settings.DepositFootprint)))
+            .Concat(match.Deposits.Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)))
             .Concat(RoadGround.ObstaclesOf(match.Map));
         RoadGround ground = new(grid, roads.Cells, match.Map?.Terrain, solids, roads.Codes.ToArray(), _ => true);
         HashSet<int> ends = [.. Beside(to)];

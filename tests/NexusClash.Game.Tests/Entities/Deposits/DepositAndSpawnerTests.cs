@@ -9,12 +9,14 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -50,6 +52,39 @@ public sealed class DepositAndSpawnerTests
             deposit.SetPlayerVisibility(VisibilityState.Explored, reveal: false);
             AssertThat(deposit.IsDiscoveredByPlayer).IsTrue();
             AssertThat(deposit.IsRenderedForPlayer).IsTrue();
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
+    /// <summary>A piece of three by three metres that gives nothing is drawn and clicked half as large again, and at full size, until it is gone.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void APieceOfAFillHasItsOwnFootprintAndIsShownWhileItStandsEmpty()
+    {
+        Node3D root = new() { Name = "FillRoot" };
+        try
+        {
+            var deposit = Deposit.Instantiate(ShippedGoods.Ore);
+            root.AddChild(deposit);
+            float usual = deposit.GetNode<Node3D>("Visuals/Prop").Scale.X;
+            DepositView empty = TestViews.Deposit(1, ShippedGoods.Ore, Vector3.Zero, 0, 0) with { Footprint = new(3f, 3f), Fill = new DefinitionId("scree"), StandsEmpty = true };
+
+            deposit.BecomeRemoteView(empty);
+            deposit.SetPlayerVisibility(VisibilityState.Visible);
+
+            AssertThat(deposit.GetClosestEdgePoint(new Vector3(10f, 0f, 0f)).X).IsEqualApprox(1.5f, 0.001f);
+            AssertThat(deposit.GetNode<Node3D>("Visuals/Prop").Scale.X).IsEqualApprox(usual * 1.5f, 0.001f);
+            AssertThat(deposit.GetNode<Node3D>("Visuals").Scale.X).IsEqualApprox(1f, 0.001f);
+            AssertThat(deposit.HitBody!.GetNode<Node3D>("CollisionShape3D").Scale.X).IsEqualApprox(1.5f, 0.001f);
+            AssertThat(deposit.IsRenderedForPlayer).IsTrue();
+
+            deposit.ShowView(empty with { StandsEmpty = false });
+
+            AssertThat(deposit.IsRenderedForPlayer).IsFalse();
+            AssertThat(deposit.HitBody.CollisionLayer).IsEqual(0u);
         }
         finally
         {

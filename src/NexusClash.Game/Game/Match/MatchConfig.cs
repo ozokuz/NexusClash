@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Godot;
 using NexusClash.World.Environments;
 using NexusClash.Data;
@@ -243,7 +244,8 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The Yield each new Deposit of <paramref name="good"/> holds, after the Deposit yield multiplier.</summary>
     public int GetDepositYield(DefinitionId good)
     {
-        return ScaleDepositYield(GetGoodDefinition(good), DepositYieldMultiplier);
+        int own = PlayedRawResources.FirstOrDefault(raw => raw.Good == good.Value)?.Yield ?? 0;
+        return own > 0 ? MatchSettings.Scale(own, DepositYieldMultiplier) : ScaleDepositYield(GetGoodDefinition(good), DepositYieldMultiplier);
     }
 
     /// <summary>One Deposit's Yield of <paramref name="definition"/>'s Good under the Deposit yield multiplier.</summary>

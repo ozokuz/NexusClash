@@ -47,8 +47,11 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     /// <summary>How far, in metres, a building's footprint must keep from a Ramp (from the Map generation rules).</summary>
     public float RampBuildClearance { get; init; } = 1f;
 
-    /// <summary>Every Deposit's footprint, X by Z in metres, that placement keeps clear of.</summary>
-    public Vector2 DepositFootprint { get; init; } = new(2f, 2f);
+    /// <summary>
+    /// What a Deposit of a Cluster covers, X by Z in metres, and one that is planted, dug up or put down during the match. A piece of a fill has its own
+    /// (<see cref="FillRecord.Footprint"/>), so whoever asks about a Deposit that is there asks that one (<see cref="DepositState.Footprint"/>).
+    /// </summary>
+    public Vector2 ClusterDepositFootprint { get; init; } = new(2f, 2f);
 
     /// <summary>False plays without Fog of war: every Side sees everything (tests and staging).</summary>
     public bool FogOfWar { get; init; } = true;

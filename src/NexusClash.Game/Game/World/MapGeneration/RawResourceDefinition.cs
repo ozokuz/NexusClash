@@ -31,6 +31,8 @@ public sealed partial class RawResourceDefinition : Resource
     [Export] public bool IsLifeless { get; set; }
     /// <summary>The width and depth, in cells, of the largest building that stands on its Deposits; 0 when none does. The Map keeps room for it.</summary>
     [Export] public int SiteCells { get; set; }
+    /// <summary>How much a Deposit of it holds here; 0 for as much as the Good's own.</summary>
+    [Export] public int Yield { get; set; }
     /// <summary>What its Deposits look like in this Environment, a <see cref="Entities.Deposits.Deposit"/> scene; null is the Good's own.</summary>
     [Export] public PackedScene? DepositScene { get; set; }
 
@@ -48,6 +50,7 @@ public sealed partial class RawResourceDefinition : Resource
             GatherSpeed = GatherSpeed,
             IsLifeless = IsLifeless,
             SiteCells = SiteCells,
+            Yield = Yield,
         };
     }
 }

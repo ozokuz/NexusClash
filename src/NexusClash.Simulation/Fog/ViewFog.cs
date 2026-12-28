@@ -117,7 +117,7 @@ public sealed class ViewFog
             foreach (DepositView deposit in view.Deposits)
             {
                 _fog.MutableDiscoveredDeposits.Add(deposit.Id);
-                _fog.MutableLastSeenYields[deposit.Id] = deposit.Yield;
+                _fog.MutableLastSeenYields[deposit.Id] = TeamFog.MemoryOf(deposit.Yield, deposit.StandsEmpty);
             }
         }
 
