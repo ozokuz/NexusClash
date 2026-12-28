@@ -46,7 +46,7 @@ public sealed class VexarraFlightTests
         Assert.True(vexarra.Forced.IsLeap);
         Assert.Equal(vexarra.MaxHp, vexarra.Hp);
         Assert.Equal(20, CinderhoardStage.Goods(match).Wood);
-        Assert.Equal(UnitConditionFlags.Leaping, Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Single(seen => seen.Id == vexarra.Id).Conditions);
+        Assert.Equal(UnitConditionFlags.Leaping | UnitConditionFlags.Aloft, Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Single(seen => seen.Id == vexarra.Id).Conditions);
         Assert.DoesNotContain(events, happened => happened is EntityDamaged damaged && damaged.Target == vexarra.Id);
     }
 

@@ -104,6 +104,7 @@ public static class SimMath
 
     /// <summary>The absolute value.</summary>
     public static int Abs(int value) => Math.Abs(value);
+    public static int Sign(int value) => Math.Sign(value);
 
     /// <summary><paramref name="value"/> kept within <paramref name="min"/> and <paramref name="max"/>.</summary>
     public static float Clamp(float value, float min, float max) => Math.Clamp(value, min, max);

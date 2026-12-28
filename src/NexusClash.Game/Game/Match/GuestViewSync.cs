@@ -136,7 +136,7 @@ internal sealed class GuestViewSync
 
         if (_fog == null || !_match.AreAllies(_fog.Fog.Sides[0], side))
         {
-            _fog = new ViewFog(_match.Format, side, _match.MapSize.ToNumerics(), _match.Map?.Terrain, _match.Definitions!);
+            _fog = new ViewFog(_match.StartSettings(), side, _match.Definitions!);
         }
 
         return view with { Fog = _fog.Update(view) };
@@ -172,7 +172,7 @@ internal sealed class GuestViewSync
 
             if (!_spectatedFogs.TryGetValue(team, out ViewFog? fog))
             {
-                fog = new ViewFog(_match.Format, team, _match.MapSize.ToNumerics(), _match.Map?.Terrain, _match.Definitions!);
+                fog = new ViewFog(_match.StartSettings(), team, _match.Definitions!);
                 _spectatedFogs[team] = fog;
             }
 

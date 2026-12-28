@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
@@ -12,7 +13,7 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>
 /// The match's Fog of war: one <see cref="TeamFog"/> per Team on a grid of one-metre cells over the
 /// Map. Each <see cref="Tick"/> counts the timed reveals down, then works out what each Team sees
-/// from its Sides' live Units and buildings (a cliff blocks sight uphill), downgrading cells it no
+/// from its Sides' live Units and buildings (a cliff blocks sight uphill, a wood after a few metres), downgrading cells it no
 /// longer sees to Explored, and records the Deposits (with their Yield) and enemy buildings it sees.
 /// Sight questions (<see cref="IsVisible"/>, <see cref="IsVisibleTo"/>, <see cref="CanTarget"/>)
 /// are answered from where things stand now, edge to edge, not from the grid.
@@ -39,18 +40,22 @@ public sealed partial class FogOfWar
     private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
     private VisibilityState[]? _scratch;
 
-    /// <summary>The Deposits that changed since the last <see cref="Refresh"/>; null without Fog of war.</summary>
+    /// <summary>The Deposits that changed since the last <see cref="TakeChangedDeposits"/>; null where nobody asks.</summary>
     private readonly DepositChanges? _changedDeposits;
     private readonly List<DepositState> _seenDeposits = new();
+
+    /// <summary>What woods and rock fields hide, as of the last <see cref="TakeChangedDeposits"/>; null in a match where they hide nothing.</summary>
+    private readonly FillSight? _fills;
 
     internal FogOfWar(Match match, DepositField deposits)
     {
         _match = match;
         Enabled = match.Settings.FogOfWar;
-        _changedDeposits = Enabled ? deposits.Follow() : null;
         Vector2 size = match.Map?.Size ?? match.Settings.MapSize;
         (Width, Height, Origin) = SightStamp.GridFor(size);
         _index = new SightIndex(Origin, Width, Height);
+        _fills = FillSight.For(Origin, Width, Height, match.Map?.Terrain, match.Environment.Fills);
+        _changedDeposits = Enabled || _fills != null ? deposits.Follow() : null;
         _sidesKnowingEnemyHqs = new HashSet<SideId>(match.Settings.SidesKnowingEnemyHqs);
 
         List<TeamFog> teams = new();
@@ -78,6 +83,9 @@ public sealed partial class FogOfWar
 
     /// <summary>False when the match plays without Fog of war: everything is seen and nothing changes.</summary>
     public bool Enabled { get; }
+
+    /// <summary>True in a match whose woods or rock fields hide what is behind them.</summary>
+    internal bool IsSightBlockedByFills => _fills != null;
 
     /// <summary>The fog grid over a Map of <paramref name="mapSize"/> metres (X by Z): cells across, cells down and the corner of cell (0, 0).</summary>
     public static (int Width, int Height, Vector2 Origin) GridFor(Vector2 mapSize) => SightStamp.GridFor(mapSize);
@@ -160,15 +168,31 @@ public sealed partial class FogOfWar
         }
     }
 
-    /// <summary>Tells every Team's <see cref="TeamFog.Stale"/> which Deposits are not what the Team remembers any more.</summary>
+    /// <summary>Tells every Team's <see cref="TeamFog.Stale"/> which Deposits are not what the Team remembers any more, and what woods hide now that some of them fell or came back.</summary>
     private void TakeChangedDeposits()
     {
-        if (_changedDeposits == null)
+        if (_changedDeposits is not { HasStartedOver: true } and not { Changed.Count: > 0 })
         {
             return;
         }
 
-        foreach (TeamFog team in _teams)
+        if (_fills != null)
+        {
+            if (_changedDeposits.HasStartedOver)
+            {
+                _fills.Clear();
+            }
+
+            foreach (DepositState deposit in _changedDeposits.Changed)
+            {
+                if (deposit.Fill is FillRecord fill)
+                {
+                    _fills.Set(deposit.Position, fill, !deposit.IsDepleted);
+                }
+            }
+        }
+
+        foreach (TeamFog team in Enabled ? _teams : [])
         {
             if (_changedDeposits.HasStartedOver)
             {
@@ -300,7 +324,7 @@ public sealed partial class FogOfWar
         AddMovingSources(team.Team, _sources);
         foreach (SightSource source in _sources)
         {
-            StampCircle(cells, source.Position, source.Range);
+            StampCircle(cells, source);
         }
 
         using (WhileNothingMoves())
@@ -323,12 +347,12 @@ public sealed partial class FogOfWar
             // One that somebody told the Team of in the meantime is no news. An empty one was found, or it would not be here.
             if (team.IsStale(deposit))
             {
-                if (!(deposit.IsDepleted ? IsVisible(viewer, deposit.Position) : IsDepositVisible(viewer, deposit.Id)))
+                if (!SeesPlaceOf(viewer, deposit))
                 {
                     continue;
                 }
 
-                if (!team.HasDiscoveredDeposit(deposit.Id))
+                if (!deposit.IsDepleted && !team.HasDiscoveredDeposit(deposit.Id))
                 {
                     _match.NoteFind(viewer, deposit);
                 }

@@ -270,6 +270,11 @@ public sealed partial class Match
             return;
         }
 
+        if (TryFollowIntoTheWoods(unit, combat, target, shape))
+        {
+            return;
+        }
+
         bool isInRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
         if (!Fog.CanTarget(unit.Side, target) || IsAtPeace(target) || !MayHarm(unit.Id, null, _unitsById.GetValueOrDefault(target)) || (isInRange && IsInPort(unit.Position)))
         {
@@ -327,6 +332,25 @@ public sealed partial class Match
                 combat.Order = CombatOrder.Idle;
             }
         }
+    }
+
+    /// <summary>
+    /// Where woods or rock fields hide what is behind them a target is soon out of sight, and would get away at every corner if its attackers stopped. So
+    /// <paramref name="unit"/> goes on to where it was last seen and fights whom it meets. False when it still sees the target, or can't get there.
+    /// </summary>
+    private bool TryFollowIntoTheWoods(UnitState unit, WeaponState combat, EntityId target, TargetShape shape)
+    {
+        if (!Fog.IsSightBlockedByFills || unit.Neutral != null || Fog.CanTarget(unit.Side, target)
+            || !unit.Mover.TryValidateDestination(this, shape.Center, out Vector3 lastSeen, out Vector3[]? path))
+        {
+            return false;
+        }
+
+        // Its other Orders still come after that.
+        HoldFireForMove(combat);
+        unit.Mover.TryMoveToValidated(this, lastSeen, path, AttackStoppingDistanceOf(combat));
+        BeginAttackMove(unit.Id, lastSeen, AttackStoppingDistanceOf(combat));
+        return true;
     }
 
     private void TickAttackMoving(UnitState unit, WeaponState combat)

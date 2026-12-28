@@ -33,6 +33,8 @@ public sealed class ClearingGroundTests
         Dense = new(60, Amount),
         SecondsToRemove = SecondsEach,
         Returns = FillReturn.GrowsBack,
+        BlocksSight = true,
+        SightDepth = 4f,
     };
 
     private static readonly DepositGrowthRecord _growth = new()
@@ -45,16 +47,19 @@ public sealed class ClearingGroundTests
         SteadySeconds = 20f,
     };
 
-    /// <summary>Four Workers before a wood 6 deep: nobody stands about, nobody joins another while there is a piece for each, and what lies outside the area stays.</summary>
-    [Fact]
-    public void WorkersShareAnAreaAndClearItInwards()
+    /// <summary>Four Workers before a wood 6 deep: nobody stands about, nobody joins another while there is a piece for each, and what lies outside the area stays. In the Fog they go on as they see further in.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WorkersShareAnAreaAndClearItInwards(bool fogOfWar)
     {
-        Match match = NewMatch();
+        Match match = NewMatch(fogOfWar: fogOfWar);
         EntityId[] wood = Wood(match, columns: 6, rows: 6, new Vector3(-7.5f, 0f, -3.5f));
         EntityId[] workers = [.. Enumerable.Range(0, 4).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-6f + (3f * i), 0f, -8f)))];
         ClearArea area = new(new Vector3(0f, 0f, 1f), 6f, 6.1f, 0);
         EntityId[] meant = [.. wood.Where(id => area.Contains(match.GetDeposit(id).Position))];
         Assert.InRange(meant.Length, 12, wood.Length - 12);
+        TestMatches.RunTicks(match, 1);
 
         Assert.True(Clear(match, area, workers).Succeeded);
         int crowded = 0;

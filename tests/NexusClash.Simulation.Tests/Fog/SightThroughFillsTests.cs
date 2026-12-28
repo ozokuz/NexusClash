@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Heroes;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Factions;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Fog;
+
+/// <summary>What woods and rock fields hide (<see cref="FillRecord.BlocksSight"/>), and from whom.</summary>
+public sealed class SightThroughFillsTests
+{
+    private const SideId Cyan = SideId.Cyan;
+    private const int Amount = 25;
+
+    private static readonly FillRecord _hedge = new()
+    {
+        Id = new DefinitionId("hedge"),
+        Good = ShippedGoods.Ore,
+        FootprintCells = 3,
+        Light = new(30, Amount),
+        Medium = new(45, Amount),
+        Dense = new(60, Amount),
+        SecondsToRemove = 5f,
+        Returns = FillReturn.Never,
+        BlocksSight = true,
+        SightDepth = 4f,
+    };
+
+    private static readonly Vector3 _before = new(-0.5f, 0f, 0.5f);
+    private static readonly Vector3 _behind = new(7.5f, 0f, 0.5f);
+
+    /// <summary>A wall of pieces 3 m thick hides nothing yet, one of 6 m all that is behind it. A fill that doesn't say so blocks no sight.</summary>
+    [Theory]
+    [InlineData(1, true, true)]
+    [InlineData(2, true, false)]
+    [InlineData(2, false, true)]
+    public void OneSeesAFewMetresIntoAWoodAndNothingBehindIt(int columns, bool blocksSight, bool isSeen)
+    {
+        Match match = NewMatch(_hedge with { BlocksSight = blocksSight });
+        EntityId[] wood = Wall(match, columns);
+        match.SpawnUnit(Cyan, TestMatches.Worker, _before);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _behind);
+
+        TestMatches.RunTicks(match, 1);
+
+        Assert.Equal(isSeen, match.Fog.IsVisibleTo(Cyan, enemy));
+        Assert.Equal(isSeen, match.Fog.CanTarget(Cyan, enemy));
+        Assert.Equal(isSeen, match.Fog.CellAt(Cyan, _behind) == VisibilityState.Visible);
+        Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(Cyan, new Vector3(3.5f, 0f, 0.5f)));
+        Assert.Equal(isSeen, match.Fog.CellAt(Cyan, new Vector3(4.5f, 0f, 0.5f)) == VisibilityState.Visible);
+        Assert.True(match.Fog.IsDepositVisible(Cyan, wood[^5]));
+    }
+
+    [Fact]
+    public void FromHigherGroundOneLooksOverAWood()
+    {
+        var terrain = MapTerrain.CreateFlat(32, 32);
+        for (int z = 0; z < terrain.CellsZ; z++)
+        {
+            for (int x = 24; x < terrain.CellsX; x++)
+            {
+                terrain.SetLevel(terrain.Index(x, z), 1);
+            }
+        }
+
+        GeneratedMap map = new(TestMapSettings.Default, 1, 0, terrain, new Vector3(-12f, 0f, -12f), new Vector3(12f, MapTerrain.LevelHeight, 12f), []);
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = true }, Definitions(_hedge), TestMaps.Pathfinder(terrain));
+        Wall(match, columns: 2);
+        EntityId below = match.SpawnUnit(Cyan, TestMatches.Worker, _before);
+        EntityId above = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(8.5f, MapTerrain.LevelHeight, 0.5f));
+
+        TestMatches.RunTicks(match, 1);
+
+        Assert.True(match.Fog.IsVisibleTo(SideId.Orange, below));
+        Assert.False(match.Fog.IsVisibleTo(Cyan, above));
+    }
+
+    [Fact]
+    public void FellingAWayOpensTheViewAtOnceAndAPieceThatComesBackClosesIt()
+    {
+        Match match = NewMatch(_hedge);
+        EntityId[] wood = Wall(match, columns: 2);
+        EntityId[] way = [.. wood.Where(id => MathF.Abs(match.GetDeposit(id).Position.Z - 0.5f) < 1f)];
+        match.SpawnUnit(Cyan, TestMatches.Worker, _before);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _behind);
+        TestMatches.RunTicks(match, 2);
+        Assert.False(match.Fog.IsVisibleTo(Cyan, enemy));
+
+        Assert.All(way, id => match.ExtractFromDeposit(id, Amount));
+        TestMatches.RunTicks(match, 1);
+        Assert.True(match.Fog.IsVisibleTo(Cyan, enemy));
+        Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(Cyan, _behind));
+
+        Assert.All(way, id => match.GetDeposit(id).Refill(Amount));
+        TestMatches.RunTicks(match, 1);
+        Assert.False(match.Fog.IsVisibleTo(Cyan, enemy));
+        Assert.Equal(VisibilityState.Explored, match.Fog.CellAt(Cyan, _behind));
+    }
+
+    /// <summary>The dragon crosses a closed wood and looks down on it, and lands beside the trees she was sent into. A charge with a lance is a leap as well, but keeps to the ground.</summary>
+    [Fact]
+    public void WhoeverIsInTheAirPassesOverAWoodAndSeesOverIt()
+    {
+        Match match = InTheTrees(ShippedCinderhoard.Id, ShippedHeroes.Vexarra, out UnitState dragon);
+        match.SpawnUnit(Cyan, TestMatches.Worker, new Vector3(9.5f, 0f, 17.5f));
+        EntityId hidden = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(8.5f, 0f, 0.5f));
+        TestMatches.RunTicks(match, 1);
+        Assert.False(match.Fog.IsVisibleTo(Cyan, hidden));
+        TestHeroes.MustCast(match, dragon.Id, AbilitySlot.SecondCombat, new Vector3(5.4f, 0f, 9.5f));
+        bool sawOver = false;
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            sawOver |= dragon.IsAloft && dragon.Position.X < 6f && match.Fog.IsVisibleTo(Cyan, hidden);
+            return !dragon.Forced.IsLeap;
+        }, 5f));
+        Assert.True(sawOver);
+        Assert.InRange(dragon.Position.X, 6f, 8f);
+
+        match = InTheTrees(ShippedCombhold.Id, ShippedHeroes.Bumble, out UnitState knight);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(-1.5f, 0f, 5.5f));
+        hidden = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(7.5f, 0f, 2.5f));
+        TestMatches.RunTicks(match, 1);
+        TestHeroes.MustCast(match, knight.Id, AbilitySlot.FirstCombat, target: enemy);
+        Assert.True(knight.Forced.IsLeap);
+        Assert.False(knight.IsAloft);
+        Assert.False(match.Fog.IsVisibleTo(Cyan, hidden));
+    }
+
+    /// <summary>A fighter whose target slips behind the trees goes on to where it saw it last, and fights it there.</summary>
+    [Fact]
+    public void AnAttackerFollowsATargetThatGoesOutOfSightBehindTrees()
+    {
+        Match match = NewMatch(_hedge);
+        for (int z = -4; z <= 13; z += 3)
+        {
+            match.AddFill(_hedge.Id, new Vector3(1.5f, 0f, z + 0.5f), FillDensity.Dense);
+            match.AddFill(_hedge.Id, new Vector3(4.5f, 0f, z + 0.5f), FillDensity.Dense);
+        }
+
+        EntityId fighter = TestCaster.Shooter(match, Cyan, new Vector3(-7.5f, 0f, -7.5f));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Runner, new Vector3(3.5f, 0f, -8.5f));
+        TestMatches.RunTicks(match, 1);
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [fighter], target).Succeeded);
+        Assert.True(TestOrders.Move(match, SideId.Orange, [target], new Vector3(8.5f, 0f, -0.5f)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !match.Fog.CanTarget(Cyan, target), 5f));
+        int hp = match.GetUnit(target).Hp;
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(target).Hp < hp, 15f), $"The fighter is at {match.GetUnit(fighter).Position}, {match.GetUnit(fighter).Weapon!.Order}, its target at {match.GetUnit(target).Position}.");
+    }
+
+    /// <summary>
+    /// Scouts of one Side walk the ways while trees fall and come back all over the Map, most of them where nobody looks. A LAN Guest works its fog out from its views alone.
+    /// </summary>
+    [Fact]
+    public void AGuestsFogInTheWoodsIsThatOfTheHost()
+    {
+        DefinitionId clankers = new("clankers");
+        Match match = StandardMatches.Create(11, MatchFormat.OneVsOne, [clankers, clankers], catalogue: FilledMaps.Definitions);
+        IReadOnlyList<Vector3> way = match.Map!.Fill!.Ways[0].Points;
+        EntityId[] scouts = [.. Enumerable.Range(0, 6).Select(i => match.SpawnUnit(Cyan, TestMatches.CombatRobot, way[(way.Count - 1) * i / 6]))];
+        DepositState[] trees = [.. match.Deposits.Where(tree => tree.Fill != null)];
+        ViewFog guest = ViewFogTests.ForGuest(match, Cyan);
+        MatchRandom random = new(3);
+        for (int tick = 0; tick < 600; tick++)
+        {
+            if (tick % 200 == 0)
+            {
+                TestOrders.Move(match, scouts, tick % 400 == 0 ? way[^3] : way[2]);
+            }
+
+            Vector3 near = match.GetUnit(scouts[tick % scouts.Length]).Position;
+            DepositState tree = tick % 3 == 0 ? trees[random.Next(0, trees.Length)] : trees.Where(each => Vector3.Distance(each.Position, near) < 14f).ElementAtOrDefault(random.Next(0, 12)) ?? trees[0];
+            if (!tree.IsDepleted)
+            {
+                match.ExtractFromDeposit(tree.Id, tree.MaxYield);
+            }
+            else if (tick >= 300)
+            {
+                tree.Refill(tree.MaxYield);
+            }
+
+            if (tick < 300)
+            {
+                TestMatches.RunTicks(match, 1);
+            }
+            else
+            {
+                // No Keyframe holds trees that a test puts back by hand.
+                match.Step();
+            }
+
+            ViewFogTests.AssertSameFog(match, guest, Cyan);
+        }
+    }
+
+    /// <summary>Two walls of trees from edge to edge of the Map, and a Hero before them.</summary>
+    private static Match InTheTrees(DefinitionId faction, DefinitionId hero, out UnitState unit)
+    {
+        Match match = TestHeroes.Match(faction, fogOfWar: true, definitions: FilledMaps.Definitions);
+        for (int z = -31; z <= 29; z += 3)
+        {
+            match.AddFill(new DefinitionId("trees"), new Vector3(1.5f, 0f, z + 0.5f), FillDensity.Dense);
+            match.AddFill(new DefinitionId("trees"), new Vector3(4.5f, 0f, z + 0.5f), FillDensity.Dense);
+        }
+
+        unit = match.GetUnit(match.SpawnUnit(Cyan, hero, new Vector3(-1.5f, 0f, 0.5f)));
+        TestMatches.RunTicks(match, 1);
+        return match;
+    }
+
+    /// <summary>Columns of pieces from x = 0 on, from edge to edge.</summary>
+    private static EntityId[] Wall(Match match, int columns) =>
+        [.. from x in Enumerable.Range(0, columns) from z in Enumerable.Range(0, 10) select match.AddFill(_hedge.Id, new Vector3(1.5f + (3f * x), 0f, -11.5f + (3f * z) - 3f), FillDensity.Dense)];
+
+    private static MatchDefinitions Definitions(FillRecord fill) => TestMatches.Definitions().With(environments: [TestMatches.Forest with { Fills = [fill] }]);
+
+    private static Match NewMatch(FillRecord fill) => TestMatches.OnFlatGround(fogOfWar: true, definitions: Definitions(fill));
+}

@@ -47,7 +47,7 @@ public sealed record FillRecord
     /// <summary>True when nobody sees through a closed part of it.</summary>
     public bool BlocksSight { get; init; }
 
-    /// <summary>How far a Unit sees into one that <see cref="BlocksSight"/>, in metres.</summary>
+    /// <summary>How many metres of pieces a line of sight goes through before it ends, when it <see cref="BlocksSight"/>. Gaps between them don't count.</summary>
     public float SightDepth { get; init; }
 
     /// <summary>The ground a piece covers, X by Z in metres.</summary>

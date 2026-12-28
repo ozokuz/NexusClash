@@ -121,8 +121,7 @@ public sealed class CorvinaViewTests
         Match match = TestHeroes.Match(ShippedBlackquill.Id, fogOfWar: true);
         EntityId corvina = BlackquillStage.Unit(match, ShippedHeroes.Corvina, 0f);
         EntityId enemy = BlackquillStage.Unit(match, TestMatches.Worker, 15f, 0f, SideId.Orange);
-        MatchStartSettings settings = match.Settings;
-        ViewFog guest = new(settings.Format, SideId.Cyan, settings.MapSize, settings.Map?.Terrain, match.Definitions);
+        ViewFog guest = new(match.Settings, SideId.Cyan, match.Definitions);
         BlackquillStage.Seconds(match, 0.1f);
         Assert.DoesNotContain(Told(match, _cyan).View.Units, unit => unit.Id == enemy);
         guest.Update(Told(match, _cyan).View);

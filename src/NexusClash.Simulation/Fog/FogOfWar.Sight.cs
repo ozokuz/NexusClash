@@ -24,6 +24,9 @@ public sealed partial class FogOfWar
         return AnySourceSees(viewer, position, default);
     }
 
+    /// <summary>As <see cref="IsVisible"/>, for something in the air at <paramref name="position"/>: no wood hides it.</summary>
+    private bool IsVisibleAloft(SideId viewer, Vector3 position) => !Enabled || AnySourceSees(viewer, position, default, isAloft: true);
+
     /// <summary>
     /// True when <paramref name="viewer"/>'s Team sees Unit or building <paramref name="target"/>
     /// now: its own Team's always, an enemy when a timed reveal shows it or a sight source reaches
@@ -55,7 +58,7 @@ public sealed partial class FogOfWar
         }
         else if (_match.FlyingBalloon(target) is Links.GoodsLink balloon)
         {
-            return !Enabled || AreAllies(balloon.Side, viewer) || IsVisible(viewer, _match.PlaceOf(balloon));
+            return !Enabled || AreAllies(balloon.Side, viewer) || IsVisibleAloft(viewer, _match.PlaceOf(balloon));
         }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
@@ -82,13 +85,11 @@ public sealed partial class FogOfWar
             return true;
         }
 
-        return AnySourceSees(viewer, center, half, body);
+        return AnySourceSees(viewer, center, half, body, body?.IsAloft == true);
     }
 
     /// <summary>True when <paramref name="unit"/> itself has <paramref name="building"/> in sight, whoever else sees it, with Fog of war or without.</summary>
-    internal bool IsInSightOf(UnitState unit, BuildingState building) =>
-        WithinRange(new SightSource(unit.Position, 0f), ClampToRect(unit.Position, building.Position, building.Footprint * 0.5f), SightRangeOf(unit))
-        && HasLineOfSight(unit.Position, building.Position);
+    internal bool IsInSightOf(UnitState unit, BuildingState building) => Sees(SourceOf(unit), building.Position, building.Footprint * 0.5f, body: null, isAloft: false);
 
     /// <summary>True when <paramref name="viewer"/>'s Team sees Deposit <paramref name="deposit"/> now (any part of its footprint).</summary>
     public bool IsDepositVisible(SideId viewer, EntityId deposit)
@@ -98,14 +99,21 @@ public sealed partial class FogOfWar
             return false;
         }
 
-        if (!Enabled)
+        return !Enabled || SeesPlaceOf(viewer, state);
+    }
+
+    /// <summary>
+    /// True when <paramref name="viewer"/>'s Team sees that <paramref name="deposit"/> stands, or that its place is empty. A piece of a fill that hides what is behind
+    /// it is seen when the last <see cref="Refresh"/> showed any of its ground: then whatever hides something from a Team is known to it.
+    /// </summary>
+    internal bool SeesPlaceOf(SideId viewer, DepositState deposit)
+    {
+        if (Enabled && _fills != null && viewer != SideId.Neutral && deposit.Fill is { BlocksSight: true } fill)
         {
-            return true;
+            return _fills.IsAnySeen(TeamOf(viewer).MutableCells, deposit.Position, fill) || _match.IsSeenByGuests(viewer, deposit.Position);
         }
 
-        Vector3 center = state.Position;
-        Vector2 half = state.Footprint * 0.5f;
-        return AnySourceSees(viewer, center, half);
+        return deposit.IsDepleted ? IsVisible(viewer, deposit.Position) : !Enabled || AnySourceSees(viewer, deposit.Position, deposit.Footprint * 0.5f);
     }
 
     /// <summary>
@@ -160,7 +168,7 @@ public sealed partial class FogOfWar
     }
 
     /// <summary>True when <paramref name="viewer"/>'s Team sees the edge of <paramref name="body"/>, or without one of the rectangle <paramref name="half"/> to each side of <paramref name="center"/>.</summary>
-    private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null)
+    private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null, bool isAloft = false)
     {
         if (_match.IsSeenByGuests(viewer, center))
         {
@@ -172,7 +180,7 @@ public sealed partial class FogOfWar
         {
             foreach (SightSource source in sources)
             {
-                if (Sees(source, center, half, body))
+                if (Sees(source, center, half, body, isAloft))
                 {
                     return true;
                 }
@@ -184,7 +192,7 @@ public sealed partial class FogOfWar
         _index.Find(center, body == null ? half : new Vector2(body.CollisionRadius), _nearSources);
         foreach (int near in _nearSources)
         {
-            if (Sees(sources[near], center, half, body))
+            if (Sees(sources[near], center, half, body, isAloft))
             {
                 return true;
             }
@@ -193,8 +201,11 @@ public sealed partial class FogOfWar
         return false;
     }
 
-    private bool Sees(SightSource source, Vector3 center, Vector2 half, UnitState? body) =>
-        WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp);
+    private bool Sees(SightSource source, Vector3 center, Vector2 half, UnitState? body, bool isAloft)
+    {
+        Vector3 edge = body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half);
+        return WithinRange(source, edge, source.Range) && HasLineOfSight(source, center) && (isAloft || !IsBehindFill(source, center, edge));
+    }
 
     /// <summary>
     /// Until the result is disposed, what a Team sees with is gathered once for all sight questions about it in a row. Nothing may
@@ -254,7 +265,7 @@ public sealed partial class FogOfWar
         {
             if (unit.IsAlive && _match.TeamOf(unit.Side) == team)
             {
-                sources.Add(new SightSource(unit.Position, SightRangeOf(unit)));
+                sources.Add(SourceOf(unit));
             }
         }
 
@@ -280,19 +291,48 @@ public sealed partial class FogOfWar
     private int LevelsUpOf(BuildingState building) =>
         _match.WatchRangeOf(building) == null ? 0 : _match.Definitions.GetBuilding(building.Definition).Watch!.LevelsUp;
 
+    private SightSource SourceOf(UnitState unit) => new(unit.Position, SightRangeOf(unit), IsAloft: unit.IsAloft);
+
     private SightSource SourceOf(BuildingState building) => new(building.Position, SightRangeOf(building), LevelsUpOf(building));
 
     /// <summary>True when <paramref name="building"/> itself has <paramref name="unit"/> in sight, whoever else sees it, with Fog of war or without.</summary>
-    internal bool IsInSightOf(BuildingState building, UnitState unit)
-    {
-        SightSource source = SourceOf(building);
-        return WithinRange(source, unit.ClosestEdgePoint(source.Position), source.Range) && HasLineOfSight(source.Position, unit.Position, source.LevelsUp);
-    }
+    internal bool IsInSightOf(BuildingState building, UnitState unit) => Sees(SourceOf(building), unit.Position, default, unit, unit.IsAloft);
 
-    private bool HasLineOfSight(Vector3 eyes, Vector3 target, int levelsUp = 0)
+    private bool HasLineOfSight(SightSource source, Vector3 target)
     {
         MapTerrain? terrain = _match.Map?.Terrain;
-        return (terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (levelsUp * MapTerrain.LevelHeight), target)) && !IsBehindCover(eyes, target);
+        Vector3 eyes = source.Position;
+        return (terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (source.LevelsUp * MapTerrain.LevelHeight), target)) && !IsBehindCover(eyes, target);
+    }
+
+    /// <summary>True when woods or rock fields hide both the middle of something and the <paramref name="edge"/> nearest to the eyes: a large building shows as soon as either does.</summary>
+    private bool IsBehindFill(SightSource source, Vector3 center, Vector3 edge)
+    {
+        if (_fills == null)
+        {
+            return false;
+        }
+
+        FillShade shade = ShadeFrom(source);
+        (int x, int z) = _fills.CellOf(edge);
+        if (!shade.Hides(x, z))
+        {
+            return false;
+        }
+
+        (x, z) = _fills.CellOf(center);
+        return shade.Hides(x, z);
+    }
+
+    private FillShade ShadeFrom(SightSource source)
+    {
+        if (_fills == null || source.IsAloft)
+        {
+            return default;
+        }
+
+        TakeChangedDeposits();
+        return _fills.From(source.Position, source.Range, source.LevelsUp);
     }
 
     /// <summary>True when the Cover of a Glade stands between them. No height helps: it is closed from above as well.</summary>
@@ -340,6 +380,10 @@ public sealed partial class FogOfWar
             fingerprint = (fingerprint ^ (uint)LevelsUpOf(building)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.X)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.Z)) * prime;
+            if (_fills != null)
+            {
+                fingerprint = (fingerprint ^ (uint)ShadeFrom(SourceOf(building)).Number) * prime;
+            }
         }
 
         if (!_buildingSight.TryGetValue(team.Team, out BuildingSightCache? cache))
@@ -381,7 +425,7 @@ public sealed partial class FogOfWar
         {
             if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
             {
-                StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
+                StampCircle(_scratch, SourceOf(building));
             }
         }
 
@@ -397,6 +441,6 @@ public sealed partial class FogOfWar
         return [.. visible];
     }
 
-    private void StampCircle(VisibilityState[] grid, Vector3 center, float radius, int levelsUp = 0) =>
-        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius, levelsUp, _match.CoverScreens);
+    private void StampCircle(VisibilityState[] grid, SightSource source) =>
+        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, source.Position, source.Range, source.LevelsUp, _match.CoverScreens, ShadeFrom(source));
 }

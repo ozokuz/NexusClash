@@ -203,7 +203,7 @@ public static partial class Observer
                 continue;
             }
 
-            if (fog.IsDepositVisible(side.Value, deposit.Id) || (deposit.IsDepleted && teamFog!.HasDiscoveredDeposit(deposit.Id) && fog.IsVisible(side.Value, deposit.Position)))
+            if ((!deposit.IsDepleted || teamFog!.HasDiscoveredDeposit(deposit.Id)) && fog.SeesPlaceOf(side.Value, deposit))
             {
                 deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty));
             }

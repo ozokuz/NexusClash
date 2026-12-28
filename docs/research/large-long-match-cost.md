@@ -576,3 +576,18 @@ Side in Short Combat. Each number is the mean of 5 s of play at 30 snapshots a s
 | Encoding one snapshot for a Guest (before: a whole one, by the new code) | 0.26 ms | 0.08 ms |
 
 Without any Deposits the same Guest takes 565 KiB, so they cost some 16 KiB a second, nearly all of it for trees that come into sight and leave it. The rest are the Units.
+
+## What sight costs in a wood (#288)
+
+Measured on 28 December 2026 on titan with simulation version 163: the largest Map (192 x 192 m), 60 % of it woods, seed 12, Release. Each number is the median of three runs of `tools/profile_sim.py`, in ms a tick, before and
+after woods hid what is behind them. `woods_marching` has 100 fighters of each Side on the move.
+
+| Scenario | Fog | Fog in the slowest 5 % | View | Tick, mean |
+| --- | --- | --- | --- | --- |
+| `woods_idle` | 0.22 → 0.28 | 0.78 → 0.86 | 0.27 → 0.25 | 0.44 → 0.51 |
+| `woods_gathering` | 0.15 → 0.19 | 0.18 → 0.52 | 0.19 → 0.14 | 0.97 → 1.01 |
+| `woods_clearing` | 0.16 → 0.20 | 0.19 → 0.33 | 0.19 → 0.14 | 0.95 → 1.00 |
+| `woods_marching` | 0.46 → 0.52 | 0.48 → 0.54 | 0.32 → 0.21 | 1.10 → 1.17 |
+
+It costs 0.04 to 0.06 a tick, less than the 0.38 to 0.97 fog takes in the largest Long matches. What one sees from a cell is kept until a piece one sees from there falls or comes back, so nobody's sight is worked out
+again for a tree elsewhere. The slowest ticks are those in which a tree falls beside a building, as the sight of all buildings of that Team is then laid anew.

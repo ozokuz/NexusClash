@@ -156,7 +156,16 @@ The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good 
 
 `uv run tools/measure_fill_drawing.py` measures a dense fill, and `res://Tools/fill_pictures.tscn` saves pictures of it.
 
-Nothing reads **BlocksSight** and **SightDepth** yet.
+### What it hides
+
+Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.cs`). It ends once **SightDepth** metres of it have gone through pieces. Gaps don't count, so a thin wood hides less and a felled way opens the view at once.
+
+- Whoever stands on higher ground than a piece looks over it, and so does a manned Watchtower over a wood on its own level.
+- Whoever is in the air (`UnitState.IsAloft`: Take Wing, Eject!, Grapple) sees over all of it, and is seen over it. So are balloons.
+- A Team knows every piece that hides something from it. That is how a Guest works out the same fog from its own view as the Host.
+- An attacker whose target gets away behind trees goes on to where it was last seen, fighting whom it meets. Without a fill that blocks sight it stops, as before.
+
+A piece that grows up again hides from the moment it stands there.
 
 ### How the generator lays it
 

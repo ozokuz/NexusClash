@@ -260,7 +260,7 @@ public sealed class ForcedMoveTests
 
         Assert.Equal(OrderRejection.AbilityNotReady, TestHeroes.Cast(match, hero.Id, AbilitySlot.SecondCombat).Rejection);
         Assert.Equal(OrderRejection.NothingToAffect, TestHeroes.Cast(match, enemy.Id, AbilitySlot.SecondCombat).Rejection);
-        Assert.Equal(UnitConditionFlags.Leaping, Observer.Observe(match, Viewer.Of(SideId.Orange)).Units.Single(unit => unit.Id == hero.Id).Conditions);
+        Assert.Equal(UnitConditionFlags.Leaping | UnitConditionFlags.Aloft, Observer.Observe(match, Viewer.Of(SideId.Orange)).Units.Single(unit => unit.Id == hero.Id).Conditions);
         AwaitEnd(match, hero);
         Assert.InRange(FlatDistance(hero.Position, new Vector3(0f, 0f, 10f)), 0f, 0.05f);
     }

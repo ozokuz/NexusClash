@@ -82,8 +82,7 @@ public sealed class ViewFogTests
         AssertSameFog(match, guest, SideId.Cyan);
     }
 
-    internal static ViewFog ForGuest(Match match, SideId side) =>
-        new(match.Settings.Format, side, match.Map?.Size ?? match.Settings.MapSize, match.Map?.Terrain, match.Definitions);
+    internal static ViewFog ForGuest(Match match, SideId side) => new(match.Settings, side, match.Definitions);
 
     /// <summary>The view as the wire carries it: without the Host's fog.</summary>
     private static MatchView Unfogged(MatchView view) => view with { Fog = null };

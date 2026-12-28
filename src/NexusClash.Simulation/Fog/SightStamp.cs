@@ -17,9 +17,9 @@ internal static class SightStamp
         SimMath.Max(8, (int)SimMath.Round(size.Y / FogOfWar.CellSize)),
         new Vector2(-size.X * 0.5f, -size.Y * 0.5f));
 
-    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill, from <paramref name="levelsUp"/> levels above the ground there, and the Cover of a Glade in <paramref name="screens"/> every way.</summary>
+    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill, from <paramref name="levelsUp"/> levels above the ground there, the Cover of a Glade in <paramref name="screens"/> every way, and woods as <paramref name="shade"/> says.</summary>
     public static void StampCircle(VisibilityState[] grid, int width, int height, Vector2 origin, MapTerrain? terrain, Vector3 center, float radius, int levelsUp = 0,
-        List<CoverScreen>? screens = null)
+        List<CoverScreen>? screens = null, FillShade shade = default)
     {
         if (radius <= 0f)
         {
@@ -68,6 +68,11 @@ internal static class SightStamp
                 float cellX = origin.X + (x + 0.5f) * FogOfWar.CellSize;
                 float dx = cellX - center.X;
                 if (dx * dx + dzSquared > radiusSquared)
+                {
+                    continue;
+                }
+
+                if (shade.Hides(x, z))
                 {
                     continue;
                 }

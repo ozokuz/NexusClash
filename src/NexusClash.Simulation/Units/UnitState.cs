@@ -225,6 +225,9 @@ public sealed class UnitState
     /// <summary>What moves it against its own way now.</summary>
     public ForcedMove Forced { get; } = new();
 
+    /// <summary>True while it is up in the air, over woods and rock fields. A charge at an enemy (<see cref="FlyAtUnit"/>) is a leap too, but keeps to the ground.</summary>
+    public bool IsAloft => Forced.IsLeap && Hero is not { FlightTarget.IsNone: false };
+
     /// <summary>False while it is stunned, flat or in the middle of a leap: it can't walk, attack, work or cast.</summary>
     public bool CanAct => !Conditions.IsStunned && !Forced.IsLeap && !IsFlat;
 

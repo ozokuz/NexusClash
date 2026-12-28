@@ -21,23 +21,37 @@ public sealed class ViewFog
     private readonly MapTerrain? _terrain;
     private readonly MatchDefinitions _definitions;
     private readonly TeamFog _fog;
+
+    /// <summary>What woods hide as far as the Team knows them: a piece it never saw stands as the Map had it, and one nobody sees hides nothing.</summary>
+    private readonly FillSight? _fills;
+    private readonly ValueList<FillRecord> _fillRecords;
     private ValueList<DepositView>? _deposits;
 
     /// <summary>The Cover of the Glades in the last view.</summary>
     private List<Glades.CoverScreen> _screens = [];
 
-    /// <param name="format">The match's format, which says who is on <paramref name="side"/>'s Team.</param>
+    /// <param name="settings">What the match started from: its format, its Map, whose cliffs and woods block sight, and its Environment.</param>
     /// <param name="side">The viewer's Side.</param>
-    /// <param name="mapSize">The Map's size in metres, X by Z (the match's Map size).</param>
-    /// <param name="terrain">The Map's ground, whose cliffs block sight uphill; null on flat ground.</param>
     /// <param name="definitions">The match's definitions, which give each Unit's and building's sight.</param>
-    public ViewFog(MatchFormat format, SideId side, Vector2 mapSize, MapTerrain? terrain, MatchDefinitions definitions)
+    public ViewFog(MatchStartSettings settings, SideId side, MatchDefinitions definitions)
     {
+        System.ArgumentNullException.ThrowIfNull(settings);
         System.ArgumentNullException.ThrowIfNull(definitions);
-        _terrain = terrain;
+        GeneratedMap? map = settings.Map;
+        _terrain = map?.Terrain;
         _definitions = definitions;
-        (Width, Height, Origin) = SightStamp.GridFor(mapSize);
-        _fog = new TeamFog(MatchFormats.TeamOf(format, side), MatchFormats.AlliesOf(format, side), Width * Height);
+        (Width, Height, Origin) = SightStamp.GridFor(map?.Size ?? settings.MapSize);
+        _fillRecords = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id).Fills;
+        _fills = FillSight.For(Origin, Width, Height, _terrain, _fillRecords);
+        if (map?.Fill is GeneratedFill laid && FillOf(laid.Fill) is FillRecord fill)
+        {
+            foreach (Vector3 piece in laid.Pieces)
+            {
+                _fills?.Set(piece, fill, stands: true);
+            }
+        }
+
+        _fog = new TeamFog(MatchFormats.TeamOf(settings.Format, side), MatchFormats.AlliesOf(settings.Format, side), Width * Height);
     }
 
     /// <summary>Cells across the Map (X).</summary>
@@ -76,6 +90,8 @@ public sealed class ViewFog
             }
         }
 
+        TakeDeposits(view);
+
         // A Watchtower's own range comes with its view; the rest is as short as the Weather makes it.
         _screens = view.Glades is GladesView glades ? [.. glades.All.Select(glade => glade.Screen())] : [];
         float clear = (view.Weather?.SightPercent ?? 100) / 100f;
@@ -96,7 +112,7 @@ public sealed class ViewFog
             if (IsOnTeam(view, unit.Side))
             {
                 float range = _definitions.GetUnit(unit.Definition).SightRange * clear;
-                Stamp(cells, unit.Position, unit.SightLimit is float limit ? SimMath.Min(range, limit) : range);
+                Stamp(cells, unit.Position, unit.SightLimit is float limit ? SimMath.Min(range, limit) : range, isAloft: unit.Conditions.HasFlag(UnitConditionFlags.Aloft));
             }
         }
 
@@ -105,19 +121,6 @@ public sealed class ViewFog
             if (IsOnTeam(view, area.Side) && _definitions.GetAbility(area.Ability).Effect is DamageStorm { SightRange: > 0f } storm)
             {
                 Stamp(cells, area.Position, storm.SightRange);
-            }
-        }
-
-        // A Guest's view keeps its list while no Deposit changed.
-        if (!ReferenceEquals(view.Deposits, _deposits))
-        {
-            _deposits = view.Deposits;
-            _fog.MutableDiscoveredDeposits.Clear();
-            _fog.MutableLastSeenYields.Clear();
-            foreach (DepositView deposit in view.Deposits)
-            {
-                _fog.MutableDiscoveredDeposits.Add(deposit.Id);
-                _fog.MutableLastSeenYields[deposit.Id] = TeamFog.MemoryOf(deposit.Yield, deposit.StandsEmpty);
             }
         }
 
@@ -136,8 +139,43 @@ public sealed class ViewFog
         return _fog;
     }
 
-    private void Stamp(VisibilityState[] cells, Vector3 center, float range, int levelsUp = 0) =>
-        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range, levelsUp, _screens);
+    private void Stamp(VisibilityState[] cells, Vector3 center, float range, int levelsUp = 0, bool isAloft = false) =>
+        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range, levelsUp, _screens, _fills == null || isAloft ? default : _fills.From(center, range, levelsUp));
+
+    /// <summary>Takes in the Deposits the Team knows. A Guest's view keeps its list while none of them changed.</summary>
+    private void TakeDeposits(MatchView view)
+    {
+        if (ReferenceEquals(view.Deposits, _deposits))
+        {
+            return;
+        }
+
+        _deposits = view.Deposits;
+        _fog.MutableDiscoveredDeposits.Clear();
+        _fog.MutableLastSeenYields.Clear();
+        foreach (DepositView deposit in view.Deposits)
+        {
+            _fog.MutableDiscoveredDeposits.Add(deposit.Id);
+            _fog.MutableLastSeenYields[deposit.Id] = TeamFog.MemoryOf(deposit.Yield, deposit.StandsEmpty);
+            if (_fills != null && FillOf(deposit.Fill) is FillRecord fill)
+            {
+                _fills.Set(deposit.Position, fill, !deposit.IsDepleted);
+            }
+        }
+    }
+
+    private FillRecord? FillOf(DefinitionId? id)
+    {
+        foreach (FillRecord fill in _fillRecords)
+        {
+            if (fill.Id == id)
+            {
+                return fill;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Whether <paramref name="side"/> is on the Team now. One the view doesn't list is on the Team it started on.</summary>
     private bool IsOnTeam(MatchView view, SideId side) => view.SideOf(side) is SideView listed ? listed.Team == _fog.Team : _fog.Sides.Contains(side);

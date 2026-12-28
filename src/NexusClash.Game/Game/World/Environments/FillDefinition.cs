@@ -59,7 +59,7 @@ public sealed partial class FillDefinition : Resource
     /// <summary>True when nobody sees through a closed part of it.</summary>
     [Export] public bool BlocksSight { get; set; }
 
-    /// <summary>How far a Unit sees into it then, in metres.</summary>
+    /// <summary>How many metres of pieces a Unit sees through then. Gaps between them don't count.</summary>
     [Export] public float SightDepth { get; set; }
 
     /// <summary>The width and depth of a piece, in metres.</summary>

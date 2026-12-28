@@ -55,8 +55,7 @@ public sealed class AmberlynViewTests
         Match match = TestHeroes.Match(ShippedCombhold.Id, fogOfWar: true);
         EntityId queen = CombholdStage.Unit(match, ShippedHeroes.Amberlyn, 0f);
         EntityId enemy = CombholdStage.Unit(match, TestMatches.Worker, 8f, 0f, SideId.Orange);
-        MatchStartSettings settings = match.Settings;
-        ViewFog guest = new(settings.Format, SideId.Orange, settings.MapSize, settings.Map?.Terrain, match.Definitions);
+        ViewFog guest = new(match.Settings, SideId.Orange, match.Definitions);
         TestMatches.RunTicks(match, 1);
         MatchView before = Told(match, SideId.Orange);
         Assert.Contains(before.Units, unit => unit.Id == queen);

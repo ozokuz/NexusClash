@@ -80,13 +80,16 @@ public sealed class TeamFog
     /// <summary>What the Team would learn something about if it saw it now. Not state: <see cref="FogOfWar"/> keeps it up.</summary>
     internal StaleDeposits Stale { get; } = new();
 
-    /// <summary>True when seeing <paramref name="deposit"/> as it is now would tell the Team something. An empty one says nothing to who never found it.</summary>
+    /// <summary>
+    /// True when seeing <paramref name="deposit"/> as it is now would tell the Team something. An empty one says nothing to who never found it, except
+    /// that a gap in a wood lets it see on: a LAN Guest has to be told, or it would take that piece to stand.
+    /// </summary>
     internal bool IsStale(DepositState deposit)
     {
         bool isFound = HasDiscoveredDeposit(deposit.Id);
         return isFound
             ? !_lastSeenYields.TryGetValue(deposit.Id, out int seen) || seen != MemoryOf(deposit.RemainingYield, deposit.StandsEmpty) || LastSeenYouthOf(deposit.Id) != deposit.Youth
-            : !deposit.IsDepleted;
+            : !deposit.IsDepleted || deposit.Fill is { BlocksSight: true };
     }
 
     /// <summary>What the last-seen Yields hold for a Deposit: its Yield, or <see cref="StandsEmptyMark"/> for one that holds nothing and stands all the same.</summary>

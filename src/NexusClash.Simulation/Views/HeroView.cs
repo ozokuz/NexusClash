@@ -98,6 +98,9 @@ public enum UnitConditionFlags : ulong
     /// <summary>It stopped for lack of care, not for its battery, and goes on once its Side does better.</summary>
     Seized = 1ul << 33,
 
+    /// <summary>It is in the air above woods and rock fields, and sees over them.</summary>
+    Aloft = 1ul << 34,
+
     /// <summary>It has a post at a building and comes back to it.</summary>
     Posted = 1ul << 41,
 
