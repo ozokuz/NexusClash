@@ -75,8 +75,7 @@ public sealed class BotDecisionTests
         StagedMatch staged = StageScenarios.BotDecisions().Build();
         Match match = staged.Match;
         BuildingState station = match.Buildings.Single(b => b.Side == SideId.Cyan && b.Definition == TestMatches.Station);
-        float range = match.Definitions.Rules.ResourceStationDepositRange;
-        foreach (DepositState deposit in match.Deposits.Where(d => d.Good == ShippedGoods.Wood && Horizontal(d.Position, station.Position) <= range))
+        foreach (DepositState deposit in match.Deposits.Where(d => d.Good == ShippedGoods.Wood && match.IsInStationReach(station.Position, d)))
         {
             match.ExtractFromDeposit(deposit.Id, deposit.RemainingYield);
         }
@@ -93,6 +92,4 @@ public sealed class BotDecisionTests
         Assert.Contains(applied, a => a.Phase == MatchOrderPhase.Bots && a.Order.Kind == MatchOrderKind.Deconstruct && a.Order.Target == station.Id);
         Assert.DoesNotContain(applied, a => a.Order.Kind == MatchOrderKind.Demolish);
     }
-
-    private static float Horizontal(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
 }

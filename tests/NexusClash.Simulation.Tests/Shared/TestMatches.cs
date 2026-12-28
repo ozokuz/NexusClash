@@ -185,7 +185,7 @@ internal static class TestMatches
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)
     {
-        MapGenerationResult result = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped());
+        MapGenerationResult result = TestMaps.Generate(TestMapSettings.Default, seed, OpenCountry.MapRules);
         GeneratedMap map = result.Map!;
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, DepositYieldMultiplier = depositYieldMultiplier, FogOfWar = fogOfWar };
         return new Match(settings, Definitions(), TestMaps.Pathfinder(map.Terrain));

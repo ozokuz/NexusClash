@@ -128,10 +128,10 @@ public sealed class ShippedEnvironmentTests
     private static MapGenerationResult Generate(EnvironmentRecord world, MapSettings map, MatchFormat format, int seed) =>
         MapGenerator.Generate(map, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = format });
 
-    /// <summary>The Raw resources that are missing on <paramref name="map"/>, or much nearer to one Side than to another.</summary>
+    /// <summary>The Raw resources that are missing on <paramref name="map"/>, or much nearer to one Side than to another. Of those a fill takes the place of, <see cref="FillPlacementTests"/> asks the same.</summary>
     private static IEnumerable<string> UnfairOrMissing(EnvironmentRecord world, GeneratedMap map)
     {
-        foreach (RawResourceRules raw in world.RawResources)
+        foreach (RawResourceRules raw in world.RawResources.Where(raw => !world.IsReplaced(raw.Good)))
         {
             float[] nearest = [.. map.Fairness!.Sides.Select(side => side.NearestDeposits.Single(deposit => deposit.Good == raw.Good).Distance)];
             if (!(nearest.Max() - nearest.Min() <= TestMapRules.Shipped().NearestGoodTolerance))

@@ -70,7 +70,7 @@ public sealed class OathReplayTests
     /// <summary>The Swearers on a generated Map with a Stone, their Units beside their HQ and an enemy building they walk to.</summary>
     private static Match NewMatch()
     {
-        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, OpenCountry.MapRules).Map!;
         MatchDefinitions definitions = TestSwearers.AddTo(TestMatches.Definitions());
         definitions = definitions.With(factions:
         [

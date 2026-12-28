@@ -104,7 +104,7 @@ public sealed class ShippedEventsTests
 
     private static Match Create(string id)
     {
-        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions shipped = OpenCountry.Definitions;
         MatchModeRecord mode = shipped.ModeOrDefault(_mode);
         DefinitionId mapEvent = new(id);
         bool isStep = mode.Events!.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent));
@@ -115,7 +115,7 @@ public sealed class ShippedEventsTests
             Stories = isStep ? mode.Events.Stories : [],
         };
         mode = mode with { Events = events, Economy = mode.Economy! with { Buyouts = mode.Economy.Buyouts! with { FinalCallSeconds = 3 }, Shares = mode.Economy.Shares! with { WaitSeconds = TestShares.WaitSeconds } } };
-        MapGenerationRules rules = mode.ApplyTo(TestMapRules.Shipped()) with { Format = MatchFormat.FreeForAllThree };
+        MapGenerationRules rules = mode.ApplyTo(OpenCountry.MapRules) with { Format = MatchFormat.FreeForAllThree };
         MapSettings settings = TestMapSettings.BuiltIn.First(preset => preset.Name == "Highlands").Map;
         GeneratedMap map = _map ??= WithoutFairGround(Enumerable.Range(1, 20).Select(seed => MapGenerator.Generate(settings, seed, rules).Map!).First(each => each.Reserved.Any(place => place.Use == events.ClosedRamp!.Use)), events);
         Match match = new(

@@ -154,7 +154,7 @@ public sealed class MultiSideMapTests
         Assert.Contains(made, each => each[0].Tries > 5); // The first, four more at once, and then some of the next four.
     }
 
-    private static MapGenerationRules Rules(MatchFormat format) => TestMapRules.Shipped() with { Format = format };
+    private static MapGenerationRules Rules(MatchFormat format) => OpenCountry.MapRules with { Format = format };
 
     private static void CheckEveryShape(MatchFormat format)
     {

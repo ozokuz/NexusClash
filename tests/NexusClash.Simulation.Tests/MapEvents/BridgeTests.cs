@@ -89,11 +89,11 @@ public sealed class BridgeTests
 
     private static Match Create()
     {
-        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions shipped = OpenCountry.Definitions;
         MatchModeRecord mode = shipped.ModeOrDefault(_mode);
         mode = mode with { Events = _events with { Grounds = mode.Events!.Grounds, LandingRoom = mode.Events.LandingRoom } };
         shipped = shipped.With(modes: [mode]);
-        MapGenerationRules rules = mode.ApplyTo(TestMapRules.Shipped());
+        MapGenerationRules rules = mode.ApplyTo(OpenCountry.MapRules);
         GeneratedMap map = MapGenerator.Generate(TestMapSettings.BuiltIn.First(preset => preset.Name == "Highlands").Map, 1, rules).Map!;
         Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, map.Seed) { Mode = _mode, Map = map, FogOfWar = true, EventSeed = 5 }, shipped, new DotRecastPathfinder(map.Terrain));
 

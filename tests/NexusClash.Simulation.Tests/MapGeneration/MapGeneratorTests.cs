@@ -11,7 +11,7 @@ public sealed class MapGeneratorTests
 {
     private static MapGenerationResult Generate(MapSettings settings, int seed)
     {
-        return MapGenerator.Generate(settings, seed, TestMapRules.Shipped());
+        return MapGenerator.Generate(settings, seed, OpenCountry.MapRules);
     }
 
     [Fact]

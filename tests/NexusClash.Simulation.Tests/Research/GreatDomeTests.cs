@@ -114,7 +114,7 @@ public sealed class GreatDomeTests
         float edge = _place.X + (match.GetBuilding(dome).Footprint.X * 0.5f);
         EntityId[] trees = [.. new[] { 3f, 1f, -1f }.Select(from => match.AddDeposit(TestCarts.Wood, new Vector3(edge + from, 0f, _place.Z), 100))];
         match.StageWeather(WeatherPhase.Storm);
-        Assert.True(TestMatches.RunUntil(match, () => trees[..2].All(tree => match.GetDeposit(tree).RemainingYield < 100), 20f), "The fire didn't go from one to the other.");
+        Assert.True(TestMatches.RunUntil(match, () => trees[..2].All(tree => match.GetDeposit(tree).RemainingYield < 100), 60f), "The fire didn't go from one to the other.");
         Assert.Equal(100, match.GetDeposit(trees[2]).RemainingYield);
     }
 

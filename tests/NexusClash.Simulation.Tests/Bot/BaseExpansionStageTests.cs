@@ -23,7 +23,7 @@ public sealed class BaseExpansionStageTests
     [Fact]
     public void EachBotBuildsASecondHqNoNearerTheEnemyThanItsFirst()
     {
-        StagedMatch staged = StageScenarios.BaseExpansion().Build();
+        StagedMatch staged = StageScenarios.BaseExpansion().InOpenCountry().Build();
         Match match = staged.Match;
         IReadOnlyList<SideId> sides = MatchFormats.Sides(MatchFormat.OneVsOne);
         int demolishes = 0;
@@ -46,6 +46,26 @@ public sealed class BaseExpansionStageTests
         }
 
         Assert.Equal(0, demolishes);
+    }
+
+    /// <summary>On this seed's Map the forest leaves neither HQ room for a second one behind it.</summary>
+    [Fact]
+    public void WhereTheForestLeavesNoRoomEachBotHasTheGroundOfItsSecondHqCleared()
+    {
+        StagedMatch staged = StageScenarios.BaseExpansion().Build();
+        Match match = staged.Match;
+        HashSet<SideId> cleared = [];
+
+        bool placed = staged.RunUntil(
+            () =>
+            {
+                cleared.UnionWith(MatchFormats.Sides(MatchFormat.OneVsOne).Where(side => SecondHqOf(match, side) is { WaitsForGround: true }));
+                return MatchFormats.Sides(MatchFormat.OneVsOne).All(side => SecondHqOf(match, side) is { WaitsForGround: false });
+            },
+            MaxSeconds);
+
+        Assert.True(placed, $"Not every Bot had the ground for a second HQ within {MaxSeconds} s.");
+        Assert.Equal(2, cleared.Count);
     }
 
     [Fact]

@@ -65,9 +65,9 @@ public sealed class PlaceReservationTests
         GeneratedMap with = Generate(3, MatchFormat.OneVsOne, [_rules]);
 
         Assert.Empty(without.Reserved);
-        Assert.Equal(TestMaps.Generate(TestMapSettings.Default, 3, TestMapRules.Shipped()).Map!.Fingerprint, without.Fingerprint);
+        Assert.Equal(TestMaps.Generate(TestMapSettings.Default, 3, OpenCountry.MapRules).Map!.Fingerprint, without.Fingerprint);
         Assert.NotEqual(without.Fingerprint, with.Fingerprint);
-        Assert.Equal(with.Fingerprint, MapGenerator.Generate(TestMapSettings.Default, 3, TestMapRules.Shipped() with { Reserved = [_rules] }).Map!.Fingerprint);
+        Assert.Equal(with.Fingerprint, MapGenerator.Generate(TestMapSettings.Default, 3, OpenCountry.MapRules with { Reserved = [_rules] }).Map!.Fingerprint);
     }
 
     /// <summary>A Map is better than none: one on which no fair place can be found is still made.</summary>
@@ -87,7 +87,7 @@ public sealed class PlaceReservationTests
         MapSettings highlands = TestMapSettings.BuiltIn.Single(preset => preset.Name == "Highlands").Map;
         ParallelWork.Run([.. Enumerable.Range(1, 12)], seed =>
         {
-            GeneratedMap map = TestMaps.Generate(highlands, seed, TestMapRules.Shipped() with { Format = MatchFormat.TwoVsTwo, Reserved = [closed] }).Map!;
+            GeneratedMap map = TestMaps.Generate(highlands, seed, OpenCountry.MapRules with { Format = MatchFormat.TwoVsTwo, Reserved = [closed] }).Map!;
             GroundRect[] solid = [.. map.Reserved.Select(place => GroundRect.Around(place.Position, place.Size))];
             Assert.True(map.Terrain.TryWorldToCell(map.GetHqPosition(SideId.Cyan), out int x, out int z));
             var open = GroundDistanceField.From(map.Terrain, map.Terrain.Index(x, z));
@@ -98,7 +98,7 @@ public sealed class PlaceReservationTests
             }
 
             Assert.All(MatchFormats.Sides(MatchFormat.TwoVsTwo), side =>
-                Assert.DoesNotContain(map.Reserved, place => Vector3.Distance(place.Position with { Y = 0f }, map.GetHqPosition(side) with { Y = 0f }) < TestMapRules.Shipped().BuildableAreaRadius + (place.Size.X / 2f)));
+                Assert.DoesNotContain(map.Reserved, place => Vector3.Distance(place.Position with { Y = 0f }, map.GetHqPosition(side) with { Y = 0f }) < OpenCountry.MapRules.BuildableAreaRadius + (place.Size.X / 2f)));
             return true;
         });
     }
@@ -106,7 +106,7 @@ public sealed class PlaceReservationTests
     private static GeneratedMap Generate(int seed, MatchFormat format, ValueList<PlaceSetRules> reserved)
     {
         MapSettings settings = format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128);
-        MapGenerationResult result = TestMaps.Generate(settings, seed, TestMapRules.Shipped() with { Format = format, Reserved = reserved });
+        MapGenerationResult result = TestMaps.Generate(settings, seed, OpenCountry.MapRules with { Format = format, Reserved = reserved });
         return result.Map ?? throw new InvalidOperationException($"Seed {seed}: {result.FailureReason}");
     }
 

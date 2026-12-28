@@ -462,7 +462,7 @@ public sealed class PathfinderTests
     private static GeneratedMap ElevatedMap()
     {
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = 2, ElevationCoverage = 40, ObstacleDensity = 30 };
-        MapGenerationResult result = MapGenerator.Generate(settings, 4242, TestMapRules.Shipped() with { Format = MatchFormat.FreeForAllFour });
+        MapGenerationResult result = MapGenerator.Generate(settings, 4242, OpenCountry.MapRules with { Format = MatchFormat.FreeForAllFour });
         Assert.True(result.Succeeded, result.FailureReason);
         return result.Map;
     }

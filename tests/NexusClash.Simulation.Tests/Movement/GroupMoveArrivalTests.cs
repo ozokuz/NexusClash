@@ -66,7 +66,7 @@ public sealed class GroupMoveArrivalTests
     [Fact]
     public void AnArmysOrderSearchesForOnePathForEachUnit()
     {
-        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, OpenCountry.MapRules).Map!;
         CountingPathfinder paths = new(TestMaps.Pathfinder(map.Terrain));
         Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 4242) { Map = map, FogOfWar = false }, TestMatches.Definitions(), paths);
         Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;

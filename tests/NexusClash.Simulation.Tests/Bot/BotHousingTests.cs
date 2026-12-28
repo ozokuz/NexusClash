@@ -15,7 +15,7 @@ public sealed class BotHousingTests
     [Fact]
     public void TheBotAddsHousingBeforeItRunsOutOfRoomAndGrowsToItsFactionsMaximum()
     {
-        Match match = TestVillagers.OnGeneratedMap();
+        Match match = TestVillagers.OnGeneratedMap(inOpenCountry: true);
         MatchRunner runner = new(match, [new MatchBot(SideId.Cyan)], record: false);
         bool builtWithRoomLeft = false;
         int mostCottages = 0;

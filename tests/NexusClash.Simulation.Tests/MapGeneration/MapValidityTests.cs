@@ -28,7 +28,7 @@ public sealed class MapValidityTests
     [Fact]
     public void EveryShapeGivesValidFairMapsAcrossManySeeds()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings settings in _shapes)
         {
@@ -58,7 +58,7 @@ public sealed class MapValidityTests
     [Fact]
     public void TheOutlineFollowsTheShape()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
 
         MapTerrain square = MapGenerator.Generate(TestMapSettings.Standard(MapShape.Square, 80, 120), 5, rules).Map!.Terrain;
         Assert.Equal(new Vector2(80f, 80f), square.Size);
@@ -85,7 +85,7 @@ public sealed class MapValidityTests
     {
         // A narrower waist left a 96 m Hourglass too little ground for the Standard Clusters: about
         // 1 seed in 12 failed every try (#28).
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Hourglass, 96, 96);
         int[] seeds = Enumerable.Range(1, 60).ToArray();
         bool[] succeeded = ParallelWork.Run(seeds, seed => MapGenerator.Generate(settings, seed, rules).Succeeded);
@@ -104,7 +104,7 @@ public sealed class MapValidityTests
     [Fact]
     public void SettingsOutsideTheSizeLimitsFailWithAReason()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
 
         MapGenerationResult tooSmall = MapGenerator.Generate(TestMapSettings.Standard(MapShape.Square, 8, 8), 1, rules);
         MapGenerationResult tooDeep = MapGenerator.Generate(TestMapSettings.Standard(MapShape.Rectangle, 96, 4000), 1, rules);
@@ -118,7 +118,7 @@ public sealed class MapValidityTests
     [Fact]
     public void SettingsWithNoValidMapFailAfterTheRetryBudget()
     {
-        MapGenerationRules rules = TestMapRules.Shipped() with { RetryBudget = 4 };
+        MapGenerationRules rules = OpenCountry.MapRules with { RetryBudget = 4 };
         MapSettings crowded = TestMapSettings.Standard(MapShape.Square, 48, 48)
         with
         {
@@ -136,7 +136,7 @@ public sealed class MapValidityTests
     [Fact]
     public void RulesWithoutTheAuthoredTuningFailCleanly()
     {
-        MapGenerationRules shipped = TestMapRules.Shipped();
+        MapGenerationRules shipped = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 96, 96);
 
         // Rules with every value zero, as a caller without match_rules.tres would get.

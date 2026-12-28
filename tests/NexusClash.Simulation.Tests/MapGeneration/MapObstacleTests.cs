@@ -19,7 +19,7 @@ public sealed class MapObstacleTests
     public void HigherDensityBlocksMoreGroundWhileHqsAndClustersStayReachable(MapShape shape)
     {
         MapSettings settings = new(shape, 96, 112) { ObstacleBias = 40 };
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         const int seed = 4242;
         GeneratedMap open = Generate(settings, seed, rules);
         GeneratedMap sparse = Generate(settings with { ObstacleDensity = 35 }, seed, rules);
@@ -61,7 +61,7 @@ public sealed class MapObstacleTests
     [InlineData(12345)]
     public void ChokepointBiasNarrowsTheWidestRouteBetweenHqs(int seed)
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Default with { ObstacleDensity = 55 };
         GeneratedMap spread = Generate(settings, seed, rules);
         GeneratedMap chokepoints = Generate(settings with { ObstacleBias = 100 }, seed, rules);
@@ -72,7 +72,7 @@ public sealed class MapObstacleTests
     [Fact]
     public void SameSeedAndSettingsGiveTheSameObstacles()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Default with { ObstacleDensity = 55, ObstacleBias = 100 };
         GeneratedMap first = Generate(settings, 12345, rules);
         GeneratedMap second = Generate(settings, 12345, rules);

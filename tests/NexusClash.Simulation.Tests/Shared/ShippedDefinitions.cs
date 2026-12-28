@@ -28,7 +28,7 @@ internal static class ShippedDefinitions
 
     /// <summary>The definitions a match between <paramref name="factions"/> holds, as the game narrows them; the Clankers' when none is named.</summary>
     public static MatchDefinitions For(params IReadOnlyList<DefinitionId> factions) =>
-        Create().ReachableBy(factions, TestMapRules.Shipped().RawResources.Select(resource => resource.Good));
+        Create().ReachableBy(factions, ShippedData.Rules.Environments[0].RawResources.Select(resource => resource.Good));
 
     public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Concat(ShippedData.Rules.Units).Single(unit => unit.Id == id);
 

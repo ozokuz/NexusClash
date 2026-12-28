@@ -71,8 +71,8 @@ internal static class FilledMaps
         MatchDefinitions shipped = ShippedDefinitions.Create();
         return shipped.With(environments: [.. shipped.Environments.Select(world => world with
         {
-            Fills = In(world.Id, null),
-            Modes = [.. world.Modes.Select(mode => mode with { Fills = In(world.Id, mode.Mode) })],
+            Fills = [.. In(world.Id, null), .. world.Fills],
+            Modes = [.. world.Modes.Select(mode => mode with { Fills = [.. In(world.Id, mode.Mode), .. mode.Fills] })],
         })]);
 
         static ValueList<FillRecord> In(DefinitionId world, DefinitionId? mode) =>

@@ -34,7 +34,7 @@ public sealed class ShippedMapBaselineTests
         ];
         string[] lines = ParallelWork.Run(cases, c =>
         {
-            MapGenerationResult result = MapGenerator.Generate(c.Map, c.Seed, TestMapRules.Shipped() with { Format = c.Format });
+            MapGenerationResult result = MapGenerator.Generate(c.Map, c.Seed, OpenCountry.MapRules with { Format = c.Format });
             return $"{c.Name}, {c.Format}, seed {c.Seed}: {(result.Map is GeneratedMap map ? Digest(map) : result.FailureReason)}";
         });
 

@@ -51,7 +51,7 @@ public sealed class HoardReplayTests
     /// <summary>The Hoarders on a generated Map with 45 Wood and three Diggers, and an enemy Digger at each of theirs.</summary>
     private static Match NewMatch()
     {
-        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, OpenCountry.MapRules).Map!;
         MatchDefinitions definitions = TestHoarders.AddTo(TestMatches.Definitions());
         definitions = definitions.With(factions:
         [

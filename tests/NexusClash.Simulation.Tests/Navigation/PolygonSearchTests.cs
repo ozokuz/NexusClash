@@ -17,7 +17,7 @@ public sealed class PolygonSearchTests
     public void FindsTheSamePolygonsAsDetour()
     {
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 128, 128) with { ElevationLevels = 3, ElevationCoverage = 50, ObstacleDensity = 40 };
-        GeneratedMap map = MapGenerator.Generate(settings, 7919, TestMapRules.Shipped() with { Format = MatchFormat.FreeForAllFour }).Map!;
+        GeneratedMap map = MapGenerator.Generate(settings, 7919, OpenCountry.MapRules with { Format = MatchFormat.FreeForAllFour }).Map!;
         DotRecastPathfinder pathfinder = new(map.Terrain);
         WallIn(pathfinder, map.GetHqPosition(SideId.Orange));
         DtNavMesh navMesh = pathfinder.NavMesh;

@@ -22,7 +22,7 @@ public sealed class RampPlannerTests
     public void ARaisedAreaGetsOneRampPerStretchOfCliffEdge(int side, int expected)
     {
         // A side × side plateau has 4 × side metres of Cliff edge; one Ramp per 30 m, rounded.
-        MapGenerationRules rules = TestMapRules.Shipped() with { CliffEdgePerRamp = 30f, RampMinGap = 8f };
+        MapGenerationRules rules = OpenCountry.MapRules with { CliffEdgePerRamp = 30f, RampMinGap = 8f };
         for (int seed = 1; seed <= 4; seed++)
         {
             MapTerrain terrain = Plateau(side, 1);
@@ -35,7 +35,7 @@ public sealed class RampPlannerTests
     [Fact]
     public void ASmallRaisedAreaStillGetsOneRamp()
     {
-        MapGenerationRules rules = TestMapRules.Shipped() with { CliffEdgePerRamp = 200f };
+        MapGenerationRules rules = OpenCountry.MapRules with { CliffEdgePerRamp = 200f };
         MapTerrain terrain = Plateau(12, 1);
 
         Assert.True(RampPlanner.TryConnect(terrain, rules, new MapRandom(7)));
@@ -46,7 +46,7 @@ public sealed class RampPlannerTests
     public void AnAreasRampsKeepTheMinimumGapAndTheAreaKeepsWhatFits()
     {
         // Asks for far more Ramps than fit 15 m apart round a 40 m plateau.
-        MapGenerationRules rules = TestMapRules.Shipped() with { CliffEdgePerRamp = 2f, RampMinGap = 15f };
+        MapGenerationRules rules = OpenCountry.MapRules with { CliffEdgePerRamp = 2f, RampMinGap = 15f };
         for (int seed = 1; seed <= 4; seed++)
         {
             MapTerrain terrain = Plateau(40, 1);
@@ -64,7 +64,7 @@ public sealed class RampPlannerTests
     public void UpperLevelsFollowTheSameRule()
     {
         // A 60 m level-1 plateau with a 24 m level-2 plateau in its middle: 96 m of edge, 3 Ramps.
-        MapGenerationRules rules = TestMapRules.Shipped() with { CliffEdgePerRamp = 30f, RampMinGap = 8f };
+        MapGenerationRules rules = OpenCountry.MapRules with { CliffEdgePerRamp = 30f, RampMinGap = 8f };
         MapTerrain terrain = Plateau(60, 1);
         Raise(terrain, 24, 2);
 

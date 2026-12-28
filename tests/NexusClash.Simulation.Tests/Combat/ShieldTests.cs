@@ -131,7 +131,7 @@ public sealed class ShieldTests
     /// <summary>Each Side opens with three Shieldbearers and an HQ that fires at whatever comes near.</summary>
     private static Match OnGeneratedMap()
     {
-        MatchDefinitions melee = TestMelee.Definitions(ShippedDefinitions.Create());
+        MatchDefinitions melee = TestMelee.Definitions(OpenCountry.Definitions);
         MatchDefinitions definitions = melee.With(buildings:
         [
             .. melee.Buildings.Select(building => building.IsHq
@@ -143,7 +143,7 @@ public sealed class ShieldTests
             OpeningGoods = [new GoodAmount(ShippedGoods.Ammo, 1000)],
         });
         const int seed = 4242;
-        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, seed, OpenCountry.MapRules).Map!;
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, definitions, TestMaps.Pathfinder(map.Terrain));
     }
 }

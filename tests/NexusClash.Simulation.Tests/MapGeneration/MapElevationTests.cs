@@ -29,7 +29,7 @@ public sealed class MapElevationTests
     [Fact]
     public void FlatOrZeroCoverageGivesTheSameMapAsBefore()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         GeneratedMap before = MapGenerator.Generate(TestMapSettings.Default, 9001, rules).Map!;
 
         foreach (MapSettings flat in new[]
@@ -57,7 +57,7 @@ public sealed class MapElevationTests
     [Fact]
     public void RaisedMapsCoverAboutTheChosenShareInUpToTheChosenLevels()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         foreach (int levels in new[] { 1, 2, 3 })
         {
             MapSettings settings = TestMapSettings.Standard(MapShape.Square, 128, 128) with { ElevationLevels = levels, ElevationCoverage = 35 };
@@ -89,7 +89,7 @@ public sealed class MapElevationTests
     [Fact]
     public void EveryLevelClusterAndHqCanBeReachedOnRaisedMaps()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings shape in _shapes)
         {
@@ -122,7 +122,7 @@ public sealed class MapElevationTests
     [Fact]
     public void CliffsBlockGroundPathsAndRampsJoinAdjacentLevels()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = 2, ElevationCoverage = 45 };
         MapTerrain terrain = MapGenerator.Generate(settings, 777, rules).Map!.Terrain;
 
@@ -168,7 +168,7 @@ public sealed class MapElevationTests
     [Fact]
     public void HqsStandOnLevelGroundClearOfRamps()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         Vector2 half = rules.HqFootprint * 0.5f;
         List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings shape in _shapes)
@@ -195,7 +195,7 @@ public sealed class MapElevationTests
     [Fact]
     public void ObstaclesKeepClearOfRampsAndCrystalCanPreferHighGround()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 128, 128) with
         {
             ElevationLevels = 2,
@@ -256,7 +256,7 @@ public sealed class MapElevationTests
     [Fact]
     public void ElevationSettingsOutsideTheirLimitsFailWithAReason()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
 
         MapGenerationResult tooManyLevels = MapGenerator.Generate(TestMapSettings.Default with { ElevationLevels = 4, ElevationCoverage = 20 }, 1, rules);
         MapGenerationResult tooMuchRaised = MapGenerator.Generate(TestMapSettings.Default with { ElevationLevels = 1, ElevationCoverage = 95 }, 1, rules);

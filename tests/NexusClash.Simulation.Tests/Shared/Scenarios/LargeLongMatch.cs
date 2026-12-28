@@ -99,7 +99,7 @@ internal static partial class LargeLongMatch
         }
 
         Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;
-        return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
+        return builder.InOpenCountry().WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
                 .WithStep(match => BuildCapital(match, side, size.Units / 2, size.Served))

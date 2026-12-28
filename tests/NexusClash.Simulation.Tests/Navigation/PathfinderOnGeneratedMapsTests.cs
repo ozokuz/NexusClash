@@ -46,7 +46,7 @@ public sealed class PathfinderOnGeneratedMapsTests
         // Each Map is generated and its navmesh built on its own core; the checks below still run per Map.
         (MapGenerationResult Result, DotRecastPathfinder? Pathfinder)[] built = ParallelWork.Run(maps, m =>
         {
-            MapGenerationResult result = MapGenerator.Generate(m.Settings, m.Seed * 7919, TestMapRules.Shipped() with { Format = m.Format });
+            MapGenerationResult result = MapGenerator.Generate(m.Settings, m.Seed * 7919, OpenCountry.MapRules with { Format = m.Format });
             return (result, result.Succeeded ? new DotRecastPathfinder(result.Map.Terrain) : null);
         });
 
@@ -118,14 +118,14 @@ public sealed class PathfinderOnGeneratedMapsTests
     /// <summary>What a Worker of either Side can't reach on the Map from <paramref name="seed"/>; null when the seed makes no Map.</summary>
     private static List<string>? Unreachable(MapSettings settings, int seed)
     {
-        MapGenerationResult result = MapGenerator.Generate(settings, seed, TestMapRules.Shipped());
+        MapGenerationResult result = MapGenerator.Generate(settings, seed, OpenCountry.MapRules);
         if (!result.Succeeded)
         {
             return null;
         }
 
         MatchStartSettings start = new(MatchFormat.OneVsOne, seed) { Map = result.Map };
-        Match match = new(start, ShippedDefinitions.Create(), new DotRecastPathfinder(result.Map.Terrain));
+        Match match = new(start, OpenCountry.Definitions, new DotRecastPathfinder(result.Map.Terrain));
         List<string> problems = new();
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {

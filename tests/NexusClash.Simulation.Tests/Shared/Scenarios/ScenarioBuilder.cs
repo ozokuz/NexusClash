@@ -34,6 +34,7 @@ internal sealed class ScenarioBuilder
     private DefinitionId? _firstEvent;
     private int _eventSeed;
     private bool _fogOfWar = true;
+    private bool _isOpenCountry;
     private (int Width, int Depth)? _flatGround;
     private DefinitionId[] _factions = [];
 
@@ -206,6 +207,13 @@ internal sealed class ScenarioBuilder
         return this;
     }
 
+    /// <summary>Takes what fills the world out of it, for a stage that needs the ground (<see cref="OpenCountry"/>).</summary>
+    public ScenarioBuilder InOpenCountry()
+    {
+        _isOpenCountry = true;
+        return this;
+    }
+
     /// <summary>Puts a Bot in every Seat.</summary>
     public ScenarioBuilder WithBots() => ForEachSide((builder, side) => builder.WithBot(side));
 
@@ -213,17 +221,22 @@ internal sealed class ScenarioBuilder
     public StagedMatch Build()
     {
         MapSettings mapSettings = _mapSettings;
-        MapGenerationRules mapRules = TestMapRules.Shipped() with { Format = Format };
+        MapGenerationRules mapRules = (_isOpenCountry ? OpenCountry.MapRules : TestMapRules.Shipped()) with { Format = Format };
         MatchDefinitions definitions = _definitions ?? ShippedDefinitions.For();
         if (_world is DefinitionId worldId)
         {
-            MatchDefinitions all = ShippedDefinitions.Create();
+            MatchDefinitions all = _isOpenCountry ? OpenCountry.Definitions : ShippedDefinitions.Create();
             DefinitionId mode = all.ModeOrDefault(_mode).Id;
             EnvironmentRecord world = all.EnvironmentOrDefault(worldId);
             mapSettings = world.Fit(mapSettings, mode);
             world = world.PlayedIn(mode);
             mapRules = all.ModeOrDefault(_mode).ApplyTo(world.ApplyTo(mapRules));
             definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode, world);
+        }
+
+        if (_isOpenCountry)
+        {
+            definitions = OpenCountry.Clear(definitions);
         }
 
         definitions = _change?.Invoke(definitions) ?? definitions;

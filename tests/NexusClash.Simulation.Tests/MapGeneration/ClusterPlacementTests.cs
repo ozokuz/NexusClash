@@ -18,7 +18,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void StarterClusterGuaranteeAndExactCountsHoldAcrossManySeeds()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings[] configs =
         {
             TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(wood: 6, ore: 6, crystal: 3), StarterClustersPerSide = 1 },
@@ -58,7 +58,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void HigherSpreadMovesNonStarterClustersTowardTheContestedMiddle()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings towardHqs = TestMapSettings.Default with
         {
             Clusters = TestMapSettings.Clusters(wood: 12, ore: 12, crystal: 6),
@@ -104,7 +104,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void CrystalHighGroundPreferenceIsIgnoredOnFlatMaps()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings off = TestMapSettings.Default with { PreferHighGround = false };
         MapSettings on = TestMapSettings.Default with { PreferHighGround = true };
 
@@ -133,7 +133,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void PreferHighGroundPlacesCrystalOnRaisedCellsWhenAvailable()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 96, 96)
         with
         {
@@ -181,7 +181,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void PreferHighGroundFallsBackToLowerGroundWhenHighGroundIsFull()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 96, 96)
         with
         {
@@ -221,7 +221,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void InvalidCountsAndSpreadFailCleanlyBeforeRetrying()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings[] invalid =
         {
             TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(wood: 3), StarterClustersPerSide = 2 },
@@ -248,7 +248,7 @@ public sealed class ClusterPlacementTests
     [Fact]
     public void UnplaceableStarterOrClusterCountsFailCleanlyInsteadOfPlacingFewer()
     {
-        MapGenerationRules rules = TestMapRules.Shipped() with { RetryBudget = 4 };
+        MapGenerationRules rules = OpenCountry.MapRules with { RetryBudget = 4 };
         MapSettings tooManyStarters = TestMapSettings.Standard(MapShape.Square, 48, 48)
         with
         {

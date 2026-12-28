@@ -14,7 +14,7 @@ public sealed class StationRoomTests
     [Fact]
     public void OpenGroundBesideADepositHasRoom()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         var terrain = MapTerrain.CreateFlat(40, 40);
         Vector3[] cluster = { Vector3.Zero };
 
@@ -25,7 +25,7 @@ public sealed class StationRoomTests
     public void ANarrowRaisedStripHasNoRoomOnItsLevel()
     {
         // A 3 m strip of level 1 holds the Deposit; the open ground around it is level 0.
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         var terrain = MapTerrain.CreateFlat(40, 40);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
@@ -44,7 +44,7 @@ public sealed class StationRoomTests
     public void GroundCrowdedByRampsHasNoRoom()
     {
         // 4 × 4 Ramps a cell apart fill the ground round the Deposit.
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         var terrain = MapTerrain.CreateFlat(40, 40);
         for (int z = 0; z < 40; z += 5)
         {
@@ -62,7 +62,7 @@ public sealed class StationRoomTests
     [Fact]
     public void GroundNoOneCanReachHasNoRoom()
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         var terrain = MapTerrain.CreateFlat(40, 40);
         Vector3[] cluster = { Vector3.Zero };
 
@@ -76,7 +76,7 @@ public sealed class StationRoomTests
     [InlineData(404)]
     public void EveryClusterOnAnElevatedMapHasRoomForItsStation(int seed)
     {
-        MapGenerationRules rules = TestMapRules.Shipped();
+        MapGenerationRules rules = OpenCountry.MapRules;
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with
         {
             ElevationLevels = 2,

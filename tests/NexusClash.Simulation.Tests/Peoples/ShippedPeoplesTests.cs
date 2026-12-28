@@ -21,7 +21,7 @@ public sealed class ShippedPeoplesTests
         HashSet<DefinitionId> met = [];
         foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
         {
-            Match match = ScenarioBuilder.OnGeneratedMap(seed, seed > 4 ? MatchFormat.FreeForAllFour : MatchFormat.OneVsOne).InMode(LargeLongMatch.Mode).InWorld(seed % 2 == 0 ? LargeLongMatch.MineralPlanet : LargeLongMatch.Forest).WithEventSeed(seed).WithBots().Build().Match;
+            Match match = ScenarioBuilder.OnGeneratedMap(seed, seed > 4 ? MatchFormat.FreeForAllFour : MatchFormat.OneVsOne).InMode(LargeLongMatch.Mode).InWorld(seed % 2 == 0 ? LargeLongMatch.MineralPlanet : LargeLongMatch.Forest).InOpenCountry().WithEventSeed(seed).WithBots().Build().Match;
             Assert.Equal(3, match.Peoples.Count);
             foreach (PeopleState people in match.Peoples)
             {

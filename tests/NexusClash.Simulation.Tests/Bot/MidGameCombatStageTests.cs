@@ -30,7 +30,7 @@ public sealed class MidGameCombatStageTests
     public void InTwoVsTwoEveryTeamAndATurretHitTheEnemyAndNoShotOrBlowEverHitsAnAlly()
     {
         // On this seed's Map a wave comes past a Turret early; on many others none does within the fight.
-        Fight fight = PlayFight(MatchFormat.TwoVsTwo, map: null, seed: 4);
+        Fight fight = PlayFight(MatchFormat.TwoVsTwo, map: null, seed: 4, inOpenCountry: true);
 
         AssertEveryTeamHitTheEnemy(fight, MatchFormat.TwoVsTwo);
         Assert.True(fight.TurretHit, $"No Turret hit an enemy within {FightSeconds} s.");
@@ -92,9 +92,10 @@ public sealed class MidGameCombatStageTests
     /// ally; returns the Teams that hit an enemy, whether a Turret did, and how many shots crossed
     /// between Elevation levels.
     /// </summary>
-    private static Fight PlayFight(MatchFormat format, MapSettings? map, int seed = StageScenarios.DefaultSeed)
+    private static Fight PlayFight(MatchFormat format, MapSettings? map, int seed = StageScenarios.DefaultSeed, bool inOpenCountry = false)
     {
-        StagedMatch staged = StageScenarios.MidGameCombat(format, seed, map).Build();
+        ScenarioBuilder scenario = StageScenarios.MidGameCombat(format, seed, map);
+        StagedMatch staged = (inOpenCountry ? scenario.InOpenCountry() : scenario).Build();
         Match match = staged.Match;
         Dictionary<EntityId, SideId> sideOf = new();
         HashSet<TeamId> teamsHittingEnemies = new();

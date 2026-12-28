@@ -189,7 +189,7 @@ public sealed class EnvironmentFillTests
     {
         RawResourceRules ore = new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f, Yield = 170 };
         EnvironmentRecord world = TestMatches.Forest with { RawResources = [ore, ore with { Good = ShippedGoods.Wood, Yield = 0 }] };
-        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, OpenCountry.MapRules).Map!;
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 4242) { Map = map, DepositYieldMultiplier = 0.5f };
 
         Match match = new(settings, TestMatches.Definitions().With(environments: [world]), TestMaps.Pathfinder(map.Terrain));

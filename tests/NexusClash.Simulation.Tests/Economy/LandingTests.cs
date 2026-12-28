@@ -68,6 +68,6 @@ public sealed class LandingTests
     {
         MatchDefinitions shipped = ShippedDefinitions.For();
         MatchModeRecord mode = TestEconomy.Mode with { Economy = TestEconomy.Economy with { Traders = TestDeals.Traders } };
-        return ScenarioBuilder.OnGeneratedMap(seed, format).WithDefinitions(shipped.With(modes: [mode])).InMode(mode.Id).WithoutFogOfWar().Build().Match;
+        return ScenarioBuilder.OnGeneratedMap(seed, format).WithDefinitions(shipped.With(modes: [mode])).InMode(mode.Id).InOpenCountry().WithoutFogOfWar().Build().Match;
     }
 }
