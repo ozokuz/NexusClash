@@ -77,12 +77,12 @@ internal sealed partial class BotCombatDirector
     private List<UnitState> ThievesInReach(BotWorld w)
     {
         List<UnitState> thieves = [];
-        w.GetVisibleEnemyUnits(_visibleEnemyUnitsBuffer);
-        foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
+        foreach (UnitState unit in w.Match.Units)
         {
-            if (w.IsThief(enemy) && IsNearOwnBuilding(w, enemy.Position))
+            // Hardly any Unit is a thief, and to find out which are in sight is the dear part.
+            if (w.IsThief(unit) && w.IsVisibleEnemy(unit) && IsNearOwnBuilding(w, unit.Position))
             {
-                thieves.Add(enemy);
+                thieves.Add(unit);
             }
         }
 

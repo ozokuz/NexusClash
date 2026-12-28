@@ -391,12 +391,15 @@ internal sealed partial class BotWorld
         results.Clear();
         foreach (UnitState unit in Match.Units)
         {
-            if (unit.CanBeHit && Match.IsHostile(unit, Side) && IsVisible(unit.Id))
+            if (IsVisibleEnemy(unit))
             {
                 results.Add(unit);
             }
         }
     }
+
+    /// <summary>True for an enemy Unit, as <see cref="GetVisibleEnemyUnits"/> lists them.</summary>
+    public bool IsVisibleEnemy(UnitState unit) => unit.CanBeHit && Match.IsHostile(unit, Side) && IsVisible(unit.Id);
 
     /// <summary>The live enemy buildings the Side sees now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
     public void GetVisibleEnemyBuildings(List<BuildingState> results)
