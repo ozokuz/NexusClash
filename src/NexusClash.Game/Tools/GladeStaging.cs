@@ -13,6 +13,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -230,8 +231,12 @@ internal static class GladeStaging
 
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        nav.Hud!.EventCard.Refresh();
-        nav.Hud.GladeCard.Refresh();
+        nav.Hud!.GladeCard.Refresh();
+        if (shotId is CallShot or TurnShot)
+        {
+            nav.Hud.Panels.Open(HudPanelTable.Glades);
+        }
+
         if (shotId == WokenShot)
         {
             nav.Hud.BuildBar.ShowPage(nav.Hud.BuildBar.Tabs.Count - 1);

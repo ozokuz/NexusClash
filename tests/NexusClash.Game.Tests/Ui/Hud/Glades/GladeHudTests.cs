@@ -16,6 +16,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Glades;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
 using NexusClash.World.Glades;
@@ -242,17 +243,17 @@ public sealed class GladeHudTests
         _nav.PlayerInput.PickGlade(GladeStaging.StageCall(_match, isTurn: true).Id);
         await Frames(3);
         AssertThat(Card.Story).IsNotEmpty();
-        AssertThat(Card.Lowest).IsLess(_nav.Hud!.BuildBar.Panel.GetGlobalRect().Position.Y);
+        AssertThat(_nav.Hud!.Panels[HudPanelTable.Glades].GetGlobalRect().End.Y).IsLess(_nav.Hud.BuildBar.Panel.GetGlobalRect().Position.Y);
 
         // One of its own, as the HUD would give its card the whole room again.
         GladeCard tight = GD.Load<PackedScene>("res://Game/Ui/Hud/Glades/glade_card.tscn").Instantiate<GladeCard>();
         _nav.AddChild(tight);
-        tight.Lowest = tight.GlobalPosition.Y + 260f;
+        tight.Room = 340f;
         tight.Bind(_match, _nav.PlayerInput);
         await Frames(6);
         AssertThat(tight.Story).IsEmpty();
         AssertThat(tight.Changes).Contains("robbers");
-        AssertThat(tight.GetGlobalRect().End.Y).IsLessEqual(tight.Lowest);
+        AssertThat(tight.Size.Y).IsLessEqual(tight.Room);
         AssertThat(tight.Choices.Any(row => row.ChooseButton.IsVisibleInTree() && tight.GetGlobalRect().Encloses(row.ChooseButton.GetGlobalRect()))).IsTrue();
     }
 

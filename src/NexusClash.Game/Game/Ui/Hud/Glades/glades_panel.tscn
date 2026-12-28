@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_card.tscn" id="card"]
+
+[node name="GladesPanel" instance=ExtResource("panel")]
+custom_minimum_size = Vector2(424, 0)
+_id = "glades"
+
+[node name="None" type="Label" parent="Layout/Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Click a Glade on the Map to read what you know of it."
+autowrap_mode = 3
+
+[node name="GladeCard" parent="Layout/Margin/Content" index="1" instance=ExtResource("card")]
+layout_mode = 2

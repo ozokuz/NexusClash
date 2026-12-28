@@ -18,7 +18,7 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.Glades;
 
 /// <summary>
-/// The card of one Glade, authored in glade_card.tscn: what the player's Side knows of it, and buttons to open it, to listen, to answer it from a Camp or to send a Survey party. It is for the Glade that was clicked, else that of the
+/// The card of one Glade in the panel "Glades", authored in glade_card.tscn: what the player's Side knows of it, and buttons to open it, to listen, to answer it from a Camp or to send a Survey party. It is for the Glade that was clicked, else that of the
 /// selected Camp, else the one that is called now. Hidden without any.
 /// </summary>
 public sealed partial class GladeCard : PanelContainer
@@ -56,38 +56,20 @@ public sealed partial class GladeCard : PanelContainer
     private MatchView? _shown;
     private DefinitionId _openingsOf;
     private bool _isWide;
-    private bool _hasRoom = true;
-    private (EntityId Glade, int Choices, int Answers, float Lowest, float Top) _tightAt;
+    private (EntityId Glade, int Choices, int Answers, float Room) _tightAt;
     private int _framesTooTall;
 
     /// <summary>Raised when the camera shall go there.</summary>
     public event Action<Vector3>? LookAsked;
 
-    /// <summary>Raised when <see cref="IsTight"/> changed.</summary>
-    public event Action? TightChanged;
-
     /// <summary>The Glade it is about; null while hidden.</summary>
     public GladeView? Glade { get; private set; }
 
-    /// <summary>False while something else needs the room of its longer texts: the buttons still tell them.</summary>
-    public bool HasRoom
-    {
-        get => _hasRoom;
-        set
-        {
-            if (_hasRoom != value)
-            {
-                _hasRoom = value;
-                Refresh();
-            }
-        }
-    }
-
-    /// <summary>True while the whole card would reach below <see cref="Lowest"/>. The story is then only on the title's tooltip.</summary>
+    /// <summary>True while the whole card would be taller than <see cref="Room"/>. The story is then only on the title's tooltip.</summary>
     public bool IsTight { get; private set; }
 
-    /// <summary>How far down it may reach on the screen. What doesn't fit of the Choices is scrolled to.</summary>
-    public float Lowest { get; set; } = float.MaxValue;
+    /// <summary>How tall it may get, in pixels. What doesn't fit of the Choices is scrolled to.</summary>
+    public float Room { get; set; } = float.MaxValue;
 
     public string Title => _title.Text;
     public string Clock => _clock.Text;
@@ -128,9 +110,14 @@ public sealed partial class GladeCard : PanelContainer
 
     public override void _Process(double delta)
     {
-        if (Visible)
+        // In a closed panel nothing is laid out, so there is nothing to measure.
+        if (IsVisibleInTree())
         {
             FindTightness();
+        }
+        else
+        {
+            (_tightAt, _framesTooTall) = (default, 0);
         }
 
         if (_match != null && IsInstanceValid(_match) && !ReferenceEquals(_match.LastView, _shown))
@@ -145,22 +132,21 @@ public sealed partial class GladeCard : PanelContainer
     }
 
     /// <summary>Makes it as small as its texts allow, and no taller than its place.</summary>
-    public void Fit()
+    private void Fit()
     {
         float needed = _choices.GetCombinedMinimumSize().Y;
         float room = Mathf.Max(LeastScroll, RoomForChoices());
         _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
         _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Min(needed, room));
         UiKit.SetActive(_scroll, needed > 0f);
-        ResetSize();
     }
 
-    private float RoomForChoices() => Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+    private float RoomForChoices() => Room - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
 
-    /// <summary>Leaves the story out once the card was too tall for two frames, as texts wrap only a frame after they changed, and tries it whole again for another Glade, at another place, or once somebody can choose more or less there.</summary>
+    /// <summary>Leaves the story out once the card was too tall for two frames, as texts wrap only a frame after they changed, and tries it whole again for another Glade, with other room, or once somebody can choose more or less there.</summary>
     private void FindTightness()
     {
-        (EntityId, int, int, float, float) place = (Glade?.Id ?? EntityId.None, _rows.Count(row => row.Visible && row.ChooseButton.Visible), Glade?.Content?.Answers.Count ?? 0, Lowest, GlobalPosition.Y);
+        (EntityId, int, int, float) place = (Glade?.Id ?? EntityId.None, _rows.Count(row => row.Visible && row.ChooseButton.Visible), Glade?.Content?.Answers.Count ?? 0, Room);
         _framesTooTall = !IsTight && _choices.GetCombinedMinimumSize().Y > RoomForChoices() ? _framesTooTall + 1 : 0;
         if (IsTight ? place == _tightAt : _framesTooTall < 2)
         {
@@ -169,7 +155,6 @@ public sealed partial class GladeCard : PanelContainer
 
         (IsTight, _tightAt, _framesTooTall) = (!IsTight, place, 0);
         Refresh();
-        TightChanged?.Invoke();
     }
 
     /// <summary>Redraws everything from the newest view now.</summary>
@@ -186,15 +171,23 @@ public sealed partial class GladeCard : PanelContainer
         UiKit.SetActive(this, Glade != null);
     }
 
+    /// <summary>True in a match with Glades.</summary>
+    public bool HasGlades => _match != null && IsInstanceValid(_match) && _match.LastView?.Glades != null && _match.Config.GladesPlayed != null;
+
+    /// <summary>Whether a Camp in a Glade is selected.</summary>
+    public bool HasCampSelected => _input?.Selection.SelectedBuildingId is EntityId selected && HasGlades && CampedAt(_match!.LastView!.Glades!, selected) != null;
+
     private GladeView? GladeToShow(GladesView glades)
     {
         EntityId picked = _input?.PickedGlade ?? EntityId.None;
         EntityId selected = _input?.Selection.SelectedBuildingId ?? EntityId.None;
         return (picked.IsNone ? null : glades.Find(picked))
-            ?? (selected.IsNone ? null : glades.All.FirstOrDefault(glade => glade.Camps.Any(camp => camp.Building == selected)))
+            ?? CampedAt(glades, selected)
             ?? (selected.IsNone || glades.Burdens.All(burden => burden.At != selected) ? null : glades.Find(glades.Burdens.First(burden => burden.At == selected).Glade))
             ?? glades.All.FirstOrDefault(glade => glade.Call != null && glade.Content is not { IsOver: true });
     }
+
+    private static GladeView? CampedAt(GladesView glades, EntityId camp) => camp.IsNone ? null : glades.All.FirstOrDefault(glade => glade.Camps.Any(each => each.Building == camp));
 
     private void ShowGlade(MatchController match, GladesDefinition rules, GladeView glade)
     {
@@ -204,9 +197,9 @@ public sealed partial class GladeCard : PanelContainer
         UiKit.SetText(_clock, GladeText.Clock(glade));
         Say(_stones, inside == null ? glade.HasFallenStone ? GladeText.OneStoneDown : GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
         Say(_sign, inside == null ? GladeText.Signs(glade, match.Config) : string.Empty);
-        Say(_story, _hasRoom && !IsTight && inside != null ? inside.Description : string.Empty);
-        Say(_changes, _hasRoom && inside != null ? GladeText.Changes(glade, match.LastView!, rules) : string.Empty);
-        Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
+        Say(_story, !IsTight && inside != null ? inside.Description : string.Empty);
+        Say(_changes, inside != null ? GladeText.Changes(glade, match.LastView!, rules) : string.Empty);
+        Say(_after, AfterText(glade, inside, match.LastView!.Glades!));
 
         bool sleeps = glade.Content is { IsOver: false, Unrest: not null };
         UiKit.SetActive(_unrest, sleeps);
@@ -299,7 +292,7 @@ public sealed partial class GladeCard : PanelContainer
             UiKit.SetActive(_rows[i], i < choices.Length);
             if (i < choices.Length)
             {
-                _rows[i].Show(glade, choices[i].View, choices[i].Definition, match, _hasRoom, _input == null ? null : _input.ForceGlade);
+                _rows[i].Show(glade, choices[i].View, choices[i].Definition, match, _input == null ? null : _input.ForceGlade);
             }
         }
     }

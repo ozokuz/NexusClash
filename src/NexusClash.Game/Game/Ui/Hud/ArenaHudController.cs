@@ -106,7 +106,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         KeepRuleStatesClear();
         MakeRoomForInputMode();
         MakeRoomForPanels();
-        MakeRoomForDeals();
+        MakeRoomForNotices();
         MakeRoomForEffects();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
@@ -152,6 +152,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshPlacementSpot();
         RefreshTrade();
         RefreshMapEvents();
+        RefreshGlades();
+        RefreshNotices();
         RefreshResearch();
         RefreshPeoples();
 
@@ -230,6 +232,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMapEvents(match);
         BindPeoples(match);
         BindGlades(match);
+        BindNotices(match);
         _flow.Bind(match);
         if (_boundMatch != null)
         {
@@ -275,12 +278,14 @@ public sealed partial class ArenaHudController : CanvasLayer
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged -= RefreshSelectionPanel;
+            _selectionManager.SelectionChanged -= FollowSelectedCamp;
         }
 
         _selectionManager = selection;
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged += RefreshSelectionPanel;
+            _selectionManager.SelectionChanged += FollowSelectedCamp;
         }
 
         RefreshSelectionPanel();
@@ -297,6 +302,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
+            _boundInput.GladePicked -= FollowPickedGlade;
             UnbindInputMode();
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
@@ -313,6 +319,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;
             _boundInput.SelectionBoxHidden += HideSelectionBox;
+            _boundInput.GladePicked += FollowPickedGlade;
             BindInputMode();
             _boundInput.OrderRefused += RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
@@ -327,6 +334,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _idleFinder.Bind(_boundMatch, _boundInput);
         _eventCard.Bind(_boundMatch, _boundInput);
+        _eventDeck.Bind(_boundMatch, _boundInput);
         _gladeCard.Bind(_boundMatch, _boundInput);
         _peoples.Bind(_boundMatch, _boundInput);
     }
@@ -455,10 +463,12 @@ public sealed partial class ArenaHudController : CanvasLayer
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged -= RefreshSelectionPanel;
+            _selectionManager.SelectionChanged -= FollowSelectedCamp;
         }
 
         if (_boundInput != null)
         {
+            _boundInput.GladePicked -= FollowPickedGlade;
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
             _boundInput.OrderRefused -= RefuseWithNotice;

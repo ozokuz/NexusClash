@@ -5,7 +5,7 @@ using NexusClash.Ui.Hud.Rivals;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>The hints for a first match in the HUD: below the match timer and the panels that are open there, or left of a selection panel that reaches so high. Also what a player hears of the economy.</summary>
+/// <summary>The hints for a first match in the HUD: below the notices and the panels that are open there, or left of a selection panel that reaches so high. Also what a player hears of the economy.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private FirstMatchHints _hints = null!;
@@ -25,7 +25,7 @@ public sealed partial class ArenaHudController
     {
         _hintCorner = new Vector2(_hints.Panel.OffsetLeft, _hints.Panel.OffsetTop);
         _market.SaleMade += _hints.HearSale;
-        foreach (Control panel in new[] { _hints.Panel, _selectionView.Panel })
+        foreach (Control panel in new Control[] { _hints.Panel, _selectionView.Panel, _notices })
         {
             panel.ItemRectChanged += PlaceHints;
             panel.VisibilityChanged += PlaceHints;
@@ -42,11 +42,12 @@ public sealed partial class ArenaHudController
         Vector2 size = hint.GetCombinedMinimumSize();
         float right = _hudRoot.Size.X + _hintCorner.X;
         Rect2 selection = _selectionView.Panel.GetGlobalRect();
-        Rect2 place = _panels.Below(new Rect2(right - size.X, _hintCorner.Y, size));
+        float top = Mathf.Max(_hintCorner.Y, BelowNotices);
+        Rect2 place = _panels.Below(new Rect2(right - size.X, top, size));
         if (_selectionView.Panel.Visible && place.End.Y > selection.Position.Y)
         {
             right = selection.Position.X - PanelGap;
-            place = _panels.Below(new Rect2(right - size.X, _hintCorner.Y, size));
+            place = _panels.Below(new Rect2(right - size.X, top, size));
         }
 
         MoveTo(hint, new Vector2(right - _hudRoot.Size.X, place.Position.Y));

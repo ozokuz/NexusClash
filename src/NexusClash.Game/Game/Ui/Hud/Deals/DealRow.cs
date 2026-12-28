@@ -4,7 +4,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Deals;
 
-/// <summary>One line of the deals panel, authored in deal_row.tscn: whose it is, a Good, what it is about, what it pays, and a button when there is something to do.</summary>
+/// <summary>One line of the panel with the contracts, authored in deal_row.tscn: whose it is, a Good, what it is about, what it pays, and a button when there is something to do.</summary>
 public sealed partial class DealRow : HBoxContainer
 {
     [Export] private Label _who = null!;

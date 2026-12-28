@@ -75,10 +75,16 @@ public sealed class SchemesHudTests
         Play(1);
         AssertThat(bar.PocketButtons.Single().Scheme?.Card?.Id).IsEqual(sold);
 
-        // What the stall has is random.
+        // What the stall has is random. The Scheme is aimed at the Map alone, with no panel in its way.
         _match.Simulation!.GiveScheme(_match.LocalSide, _watchman);
         Play(1);
         bar.PocketButtons[1].Button.InvokeClick();
+        AssertThat(_nav.PlayerInput.AimedScheme).IsEqual(_watchman);
+        foreach (HudPanelDefinition panel in HudPanelTable.All)
+        {
+            _nav.Hud.Panels.Close(panel);
+        }
+
         AssertThat(_nav.PlayerInput.AimedScheme).IsEqual(_watchman);
         _nav.PlayerInput.ConfirmScheme(_nav.Arena!.PlayerHq, Vector2.Zero);
         AssertThat(_nav.PlayerInput.AimedScheme).IsNull();

@@ -175,7 +175,7 @@ public sealed class HudLayoutTests
         Control hint = nav.Hud.PlacementHint.Panel;
         AssertThat(nav.Hud.PlacementHint.ActionText).Contains(PlacementHintChip.StakeText).Contains("waiting for").Contains("Freight");
         AssertInside(Screen(), hint, "the hint");
-        foreach (Control panel in new Control[] { nav.Hud.Market.Small.Panel, nav.Hud.Rivals.Panel, nav.Hud.Deals.Panel })
+        foreach (Control panel in new Control[] { nav.Hud.Market.Small.Panel, nav.Hud.Rivals.Panel, nav.Hud.Notices })
         {
             AssertThat(panel.Visible).IsTrue();
             AssertThat(panel.GetGlobalRect().Intersects(hint.GetGlobalRect()))
@@ -184,9 +184,9 @@ public sealed class HudLayoutTests
         }
     }
 
-    /// <summary>The deals and the list of effects below them leave the middle of the Map free.</summary>
+    /// <summary>The list of effects makes room for an open panel, and the alerts for both.</summary>
     [TestCase]
-    public async Task TheAlertsStandBelowTheDealsPanelAndTheEffects()
+    public async Task TheEffectsStandClearOfAnOpenPanelAndTheAlertsBelowThem()
     {
         NavSceneRoot nav = Start(_clankers, 1f, _shortEconomy);
         MatchController match = nav.MatchController;
@@ -201,12 +201,13 @@ public sealed class HudLayoutTests
             alert.Visible = true;
         }
 
+        nav.Hud.Deals.Refresh();
+        nav.Hud.Panels.Open(HudPanelTable.Deals);
         await LayOut();
         Rect2 deals = nav.Hud.Deals.Panel.GetGlobalRect();
         Rect2 effects = nav.Hud.Effects.Panel.GetGlobalRect();
         AssertThat(nav.Hud.Deals.Panel.IsVisibleInTree() && nav.Hud.Effects.Panel.IsVisibleInTree()).IsTrue();
-        AssertThat(effects.Position.Y).IsGreaterEqual(deals.End.Y);
-        AssertThat(effects.End.Y).IsLess(Screen().GetCenter().Y);
+        AssertThat(effects.Intersects(deals)).OverrideFailureMessage($"The effects {effects} lie under the panel {deals}.").IsFalse();
         foreach (Control alert in alerts)
         {
             AssertThat(alert.GetGlobalRect().Position.Y).OverrideFailureMessage($"{alert.Name} {alert.GetGlobalRect()} covers the effects {effects}.").IsGreaterEqual(effects.End.Y);
@@ -220,13 +221,13 @@ public sealed class HudLayoutTests
         ArenaHudController hud = nav.Hud!;
         nav.MatchController.RunTicks(1);
         await LayOut();
-        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
+        AssertThat(hud.Panels.ButtonOf(HudPanelTable.Events).IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
         AssertClear();
 
         // With more numbers in it the bar is wider, and the buttons stand in two rows.
         hud.StockpileBar.Panel.CustomMinimumSize = hud.StockpileBar.Panel.Size + new Vector2(80f, 0f);
         await LayOut();
-        AssertThat(hud.TopLeftButtons.Columns).IsEqual(3);
+        AssertThat(Mathf.CeilToInt(hud.TopLeftButtons.GetChildren().OfType<Control>().Count(button => button.Visible) / (float)hud.TopLeftButtons.Columns)).IsEqual(2);
         AssertClear();
 
         void AssertClear()

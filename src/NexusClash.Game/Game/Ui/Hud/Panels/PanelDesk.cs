@@ -21,6 +21,9 @@ public sealed class PanelDesk
     private Vector2 _window;
     private Rect2[] _bars = [];
 
+    /// <summary>How large those that are open were when they got their places.</summary>
+    private Vector2[] _sizes = [];
+
     /// <summary>Raised when anything is to be drawn anew.</summary>
     public event Action? Changed;
 
@@ -57,13 +60,14 @@ public sealed class PanelDesk
         Settle();
     }
 
-    /// <summary>The room there is, and what stands in it that is no panel. Panels at home keep clear of the <paramref name="bars"/>; where one was dragged is the player's affair.</summary>
+    /// <summary>The room there is, and what stands in it that is no panel. A panel whose size changed finds its place anew, too. Panels at home keep clear of the <paramref name="bars"/>; where one was dragged is the player's affair.</summary>
     public void Fit(Vector2 window, IEnumerable<Rect2> bars)
     {
         Rect2[] standing = [.. bars];
-        if (window != _window || !standing.SequenceEqual(_bars))
+        Vector2[] sizes = [.. _opened.Where(panel => panel.IsShown).Select(panel => panel.Size)];
+        if (window != _window || !standing.SequenceEqual(_bars) || !sizes.SequenceEqual(_sizes))
         {
-            (_window, _bars) = (window, standing);
+            (_window, _bars, _sizes) = (window, standing, sizes);
             Settle();
         }
     }

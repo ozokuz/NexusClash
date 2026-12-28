@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_card.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_deck.tscn" id="deck"]
+
+[node name="EventsPanel" instance=ExtResource("panel")]
+custom_minimum_size = Vector2(424, 0)
+_id = "events"
+
+[node name="EventCard" parent="Layout/Margin/Content" index="0" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="EventDeck" parent="Layout/Margin/Content" index="1" instance=ExtResource("deck")]
+layout_mode = 2

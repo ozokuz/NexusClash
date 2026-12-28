@@ -16,6 +16,8 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.MapEvents;
+using NexusClash.Ui.Hud.Panels;
+using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Result;
 using NexusClash.World.MapEvents;
@@ -82,14 +84,13 @@ public sealed class MapEventHudTests
         AssertThat(Card.Prize).IsNotEmpty();
         AssertThat(((FillHoldsBoard)Card.Board!).Rows.Count(row => row.Visible)).IsEqual(HoldsNow().Count);
         AssertThat(place.Prop).IsNotNull();
-        _nav.Hud!.Market.Pick(StagedGoods.Ore);
-        AssertThat(Card.GetNode<Control>("Margin/Content/Lines").Visible).IsFalse();
 
         PlayUntil(events => events.Last != null);
         AssertThat(Card.Task).IsEqual("Nobody came.");
         AssertThat(place.SignText).IsEmpty();
         AssertThat(place.Prop).IsNull();
-        _nav.Hud.EventsButton.InvokeClick();
+        _nav.Hud!.Panels.Open(HudPanelTable.Events);
+        _nav.Hud.EventDeck.Refresh();
         AssertThat(_nav.Hud.EventDeck.Cards.Count(card => card.IsOver)).IsEqual(Events.Played.Count);
     }
 
@@ -105,8 +106,9 @@ public sealed class MapEventHudTests
         }
 
         ArenaHudController hud = _nav.Hud!;
-        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.Market.Small.Panel.Visible).IsTrue();
-        AssertThat(((Control)hud.HudRoot.FindChild("IdleFinder", true, false)).GetGlobalRect().Intersects(hud.EventsButton.GetGlobalRect())).IsFalse();
+        UiButton button = hud.Panels.ButtonOf(HudPanelTable.Events);
+        AssertThat(button.IsVisibleInTree() && hud.Market.Small.Panel.Visible).IsTrue();
+        AssertThat(((Control)hud.HudRoot.FindChild("IdleFinder", true, false)).GetGlobalRect().Intersects(button.GetGlobalRect())).IsFalse();
     }
 
     [TestCase]

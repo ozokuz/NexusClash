@@ -114,6 +114,8 @@ public sealed partial class HudPanels : Control
 
     public bool IsOpen(HudPanelDefinition definition) => _panels[definition].Panel.IsOpen;
 
+    public bool IsPinned(HudPanelDefinition definition) => _panels[definition].Panel.State.IsPinned;
+
     /// <summary>The panel that Escape would close now; null when there is none.</summary>
     public HudPanelDefinition? ClosedByEscape => IsAllHidden ? null : _desk.Last?.Definition;
 

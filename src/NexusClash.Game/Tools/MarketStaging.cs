@@ -222,11 +222,20 @@ internal static class MarketStaging
         }
         else if (shotId == DealsShot)
         {
-            nav.Hud!.Market.Pick(StagedGoods.Ore);
+            nav.Hud!.Panels.Open(HudPanelTable.Deals);
+            nav.Hud.Market.Pick(StagedGoods.Ore);
         }
-        else if (shotId is TraderShot or StrikeShot or TellHintShot or BackMarketShot or LiesShot or LiesSpectatorShot or LandSchemesShot or OfficeSchemesShot)
+        else if (shotId is TraderShot)
+        {
+            nav.Hud!.Panels.Open(HudPanelTable.Deals);
+        }
+        else if (shotId is StrikeShot or TellHintShot)
         {
             nav.Hud!.Deals.Refresh();
+        }
+        else if (shotId is BackMarketShot or LiesShot or LiesSpectatorShot or LandSchemesShot or OfficeSchemesShot)
+        {
+            nav.Hud!.Panels.Open(HudPanelTable.Schemes);
         }
         else if (shotId is AuctionShot or PatentShot)
         {
@@ -238,7 +247,7 @@ internal static class MarketStaging
         }
         else if (ShocksStaging.IsShockShot(shotId))
         {
-            ShocksStaging.Settle(nav);
+            ShocksStaging.Settle(nav, shotId);
         }
         else if (shotId is IndustryShot or HouseholdShot)
         {

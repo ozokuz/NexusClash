@@ -10,8 +10,8 @@ using NexusClash.Ui.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the deals the alerts and notices.
-/// The hint stands beside the open panels and the deals, or below them.</summary>
+/// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the list of effects the alerts and passing news.
+/// The hint stands beside the open panels, or below them.</summary>
 public sealed partial class ArenaHudController
 {
     private const float LeastHintWidth = 400f;
@@ -22,7 +22,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPlacementHint()
     {
-        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
+        foreach (Control panel in new Control[] { _effects.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
         {
             panel.ItemRectChanged += PlaceUnderStockpileBar;
             panel.VisibilityChanged += PlaceUnderStockpileBar;
@@ -36,7 +36,8 @@ public sealed partial class ArenaHudController
     {
         UiPanel bar = _stockpileBar.Panel;
         // The bar tells how long the food lasts and how people feel, so a tall panel scrolls before it covers that.
-        _selectionView.TopRoom = bar.Visible && bar.GetGlobalRect().End.X > _selectionView.Panel.GetGlobalRect().Position.X ? bar.GetGlobalRect().End.Y + HqAlertGap : 0f;
+        float belowBar = bar.Visible && bar.GetGlobalRect().End.X > _selectionView.Panel.GetGlobalRect().Position.X ? bar.GetGlobalRect().End.Y + HqAlertGap : 0f;
+        _selectionView.TopRoom = Mathf.Max(belowBar, BelowNotices);
         float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
         float top = PlacementHintChip.TopOffset + down;
         float belowHint = down;
@@ -74,12 +75,11 @@ public sealed partial class ArenaHudController
         }
 
         PlaceTrade();
-        // What the deals panel and the effects show can be clicked, so nothing hangs over it.
-        float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + PanelGap : 0f;
-        _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
+        // The effects can be clicked, so nothing hangs over them.
+        _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, BelowEffects());
         _theftNotice.PlaceUnderAlert(belowHint);
         _newsNotice.PlaceUnderAlerts(belowHint, buildBar - HintGap);
-        _buyoutNotice.PlaceUnderAlerts(belowHint, belowDeals);
+        _buyoutNotice.PlaceUnderAlerts(belowHint, BelowEffects());
     }
 
     /// <summary>Places the hint at <paramref name="top"/>, or lower where a panel leaves it no room.</summary>
@@ -88,8 +88,8 @@ public sealed partial class ArenaHudController
     {
         float left = PanelGap;
         float right = _hudRoot.Size.X - PanelGap;
-        top = DealsArea() is Rect2 deals ? Mathf.Max(top, deals.End.Y + PanelGap) : top;
-        foreach (Rect2 panel in _panels.ShownPlaces().Where(panel => panel.Position.Y < top + PlacementHintChip.TopOffset && panel.End.Y > top))
+        top = Mathf.Max(top, BelowEffects());
+        foreach (Rect2 panel in _panels.ShownPlaces().Append(_notices.Visible ? _notices.GetGlobalRect() : default).OrderBy(panel => panel.Position.Y).Where(panel => panel.Position.Y < top + PlacementHintChip.TopOffset && panel.End.Y > top))
         {
             bool isRight = panel.GetCenter().X > _hudRoot.Size.X * 0.5f;
             float newLeft = isRight ? left : Mathf.Max(left, panel.End.X + PanelGap);

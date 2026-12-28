@@ -115,6 +115,22 @@ public sealed class PanelDeskTests
         AssertThat(_desk.RectOf(home)).IsEqual(before);
     }
 
+    /// <summary>Texts wrap a frame after they are shown, so a panel is taller at first than it stays.</summary>
+    [TestCase]
+    public void APanelWhoseSizeChangedFindsItsPlaceAnew()
+    {
+        DeskPanel pinned = Add("pinned", PanelPlace.TopLeft(14f, 64f), PanelStart.Pinned);
+        DeskPanel opened = Add("opened", PanelPlace.TopLeft(206f, 64f));
+        _desk.Restore(definition => definition.StartOf(isWatching: false));
+        _sizes["opened"] = new Vector2(300f, 900f);
+        _desk.Open(opened);
+        _sizes["opened"] = new Vector2(300f, 200f);
+
+        _desk.Fit(new Vector2(1280f, 720f), []);
+        AssertThat(_desk.RectOf(opened).Position).IsEqual(new Vector2(322f, 64f));
+        AssertThat(_desk.RectOf(pinned).Position).IsEqual(new Vector2(14f, 64f));
+    }
+
     private DeskPanel Add(string id, PanelPlace home, PanelStart start = PanelStart.Closed)
     {
         _sizes[id] = new Vector2(300f, 200f);

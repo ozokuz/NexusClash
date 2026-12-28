@@ -16,7 +16,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Schemes;
 
 /// <summary>
-/// The Back Market in the deals panel, authored in back_market_bar.tscn: what lies on the stall with what it costs the player now, and below it the Schemes the player holds,
+/// The Back Market in its panel, authored in back_market_bar.tscn: what lies on the stall with what it costs the player now, and below it the Schemes the player holds,
 /// each used with a click and then one on what it is for. Under them stands what the player has working that is at no building. A Spectator sees what every Side holds and buys nothing.
 /// </summary>
 public sealed partial class BackMarketBar : VBoxContainer
@@ -60,11 +60,10 @@ public sealed partial class BackMarketBar : VBoxContainer
         SideView? own = match.ControlledSeat is SideId seat ? view.SideOf(seat) : null;
         ShowStall(match, market, own);
         ShowPockets(match, view, own);
-        ShowWorking(match, view, own);
+        ShowWorking(match, view);
     }
 
-    /// <summary>A Side reads of its own cards. One that is there for it to find is a Tell on the Map, and saying it here would give that away.</summary>
-    private void ShowWorking(MatchController match, MatchView view, SideView? own)
+    private void ShowWorking(MatchController match, MatchView view)
     {
         List<string> lines = [];
         if (Picked is DefinitionId picked && MatchConfig.FindCard(picked) is CardDefinition waiting)
@@ -72,8 +71,8 @@ public sealed partial class BackMarketBar : VBoxContainer
             lines.Add(waiting.Target switch
             {
                 CardTargetKind.Good => "Click a Good in the Market",
-                CardTargetKind.RivalSide => "Click a rival in the list on the right",
-                CardTargetKind.AnySide => "Click a Side in the list on the right, or yourself",
+                CardTargetKind.RivalSide => "Click a rival, on the Map or in the panel of the Sides",
+                CardTargetKind.AnySide => "Click a Side, on the Map or in the panel of the Sides, or yourself",
                 CardTargetKind.RivalPlace => "Click a rival's stake or Construction site",
                 CardTargetKind.Ground => "Click a place that rivals' Freight passes",
                 _ => "Click a building",
@@ -82,21 +81,15 @@ public sealed partial class BackMarketBar : VBoxContainer
 
         foreach (CardView card in view.Cards.Where(card => card.Target.Building.IsNone && MatchConfig.FindScheme(card.Card) != null))
         {
-            bool isFound = own != null && (view.Tells.Any(tell => tell.Id == card.Id) || (card.Target.Side is SideId on && match.Controls(on) && MatchConfig.FindCard(card.Card)?.Target == CardTargetKind.RivalSide));
-            if (!isFound && IsListedElsewhere?.Invoke(card.Id) != true && MatchConfig.FindCard(card.Card) is CardDefinition definition)
+            if (SchemesText.MayName(match, view, card) && IsListedElsewhere?.Invoke(card.Id) != true && MatchConfig.FindCard(card.Card) is CardDefinition definition)
             {
-                lines.Add(SchemesText.Working(definition, card, match.Config.Goods,
-                    own != null ? OwnerIfOther(match, definition, card) : view.Tells.FirstOrDefault(tell => tell.Id == card.Id)?.Sender ?? (definition.Target == CardTargetKind.OwnSide ? card.Target.Side : null)));
+                lines.Add(SchemesText.Working(definition, card, match.Config.Goods, SchemesText.ToldSender(match, view, card, definition)));
             }
         }
 
         UiKit.SetText(_working, string.Join('\n', lines));
         UiKit.SetActive(_working, lines.Count > 0);
     }
-
-    /// <summary>Whose card it is when that is another Side that plays it openly on itself.</summary>
-    private static SideId? OwnerIfOther(MatchController match, CardDefinition definition, CardView card) =>
-        definition.Target == CardTargetKind.OwnSide && card.Target.Side is SideId side && !match.Controls(side) ? side : null;
 
     private void ShowStall(MatchController match, BackMarketView market, SideView? own)
     {

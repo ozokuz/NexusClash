@@ -209,8 +209,8 @@ public sealed partial class HumanPlayerInput
         return card.Target switch
         {
             CardTargetKind.Good => "Pick a Good in the Market",
-            CardTargetKind.RivalSide => isRival ? null : "Pick a rival, here or in the list on the right",
-            CardTargetKind.AnySide => building != null ? null : "Pick a Side, here or in the list on the right",
+            CardTargetKind.RivalSide => isRival ? null : "Pick a rival, here or in the panel of the Sides",
+            CardTargetKind.AnySide => building != null ? null : "Pick a Side, here or in the panel of the Sides",
             CardTargetKind.Ground => hit != null && ground != null ? null : "Pick a place on the ground",
             CardTargetKind.RivalPlace => (isRival && building!.IsUnderConstruction) || (PlayerWorldPicking.FindAncestor<ClaimStake>(hit) is ClaimStake stake && !MatchController.AreAllied(match, stake.Shown.Side, player))
                 ? null : "Pick a stake or a Construction site of a rival",

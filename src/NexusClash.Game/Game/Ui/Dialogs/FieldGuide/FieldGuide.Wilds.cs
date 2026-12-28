@@ -5,6 +5,7 @@ using NexusClash.Glades;
 using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Peoples;
+using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Ui.MapEvents;
@@ -35,10 +36,10 @@ public sealed partial class FieldGuide
             + "Where a Glade was, the ground stays. In Long Combined you can build something new there, if you know how.",
             "GladeBehindRocks"),
         new("Map events",
-            "Now and then something happens on the Map, at a place that is as far for everybody. First you hear a Rumour: where it will be, and a line about what. Then the horn sounds and its card opens. The card says what to do, what you get, what happens if nobody does it, and how long there is.\n\n"
+            "Now and then something happens on the Map, at a place that is as far for everybody. First you hear a Rumour: where it will be, and a line about what. Then the horn sounds. A notice at the right counts down, and a click on it opens the card, which says what to do, what you get, what happens if nobody does it, and how long there is.\n\n"
             + "You don't have to go. But look at what a rival would win.\n\n"
             + "Whoever won the last event hears no Rumour of the next. In Long Combined, nobody fights inside a ring of white stones, and an event lasts as long as the Calm. If it belongs to a story, it isn't over when it ends: the card remembers who did what.\n\n"
-            + "The Events button at the top shows what can come in this match.",
+            + $"{KeyText.Of(GameActions.ToggleEvents)} shows the card and what can come in this match.",
             "MapEvents"),
         .. InParts("Map events: what can come", "MapEvents", "Which of these are in a match depends on the mode, the world and the Host. Nobody knows the order.", EventsByKind(), 4),
         new("Long Combined: neighbours",

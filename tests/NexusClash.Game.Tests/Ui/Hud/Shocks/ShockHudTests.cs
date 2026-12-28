@@ -12,6 +12,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Shocks;
 using NexusClash.Ui.Screens;
@@ -59,6 +60,7 @@ public sealed class ShockHudTests
         AssertThat(Bar.Visible).IsFalse();
 
         RunUntil(() => Shocks.Forecast != null);
+        _nav.Hud.Panels.Open(HudPanelTable.Forecasts);
         _nav.Hud.Deals.Refresh();
         AssertThat(Bar.ForecastText).IsNotEmpty();
         AssertThat(Shocks.Forecast!.IsHard).IsNull();

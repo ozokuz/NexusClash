@@ -105,6 +105,11 @@ public static class GameActions
     public static readonly GameAction ToggleMarket = Press("toggle_market", "Market", Panels, InputContext.Market, Key.M);
     public static readonly GameAction ToggleSmallMarket = Press("toggle_small_market", "Small Market", Panels, InputContext.Market, Key.J);
     public static readonly GameAction ToggleRivals = Press("toggle_rivals", "Sides", Panels, InputContext.Match, Key.S);
+    public static readonly GameAction ToggleDeals = Press("toggle_deals", "Contracts and auctions", Panels, InputContext.Match, Key.V);
+    public static readonly GameAction ToggleSchemes = Press("toggle_schemes", "Back Market and Schemes", Panels, InputContext.Match, Key.B);
+    public static readonly GameAction ToggleForecasts = Press("toggle_forecasts", "Forecasts", Panels, InputContext.Match, Key.Y);
+    public static readonly GameAction ToggleEvents = Press("toggle_events", "Events", Panels, InputContext.Match, Key.N);
+    public static readonly GameAction ToggleGlades = Press("toggle_glades", "Glades", Panels, InputContext.Match, Key.L);
 
     /// <summary>Everything but urgent warnings, until it is pressed again.</summary>
     public static readonly GameAction HideAll = Press("hide_all", "Hide all, and bring it back", Panels, InputContext.Match, Key.F2);

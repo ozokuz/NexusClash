@@ -12,6 +12,7 @@ using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -135,14 +136,18 @@ internal static partial class MapEventStaging
 
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        nav.Hud!.EventCard.Refresh();
+        if (shotId != ResultShot)
+        {
+            nav.Hud!.Panels.Open(HudPanelTable.Events);
+        }
+
         if (shotId == DeckShot)
         {
-            nav.Hud.EventDeck.Toggle();
+            nav.Hud!.EventDeck.Toggle();
         }
         else if (shotId == OpenWithGoodShot)
         {
-            nav.Hud.Market.Pick(StagedGoods.Ore);
+            nav.Hud!.Market.Pick(StagedGoods.Ore);
         }
     }
 

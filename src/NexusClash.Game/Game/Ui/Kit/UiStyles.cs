@@ -49,6 +49,9 @@ public static class UiStyles
     public const string OpaqueCardPanel = "OpaqueCardPanel";
     public const string TooltipPanel = "TooltipPanel";
     public const string NoticePanel = "NoticePanel";
+    /// <summary>A line of what goes on; Loud shortly before the player's time to answer is over.</summary>
+    public const string NoticeRow = "NoticeRow";
+    public const string NoticeRowLoud = "NoticeRowLoud";
     public const string ErrorPanel = "ErrorPanel";
     public const string PillPanel = "PillPanel";
     public const string BuildBarPanel = "BuildBarPanel";

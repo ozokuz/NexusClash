@@ -473,6 +473,32 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(7.0, 3.2, 11.0, 2.4, 1.0, COLOR_WHITE))
         s.append(RoundRect(5.0, 12.4, 10.0, 2.6, 0.8, COLOR_WHITE))
         s.append(RoundRect(8.7, 8.7, 2.6, 10.0, 0.8, COLOR_WHITE))
+    elif name == "deals":
+        # A gavel over its block.
+        s.append(polygon(COLOR_WHITE, 7.6, 2.0, 13.6, 8.0, 10.2, 11.4, 4.2, 5.4))
+        s.append(polygon(COLOR_WHITE, 10.9, 7.2, 18.6, 14.9, 16.7, 16.8, 9.0, 9.1))
+        s.append(RoundRect(1.6, 15.4, 10.0, 2.6, 0.8, COLOR_WHITE))
+    elif name == "schemes":
+        # A dagger.
+        s.append(polygon(COLOR_WHITE, 10.0, 19.0, 7.9, 15.6, 7.9, 8.0, 12.1, 8.0, 12.1, 15.6))
+        s.append(RoundRect(4.4, 5.8, 11.2, 2.4, 1.0, COLOR_WHITE))
+        s.append(RoundRect(8.7, 1.0, 2.6, 5.4, 1.2, COLOR_WHITE))
+    elif name == "forecasts":
+        # A cloud with rain.
+        s.append(Ellipse(6.4, 8.4, 4.4, 3.8, COLOR_WHITE))
+        s.append(Ellipse(11.4, 6.6, 5.0, 5.0, COLOR_WHITE))
+        s.append(RoundRect(3.0, 7.6, 15.0, 4.8, 2.3, COLOR_WHITE))
+        for x in (5.4, 10.0, 14.6):
+            s.append(polygon(COLOR_WHITE, x + 0.6, 14.0, x + 2.4, 14.0, x + 0.6, 18.4, x - 1.2, 18.4))
+    elif name == "events":
+        # Something to look at.
+        s.append(polygon(COLOR_WHITE, 7.6, 1.6, 12.4, 1.6, 11.4, 12.4, 8.6, 12.4))
+        s.append(Ellipse(10.0, 16.2, 2.2, 2.2, COLOR_WHITE))
+    elif name == "glades":
+        # Two trees at the edge.
+        for x, top in ((6.4, 5.0), (13.8, 1.6)):
+            s.append(polygon(COLOR_WHITE, x, top, x + 4.8, 15.4, x - 4.8, 15.4))
+            s.append(RoundRect(x - 1.0, 15.0, 2.0, 3.6, 0.4, COLOR_WHITE))
     elif name == "star":
         add_star(s, 10.0, 10.6, 9.0, COLOR_WHITE)
     elif name == "pin":
@@ -519,6 +545,11 @@ ICON_NAMES: tuple[str, ...] = (
     "sides",
     "market",
     "small_market",
+    "deals",
+    "schemes",
+    "forecasts",
+    "events",
+    "glades",
     "star",
     "pin",
     "worker",

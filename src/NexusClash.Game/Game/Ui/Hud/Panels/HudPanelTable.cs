@@ -43,7 +43,38 @@ public static class HudPanelTable
         Icon = "sides",
     };
 
-    public static readonly IReadOnlyList<HudPanelDefinition> All = [Market, SmallMarket, Rivals];
+    public static readonly HudPanelDefinition Deals = new("deals", "Contracts and auctions", "Contracts to sign and to deliver, the Trader, your loan, the Auction House and who owns which Patent.",
+        GameActions.ToggleDeals, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "deals",
+    };
+
+    public static readonly HudPanelDefinition Schemes = new("schemes", "Back Market and Schemes", "The Schemes for sale, those you hold, and those that are at work.",
+        GameActions.ToggleSchemes, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "schemes",
+    };
+
+    public static readonly HudPanelDefinition Forecasts = new("forecasts", "Forecasts", "The shock that is on and the one that is coming. You can pay to read how hard it will be.",
+        GameActions.ToggleForecasts, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "forecasts",
+    };
+
+    public static readonly HudPanelDefinition Events = new("events", "Events", "What happens on the Map now, what can still come in this match, and what already did.",
+        GameActions.ToggleEvents, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "events",
+    };
+
+    /// <summary>It stands on the left like the others, as whoever answers a Glade has Workers selected, whose panel is on the right.</summary>
+    public static readonly HudPanelDefinition Glades = new("glades", "Glades", "The Glade you clicked, or the one that is called: what you know of it, and how to open and answer it.",
+        GameActions.ToggleGlades, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "glades",
+    };
+
+    public static readonly IReadOnlyList<HudPanelDefinition> All = [Market, SmallMarket, Rivals, Deals, Schemes, Forecasts, Events, Glades];
 
     public static HudPanelDefinition Find(string id) => All.First(panel => panel.Id == id);
 }
