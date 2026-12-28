@@ -166,12 +166,14 @@ public sealed class SightThroughFillsTests
     public void AGuestsFogInTheWoodsIsThatOfTheHost()
     {
         DefinitionId clankers = new("clankers");
-        Match match = StandardMatches.Create(11, MatchFormat.OneVsOne, [clankers, clankers], catalogue: FilledMaps.Definitions);
+        Match match = StandardMatches.Create(11, MatchFormat.OneVsOne, [clankers, clankers], catalogue: FilledMaps.Definitions, change: GrowingBackSoon);
         IReadOnlyList<Vector3> way = match.Map!.Fill!.Ways[0].Points;
         EntityId[] scouts = [.. Enumerable.Range(0, 6).Select(i => match.SpawnUnit(Cyan, TestMatches.CombatRobot, way[(way.Count - 1) * i / 6]))];
         DepositState[] trees = [.. match.Deposits.Where(tree => tree.Fill != null)];
         ViewFog guest = ViewFogTests.ForGuest(match, Cyan);
         MatchRandom random = new(3);
+        HashSet<EntityId> fallen = [];
+        int returned = 0;
         for (int tick = 0; tick < 600; tick++)
         {
             if (tick % 200 == 0)
@@ -181,28 +183,28 @@ public sealed class SightThroughFillsTests
 
             Vector3 near = match.GetUnit(scouts[tick % scouts.Length]).Position;
             DepositState tree = tick % 3 == 0 ? trees[random.Next(0, trees.Length)] : trees.Where(each => Vector3.Distance(each.Position, near) < 14f).ElementAtOrDefault(random.Next(0, 12)) ?? trees[0];
-            if (!tree.IsDepleted)
+            if (tick % 60 < 25 && !tree.IsDepleted)
             {
                 match.ExtractFromDeposit(tree.Id, tree.MaxYield);
-            }
-            else if (tick >= 300)
-            {
-                tree.Refill(tree.MaxYield);
+                fallen.Add(tree.Id);
             }
 
-            if (tick < 300)
-            {
-                TestMatches.RunTicks(match, 1);
-            }
-            else
-            {
-                // No Keyframe holds trees that a test puts back by hand.
-                match.Step();
-            }
-
+            // The helper restores a Keyframe each second. In every other one nothing falls by hand, so its twin runs on while the trees return.
+            TestMatches.RunTicks(match, 1);
+            returned += trees.Count(each => !each.IsDepleted && fallen.Remove(each.Id));
             ViewFogTests.AssertSameFog(match, guest, Cyan);
         }
+
+        Assert.True(returned > 50, $"Only {returned} trees came back.");
     }
+
+    private static MatchDefinitions GrowingBackSoon(MatchDefinitions from) => from.With(modes:
+    [
+        .. from.Modes.Select(mode => mode with
+        {
+            DepositGrowth = new() { HealthyShare = 0.25f, RefillSeconds = 60f, SlowRefillSeconds = 60f, ReturnSeconds = 1f, ReturnShare = 0.1f, SteadySeconds = 60f },
+        }),
+    ]);
 
     /// <summary>Two walls of trees from edge to edge of the Map, and a Hero before them.</summary>
     private static Match InTheTrees(DefinitionId faction, DefinitionId hero, out UnitState unit)
