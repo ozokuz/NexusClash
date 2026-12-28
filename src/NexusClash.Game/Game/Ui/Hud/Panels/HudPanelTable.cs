@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Match;
 using NexusClash.Player;
 
 namespace NexusClash.Ui.Hud.Panels;
@@ -28,6 +29,7 @@ public static class HudPanelTable
         GameActions.ToggleSmallMarket, PanelPlace.TopLeft(14f, 64f))
     {
         Icon = "small_market",
+        IsQuiet = true,
         AtStart = PanelStart.Pinned,
     };
 
@@ -35,6 +37,7 @@ public static class HudPanelTable
         GameActions.ToggleMarket, PanelPlace.TopLeft(206f, 64f))
     {
         Icon = "market",
+        IsQuiet = true,
     };
 
     public static readonly HudPanelDefinition Rivals = new("rivals", "Sides", "What every Side is worth, its Debt and its Shares, which you buy and sell here.",
@@ -74,7 +77,70 @@ public static class HudPanelTable
         Icon = "glades",
     };
 
-    public static readonly IReadOnlyList<HudPanelDefinition> All = [Market, SmallMarket, Rivals, Deals, Schemes, Forecasts, Events, Glades];
+    /// <summary>The Stockpile bar has room for one row of the Goods that matter most; here are all of them.</summary>
+    public static readonly HudPanelDefinition Stock = new("stock", "Stock and power", "Every Good you use or have, where it lies, and the power you make, use and store.",
+        GameActions.ToggleStock, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "stock",
+        IsQuiet = true,
+    };
+
+    public static readonly HudPanelDefinition Trade = new("trade", "Trade and votes", "Offers of Goods for Goods, your deals, and the law that all Sides vote on.",
+        GameActions.ToggleTrade, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "trade",
+    };
+
+    public static readonly HudPanelDefinition Mood = new("mood", "Mood", "How your people feel and why, and what those who walked out ask for.",
+        GameActions.ToggleMood, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "mood",
+    };
+
+    public static readonly HudPanelDefinition Research = new("research", "Research", "What you can learn, what you study now, and what is known of the others.",
+        GameActions.ToggleResearch, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "research",
+        IsQuiet = true,
+        IsScreen = true,
+    };
+
+    public static readonly HudPanelDefinition Weather = new("weather", "Weather", "When the next Storm comes and what it does, how many of your people have a place inside, and the bell.",
+        GameActions.ToggleWeather, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "weather",
+    };
+
+    public static readonly HudPanelDefinition Peoples = new("peoples", "Peoples", "Who else lives here, what they want, and what they think of every Side.",
+        GameActions.TogglePeoples, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "peoples",
+        IsQuiet = true,
+    };
+
+    public static readonly HudPanelDefinition Standstills = new("standstills", "What stands still", "What keeps your buildings waiting until you do something about it, and the deals that wait for you.",
+        GameActions.ToggleStandstills, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "standstills",
+    };
+
+    public static readonly HudPanelDefinition Effects = new("effects", "Effects on your buildings", "Every Scheme, guard and shock on your buildings, with the time that is left.",
+        GameActions.ToggleEffects, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "effects",
+    };
+
+    /// <summary>In Short Combat there is little else to see, and it always stood there.</summary>
+    public static readonly HudPanelDefinition RuleStates = new("rule_states", "Faction rules", "What each Faction's own rule has going, such as an Oath or a Hoard, and what you may choose.",
+        GameActions.ToggleRuleStates, PanelPlace.TopLeft(14f, 112f))
+    {
+        Icon = "rule_states",
+        IsQuiet = true,
+        PinnedIn = MatchSettings.ShortCombat,
+    };
+
+    public static readonly IReadOnlyList<HudPanelDefinition> All =
+        [Market, SmallMarket, Stock, Rivals, Trade, Deals, Schemes, Effects, Forecasts, Weather, Events, Glades, Peoples, Mood, Standstills, Research, RuleStates];
 
     public static HudPanelDefinition Find(string id) => All.First(panel => panel.Id == id);
 }

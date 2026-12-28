@@ -13,6 +13,9 @@ public sealed class PanelDesk
     /// <summary>What stays free between a panel and what it steps aside for.</summary>
     public const float Gap = 8f;
 
+    /// <summary>What a screen leaves free of the window at each edge.</summary>
+    private const float ScreenMargin = 10f;
+
     private const int LooksAfterOpening = 5;
 
     private readonly List<DeskPanel> _panels = [];
@@ -64,7 +67,7 @@ public sealed class PanelDesk
     {
         Rect2[] standing = [.. bars];
         bool isMoving = window != _window || !standing.SequenceEqual(_bars);
-        foreach (DeskPanel panel in _opened.Where(panel => panel.IsShown && panel.State.Place == null))
+        foreach (DeskPanel panel in Standing.Where(panel => panel.State.Place == null))
         {
             isMoving |= panel.Size != panel.PlacedSize && (panel.LooksLeft > 0 || CoversSomething(panel));
             panel.LooksLeft = Mathf.Max(0, panel.LooksLeft - 1);
@@ -87,7 +90,12 @@ public sealed class PanelDesk
     }
 
     /// <summary>What <paramref name="panel"/> takes of the window, or would.</summary>
-    public Rect2 RectOf(DeskPanel panel) => panel.Spot.In(_window, panel.Size);
+    public Rect2 RectOf(DeskPanel panel) => panel.Definition.IsScreen ? new Rect2(Vector2.Zero, _window).Grow(-ScreenMargin) : panel.Spot.In(_window, panel.Size);
+
+    /// <summary>What the panels on the screen take of it. A screen over all of them takes nothing from anybody.</summary>
+    public IEnumerable<Rect2> Taken => Standing.Select(RectOf);
+
+    private IEnumerable<DeskPanel> Standing => _opened.Where(panel => panel is { IsShown: true, Definition.IsScreen: false });
 
     /// <summary>
     /// Shows all of <paramref name="panel"/>. It steps aside for pinned ones where there is room, and unpinned ones that it would still cover close. False when this match hasn't got it.
@@ -114,7 +122,10 @@ public sealed class PanelDesk
                 StepAside(panel, OthersShown(panel).Where(other => other.State.IsPinned));
             }
 
-            CloseUnder(panel);
+            if (!panel.Definition.IsScreen)
+            {
+                CloseUnder(panel);
+            }
         }
 
         Changed?.Invoke();
@@ -219,7 +230,7 @@ public sealed class PanelDesk
     /// <summary><paramref name="wanted"/>, or the nearest place clear of the panels, the bars and what else is <paramref name="taken"/>, rather to its side than below it; the same place when there is no room.</summary>
     public Rect2 RoomFor(Rect2 wanted, IEnumerable<Rect2> taken)
     {
-        Rect2[] all = [.. _opened.Where(panel => panel.IsShown).Select(RectOf), .. _bars, .. taken];
+        Rect2[] all = [.. Taken, .. _bars, .. taken];
         return all.Any(each => each.Intersects(wanted)) && FindRoom(wanted, all, isBesideFirst: true) is Vector2 corner ? wanted with { Position = corner } : wanted;
     }
 
@@ -253,13 +264,13 @@ public sealed class PanelDesk
         return _bars.Any(bar => bar.Intersects(place)) || OthersShown(panel).Any(other => RectOf(other).Intersects(place));
     }
 
-    private IEnumerable<DeskPanel> OthersShown(DeskPanel panel) => _opened.Where(other => other != panel && other.IsShown);
+    private IEnumerable<DeskPanel> OthersShown(DeskPanel panel) => Standing.Where(other => other != panel);
 
     /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already.</summary>
     private void Settle()
     {
-        List<DeskPanel> standing = [.. _opened.Where(panel => panel.IsShown && panel.State.Place != null)];
-        foreach (DeskPanel panel in _opened.Where(panel => panel.IsShown && panel.State.Place == null))
+        List<DeskPanel> standing = [.. Standing.Where(panel => panel.State.Place != null)];
+        foreach (DeskPanel panel in Standing.Where(panel => panel.State.Place == null))
         {
             panel.Spot = panel.Definition.Home;
             StepAside(panel, standing);

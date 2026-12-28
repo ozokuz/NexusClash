@@ -34,6 +34,7 @@ public sealed partial class HudPanels : Control
     private readonly List<Control> _bars = [];
     private GameSettings? _settings;
     private string? _layout;
+    private string? _mode;
     private bool _isWatching;
 
     /// <summary>Raised when a panel opened, closed, moved or got another size, for bars that keep clear of them.</summary>
@@ -103,7 +104,7 @@ public sealed partial class HudPanels : Control
         string layout = isWatching ? $"{mode}.watching" : mode;
         if (_layout != layout)
         {
-            (_layout, _isWatching) = (layout, isWatching);
+            (_layout, _mode, _isWatching) = (layout, mode, isWatching);
             Restore();
         }
     }
@@ -193,7 +194,7 @@ public sealed partial class HudPanels : Control
     public Rect2 RoomFor(Rect2 place) => _desk.RoomFor(place, PlacesBeside());
 
     /// <summary>What the panels on the screen take of it, with what belongs to them.</summary>
-    public IEnumerable<Rect2> ShownPlaces() => _panels.Values.Where(each => each.Panel.IsShown).Select(each => _desk.RectOf(each.Panel)).Concat(PlacesBeside());
+    public IEnumerable<Rect2> ShownPlaces() => _desk.Taken.Concat(PlacesBeside());
 
     /// <summary>Puts <paramref name="side"/>, a child of the node for what stands beside panels, at the side of its panel and off the middle of the screen.</summary>
     public void PlaceBeside(Control side, HudPanelDefinition owner)
@@ -302,13 +303,14 @@ public sealed partial class HudPanels : Control
         LayoutChanged?.Invoke();
     }
 
-    private void Restore() => _desk.Restore(definition => (_layout == null ? null : _settings?.PanelIn(_layout, definition.Id)) ?? definition.StartOf(_isWatching));
+    private void Restore() => _desk.Restore(definition => (_layout == null ? null : _settings?.PanelIn(_layout, definition.Id)) ?? definition.StartOf(_isWatching, _mode));
 
+    /// <summary>A screen isn't remembered, so that no match begins with it.</summary>
     private void Remember(DeskPanel panel)
     {
-        if (_layout != null)
+        if (_layout != null && !panel.Definition.IsScreen)
         {
-            _settings?.SetPanelIn(_layout, panel.Definition.Id, panel.State == panel.Definition.StartOf(_isWatching) ? null : panel.State);
+            _settings?.SetPanelIn(_layout, panel.Definition.Id, panel.State == panel.Definition.StartOf(_isWatching, _mode) ? null : panel.State);
         }
     }
 }
