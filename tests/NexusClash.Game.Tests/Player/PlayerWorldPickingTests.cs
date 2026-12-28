@@ -38,8 +38,7 @@ public sealed class PlayerWorldPickingTests
         AssertThat(match.TryGetDeposit(seen.Id, out Deposit? found)).IsTrue();
         Deposit tree = found!;
         Vector3 foot = tree.GlobalPosition;
-        Camera3D camera = _host!.GetViewport().GetCamera3D();
-        camera.LookAtFromPosition(foot + new Vector3(0f, 20f, 14f), foot);
+        Camera3D camera = LookDownOn(foot, match);
         Vector2 onCrown = camera.UnprojectPosition(foot + (Vector3.Up * tree.DrawnHeight * 0.7f));
         await Frames();
 
@@ -80,8 +79,7 @@ public sealed class PlayerWorldPickingTests
         AssertThat(match.TryGetDeposit(seen.Id, out Deposit? tree)).IsTrue();
         Vector3 foot = tree!.GlobalPosition;
         Unit hidden = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, foot + new Vector3(0f, 0f, -2f));
-        Camera3D camera = _host!.GetViewport().GetCamera3D();
-        camera.LookAtFromPosition(foot + new Vector3(0f, 20f, 14f), foot);
+        Camera3D camera = LookDownOn(foot, match);
         await Frames();
 
         Vector2 onUnit = camera.UnprojectPosition(hidden.DrawnMiddle);
@@ -100,8 +98,7 @@ public sealed class PlayerWorldPickingTests
         DepositView seen = match.LastView!.Deposits.First(deposit => deposit.Good == ShippedGoods.Wood && deposit.IsVisible);
         AssertThat(match.TryGetDeposit(seen.Id, out Deposit? tree)).IsTrue();
         Vector3 foot = tree!.GlobalPosition;
-        Camera3D camera = _host!.GetViewport().GetCamera3D();
-        camera.LookAtFromPosition(foot + new Vector3(0f, 20f, 14f), foot);
+        Camera3D camera = LookDownOn(foot, match);
         Vector2 onCrown = camera.UnprojectPosition(foot + (Vector3.Up * tree.DrawnHeight * 0.7f));
 
         tree.ShowView(seen with { Yield = 1, Youth = DepositYouth.Regrown });
@@ -109,6 +106,17 @@ public sealed class PlayerWorldPickingTests
 
         AssertThat(nav.Arena.PlayerInput.DepositHintAt(onCrown)).IsEmpty();
         AssertThat(nav.Arena.PlayerInput.DepositHintAt(camera.UnprojectPosition(foot + (Vector3.Up * 0.3f)))).IsNotEmpty();
+    }
+
+    /// <summary>The camera, held over <paramref name="foot"/> while <paramref name="match"/> stands still: by itself it goes back to its own place with every frame drawn.</summary>
+    private Camera3D LookDownOn(Vector3 foot, MatchController match)
+    {
+        match.SetProcess(false);
+        match.SetPhysicsProcess(false);
+        Camera3D camera = _host!.GetViewport().GetCamera3D();
+        camera.SetProcess(false);
+        camera.LookAtFromPosition(foot + new Vector3(0f, 20f, 14f), foot);
+        return camera;
     }
 
     private async Task Frames()
