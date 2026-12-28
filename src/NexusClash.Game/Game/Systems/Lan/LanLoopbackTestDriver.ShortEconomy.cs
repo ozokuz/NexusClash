@@ -136,6 +136,12 @@ public sealed partial class LanLoopbackTestDriver
             _creditsBefore = books.Credits.Hundredths;
             var nav = (NavSceneRoot)GetTree().CurrentScene;
             nav.Hud!.Market.Pick(_wood);
+            if (nav.Hud.Market.Picked != _wood)
+            {
+                // The Market has no panel yet in the first frames of a match.
+                return;
+            }
+
             nav.Hud.Market.Refresh();
             nav.Hud.Market.GoodPanel.Trade(-ShortEconomySale);
             AdvanceStep(3);

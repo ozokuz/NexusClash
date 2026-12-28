@@ -9,7 +9,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Market;
 
-/// <summary>The strip of paper with the Market's news, authored in ticker.tscn: the newest on the left, and as many as fit whole. A click on news that somebody may have made up looks into it.</summary>
+/// <summary>The strip of paper with the Market's news, authored in ticker.tscn: the newest on the left, and as many as fit whole, but always that one. A click on news that somebody may have made up looks into it.</summary>
 public sealed partial class TickerView : Node
 {
     private const string NoNews = "Large trades show up here, without a name.";
@@ -24,6 +24,9 @@ public sealed partial class TickerView : Node
     private ValueList<TickerEntry>? _shown;
 
     public Control Panel => _panel;
+
+    /// <summary>Whether the strip shows at all in a match with a Market.</summary>
+    public bool IsWanted { get; set; } = true;
 
     /// <summary>Raised with the news the player wants to look into, which a card may have made up.</summary>
     public event Action<TickerEntry>? LookAsked;
@@ -51,7 +54,7 @@ public sealed partial class TickerView : Node
     {
         MatchController? match = _match != null && GodotObject.IsInstanceValid(_match) ? _match : null;
         MarketView? market = match?.LastView?.Market;
-        UiKit.SetActive(_panel, market != null);
+        UiKit.SetActive(_panel, market != null && IsWanted);
         if (match == null || market == null || market.Ticker.Equals(_shown))
         {
             return;
@@ -113,7 +116,7 @@ public sealed partial class TickerView : Node
         foreach (Label entry in _entries)
         {
             end += entry.GetMinimumSize().X;
-            UiKit.SetActive(entry, entry.Text.Length > 0 && end <= _strip.Size.X);
+            UiKit.SetActive(entry, entry.Text.Length > 0 && (end <= _strip.Size.X || entry == _entry));
             end += gap;
         }
     }

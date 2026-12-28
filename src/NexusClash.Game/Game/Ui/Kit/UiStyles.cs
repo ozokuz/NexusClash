@@ -17,6 +17,11 @@ public static class UiStyles
     public const string AccentButton = "AccentButton";
     public const string HudButton = "HudButton";
     public const string PanelButton = "PanelButton";
+    /// <summary>The button of a panel of the HUD that is open.</summary>
+    public const string PanelOpenButton = "PanelOpenButton";
+    public const string PanelHeaderButton = "PanelHeaderButton";
+    /// <summary>The pin of a panel that is pinned.</summary>
+    public const string PanelHeaderButtonOn = "PanelHeaderButtonOn";
     public const string HudSmallButton = "HudSmallButton";
     public const string HudSmallAmberButton = "HudSmallAmberButton";
     public const string HudSmallPausedButton = "HudSmallPausedButton";
@@ -44,6 +49,9 @@ public static class UiStyles
     public const string OpaqueCardPanel = "OpaqueCardPanel";
     public const string TooltipPanel = "TooltipPanel";
     public const string NoticePanel = "NoticePanel";
+    /// <summary>A line of what goes on; Loud shortly before the player's time to answer is over.</summary>
+    public const string NoticeRow = "NoticeRow";
+    public const string NoticeRowLoud = "NoticeRowLoud";
     public const string ErrorPanel = "ErrorPanel";
     public const string PillPanel = "PillPanel";
     public const string BuildBarPanel = "BuildBarPanel";

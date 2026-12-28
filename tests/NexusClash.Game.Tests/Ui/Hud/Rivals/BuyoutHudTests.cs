@@ -8,6 +8,8 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Notices;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
@@ -43,11 +45,21 @@ public sealed class BuyoutHudTests
     {
         NavSceneRoot nav = Start();
         MatchController match = nav.MatchController;
+        AssertThat(nav.Hud!.Panels.IsOpen(HudPanelTable.Rivals)).IsFalse();
         BuyoutRules.StartFinalCall(match, SideId.Orange, SideId.Cyan);
         Redraw(nav);
 
-        AssertThat(nav.Hud!.BuyoutNotice.Text).IsEqual("Final Call: Orange buys you in 0:03. Take a Share from it to stop it");
+        NoticeRow line = nav.Hud.Notices.Rows[0];
+        AssertThat(line.Notice!.IsLoud).IsTrue();
+        AssertThat(line.Clock).IsEqual("0:03");
         AssertThat(nav.Hud.FinalCallClocks.Shown.Single().Text).IsEqual("0:03\nOrange buys you");
+        AssertThat(nav.Hud.Panels.IsOpen(HudPanelTable.Rivals)).IsTrue();
+        AssertThat(nav.GetViewport().GuiGetFocusOwner()).IsNull();
+        nav.Hud.Panels.SetAllHidden(true);
+        nav.Hud._Process(0);
+        AssertThat(line.IsVisibleInTree()).IsTrue();
+        line.Head.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(nav.Hud.Panels.IsAllHidden).IsFalse();
         RivalRow own = nav.Hud.Rivals.Rows[0];
         AssertThat(own.CallText).IsEqual("0:03  Orange buys you");
 
@@ -58,7 +70,19 @@ public sealed class BuyoutHudTests
         AssertThat(match.Simulation!.FinalCalls.Count).IsEqual(0);
         AssertThat(nav.Hud.BuyoutNotice.Text).IsEqual("The Final Call on you stopped");
         AssertThat(nav.Hud.FinalCallClocks.Shown.Any()).IsFalse();
+        AssertThat(nav.Hud.Notices.Rows.Any(row => row.Notice!.Panel == HudPanelTable.Rivals)).IsFalse();
         AssertThat(own.CallText).IsEmpty();
+    }
+
+    [TestCase]
+    public void AFinalCallOpensNothingForASpectator()
+    {
+        NavSceneRoot nav = Start(BuyoutRules.FreeForAll(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot));
+        BuyoutRules.StartFinalCall(nav.MatchController, SideId.Orange, SideId.Cyan);
+        Redraw(nav);
+
+        AssertThat(nav.Hud!.Notices.Rows.Single(row => row.Notice!.Panel == HudPanelTable.Rivals).Notice!.CanAct).IsFalse();
+        AssertThat(nav.Hud.Panels.IsOpen(HudPanelTable.Rivals)).IsFalse();
     }
 
     [TestCase]
@@ -166,6 +190,7 @@ public sealed class BuyoutHudTests
     private static void Redraw(NavSceneRoot nav)
     {
         nav.Hud!.Rivals.Refresh();
+        nav.Hud.Notices.Refresh();
         nav.Hud.FinalCallClocks._Process(0);
     }
 }

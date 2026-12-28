@@ -8,18 +8,19 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Buyouts;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Rivals;
 
 /// <summary>
-/// The Sides on the right of the HUD, authored in rivals_panel.tscn: a <see cref="RivalRow"/> each, in Seat order, the player's own included.
-/// It shows only in a match where Sides have a Worth. One Side's Worth is open at a time.
+/// The panel of the Sides, authored in rivals_panel.tscn: a <see cref="RivalRow"/> each, in Seat order, the player's own included.
+/// There is one only in a match where Sides have a Worth. One Side's Worth is open at a time.
 /// </summary>
 public sealed partial class RivalsPanelView : Node
 {
-    [Export] private UiPanel _panel = null!;
+    [Export] private HudPanel _panel = null!;
     [Export] private Container _list = null!;
     [Export] private PackedScene _rowScene = null!;
     [Export] private Control _bellSpace = null!;
@@ -37,7 +38,7 @@ public sealed partial class RivalsPanelView : Node
     /// <summary>Raised when something makes the player's own Shares cheaper than their Worth.</summary>
     public event Action? OwnSharesFell;
 
-    public Control Panel => _panel;
+    public HudPanel Panel => _panel;
 
     /// <summary>"Closing Bell in 4:59" when it is near, else nothing.</summary>
     public string BellText => _bellSpace.Visible ? _bell.Text : string.Empty;
@@ -67,7 +68,7 @@ public sealed partial class RivalsPanelView : Node
         MatchController? match = _match != null && GodotObject.IsInstanceValid(_match) ? _match : null;
         _shown = match?.LastView;
         SideView[] sides = [.. _shown?.Sides.Where(side => side.Worth != null) ?? []];
-        UiKit.SetActive(_panel, sides.Length > 0);
+        _panel.IsAvailable = sides.Length > 0;
         KeepRows(sides.Length);
         for (int i = 0; i < sides.Length; i++)
         {
@@ -84,6 +85,7 @@ public sealed partial class RivalsPanelView : Node
         bool isDown = match?.ControlledSeat is SideId seat && _shown?.SideOf(seat)?.Shares?.PricePerMille < RivalRow.UsualPerMille;
         if (isDown && !_ownSharesAreDown)
         {
+            _panel.WantsAttention = true;
             OwnSharesFell?.Invoke();
         }
 

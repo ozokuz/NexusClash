@@ -12,8 +12,8 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Buyouts;
 
 /// <summary>
-/// Tells everybody of a Final Call that starts, stops or runs out, when Shares that somebody holds get cheaper and when the Closing Bell is near. Authored in
-/// buyout_notice.tscn: a line for each piece of news, the newest last, and only the newest about any one Side. It turns red while a Final Call on the player is one of them.
+/// Tells everybody of a Final Call that stopped or ran out and when Shares that somebody holds get cheaper, and rings when one starts or the Closing Bell is near, which stand in the notices then. Authored in
+/// buyout_notice.tscn: a line for each piece of news, the newest last, and only the newest about any one Side.
 /// </summary>
 public sealed partial class BuyoutNotice : Node
 {
@@ -31,7 +31,7 @@ public sealed partial class BuyoutNotice : Node
     private long _tickBefore;
     private float _top;
 
-    private sealed record Line(string Text, bool IsUrgent, SideId? About)
+    private sealed record Line(string Text, SideId? About)
     {
         public float SecondsLeft { get; set; } = DurationSeconds;
     }
@@ -91,14 +91,15 @@ public sealed partial class BuyoutNotice : Node
         switch (news)
         {
             case FinalCallStarted call:
-                bool isMe = call.Side == reader;
-                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe, call.Side, AudioCue.Bell);
+                NexusClashAudio.PlayCue(this, AudioCue.Bell);
+                _lines.RemoveAll(line => line.About == call.Side);
+                Draw();
                 break;
             case FinalCallStopped stopped:
-                Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", false, stopped.Side);
+                Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", stopped.Side);
                 break;
             case SideBoughtOut bought:
-                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false, bought.Side, AudioCue.Buyout);
+                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", bought.Side, AudioCue.Buyout);
                 break;
         }
     }
@@ -117,13 +118,13 @@ public sealed partial class BuyoutNotice : Node
         {
             Add(now.HeldPricePerMille == 1000
                 ? "A Share that somebody holds costs no more than an open one now"
-                : $"A Share that somebody holds costs only {now.HeldPricePerMille / 1000f:0.##}× the open price now", false, null);
+                : $"A Share that somebody holds costs only {now.HeldPricePerMille / 1000f:0.##}× the open price now", null);
         }
 
         long notice = NoticeTicksOf(_match);
         if (tickBefore < now.ClosingBellTick - notice && view.Tick >= now.ClosingBellTick - notice)
         {
-            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false, null, AudioCue.Bell);
+            NexusClashAudio.PlayCue(this, AudioCue.Bell);
         }
     }
 
@@ -131,11 +132,11 @@ public sealed partial class BuyoutNotice : Node
     public static long NoticeTicksOf(MatchController match) =>
         (long)(match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Buyouts?.BellNoticeSeconds ?? 0) * TickRate.TicksPerSecond;
 
-    private void Add(string text, bool isUrgent, SideId? about, AudioCue cue = AudioCue.Alert)
+    private void Add(string text, SideId? about, AudioCue cue = AudioCue.Alert)
     {
         NexusClashAudio.PlayCue(this, cue);
         _lines.RemoveAll(line => about != null && line.About == about);
-        _lines.Add(new Line(text, isUrgent, about));
+        _lines.Add(new Line(text, about));
         if (_lines.Count > MaxLines)
         {
             _lines.RemoveAt(0);
@@ -153,7 +154,6 @@ public sealed partial class BuyoutNotice : Node
     private void Draw()
     {
         UiKit.SetText(_label, string.Join("\n", _lines.Select(line => line.Text)));
-        _panel.ThemeTypeVariation = _lines.Any(line => line.IsUrgent) ? "AlertPanel" : "NoticePanel";
         _panel.CustomMinimumSize = new Vector2(0f, 15f + (LineHeight * _lines.Count));
         _panel.Visible = _lines.Count > 0;
     }

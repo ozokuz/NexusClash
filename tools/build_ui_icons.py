@@ -456,6 +456,57 @@ def shapes_for(name: str) -> list[Shape]:
     elif name == "arrow":
         s.append(RoundRect(2.5, 8.8, 10.0, 2.4, 1.2, COLOR_WHITE))
         s.append(polygon(COLOR_WHITE, 10.5, 4.5, 17.5, 10.0, 10.5, 15.5))
+    elif name == "sides":
+        for x, top in ((3.5, 6.0), (10.5, 2.0)):
+            s.append(RoundRect(x, top, 1.6, 17.5 - top, 0.8, COLOR_WHITE))
+            s.append(
+                polygon(COLOR_WHITE, x + 1.6, top + 0.4, x + 7.4, top + 3.2, x + 1.6, top + 6.0)
+            )
+    elif name == "market":
+        # A list with prices of each length.
+        for y, width in ((2.6, 7.0), (8.4, 11.0), (14.2, 5.0)):
+            s.append(RoundRect(1.6, y, 3.6, 3.6, 0.8, COLOR_WHITE))
+            s.append(RoundRect(7.0, y + 0.6, width, 2.4, 1.0, COLOR_WHITE))
+    elif name == "small_market":
+        # The same with one line, and what it is for: buying one more.
+        s.append(RoundRect(1.6, 2.6, 3.6, 3.6, 0.8, COLOR_WHITE))
+        s.append(RoundRect(7.0, 3.2, 11.0, 2.4, 1.0, COLOR_WHITE))
+        s.append(RoundRect(5.0, 12.4, 10.0, 2.6, 0.8, COLOR_WHITE))
+        s.append(RoundRect(8.7, 8.7, 2.6, 10.0, 0.8, COLOR_WHITE))
+    elif name == "deals":
+        # A gavel over its block.
+        s.append(polygon(COLOR_WHITE, 7.6, 2.0, 13.6, 8.0, 10.2, 11.4, 4.2, 5.4))
+        s.append(polygon(COLOR_WHITE, 10.9, 7.2, 18.6, 14.9, 16.7, 16.8, 9.0, 9.1))
+        s.append(RoundRect(1.6, 15.4, 10.0, 2.6, 0.8, COLOR_WHITE))
+    elif name == "schemes":
+        # A dagger.
+        s.append(polygon(COLOR_WHITE, 10.0, 19.0, 7.9, 15.6, 7.9, 8.0, 12.1, 8.0, 12.1, 15.6))
+        s.append(RoundRect(4.4, 5.8, 11.2, 2.4, 1.0, COLOR_WHITE))
+        s.append(RoundRect(8.7, 1.0, 2.6, 5.4, 1.2, COLOR_WHITE))
+    elif name == "forecasts":
+        # A cloud with rain.
+        s.append(Ellipse(6.4, 8.4, 4.4, 3.8, COLOR_WHITE))
+        s.append(Ellipse(11.4, 6.6, 5.0, 5.0, COLOR_WHITE))
+        s.append(RoundRect(3.0, 7.6, 15.0, 4.8, 2.3, COLOR_WHITE))
+        for x in (5.4, 10.0, 14.6):
+            slant = (x + 0.6, 14.0, x + 2.4, 14.0, x + 0.6, 18.4, x - 1.2, 18.4)
+            s.append(polygon(COLOR_WHITE, *slant))
+    elif name == "events":
+        # Something to look at.
+        s.append(polygon(COLOR_WHITE, 7.6, 1.6, 12.4, 1.6, 11.4, 12.4, 8.6, 12.4))
+        s.append(Ellipse(10.0, 16.2, 2.2, 2.2, COLOR_WHITE))
+    elif name == "glades":
+        # Two trees at the edge.
+        for x, top in ((6.4, 5.0), (13.8, 1.6)):
+            s.append(polygon(COLOR_WHITE, x, top, x + 4.8, 15.4, x - 4.8, 15.4))
+            s.append(RoundRect(x - 1.0, 15.0, 2.0, 3.6, 0.4, COLOR_WHITE))
+    elif name == "star":
+        add_star(s, 10.0, 10.6, 9.0, COLOR_WHITE)
+    elif name == "pin":
+        s.append(RoundRect(5.5, 1.5, 9.0, 2.6, 1.2, COLOR_WHITE))
+        s.append(RoundRect(7.2, 3.5, 5.6, 6.0, 0.0, COLOR_WHITE))
+        s.append(RoundRect(4.0, 9.0, 12.0, 2.6, 1.2, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 9.0, 11.5, 11.0, 11.5, 10.0, 18.5))
     else:
         raise ValueError(f"Unknown icon: {name}")
     return s
@@ -491,6 +542,17 @@ ICON_NAMES: tuple[str, ...] = (
     "pause",
     "play",
     "arrow",
+    # The panels of the HUD, and the pin in their headers.
+    "sides",
+    "market",
+    "small_market",
+    "deals",
+    "schemes",
+    "forecasts",
+    "events",
+    "glades",
+    "star",
+    "pin",
     "worker",
     "combat_robot",
     "mana",

@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/EventDeck.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_row.tscn" id="3"]
+
+[node name="EventDeck" type="VBoxContainer" node_paths=PackedStringArray("_head", "_headText", "_note", "_scroll", "_list", "_claims")]
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")
+_head = NodePath("Head")
+_headText = NodePath("Head/Text")
+_note = NodePath("Note")
+_scroll = NodePath("Scroll")
+_list = NodePath("Scroll/List")
+_claims = NodePath("Claims")
+
+[node name="Claims" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 2
+
+[node name="Head" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MarketRowButton"
+
+[node name="Text" type="Label" parent="Head"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+vertical_alignment = 1
+
+[node name="Note" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[connection signal="pressed" from="Head" to="." method="Toggle"]

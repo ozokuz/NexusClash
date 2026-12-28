@@ -51,7 +51,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     public IEnumerable<GladeBar> Bars => _shownBars.Where(bar => bar.Visible);
 
     /// <summary>Shows <paramref name="choice"/> of <paramref name="glade"/> for the player's Side; without buttons for a Spectator, and with what it gives only on the buttons where there is no room.</summary>
-    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match, bool hasRoom, Action<EntityId, DefinitionId>? sendFighters = null)
+    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match, Action<EntityId, DefinitionId>? sendFighters = null)
     {
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(definition);
@@ -65,7 +65,6 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         UiKit.SetText(_name, definition.Faction.Length > 0 ? $"{definition.DisplayName} (only {match.Config.GetFactionDisplayName(new DefinitionId(definition.Faction))})" : definition.DisplayName);
         UiKit.SetText(_takes, GladeText.Takes(definition, choice.Price, choice.Seconds, match.Config.GladesPlayed?.Camp != null, match.Config));
         UiKit.SetText(_gives, Gives(choice, definition));
-        UiKit.SetActive(_gives, hasRoom);
         UiKit.AddTooltip(_choose, new TooltipContent { Title = definition.DisplayName, Body = Gives(choice, definition) });
 
         GladeAnswer[] answers = [.. glade.Content!.Answers.Where(each => each.Choice == choice.Id)];

@@ -121,7 +121,9 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Kit/        theme.tres and its StyleBoxes in Theme/Common, Hud and Screens,
                 Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
-    Hud/        TopStrip/ Minimap/ InputMode/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
+    Hud/        Panels/ (the one system for panels that open, close and move: HudPanelTable says how to add one)
+                Notices/ (the one list for all that needs an answer or runs out: MatchNotices reads it, NoticeBoard decides what shows)
+                TopStrip/ Minimap/ InputMode/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
                 Schemes/ Auctions/ Shocks/ Effects/ Weather/ Mood/ Trade/ Flow/ IdleFinder/ Reasons/ RuleStates/
                 Research/ Statecraft/ MapEvents/ Glades/ Peoples/
                 Hints/ Playback/ Spectator/

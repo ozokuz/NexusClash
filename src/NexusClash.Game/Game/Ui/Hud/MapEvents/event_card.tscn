@@ -5,12 +5,7 @@
 
 [node name="EventCard" type="PanelContainer" node_paths=PackedStringArray("_head", "_icon", "_title", "_clock", "_showButton", "_lines", "_history", "_task", "_prize", "_nobody", "_scroll", "_boardRoot")]
 visible = false
-custom_minimum_size = Vector2(430, 0)
-offset_left = 393.0
-offset_top = 64.0
-offset_right = 393.0
-offset_bottom = 64.0
-theme_type_variation = &"HudPanel"
+theme_type_variation = &"PanelContent"
 script = ExtResource("1")
 _head = NodePath("Margin/Content/Top/Head")
 _icon = NodePath("Margin/Content/Top/Head/Line/Mask/Icon")

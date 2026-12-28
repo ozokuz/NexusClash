@@ -21,8 +21,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPeoples()
     {
-        _peoplesButton.Pressed += OnPeoplesPressed;
-        _eventsButton.Pressed += CloseSecondPanel;
+        _peoplesButton.Pressed += _peoples.Toggle;
         _peoples.LookAsked += LookAt;
         UiKit.AddTooltip(_peoplesButton, new TooltipContent
         {
@@ -49,19 +48,6 @@ public sealed partial class ArenaHudController
     }
 
     private void RefreshPeoples() => UiKit.SetActive(_peoplesButton, _peoples.HasPeoples);
-
-    /// <summary>It lies where the deck of the Map events does, so one of them is open at a time.</summary>
-    private void OnPeoplesPressed()
-    {
-        if (_eventDeck.IsOpen)
-        {
-            _eventDeck.Visible = false;
-        }
-
-        _peoples.Toggle();
-    }
-
-    private void CloseSecondPanel() => _peoples.Visible = false;
 
     private void HearPeople(PeopleTurned news)
     {

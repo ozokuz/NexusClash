@@ -15,6 +15,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -154,7 +155,7 @@ internal static partial class LongEventStaging
 
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        nav.Hud!.EventCard.Refresh();
+        nav.Hud!.Panels.Open(HudPanelTable.Events);
         nav.Hud.OfferCard.Refresh();
         nav.Hud.Mood.Refresh();
         if (nav.Hud.Mood.Visible)

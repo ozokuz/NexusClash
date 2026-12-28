@@ -12,7 +12,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Shocks;
 
 /// <summary>
-/// The board with the forecast in the deals panel, authored in forecast_bar.tscn: the shock that is on and the one that is coming, each with its icon, a sentence and a clock, and for the coming one
+/// The board with the forecast in the panel "Forecasts", authored in forecast_bar.tscn: the shock that is on and the one that is coming, each with its icon, a sentence and a clock, and for the coming one
 /// what is known of its strength and the button that pays to read it. A sentence too long for its line is whole in the tooltip. It takes no room while there is neither.
 /// </summary>
 public sealed partial class ForecastBar : VBoxContainer
@@ -33,8 +33,8 @@ public sealed partial class ForecastBar : VBoxContainer
     private TooltipContent _currentTooltip = new();
     private TooltipContent _forecastTooltip = new();
 
-    /// <summary>Raised with what the player should be told in a word: a forecast is out, or a shock hits.</summary>
-    public event Action<string>? NewsHeard;
+    /// <summary>Raised when a forecast is out, or a shock hits. The notices say which.</summary>
+    public event Action? NewsHeard;
 
     public string CurrentText => _currentRow.IsVisibleInTree() ? _currentText.Text : string.Empty;
     public string ForecastText => _forecastRow.IsVisibleInTree() ? _forecastText.Text : string.Empty;
@@ -70,7 +70,7 @@ public sealed partial class ForecastBar : VBoxContainer
             UiKit.SetText(_currentClock, $"{ShockText.Clock(current.SecondsLeft)} left");
             if (isNews && before!.Current == null)
             {
-                NewsHeard?.Invoke($"{here.DisplayName}: it is {ShockText.Strength(current.IsHard)}");
+                NewsHeard?.Invoke();
             }
         }
 
@@ -79,7 +79,7 @@ public sealed partial class ForecastBar : VBoxContainer
             ShowForecast(match, view, forecast!, coming);
             if (isNews && before!.Forecast == null)
             {
-                NewsHeard?.Invoke($"Forecast: {coming.DisplayName} in {ShockText.Clock(forecast!.HitsInSeconds)}");
+                NewsHeard?.Invoke();
             }
         }
     }

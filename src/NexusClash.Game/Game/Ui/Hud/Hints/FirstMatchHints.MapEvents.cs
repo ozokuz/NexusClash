@@ -33,7 +33,7 @@ public sealed partial class FirstMatchHints
         if (events.Current is { IsOpen: false } coming && IsNew(Rumour))
         {
             Explain(Rumour, "The first Rumour",
-                $"Something is about to happen{(coming.Grounds.Count > 0 ? ", and the Minimap shows where" : string.Empty)}: {MatchConfig.GetMapEventDisplayName(coming.Event)} begins in {ShockText.Clock(coming.SecondsLeft)}. Time to send a few Workers or to load what it may want. Its card says the rest once the horn sounds. Whoever won the last event hears no Rumour of the next.");
+                $"Something is about to happen{(coming.Grounds.Count > 0 ? ", and the Minimap shows where" : string.Empty)}: {MatchConfig.GetMapEventDisplayName(coming.Event)} begins in {ShockText.Clock(coming.SecondsLeft)}. Time to send a few Workers or to load what it may want. Its card {KeyText.Of(GameActions.ToggleEvents)} says the rest once the horn sounds. Whoever won the last event hears no Rumour of the next.");
         }
 
         if (events.Open is { } open && (int)player < open.Renown.Count && open.Renown[(int)player] > 0 && PeoplesOf(_match)?.Victory is RenownVictoryRecord victory && IsNew(Renown))
@@ -53,7 +53,7 @@ public sealed partial class FirstMatchHints
         if (news is MapEventTurned { IsOver: false } turned && _match!.ControlledSeat != null)
         {
             Explain(EventCall, "The first Map event",
-                $"{MatchConfig.GetMapEventDisplayName(turned.Event)} is open to everybody. Its card says what to do, what you get, what happens if nobody does it, and how long there is. You don't have to take part, but look at what a rival would win. The Events button lists what else can come in this match.");
+                $"{MatchConfig.GetMapEventDisplayName(turned.Event)} is open to everybody. Its card {KeyText.Of(GameActions.ToggleEvents)} says what to do, what you get, what happens if nobody does it, and how long there is. You don't have to take part, but look at what a rival would win. Below it stands what else can come in this match.");
         }
     }
 

@@ -11,6 +11,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.MapEvents;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World.MapEvents;
 using NexusClash.World;
 using NexusClash.Simulation.Orders;
@@ -64,6 +65,7 @@ public sealed class LongEventHudTests
         AssertThat(card.Visible).IsTrue();
         AssertThat(card.Title).Contains(_nav.Hud.EventCard.Title);
         AssertThat(card.MuteButton.Visible).IsFalse();
+        _nav.Hud.Panels.Open(HudPanelTable.Events);
         AssertThat(card.GetGlobalRect().Intersects(_nav.Hud.EventCard.GetGlobalRect())).IsFalse();
 
         card.YesButton.InvokeClick();

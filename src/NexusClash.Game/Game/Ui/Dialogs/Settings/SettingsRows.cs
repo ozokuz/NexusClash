@@ -52,6 +52,11 @@ public static partial class SettingsRows
             ShowsSideColours = true
         },
         ChoiceRow.Of("Health bars", settings.HealthBars, NameOf) with { Note = "What you select always has one." },
+        new ActionRow("Panels in a match", "Reset the layout", settings.ResetPanels)
+        {
+            Note = "Puts all of them back where they were at first, in every mode.",
+            IsEnabled = () => settings.HasPanelLayout
+        },
         new SwitchRow("Hints", settings.Hints) { Note = "Explain something the first time it happens to you." },
         new ActionRow("Hints you have seen", "Show again", settings.ForgetHints) { IsEnabled = () => settings.HasSeenAnyHint }
     ];

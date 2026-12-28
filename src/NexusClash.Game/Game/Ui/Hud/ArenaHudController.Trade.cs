@@ -57,7 +57,7 @@ public sealed partial class ArenaHudController
         }
     }
 
-    /// <summary>Puts the panel under the Stockpile bar, or under the clock where that is out of the way, and as high as fits above the Build bar.</summary>
+    /// <summary>Puts the panel under the Stockpile bar, or under the notices where that is out of the way, and as high as fits above the Build bar.</summary>
     private void PlaceTrade()
     {
         if (!_trade.Visible)
@@ -67,8 +67,7 @@ public sealed partial class ArenaHudController
 
         UiPanel bar = _stockpileBar.Panel;
         float left = _hudRoot.Size.X - TradeMargin - _trade.Size.X;
-        float clock = _matchTimer.GetGlobalRect().End.Y + HintGap;
-        float top = bar.Visible && bar.GetGlobalRect().End.X > left ? Mathf.Max(clock, bar.GetGlobalRect().End.Y + HintGap) : clock;
+        float top = bar.Visible && bar.GetGlobalRect().End.X > left ? Mathf.Max(BelowNotices, bar.GetGlobalRect().End.Y + HintGap) : BelowNotices;
         _trade.Room = _buildBar.Panel.GetGlobalRect().Position.Y - HintGap - top;
         MoveTo(_trade, new Vector2(-TradeMargin - _trade.Size.X, top));
     }

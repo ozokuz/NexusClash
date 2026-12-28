@@ -156,8 +156,8 @@ public sealed class SettingsControlsTabTests
         AssertThat(Found()).IsEqual($"{GameActions.HeroFirstCombat.Name}, {GameActions.HeroSecondCombat.Name}");
 
         // One letter is a key, whoever has it by now.
-        Bindings.Set(GameActions.Bid, [Key.J]);
-        Search("j");
+        Bindings.Set(GameActions.Bid, [Key.O]);
+        Search("o");
         AssertThat(Found()).IsEqual(GameActions.Bid.Name);
 
         Search("no such thing");

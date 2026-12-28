@@ -78,7 +78,7 @@ _GAME = "src/NexusClash.Game/Game"
 DIALOG_INPUTS = {
     f"{_GAME}/Ui/Dialogs/Controls/ControlsGuide.cs": _DIALOG_KEYS
     | {"MouseButton.WheelUp", "MouseButton.WheelDown"},
-    f"{_GAME}/Ui/Hud/Market/MarketPanelView.cs": _DIALOG_KEYS,
+    f"{_GAME}/Ui/Hud/Market/MarketPanelView.Keys.cs": _DIALOG_KEYS,
     f"{_GAME}/Ui/Hud/Research/ResearchScreen.Keys.cs": _DIALOG_KEYS,
     f"{_GAME}/Ui/Screens/Title/FactionPickerView.cs": _DIALOG_KEYS | {"Key.Pageup", "Key.Pagedown"},
     f"{_GAME}/Ui/Screens/Title/JoinMatchDialog.cs": _DIALOG_KEYS,

@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Notices/NoticeRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="NoticeRow" type="PanelContainer" node_paths=PackedStringArray("_head", "_icon", "_text", "_clock", "_dismissButton")]
+custom_minimum_size = Vector2(0, 26)
+theme_type_variation = &"NoticeRow"
+script = ExtResource("1")
+_head = NodePath("Row/Head")
+_icon = NodePath("Row/Head/Line/Icon")
+_text = NodePath("Row/Head/Line/Text")
+_clock = NodePath("Row/Head/Line/Clock")
+_dismissButton = NodePath("Row/Dismiss")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="Button" parent="Row"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MarketRowButton"
+
+[node name="Line" type="HBoxContainer" parent="Row/Head"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_right = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Row/Head/Line"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Row/Head/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Clock" type="Label" parent="Row/Head/Line"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+
+[node name="Dismiss" parent="Row" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"PanelHeaderButton"
+
+[node name="Label" parent="Row/Dismiss/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "×"
+
+[editable path="Row/Dismiss"]

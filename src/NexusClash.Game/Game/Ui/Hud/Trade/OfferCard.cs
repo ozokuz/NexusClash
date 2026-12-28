@@ -87,7 +87,7 @@ public sealed partial class OfferCard : PanelContainer
         MatchGoods goods = _match!.Config.Goods;
         EntityId? help = OfferTerms.HelpIn(card.Terms.Asks) ?? OfferTerms.HelpIn(card.Terms.Gives);
         string other = card.From is SideId from ? SideNames.Of(from) : string.Empty;
-        UiKit.SetText(_title, help is EntityId asker && card.From == null ? $"{OffersText.NameOf(asker, _match.LastView)} asks for help" : card.From == null ? "An offer" : card.Terms.Gives.Count == 0 ? $"{other} asks you for something" : card.Terms.Asks.Count == 0 ? $"{other} wants to give you something" : $"{other} offers you a trade");
+        UiKit.SetText(_title, OffersText.Title(card, _match.LastView));
         UiKit.SetText(_clock, ShockText.Clock(card.SecondsLeft));
         UiKit.SetText(_gets, card.Terms.SharedChoice is (DefinitionId choice, EntityId at) && _match.LastView?.Glades?.Find(at) is GladeView glade
             ? GladeText.Shared(choice, glade, _match.Config) : card.From == null && help != null ? "what its card says" : OffersText.Of(card.Terms.Gives, goods, card.Terms.Times, _match.LastView) + (card.Terms.IsPromise ? ", promised before the next Storm" : string.Empty));

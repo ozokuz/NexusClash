@@ -10,12 +10,7 @@
 
 [node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_changes", "_after", "_unrest", "_tools", "_width", "_shut", "_listen", "_name", "_campHint", "_scroll", "_choices", "_survey", "_burdens")]
 visible = false
-custom_minimum_size = Vector2(430, 0)
-offset_left = 393.0
-offset_top = 64.0
-offset_right = 393.0
-offset_bottom = 64.0
-theme_type_variation = &"HudPanel"
+theme_type_variation = &"PanelContent"
 script = ExtResource("1")
 _title = NodePath("Margin/Content/Top/Title")
 _clock = NodePath("Margin/Content/Top/Clock")

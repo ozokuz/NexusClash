@@ -13,12 +13,13 @@ public sealed partial class ArenaHudController
 {
     [Export] private StandstillSigns _signs = null!;
     [Export] private AlarmList _alarms = null!;
+    [Export] private Control _idleFinderRoot = null!;
 
     private const float PlentyOfRoom = 60f;
-    private const int ButtonsInARow = 6;
-    private const int ButtonsWhenFolded = 3;
+    private const int FewestButtonsInARow = 3;
 
     private Vector2 _alarmsCorner;
+    private Vector2 _idleFinderCorner;
 
     public StandstillSigns StandstillSigns => _signs;
     public AlarmList Alarms => _alarms;
@@ -26,6 +27,7 @@ public sealed partial class ArenaHudController
     private void MakeRoomForAlarms()
     {
         _alarmsCorner = new Vector2(_alarms.OffsetLeft, _alarms.OffsetTop);
+        _idleFinderCorner = new Vector2(_idleFinderRoot.OffsetLeft, _idleFinderRoot.OffsetTop);
         _signs.BuildingPicked += id => SelectStopped(id);
         _alarms.BuildingPicked += id =>
         {
@@ -39,13 +41,14 @@ public sealed partial class ArenaHudController
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             _trade.OpenFor(other);
         };
-        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel, _power, _topLeftButtons })
+        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel, _spectatorPanel.Panel, _power, _topLeftButtons })
         {
             panel.ItemRectChanged += PlaceAlarms;
             panel.VisibilityChanged += PlaceAlarms;
         }
 
         _idleFinderRoot.Resized += PlaceAlarms;
+        _panels.LayoutChanged += PlaceAlarms;
 
         PlaceAlarms();
     }
@@ -68,16 +71,23 @@ public sealed partial class ArenaHudController
         return building;
     }
 
-    /// <summary>Puts the buttons in the corner into two rows where one would reach under the Stockpile bar, which begins at <paramref name="bar"/>, and back into one once there is plenty of room.</summary>
-    /// <returns>True for two rows.</returns>
+    /// <summary>Puts the buttons in the corner into as few rows as keep them clear of the Stockpile bar or a Spectator's panel, which begins at <paramref name="bar"/>, and into fewer again only once there is plenty of room.</summary>
+    /// <returns>True for more than one row.</returns>
     private bool FoldButtons(float bar)
     {
         Control[] shown = [.. _topLeftButtons.GetChildren().OfType<Control>().Where(button => button.Visible)];
-        float oneRow = shown.Sum(button => button.GetCombinedMinimumSize().X) + (_topLeftButtons.GetThemeConstant("h_separation") * (shown.Length - 1));
-        float gap = _topLeftButtons.Columns == ButtonsInARow ? RuleStatesGap : PlentyOfRoom;
-        bool isFolded = _topLeftButtons.Position.X + oneRow + gap > bar;
-        _topLeftButtons.Columns = isFolded ? ButtonsWhenFolded : ButtonsInARow;
-        return isFolded && shown.Length > ButtonsWhenFolded;
+        int before = _topLeftButtons.Columns;
+        int columns = Mathf.Max(shown.Length, FewestButtonsInARow);
+        for (int rows = 2; columns > FewestButtonsInARow && _topLeftButtons.Position.X + WidthOf(columns) + (columns <= before ? RuleStatesGap : PlentyOfRoom) > bar; rows++)
+        {
+            columns = Mathf.Max(FewestButtonsInARow, Mathf.CeilToInt(shown.Length / (float)rows));
+        }
+
+        _topLeftButtons.Columns = columns;
+        return shown.Length > columns;
+
+        float WidthOf(int count) => Enumerable.Range(0, count).Sum(column => shown.Where((_, i) => i % count == column).Select(button => button.GetCombinedMinimumSize().X).DefaultIfEmpty().Max())
+            + (_topLeftButtons.GetThemeConstant("h_separation") * (count - 1));
     }
 
     private void PlaceAlarms()
@@ -90,16 +100,15 @@ public sealed partial class ArenaHudController
 
         // A Faction with many kinds of Units has no room for their counts beside a long list of Goods. They come back only once there is
         // plenty, as the list gets wider and narrower with its numbers.
-        float gap = _idleFinderSpot == _idleFinderCorner ? RuleStatesGap : PlentyOfRoom;
+        float gap = _idleFinderRoot.OffsetTop == _idleFinderCorner.Y ? RuleStatesGap : PlentyOfRoom;
         float end = _idleFinderCorner.X + _idleFinderRoot.GetCombinedMinimumSize().X + gap;
-        bool isBarBeside = _stockpileBar.Panel.Visible && !_market.Panel.Visible;
-        float bar = _stockpileBar.Panel.GetGlobalRect().Position.X;
+        float bar = new Control[] { _stockpileBar.Panel, _spectatorPanel.Panel }.Where(panel => panel.Visible).Select(panel => panel.GetGlobalRect().Position.X).DefaultIfEmpty(float.MaxValue).Min();
         // In two rows the buttons take the place of the counts.
-        bool isFolded = FoldButtons(isBarBeside ? bar : float.MaxValue);
-        bool isCramped = isFolded || (isBarBeside && end > bar);
-        _idleFinderSpot = isCramped ? new Vector2(_idleFinderCorner.X, top) : _idleFinderCorner;
-        PlaceAroundMarket();
+        bool isFolded = FoldButtons(bar);
+        bool isCramped = isFolded || end > bar;
+        // The panels keep clear of the counts, and the Rule states of the panels: so the counts don't follow those down.
+        MoveTo(_idleFinderRoot, isCramped ? new Vector2(_idleFinderCorner.X, Mathf.Max(top - _ruleStatesDrop, _idleFinderCorner.Y)) : _idleFinderCorner);
         top += isCramped ? _idleFinderRoot.GetCombinedMinimumSize().Y + RuleStatesGap : 0f;
-        MoveTo(_alarms, new Vector2(_alarmsCorner.X, top));
+        MoveTo(_alarms, _panels.Below(new Rect2(_alarmsCorner.X, top, _alarms.GetCombinedMinimumSize())).Position);
     }
 }

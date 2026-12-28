@@ -17,7 +17,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Auctions;
 
 /// <summary>
-/// The Auction House in the deals panel, authored in auction_bar.tscn: the lot under the hammer or the next one, and who owns which Patent. An auction takes no more room than its
+/// The Auction House in the panel "Contracts and auctions", authored in auction_bar.tscn: the lot under the hammer or the next one, and who owns which Patent. An auction takes no more room than its
 /// announcement did, takes no focus and stops nothing, so it never covers what the player is doing on the Map. Only a Patent the player opens adds a line, and one that asks for a Good the Goods to pick from.
 /// </summary>
 public sealed partial class AuctionBar : VBoxContainer
@@ -39,8 +39,8 @@ public sealed partial class AuctionBar : VBoxContainer
     private DefinitionId? _opened;
     private TooltipContent _tooltip = new();
 
-    /// <summary>Raised with what the player should be told in a word: they were outbid, or a rival offers them a licence.</summary>
-    public event Action<string>? NewsHeard;
+    /// <summary>Raised when the player is outbid, or a rival offers them a licence. The notices say which.</summary>
+    public event Action? NewsHeard;
 
     public string LotText => _lotText.Text;
     public string TimeText => _timeText.Text;
@@ -138,6 +138,15 @@ public sealed partial class AuctionBar : VBoxContainer
         _naming.Refresh(match, view, _opened);
     }
 
+    /// <summary>Opens the line of <paramref name="patent"/> for a player who asked for it.</summary>
+    public void ShowPatent(DefinitionId patent)
+    {
+        if (_opened != patent)
+        {
+            Open(patent);
+        }
+    }
+
     /// <summary>Opens the line of <paramref name="patent"/>, or closes it again.</summary>
     private void Open(DefinitionId patent)
     {
@@ -153,14 +162,14 @@ public sealed partial class AuctionBar : VBoxContainer
     {
         if (house.Current is { Leader: SideId leader } auction && leader != player && before.AuctionHouse?.Current is AuctionView earlier && earlier.Id == auction.Id && earlier.Leader == player)
         {
-            NewsHeard?.Invoke($"Outbid: {AuctionText.Current(auction, player)}");
+            NewsHeard?.Invoke();
         }
 
         foreach (PatentView patent in house.Patents)
         {
             if (patent.Offer is LicenceOffer offer && offer.To == player && before.AuctionHouse?.Patents.Any(known => known.Patent == patent.Patent && known.Offer == offer) == false)
             {
-                NewsHeard?.Invoke($"{SideNames.Of(patent.Owner)} offers you a licence for {MatchConfig.GetCardDisplayName(patent.Patent)}");
+                NewsHeard?.Invoke();
             }
         }
     }

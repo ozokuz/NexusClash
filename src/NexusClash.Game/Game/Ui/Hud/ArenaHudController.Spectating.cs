@@ -18,6 +18,7 @@ public sealed partial class ArenaHudController
         _power.Bind(null, null);
         _buildBar.Panel.Visible = false;
         _spectatorPanel.Bind(match);
+        UseLayoutOf(match);
     }
 
     /// <summary>A Defeated player switches to the Spectator's HUD; a later defeat may open more fog views.</summary>

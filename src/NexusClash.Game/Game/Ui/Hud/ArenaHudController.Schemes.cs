@@ -8,6 +8,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Schemes;
 
 namespace NexusClash.Ui.Hud;
@@ -48,6 +49,16 @@ public sealed partial class ArenaHudController
     private void ShowAimedScheme()
     {
         _deals.BackMarket.Picked = _schemeInput?.AimedScheme;
+        if (_schemeInput is { AimsAtASide: true })
+        {
+            _panels.Open(HudPanelTable.Rivals);
+        }
+
+        if (_schemeInput is { AimsAtAGood: true } && !_panels.IsOpen(HudPanelTable.Market) && !_panels.IsOpen(HudPanelTable.SmallMarket))
+        {
+            _panels.Open(HudPanelTable.Market);
+        }
+
         _deals.Refresh();
     }
 
@@ -59,14 +70,14 @@ public sealed partial class ArenaHudController
         }
 
         _rivals.OwnSharesFell -= TellOfRumour;
-        _ticker.LookAsked -= LookIntoNews;
+        _market.NewsAsked -= LookIntoNews;
 
         _cardsOf = match;
         if (match != null)
         {
             match.CardNews += TellOfCard;
             _rivals.OwnSharesFell += TellOfRumour;
-            _ticker.LookAsked += LookIntoNews;
+            _market.NewsAsked += LookIntoNews;
         }
     }
 
@@ -93,11 +104,11 @@ public sealed partial class ArenaHudController
             case CardStarted started when MatchConfig.FindCard(started.Card) is CardDefinition { Target: CardTargetKind.RivalBuilding or CardTargetKind.RivalPlace } card
                 && match.LastView is MatchView view && view.TryGetBuilding(started.Building, out BuildingView at):
                 NexusClashAudio.PlayCue(this, AudioCue.Scheme);
-                ShowNotice(SchemesText.Started(card, at, match));
+                TellOfOthers(at.Side, SchemesText.Started(card, at, match));
                 break;
             case CardStarted started when started.Building.IsNone && MatchConfig.FindCard(started.Card) is CardDefinition { Target: CardTargetKind.RivalPlace } card:
                 NexusClashAudio.PlayCue(this, AudioCue.Scheme);
-                ShowNotice(SchemesText.StartedAtStake(card, started.Side, match));
+                TellOfOthers(started.Side, SchemesText.StartedAtStake(card, started.Side, match));
                 break;
             case ClosingInsured insured:
                 ShowNotice($"{MatchConfig.GetCardDisplayName(insured.Card)}: {(match.Controls(insured.Side) ? "you get" : $"{SideNames.Of(insured.Side)} gets")} {Hud.Market.CreditsText.Whole(insured.Paid)} for the building that was closed");
@@ -106,6 +117,15 @@ public sealed partial class ArenaHudController
                 NexusClashAudio.PlayCue(this, AudioCue.Exposed);
                 ShowNotice($"{SchemesText.Sentence(SchemesText.Exposed(exposed.Sender, exposed.Side, exposed.Scheme, exposed.WasCaught, match.ControlledSeat))} and paid {Hud.Market.CreditsText.Whole(exposed.Paid)}");
                 break;
+        }
+    }
+
+    /// <summary>What hits a Side of the player stands in the notices as long as it works, and so does everything for a Spectator.</summary>
+    private void TellOfOthers(SideId victim, string news)
+    {
+        if (_cardsOf is { ControlledSeat: not null } match && !match.Controls(victim))
+        {
+            ShowNotice(news);
         }
     }
 }

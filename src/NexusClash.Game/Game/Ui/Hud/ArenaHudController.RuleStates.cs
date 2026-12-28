@@ -8,7 +8,7 @@ namespace NexusClash.Ui.Hud;
 /// Rule states in the HUD: what each Faction's own rule has going, and its choices. They stand below the Idle finder and the power,
 /// or below the Spectator's panel. Where the other Sides' panel would reach the Minimap or the Build bar there, with
 /// three or four Sides at a large UI scale, it stands beside the player's own panel, or for a Spectator right of the Minimap.
-/// In a match with a Market they stand beside its panel.
+/// They stand below the panels that are open there.
 /// </summary>
 public sealed partial class ArenaHudController
 {
@@ -23,13 +23,16 @@ public sealed partial class ArenaHudController
 
     private Vector2 _ruleStatesCorner;
 
+    /// <summary>How much lower than without the open panels they stand.</summary>
+    private float _ruleStatesDrop;
+
     public RuleStatesView RuleStates => _ruleStates;
     public PowerPanel Power => _power;
 
     private void KeepRuleStatesClear()
     {
         _ruleStatesCorner = new Vector2(_ruleStatesRoot.OffsetLeft, _ruleStatesRoot.OffsetTop);
-        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _market.Panel, _power })
+        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _power })
         {
             panel.Resized += PlaceRuleStates;
             panel.VisibilityChanged += PlaceRuleStates;
@@ -37,6 +40,7 @@ public sealed partial class ArenaHudController
 
         // The Minimap keeps its place from the bottom of the screen.
         MinimapPanel.ItemRectChanged += PlaceRuleStates;
+        _panels.LayoutChanged += PlaceRuleStates;
         PlaceRuleStates();
     }
 
@@ -54,6 +58,9 @@ public sealed partial class ArenaHudController
             spot.Y = Mathf.Max(spot.Y, _power.Position.Y + _power.Size.Y + RuleStatesGap);
         }
 
+        float free = spot.Y;
+        spot = _panels.Below(new Rect2(spot, _ruleStatesRoot.GetCombinedMinimumSize())).Position;
+        _ruleStatesDrop = spot.Y - free;
         Control own = _ruleStates.OwnPanel;
         float end = spot.Y + _ruleStates.OthersHeightInOneColumn + (own.Visible ? own.GetCombinedMinimumSize().Y + RuleStatesGap : 0f);
         bool fitsBelow = end + RuleStatesGap <= RoomForRuleStates();
@@ -65,12 +72,6 @@ public sealed partial class ArenaHudController
         if (standsByMinimap)
         {
             spot.X = MinimapPanel.GetGlobalRect().End.X + RuleStatesGap;
-        }
-
-        // The Market has the place below the Idle finder in a match that has one.
-        if (_market.Panel.Visible)
-        {
-            spot.X = Mathf.Max(spot.X, _market.Panel.GetGlobalRect().End.X + RuleStatesGap);
         }
 
         _ruleStatesRoot.Position = spot;

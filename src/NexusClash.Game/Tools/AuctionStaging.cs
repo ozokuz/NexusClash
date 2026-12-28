@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Ui.Hud.Auctions;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -41,7 +42,7 @@ internal static class AuctionStaging
     /// <summary>Puts a building in the player's hand, or opens the Patent, once the HUD has its size.</summary>
     public static void Settle(NavSceneRoot nav, bool isBidding)
     {
-        nav.Hud!.Deals.Refresh();
+        nav.Hud!.Panels.Open(HudPanelTable.Deals);
         if (isBidding)
         {
             ArenaBuildResult arena = nav.Arena!;
@@ -87,11 +88,12 @@ internal static class AuctionStaging
     /// <summary>Opens the Patent that asks for a Good, with one picked, when <paramref name="isOpen"/>.</summary>
     public static void SettleEveryPatent(NavSceneRoot nav, bool isOpen)
     {
-        nav.Hud!.Deals.Refresh();
         if (!isOpen)
         {
             return;
         }
+
+        nav.Hud!.Panels.Open(HudPanelTable.Deals);
 
         AuctionBar bar = nav.Hud.Deals.AuctionBar;
         bar.PatentButtons.First(button => button.Patent!.Patent == new DefinitionId("makers_mark")).OnPressed();

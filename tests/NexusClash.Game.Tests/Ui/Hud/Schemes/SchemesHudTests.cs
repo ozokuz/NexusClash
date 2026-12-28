@@ -18,6 +18,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Effects;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Hud.SelectionPanel;
@@ -74,10 +75,16 @@ public sealed class SchemesHudTests
         Play(1);
         AssertThat(bar.PocketButtons.Single().Scheme?.Card?.Id).IsEqual(sold);
 
-        // What the stall has is random.
+        // What the stall has is random. The Scheme is aimed at the Map alone, with no panel in its way.
         _match.Simulation!.GiveScheme(_match.LocalSide, _watchman);
         Play(1);
         bar.PocketButtons[1].Button.InvokeClick();
+        AssertThat(_nav.PlayerInput.AimedScheme).IsEqual(_watchman);
+        foreach (HudPanelDefinition panel in HudPanelTable.All)
+        {
+            _nav.Hud.Panels.Close(panel);
+        }
+
         AssertThat(_nav.PlayerInput.AimedScheme).IsEqual(_watchman);
         _nav.PlayerInput.ConfirmScheme(_nav.Arena!.PlayerHq, Vector2.Zero);
         AssertThat(_nav.PlayerInput.AimedScheme).IsNull();
@@ -130,12 +137,18 @@ public sealed class SchemesHudTests
     }
 
     /// <summary>The row of a Good is its target while the Scheme waits, and opens that Good's panel at any other time. The sender sees the crates and has nothing to find there.</summary>
-    [TestCase]
-    public void ASchemeForAGoodIsUsedOnItsRowInTheMarket()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ASchemeForAGoodIsUsedOnItsRowInTheMarket(bool isFull)
     {
+        if (isFull)
+        {
+            _nav.Hud!.Panels.Open(HudPanelTable.Market);
+        }
+
         Pick("false_shortage");
         AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).Contains("Market");
-        MarketRow row = _nav.Hud.Market.Rows[1];
+        MarketRow row = (isFull ? _nav.Hud.Market.Full : _nav.Hud.Market.Small).Rows[1];
         string price = row.PriceLabel.Text;
 
         row.EmitSignal(BaseButton.SignalName.Pressed);
