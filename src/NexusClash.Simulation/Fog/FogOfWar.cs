@@ -210,7 +210,7 @@ public sealed partial class FogOfWar
 
     /// <summary>
     /// Shows <paramref name="target"/> to <paramref name="viewer"/>'s Team for <paramref name="seconds"/>
-    /// whatever its sight (a shot from below the cliff gives the shooter away). A longer reveal already
+    /// whatever its sight (a shot from High ground or out of a wood gives the shooter away). A longer reveal already
     /// running stays.
     /// </summary>
     public void Reveal(SideId viewer, EntityId target, float seconds)

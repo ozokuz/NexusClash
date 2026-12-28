@@ -357,12 +357,13 @@ public sealed class UnitState
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
 
     /// <summary>The nearest point of its circle to <paramref name="from"/>, at its own height.</summary>
-    public Vector3 ClosestEdgePoint(Vector3 from)
+    public Vector3 ClosestEdgePoint(Vector3 from) => EdgeTowards(_position, CollisionRadius, from);
+
+    /// <summary>The nearest point to <paramref name="from"/> of a circle of <paramref name="radius"/> round <paramref name="center"/>, at the height of that.</summary>
+    internal static Vector3 EdgeTowards(Vector3 center, float radius, Vector3 from)
     {
-        Vector3 center = _position;
         float dx = from.X - center.X;
         float dz = from.Z - center.Z;
-        float radius = CollisionRadius;
         float distanceSquared = dx * dx + dz * dz;
         if (distanceSquared <= radius * radius || distanceSquared < 0.00001f)
         {
