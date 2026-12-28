@@ -161,7 +161,16 @@ public sealed partial class PresetLibrary
     public MatchSettings ApplyMode(MatchSettings settings, DefinitionId mode)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return mode == settings.Mode ? settings : Refit(settings with { Mode = mode });
+        if (mode == settings.Mode)
+        {
+            return settings;
+        }
+
+        // Changed settings that still have the size the mode starts with get that of the other one, too.
+        MatchSettings moved = settings with { Mode = mode };
+        MapSettings from = settings.FitStandard(Standard.Map);
+        MapSettings to = moved.FitStandard(Standard.Map);
+        return Refit((settings.Map.Width, settings.Map.Depth) == (from.Width, from.Depth) ? moved with { Map = moved.Map with { Width = to.Width, Depth = to.Depth } } : moved);
     }
 
     /// <summary>

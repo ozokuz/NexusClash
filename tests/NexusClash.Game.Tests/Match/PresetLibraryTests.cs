@@ -83,6 +83,8 @@ public sealed class PresetLibraryTests
         MatchSettings standard = library.ApplyMode(library.WithPresetNames(MatchSettings.Default), _longCombined);
         AssertThat((standard.Map.Width, standard.Map.Depth, standard.MapPresetName)).IsEqual((side, side, "Standard"));
         AssertThat(library.ApplyMode(standard, MatchSettings.ShortCombat).Map).IsEqual(library.Standard.Map);
+        AssertThat(library.ApplyMode(library.WithPresetNames(MatchSettings.Default with { Map = library.Standard.Map with { ClusterSpread = 0.75f } }), _longCombined).Map.Width).IsEqual(side);
+        AssertThat(library.ApplyMode(library.WithPresetNames(MatchSettings.Default with { Map = library.Standard.Map with { Width = 104 } }), _longCombined).Map.Width).IsEqual(104);
         AssertThat(library.ApplyMapPreset(standard, "Own").Map.Width).IsEqual(library.Standard.Map.Width);
 
         // Settings last used before fills had a Standard Map of the old size, and other sizes were chosen.
