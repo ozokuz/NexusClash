@@ -28,7 +28,7 @@ public sealed partial class SideLinesView : Node
     [Export] private UiButton _minimiseButton = null!;
     [Export] private Container _list = null!;
     [Export] private PackedScene _lineScene = null!;
-    [Export] private float _width = 196f;
+    [Export] private float _width = 200f;
     [Export] private float _shortWidth = 80f;
 
     private readonly List<SideLine> _lines = [];

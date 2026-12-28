@@ -303,7 +303,7 @@ public sealed class SpectatorViewTests
     }
 
     [TestCase]
-    public void APlayerWithASeatSeesTheirOwnSideHudAndNoSpectatorPanel()
+    public void APlayerWithASeatSeesTheirOwnSideHudAndNoLinesOfTheSides()
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
