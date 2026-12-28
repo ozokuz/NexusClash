@@ -12,15 +12,20 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Many Workers who live off the woods of the largest Map: what it costs that they choose their trees, for a Station or on an Order to clear the ground.</summary>
+/// <summary>Matches in the woods of the largest Map: what it costs that many Workers choose their trees, for a Station or on an Order to clear the ground, and that fighters see and march there.</summary>
 public static partial class BuiltInScenarios
 {
     private const int WoodStationsPerSide = 6;
 
     private const int WorkersPerWoodStation = 10;
+
+    private const int MarchersPerSide = 100;
+
+    private const int SquadSize = 10;
 
     private enum WoodWork
     {
@@ -45,22 +50,10 @@ public static partial class BuiltInScenarios
 
     private static ScenarioReport RunInTheWoods(string name, string description, WoodWork work, int ticks, int warmup, int seed)
     {
-        const MatchFormat Format = MatchFormat.OneVsOne;
-        DefinitionId clankers = new("clankers");
         DefinitionId station = new("wood_station");
-        MatchDefinitions catalogue = FilledMaps.Definitions;
-        EnvironmentRecord world = catalogue.Environments.First(environment => environment.Fills.Any(fill => fill.IsGathered));
-        MapSettings settings = world.Fit(TestMapSettings.Standard(MapShape.Square, 192, 192) with { FillDensity = FillDensity.Dense });
-        long start = Stopwatch.GetTimestamp();
-        GeneratedMap map = MapGenerator.Generate(settings, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = Format }).Map ?? throw new InvalidOperationException($"Seed {seed} made no Map.");
-        double mapGenMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        start = Stopwatch.GetTimestamp();
-        MatchStartSettings started = new(Format, seed) { Environment = world.Id, Map = map, Factions = [clankers, clankers] };
-        Match match = new(started, catalogue.ReachableBy([clankers, clankers], world.GoodsOn(settings), catalogue.ModeOrDefault(null).Id, world), new DotRecastPathfinder(map.Terrain));
-        double navInitMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-
+        (Match match, double mapGenMs, double navInitMs) = CreateWoods(seed);
         BuildingRecord record = match.Definitions.GetBuilding(station);
-        foreach (SideId side in MatchFormats.Sides(Format))
+        foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
         {
             Vector3 hq = match.GetBuilding(match.StartingHqOf(side)).Position;
             EntityId walker = match.Units.First(unit => unit.Side == side).Id;
@@ -91,12 +84,66 @@ public static partial class BuiltInScenarios
 
         if (work == WoodWork.Clearing)
         {
-            foreach (SideId side in MatchFormats.Sides(Format))
+            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
             {
-                match.Submit(side, MatchOrder.Clear(side, [.. match.Units.Where(unit => unit.Side == side).Select(unit => unit.Id)], new ClearArea(Vector3.Zero, map.Size.X * 0.5f, map.Size.Y * 0.5f, 0)));
+                match.Submit(side, MatchOrder.Clear(side, [.. match.Units.Where(unit => unit.Side == side).Select(unit => unit.Id)], new ClearArea(Vector3.Zero, match.Map!.Size.X * 0.5f, match.Map.Size.Y * 0.5f, 0)));
             }
         }
 
         return ExecuteMeasured(name, description, seed, ticks, warmup, mapGenMs, navInitMs, new MatchRunner(match, Array.Empty<IOrderSource>(), record: false), onTick: null);
+    }
+
+    /// <summary>Many fighters who see and march through the ways of the same woods, from one HQ to the other and back.</summary>
+    private static ProfileScenario MarchingThroughTheWoods()
+    {
+        string description = $"2 Sides of {MarchersPerSide} fighters who march in squads along the ways of the largest Map, 60 % of it woods";
+        return new ProfileScenario("woods_marching", description, DefaultTicks: 1800, DefaultSeed: 12, (ticks, warmup, seed) =>
+        {
+            (Match match, double mapGenMs, double navInitMs) = CreateWoods(seed);
+            IReadOnlyList<FillWay> ways = match.Map!.Fill!.Ways;
+            List<(SideId Side, List<EntityId> Units, IReadOnlyList<Vector3> Way)> squads = [];
+            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+            {
+                for (int i = 0; i < MarchersPerSide / SquadSize; i++)
+                {
+                    IReadOnlyList<Vector3> way = ways[i % ways.Count].Points;
+                    int at = (int)((i + 0.5f) * SquadSize / MarchersPerSide * way.Count);
+                    squads.Add((side, SpawnSquad(match, side, new DefinitionId("combat_robot"), way[at], SquadSize), way));
+                }
+            }
+
+            const int TurnEvery = 20 * TickRate.TicksPerSecond;
+            return ExecuteMeasured("woods_marching", description, seed, ticks, warmup, mapGenMs, navInitMs, new MatchRunner(match, Array.Empty<IOrderSource>(), record: false), onTick: tick =>
+            {
+                if (tick % TurnEvery != 0)
+                {
+                    return;
+                }
+
+                for (int i = 0; i < squads.Count; i++)
+                {
+                    (SideId side, List<EntityId> units, IReadOnlyList<Vector3> way) = squads[i];
+                    bool isOutward = ((tick / TurnEvery) + i) % 2 == 0;
+                    match.Submit(side, MatchOrder.GroupMove(MatchOrderKind.Move, side, [.. units.Where(id => match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)], way[isOutward ? way.Count - 3 : 2], -1f, 1f));
+                }
+            });
+        });
+    }
+
+    /// <summary>A Short Combat match on the largest Map of a world with a fill, as dense as it gets.</summary>
+    private static (Match Match, double MapGenMs, double NavInitMs) CreateWoods(int seed)
+    {
+        const MatchFormat Format = MatchFormat.OneVsOne;
+        DefinitionId clankers = new("clankers");
+        MatchDefinitions catalogue = FilledMaps.Definitions;
+        EnvironmentRecord world = catalogue.Environments.First(environment => environment.Fills.Any(fill => fill.IsGathered));
+        MapSettings settings = world.Fit(TestMapSettings.Standard(MapShape.Square, 192, 192) with { FillDensity = FillDensity.Dense });
+        long start = Stopwatch.GetTimestamp();
+        GeneratedMap map = MapGenerator.Generate(settings, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = Format }).Map ?? throw new InvalidOperationException($"Seed {seed} made no Map.");
+        double mapGenMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        start = Stopwatch.GetTimestamp();
+        MatchStartSettings started = new(Format, seed) { Environment = world.Id, Map = map, Factions = [clankers, clankers] };
+        Match match = new(started, catalogue.ReachableBy([clankers, clankers], world.GoodsOn(settings), catalogue.ModeOrDefault(null).Id, world), new DotRecastPathfinder(map.Terrain));
+        return (match, mapGenMs, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
 }

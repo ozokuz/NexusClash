@@ -97,6 +97,7 @@ public static partial class BuiltInScenarios
         InTheWoods("woods_idle", WoodWork.None),
         InTheWoods("woods_gathering", WoodWork.Gathering),
         InTheWoods("woods_clearing", WoodWork.Clearing),
+        MarchingThroughTheWoods(),
         .. LongMatches(),
     ];
 
