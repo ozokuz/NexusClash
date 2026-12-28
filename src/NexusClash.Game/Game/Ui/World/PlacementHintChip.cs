@@ -11,7 +11,7 @@ namespace NexusClash.Ui.World;
 
 /// <summary>
 /// The pill under the Stockpile bar while placing a building:
-/// "Placing Wood Station · Left-click to place · [Shift] keep placing · [Esc] cancel".
+/// "Placing Wood Station · Left-click to place · [Shift] keep placing · [RMB] cancel".
 /// What else the player should know of the spot stands on a second line, wrapped to the room there is.
 /// Turns amber ("waiting for 12 Ore") when unaffordable and clears automatically.
 /// Authored in placement_hint_chip.tscn.
@@ -33,6 +33,7 @@ public sealed partial class PlacementHintChip : Node
     [Export] private Control _keys = null!;
     [Export] private UiHotkeyBadge _firstKeyBadge = null!;
     [Export] private Label _firstKeyMeaningLabel = null!;
+    [Export] private Label _firstKeyDot = null!;
     [Export] private Label _detailLabel = null!;
     private string _buildingName = string.Empty;
     private string _missingGoods = string.Empty;
@@ -43,7 +44,7 @@ public sealed partial class PlacementHintChip : Node
     public string BuildingName => _buildingName;
     public string ActionText => _detailLabel.Text.Length > 0 ? $"{_actionLabel.Text} · {_detailLabel.Text}" : _actionLabel.Text;
     public Color ActionColor => _actionLabel != null ? _actionLabel.GetThemeColor("font_color") : Colors.Transparent;
-    public string PlainText => $"Placing {_buildingName} · {ActionText} · {_firstKeyBadge.Key} {_firstKeyMeaningLabel.Text} · {FixedInputs.Escape} cancel";
+    public string PlainText => $"Placing {_buildingName} · {ActionText} · {_firstKeyBadge.Key} {_firstKeyMeaningLabel.Text} · {FixedInputs.RightClick} cancel";
 
     /// <summary>Adds the authored placement hint chip (placement_hint_chip.tscn), hidden.</summary>
     public static PlacementHintChip Create(Node parent, string name = "PlacementHint")
@@ -101,9 +102,8 @@ public sealed partial class PlacementHintChip : Node
     public void ShowCartTool(string tool, string how, string effect)
     {
         ShowRoad(tool, string.Empty, effect);
-        _firstKeyBadge.Key = FixedInputs.RightClick;
-        _firstKeyBadge.Visible = true;
-        ShowFirstKeyMeaning("put it down");
+        _firstKeyBadge.Visible = false;
+        ShowFirstKeyMeaning(string.Empty);
         UiKit.SetText(_actionLabel, how);
     }
 
@@ -116,6 +116,7 @@ public sealed partial class PlacementHintChip : Node
     private void ShowFirstKeyMeaning(string meaning)
     {
         UiKit.SetActive(_firstKeyMeaningLabel, _firstKeyBadge.Visible);
+        UiKit.SetActive(_firstKeyDot, _firstKeyBadge.Visible);
         UiKit.SetText(_firstKeyMeaningLabel, meaning);
     }
 

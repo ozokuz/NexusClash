@@ -45,19 +45,17 @@ public sealed class LanConstructionAndGatheringTests
             MatchFlowController? flow = nav.MatchFlow;
             ArenaHudController? hud = nav.Hud;
 
-            // 1. Esc cancels placement BEFORE opening pause menu
+            // 1. Esc opens the pause menu, and what was being placed is still in hand after it
             placement.BeginPlacement(BuildingIds.WoodStation);
             AssertThat(placement.IsPlacing).IsTrue();
             AssertThat(flow!.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
 
             flow.HandleEscapePressed();
-            AssertThat(placement.IsPlacing).IsFalse();
-            AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
-
-            flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Paused);
-            flow.ResumeMatch();
+            flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
+            AssertThat(placement.IsPlacing).IsTrue();
+            placement.CancelPlacement();
 
             // 2. Host refused placement in fog of war
             GoodAmounts beforeHost = match.GoodsOf(SideId.Cyan);

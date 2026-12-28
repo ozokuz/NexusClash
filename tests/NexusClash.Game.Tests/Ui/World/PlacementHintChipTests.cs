@@ -43,7 +43,7 @@ public sealed class PlacementHintChipTests
             AssertThat(chip.IsWaiting).IsFalse();
             AssertThat(chip.BuildingName).IsEqual("Wood Station");
             AssertThat(chip.ActionText).IsEqual(PlacementHintChip.ReadyText);
-            AssertThat(chip.PlainText).IsEqual("Placing Wood Station · Left-click to place · Shift keep placing · Esc cancel");
+            AssertThat(chip.PlainText).IsEqual("Placing Wood Station · Left-click to place · Shift keep placing · RMB cancel");
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
 
             Color readyColor = chip.ActionColor;

@@ -19,7 +19,7 @@ using NexusClash.World.Stakes;
 namespace NexusClash.Player;
 
 /// <summary>
-/// Schemes from the local player: one picked from the pocket waits for a left-click on what it is for, a building, a stake, a place, a Good in the Market or a Side, until a right-click or Esc puts it back, and a left-click on a Tell looks
+/// Schemes from the local player: one picked from the pocket waits for a left-click on what it is for, a building, a stake, a place, a Good in the Market or a Side, until a right-click puts it back, and a left-click on a Tell looks
 /// into it. A Scheme is the Seat's own, whichever of its Sides the player gives Orders for now.
 /// </summary>
 public sealed partial class HumanPlayerInput
@@ -222,7 +222,7 @@ public sealed partial class HumanPlayerInput
         };
     }
 
-    /// <summary>Takes a click or Esc while a Scheme waits for its target; true when it used it.</summary>
+    /// <summary>Takes a click while a Scheme waits for its target; true when it used it.</summary>
     private bool HandleSchemeInput(InputEvent @event)
     {
         if (AimedScheme == null)
@@ -237,7 +237,6 @@ public sealed partial class HumanPlayerInput
                 ConfirmScheme(hit, click.Position, isHit ? point : null);
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 return PutSchemeBack();
             default:
                 return false;

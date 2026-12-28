@@ -20,7 +20,7 @@ namespace NexusClash.Player;
 /// <summary>
 /// The local player's Hero: <see cref="GameActions.SelectHero"/> selects it, the ability keys and the selection panel's buttons use its
 /// abilities, and one that needs a target is aimed first, until a left-click casts it or a
-/// right-click or Esc puts it back.
+/// right-click or its key puts it back.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -291,7 +291,7 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>Takes a click or Esc while an ability waits for its target or its choice; true when it used it.</summary>
+    /// <summary>Takes a click while an ability waits for its target or its choice; true when it used it.</summary>
     private bool HandleAimInput(InputEvent @event)
     {
         if (AimedAbility == null && ChoosingAbility == null)
@@ -307,7 +307,6 @@ public sealed partial class HumanPlayerInput
                 ConfirmAimAt(click.Position);
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 return CancelAim();
             default:
                 return false;

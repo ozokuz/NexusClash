@@ -48,23 +48,6 @@ public sealed partial class HumanPlayerInput
         }
     }
 
-    /// <summary>What Escape undoes before it opens the pause menu, one thing at a time: what is aimed, the building in hand, the open page, building mode. False when there is nothing.</summary>
-    public bool StepBack()
-    {
-        if (AimedAnswer != null)
-        {
-            AimedAnswer = null;
-            return true;
-        }
-
-        if (PutSchemeBack() || StopClearing() || CancelAim() || _placementController?.TryCancelPlacement() == true || CloseBuildPage())
-        {
-            return true;
-        }
-
-        return BuildKeys.IsBuilding && ToggleBuildingMode();
-    }
-
     private bool CanBuild => _placementController != null && ActiveMatch is { HasMatchEnded: false, IsSpectating: false, ControlledSide: not null } match
         && match.Config.HasBuildMenu(match.LocalSide);
 

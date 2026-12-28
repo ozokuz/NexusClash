@@ -29,7 +29,7 @@ namespace NexusClash.Tests.Ui.Hud.BuildBar;
 /// <summary>
 /// GdUnit4 port of Unity's BuildBarVerifier: 1-7 bindings, 7 rendered build preview PNGs,
 /// 7 cards in catalog order, live affordability, unaffordable amber placement + chip,
-/// 1-7 / Esc / Shift behavior, and live tooltips.
+/// 1-7 / Shift behavior, and live tooltips.
 /// </summary>
 [TestSuite]
 public sealed class BuildBarTests
@@ -151,7 +151,7 @@ public sealed class BuildBarTests
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(hud.PlacementHint.IsVisible).IsFalse();
 
-            // In building mode 1-7 pick/switch/cancel, Esc cancel, Shift keep placing, ignored while paused
+            // In building mode 1-7 pick/switch/cancel, Shift keep placing, ignored while paused
             match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
             input.HandleHotkey(GameActions.BuildingMode, false, match);
             AssertThat(input.HandleHotkey(Key.Key3, false, match)).IsTrue();
@@ -160,11 +160,6 @@ public sealed class BuildBarTests
             AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.Turret);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
-
-            AssertThat(input.HandleHotkey(Key.Key1, false, match)).IsTrue();
-            flow.HandleEscapePressed();
-            AssertThat(placement.IsPlacing).IsFalse();
-            AssertThat(flow.IsPaused).IsFalse();
 
             flow.PauseMatch();
             AssertThat(input.HandleHotkey(Key.Key1, false, match)).IsFalse();
@@ -246,10 +241,10 @@ public sealed class BuildBarTests
         AssertThat(string.Join("\n", wrong)).IsEmpty();
     }
 
-    /// <summary>Short Economy has more buildings than there are keys, so in building mode a page comes first, and Escape goes back one step at a time.</summary>
+    /// <summary>Short Economy has more buildings than there are keys, so in building mode a page comes first, which a right-click or the end of building mode closes.</summary>
     [TestCase]
     [RequireGodotRuntime]
-    public void WithMoreBuildingsThanKeysAPageComesFirstAndEscapeStepsBack()
+    public void WithMoreBuildingsThanKeysAPageComesFirstAndARightClickClosesIt()
     {
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
@@ -282,16 +277,27 @@ public sealed class BuildBarTests
             AssertThat(card.Tooltip.GetContent()!.Hotkey).IsEqual(keys[2]);
 
             MatchFlowController flow = nav.MatchFlow!;
-            flow.HandleEscapePressed();
-            AssertThat(nav.Arena.PlacementController.IsPlacing).IsFalse();
-            AssertThat(input.BuildKeys.OpenPage).IsNotNull();
-            flow.HandleEscapePressed();
-            AssertThat(input.BuildKeys).IsEqual(new BuildKeys(true, null));
-            flow.HandleEscapePressed();
-            AssertThat(input.BuildKeys.IsBuilding || flow.IsPaused).IsFalse();
+            BuildKeys open = input.BuildKeys;
             flow.HandleEscapePressed();
             AssertThat(flow.IsPaused).IsTrue();
-            flow.ResumeMatch();
+            flow.HandleEscapePressed();
+            AssertThat(nav.Arena.PlacementController.IsPlacing).IsTrue();
+            AssertThat(input.BuildKeys).IsEqual(open);
+            nav.Arena.PlacementController.CancelPlacement();
+
+            // The keys that a card of another page names lead there from the open one.
+            input.Selection.Clear();
+            var hqKeys = bar.CardFor(BuildingIds.Hq)!.Tooltip.GetContent()!.Hotkey!.Split(' ');
+            foreach (string key in hqKeys)
+            {
+                AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(key), false, match)).IsTrue();
+            }
+
+            AssertThat(nav.Arena.PlacementController.ActiveBuildingType).IsEqual(BuildingIds.Hq);
+            nav.Arena.PlacementController.CancelPlacement();
+            input._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+            AssertThat(input.BuildKeys).IsEqual(new BuildKeys(true, null));
+            input.ToggleBuildingMode();
 
             // The page that shows doesn't matter to the keys of combat mode; in building mode a click opens it for the numbers.
             bar.Tabs[0].InvokeClick();

@@ -143,14 +143,13 @@ public sealed class CastTargetInputTests
     }
 
     [TestCase]
-    public void AChoiceIsMadeByButtonAndPutBackByEscOrItsKey()
+    public void AChoiceIsMadeByButtonAndPutBackByARightClickOrItsKey()
     {
         Start();
         Press(GameActions.HeroSupport);
         Refresh();
-        _nav.MatchFlow!.HandleEscapePressed();
+        _input._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
         AssertThat(_input.ChoosingAbility).IsNull();
-        AssertThat(_nav.MatchFlow.CurrentScreen).IsEqual(NexusClash.Ui.Screens.MatchFlowScreen.Playing);
 
         Press(GameActions.HeroSupport);
         Press(GameActions.HeroSupport);

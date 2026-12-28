@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Panels;
 
-/// <summary>The rules of the panels (#282): where they stand, what closes what, and what Escape closes. Every panel here is 300 × 200, or 100 × 30 when minimised.</summary>
+/// <summary>The rules of the panels (#282): where they stand, and what closes what. Every panel here is 300 × 200, or 100 × 30 when minimised.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class PanelDeskTests
@@ -47,28 +47,6 @@ public sealed class PanelDeskTests
         _desk.Fit(new Vector2(320f, 240f), []);
         _desk.Open(first);
         AssertThat(second.IsOpen && first.IsOpen).IsTrue();
-    }
-
-    [TestCase]
-    public void EscapeClosesTheLastOpenedPanelButNoneThatIsPinnedOrWasThereFromTheStart()
-    {
-        DeskPanel start = Add("start", PanelPlace.TopLeft(14f, 64f));
-        DeskPanel pinned = Add("pinned", PanelPlace.TopLeft(14f, 400f));
-        DeskPanel older = Add("older", PanelPlace.TopRight(14f, 64f));
-        DeskPanel newer = Add("newer", PanelPlace.TopRight(14f, 400f));
-        _desk.Restore(definition => new PanelState(definition == start.Definition, false, false, null));
-        foreach (DeskPanel panel in new[] { older, newer, pinned })
-        {
-            _desk.Open(panel);
-        }
-
-        _desk.SetPinned(pinned, true);
-
-        AssertThat(_desk.CloseLast()).IsTrue();
-        AssertThat(Shown()).ContainsExactly("start", "pinned", "older");
-        AssertThat(_desk.CloseLast()).IsTrue();
-        AssertThat(_desk.CloseLast()).IsFalse();
-        AssertThat(Shown()).ContainsExactly("start", "pinned");
     }
 
     [TestCase]
@@ -162,6 +140,4 @@ public sealed class PanelDeskTests
         _desk.SetAvailable(panel, true);
         return panel;
     }
-
-    private string[] Shown() => [.. _desk.Panels.Where(panel => panel.IsShown).Select(panel => panel.Definition.Id)];
 }

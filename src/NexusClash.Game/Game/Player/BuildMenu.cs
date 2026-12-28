@@ -87,7 +87,9 @@ public sealed class BuildMenu
         {
             if (keys.OpenPage != null)
             {
-                labels.Add(FixedInputs.Escape);
+                // Out of building mode and back, which closes the page.
+                labels.Add(ControlBindings.Current.Label(GameActions.BuildingMode));
+                labels.Add(ControlBindings.Current.Label(GameActions.BuildingMode));
             }
 
             labels.Add(ControlBindings.Current.Label(PageAction(page)));

@@ -11,6 +11,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
+using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Clearing;
 
@@ -24,7 +25,7 @@ public sealed record ClearDraft(EntityId Piece, ClearArea? Area, ClearingPreview
 
 /// <summary>
 /// Clear Orders from the local player: <see cref="GameActions.ClearGround"/> or the button of the selection panel has the selected Workers clear the piece clicked next, or the area
-/// dragged over, until a right-click or Esc puts that back. The area lies square to the camera. Everything shown comes from the view, so it never tells of a piece the Team hasn't found.
+/// dragged over, until a right-click or the same key puts that back. The area lies square to the camera. Everything shown comes from the view, so it never tells of a piece the Team hasn't found.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -185,7 +186,7 @@ public sealed partial class HumanPlayerInput
     private List<Unit> SelectedClearers(MatchController match) =>
         [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && shown.Side == match.LocalSide && Clearers.Has(match, shown))];
 
-    /// <summary>Takes a click or Esc while something is to be cleared; true when it used it.</summary>
+    /// <summary>Takes a click while something is to be cleared; true when it used it.</summary>
     private bool HandleClearInput(InputEvent @event)
     {
         if (!IsClearing)
@@ -202,7 +203,6 @@ public sealed partial class HumanPlayerInput
                 ReleaseToClear(release.Position, ControlBindings.Current.IsHeld(GameActions.AddModifier, release));
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 return StopClearing();
             default:
                 return false;
@@ -227,6 +227,11 @@ public sealed partial class HumanPlayerInput
         if (!CanClear || _placementController is { IsPlacing: true })
         {
             StopClearing();
+        }
+        else if (MatchFlowController.IsOverlayActiveIn(this))
+        {
+            // The button may be let go over the menu, which isn't heard here.
+            LetGoOfArea();
         }
         else if (GetViewport() is Viewport viewport)
         {

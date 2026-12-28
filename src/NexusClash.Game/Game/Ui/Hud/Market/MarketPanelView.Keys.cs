@@ -7,7 +7,7 @@ using NexusClash.Ui.Screens;
 
 namespace NexusClash.Ui.Hud.Market;
 
-/// <summary>Trading by keyboard, in whichever list is open. Opening the full Market takes the keys, and so does <see cref="GameActions.MarketKeyboard"/>, which also gives them back.</summary>
+/// <summary>Trading by keyboard, in whichever list is open. Opening the full Market takes the keys, and so does <see cref="GameActions.MarketKeyboard"/>, which also gives them back, and leaves a field that is typed in.</summary>
 public sealed partial class MarketPanelView
 {
     private bool _hasKeys;
@@ -55,13 +55,14 @@ public sealed partial class MarketPanelView
     {
         if (_goodPanel.IsTyping)
         {
-            // Everything else is for the field. Enter starts the line and is done with it.
-            if (press == Key.Escape)
+            // Everything else is for the field. Enter starts the line and is done with it, and Escape goes on to the pause menu.
+            bool isDone = !isEcho && ControlBindings.Current.Has(GameActions.MarketKeyboard, press) && !OS.IsKeycodeUnicode((long)press.Key);
+            if (isDone || press == Key.Escape)
             {
                 _goodPanel.StopTyping();
             }
 
-            return press == Key.Escape;
+            return isDone;
         }
 
         if (IsHidden || PlayerInput?.IsLive(GameActions.MarketKeyboard) == false)
@@ -72,11 +73,6 @@ public sealed partial class MarketPanelView
         if (!isEcho && ControlBindings.Current.Has(GameActions.MarketKeyboard, press))
         {
             return ToggleKeys();
-        }
-
-        if (press == Key.Escape)
-        {
-            return Leave();
         }
 
         if (!_hasKeys)
@@ -116,18 +112,6 @@ public sealed partial class MarketPanelView
         }
 
         return OpenList() is MarketList list && TakeKeys(list);
-    }
-
-    /// <summary>Escape gives the keys back and closes the Good's panel, unless it closes a panel now that was opened since: one more press for that would be one too many.</summary>
-    private bool Leave()
-    {
-        if ((!_hasKeys && _picked == null) || (_panels?.ClosedByEscape is HudPanelDefinition last && (last == PickedPanel || !_hasKeys)))
-        {
-            return false;
-        }
-
-        Close();
-        return true;
     }
 
     private void TakeKeysWhenOpened(HudPanelDefinition opened)

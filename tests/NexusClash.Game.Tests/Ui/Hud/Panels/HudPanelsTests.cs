@@ -48,7 +48,7 @@ public sealed class HudPanelsTests
     }
 
     [TestCase]
-    public async Task ItsKeyAndItsButtonOpenAPanelAndEscapeClosesItBeforeAnythingElse()
+    public async Task ItsKeyAndItsButtonOpenAPanelAndEscapeOnlyTogglesThePauseMenu()
     {
         NavSceneRoot nav = await Start();
         HudPanels panels = nav.Hud!.Panels;
@@ -63,13 +63,11 @@ public sealed class HudPanelsTests
         input.ToggleBuildingMode();
         panels.ButtonOf(HudPanelTable.Rivals).InvokeClick();
         Press(Key.Escape);
-        AssertThat(panels.IsOpen(HudPanelTable.Rivals)).IsFalse();
+        AssertThat(nav.MatchFlow!.IsPaused).IsTrue();
+        Press(Key.Escape);
+        AssertThat(nav.MatchFlow.IsPaused).IsFalse();
+        AssertThat(panels.IsOpen(HudPanelTable.Rivals)).IsTrue();
         AssertThat(input.BuildKeys.IsBuilding).IsTrue();
-        Press(Key.Escape);
-        AssertThat(input.BuildKeys.IsBuilding).IsFalse();
-        AssertThat(nav.MatchFlow!.IsPaused).IsFalse();
-        Press(Key.Escape);
-        AssertThat(nav.MatchFlow.IsPaused).IsTrue();
     }
 
     [TestCase]
