@@ -17,6 +17,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **GatherSpeed** is how fast Workers gather it here: 0.5 takes twice as long. 0 means that nobody gathers it, neither Workers nor Heroes, and its Deposits are only places to build on.
    - **IsLifeless** keeps a living Good's Deposits from growing back here, as with petrified trees.
    - **SiteCells** keeps every Deposit where a building of that many cells a side fits over it. Give it to a Deposit that a recipe wants to stand on.
+   - **Yield** is how much a Deposit holds here. 0 keeps the Good's own. The Deposit yield Match setting scales either.
    - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. The root needs the `Deposit` script, and the scene has to fit the Deposit footprint.
 4. Fill in the `EnvironmentLook`:
    - **Atmosphere** is a Godot `Environment`: sky, ambient light, fog, tonemapping, SSAO and glow. Its fog is only for looks and has nothing to do with Fog of war. The graphics quality sets the strength of SSAO and glow.
@@ -84,7 +85,7 @@ They come from Blender, by a script, so that a world can be made again:
 | `wood_oak_low` | 5.8 m | 3.8 m | 260 | 6 |
 | `wood_oak_amber` | 6.0 m | 3.6 m | 260 | 8 |
 
-Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns touch. Each is one mesh, and `LandPieces` joins its materials into one, so that a batch of a kind is one draw call. `wood_deposit.tscn` undoes the scale that a Deposit gives its prop for its footprint, so a Deposit with another footprint needs another scale there. The steps of a growing tree in `Entities/Deposits/Growth/` are drawn about 1.5 times their size in the file: a half-grown one is 3 m high, half of a grown tree.
+Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns touch. Each is one mesh, and `LandPieces` joins its materials into one, so that a batch of a kind is one draw call. `wood_deposit.tscn` undoes the scale that a Deposit gives its prop for its footprint, so a Deposit scene made for another footprint needs another scale there. The steps of a growing tree in `Entities/Deposits/Growth/` are drawn about 1.5 times their size in the file: a half-grown one is 3 m high, half of a grown tree.
 
 ### Look at it
 
@@ -107,6 +108,37 @@ The game does this for every world by itself (`LandDecoration.Level`):
 | Shadows of the sun, unless the player chose others | one step, to 96 m | four steps, to 160 m | four steps, to 220 m, softer |
 
 So give **CastsShadow** to all that closes the land off, such as trees and large rocks, and leave it off what may get thinner. A group has to look right with a third of its pieces, which its **Ground** helps with. In a frame of the Forest World most of what the land costs is triangles, so save there first: in models that are drawn often, and in **PerHundred**.
+
+## What fills the land
+
+**Fills** lists what covers a large part of the Maps and closes the way until somebody removes it, such as a forest or a field of rocks. Each piece of a fill is a Deposit with a footprint and rules of its own ([ADR 0049](adr/0049-a-fill-is-made-of-deposits.md)). An Environment without **Fills** is open country, and its Maps are what they always were.
+
+**No shipped Environment has a fill yet, and the Map generator places none** ([#263](https://github.com/ozokuz/NexusClash/issues/263)). A test puts a piece down with `Match.AddFill`. The numbers below are where we start, and playing will change them.
+
+1. Add a `FillDefinition` to **Fills**:
+
+   | Field | Meaning | Trees | Rocks |
+   |---|---|---|---|
+   | **Id** | Saved in Map presets, so never change it | | |
+   | **Models** | What its pieces look like, each with a **Scale** | | |
+   | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
+   | **Good** | What a piece gives. One that gives nothing names a Good too | Wood | Ore or Stone |
+   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 30 % with 40, 45 % with 30, 60 % with 30 | 25 % with 5, 40 % with 3 |
+   | **SecondsToRemove** | How long one Worker takes for a whole piece, however much is in it | 24 | 45 |
+   | **IsGathered** | True when Stations send Workers to it | yes | no |
+   | **Returns** | `Never`, or `GrowsBack` in a Match mode whose Deposits grow | GrowsBack | Never |
+   | **Covers** | The cover each piece gives | lee, 4 m | |
+   | **Height** | How high it reaches for Lightning. 0 draws none and doesn't burn | 5 | 0 |
+   | **BlocksSight**, **SightDepth** | Whether nobody sees through a closed part, and how many metres a Unit sees into it | yes, 4 | yes, 4 |
+
+2. An **Amount** of 0 is fine. Such a piece stands in the way like any other until something removes it, and then its place is open.
+3. For another fill in one Match mode, set **Fills** of its `EnvironmentModeDefinition`. As with **RawResources** that list replaces the usual one, so repeat what both have. A mode with a set of its own and no **Fills** is open country. That is how rocks can give Ore in one mode and Stone in the others.
+
+**Height** is in the fill because Lightning and fire need to know how high a piece stands, and a Good has only one height for all its Deposits. Rocks that give Ore and trees that give Wood would otherwise be struck, or spared, by the numbers of the Clusters.
+
+A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or `DepositView.Fill` for what a player knows. A rule that looks for a Deposit as a *place*, to build on, to stand beside or for a Map event, asks `PlaceGood`, which a piece of a fill doesn't have. Use the **Footprint** of the Deposit at hand, never one size for all.
+
+Nothing reads **Models**, **SharePercent**, **BlocksSight** and **SightDepth** yet.
 
 ## Deposits for a Match mode
 
@@ -163,4 +195,4 @@ When shocks come, how long they stay, how likely a hard one is and what reading 
 
 ## New rules
 
-A rule that differs between Environments and has no field yet becomes a field on `EnvironmentDefinition` or `RawResourceDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.
+A rule that differs between Environments and has no field yet becomes a field on `EnvironmentDefinition`, `RawResourceDefinition` or `FillDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.
