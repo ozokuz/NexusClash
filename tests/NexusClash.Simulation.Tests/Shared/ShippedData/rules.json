@@ -10307,6 +10307,25 @@
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true }
       ],
+      "Fills": [
+        {
+          "Id": "trees",
+          "Good": "wood",
+          "FootprintCells": 3,
+          "Light": { "SharePercent": 30, "Amount": 40 },
+          "Medium": { "SharePercent": 45, "Amount": 30 },
+          "Dense": { "SharePercent": 60, "Amount": 30 },
+          "SecondsToRemove": 24,
+          "IsGathered": true,
+          "StationReach": 18,
+          "ReplacesClusters": true,
+          "Returns": "GrowsBack",
+          "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+          "Height": 5,
+          "BlocksSight": true,
+          "SightDepth": 4
+        }
+      ],
       "Modes": [
         {
           "Mode": "short_economy",
@@ -10330,6 +10349,25 @@
             { "Good": "coal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
             { "Good": "berries", "Deposits": { "Min": 2, "Max": 4 }, "ClusterRadius": 5, "DefaultClusters": 4 },
             { "Good": "herbs", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 }
+          ],
+          "Fills": [
+            {
+              "Id": "trees",
+              "Good": "wood",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 30, "Amount": 40 },
+              "Medium": { "SharePercent": 45, "Amount": 30 },
+              "Dense": { "SharePercent": 60, "Amount": 30 },
+              "SecondsToRemove": 24,
+              "IsGathered": true,
+              "StationReach": 18,
+              "ReplacesClusters": true,
+              "Returns": "GrowsBack",
+              "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+              "Height": 5,
+              "BlocksSight": true,
+              "SightDepth": 4
+            }
           ],
           "ClusterSpacing": 9
         },
@@ -10357,6 +10395,25 @@
             { "Good": "berries", "Deposits": { "Min": 2, "Max": 4 }, "ClusterRadius": 5, "DefaultClusters": 4 },
             { "Good": "herbs", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
             { "Good": "water", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4 }
+          ],
+          "Fills": [
+            {
+              "Id": "trees",
+              "Good": "wood",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 30, "Amount": 40 },
+              "Medium": { "SharePercent": 45, "Amount": 30 },
+              "Dense": { "SharePercent": 60, "Amount": 30 },
+              "SecondsToRemove": 24,
+              "IsGathered": true,
+              "StationReach": 18,
+              "ReplacesClusters": true,
+              "Returns": "GrowsBack",
+              "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+              "Height": 5,
+              "BlocksSight": true,
+              "SightDepth": 4
+            }
           ],
           "ClusterSpacing": 9
         }
@@ -10850,6 +10907,23 @@
     "MinFourSideMapSide": 96,
     "MinFourSideOutlinedMapSide": 104,
     "EnemyHqDistanceTolerance": 0.3,
+    "Fill": {
+      "Id": "trees",
+      "Good": "wood",
+      "FootprintCells": 3,
+      "Light": { "SharePercent": 30, "Amount": 40 },
+      "Medium": { "SharePercent": 45, "Amount": 30 },
+      "Dense": { "SharePercent": 60, "Amount": 30 },
+      "SecondsToRemove": 24,
+      "IsGathered": true,
+      "StationReach": 18,
+      "ReplacesClusters": true,
+      "Returns": "GrowsBack",
+      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
+      "Height": 5,
+      "BlocksSight": true,
+      "SightDepth": 4
+    },
     "FillLayout": {
       "HqClearing": 13,
       "HqClearingSpread": 3,
@@ -10882,7 +10956,6 @@
     "ClusterHqClearance": 10,
     "ClusterEdgeInset": 4,
     "RawResources": [
-      { "Good": "wood", "Deposits": { "Min": 3, "Max": 6 }, "ClusterRadius": 6.6, "FormsStarterClusters": true, "DefaultClusters": 12 },
       { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
       { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true }
     ],
@@ -10933,68 +11006,6 @@
     "MiddleRoomPerMille": 240
   },
   "UnlistedFills": [
-    {
-      "Environment": "forest_world",
-      "Fill": {
-        "Id": "trees",
-        "Good": "wood",
-        "FootprintCells": 3,
-        "Light": { "SharePercent": 30, "Amount": 40 },
-        "Medium": { "SharePercent": 45, "Amount": 30 },
-        "Dense": { "SharePercent": 60, "Amount": 30 },
-        "SecondsToRemove": 24,
-        "IsGathered": true,
-        "StationReach": 18,
-        "ReplacesClusters": true,
-        "Returns": "GrowsBack",
-        "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
-        "Height": 5,
-        "BlocksSight": true,
-        "SightDepth": 4
-      }
-    },
-    {
-      "Environment": "forest_world",
-      "Mode": "short_economy",
-      "Fill": {
-        "Id": "trees",
-        "Good": "wood",
-        "FootprintCells": 3,
-        "Light": { "SharePercent": 30, "Amount": 40 },
-        "Medium": { "SharePercent": 45, "Amount": 30 },
-        "Dense": { "SharePercent": 60, "Amount": 30 },
-        "SecondsToRemove": 24,
-        "IsGathered": true,
-        "StationReach": 18,
-        "ReplacesClusters": true,
-        "Returns": "GrowsBack",
-        "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
-        "Height": 5,
-        "BlocksSight": true,
-        "SightDepth": 4
-      }
-    },
-    {
-      "Environment": "forest_world",
-      "Mode": "long_combined",
-      "Fill": {
-        "Id": "trees",
-        "Good": "wood",
-        "FootprintCells": 3,
-        "Light": { "SharePercent": 30, "Amount": 40 },
-        "Medium": { "SharePercent": 45, "Amount": 30 },
-        "Dense": { "SharePercent": 60, "Amount": 30 },
-        "SecondsToRemove": 24,
-        "IsGathered": true,
-        "StationReach": 18,
-        "ReplacesClusters": true,
-        "Returns": "GrowsBack",
-        "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 4, "Spread": 3.5 }],
-        "Height": 5,
-        "BlocksSight": true,
-        "SightDepth": 4
-      }
-    },
     {
       "Environment": "mineral_planet",
       "Fill": {

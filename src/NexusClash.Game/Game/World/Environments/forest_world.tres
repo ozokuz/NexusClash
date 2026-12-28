@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/storm_rain.tscn" id="rain"]
 [ext_resource type="Material" path="res://Game/World/Roads/omen_puddles.tres" id="puddles"]
 [ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Resource" path="res://Game/World/Environments/ForestWorld/trees.tres" id="trees"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -149,15 +150,17 @@ MaxClusters = 12
 [sub_resource type="Resource" id="short_economy"]
 script = ExtResource("9")
 Mode = "short_economy"
-Description = "Green ground with Wood, Stone, Ore and Berries in plenty, but little Coal and Crystal."
+Description = "A forest that closes the way until somebody clears it. Stone, Ore and Berries in plenty, but little Coal and Crystal."
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs")])
+Fills = [ExtResource("trees")]
 ClusterSpacing = 9.0
 
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
 Mode = "long_combined"
-Description = "Green ground with Wood, Stone, Ore, Clay, Berries and Water in plenty, but little Coal and Crystal."
+Description = "A forest that closes the way until somebody clears it. Stone, Ore, Clay, Berries and Water in plenty, but little Coal and Crystal."
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_clay"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs"), SubResource("many_water")])
+Fills = [ExtResource("trees")]
 ClusterSpacing = 9.0
 
 [sub_resource type="Resource" id="lee"]
@@ -278,12 +281,13 @@ Spacing = 12.0
 script = ExtResource("1")
 Id = "forest_world"
 DisplayName = "Forest World"
-Description = "Green ground with Wood and Ore near every HQ, and Crystal further out."
+Description = "A forest that closes the way until somebody clears it, with Ore near every HQ and Crystal further out."
 RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
 MaxElevationLevels = 3
 Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
 Shocks = [ExtResource("wet_week")]
 Storm = SubResource("storm")
+Fills = [ExtResource("trees")]
 Covers = [SubResource("lee")]
 StrangePlaces = [SubResource("strange_scar"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("3")
