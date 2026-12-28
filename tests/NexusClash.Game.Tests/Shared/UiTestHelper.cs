@@ -12,6 +12,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Dialogs.FieldGuide;
 using NexusClash.Ui.Dialogs.Settings;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.Ui.Screens;
@@ -76,6 +77,13 @@ internal static class UiTestHelper
         var title = TitleSceneRoot.Instantiate();
         host.AddChild(title);
         return title;
+    }
+
+    /// <summary>Opens a panel of the HUD as soon as the match has it. False when it hasn't got it.</summary>
+    public static bool OpenPanel(NavSceneRoot nav, HudPanelDefinition panel)
+    {
+        nav.Hud!._Process(0.0);
+        return nav.Hud.Panels.Open(panel);
     }
 
     public static void CleanupUiSingletonsAndHost(Node host)

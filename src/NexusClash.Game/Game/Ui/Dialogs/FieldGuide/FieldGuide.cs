@@ -101,7 +101,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "LongStandstill"),
         new("Long Combined: why has it stopped?",
             "A building that stands still has one small sign. Amber wants something from you. Grey will pass, or you wanted it so: a Station that says full only means that the HQ has enough.\n\n"
-            + "Select the building to read the whole reason, from what is missing to who should bring it. Show moves the camera there, and a button such as Add a hauler does what would help. The list at the left counts the causes; click one to go there.\n\n"
+            + "Select the building to read the whole reason, from what is missing to who should bring it. Show moves the camera there, and a button such as Add a hauler does what would help. A notice names the worst cause. {key:toggle_standstills} lists them all; click one to go there.\n\n"
             + "The most common ones: no idle Worker to haul, no road for Robots, no crew inside, an Out-tray nobody empties, or a building in no Depot’s circle.\n\n"
             + "Hold {key:show_flow} for the flow view. Buildings turn grey, Goods become dots on the roads, and crossings turn yellow and red where Carts wait.",
             "LongStandstill"),
@@ -217,7 +217,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "In Short Economy the Back Market beside the Exchange sells Schemes. You can hold only a few. Click one in their panel ({key:toggle_schemes}), then click what it is for: a building, a Good, a Side or a place.\n\n"
             + "Everybody hears what was sold, but not to whom. Watch whose Worth drops.\n\n"
             + "Most Schemes leave a Tell: a brazier by the door, straw at the Exchange, a lamp at your HQ or a mistake in the news. Click it in time and everyone reads who it was, and they pay you what it cost. Some Schemes you are never told of, so look.\n\n"
-            + "A list shows what affects your buildings, and for how long. Click an entry to go there; the Info panel says how to end it. A Watchman guards against the next one.",
+            + "{key:toggle_effects} lists what affects your buildings, and for how long. Click an entry to go there; the Info panel says how to end it. A Watchman guards against the next one.",
             "Schemes"),
         new("Auctions, Patents and shocks",
             "After a while, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. Press {key:bid} to bid what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"

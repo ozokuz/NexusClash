@@ -23,6 +23,10 @@ public sealed class NoticeBoardTests
 
         AssertThat(Shown()).IsEqual("auction event contract strike");
         AssertThat(string.Join(' ', _board.More.Select(notice => notice.Key))).IsEqual("shock offer");
+
+        // Lives go before any deadline.
+        AssertThat(_board.Update([Deadline("event", 40f), Deadline("auction", 20f), Telling("air", null) with { IsUrgent = true }])).IsTrue();
+        AssertThat(Shown()).IsEqual("air auction event");
     }
 
     [TestCase]

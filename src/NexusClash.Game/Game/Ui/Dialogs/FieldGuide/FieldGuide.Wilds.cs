@@ -43,7 +43,7 @@ public sealed partial class FieldGuide
             "MapEvents"),
         .. InParts("Map events: what can come", "MapEvents", "Which of these are in a match depends on the mode, the world and the Host. Nobody knows the order.", EventsByKind(), 4),
         new("Long Combined: neighbours",
-            "Up to {Colony.Events.Peoples.Count} peoples live on the Map, and belong to nobody. The Peoples button at the top says what each wants. Do all of it in a Weather cycle and they like you more.\n\n"
+            "Up to {Colony.Events.Peoples.Count} peoples live on the Map, and belong to nobody. {key:toggle_peoples} shows what each wants. Do all of it in a Weather cycle and they like you more.\n\n"
             + "From a liking of {Colony.Events.Peoples.FlagLiking} they fly the flag of the Side they like best. It brings {Colony.Events.Peoples.FlagRenown} Renown for as long as it flies, and what they give. Attack them, and all peoples hear of it.\n\n"
             + "With the right Technology a Worker can go there as your envoy, with a gift, and ask a favour. The richest gift stays, all others go home.\n\n"
             + "Whoever has {Colony.Events.Peoples.Victory.Renown} Renown and more than every rival, and keeps it through a whole Weather cycle, wins the match.",

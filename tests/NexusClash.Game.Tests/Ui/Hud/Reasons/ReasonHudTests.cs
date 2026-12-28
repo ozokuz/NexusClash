@@ -15,6 +15,7 @@ using NexusClash.Simulation.Roads;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Reasons;
 using static GdUnit4.Assertions;
 
@@ -93,6 +94,15 @@ public sealed class ReasonHudTests
         AssertThat(_hud.Alarms.Rows.Count).IsEqual(1);
 
         _hud.Alarms.Rows[0].EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(_nav.PlayerInput.Selection.SelectedBuilding).IsEqual(mill);
+        AssertThat(Camera.FocusPoint.DistanceTo(mill.GlobalPosition with { Y = 0f })).IsLess(3f);
+
+        // With the panel closed a notice line warns, and leads there too.
+        _nav.PlayerInput.Selection.Clear();
+        Camera.CenterOn(Vector3.Zero);
+        AssertThat(_hud.Panels.IsOpen(HudPanelTable.Standstills)).IsFalse();
+        _hud.Notices.Refresh();
+        _hud.Notices.Rows.Single(row => row.Notice!.Panel == HudPanelTable.Standstills).Head.EmitSignal(BaseButton.SignalName.Pressed);
         AssertThat(_nav.PlayerInput.Selection.SelectedBuilding).IsEqual(mill);
         AssertThat(Camera.FocusPoint.DistanceTo(mill.GlobalPosition with { Y = 0f })).IsLess(3f);
     }

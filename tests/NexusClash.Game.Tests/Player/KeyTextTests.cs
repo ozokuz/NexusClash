@@ -50,7 +50,7 @@ public sealed class KeyTextTests
             // A bracket would be markup if it weren't escaped.
             ControlBindings bindings = GameSettings.From(null)!.Bindings;
             UiKeyedText body = guide.PageBodyLabel;
-            foreach ((Binding[] keys, string says) in new (Binding[], string)[] { ([Key.H], "H"), ([Key.F9], "F9"), ([Key.Bracketleft], "["), ([], KeyText.NoKey) })
+            foreach ((Binding[] keys, string says) in new (Binding[], string)[] { ([Key.H], "H"), ([Key.F10], "F10"), ([Key.Bracketleft], "["), ([], KeyText.NoKey) })
             {
                 AssertThat(bindings.Set(GameActions.SelectHero, keys)).IsEqual(BindOutcome.Bound);
                 AssertThat(body.PlainText).Contains($"Press {says} to select your Hero");

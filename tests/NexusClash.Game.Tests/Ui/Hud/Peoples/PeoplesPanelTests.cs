@@ -11,6 +11,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.MapEvents;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Peoples;
 using NexusClash.Ui.Screens;
 using NexusClash.World.Peoples;
@@ -93,9 +94,7 @@ public sealed class PeoplesPanelTests
     private PeopleView Show(string id)
     {
         PeopleView people = PeoplesStaging.Live(_match, new DefinitionId(id));
-        _nav.Hud!._Process(0.0);
-        AssertThat(_nav.Hud.PeoplesButton.Visible).IsTrue();
-        _nav.Hud.PeoplesButton.InvokeClick();
+        AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.Peoples)).IsTrue();
         Panel.Open(_match.LastView!.Peoples.ToList().FindIndex(each => each.Id == people.Id));
         return people;
     }

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/RuleStates/RuleStatesView.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_state_entry.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_choice_button.tscn" id="4"]
 
 [node name="RuleStates" instance=ExtResource("2")]
 _id = "rule_states"
@@ -13,39 +12,19 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Choices" type="VBoxContainer" parent="Layout/Margin/Content" index="1"]
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Title" type="Label" parent="Layout/Margin/Content/Choices"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SmallBoldLabel"
-
-[node name="List" type="VBoxContainer" parent="Layout/Margin/Content/Choices"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="Line" type="HSeparator" parent="Layout/Margin/Content" index="2"]
+[node name="Line" type="HSeparator" parent="Layout/Margin/Content" index="1"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Others" type="VBoxContainer" parent="Layout/Margin/Content" index="3"]
+[node name="Others" type="VBoxContainer" parent="Layout/Margin/Content" index="2"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="RuleStatesLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_ownList", "_line", "_othersList", "_choicePanel", "_choiceTitle", "_choiceList")]
+[node name="RuleStatesLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_ownList", "_line", "_othersList")]
 script = ExtResource("1")
 _ownList = NodePath("../Layout/Margin/Content/Own")
 _line = NodePath("../Layout/Margin/Content/Line")
 _othersList = NodePath("../Layout/Margin/Content/Others")
-_choicePanel = NodePath("../Layout/Margin/Content/Choices")
-_choiceTitle = NodePath("../Layout/Margin/Content/Choices/Title")
-_choiceList = NodePath("../Layout/Margin/Content/Choices/List")
 _entryScene = ExtResource("3")
-_choiceScene = ExtResource("4")

@@ -19,7 +19,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// The script adds an entry (stockpile_entry.tscn) for each Good of the match, shows those the
 /// Side's Faction uses and those the Side has held (without those on the Market, which lists them itself), and
 /// binds the Side's Goods and Unit cap. The bar is always one row: <see cref="GoodsInOneRow"/> picks the Goods of a Side
-/// that has more than <c>_mostGoods</c>, or more than there is <see cref="Room"/> for. The list in a panel has them all, in as many rows as it takes. The Goods have no change
+/// that has more than <c>_mostGoods</c>, or more than there is <see cref="Room"/> for. The list in a panel has them all by <see cref="GoodStep"/>, in as many rows as it takes. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
 /// </summary>
@@ -212,7 +212,7 @@ public sealed partial class StockpileBarView : Node
     private void PutIn(int most)
     {
         MatchGoods goods = _goods ?? MatchGoods.Shipped;
-        IReadOnlyList<DefinitionId> row = GoodsInOneRow.Of([.. goods.All.Where(_shown.Contains)], Costs(), most);
+        IReadOnlyList<DefinitionId> row = GoodsInOneRow.Of([.. goods.All.Where(_shown.Contains).OrderBy(good => _mostGoods > 0 ? default : goods.Find(good)?.Step ?? GoodStep.Faction)], Costs(), most);
         foreach (StockpileEntry entry in _entries.Values)
         {
             entry.Reparent(_unshown, keepGlobalTransform: false);
@@ -226,9 +226,9 @@ public sealed partial class StockpileBarView : Node
         _grid.Columns = Mathf.Max(1, row.Count);
     }
 
-    /// <summary>What each building of the Side's Faction costs.</summary>
+    /// <summary>What each building costs that the Side can build in this mode.</summary>
     private IEnumerable<IEnumerable<DefinitionId>> Costs() => _side == null || _match?.Definitions is not MatchDefinitions definitions ? []
-        : _match.Config.FactionOf(_side.Side).Buildings.Select(building => definitions.GetBuilding(building).Cost.Select(part => part.Good));
+        : _match.Config.BuildableBy(_side.Side).Select(building => definitions.GetBuilding(building).Cost.Select(part => part.Good));
 
     /// <summary>Leaves out what the bar has no room for, or gives the list another row. Neither goes back when amounts shrink, so nothing jumps back and forth.</summary>
     private void Fit()

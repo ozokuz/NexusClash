@@ -102,7 +102,6 @@ public static class ControlsGuide
                 new("Next field of a line", FixedInputs.NextField),
                 new("Bid at the auction", Of(GameActions.Bid))),
             new("Research",
-                new("Open / close the tree", Of(GameActions.ToggleResearch)),
                 new("Pick a technology", FixedInputs.Up, FixedInputs.Down, FixedInputs.Left, FixedInputs.Right),
                 new("Study it now, or stop", FixedInputs.Enter),
                 new("Put it in the queue, or take it out", Of(GameActions.QueueTechnology)),

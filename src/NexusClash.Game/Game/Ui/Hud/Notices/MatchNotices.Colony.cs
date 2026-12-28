@@ -37,7 +37,7 @@ public sealed partial class MatchNotices
         string name = match.Config.PlayedEnvironment.Storm?.NameOf(weather.Number) ?? "Storm";
         SideShelterView? shelter = reader is SideId side ? view.SideOf(side)?.Shelter : null;
         int outside = shelter == null ? 0 : Math.Max(0, shelter.Outside - StormBoard.CoveredIn(match, view, reader!.Value));
-        yield return new Notice($"storm {weather.Number} {weather.Phase}", HudPanelTable.Weather, outside > 0 ? $"{name}: {MoodText.People(outside)} outside" : name)
+        yield return new Notice($"storm {weather.Number} {weather.Phase}", HudPanelTable.Weather, outside > 0 ? $"{name}: {outside} outside" : name)
         {
             SecondsLeft = weather.SecondsLeft,
             IsComing = !isHere,

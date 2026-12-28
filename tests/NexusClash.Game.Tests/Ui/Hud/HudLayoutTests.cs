@@ -184,59 +184,26 @@ public sealed class HudLayoutTests
         }
     }
 
-    /// <summary>The list of effects makes room for an open panel, and the alerts for both.</summary>
-    [TestCase]
-    public async Task TheEffectsStandClearOfAnOpenPanelAndTheAlertsBelowThem()
+    /// <summary>Long Combined has the most buttons, Goods and other numbers in the strip, and no room to spare for them at a large UI scale.</summary>
+    [TestCase(1f, 2)]
+    [TestCase(1.5f, 3)]
+    public async Task LongCombinedStartsWithAThinStripAndNoPanelOpen(float uiScale, int mostRows)
     {
-        NavSceneRoot nav = Start(_clankers, 1f, _shortEconomy);
-        MatchController match = nav.MatchController;
-        DefinitionId watchman = new("watchman");
-        match.RunTicks(1);
-        match.Simulation!.GiveScheme(SideId.Cyan, watchman);
-        match.Submit(MatchOrder.PlayScheme(SideId.Cyan, watchman, match.PlayerHq!.Id));
-        match.RunTicks(TickRate.TicksPerSecond);
-        Control[] alerts = [nav.Hud!.HqAlertPanel, nav.Hud.BuyoutNotice.Panel];
-        foreach (Control alert in alerts)
-        {
-            alert.Visible = true;
-        }
-
-        nav.Hud.Deals.Refresh();
-        nav.Hud.Panels.Open(HudPanelTable.Deals);
-        await LayOut();
-        Rect2 deals = nav.Hud.Deals.Panel.GetGlobalRect();
-        Rect2 effects = nav.Hud.Effects.Panel.GetGlobalRect();
-        AssertThat(nav.Hud.Deals.Panel.IsVisibleInTree() && nav.Hud.Effects.Panel.IsVisibleInTree()).IsTrue();
-        AssertThat(effects.Intersects(deals)).OverrideFailureMessage($"The effects {effects} lie under the panel {deals}.").IsFalse();
-        foreach (Control alert in alerts)
-        {
-            AssertThat(alert.GetGlobalRect().Position.Y).OverrideFailureMessage($"{alert.Name} {alert.GetGlobalRect()} covers the effects {effects}.").IsGreaterEqual(effects.End.Y);
-        }
-    }
-
-    [TestCase]
-    public async Task TheButtonsMakeRoomForTheStockpileBarOfLongCombined()
-    {
-        NavSceneRoot nav = Start(Elarans.Id, 1f, new DefinitionId("long_combined"));
+        NavSceneRoot nav = Start(Elarans.Id, uiScale, new DefinitionId("long_combined"));
         ArenaHudController hud = nav.Hud!;
         nav.MatchController.RunTicks(1);
         await LayOut();
-        AssertThat(hud.Panels.ButtonOf(HudPanelTable.Events).IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
-        AssertClear();
+        AssertThat(HudPanelTable.All.Where(hud.Panels.IsOpen).Select(panel => panel.Id)).IsEmpty();
+        AssertThat(hud.Panels.ButtonOf(HudPanelTable.Weather).IsVisibleInTree() && hud.Panels.ButtonOf(HudPanelTable.Research).IsVisibleInTree()).IsTrue();
+        AssertThat(Mathf.CeilToInt(hud.TopLeftButtons.GetChildren().OfType<Control>().Count(button => button.Visible) / (float)hud.TopLeftButtons.Columns)).IsLessEqual(mostRows);
 
-        // With more numbers in it the bar is wider, and the buttons stand in two rows.
-        hud.StockpileBar.Panel.CustomMinimumSize = hud.StockpileBar.Panel.Size + new Vector2(80f, 0f);
-        await LayOut();
-        AssertThat(Mathf.CeilToInt(hud.TopLeftButtons.GetChildren().OfType<Control>().Count(button => button.Visible) / (float)hud.TopLeftButtons.Columns)).IsEqual(2);
-        AssertClear();
-
-        void AssertClear()
+        Control bar = hud.StockpileBar.Panel;
+        AssertThat(bar.GetGlobalRect().End.Y).IsLessEqual(ArenaHudController.HqAlertTop);
+        AssertThat(hud.StockpileBar.ShownGoods.Count).IsGreater(0);
+        Control[] strip = [hud.TopLeftButtons, bar, hud.Weather.Pill, hud.HudRoot.GetNode<Control>("MatchTimer"), hud.HudRoot.GetNode<Control>("IdleFinder")];
+        foreach ((Control one, Control other) in strip.SelectMany((one, i) => strip.Skip(i + 1).Select(other => (one, other))).Where(pair => pair.one.Visible && pair.other.Visible))
         {
-            Rect2 bar = hud.StockpileBar.Panel.GetGlobalRect();
-            foreach (Control other in new Control[] { hud.StockpileBar.Panel, hud.HudRoot.GetNode<Control>("IdleFinder"), hud.Power })
-            {
-                AssertThat(hud.TopLeftButtons.GetGlobalRect().Intersects(other.GetGlobalRect())).OverrideFailureMessage($"The buttons {hud.TopLeftButtons.GetGlobalRect()} cover {other.Name} {other.GetGlobalRect()}; the bar is {bar}.").IsFalse();
-            }
+            AssertThat(one.GetGlobalRect().Intersects(other.GetGlobalRect())).OverrideFailureMessage($"{one.Name} {one.GetGlobalRect()} covers {other.Name} {other.GetGlobalRect()}.").IsFalse();
         }
     }
 

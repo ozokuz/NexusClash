@@ -210,7 +210,7 @@ A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood*
 _Avoid_: Natural resource, raw material
 
 **Step**:
-How far a **Good** is from the ground: a **Raw resource**, then Simple, Skilled and Fine Goods, each made from those before it, and last a Wonder. **By-products**, **Luxuries** and the Goods of a single **Faction** each stand beside these. The **Stockpile** at the top of the screen is grouped by it when it shows many Goods.
+How far a **Good** is from the ground: a **Raw resource**, then Simple, Skilled and Fine Goods, each made from those before it, and last a Wonder. **By-products**, **Luxuries** and the Goods of a single **Faction** each stand beside these. The panel of the **Stockpile** lists them in this order.
 _Avoid_: Tier, level, stage
 
 **By-product**:
@@ -288,7 +288,7 @@ The last step of the chain of **Reasons**: where something can be done. Many bui
 _Avoid_: Root cause, bottleneck
 
 **Alarm**:
-A **Cause** that stops buildings of a Side until somebody does something about it. The list on the side shows at most five, the one that stops the most buildings first.
+A **Cause** that stops buildings of a Side until somebody does something about it. A panel shows at most five, the one that stops the most buildings first, and that one also has a notice line.
 _Avoid_: Alert (that is an attack on an **HQ**), notification
 
 **In-tray**:

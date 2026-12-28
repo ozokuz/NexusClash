@@ -19,6 +19,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Research;
 using NexusClash.Ui.Hud.SelectionPanel;
 using static GdUnit4.Assertions;
@@ -56,7 +57,7 @@ public sealed class ResearchHudTests
     {
         _staged = new StagedTechnologies(withOwn: true);
         Begin(withRocksAndCliffs: true);
-        Screen.Open();
+        Open();
         await Frames();
 
         TechnologyCard[] cards = [.. Screen.Board.Cards];
@@ -80,8 +81,10 @@ public sealed class ResearchHudTests
         Begin();
         Building hall = AddHall();
         AssertThat(Screen.HandleKey(Key.Q)).IsFalse();
-        Screen.HandleKey(Key.K);
+        Open();
         AssertThat(Screen.IsOpen).IsTrue();
+        AssertThat(_nav.Hud!.Notices.Board.IsUrgentOnly).IsTrue();
+        AssertThat(GameSettings.From(_nav)!.PanelIn("long_combined", HudPanelTable.Research.Id)).OverrideFailureMessage("The next match would begin with the screen open.").IsNull();
 
         // No other key gives Orders to Units behind the screen.
         AssertThat(Screen.HandleKey(Key.Q)).IsTrue();
@@ -117,7 +120,9 @@ public sealed class ResearchHudTests
         Screen.HandleKey(Key.Tab);
         AssertThat(Screen.ShownSide).IsEqual(SideId.Orange);
         AssertThat(Screen.Details.StudyButton.IsVisibleInTree()).IsFalse();
-        Screen.HandleKey(Key.Escape);
+        AssertThat(Screen.HandleKey(Key.Escape)).IsFalse();
+        AssertThat(_nav.Hud.Panels.ClosedByEscape).IsEqual(HudPanelTable.Research);
+        Close();
         AssertThat(Screen.IsOpen).IsFalse();
         AssertThat(hall.GetNode<StudyVisuals>("StudyVisuals").IsLit).IsTrue();
 
@@ -139,7 +144,7 @@ public sealed class ResearchHudTests
         Begin();
         HumanPlayerInput input = _nav.PlayerInput;
         ControlBindings keys = GameSettings.From(null)!.Bindings;
-        keys.Set(GameActions.RearmCombatUnits, [Key.F9]);
+        keys.Set(GameActions.RearmCombatUnits, [Key.F12]);
         input.Selection.SelectSingleUnit(_match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, _match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f)));
         AssertThat(input.HandleHotkey(GameActions.RearmCombatUnits, addHeld: false, _match)).IsTrue();
 
@@ -151,10 +156,10 @@ public sealed class ResearchHudTests
         placement.CancelPlacement();
 
         AssertThat(input.IsLive(GameActions.ShowFlow)).IsTrue();
-        Screen.Open();
+        Open();
         AssertThat(GameActions.All.Where(input.IsLive).All(action => action.Context is InputContext.Always or InputContext.Research)).IsTrue();
         AssertThat(input.HandleHotkey(GameActions.SelectCombatUnits, addHeld: false, _match)).IsFalse();
-        Screen.Close();
+        Close();
         AssertThat(input.IsLive(GameActions.ShowFlow)).IsTrue();
     }
 
@@ -166,7 +171,7 @@ public sealed class ResearchHudTests
         AddHall();
         MatchStaging.SetTier(_match, SideId.Cyan, 2);
         _match.RunTicks(1);
-        Screen.Open();
+        Open();
         Screen.PickTechnology(new DefinitionId("cargo_balloons"));
         AssertThat(Screen.Details.NeedsText).Contains("this or Buried Pipes, never both");
         Press(Key.Space);
@@ -199,7 +204,7 @@ public sealed class ResearchHudTests
         _staged = new StagedTechnologies();
         Begin();
         Lose(2);
-        Screen.Open();
+        Open();
         Screen.PickTechnology(new DefinitionId("tame_guardians"));
         TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Tame Guardians");
         AssertThat(card.DeedShare).IsEqual(0.5f);
@@ -241,14 +246,15 @@ public sealed class ResearchHudTests
         _match.RunTicks(1);
         AssertThat(Select(hall).StudyBar.TitleText).StartsWith("Waystations: 0 of");
         AssertThat(visuals.ShownReaders).IsEqual(2);
+        _nav.Hud!._Process(0.0);
         Select(hall).StudyBar.Button.InvokeClick();
         AssertThat(Screen.IsOpen).IsTrue();
         AssertThat(Screen.Details.NameText).IsEqual("Waystations");
-        Screen.Close();
+        Close();
 
         _match.Simulation!.StageKnowledge(hall.Id, 1000f);
         _match.RunTicks(2 * TickRate.TicksPerSecond);
-        AssertThat(_nav.Hud!.NewsNotice.Button.Text).IsEqual("You know Waystations now");
+        AssertThat(_nav.Hud.NewsNotice.Button.Text).IsEqual("You know Waystations now");
         AssertThat(visuals.IsRinging).IsTrue();
         AssertThat(CardOf(_waystation).LockText).IsEmpty();
     }
@@ -260,7 +266,7 @@ public sealed class ResearchHudTests
         Begin();
         _match.Simulation!.StageTechnologies(SideId.Orange, new DefinitionId("swing_crews"), new DefinitionId("boiler_houses"));
         _match.RunTicks(1);
-        Screen.Open();
+        Open();
         Screen.ShowSide(SideId.Orange);
 
         AssertThat(Screen.Board.Cards.Select(card => card.NameText)).ContainsExactly("Boiler Houses");
@@ -275,7 +281,7 @@ public sealed class ResearchHudTests
         Begin(seats: MatchSeats.BotVsBot);
         _match.Simulation!.StageTechnologies(SideId.Orange, new DefinitionId("swing_crews"), new DefinitionId("boiler_houses"));
         _match.RunTicks(1);
-        Screen.Open();
+        Open();
         Press(Key.Tab);
         Screen.PickTechnology(new DefinitionId("wind_and_water"));
 
@@ -284,6 +290,14 @@ public sealed class ResearchHudTests
         AssertThat(Screen.Details.StateText).IsEqual("Closed for good: Orange went for Boiler Houses");
         AssertThat(Screen.Details.StudyButton.IsVisibleInTree()).IsFalse();
     }
+
+    private void Open()
+    {
+        AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.Research)).IsTrue();
+        _nav.Hud!._Process(0.0);
+    }
+
+    private void Close() => _nav.Hud!.Panels.Close(HudPanelTable.Research);
 
     private string QueueText => Screen.NowText.Split("Next: ").Last();
 

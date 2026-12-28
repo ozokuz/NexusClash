@@ -7,17 +7,17 @@ namespace NexusClash.Ui.Hud.Panels;
 
 /// <summary>
 /// The table of all panels of the HUD, in the order of their buttons. The row of buttons, the keys, the Controls overlay and what is remembered all come from it.
-/// <para>To move a panel over to this system:</para>
+/// <para>To add a panel:</para>
 /// <list type="number">
 /// <item>Add its action to the section "Panels" of <see cref="GameActions"/>, and its entry here. A picture for its button is a name in tools/build_ui_icons.py.</item>
-/// <item>Let its scene inherit hud_panel.tscn in place of ui_panel.tscn, set <c>_id</c> on the root, and move what was in "Margin/Content" to "Layout/Margin/Content". A scene whose root
+/// <item>Let its scene inherit hud_panel.tscn, set <c>_id</c> on the root, and put what is in it into "Layout/Margin/Content". A scene whose root
 /// has a script of its own goes into the Content of a frame as a child instead, with the theme variation "PanelContent", which draws no second background.
 /// Leave out its anchors and offsets, and its heading where that only repeats the name.</item>
 /// <item>In hud.tscn, make it a child of the node Panels. That is all that places it.</item>
-/// <item>In its view, set <see cref="HudPanel.IsAvailable"/> where it showed and hid itself: whether this match has it, not whether it is open. It keeps following the match while it is closed.
+/// <item>In its view, set <see cref="HudPanel.IsAvailable"/> or do so in RefreshPanels in ArenaHudController.Panels.cs: whether this match has it, not whether it is open. It keeps following the match while it is closed.
 /// Set <see cref="HudPanel.WantsAttention"/> when there is news in it, and <see cref="HudPanel.IsUrgent"/> while it has to show under "hide all".</item>
-/// <item>Delete its MakeRoomFor and Place code in ArenaHudController, everything there that keeps clear of it, and its line among the bars in ArenaHudController.Panels.cs.
-/// A bar that has to keep clear of open panels asks <see cref="HudPanels.Below"/> when <see cref="HudPanels.LayoutChanged"/> is raised.</item>
+/// <item>What the player has to hear of while it is closed is a notice (<see cref="Notices.MatchNotices"/>).</item>
+/// <item>No code of the HUD places a panel. A bar that has to keep clear of open panels asks <see cref="HudPanels.Below"/> when <see cref="HudPanels.LayoutChanged"/> is raised.</item>
 /// <item>What opens beside a panel and belongs to it, as a Good's panel does, is a child of the node BesidePanels in hud.tscn, and its view calls <see cref="HudPanels.PlaceBeside"/>.</item>
 /// <item>Tests and tools/capture_parity.py shots that need it open call <see cref="HudPanels.Open"/> first.</item>
 /// </list>

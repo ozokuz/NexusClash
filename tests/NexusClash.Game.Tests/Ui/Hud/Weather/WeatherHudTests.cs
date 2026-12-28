@@ -12,6 +12,8 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Notices;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Weather;
 using static GdUnit4.Assertions;
@@ -73,6 +75,28 @@ public sealed class WeatherHudTests
         AssertThat(panel.Board.Visible).IsFalse();
         AssertThat(_nav.Hud.NewsNotice.IsVisible).IsTrue();
         AssertThat(_nav.Hud.NewsNotice.Button.Text).Contains("Nobody was left outside");
+    }
+
+    /// <summary>The panel is closed all the time. Under "hide all" the Storm shows once people have little time left to get inside, and as long as any are out in it.</summary>
+    [TestCase]
+    public void AStormWarnsWithItsPanelClosedAndAlsoUnderHideAll()
+    {
+        Begin("long_combined");
+        AssertThat(StormLineWith(WeatherPhase.Calm, 100f, isAllHidden: false)).IsNull();
+        AssertThat(StormLineWith(WeatherPhase.Omen, 100f, isAllHidden: false)).IsNotNull();
+        AssertThat(StormLineWith(WeatherPhase.Omen, 100f, isAllHidden: true)).IsNull();
+        AssertThat(StormLineWith(WeatherPhase.Omen, 20f, isAllHidden: true)).IsNotNull();
+        AssertThat(StormLineWith(WeatherPhase.Storm, 60f, isAllHidden: true)!.IsUrgent).IsTrue();
+        AssertThat(_nav.Hud!.Panels.IsOpen(HudPanelTable.Weather)).IsFalse();
+    }
+
+    private Notice? StormLineWith(WeatherPhase phase, float secondsLeft, bool isAllHidden)
+    {
+        MatchStaging.SetWeather(_match, phase, secondsLeft);
+        _nav.Hud!.Panels.SetAllHidden(isAllHidden);
+        _nav.Hud._Process(0.0);
+        _nav.Hud.Notices.Refresh();
+        return _nav.Hud.Notices.Rows.Select(row => row.Notice!).SingleOrDefault(notice => notice.Panel == HudPanelTable.Weather);
     }
 
     /// <summary>A Flare has no thunder: it clicks in its Omen and breaks with a sound of its own.</summary>

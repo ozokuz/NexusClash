@@ -116,6 +116,11 @@ public sealed partial class NewsNotice : Node
             NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
 
+        if (HasLine(news))
+        {
+            return;
+        }
+
         if (news is BreakthroughMade && IsVisible && _storm is { } storm && news.Tick - storm.Tick <= TickRate.TicksPerSecond)
         {
             text = $"{_stormText}  •  {text}";
@@ -133,6 +138,9 @@ public sealed partial class NewsNotice : Node
         _button.OffsetRight = half;
         _button.Visible = true;
     }
+
+    /// <summary>Whether a line under the clock tells of it for as long as it goes on, so that it is only heard here.</summary>
+    private static bool HasLine(TickEvent news) => news is OfferMade or PeopleWalkedOut or StatecraftNews { What: StatecraftNewsKind.VoteCalled };
 
     private static AudioCue CueOf(TickEvent news, bool isMine) => news switch
     {

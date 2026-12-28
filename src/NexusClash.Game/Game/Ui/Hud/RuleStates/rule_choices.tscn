@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/RuleStates/RuleChoicesPanel.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_choice_button.tscn" id="3"]
+
+[node name="RuleChoices" instance=ExtResource("2")]
+visible = false
+
+[node name="Title" type="Label" parent="Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
+[node name="List" type="VBoxContainer" parent="Margin/Content" index="1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="RuleChoicesLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_title", "_list")]
+script = ExtResource("1")
+_panel = NodePath("..")
+_title = NodePath("../Margin/Content/Title")
+_list = NodePath("../Margin/Content/List")
+_choiceScene = ExtResource("3")

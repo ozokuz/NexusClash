@@ -12,6 +12,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.World;
@@ -218,6 +219,7 @@ public sealed partial class LanLoopbackTestDriver
             QueueOrderResult cleaver = input.IssueRetrainOrderForLocalPlayer([units[0]], ring, _cleaver);
             QueueOrderResult drummer = input.IssueRetrainOrderForLocalPlayer([units[1]], ring, _drummer);
             GD.Print($"[LanLoopback:Guest] Ordered {cleaver.AcceptedCount} Worker to Retrain into a Cleaver and {drummer.AcceptedCount} into a Drummer.");
+            nav.Hud.Panels.Open(HudPanelTable.RuleStates);
             offers.ChooseButton.EmitSignal(BaseButton.SignalName.Pressed);
             nav.Hud.RuleStates.Choices[0].Button.EmitSignal(BaseButton.SignalName.Pressed);
             AdvanceStep(3);

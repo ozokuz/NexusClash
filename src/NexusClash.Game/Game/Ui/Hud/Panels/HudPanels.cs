@@ -191,16 +191,13 @@ public sealed partial class HudPanels : Control
         return place;
     }
 
-    /// <summary><paramref name="place"/>, or the nearest one clear of the panels, of what belongs to them and of the bars.</summary>
-    public Rect2 RoomFor(Rect2 place) => _desk.RoomFor(place, PlacesBeside());
-
     /// <summary>What the panels on the screen take of it, with what belongs to them.</summary>
     public IEnumerable<Rect2> ShownPlaces() => _desk.Taken.Concat(PlacesBeside());
 
-    /// <summary>Puts <paramref name="side"/>, a child of the node for what stands beside panels, at the side of its panel and off the middle of the screen.</summary>
-    public void PlaceBeside(Control side, HudPanelDefinition owner)
+    /// <summary>Puts <paramref name="side"/>, a child of the node for what stands beside panels, at the side of its panel. It keeps off the middle of the screen, unless it is a question that the player opened and that closes with the answer.</summary>
+    public void PlaceBeside(Control side, HudPanelDefinition owner, bool isQuestion = false)
     {
-        Vector2 corner = _desk.Beside(_panels[owner].Panel, side.GetCombinedMinimumSize()).Position;
+        Vector2 corner = _desk.Beside(_panels[owner].Panel, side.GetCombinedMinimumSize(), isQuestion).Position;
         if (new Vector2(side.OffsetLeft, side.OffsetTop) != corner || side.OffsetRight != corner.X || side.OffsetBottom != corner.Y)
         {
             (side.OffsetLeft, side.OffsetTop, side.OffsetRight, side.OffsetBottom) = (corner.X, corner.Y, corner.X, corner.Y);
