@@ -6,14 +6,15 @@ using System.Linq;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.MapGeneration;
 
 /// <summary>
-/// Pins the Maps the built-in Map presets generate in every Format, as digests of the terrain, HQs,
-/// Obstacles and Clusters in <c>ShippedMapBaseline.txt</c>. A generator change that keeps
+/// Pins the Maps the built-in Map presets generate in every Format in open country, and some of the forest in every Match mode and density, as digests of the terrain, HQs,
+/// Obstacles, Clusters and trees in <c>ShippedMapBaseline.txt</c>. A generator change that keeps
 /// <see cref="MapGenerator.Version"/> must leave the file unchanged; one that bumps it records a new
 /// file by running this test with NEXUSCLASH_UPDATE_SHIPPED_MAPS=1.
 /// </summary>
@@ -25,17 +26,18 @@ public sealed class ShippedMapBaselineTests
     [Fact]
     public void TheBuiltInMapPresetsGenerateTheirBaselineMaps()
     {
-        List<(string Name, MapSettings Map, MatchFormat Format, int Seed)> cases =
+        List<(string Name, MapSettings Map, MapGenerationRules Rules, int Seed)> cases =
         [
             .. from preset in TestMapSettings.BuiltIn
                from format in Enum.GetValues<MatchFormat>()
                from seed in Enumerable.Range(0, SeedsPerPreset)
-               select (preset.Name, preset.Map, format, 1000 + (seed * 7919)),
+               select (preset.Name, preset.Map, OpenCountry.MapRules with { Format = format }, 1000 + (seed * 7919)),
+            .. InTheForest(),
         ];
         string[] lines = ParallelWork.Run(cases, c =>
         {
-            MapGenerationResult result = MapGenerator.Generate(c.Map, c.Seed, OpenCountry.MapRules with { Format = c.Format });
-            return $"{c.Name}, {c.Format}, seed {c.Seed}: {(result.Map is GeneratedMap map ? Digest(map) : result.FailureReason)}";
+            MapGenerationResult result = MapGenerator.Generate(c.Map, c.Seed, c.Rules);
+            return $"{c.Name}, {c.Rules.Format}, seed {c.Seed}: {(result.Map is GeneratedMap map ? Digest(map) : result.FailureReason)}";
         });
 
         if (Environment.GetEnvironmentVariable(UpdateVariable) == "1")
@@ -45,6 +47,19 @@ public sealed class ShippedMapBaselineTests
         }
 
         Assert.Equal(File.ReadAllLines(BaselinePath), lines);
+    }
+
+    /// <summary>Two Maps for each Match mode and density of the forest, one for two Sides and one for four.</summary>
+    private static IEnumerable<(string Name, MapSettings Map, MapGenerationRules Rules, int Seed)> InTheForest()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord forest = shipped.Environments[0];
+        return from mode in shipped.Modes
+               from density in Enum.GetValues<FillDensity>()
+               from format in (MatchFormat[])[MatchFormat.OneVsOne, MatchFormat.FreeForAllFour]
+               let side = mode.Id == shipped.Modes[0].Id && format == MatchFormat.OneVsOne ? 96 : 128
+               select ($"{mode.Id}, {density} woods", forest.Fit(TestMapSettings.Standard(MapShape.Square, side, side) with { FillDensity = density }, mode.Id),
+                   mode.ApplyTo(forest.PlayedIn(mode.Id).ApplyTo(TestMapRules.Shipped())) with { Format = format }, 309841);
     }
 
     private static string BaselinePath
@@ -100,6 +115,11 @@ public sealed class ShippedMapBaselineTests
             {
                 Add(deposit);
             }
+        }
+
+        foreach (Vector3 piece in map.Fill?.Pieces ?? [])
+        {
+            Add(piece);
         }
 
         string digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())))[..16];
