@@ -46,9 +46,6 @@ public static class MapGenerator
     /// <summary>How many tries are made at the same time once the first was not good enough.</summary>
     private const int TriesAtOnce = 4;
 
-    /// <summary>How many times as many tries there are once a fill has turned a Map down.</summary>
-    private const int TriesWithFill = 4;
-
     /// <summary>Places the HQs and takes the places that are kept free. Where the same hills leave no fair room it moves the HQs, which costs far less than another Map.</summary>
     private static bool TryPlaceHqs(MapDraft draft, MapRandom random, out MapFailure failure)
     {
@@ -131,7 +128,7 @@ public static class MapGenerator
             }
 
             tries[bare.Map.Attempt] = new Attempt(null, PlaceShortage.None, lastFailure);
-            most = budget * TriesWithFill;
+            most = budget * rules.TriesWithFill;
             best = maps < rules.FillLayout.MostMaps ? ChooseBest() : null;
         }
 

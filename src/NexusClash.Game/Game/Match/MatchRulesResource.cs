@@ -80,6 +80,12 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float PlacementDepositClearancePadding { get; set; } = 0.2f;
     [Export] public float PlacementObstacleClearancePadding { get; set; } = 0.1f;
 
+    /// <summary>How much further, in metres, a Unit that clears ground goes for a piece rather than join each other Unit that is at a nearer one.</summary>
+    [Export] public float ClearingMetersPerWorker { get; set; }
+
+    /// <summary>How long a Unit waits before it looks a second time for something left to clear: its Team may see more by then, and the navmesh has opened.</summary>
+    [Export] public float ClearingLookAgainSeconds { get; set; }
+
     [Export] public float RecoveryDelaySeconds { get; set; }
     [Export] public float BuildingRegenFractionPerSecond { get; set; }
     [Export] public float UnitHqHealPerSecond { get; set; }
@@ -221,6 +227,8 @@ public sealed partial class MatchRulesResource : Resource
         PlacementUnitClearancePadding = PlacementUnitClearancePadding,
         PlacementDepositClearancePadding = PlacementDepositClearancePadding,
         PlacementObstacleClearancePadding = PlacementObstacleClearancePadding,
+        ClearingMetersPerWorker = ClearingMetersPerWorker,
+        ClearingLookAgainSeconds = ClearingLookAgainSeconds,
         RecoveryDelaySeconds = RecoveryDelaySeconds,
         BuildingRegenFractionPerSecond = BuildingRegenFractionPerSecond,
         UnitHqHealPerSecond = UnitHqHealPerSecond,

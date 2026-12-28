@@ -62,11 +62,24 @@ public sealed record FillLayoutRules
     /// <summary>How far beyond the clearing of an HQ its first wood reaches.</summary>
     public required float FirstWood { get; init; }
 
+    /// <summary>How much more easily something grows there, in percent of the whole range between the most open country and the thickest.</summary>
+    public required int FirstWoodBonusPercent { get; init; }
+
     /// <summary>How many pieces a Resource Station near each HQ should have in reach at least, where there is room for them.</summary>
     public required int FirstWoodPieces { get; init; }
 
     /// <summary>By what share the pieces in reach of a Resource Station at one HQ may fall short of those at another.</summary>
     public required float FirstWoodTolerance { get; init; }
+
+    /// <summary>How near to the edge of the Map a fill that is one mass comes most easily, in cells, and by how much, as <see cref="FirstWoodBonusPercent"/>: it goes on beyond the edge there.</summary>
+    public required int EdgeBelt { get; init; }
+    public required int EdgeBonusPercent { get; init; }
+
+    /// <summary>One mass of fewer pieces than this is left out: it would stand about like a boulder.</summary>
+    public required int LeastMassPieces { get; init; }
+
+    /// <summary>Open ground beside a mass that is narrower than so many cells, and that nothing needs, is closed: from above it would hardly show.</summary>
+    public required int NarrowestGap { get; init; }
 
     /// <summary>How often the fill of one Map is drawn anew before the Map is given up, how often each draw is laid to even out what differs between the HQs, and how many Maps are given up.</summary>
     public required int Draws { get; init; }
@@ -78,5 +91,6 @@ public sealed record FillLayoutRules
     /// <summary>True when a fill can be laid with these numbers.</summary>
     public bool IsSound => HqClearing > 0f && HqClearingSpread >= 0f && HqClearingSpread < HqClearing && DepositClearing > 0f && StationClearing >= 0f && PlaceClearing >= 0f && RampClearing >= 0f
         && WayWidthMin >= 2f && WayWidthMax >= WayWidthMin && WayApart >= WayWidthMax && MostDetourPercent >= 100 && PathWidth >= 2f && SmallMeadow > 0f && LargeMeadow >= SmallMeadow
-        && CellsPerMeadow > 0 && FeatureSize > 0 && DenseFeatureSize > 0 && ThinPercent is >= 0 and <= 100 && LeastPocketCells >= 0 && EdgeInset >= 0 && FirstWood >= 0f && FirstWoodPieces >= 0 && FirstWoodTolerance is >= 0f and < 1f && Draws > 0 && TriesPerDraw > 0 && MostMaps > 0;
+        && CellsPerMeadow > 0 && FeatureSize > 0 && DenseFeatureSize > 0 && ThinPercent is >= 0 and <= 100 && LeastPocketCells >= 0 && EdgeInset >= 0 && FirstWood >= 0f && FirstWoodPieces >= 0 && FirstWoodTolerance is >= 0f and < 1f
+        && FirstWoodBonusPercent >= 0 && EdgeBelt >= 0 && EdgeBonusPercent >= 0 && LeastMassPieces >= 0 && NarrowestGap > 0 && Draws > 0 && TriesPerDraw > 0 && MostMaps > 0;
 }

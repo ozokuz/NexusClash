@@ -9,16 +9,6 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 internal sealed partial class FillPlot
 {
-    /// <summary>A mass of fewer pieces than this is left out: it would stand about like a boulder.</summary>
-    private const int LeastMassPieces = 8;
-
-    /// <summary>How near to the edge of the Map a mass comes most easily, in cells, and by how much, in shares of the whole range of <see cref="_lie"/>: it goes on beyond the edge there.</summary>
-    private const int EdgeBelt = 4;
-    private const double EdgeBonus = 0.4;
-
-    /// <summary>Open ground narrower than so many cells, that nothing needs, is closed: from above it would hardly show.</summary>
-    private const int NarrowestGap = 3;
-
     /// <summary>For each cell whether a piece that begins there stands on one level; made when it is first needed.</summary>
     private bool[]? _levelSquares;
 
@@ -26,9 +16,9 @@ internal sealed partial class FillPlot
     private void MakeWhole()
     {
         FillWithPieces(cell => _covered[cell]);
-        bool[] wide = WhereSquaresFit(NarrowestGap, cell => !_covered[cell] && _terrain.IsWalkable(cell), isOnOneLevel: false);
+        bool[] wide = WhereSquaresFit(_layout.NarrowestGap, cell => !_covered[cell] && _terrain.IsWalkable(cell), isOnOneLevel: false);
         FillWithPieces(cell => _covered[cell] || (!wide[cell] && CanCover(cell)));
-        int least = LeastMassPieces * Fill.FootprintCells * Fill.FootprintCells;
+        int least = _layout.LeastMassPieces * Fill.FootprintCells * Fill.FootprintCells;
         foreach (List<int> part in PartsOf(cell => _covered[cell]).Where(part => part.Count < least))
         {
             part.ForEach(cell => _covered[cell] = false);

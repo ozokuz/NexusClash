@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// <summary>The ways, paths and meadows a fill leaves open.</summary>
 internal sealed partial class FillPlot
 {
-    /// <summary>What a step costs on open ground, through easy country and through the thickest.</summary>
+    /// <summary>What a step costs on open ground, through easy country and through the thickest. These prices only choose where a way winds, and are no tuning.</summary>
     private const int OpenPrice = 10;
     private const int EasyPrice = 20;
     private const int ThickPrice = 90;

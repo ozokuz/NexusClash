@@ -22,6 +22,9 @@ public sealed record MapGenerationRules
     /// <summary>How many attempts (the Map seed, then seeds derived from it) before giving up.</summary>
     public required int RetryBudget { get; init; }
 
+    /// <summary>How many times as many attempts there are once a fill has turned a Map down.</summary>
+    public required int TriesWithFill { get; init; }
+
     public required int MinMapSide { get; init; }
     public required int MaxMapSide { get; init; }
 
@@ -288,7 +291,7 @@ public sealed record MapGenerationRules
     /// </summary>
     public string Problem()
     {
-        if (RetryBudget < 1 || MinMapSide < 1 || MaxMapSide < MinMapSide)
+        if (RetryBudget < 1 || TriesWithFill < 1 || MinMapSide < 1 || MaxMapSide < MinMapSide)
         {
             return "The retry budget and Map size limits must be positive.";
         }

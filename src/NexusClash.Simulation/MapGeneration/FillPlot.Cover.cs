@@ -19,9 +19,6 @@ internal sealed partial class FillPlot
     /// <summary>How often the ground covered is measured to come near the share asked for.</summary>
     private const int Measures = 12;
 
-    /// <summary>How much more easily something grows round the clearing of an HQ, in shares of the whole range of <see cref="_lie"/>.</summary>
-    private const double FirstWoodBonus = 0.6;
-
     private readonly bool[] _covered;
     private readonly bool[] _closed;
 
@@ -50,22 +47,24 @@ internal sealed partial class FillPlot
     {
         double[] lie = [.. _lie];
         float near = _draft.Rules.StarterClusterMaxDistance + (StationReach * 0.5f);
+        double firstWood = _layout.FirstWoodBonusPercent / 100.0;
         for (int side = 0; side < _draft.Sides.Count; side++)
         {
             GroundDistanceField walk = _draft.FieldFor(_draft.Sides[side]);
             for (int cell = 0; cell < lie.Length; cell++)
             {
                 int way = walk.CostAt(cell);
-                lie[cell] += (way <= (clearings[side] + _layout.FirstWood) * GroundDistanceField.StraightCost ? FirstWoodBonus : 0)
+                lie[cell] += (way <= (clearings[side] + _layout.FirstWood) * GroundDistanceField.StraightCost ? firstWood : 0)
                     + (way <= near * GroundDistanceField.StraightCost ? leanings[side] : 0);
             }
         }
 
         if (Fill.IsMass)
         {
+            double edge = _layout.EdgeBonusPercent / 100.0;
             for (int cell = 0; cell < lie.Length; cell++)
             {
-                lie[cell] += SimMath.Min(SimMath.Min(_terrain.XOf(cell), _cellsX - 1 - _terrain.XOf(cell)), SimMath.Min(_terrain.ZOf(cell), _cellsZ - 1 - _terrain.ZOf(cell))) < EdgeBelt ? EdgeBonus : 0;
+                lie[cell] += SimMath.Min(SimMath.Min(_terrain.XOf(cell), _cellsX - 1 - _terrain.XOf(cell)), SimMath.Min(_terrain.ZOf(cell), _cellsZ - 1 - _terrain.ZOf(cell))) < _layout.EdgeBelt ? edge : 0;
             }
         }
 

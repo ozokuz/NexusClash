@@ -13,10 +13,10 @@ internal static class FillPlacement
     /// <summary>Keeps the draws of a fill apart from those that made the Map under it.</summary>
     private const int Salt = 0x46696C6C;
 
-    /// <summary>By how many metres the clearing of an HQ grows or shrinks after a try that wasn't fair.</summary>
+    /// <summary>By how many metres the clearing of an HQ grows or shrinks after a try that wasn't fair. It is a step of the search, and no tuning.</summary>
     private const float ClearingStep = 1.5f;
 
-    /// <summary>How much more easily something grows round an HQ after a try that had nothing there, in shares of the whole range of the country.</summary>
+    /// <summary>How much more easily something grows round an HQ after a try that had nothing there, in shares of the whole range of the country. It is a step of the search, and no tuning.</summary>
     private const float LeanStep = 0.6f;
 
     /// <summary>How often the first woods of the HQs with the most are cut back.</summary>

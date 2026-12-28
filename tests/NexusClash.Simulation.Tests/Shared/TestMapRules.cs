@@ -16,6 +16,7 @@ internal static class TestMapRules
     public static MapGenerationRules Blank() => new()
     {
         RetryBudget = 0,
+        TriesWithFill = 0,
         MinMapSide = 0,
         MaxMapSide = 0,
         HourglassWaistMin = 0,
@@ -107,8 +108,13 @@ internal static class TestMapRules
             LeastPocketCells = 0,
             EdgeInset = 0,
             FirstWood = 0f,
+            FirstWoodBonusPercent = 0,
             FirstWoodPieces = 0,
             FirstWoodTolerance = 0f,
+            EdgeBelt = 0,
+            EdgeBonusPercent = 0,
+            LeastMassPieces = 0,
+            NarrowestGap = 0,
             Draws = 0,
             TriesPerDraw = 0,
             MostMaps = 0,

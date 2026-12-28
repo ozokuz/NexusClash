@@ -15,6 +15,7 @@ namespace NexusClash.World.MapGeneration;
 public sealed partial class MapGenerationDefinition : Resource
 {
     [Export] public int RetryBudget { get; set; }
+    [Export] public int TriesWithFill { get; set; }
     [Export] public int MinMapSide { get; set; }
     [Export] public int MaxMapSide { get; set; }
     [Export] public double HourglassWaistMin { get; set; }
@@ -98,6 +99,7 @@ public sealed partial class MapGenerationDefinition : Resource
         return new MapGenerationRules
         {
             RetryBudget = RetryBudget,
+            TriesWithFill = TriesWithFill,
             MinMapSide = MinMapSide,
             MaxMapSide = MaxMapSide,
             HourglassWaistMin = HourglassWaistMin,

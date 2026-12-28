@@ -27,8 +27,13 @@ public sealed partial class FillLayoutDefinition : Resource
     [Export] public int LeastPocketCells { get; set; }
     [Export] public int EdgeInset { get; set; }
     [Export] public float FirstWood { get; set; }
+    [Export] public int FirstWoodBonusPercent { get; set; }
     [Export] public int FirstWoodPieces { get; set; }
     [Export] public float FirstWoodTolerance { get; set; }
+    [Export] public int EdgeBelt { get; set; }
+    [Export] public int EdgeBonusPercent { get; set; }
+    [Export] public int LeastMassPieces { get; set; }
+    [Export] public int NarrowestGap { get; set; }
     [Export] public int Draws { get; set; }
     [Export] public int TriesPerDraw { get; set; }
     [Export] public int MostMaps { get; set; }
@@ -55,8 +60,13 @@ public sealed partial class FillLayoutDefinition : Resource
         LeastPocketCells = LeastPocketCells,
         EdgeInset = EdgeInset,
         FirstWood = FirstWood,
+        FirstWoodBonusPercent = FirstWoodBonusPercent,
         FirstWoodPieces = FirstWoodPieces,
         FirstWoodTolerance = FirstWoodTolerance,
+        EdgeBelt = EdgeBelt,
+        EdgeBonusPercent = EdgeBonusPercent,
+        LeastMassPieces = LeastMassPieces,
+        NarrowestGap = NarrowestGap,
         Draws = Draws,
         TriesPerDraw = TriesPerDraw,
         MostMaps = MostMaps,

@@ -19,17 +19,11 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How much further, in metres, a Unit goes for a piece rather than join each other Unit that is at a nearer one.</summary>
-    private const float MetresPerWorkerThere = 6f;
-
     /// <summary>How far, in metres, a Unit in a large area looks for its next piece before it asks for the rim of the whole area. It bounds the search, and no tuning.</summary>
     private const float ClearingNeighbourhood = 16f;
 
     /// <summary>How many Units choose their next piece in one tick; the others do it in the next. It bounds the search, and no tuning.</summary>
     private const int MostClearingChoices = 8;
-
-    /// <summary>How long a Unit waits before it looks a second time for something left to clear: its Team may see more by then, and the navmesh has opened.</summary>
-    private const float SecondLookSeconds = 1f;
 
     private readonly SortedDictionary<EntityId, ClearErrand> _clearErrands = [];
 
@@ -163,7 +157,7 @@ public sealed partial class Match
         else if (!errand.LooksAgain)
         {
             _clearErrands[unit.Id] = errand with { LooksAgain = true };
-            unit.RepathCooldown = SecondLookSeconds;
+            unit.RepathCooldown = Definitions.Rules.ClearingLookAgainSeconds;
         }
         else
         {
@@ -385,7 +379,7 @@ public sealed partial class Match
 
         foreach (DepositState piece in pieces)
         {
-            order.Add((piece, UnitMover.FlatDistance(piece.Position, unit.Position) + (busy.GetValueOrDefault(piece.Id) * MetresPerWorkerThere)));
+            order.Add((piece, UnitMover.FlatDistance(piece.Position, unit.Position) + (busy.GetValueOrDefault(piece.Id) * Definitions.Rules.ClearingMetersPerWorker)));
         }
 
         order.Sort(static (a, b) => a.Way != b.Way ? a.Way.CompareTo(b.Way) : a.Piece.Id.CompareTo(b.Piece.Id));
@@ -402,7 +396,7 @@ public sealed partial class Match
 
             Vector3 beside = unit.Position;
             Vector3[]? walk = null;
-            float length = busy.GetValueOrDefault(piece.Id) * MetresPerWorkerThere;
+            float length = busy.GetValueOrDefault(piece.Id) * Definitions.Rules.ClearingMetersPerWorker;
             if (!IsWithinReach(unit, ClosestEdgePoint(piece.Position, piece.Footprint, unit.Position), reach))
             {
                 if (!TryFindInteractionPoint(unit, piece.Position, piece.Footprint, reach, out beside, out walk, island))

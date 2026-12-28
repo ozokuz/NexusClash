@@ -89,6 +89,12 @@ public sealed record MatchRulesRecord
     public float PlacementDepositClearancePadding { get; init; }
     public float PlacementObstacleClearancePadding { get; init; }
 
+    /// <summary>How much further, in metres, a Unit that clears ground goes for a piece rather than join each other Unit that is at a nearer one.</summary>
+    public float ClearingMetersPerWorker { get; init; }
+
+    /// <summary>How long a Unit waits before it looks a second time for something left to clear: its Team may see more by then, and the navmesh has opened.</summary>
+    public float ClearingLookAgainSeconds { get; init; }
+
     public float RecoveryDelaySeconds { get; init; }
     public float BuildingRegenFractionPerSecond { get; init; }
     public float UnitHqHealPerSecond { get; init; }
