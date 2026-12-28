@@ -17,7 +17,7 @@ public sealed record HudPanelDefinition(string Id, string Name, string Descripti
     /// <summary>The Match mode that it begins open and pinned in for those who play; null for none. In any other, and for a Spectator or in a Replay, it begins closed.</summary>
     public DefinitionId? PinnedIn { get; init; }
 
-    /// <summary>A screen of its own over the whole window, which takes the keyboard. It covers panels without closing them, is neither moved, minimised nor pinned, and no match begins with it.</summary>
+    /// <summary>A screen of its own over the whole window, which takes the keyboard. Esc closes it, which it does to no panel. It covers panels without closing them, is neither moved, minimised nor pinned, and no match begins with it.</summary>
     public bool IsScreen { get; init; }
 
     /// <summary>Nothing in it ever is a notice. A mode with only such panels keeps no room for notices.</summary>

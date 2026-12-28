@@ -91,11 +91,11 @@ theme_type_variation = &"SmallDimLabel"
 text = "·"
 vertical_alignment = 1
 
-[node name="EscBadge" parent="Margin/Content/Line/Keys" instance=ExtResource("2")]
+[node name="CancelBadge" parent="Margin/Content/Line/Keys" instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="Key" parent="Margin/Content/Line/Keys/EscBadge" index="0"]
-text = "Esc"
+[node name="Key" parent="Margin/Content/Line/Keys/CancelBadge" index="0"]
+text = "RMB"
 
 [node name="Cancel" type="Label" parent="Margin/Content/Line/Keys"]
 layout_mode = 2
@@ -112,7 +112,7 @@ theme_type_variation = &"SmallMutedLabel"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="PlacementHintLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_placingPrefixLabel", "_buildingNameLabel", "_actionLabel", "_line", "_keys", "_firstKeyBadge", "_firstKeyMeaningLabel", "_detailLabel")]
+[node name="PlacementHintLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_placingPrefixLabel", "_buildingNameLabel", "_actionLabel", "_line", "_keys", "_firstKeyBadge", "_firstKeyMeaningLabel", "_firstKeyDot", "_detailLabel")]
 unique_name_in_owner = true
 script = ExtResource("3")
 _panel = NodePath("..")
@@ -123,4 +123,5 @@ _line = NodePath("../Margin/Content/Line")
 _keys = NodePath("../Margin/Content/Line/Keys")
 _firstKeyBadge = NodePath("../Margin/Content/Line/Keys/FirstKeyBadge")
 _firstKeyMeaningLabel = NodePath("../Margin/Content/Line/Keys/KeepPlacing")
+_firstKeyDot = NodePath("../Margin/Content/Line/Keys/Dot2")
 _detailLabel = NodePath("../Margin/Content/Detail")

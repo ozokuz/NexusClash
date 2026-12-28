@@ -15,6 +15,7 @@ using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
+using NexusClash.Ui.Screens;
 using NexusClash.World;
 
 namespace NexusClash.Player;
@@ -204,10 +205,10 @@ public sealed partial class HumanPlayerInput
     private bool IsEnemyInSight(SideEntity entity) =>
         !MatchController.AreAllied(ActiveMatch, entity.Side, LocalSide) && IsEnemyVisibleToPlayer(entity);
 
-    /// <summary>Gives the pointer the shape for what is under it; the HUD's controls keep their own.</summary>
+    /// <summary>Gives the pointer the shape for what is under it; the HUD's controls and what lies over the match keep their own.</summary>
     private void ShowAimCursor()
     {
-        Input.CursorShape shape = Aim == null && AimedScheme == null && AimedRelic.IsNone && AimedAnswer == null ? Input.CursorShape.Arrow : CursorAt(GetViewport().GetMousePosition());
+        Input.CursorShape shape = MatchFlowController.IsOverlayActiveIn(this) ? Input.CursorShape.Arrow : CursorAt(GetViewport().GetMousePosition());
         if (shape != _shownCursor)
         {
             _shownCursor = shape;

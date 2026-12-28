@@ -15,7 +15,7 @@ namespace NexusClash.Tests.Systems.Lan;
 
 /// <summary>
 /// Port of Unity's LanMenuAndDisconnectVerifier:
-/// - Local LAN menu on Esc: cancels placement first, shows Resume & Leave Match (no Restart),
+/// - Local LAN menu on Esc: shows Resume & Leave Match (no Restart),
 ///   does NOT freeze Engine.TimeScale, blocks F3 debug menu, sets IsOverlayActive
 /// - Leave Match asks for confirmation (it counts as a Surrender), then shuts down LanSession and returns to TitleScene
 /// - Disconnect before result ends match as MatchResult.Interrupted with distinct screen (Esc ignored)
@@ -37,19 +37,10 @@ public sealed class LanMenuAndDisconnectTests
             AssertThat(session.StartHost(port)).IsTrue();
 
             NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
-            BuildingPlacementController placement = nav.Arena!.PlacementController;
             MatchFlowController? flow = nav.MatchFlow;
 
-            // 1. Esc cancels placement first
-            placement.BeginPlacement(BuildingIds.WoodStation);
-            AssertThat(placement.IsPlacing).IsTrue();
+            // 1. Esc opens local LAN menu without freezing time
             flow!.HandleEscapePressed();
-            AssertThat(placement.IsPlacing).IsFalse();
-            AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
-            AssertThat(Engine.TimeScale).IsEqual(1.0);
-
-            // 2. Esc opens local LAN menu without freezing time
-            flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Paused);
             AssertThat(flow.IsPauseScreenVisible).IsTrue();
             AssertThat(MatchFlowController.IsOverlayActiveIn(flow)).IsTrue();
@@ -61,12 +52,12 @@ public sealed class LanMenuAndDisconnectTests
             flow.RequestRestart();
             AssertThat(flow.IsConfirmVisible).IsFalse();
 
-            // 3. Resume closes LAN menu
+            // 2. Resume closes LAN menu
             flow.PauseResumeButton.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
             AssertThat(Engine.TimeScale).IsEqual(1.0);
 
-            // 4. Leave Match asks for confirmation, then shuts down session and loads TitleScene
+            // 3. Leave Match asks for confirmation, then shuts down session and loads TitleScene
             flow.HandleEscapePressed();
             List<string> loads = new();
             SceneRoutes.SceneChanger = loads.Add;

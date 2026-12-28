@@ -75,7 +75,7 @@ public static class ControlsGuide
                 new("Support ability", Of(GameActions.HeroSupport)),
                 new("Cast an ability at its target", FixedInputs.LeftClick),
                 new("Quick cast at the cursor (see Settings)", Of(GameActions.HeroFirstCombat), Of(GameActions.HeroSecondCombat), Of(GameActions.HeroSupport)),
-                new("Put the ability back", FixedInputs.RightClick, FixedInputs.Escape),
+                new("Put the ability back", FixedInputs.RightClick, Of(GameActions.PutBack)),
                 new("Heal inside its Hero building", FixedInputs.RightClick)),
             new("Command Groups",
                 new("In combat mode (switch)", Of(GameActions.BuildingMode)),
@@ -90,7 +90,7 @@ public static class ControlsGuide
                 new("Place building", FixedInputs.LeftClick),
                 new("Place and keep placing", add, FixedInputs.LeftClick),
                 new("Rotate building 90°", Of(GameActions.RotatePlacement)),
-                new("Cancel, close the group, leave the mode", FixedInputs.Escape)),
+                new("Put it back, or close the group", FixedInputs.RightClick, Of(GameActions.PutBack))),
             new("Production building",
                 new("Queue Worker", Of(GameActions.QueueWorker)),
                 new("Queue Combat unit", Of(GameActions.QueueCombatUnit)),
@@ -113,13 +113,12 @@ public static class ControlsGuide
             new("Panels",
             [
                 .. HudPanelTable.All.Where(panel => panel.Action != null).Select(panel => new ControlsEntry(panel.Name, Of(panel.Action!))),
-                new("Close the last one opened", FixedInputs.Escape),
                 new("Hide all, and bring it back", Of(GameActions.HideAll)),
             ]),
             new("Other",
                 new("What flows on the roads (hold)", Of(GameActions.ShowFlow)),
                 new("This screen", Of(GameActions.ToggleControls)),
-                new("Pause menu", FixedInputs.Escape)),
+                new("Pause menu, or close a screen", FixedInputs.Escape)),
         ];
     }
 

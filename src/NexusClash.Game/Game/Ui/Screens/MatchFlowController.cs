@@ -38,7 +38,6 @@ public sealed partial class MatchFlowController : CanvasLayer
         || ControlsOverlay.IsOpenIn(context);
 
     private BuildingPlacementController? _placementController;
-    private HumanPlayerInput? _playerInput;
     private MatchController? _boundMatch;
     private MatchFlowScreen _currentScreen = MatchFlowScreen.Playing;
 
@@ -214,11 +213,7 @@ public sealed partial class MatchFlowController : CanvasLayer
         _placementController = controller;
     }
 
-    public void BindPlayerInput(HumanPlayerInput input)
-    {
-        _playerInput = input;
-    }
-
+    /// <summary>What Esc does: closes the screen that is open over the match, or else opens or closes the pause menu. A screen of the HUD hears it first (<see cref="Hud.Panels.HudPanels"/>).</summary>
     public void HandleEscapePressed()
     {
         if (ControlsOverlay.Find(this) is ControlsOverlay controls && controls.IsOpen)
@@ -262,21 +257,6 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        if (_currentScreen == MatchFlowScreen.Playing
-            && _placementController != null
-            && _placementController.IsPlacing)
-        {
-            _placementController.CancelPlacement();
-            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            return;
-        }
-
-        if (_currentScreen == MatchFlowScreen.Playing && _playerInput?.StepBack() == true)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            return;
-        }
-
         if (_currentScreen == MatchFlowScreen.Playing)
         {
             PauseMatch();
@@ -299,12 +279,6 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        if (_placementController != null && _placementController.IsPlacing)
-        {
-            _placementController.CancelPlacement();
-        }
-
-        _playerInput?.CancelAim();
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         SetScreen(MatchFlowScreen.Paused, applyTimeScale: true);
     }
@@ -433,11 +407,6 @@ public sealed partial class MatchFlowController : CanvasLayer
         if (_currentScreen != MatchFlowScreen.Playing)
         {
             return;
-        }
-
-        if (open && _placementController != null && _placementController.IsPlacing)
-        {
-            _placementController.CancelPlacement();
         }
 
         if (!IsLanMatch)

@@ -6,7 +6,7 @@ using Godot;
 namespace NexusClash.Ui.Hud.Panels;
 
 /// <summary>
-/// The rules of the panels, without any node: where each stands, what closes when another opens, and what Escape closes. <see cref="HudPanels"/> draws it and remembers it.
+/// The rules of the panels, without any node: where each stands, and what closes when another opens. <see cref="HudPanels"/> draws it and remembers it.
 /// </summary>
 public sealed class PanelDesk
 {
@@ -52,7 +52,6 @@ public sealed class PanelDesk
         {
             panel.State = stateOf(panel.Definition);
             panel.Spot = panel.State.Place ?? panel.Definition.Home;
-            panel.IsOpenedNow = false;
             panel.LooksLeft = LooksAfterOpening;
             if (panel.State.IsOpen)
             {
@@ -116,7 +115,6 @@ public sealed class PanelDesk
             Set(panel, panel.State with { IsOpen = true, IsMinimised = false });
             _opened.Remove(panel);
             _opened.Add(panel);
-            panel.IsOpenedNow = true;
             panel.LooksLeft = LooksAfterOpening;
             if (!isUnfolding)
             {
@@ -143,18 +141,15 @@ public sealed class PanelDesk
         }
     }
 
-    /// <summary>The panel that Escape closes: the last one opened. Pinned ones and those open since the start of the match stay. Null when there is none.</summary>
-    public DeskPanel? Last => _opened.LastOrDefault(panel => panel is { IsShown: true, IsOpenedNow: true, State.IsPinned: false });
-
-    /// <summary>What Escape does: closes <see cref="Last"/>. False when there is none.</summary>
-    public bool CloseLast()
+    /// <summary>What Escape does: closes the screen that is open. False when there is none; a panel is none of its business.</summary>
+    public bool CloseScreen()
     {
-        if (Last is not DeskPanel last)
+        if (_opened.Find(panel => panel is { IsShown: true, Definition.IsScreen: true }) is not DeskPanel screen)
         {
             return false;
         }
 
-        Close(last);
+        Close(screen);
         return true;
     }
 

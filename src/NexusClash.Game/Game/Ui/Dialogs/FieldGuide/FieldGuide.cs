@@ -61,7 +61,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Orders"),
         new("Place and build your first Stations",
             "Build a Wood Station, then an Ore Station. Click them in the Build bar, or press {key:building_mode} for building mode and then the key on the card. Place each near matching Deposits in friendly sight. "
-            + "Left-click a valid preview to spend Wood and Ore and place the site. Esc cancels placement.\n\n"
+            + "Left-click a valid preview to spend Wood and Ore and place the site. Right-click cancels placement.\n\n"
             + "Select Workers and right-click a friendly Construction site to start or resume work. Extra Workers speed it up.\n\n"
             + "Waiting for Worker means nobody is in reach. The site keeps its progress and damage while work is paused.",
             "Construction"),

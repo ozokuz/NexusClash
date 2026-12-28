@@ -71,12 +71,6 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(placement.PreviewObject).IsNull();
 
-            // Escape cancels placement.
-            input.HandleHotkey(GameActions.PickBuilding[0], addHeld: false, match);
-            AssertThat(placement.IsPlacing).IsTrue();
-            placement._UnhandledInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
-            AssertThat(placement.IsPlacing).IsFalse();
-
             // Right-click cancels placement.
             input.HandleHotkey(GameActions.PickBuilding[3], addHeld: false, match);
             AssertThat(placement.IsPlacing).IsTrue();

@@ -23,8 +23,8 @@ public sealed partial class ResearchScreen
     /// <summary>
     /// What <paramref name="press"/> does here; false when it is nothing of the screen's. While the screen is open every key is its own but those of <see cref="InputContext.Always"/>, or
     /// one would give Orders to Units nobody sees: the arrows pick a technology, or move it in the queue with <paramref name="addHeld"/>, Enter studies it, and the rest are the
-    /// actions of <see cref="InputContext.Research"/>. While the screen asks about a fork, Enter is the yes, and Escape and the key of the queue are the no. The key of the panel, and Escape
-    /// while there is no question, are left to <see cref="Panels.HudPanels"/>.
+    /// actions of <see cref="InputContext.Research"/>. While the screen asks about a fork, Enter is the yes, and the key of the queue is the no. The key of the panel and Escape
+    /// are left to <see cref="Panels.HudPanels"/>.
     /// </summary>
     public bool HandleKey(Binding press, bool addHeld = false, bool isEcho = false)
     {
@@ -78,7 +78,7 @@ public sealed partial class ResearchScreen
                 OnStudyPressed();
                 break;
             case Key.Escape:
-                return SayNo();
+                return false;
         }
 
         return true;

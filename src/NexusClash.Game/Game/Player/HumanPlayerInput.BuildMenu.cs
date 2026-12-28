@@ -48,8 +48,8 @@ public sealed partial class HumanPlayerInput
         }
     }
 
-    /// <summary>What Escape undoes before it opens the pause menu, one thing at a time: what is aimed, the building in hand, the open page, building mode. False when there is nothing.</summary>
-    public bool StepBack()
+    /// <summary>Puts back whatever waits for a click: an answer, a Scheme or Relic, what is to be cleared, an ability, a building. False when there is nothing.</summary>
+    private bool PutBack()
     {
         if (AimedAnswer != null)
         {
@@ -57,12 +57,7 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
-        if (PutSchemeBack() || StopClearing() || CancelAim() || _placementController?.TryCancelPlacement() == true || CloseBuildPage())
-        {
-            return true;
-        }
-
-        return BuildKeys.IsBuilding && ToggleBuildingMode();
+        return PutSchemeBack() || StopClearing() || CancelAim() || _placementController?.TryCancelPlacement() == true;
     }
 
     private bool CanBuild => _placementController != null && ActiveMatch is { HasMatchEnded: false, IsSpectating: false, ControlledSide: not null } match

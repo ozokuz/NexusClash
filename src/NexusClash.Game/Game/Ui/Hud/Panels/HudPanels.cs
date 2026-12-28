@@ -139,9 +139,6 @@ public sealed partial class HudPanels : Control
 
     public bool IsPinned(HudPanelDefinition definition) => _panels[definition].Panel.State.IsPinned;
 
-    /// <summary>The panel that Escape would close now; null when there is none.</summary>
-    public HudPanelDefinition? ClosedByEscape => IsAllHidden ? null : _desk.Last?.Definition;
-
     /// <summary>Opens a panel, unfolds it if it is minimised, and brings it to the front. False when this match hasn't got it.</summary>
     public bool Open(HudPanelDefinition definition)
     {
@@ -266,7 +263,7 @@ public sealed partial class HudPanels : Control
     {
         if (press is InputEventKey { Keycode: Key.Escape })
         {
-            return !IsAllHidden && _desk.CloseLast();
+            return !IsAllHidden && _desk.CloseScreen();
         }
 
         if (IsPress(GameActions.HideAll, press))
