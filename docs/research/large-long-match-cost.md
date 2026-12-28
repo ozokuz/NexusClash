@@ -409,6 +409,29 @@ there. Medians of 300 frames, the middle of three runs (`tools/capture_parity.py
 
 The `long_map` shots show the whole of the largest Map at once from a height no player reaches, so they are the worst case and not what a match costs.
 
+## A wood of thousands of trees (#269)
+
+Measured on 28 December 2026 on titan's **Intel Iris Xe**, not its GeForce, at 1920 x 1080 and Medium without vsync, with
+`tools/measure_fill_drawing.py`. "Before" is a node and a body for each Deposit, "after" batches of 24 m squares. Two Sides play
+Short Combat on the Standard Map and four Long Combined on the largest, with an army of 40 of each marching and nothing hidden by the fog. "Dense" adds a staged
+fill of 550 and 2,150 trees (rocks on the Mineral Planet) of 3 x 3 cells, as nothing shipped has one. One run of 8 s a view; two runs differ by
+10 to 15 %. Each cell holds before and after, in ms:
+
+| World and Map | Fill | Nodes | Frame, start | Frame, zoomed out | CPU to draw it, start | CPU, zoomed out |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Forest World, Standard | as shipped | 10,406 / 9,916 | 10.9 / 10.3 | 14.5 / 12.7 | 2.3 / 2.1 | 3.1 / 2.6 |
+| | dense | 14,769 / 9,959 | 11.7 / 11.9 | 15.5 / 15.9 | 3.2 / 2.1 | 4.2 / 2.8 |
+| Forest World, largest | as shipped | 19,768 / 19,248 | 12.9 / 13.1 | 17.1 / 17.3 | 2.9 / 2.7 | 3.5 / 3.4 |
+| | dense | 36,968 / 19,565 | 16.9 / 15.8 | 18.4 / 19.4 | 4.6 / 2.8 | 4.9 / 3.2 |
+| Mineral Planet, Standard | as shipped | 9,976 / 9,557 | 9.8 / 8.5 | 12.5 / 12.0 | 2.1 / 1.5 | 2.6 / 2.0 |
+| | dense | 13,826 / 9,589 | 10.7 / 10.5 | 14.4 / 13.7 | 2.8 / 1.8 | 3.5 / 2.2 |
+| Mineral Planet, largest | as shipped | 19,020 / 18,667 | 12.5 / 12.7 | 16.4 / 16.5 | 2.6 / 2.5 | 3.2 / 3.0 |
+| | dense | 34,066 / 18,791 | 15.5 / 15.4 | 19.2 / 18.6 | 3.8 / 2.5 | 4.4 / 2.7 |
+
+So a dense fill costs the CPU next to nothing now, and no nodes. This GPU sets the pace, and it draws the same trees as before, so its frame is as
+long as it was: a dense wood adds 1 to 3 ms to it. With the whole of the largest Map in view, from a height no player reaches, a frame takes
+35 ms before and after, with 6,430 draw calls instead of 4,103: trees in many squares, of many shapes and ages, make many small batches.
+
 ## Roads
 
 Measured with #170 on titan as above (mean of a tick, best and worst of the runs). `long_4_roads` is `long_4` with 1138 cells of road between
