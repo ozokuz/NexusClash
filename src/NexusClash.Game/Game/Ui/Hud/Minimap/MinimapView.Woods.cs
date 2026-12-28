@@ -51,7 +51,7 @@ public sealed partial class MinimapView
 
         _drawnWoods = now;
         _woods.Clear();
-        Color[] pixels = new Color[_pixelWoods.Length];
+        var pixels = new Color[_pixelWoods.Length];
         foreach (IGrouping<(DefinitionId Good, bool IsFill), Deposit> kind in batches.Shown.GroupBy(deposit => (deposit.Good, IsFill: deposit.IsPartOfFill)))
         {
             Deposit[] all = [.. kind];
