@@ -54,7 +54,7 @@ public sealed partial class WoodStormPictures : Node
         try
         {
             Vector3 hq = _match.GetHq(SideId.Cyan)!.GlobalPosition;
-            Deposit[] near = [.. _match.Deposits.Where(deposit => deposit.IsPartOfFill && deposit.Good.Value == "wood" && deposit.GlobalPosition.DistanceTo(hq) < 60f)];
+            Deposit[] near = [.. _match.Deposits.Where(deposit => deposit.IsPartOfFill && deposit.GlobalPosition.DistanceTo(hq) < 60f)];
 
             SpawnWatchers(near);
             _match.RunTicks(2);
