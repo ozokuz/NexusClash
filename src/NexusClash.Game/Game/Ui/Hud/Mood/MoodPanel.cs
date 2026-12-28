@@ -13,8 +13,8 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.Mood;
 
 /// <summary>
-/// How the player's people feel and why, authored in mood_panel.tscn: the step with what it does, and a line for all that moves it. A click on the word in the Stockpile bar opens and
-/// closes it. In a Walkout it opens by itself, with what people ask for and the buttons to have that brought or not.
+/// How the player's people feel and why, authored in mood_panel.tscn: the step with what it does, and a line for all that moves it. In a Walkout
+/// also what people ask for, with the buttons to have that brought or not. It is the content of a panel.
 /// </summary>
 public sealed partial class MoodPanel : PanelContainer
 {
@@ -28,28 +28,14 @@ public sealed partial class MoodPanel : PanelContainer
 
     private MatchController? _match;
     private SideId? _side;
-    private bool _wasWalkout;
-    private bool _isOpen;
-    private bool _hasRoom = true;
-
-    /// <summary>False where something else needs the place: in a Walkout it then says only what people ask for.</summary>
-    public bool HasRoom
-    {
-        get => _hasRoom;
-        set
-        {
-            if (_hasRoom != value)
-            {
-                _hasRoom = value;
-                Refresh();
-            }
-        }
-    }
 
     public string Title => _title.Text;
     public string CausesText => _causes.Text;
     public string WishText => _wishRow.Visible ? _wish.Text : string.Empty;
     public UiButton AnswerButton => _answerButton;
+
+    /// <summary>Whether the player's people have a mood in this match.</summary>
+    public bool HasMood => Mood != null && !_match!.HasMatchEnded;
 
     private MoodView? Mood => _side is SideId side && _match != null && IsInstanceValid(_match) ? _match.LastView?.SideOf(side)?.Mood : null;
 
@@ -65,41 +51,27 @@ public sealed partial class MoodPanel : PanelContainer
     /// <summary>Follows the mood of <paramref name="side"/>; nobody's for a Spectator.</summary>
     public void Bind(MatchController? match, SideId? side)
     {
-        (_match, _side, _wasWalkout, _isOpen) = (match, side, false, false);
+        (_match, _side) = (match, side);
         Refresh();
     }
 
     public override void _Process(double delta) => Refresh();
 
-    public void Toggle()
-    {
-        _isOpen = !_isOpen;
-        Refresh();
-    }
-
     /// <summary>Shows what the last view says.</summary>
     public void Refresh()
     {
-        MoodView? mood = Mood;
-        _isOpen |= mood?.Wish != null && !_wasWalkout;
-        _wasWalkout = mood?.Wish != null;
-        bool isShown = _isOpen && mood != null && _match!.LastView?.Weather is not { Phase: not Simulation.Weather.WeatherPhase.Calm };
-        UiKit.SetActive(this, isShown);
-        if (!isShown || _match!.Config.MoodOf(_side!.Value) is not MoodDefinition rules)
+        if (Mood is not MoodView mood || _match!.Config.MoodOf(_side!.Value) is not MoodDefinition rules)
         {
             return;
         }
 
-        MoodStepDefinition step = rules.Steps[(int)mood!.Step];
+        MoodStepDefinition step = rules.Steps[(int)mood.Step];
         UiKit.SetText(_title, step.DisplayName);
         SetStyle(_title, StyleOf(mood.Step));
         UiKit.SetText(_effect, step.Describe());
         UiKit.SetText(_causes, MoodText.Causes(mood, _match.Config, _side.Value));
         string habits = MoodText.Habits(mood, _match.Config, rules.ToRecord());
-        bool isShort = !_hasRoom && mood.Wish != null;
-        UiKit.SetActive(_effect, !isShort);
-        UiKit.SetActive(_causes, !isShort);
-        UiKit.SetActive(_habits, habits.Length > 0 && !isShort);
+        UiKit.SetActive(_habits, habits.Length > 0);
         UiKit.SetText(_habits, habits);
         UiKit.SetActive(_wishRow, mood.Wish != null);
         if (mood.Wish is WishView wish)
@@ -136,7 +108,4 @@ public sealed partial class MoodPanel : PanelContainer
             HudOrders.Give(this, _match, MatchOrder.AnswerWish(side, !wish.IsPromised));
         }
     }
-
-    /// <summary>Connected in mood_panel.tscn.</summary>
-    public void OnClosePressed() => Toggle();
 }

@@ -89,7 +89,7 @@ internal static class PeopleStaging
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         nav.Hud!.BuildBar.ShowPage(HouseholdPage);
-        nav.Hud.Alarms.Refresh();
+        nav.Hud.Notices.Refresh();
     }
 
     private static void Give(MatchController match, MatchOrder order) => match.Submit(order, outcome =>

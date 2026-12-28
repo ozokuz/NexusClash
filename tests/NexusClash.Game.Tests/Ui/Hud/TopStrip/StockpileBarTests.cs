@@ -14,6 +14,7 @@ using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
@@ -136,7 +137,7 @@ public sealed class StockpileBarTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void TheBarKeepsAGoodOnceHeldAndGroupsManyByStepAndStaysNarrow()
+    public void TheBarHasTheEightGoodsThatMostBuildingsCostAndThePanelHasAll()
     {
         // The Turret costs one Good of each kind: the Clankers use nine, with their own five.
         MatchRulesResource rules = TestCatalogs.RulesWithChanged(TestCatalogs.CopyBuilding(
@@ -147,27 +148,34 @@ public sealed class StockpileBarTests
         {
             MatchController match = nav.Arena!.MatchController;
             StockpileBarView bar = nav.Hud!.StockpileBar;
-            AssertThat(Shown(bar)).IsEqual("wood ore crystal stone | metal planks | ammo glass | slag");
+            string[] all = ["wood", "ore", "crystal", "stone", "metal", "planks", "ammo", "glass", "slag"];
+            const string Row = "wood ore crystal metal stone planks glass slag";
+            AssertThat(Shown(nav.Hud.Stock)).IsEqual(string.Join(' ', all));
+            AssertThat(Shown(bar)).IsEqual(Row);
 
+            // What is held for the first time comes into the list and pushes nothing out of the bar.
             match.AddGoods(SideId.Cyan, ShippedGoods.Mana, 5);
-            bar.Refresh();
-            match.SetGoods(SideId.Cyan, []);
-            bar.Refresh();
-            AssertThat(Shown(bar)).IsEqual("wood ore crystal stone | metal planks | ammo mana glass | slag");
+            nav.Hud._Process(0.0);
+            nav.Hud.Stock.Refresh();
+            AssertThat(nav.Hud.Stock.IsShown(ShippedGoods.Mana)).IsTrue();
+            AssertThat(Shown(bar)).IsEqual(Row);
+            AssertThat(UiTestHelper.OpenPanel(nav, HudPanelTable.Stock)).IsTrue();
 
-            // Longer numbers take more rows, not the room of the rest of the top strip.
+            // Longer numbers leave Goods out, not the room of the rest of the top strip.
             float height = bar.Panel.GetCombinedMinimumSize().Y;
-            match.SetGoods(SideId.Cyan, [.. bar.ShownGroups.SelectMany(group => group).Select(good => new GoodAmount(good, 99999))]);
+            match.SetGoods(SideId.Cyan, [.. all.Select(good => new GoodAmount(new DefinitionId(good), 99999))]);
+            bar.Room = 480f;
             bar.Refresh();
-            AssertThat(bar.Panel.GetCombinedMinimumSize().X).IsLess(900f);
-            AssertThat(bar.Panel.GetCombinedMinimumSize().Y).IsGreater(height);
+            AssertThat(bar.Panel.GetCombinedMinimumSize().X).IsLessEqual(480f);
+            AssertThat(bar.Panel.GetCombinedMinimumSize().Y).IsEqual(height);
+            AssertThat(bar.IsShown(ShippedGoods.Wood)).IsTrue();
         }
         finally
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
 
-        static string Shown(StockpileBarView bar) => string.Join(" | ", bar.ShownGroups.Select(group => string.Join(' ', group)));
+        static string Shown(StockpileBarView goods) => string.Join(' ', goods.ShownGoods);
     }
 
     [TestCase]

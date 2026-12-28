@@ -3,32 +3,18 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation.Matches;
 using NexusClash.Ui.Hud.Peoples;
-using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Neutral peoples in the HUD: the button and the panel, and what is heard of them.</summary>
+/// <summary>Neutral peoples in the HUD: their panel, and what is heard of them.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private PeoplesPanel _peoples = null!;
-    [Export] private UiButton _peoplesButton = null!;
 
     private MatchController? _peoplesOf;
 
     public PeoplesPanel Peoples => _peoples;
-    public UiButton PeoplesButton => _peoplesButton;
-
-    private void MakeRoomForPeoples()
-    {
-        _peoplesButton.Pressed += _peoples.Toggle;
-        _peoples.LookAsked += LookAt;
-        UiKit.AddTooltip(_peoplesButton, new TooltipContent
-        {
-            Title = "Peoples",
-            Body = "Who else lives here, what they want, and what they think of every Side.",
-        });
-    }
 
     private void BindPeoples(MatchController? match)
     {
@@ -46,8 +32,6 @@ public sealed partial class ArenaHudController
             match.RenownNews += HearRenown;
         }
     }
-
-    private void RefreshPeoples() => UiKit.SetActive(_peoplesButton, _peoples.HasPeoples);
 
     private void HearPeople(PeopleTurned news)
     {

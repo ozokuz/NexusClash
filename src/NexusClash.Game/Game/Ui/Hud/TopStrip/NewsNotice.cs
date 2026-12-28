@@ -71,8 +71,17 @@ public sealed partial class NewsNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under a tall Stockpile bar and the placement hint, and above <paramref name="end"/>.</summary>
-    public void PlaceUnderAlerts(float down, float end) => _button.OffsetTop = Mathf.Min(_top + down, end - _button.GetCombinedMinimumSize().Y);
+    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under the placement hint, below the lines <paramref name="beside"/> it where it is too wide for the space they leave, and above <paramref name="end"/>.</summary>
+    public void PlaceUnderAlerts(float down, Rect2 beside, float end)
+    {
+        float top = _top + down;
+        if (_button.GetGlobalRect().End.X > beside.Position.X)
+        {
+            top = Mathf.Max(top, beside.End.Y);
+        }
+
+        _button.OffsetTop = Mathf.Min(top, end - _button.GetCombinedMinimumSize().Y);
+    }
 
     public override void _Process(double delta)
     {
@@ -116,6 +125,11 @@ public sealed partial class NewsNotice : Node
             NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
 
+        if (HasLine(news))
+        {
+            return;
+        }
+
         if (news is BreakthroughMade && IsVisible && _storm is { } storm && news.Tick - storm.Tick <= TickRate.TicksPerSecond)
         {
             text = $"{_stormText}  •  {text}";
@@ -133,6 +147,9 @@ public sealed partial class NewsNotice : Node
         _button.OffsetRight = half;
         _button.Visible = true;
     }
+
+    /// <summary>Whether a line under the clock tells of it for as long as it goes on, so that it is only heard here.</summary>
+    private static bool HasLine(TickEvent news) => news is OfferMade or PeopleWalkedOut or StatecraftNews { What: StatecraftNewsKind.VoteCalled };
 
     private static AudioCue CueOf(TickEvent news, bool isMine) => news switch
     {

@@ -115,8 +115,8 @@ internal static class WorkshopStaging
         return At(17f, 4f);
     }
 
-    /// <summary>The alarm list looks only now and then, so the shot makes it look now.</summary>
-    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud?.Alarms.Refresh();
+    /// <summary>The notices look only now and then, so the shot makes them look now.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud?.Notices.Refresh();
 
     private static void Give(MatchController match, MatchOrder order) => match.Submit(order, outcome =>
     {

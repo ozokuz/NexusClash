@@ -6,7 +6,7 @@ using NexusClash.Ui.Hud.Panels;
 namespace NexusClash.Ui.Hud.Notices;
 
 /// <summary>
-/// The one rule for which notices show and in what order, without any node: running deadlines by the time they have left, then the rest, <see cref="MostLines"/> at most.
+/// The one rule for which notices show and in what order, without any node: what is urgent, then running deadlines by the time they have left, then the rest, <see cref="MostLines"/> at most.
 /// A notice stays until its matter is over or the player dismisses it. A dismissed one comes back once, when it gets loud.
 /// </summary>
 public sealed class NoticeBoard
@@ -45,7 +45,7 @@ public sealed class NoticeBoard
     }
 
     /// <summary>Takes up what goes on <paramref name="now"/>.</summary>
-    /// <returns>True when one the player knew already got loud. One that is loud from the start is told of by its own news.</returns>
+    /// <returns>True when one the player knew already got loud, or one is urgent now. Any other that is loud from the start is told of by its own news.</returns>
     public bool Update(IEnumerable<Notice> now)
     {
         _notices = [.. now];
@@ -58,7 +58,7 @@ public sealed class NoticeBoard
         }
 
         string[] loud = [.. _notices.Where(notice => notice.IsLoud).Select(notice => notice.Key)];
-        bool gotLoud = loud.Any(key => _known.Contains(key) && !_loud.Contains(key));
+        bool gotLoud = _notices.Any(notice => notice.IsLoud && !_loud.Contains(notice.Key) && (notice.IsUrgent || _known.Contains(notice.Key)));
         _loud.Clear();
         _loud.UnionWith(loud);
         _known.UnionWith(keys);
@@ -87,6 +87,13 @@ public sealed class NoticeBoard
     /// <summary>The player has <paramref name="panel"/> open and sees what is in it.</summary>
     public void Read(HudPanelDefinition panel) => _read.UnionWith(_notices.Where(notice => notice.Panel == panel).Select(notice => notice.Key));
 
+    /// <summary>The player went to see what <paramref name="notice"/> is about.</summary>
+    public void Read(Notice notice)
+    {
+        ArgumentNullException.ThrowIfNull(notice);
+        _read.Add(notice.Key);
+    }
+
     /// <summary>Whether something in <paramref name="panel"/> has a notice that the player neither dismissed nor looked at there.</summary>
     public bool IsUnread(HudPanelDefinition panel) => _notices.Any(notice => notice.Panel == panel && !_read.Contains(notice.Key) && !_dismissed.ContainsKey(notice.Key));
 
@@ -95,7 +102,7 @@ public sealed class NoticeBoard
     private void Arrange()
     {
         Notice[] all = [.. _notices.Where(notice => _isUrgentOnly ? notice.IsLoud && !IsDismissed(notice) : !IsDismissed(notice))
-            .OrderByDescending(notice => notice.IsDeadline).ThenBy(notice => notice.SecondsLeft ?? float.MaxValue)];
+            .OrderByDescending(notice => notice.IsUrgent).ThenByDescending(notice => notice.IsDeadline).ThenBy(notice => notice.SecondsLeft ?? float.MaxValue)];
         bool isHeld = IsHeld && !all.Any(notice => notice.IsLoud && !_shown.Contains(notice.Key));
         Notice?[] kept = isHeld ? [.. _shown.Select(key => Array.Find(all, notice => notice.Key == key))] : [];
         Notice[] rest = [.. all.Where(notice => !kept.Contains(notice))];

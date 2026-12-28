@@ -9,6 +9,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -80,7 +81,7 @@ internal static class NeedStaging
     /// <summary>Opens the panel that says why.</summary>
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        nav.Hud!.Mood.Toggle();
-        nav.Hud.Alarms.Refresh();
+        nav.Hud!.Panels.Open(HudPanelTable.Mood);
+        nav.Hud.Notices.Refresh();
     }
 }

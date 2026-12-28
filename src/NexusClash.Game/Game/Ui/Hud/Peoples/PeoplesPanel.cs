@@ -15,7 +15,7 @@ using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Peoples;
 
-/// <summary>The neutral peoples of the match, authored in peoples_panel.tscn: a tab for each, and below it what it wants, gives and thinks of every Side, with the buttons for what a player can do there.</summary>
+/// <summary>The neutral peoples of the match, authored in peoples_panel.tscn, the content of a panel: a tab for each, and below it what it wants, gives and thinks of every Side, with the buttons for what a player can do there.</summary>
 public sealed partial class PeoplesPanel : PanelContainer
 {
     [Export] private Container _tabs = null!;
@@ -36,10 +36,8 @@ public sealed partial class PeoplesPanel : PanelContainer
     /// <summary>Raised when the camera shall go there.</summary>
     public event Action<Vector3>? LookAsked;
 
-    public bool IsOpen => Visible;
-
     /// <summary>True in a match where peoples live.</summary>
-    public bool HasPeoples => _match != null && IsInstanceValid(_match) && _match.LastView?.Peoples.Count > 0;
+    public bool HasPeoples => _match != null && IsInstanceValid(_match) && _match is { HasMatchEnded: false, LastView.Peoples.Count: > 0 };
 
     /// <summary>A button for each people, in the order of the view.</summary>
     public IReadOnlyList<UiButton> Tabs => _tabButtons;
@@ -53,14 +51,6 @@ public sealed partial class PeoplesPanel : PanelContainer
     {
         (_match, _input) = (match, input);
         (_shown, _open) = (null, 0);
-        Visible = false;
-    }
-
-    public void Toggle()
-    {
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        Visible = !Visible && HasPeoples;
-        Refresh();
     }
 
     /// <summary>Shows the people with number <paramref name="index"/>.</summary>
@@ -72,7 +62,7 @@ public sealed partial class PeoplesPanel : PanelContainer
 
     public override void _Process(double delta)
     {
-        if (Visible && !ReferenceEquals(_match?.LastView, _shown))
+        if (IsVisibleInTree() && !ReferenceEquals(_match?.LastView, _shown))
         {
             Refresh();
         }
@@ -80,7 +70,7 @@ public sealed partial class PeoplesPanel : PanelContainer
 
     private void Refresh()
     {
-        if (!Visible || _match?.LastView is not { Peoples.Count: > 0 } view || RulesOf(_match) is not PeoplesRecord rules)
+        if (_match?.LastView is not { Peoples.Count: > 0 } view || RulesOf(_match) is not PeoplesRecord rules)
         {
             return;
         }
@@ -146,8 +136,6 @@ public sealed partial class PeoplesPanel : PanelContainer
             }
         }
     }
-
-    private void OnClosePressed() => Toggle();
 
     private void OnLookPressed()
     {

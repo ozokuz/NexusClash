@@ -119,6 +119,8 @@ public sealed class SchemesHudTests
         _match.RunTicks(Card(_strike.Value).NoticeSeconds * TickRate.TicksPerSecond);
         AssertThat(prop.ShowsWorking).IsTrue();
         _nav.Hud!.Effects.Refresh();
+        _nav.Hud.Notices.Refresh();
+        AssertThat(_nav.Hud.Notices.Rows.Count(line => line.Notice!.Panel == HudPanelTable.Effects)).IsEqual(1);
         EffectRow row = _nav.Hud.Effects.Rows.Single();
         AssertThat(row.EffectText).Contains("Strike");
         AssertThat(row.ClockText).IsNotEmpty();

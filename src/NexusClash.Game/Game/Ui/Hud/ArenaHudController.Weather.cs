@@ -7,7 +7,7 @@ using NexusClash.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>The Weather in the HUD: the ring and the board, the sound of the bell and of the all-clear, and the places on the Minimap where a Shelter was broken open, where a Watchtower saw enemies, where somebody strikes the ground and where a Weather Engine stands that was used.</summary>
+/// <summary>The Weather in the HUD: the ring and the panel, the sound of the bell and of the all-clear, and the places on the Minimap where a Shelter was broken open, where a Watchtower saw enemies, where somebody strikes the ground and where a Weather Engine stands that was used.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private WeatherPanel _weather = null!;

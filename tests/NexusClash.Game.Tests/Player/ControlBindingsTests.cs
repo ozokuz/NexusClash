@@ -39,7 +39,7 @@ public sealed class ControlBindingsTests
     public void AKeyIsTakenOnlyWhereBothActionsCanBeActive()
     {
         ControlBindings bindings = new();
-        Binding key = Key.F9;
+        Binding key = Key.F10;
         bindings.Set(GameActions.QueueWorker, [key]);
 
         // Never selected together, so they may share it; the camera is there with either.
@@ -83,16 +83,16 @@ public sealed class ControlBindingsTests
             badge.ShowAction(GameActions.SelectCombatUnits);
 
             ControlBindings bindings = GameSettings.From(null)!.Bindings;
-            AssertThat(bindings.Set(GameActions.SelectCombatUnits, [Key.F9, MouseButton.Xbutton1])).IsEqual(BindOutcome.Bound);
-            AssertThat(badge.Key).IsEqual("F9");
-            AssertThat(UiTestHelper.FindAllOfType<UiHotkeyBadge>(overlay.Card).Any(cap => cap.Key == "F9")).IsTrue();
+            AssertThat(bindings.Set(GameActions.SelectCombatUnits, [Key.F10, MouseButton.Xbutton1])).IsEqual(BindOutcome.Bound);
+            AssertThat(badge.Key).IsEqual("F10");
+            AssertThat(UiTestHelper.FindAllOfType<UiHotkeyBadge>(overlay.Card).Any(cap => cap.Key == "F10")).IsTrue();
 
             foreach ((InputEvent press, bool works) in new (InputEvent, bool)[]
             {
                 (new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.A, Pressed = true }, false),
                 // Another layout: the place counts, not the letter.
-                (new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.F9, Pressed = true }, true),
-                (new InputEventKey { Keycode = Key.F9, Pressed = true }, true),
+                (new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.F10, Pressed = true }, true),
+                (new InputEventKey { Keycode = Key.F10, Pressed = true }, true),
                 (new InputEventMouseButton { ButtonIndex = MouseButton.Xbutton1, Pressed = true }, true),
             })
             {
@@ -112,7 +112,7 @@ public sealed class ControlBindingsTests
             }
 
             restarted.UseSettingsPath(SettingsPath);
-            AssertThat(restarted.Bindings.Of(GameActions.SelectCombatUnits).Select(key => key.ToText()).ToArray()).IsEqual(new[] { "F9", "MouseXbutton1" });
+            AssertThat(restarted.Bindings.Of(GameActions.SelectCombatUnits).Select(key => key.ToText()).ToArray()).IsEqual(new[] { "F10", "MouseXbutton1" });
         }
         finally
         {
@@ -139,7 +139,7 @@ public sealed class ControlBindingsTests
         const string section = "bindings";
         using ConfigFile file = new();
         file.SetValue(section, GameActions.Bid.Id, new[] { "A", "Escape", "nonsense" });
-        file.SetValue(section, GameActions.ShowFlow.Id, new[] { "A", "F9" });
+        file.SetValue(section, GameActions.ShowFlow.Id, new[] { "A", "F10" });
         file.SetValue(section, GameActions.SelectHero.Id, 7);
         file.SetValue(section, GameActions.FindIdleUnits.Id, Array.Empty<string>());
 
@@ -148,7 +148,7 @@ public sealed class ControlBindingsTests
 
         // Of two choices the first in the table has it.
         AssertThat(bindings.Of(GameActions.Bid).Single() == Key.A).IsTrue();
-        AssertThat(bindings.Of(GameActions.ShowFlow).Single() == Key.F9).IsTrue();
+        AssertThat(bindings.Of(GameActions.ShowFlow).Single() == Key.F10).IsTrue();
         AssertThat(bindings.Of(GameActions.SelectCombatUnits).Count).IsEqual(0);
         AssertThat(bindings.IsDefault(GameActions.SelectHero)).IsTrue();
         AssertThat(bindings.Of(GameActions.FindIdleUnits).Count).IsEqual(0);

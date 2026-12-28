@@ -103,6 +103,8 @@ public sealed partial class HudPanel : PanelContainer
         _desk = desk;
         _panel = desk.Add(HudPanelTable.Find(_id), Measure);
         _title.Text = _panel.Definition.Name;
+        _minimiseButton.Visible = _pinButton.Visible = !_panel.Definition.IsScreen;
+        _header.MouseDefaultCursorShape = _panel.Definition.IsScreen ? CursorShape.Arrow : _header.MouseDefaultCursorShape;
         return _panel;
     }
 
@@ -137,6 +139,12 @@ public sealed partial class HudPanel : PanelContainer
         }
 
         Rect2 place = _desk!.RectOf(_panel);
+        if (_panel.Definition.IsScreen)
+        {
+            (Position, Size) = (place.Position, place.Size);
+            return;
+        }
+
         bool isRight = _panel.IsAtRight;
         GrowHorizontal = isRight ? GrowDirection.Begin : GrowDirection.End;
         var corner = new Vector2(isRight ? place.End.X : place.Position.X, place.Position.Y);
@@ -157,7 +165,7 @@ public sealed partial class HudPanel : PanelContainer
 
     private void OnHeaderInput(InputEvent @event)
     {
-        if (_panel == null)
+        if (_panel is null or { Definition.IsScreen: true })
         {
             return;
         }

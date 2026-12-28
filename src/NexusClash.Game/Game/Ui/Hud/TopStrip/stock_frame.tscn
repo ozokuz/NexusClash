@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/power_panel.tscn" id="c0"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_list.tscn" id="c1"]
+
+[node name="StockFrame" instance=ExtResource("panel")]
+_id = "stock"
+
+[node name="PowerPanel" parent="Layout/Margin/Content" index="0" instance=ExtResource("c0")]
+layout_mode = 2
+
+[node name="StockpileList" parent="Layout/Margin/Content" index="1" instance=ExtResource("c1")]
+layout_mode = 2
+
+[node name="People" parent="Layout/Margin/Content/StockpileList/Margin/Content" index="1"]
+visible = false
+
+[editable path="Layout/Margin/Content/StockpileList"]

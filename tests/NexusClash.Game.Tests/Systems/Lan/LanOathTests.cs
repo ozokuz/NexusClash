@@ -9,6 +9,7 @@ using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.RuleStates;
 using static GdUnit4.Assertions;
 
@@ -57,6 +58,7 @@ public sealed class LanOathTests
         host.RunTicks(1);
         RuleStatesView hostView = hostScene.Hud!.RuleStates;
         hostView.Refresh();
+        AssertThat(UiTestHelper.OpenPanel(hostScene, HudPanelTable.RuleStates)).IsTrue();
         AssertThat(hostView.Others.Count).IsEqual(0);
         hostView.Own[0].ChooseButton.InvokeClick();
         hostView.Choices.Single(choice => choice.Choice == OathRules.TearItDown).Button.InvokeClick();
@@ -72,6 +74,7 @@ public sealed class LanOathTests
         RuleStatesView view = nav.Hud!.RuleStates;
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, offered);
         view.Refresh();
+        AssertThat(UiTestHelper.OpenPanel(nav, HudPanelTable.RuleStates)).IsTrue();
         AssertThat(view.Others.Single().SideText).IsEqual("Cyan");
         AssertThat(view.Others[0].TitleText).IsEqual("Tear It Down");
         AssertThat(view.Own.Single().TitleText).IsEqual("Oaths on offer");
@@ -88,6 +91,6 @@ public sealed class LanOathTests
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, sworn);
         view.Refresh();
         AssertThat(view.Own.Single().TitleText).IsEqual("Tear It Down");
-        AssertThat(view.ChoicePanel.Visible).IsFalse();
+        AssertThat(view.Choices).IsEmpty();
     }
 }

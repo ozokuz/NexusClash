@@ -23,17 +23,12 @@ public sealed partial class ResearchScreen
     /// <summary>
     /// What <paramref name="press"/> does here; false when it is nothing of the screen's. While the screen is open every key is its own but those of <see cref="InputContext.Always"/>, or
     /// one would give Orders to Units nobody sees: the arrows pick a technology, or move it in the queue with <paramref name="addHeld"/>, Enter studies it, and the rest are the
-    /// actions of <see cref="InputContext.Research"/>. While the screen asks about a fork, Enter is the yes, and Escape and the key of the queue are the no.
+    /// actions of <see cref="InputContext.Research"/>. While the screen asks about a fork, Enter is the yes, and Escape and the key of the queue are the no. The key of the panel, and Escape
+    /// while there is no question, are left to <see cref="Panels.HudPanels"/>.
     /// </summary>
     public bool HandleKey(Binding press, bool addHeld = false, bool isEcho = false)
     {
         ControlBindings keys = ControlBindings.Current;
-        if (keys.Has(GameActions.ToggleResearch, press) && !isEcho && HasResearch)
-        {
-            Toggle();
-            return true;
-        }
-
         if (!_isOpen)
         {
             return false;
@@ -57,7 +52,7 @@ public sealed partial class ResearchScreen
             return true;
         }
 
-        if (press.Key == Key.None || GameActions.All.Any(action => action.Context == InputContext.Always && action != GameActions.ToggleResearch && keys.Has(action, press)))
+        if (press.Key == Key.None || GameActions.All.Any(action => action.Context == InputContext.Always && keys.Has(action, press)))
         {
             return false;
         }
@@ -82,9 +77,8 @@ public sealed partial class ResearchScreen
             case Key.Enter or Key.KpEnter when !isEcho:
                 OnStudyPressed();
                 break;
-            case Key.Escape when !SayNo():
-                Close();
-                break;
+            case Key.Escape:
+                return SayNo();
         }
 
         return true;

@@ -17,6 +17,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.RuleStates;
 using NexusClash.Ui.Kit;
 using static GdUnit4.Assertions;
@@ -87,6 +88,7 @@ public sealed class RuleStatesViewTests
         MatchStaging.SetGoods(_match, side, ShippedGoods.Of(500, 500, 500, 500, 500));
         LanTestHelper.PlaceOperational(_match, side, OathRules.Stone, _match.GetHq(side)!.GlobalPosition + new Vector3(0f, 0f, 9f));
         Run(1);
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.RuleStates);
     }
 
     private void SwearTearItDown()
@@ -101,9 +103,8 @@ public sealed class RuleStatesViewTests
     {
         Start(MatchSettings.Default);
 
-        AssertThat(_view.OwnPanel.Visible).IsFalse();
-        AssertThat(_view.OthersPanel.Visible).IsFalse();
-        AssertThat(_view.ChoicePanel.Visible).IsFalse();
+        AssertThat(_view.HasStates).IsFalse();
+        AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.RuleStates)).IsFalse();
     }
 
     [TestCase]
@@ -131,8 +132,8 @@ public sealed class RuleStatesViewTests
         AssertThat(sworn.DetailText).IsEqual("0/1 buildings destroyed");
         AssertThat(sworn.Icon).IsNotNull();
         AssertThat(sworn.Tooltip().Body).IsEqual("A sworn Oath. Everyone sees it.\nDestroy an enemy building within 120 s. Pays 20 Honour.");
-        AssertThat(_view.ChoicePanel.Visible).IsFalse();
-        AssertThat(_view.OthersPanel.Visible).IsFalse();
+        AssertThat(_view.Choices).IsEmpty();
+        AssertThat(_view.Others).IsEmpty();
     }
 
     [TestCase]
@@ -158,7 +159,7 @@ public sealed class RuleStatesViewTests
     {
         Start(OathRules.Settings());
         PlaceStone(SideId.Orange);
-        AssertThat(_view.OthersPanel.Visible).IsFalse();
+        AssertThat(_view.Others).IsEmpty();
 
         LanTestHelper.SubmitAsGuest(_match, SideId.Orange, MatchOrder.Choose(SideId.Orange, OathRules.TearItDown));
         Run(1);
@@ -177,12 +178,12 @@ public sealed class RuleStatesViewTests
         AssertThat(_match.IsSpectating).IsTrue();
         PlaceStone(SideId.Orange);
 
-        AssertThat(_view.OwnPanel.Visible).IsFalse();
+        AssertThat(_view.Own).IsEmpty();
         AssertThat(_view.Others.Select(entry => entry.SideText)).ContainsExactly("Cyan", "Orange");
         AssertThat(_view.Others[1].DetailText).Contains("Tear It Down");
         AssertThat(_view.Others[1].ChooseButton.Visible).IsFalse();
         await LayOut();
-        AssertThat(_view.OthersPanel.GetGlobalRect().Intersects(_nav.Hud!.SideLines.Panel.GetGlobalRect())).IsFalse();
+        AssertClearOfTheRest();
     }
 
     [TestCase]
@@ -234,7 +235,7 @@ public sealed class RuleStatesViewTests
 
             AssertThat(_view.Others.Count).IsEqual(isSpectator ? 4 : 3);
             AssertThat(_view.Others.All(entry => entry.TimeText.Length > 0)).IsTrue();
-            AssertClearOfTheRest(isSpectator ? [_view.OthersPanel] : [_view.OwnPanel, _view.OthersPanel]);
+            AssertClearOfTheRest();
         }
         finally
         {
@@ -246,12 +247,13 @@ public sealed class RuleStatesViewTests
     private static DefinitionId LongestOf(IReadOnlyList<DefinitionId> offers) =>
         offers.Contains(Orcs.HoldTheGround) ? Orcs.HoldTheGround : offers[0];
 
-    private void AssertClearOfTheRest(Control[] shown)
+    /// <summary>The panel is there from the start in Short Combat.</summary>
+    private void AssertClearOfTheRest(params Control[] beside)
     {
         Control[] rest = [_nav.Hud!.StockpileBar.Panel, _nav.Hud.BuildBar.Panel, _nav.Hud.Minimap.GetParent().GetParent<Control>(), _nav.Hud.TopLeftButtons, _nav.Hud.SideLines.Panel, _nav.Hud.PlaybackBar.Panel];
-        foreach (Control panel in shown)
+        foreach (Control panel in beside.Prepend(_nav.Hud.Panels[HudPanelTable.RuleStates]))
         {
-            AssertThat(panel.Visible).IsTrue();
+            AssertThat(panel.IsVisibleInTree()).IsTrue();
             AssertThat(Root.GetVisibleRect().Encloses(panel.GetGlobalRect())).OverrideFailureMessage($"{panel.Name} {panel.GetGlobalRect()} leaves the screen.").IsTrue();
             foreach (Control other in rest.Where(control => control.IsVisibleInTree()))
             {
@@ -277,7 +279,7 @@ public sealed class RuleStatesViewTests
             _view.Own[0].ChooseButton.InvokeClick();
             await LayOut();
 
-            AssertClearOfTheRest([_view.OwnPanel, _view.OthersPanel, _view.ChoicePanel]);
+            AssertClearOfTheRest(_nav.Hud!.RuleChoices.Panel);
         }
         finally
         {

@@ -1,7 +1,7 @@
 namespace NexusClash.Systems.Goods;
 
 /// <summary>
-/// How far a Good is from the ground, or what else sets it apart. The Stockpile bar groups the Goods by it, in this
+/// How far a Good is from the ground, or what else sets it apart. The panel of the stock lists the Goods in this
 /// order. It is for display only: no rule reads it.
 /// </summary>
 public enum GoodStep

@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_entry.tscn" id="2"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/StockpileBarView.cs" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/unit.png" id="4"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_group.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/bread.png" id="6"]
 
 [node name="StockpileList" instance=ExtResource("1")]
@@ -131,19 +130,18 @@ visible = false
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Goods" type="HBoxContainer" parent="Margin/Content"]
+[node name="Goods" type="GridContainer" parent="Margin/Content"]
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 2
 
-[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_unshown", "_groupsRoot", "_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax", "_booksEntry", "_credits", "_upkeep", "_claims", "_foodEntry", "_food", "_moodEntry", "_mood")]
+[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_unshown", "_grid", "_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax", "_booksEntry", "_credits", "_upkeep", "_claims", "_foodEntry", "_food", "_moodEntry", "_mood")]
 script = ExtResource("3")
-_mostUngrouped = 100
-_mostWidth = 390.0
 _entryScene = ExtResource("2")
-_groupScene = ExtResource("5")
 _unshown = NodePath("../Margin/Content/Unshown")
-_groupsRoot = NodePath("../Margin/Content/Goods")
+_grid = NodePath("../Margin/Content/Goods")
 _panel = NodePath("..")
 _unitCapEntry = NodePath("../Margin/Content/People/UnitCap")
 _unitCapUsed = NodePath("../Margin/Content/People/UnitCap/Row/Numbers/Used")

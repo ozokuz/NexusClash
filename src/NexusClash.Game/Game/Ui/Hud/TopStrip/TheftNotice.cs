@@ -65,7 +65,7 @@ public sealed partial class TheftNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the HQ alert, which stands <paramref name="down"/> lower under a tall Stockpile bar and the placement hint.</summary>
+    /// <summary>Keeps the notice below the HQ alert, which stands <paramref name="down"/> lower under the placement hint.</summary>
     public void PlaceUnderAlert(float down) => _button.OffsetTop = Top + down;
 
     public override void _Process(double delta)
@@ -114,11 +114,9 @@ public sealed partial class TheftNotice : Node
             case RobotFlat flat:
                 Show(new Loss(flat.Side, flat.Position, flat.Unit, default, 1, LossKind.Flat));
                 break;
-            case AirLow low:
-                Show(new Loss(low.Side, low.Position, low.Unit, default, 1, LossKind.LowAir) { AirTrouble = low.Trouble });
-                break;
-            case OutOfAir empty:
-                Show(new Loss(empty.Side, empty.Position, empty.Unit, default, 1, LossKind.NoAir));
+            // Whoever is in danger has a notice under the clock as long as that goes on.
+            case AirLow { Trouble: AirTrouble.JobTooFar } low:
+                Show(new Loss(low.Side, low.Position, low.Unit, default, 1, LossKind.LowAir));
                 break;
             case NetworkBurnedOut burned:
                 Show(new Loss(burned.Side, burned.Position, burned.Building, default, 1, LossKind.BurnedOut));
@@ -147,7 +145,7 @@ public sealed partial class TheftNotice : Node
         {
             NexusClashAudio.PlayCue(this, AudioCue.Alert);
         }
-        else if (_shown is { } last && last.Kind == loss.Kind && last.Trouble == loss.Trouble && last.AirTrouble == loss.AirTrouble && last.Good == loss.Good && (last.From == loss.From || loss.IsOwnTrouble))
+        else if (_shown is { } last && last.Kind == loss.Kind && last.Trouble == loss.Trouble && last.Good == loss.Good && (last.From == loss.From || loss.IsOwnTrouble))
         {
             loss = loss with { Amount = last.Amount + loss.Amount };
         }
@@ -167,8 +165,7 @@ public sealed partial class TheftNotice : Node
             LossKind.LowBattery => $"Your {robbed} goes flat: {BatteryText.Why(loss.Trouble)}",
             LossKind.Flat when loss.Amount > 1 => $"{loss.Amount} of your Robots are flat: others can give them some charge",
             LossKind.Flat => $"Your {robbed} is flat: another can give it some charge",
-            LossKind.LowAir => loss.Amount > 1 ? $"{loss.Amount} of your people: {AirText.Why(loss.AirTrouble)}" : $"Your {robbed}: {AirText.Why(loss.AirTrouble)}",
-            LossKind.NoAir => loss.Amount > 1 ? $"{loss.Amount} of your people have no air left and lose HP" : $"Your {robbed} has no air left and loses HP",
+            LossKind.LowAir => loss.Amount > 1 ? $"{loss.Amount} of your people: {AirText.Why(AirTrouble.JobTooFar)}" : $"Your {robbed}: {AirText.Why(AirTrouble.JobTooFar)}",
             LossKind.BurnedOut => $"The {_match.Config.PlayedEnvironment.Storm?.SurgeName} burned out your {robbed}: switch your power off until it is over",
             LossKind.Spoiled => $"Counterfeit: {goods} from your {robbed} came to nothing",
             _ => $"{goods} stolen from your {robbed}",
@@ -198,10 +195,8 @@ public sealed partial class TheftNotice : Node
     {
         public ChargeTrouble Trouble { get; init; }
 
-        public AirTrouble AirTrouble { get; init; }
-
         /// <summary>True for news of the player's own people or network, which never takes the place of what enemies do.</summary>
-        public bool IsOwnTrouble => Kind is LossKind.LowBattery or LossKind.Flat or LossKind.LowAir or LossKind.NoAir or LossKind.BurnedOut;
+        public bool IsOwnTrouble => Kind is LossKind.LowBattery or LossKind.Flat or LossKind.LowAir or LossKind.BurnedOut;
     }
 
     private enum LossKind
@@ -212,7 +207,6 @@ public sealed partial class TheftNotice : Node
         LowBattery,
         Flat,
         LowAir,
-        NoAir,
         BurnedOut,
         Sighted,
     }

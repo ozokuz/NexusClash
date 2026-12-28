@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Weather/storm_board.tscn" id="c0"]
+
+[node name="WeatherFrame" instance=ExtResource("panel")]
+_id = "weather"
+
+[node name="StormBoard" parent="Layout/Margin/Content" index="0" instance=ExtResource("c0")]
+layout_mode = 2
+
+[node name="BodySpace" type="MarginContainer" parent="Layout/Margin/Content" index="1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_right = 4
+
+[node name="Body" type="Label" parent="Layout/Margin/Content/BodySpace"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3

@@ -75,7 +75,7 @@ public sealed class SettingsControlsTabTests
 
         Tap(Key.Right);
         Tap(Key.Enter);
-        Tap(Key.F9);
+        Tap(Key.F10);
         AssertThat(Bindings.Of(GameActions.Bid).Count).IsEqual(2);
 
         Tap(Key.Enter);
@@ -156,7 +156,7 @@ public sealed class SettingsControlsTabTests
         AssertThat(Found()).IsEqual($"{GameActions.HeroFirstCombat.Name}, {GameActions.HeroSecondCombat.Name}");
 
         // One letter is a key, whoever has it by now.
-        Bindings.Set(GameActions.Bid, [Key.O]);
+        Bindings.Set(GameActions.Bid, [Key.O], takesFromOthers: true);
         Search("o");
         AssertThat(Found()).IsEqual(GameActions.Bid.Name);
 

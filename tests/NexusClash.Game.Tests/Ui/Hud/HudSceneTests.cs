@@ -40,13 +40,14 @@ public sealed class HudSceneTests
         }
 
         // "Hide all" leaves the last one, and the panels lie between what they cover and what covers them.
-        AssertThat(layers["./Panels"]).ContainsExactly("MarketPanel", "SmallMarketPanel", "RivalsPanel", "DealsPanel", "SchemesPanel", "ForecastsPanel", "EventsPanel", "GladesPanel", "WatchedSidePanel");
+        AssertThat(layers["./Panels"]).ContainsExactly("MarketPanel", "SmallMarketPanel", "RivalsPanel", "DealsPanel", "SchemesPanel", "ForecastsPanel", "EventsPanel", "GladesPanel", "WatchedSidePanel",
+            "StockFrame", "TradeFrame", "MoodFrame", "WeatherFrame", "PeoplesFrame", "StandstillsFrame", "EffectsList", "RuleStates", "ResearchFrame");
         AssertThat(layers["./ArenaHUDTop"]).ContainsExactly(
-            "ResearchScreen", "CursorMessage", "CursorHint", "NoticeLine", "TheftNotice", "BuyoutNotice", "NewsNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
+            "CursorMessage", "CursorHint", "NoticeLine", "TheftNotice", "BuyoutNotice", "NewsNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
         AssertThat(layers["./Urgent"]).ContainsExactly("HqAlertBanner", "NoticeList");
         AssertThat(layers["./ArenaHUD"]).ContainsExactly(
             "FlowView", "StandstillSigns", "StockpileBar", "SideLines", "InputMode", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
-            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "Ticker", "EffectsList", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "PeoplesPanel", "AssemblyCard");
+            "IdleFinder", "Ticker", "MatchTimer", "WeatherPanel");
     }
 
     [TestCase]
@@ -174,7 +175,7 @@ public sealed class HudSceneTests
             AssertThat(hud.PauseButton.IconRect!.Texture).IsEqual(UiIcons.Get(UiIcon.Pause));
             AssertThat(hud.ControlsButton.Text).IsEqual("?");
 
-            AssertThat(hud.StockpileBar.ShownGroups.Single())
+            AssertThat(hud.StockpileBar.ShownGoods)
                 .ContainsExactly(ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Ammo);
 
             List<DefinitionId> cards = new();

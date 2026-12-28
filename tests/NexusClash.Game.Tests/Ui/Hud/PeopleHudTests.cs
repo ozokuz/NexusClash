@@ -12,6 +12,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.World;
 using static GdUnit4.Assertions;
@@ -80,11 +81,10 @@ public sealed class PeopleHudTests
     }
 
     [TestCase]
-    public void AWalkoutOpensThePanelThatSaysWhyAndLetsThePlayerHaveTheWishBrought()
+    public void AWalkoutIsANoticeThatOpensThePanelWhereThePlayerHasTheWishBrought()
     {
         Begin(_elarans);
         AssertThat(_nav.Hud!.StockpileBar.MoodWord).IsNotEmpty();
-        AssertThat(_nav.Hud.Mood.Visible).IsFalse();
         MoodSigns signs = _nav.GetNode<MoodSigns>("MatchSystems/MoodSigns");
         signs.Refresh();
         AssertThat(signs.CountShown(isBest: false) + signs.CountShown(isBest: true)).IsEqual(0);
@@ -96,8 +96,12 @@ public sealed class PeopleHudTests
         MatchStaging.SetWeather(_match, WeatherPhase.Storm, 0.05f);
         _match.RunTicks(3);
 
+        _nav.Hud._Process(0.0);
+        _nav.Hud.Notices.Refresh();
+        AssertThat(_nav.Hud.Panels.IsOpen(HudPanelTable.Mood)).IsFalse();
+        _nav.Hud.Notices.Rows.Single(row => row.Notice!.Panel == HudPanelTable.Mood).Head.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(_nav.Hud.Panels.IsOpen(HudPanelTable.Mood)).IsTrue();
         _nav.Hud.Mood.Refresh();
-        AssertThat(_nav.Hud.Mood.Visible).IsTrue();
         AssertThat(_nav.Hud.Mood.CausesText).IsNotEmpty();
         AssertThat(_nav.Hud.Mood.WishText).IsNotEmpty();
         _nav.Hud.Mood.AnswerButton.InvokeClick();
@@ -109,9 +113,8 @@ public sealed class PeopleHudTests
     public void AModeWithoutPeopleSeesNothingOfMoods()
     {
         Begin(_clankers, "short_combat");
-        _nav.Hud!.Mood.Toggle();
-        AssertThat(_nav.Hud.StockpileBar.MoodWord).IsEmpty();
-        AssertThat(_nav.Hud.Mood.Visible).IsFalse();
+        AssertThat(_nav.Hud!.StockpileBar.MoodWord).IsEmpty();
+        AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.Mood)).IsFalse();
     }
 
     /// <summary>What Robots want is named in the words of their Faction, on the HQ and in the panel that says why they are slow.</summary>
@@ -124,7 +127,8 @@ public sealed class PeopleHudTests
         _match.RunTicks(TickRate.TicksPerSecond + 1);
         MatchConfig config = _match.Config;
 
-        _nav.Hud!.Mood.Toggle();
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.Mood);
+        _nav.Hud!.Mood.Refresh();
         AssertThat(_nav.Hud.StockpileBar.MoodWord).IsEqual(config.MoodOf(SideId.Cyan)!.Steps[1].DisplayName);
         AssertThat(_nav.Hud.Mood.CausesText).Contains("Maintenance Kit").NotContains("{").NotContains("eople");
 

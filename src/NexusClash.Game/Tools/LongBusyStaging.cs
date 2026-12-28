@@ -11,6 +11,7 @@ using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -28,15 +29,16 @@ internal static class LongBusyStaging
     public const string LargeShot = "hud_long_busy_150";
     public const string SpectatorShot = "hud_long_busy_spectator";
     public const string SideShot = "hud_long_busy_spectator_side";
+    public const string LargeSideShot = "hud_long_busy_spectator_150";
     public const string StartShot = "hud_long_start";
     public const string CombatStartShot = "hud_combat_start";
 
-    public static readonly string[] Shots = [StartShot, PlayerShot, PanelShot, StormShot, LargeShot, SpectatorShot, SideShot, CombatStartShot];
+    public static readonly string[] Shots = [StartShot, PlayerShot, PanelShot, StormShot, LargeShot, SpectatorShot, SideShot, LargeSideShot, CombatStartShot];
 
     private static readonly DefinitionId _planks = new("planks");
     private static readonly DefinitionId _bricks = new("bricks");
 
-    public static float UiScaleOf(string shotId) => shotId == LargeShot ? 1.5f : 1f;
+    public static float UiScaleOf(string shotId) => shotId is LargeShot or LargeSideShot ? 1.5f : 1f;
 
     public static void ChooseMatch(string shotId)
     {
@@ -47,7 +49,7 @@ internal static class LongBusyStaging
 
         SceneRoutes.EventSeed = 5;
         MatchSettings settings = LongCombinedStaging.SettingsFor(onMineralPlanet: false);
-        bool isWatched = shotId is SpectatorShot or SideShot;
+        bool isWatched = shotId is SpectatorShot or SideShot or LargeSideShot;
         LongCombinedStaging.Play(settings with
         {
             Format = MatchFormat.FreeForAllFour,
@@ -103,13 +105,12 @@ internal static class LongBusyStaging
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         nav.StormWeather?.Advance(6f);
-        nav.Hud!.Alarms.Refresh();
-        nav.Hud.Notices.Refresh();
+        nav.Hud!.Notices.Refresh();
         if (shotId == PanelShot)
         {
-            nav.Hud.Mood.Toggle();
+            nav.Hud.Panels.Open(HudPanelTable.Mood);
         }
-        else if (shotId == SideShot)
+        else if (shotId is SideShot or LargeSideShot)
         {
             nav.Hud.WatchedSide.Toggle(SideId.Cyan);
         }

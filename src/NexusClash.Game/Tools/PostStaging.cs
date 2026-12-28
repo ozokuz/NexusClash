@@ -64,7 +64,7 @@ internal static class PostStaging
     }
 
     /// <summary>Tells again what everybody heard while the HUD had no size yet.</summary>
-    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud!.Alarms.Refresh();
+    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud!.Notices.Refresh();
 
     private static Vector3 StageBeds(ArenaBuildResult arena, DefinitionId type, System.Func<float, float, Vector3> at)
     {

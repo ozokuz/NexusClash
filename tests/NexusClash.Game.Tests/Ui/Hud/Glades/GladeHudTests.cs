@@ -128,7 +128,6 @@ public sealed class GladeHudTests
         Play(1);
         _nav.Hud!.OfferCard.Refresh();
         AssertThat(_nav.Hud.OfferCard.GetsText).Contains(gift.ChoiceName).Contains(Card.Title);
-        AssertThat(_nav.Hud.OfferCard.GetGlobalRect().Intersects(Card.GetGlobalRect())).IsFalse();
         _nav.Hud.OfferCard.YesButton.InvokeClick();
         Play(1);
         AssertThat(gift.Bars.Single().Text).Contains($"with {SideNames.Of(SideId.Orange)}");

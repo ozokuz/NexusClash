@@ -500,6 +500,91 @@ def shapes_for(name: str) -> list[Shape]:
         for x, top in ((6.4, 5.0), (13.8, 1.6)):
             s.append(polygon(COLOR_WHITE, x, top, x + 4.8, 15.4, x - 4.8, 15.4))
             s.append(RoundRect(x - 1.0, 15.0, 2.0, 3.6, 0.4, COLOR_WHITE))
+    elif name == "stock":
+        # Three crates, one on two.
+        for x, y in ((2.0, 10.6), (10.4, 10.6), (6.2, 2.6)):
+            s.append(RoundRect(x, y, 7.6, 7.2, 0.8, COLOR_WHITE))
+    elif name == "trade":
+        # One arrow there and one back.
+        s.append(RoundRect(2.0, 5.2, 10.0, 2.4, 0.4, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 11.4, 2.4, 17.6, 6.4, 11.4, 10.4))
+        s.append(RoundRect(8.0, 12.4, 10.0, 2.4, 0.4, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 8.6, 9.6, 2.4, 13.6, 8.6, 17.6))
+    elif name == "mood":
+        # A heart.
+        s.append(Ellipse(6.4, 7.2, 4.3, 4.3, COLOR_WHITE))
+        s.append(Ellipse(13.6, 7.2, 4.3, 4.3, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 2.9, 9.7, 10.0, 5.4, 17.1, 9.7, 10.0, 17.8))
+    elif name == "research":
+        # A flask.
+        s.append(RoundRect(6.6, 1.8, 6.8, 2.0, 0.6, COLOR_WHITE))
+        s.append(RoundRect(8.0, 3.4, 4.0, 5.0, 0.2, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 8.0, 7.6, 12.0, 7.6, 17.2, 17.8, 2.8, 17.8))
+    elif name == "weather":
+        # A cloud with a bolt below it.
+        s.append(Ellipse(6.2, 7.6, 3.8, 3.4, COLOR_WHITE))
+        s.append(Ellipse(11.2, 5.8, 4.6, 4.2, COLOR_WHITE))
+        s.append(RoundRect(3.4, 7.0, 14.0, 4.2, 2.0, COLOR_WHITE))
+        s.append(
+            polygon(
+                COLOR_WHITE,
+                10.6,
+                11.8,
+                7.4,
+                15.6,
+                9.8,
+                15.6,
+                8.6,
+                18.8,
+                12.8,
+                14.4,
+                10.4,
+                14.4,
+                12.6,
+                11.8,
+            )
+        )
+    elif name == "peoples":
+        # A tent.
+        s.append(
+            polygon(
+                COLOR_WHITE, 10.0, 2.4, 18.4, 17.4, 12.8, 17.4, 10.0, 11.4, 7.2, 17.4, 1.6, 17.4
+            )
+        )
+    elif name == "standstills":
+        # A hand glass that has run out.
+        s.append(RoundRect(4.0, 1.8, 12.0, 2.2, 0.6, COLOR_WHITE))
+        s.append(
+            polygon(COLOR_WHITE, 5.4, 4.6, 14.6, 4.6, 10.9, 10.0, 14.6, 15.4, 5.4, 15.4, 9.1, 10.0)
+        )
+        s.append(RoundRect(4.0, 16.0, 12.0, 2.2, 0.6, COLOR_WHITE))
+    elif name == "effects":
+        # A house that something strikes.
+        s.append(polygon(COLOR_WHITE, 1.6, 10.8, 7.8, 5.2, 14.0, 10.8))
+        s.append(RoundRect(3.2, 10.6, 9.2, 7.2, 0.4, COLOR_WHITE))
+        s.append(
+            polygon(
+                COLOR_WHITE,
+                15.8,
+                1.4,
+                12.4,
+                6.4,
+                14.8,
+                6.4,
+                13.6,
+                10.2,
+                18.6,
+                4.8,
+                16.0,
+                4.8,
+                18.0,
+                1.4,
+            )
+        )
+    elif name == "rule_states":
+        # A banner.
+        s.append(RoundRect(3.6, 1.6, 2.0, 16.8, 0.6, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 6.4, 2.6, 17.4, 2.6, 14.2, 7.0, 17.4, 11.4, 6.4, 11.4))
     elif name == "star":
         add_star(s, 10.0, 10.6, 9.0, COLOR_WHITE)
     elif name == "eye":
@@ -558,6 +643,15 @@ ICON_NAMES: tuple[str, ...] = (
     "forecasts",
     "events",
     "glades",
+    "stock",
+    "trade",
+    "mood",
+    "research",
+    "weather",
+    "peoples",
+    "standstills",
+    "effects",
+    "rule_states",
     "star",
     "pin",
     "eye",

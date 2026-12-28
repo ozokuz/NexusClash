@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -74,15 +75,11 @@ internal static class MoodStaging
         return hq + (inward * new Vector3(5f, 0f, 4f));
     }
 
-    /// <summary>Opens the panel that says why, which a Walkout does by itself.</summary>
+    /// <summary>Opens the panel that says why.</summary>
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        if (shotId == ProudShot)
-        {
-            nav.Hud!.Mood.Toggle();
-        }
-
-        nav.Hud!.Alarms.Refresh();
+        nav.Hud!.Panels.Open(HudPanelTable.Mood);
+        nav.Hud.Notices.Refresh();
     }
 
     private static void RunCycle(MatchController match)

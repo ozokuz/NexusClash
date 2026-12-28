@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -13,31 +14,30 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.RuleStates;
 
 /// <summary>
-/// The Rule states on the HUD, authored in rule_states.tscn: a panel for the player's own Side, one for what
-/// the player knows of the others (every Side for a Spectator), and the choices of a state that asks for one.
+/// The Rule states on the HUD, authored in rule_states.tscn as a panel: those of the player's own Side, and below them what the player knows of the others (every Side for a Spectator).
 /// It knows no rule by name: what to show comes with the <see cref="MatchView"/>, the words and icons from each
 /// Faction's <see cref="RuleDefinition"/>.
 /// </summary>
 public sealed partial class RuleStatesView : Node
 {
-    [Export] private Control _ownPanel = null!;
     [Export] private Container _ownList = null!;
-    [Export] private Control _othersPanel = null!;
-    [Export] private GridContainer _othersList = null!;
-    [Export] private Control _choicePanel = null!;
-    [Export] private Label _choiceTitle = null!;
-    [Export] private Container _choiceList = null!;
+
+    /// <summary>What parts the own Side's from the others'.</summary>
+    [Export] private Control _line = null!;
+    [Export] private Container _othersList = null!;
     [Export] private PackedScene _entryScene = null!;
-    [Export] private PackedScene _choiceScene = null!;
 
     private readonly List<RuleStateEntry> _own = [];
     private readonly List<RuleStateEntry> _others = [];
-    private readonly List<RuleChoiceButton> _choices = [];
+    private RuleChoicesPanel? _choices;
     private MatchController? _match;
     private MatchView? _shown;
 
     // Whose choices are open: the state's rule and status.
     private (DefinitionId Rule, DefinitionId Status)? _open;
+
+    /// <summary>The own states that ask for a choice, by rule and status.</summary>
+    private (DefinitionId Rule, DefinitionId Status)[] _asking = [];
 
     /// <summary>The own Side's states, in order.</summary>
     public IReadOnlyList<RuleStateEntry> Own => _own;
@@ -45,20 +45,27 @@ public sealed partial class RuleStatesView : Node
     /// <summary>The other Sides' states, Side by Side in Seat order.</summary>
     public IReadOnlyList<RuleStateEntry> Others => _others;
 
-    /// <summary>The choices on offer in the open panel; empty while it is closed.</summary>
-    public IReadOnlyList<RuleChoiceButton> Choices => _choicePanel.Visible ? _choices : [];
+    /// <summary>The choices on offer beside the panel; empty while they are closed.</summary>
+    public IReadOnlyList<RuleChoiceButton> Choices => _choices?.Choices ?? [];
 
-    public Control OwnPanel => _ownPanel;
-    public Control OthersPanel => _othersPanel;
-    public Control ChoicePanel => _choicePanel;
+    /// <summary>Whether any Side has a state now.</summary>
+    public bool HasStates => _own.Count + _others.Count > 0;
 
-    /// <summary>How many of the other Sides' states stand side by side.</summary>
-    public int OthersColumns { get => _othersList.Columns; set => _othersList.Columns = value; }
+    /// <summary>Raised when a state of the player's asks for a choice that it didn't before.</summary>
+    public event Action? ChoiceOffered;
 
-    /// <summary>How high the others' panel is with its states below each other; 0 while it is hidden.</summary>
-    public float OthersHeightInOneColumn => !_othersPanel.Visible ? 0f
-        : _othersPanel.GetCombinedMinimumSize().Y - _othersList.GetCombinedMinimumSize().Y
-            + _others.Sum(entry => entry.GetCombinedMinimumSize().Y) + ((_others.Count - 1) * _othersList.GetThemeConstant("v_separation"));
+    /// <summary>Has <paramref name="choices"/> show what the player may choose.</summary>
+    public void ShowChoicesIn(RuleChoicesPanel choices)
+    {
+        _choices = choices;
+        choices.Chosen += Choose;
+    }
+
+    public void CloseChoices()
+    {
+        _open = null;
+        _choices?.Close();
+    }
 
     /// <summary>Shows the states in <paramref name="match"/>'s views from now on.</summary>
     public void Bind(MatchController? match)
@@ -92,9 +99,17 @@ public sealed partial class RuleStatesView : Node
 
         ShowStates(match, own, _own, _ownList, isOwn: true);
         ShowStates(match, others, _others, _othersList, isOwn: false);
-        UiKit.SetActive(_ownPanel, own.Count > 0);
-        UiKit.SetActive(_othersPanel, others.Count > 0);
+        UiKit.SetActive(_ownList, own.Count > 0);
+        UiKit.SetActive(_othersList, others.Count > 0);
+        UiKit.SetActive(_line, own.Count > 0 && others.Count > 0);
         ShowChoices(match, own);
+        (DefinitionId, DefinitionId)[] asking = [.. own.Where(entry => entry.State.CanChoose).Select(entry => (entry.State.Rule, entry.State.Status))];
+        bool isNew = asking.Except(_asking).Any();
+        _asking = asking;
+        if (isNew)
+        {
+            ChoiceOffered?.Invoke();
+        }
     }
 
     private void ShowStates(MatchController? match, List<(SideId Side, RuleStateView State)> states, List<RuleStateEntry> entries, Container list, bool isOwn)
@@ -136,45 +151,17 @@ public sealed partial class RuleStatesView : Node
         Refresh();
     }
 
-    /// <summary>Shows the choices of the open state, or closes the panel when it no longer offers any.</summary>
+    /// <summary>Shows the choices of the open state, or closes them when it no longer offers any.</summary>
     private void ShowChoices(MatchController? match, List<(SideId Side, RuleStateView State)> own)
     {
         (SideId side, RuleStateView? state) = own.Find(entry => (entry.State.Rule, entry.State.Status) == _open && entry.State.CanChoose);
         if (match == null || state is not { Choices.Count: > 0 })
         {
-            _open = null;
-            UiKit.SetActive(_choicePanel, false);
+            CloseChoices();
             return;
         }
 
-        RuleDefinition? rule = match.Config?.GetRule(side, state.Rule);
-        UiKit.SetText(_choiceTitle, rule?.StatusOf(state.Status)?.ChoicePrompt);
-        if (!_choices.Select(choice => choice.Choice).SequenceEqual(state.Choices))
-        {
-            MakeChoices(state, rule);
-        }
-
-        UiKit.SetActive(_choicePanel, true);
-    }
-
-    private void MakeChoices(RuleStateView state, RuleDefinition? rule)
-    {
-        foreach (RuleChoiceButton old in _choices)
-        {
-            _choiceList.RemoveChild(old.Button);
-            old.Button.QueueFree();
-        }
-
-        _choices.Clear();
-        foreach (DefinitionId choice in state.Choices)
-        {
-            UiButton button = _choiceScene.Instantiate<UiButton>();
-            _choiceList.AddChild(button);
-            RuleChoiceButton view = button.GetNode<RuleChoiceButton>("%RuleChoiceLogic");
-            view.ShowChoice(choice, rule?.SubjectOf(choice));
-            button.Pressed += () => Choose(choice);
-            _choices.Add(view);
-        }
+        _choices?.Show(state, match.Config?.GetRule(side, state.Rule));
     }
 
     private void Choose(DefinitionId choice)
@@ -184,7 +171,6 @@ public sealed partial class RuleStatesView : Node
             return;
         }
 
-        _open = null;
-        UiKit.SetActive(_choicePanel, false);
+        CloseChoices();
     }
 }

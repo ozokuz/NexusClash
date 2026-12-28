@@ -40,7 +40,6 @@ public sealed partial class ArenaHudController
     public void BindSpectating(MatchController match)
     {
         _stockpileBar.Panel.Visible = false;
-        _power.Bind(null, null);
         _buildBar.Panel.Visible = false;
         UseLayoutOf(match);
         _sideLines.Bind(match);

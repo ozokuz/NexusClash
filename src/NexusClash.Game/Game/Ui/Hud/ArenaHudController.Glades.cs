@@ -26,7 +26,7 @@ public sealed partial class ArenaHudController
 
     public GladeCard GladeCard => _gladeCard;
 
-    private void MakeRoomForGlades() => _gladeCard.LookAsked += LookAt;
+    private void ListenForGlades() => _gladeCard.LookAsked += LookAt;
 
     private void BindGlades(MatchController? match)
     {

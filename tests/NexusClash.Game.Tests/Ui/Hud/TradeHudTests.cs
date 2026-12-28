@@ -14,6 +14,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Reasons;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Trade;
@@ -73,19 +74,21 @@ public sealed class TradeHudTests
         AssertThat(Mine.Open).IsEmpty();
         AssertThat(Mine.Partners.Single().IsMuted).IsTrue();
 
-        _nav.Hud.TradeButton.InvokeClick();
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade);
+        _nav.Hud.Trade.Refresh();
         _nav.Hud.Trade.MuteButton.InvokeClick();
         _match.RunTicks(1);
         AssertThat(Mine.Partners.Single().IsMuted).IsFalse();
     }
 
     [TestCase]
-    public void ThePlayerMakesAnOfferInThePanelWhichMakesRoomForASelection()
+    public void ThePlayerMakesAnOfferInThePanelAndTakesItBack()
     {
         Begin("long_combined");
         TradeStaging.StageNeighbours(_match);
         TradePanel panel = _nav.Hud!.Trade;
-        _nav.Hud.TradeButton.InvokeClick();
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade);
+        _nav.Hud.Trade.Refresh();
         AssertThat(panel.Visible).IsTrue();
         AssertThat(panel.OfferButton.Interactable).IsFalse();
 
@@ -100,10 +103,6 @@ public sealed class TradeHudTests
         panel.Rows.Single().Button.InvokeClick();
         _match.RunTicks(1);
         AssertThat(Mine.Open).IsEmpty();
-
-        _nav.PlayerInput.Selection.SelectSingleBuilding(_match.PlayerHq!);
-        _nav.Hud._Process(0.0);
-        AssertThat(panel.IsOpen).IsFalse();
     }
 
     [TestCase]
@@ -112,7 +111,8 @@ public sealed class TradeHudTests
         Begin("long_combined");
         (EntityId post, _) = TradeStaging.StageNeighbours(_match);
         TradePanel panel = _nav.Hud!.Trade;
-        _nav.Hud.TradeButton.InvokeClick();
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade);
+        _nav.Hud.Trade.Refresh();
         AssertThat(panel.PromiseButton.Visible).IsFalse();
         _match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("standing_contracts"));
         _match.RunTicks(1);
@@ -136,8 +136,7 @@ public sealed class TradeHudTests
     public void AModeWithoutOffersHasNoTradeButton()
     {
         Begin("short_combat");
-        _nav.Hud!._Process(0.0);
-        AssertThat(_nav.Hud.TradeButton.Visible).IsFalse();
+        AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade)).IsFalse();
     }
 
     /// <summary>What the player's part of a deal is waited for turns up among the alarms, and a click shows the deal.</summary>
@@ -157,9 +156,10 @@ public sealed class TradeHudTests
         AssertThat(alarms.Rows.Any(row => row.Text.Contains("deal"))).IsFalse();
 
         _match.RunTicks(_match.Config.Offers!.PatienceSeconds / 2 * TickRate.TicksPerSecond);
+        _nav.Hud._Process(0.0);
         alarms.Refresh();
         alarms.Rows.Single(row => row.Text.Contains("deal")).InvokeClick();
-        AssertThat(_nav.Hud.Trade.IsOpen).IsTrue();
+        AssertThat(_nav.Hud.Panels.IsOpen(HudPanelTable.Trade)).IsTrue();
     }
 
     /// <summary>A Spectator reads what each Side has going, and can neither offer nor end anything.</summary>
@@ -177,7 +177,8 @@ public sealed class TradeHudTests
         _nav.Hud!._Process(0.0);
 
         TradePanel panel = _nav.Hud.Trade;
-        _nav.Hud.TradeButton.InvokeClick();
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade);
+        _nav.Hud.Trade.Refresh();
         AssertThat(panel.Visible).IsTrue();
         AssertThat(panel.OfferButton.IsVisibleInTree()).IsFalse();
         AssertThat(panel.Rows).IsEmpty();

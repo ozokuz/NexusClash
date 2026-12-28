@@ -49,7 +49,8 @@ public sealed class AirHudTests
         AirBar bar = _nav.Hud.SelectionView!.AirBar;
         AssertThat(bar.LeftText).Contains("0:0");
         AssertThat(bar.TroubleText).IsNotEmpty();
-        AssertThat(_nav.Hud.TheftNotice.IsVisible).IsTrue();
+        _nav.Hud.Notices.Refresh();
+        AssertThat(_nav.Hud.Notices.Rows.Single(row => row.Notice!.IsUrgent).Notice!.Place).IsNotNull();
 
         bar.GoOnButton.InvokeClick();
         _match.RunTicks(1);

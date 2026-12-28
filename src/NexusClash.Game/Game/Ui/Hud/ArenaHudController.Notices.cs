@@ -8,43 +8,23 @@ using NexusClash.Ui.Hud.Panels;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>The notices in the HUD: under the clock at the right edge, where everything else keeps clear of the room that they may take. A click opens the panel at the matter, whose button is marked until then.</summary>
+/// <summary>The notices in the HUD: under the clock at the right edge, where everything else keeps clear of the room that they may take. A click opens the panel at the matter, whose button is marked until then, or goes to its place on the Map.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private NoticeList _notices = null!;
 
-    /// <summary>The panels that no notice belongs to.</summary>
-    private static readonly HudPanelDefinition[] _withoutNotices = [HudPanelTable.Market, HudPanelTable.SmallMarket, HudPanelTable.WatchedSide];
-
     private readonly HashSet<HudPanelDefinition> _unread = [];
-
-    /// <summary>Where the notices stand below the clock.</summary>
-    private float _noticesTop;
 
     public NoticeList Notices => _notices;
 
     /// <summary>Where what stands at the right edge below the clock begins.</summary>
     private float BelowNotices => (_notices.Visible ? _notices : _matchTimer).GetGlobalRect().End.Y + PanelGap;
 
-    private void MakeRoomForNotices()
+    private void ListenForNotices()
     {
         _notices.Picked += OpenMatter;
         _notices.Changed += MarkUnread;
         _panels.LayoutChanged += MarkUnread;
-        _noticesTop = _notices.OffsetTop;
-        _stockpileBar.Panel.ItemRectChanged += PlaceNotices;
-        _stockpileBar.Panel.VisibilityChanged += PlaceNotices;
-        PlaceNotices();
-    }
-
-    /// <summary>Under the clock, or below the Stockpile bar where its many Goods in Long Combined reach as far as the lines.</summary>
-    private void PlaceNotices()
-    {
-        float height = _notices.Size.Y;
-        float left = _notices.GetGlobalRect().Position.X;
-        Control bar = _stockpileBar.Panel;
-        _notices.OffsetTop = bar.Visible && bar.GetGlobalRect().End.X + PanelGap > left ? Mathf.Max(_noticesTop, bar.GetGlobalRect().End.Y + PanelGap) : _noticesTop;
-        _notices.OffsetBottom = _notices.OffsetTop + height;
     }
 
     private void BindNotices(MatchController? match)
@@ -56,8 +36,8 @@ public sealed partial class ArenaHudController
     /// <summary>A mode where nothing comes and goes keeps the room for other things. The research screen takes the whole window, so only what is urgent is over it.</summary>
     private void RefreshNotices()
     {
-        _notices.Visible = HudPanelTable.All.Except(_withoutNotices).Any(panel => _panels[panel].IsAvailable) || _trade.Offers != null;
-        _notices.ShowUrgentOnly(_panels.IsAllHidden || _research.Visible);
+        _notices.Visible = HudPanelTable.All.Any(panel => !panel.IsQuiet && _panels[panel].IsAvailable);
+        _notices.ShowUrgentOnly(_panels.IsAllHidden || _research.IsOpen);
     }
 
     /// <summary>Marks the button of a panel once something in it is new, and takes the mark away once nothing is, whichever way it was read.</summary>
@@ -86,6 +66,15 @@ public sealed partial class ArenaHudController
             _panels.SetAllHidden(false);
         }
 
+        _panels.Close(HudPanelTable.Research);
+        if (notice.Place is Vector3 place)
+        {
+            LookAtBuilding(place, notice.Building);
+            _notices.Board.Read(notice);
+            MarkUnread();
+            return;
+        }
+
         if (!notice.Glade.IsNone)
         {
             _boundInput?.PickGlade(notice.Glade);
@@ -96,13 +85,14 @@ public sealed partial class ArenaHudController
             _deals.AuctionBar.ShowPatent(patent);
         }
 
+        if (notice.Partner is { } partner)
+        {
+            _trade.Pick(partner);
+        }
+
         if (notice.Panel is HudPanelDefinition panel)
         {
             _panels.Open(panel);
-        }
-        else if (notice.Partner is { } partner)
-        {
-            _trade.OpenFor(partner);
         }
 
         if (notice.Panel == HudPanelTable.Events)

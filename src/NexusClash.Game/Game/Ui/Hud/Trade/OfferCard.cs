@@ -17,7 +17,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Trade;
 
 /// <summary>
-/// The offer somebody makes the player, authored in offer_card.tscn: this for that, who drives, who bears a loss, how long it waits, and yes or no. It shows the oldest one; the next comes
+/// The offer somebody makes the player, authored in offer_card.tscn, at the top of the panel for trade: this for that, who drives, who bears a loss, how long it waits, and yes or no. It shows the oldest one; the next comes
 /// when that is answered. An offer that no Side made is an event's (#134), and has nobody to mute.
 /// </summary>
 public sealed partial class OfferCard : PanelContainer
@@ -51,7 +51,7 @@ public sealed partial class OfferCard : PanelContainer
     public override void _Ready() => UiKit.AddTooltip(_muteButton, () => new TooltipContent
     {
         Title = _muteButton.Text,
-        Body = "This offer goes away, and it can't make you another. The trade panel lets it speak again.",
+        Body = "This offer goes away, and it can't make you another. Below you can let it speak again.",
     });
 
     public override void _ExitTree() => Bind(null);

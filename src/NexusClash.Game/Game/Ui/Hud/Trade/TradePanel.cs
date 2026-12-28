@@ -20,7 +20,7 @@ namespace NexusClash.Ui.Hud.Trade;
 
 /// <summary>
 /// Where the player makes offers, authored in trade_panel.tscn: the other Sides, what is known of the picked one and whether its offers are heard, an offer to put together, and below it all
-/// that is open or runs. A Spectator picks a Side instead, and reads what it has going. It stands where the selection panel does, so one closes the other.
+/// that is open or runs. A Spectator picks a Side instead, and reads what it has going. It is the content of a panel, below the offer to the player and the vote.
 /// </summary>
 public sealed partial class TradePanel : PanelContainer
 {
@@ -54,13 +54,8 @@ public sealed partial class TradePanel : PanelContainer
     private int _times = 1;
     private bool _isPromise;
     private bool _isAtPort;
-    private bool _isOpen;
     private SideId[] _tabs = [];
 
-    /// <summary>Raised when the player opens it.</summary>
-    public event Action? Opened;
-
-    public bool IsOpen => _isOpen;
     public TradeItemRow Gives => _gives;
     public TradeItemRow Asks => _asks;
     public UiButton OfferButton => _offerButton;
@@ -114,43 +109,30 @@ public sealed partial class TradePanel : PanelContainer
 
     public void Bind(MatchController? match)
     {
-        (_match, _partner, _isOpen, _times, _isPromise, _isAtPort) = (match, null, false, 1, false, false);
+        (_match, _partner, _times, _isPromise, _isAtPort) = (match, null, 1, false, false);
         Refresh();
     }
 
-    public override void _Process(double delta) => Refresh();
-
-    public void Toggle()
+    public override void _Process(double delta)
     {
-        _isOpen = !_isOpen;
-        Refresh();
-        if (_isOpen)
+        if (GetParent<Control>().IsVisibleInTree())
         {
-            Opened?.Invoke();
+            Refresh();
         }
     }
 
-    public void Close()
-    {
-        _isOpen = false;
-        Refresh();
-    }
-
-    /// <summary>Opens it with <paramref name="partner"/> picked.</summary>
-    public void OpenFor(SideId partner)
+    /// <summary>Picks <paramref name="partner"/> to trade with.</summary>
+    public void Pick(SideId partner)
     {
         _partner = partner;
-        if (!_isOpen)
-        {
-            Toggle();
-        }
+        Refresh();
     }
 
     /// <summary>Shows what the last view says.</summary>
     public void Refresh()
     {
         OffersView? offers = Offers;
-        bool isShown = _isOpen && offers is { Partners.Count: > 0 };
+        bool isShown = offers is { Partners.Count: > 0 };
         UiKit.SetActive(this, isShown);
         if (!isShown || _match!.Config.Offers is not OffersDefinition rules)
         {
@@ -178,7 +160,6 @@ public sealed partial class TradePanel : PanelContainer
         ShowRows(offers!, Side ?? watched!.Value, isReadOnly: watched != null);
         float frame = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
         _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Clamp(_content.GetCombinedMinimumSize().Y, watched == null ? LeastHeight : 0f, Mathf.Max(LeastHeight, Room - frame)));
-        Size = Size with { Y = 0f };
     }
 
     private void ShowMaker(OffersView offers, OffersDefinition rules)
@@ -271,9 +252,6 @@ public sealed partial class TradePanel : PanelContainer
         }
     }
 
-    /// <summary>Connected in trade_panel.tscn.</summary>
-    public void OnClosePressed() => Close();
-
     /// <summary>What is put together. Places and help are given once and a promise is for one time, so then the count doesn't matter.</summary>
     private OfferTerms Terms(SideId to)
     {
@@ -303,7 +281,7 @@ public sealed partial class TradePanel : PanelContainer
             UiButton added = _partnerScene.Instantiate<UiButton>();
             int index = _partners.Count;
             _partnersRoot.AddChild(added);
-            added.Pressed += () => Pick(index);
+            added.Pressed += () => PickTab(index);
             _partners.Add(added);
         }
 
@@ -321,7 +299,7 @@ public sealed partial class TradePanel : PanelContainer
         }
     }
 
-    private void Pick(int index)
+    private void PickTab(int index)
     {
         _partner = index < _tabs.Length ? _tabs[index] : _partner;
         Refresh();

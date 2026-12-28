@@ -9,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -64,7 +65,7 @@ internal static class PeoplesStaging
         if (shotId.StartsWith(PanelPrefix, StringComparison.Ordinal))
         {
             MatchView view = nav.MatchController.LastView!;
-            nav.Hud!.Peoples.Toggle();
+            nav.Hud!.Panels.Open(HudPanelTable.Peoples);
             nav.Hud.Peoples.Open(Enumerable.Range(0, view.Peoples.Count).First(i => view.Peoples[i].People == PeopleOf(shotId)));
         }
     }

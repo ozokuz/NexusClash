@@ -8,7 +8,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// What the player's Side makes, uses and stores of power, authored in power_panel.tscn: three columns below the Idle finder. It polls the
+/// What the player's Side makes, uses and stores of power, authored in power_panel.tscn: three columns at the top of the panel of the stock. It polls the
 /// <see cref="MatchView"/> each frame, and shows only in a Match mode with power.
 /// </summary>
 public sealed partial class PowerPanel : PanelContainer
@@ -26,6 +26,9 @@ public sealed partial class PowerPanel : PanelContainer
 
     /// <summary>The name of the kind of Storm that burns networks out; null where none does.</summary>
     private string? _surge;
+
+    /// <summary>Whether this match has power.</summary>
+    public bool HasPower => Visible;
 
     /// <summary>The main switch; hidden in a world whose Storms harm no power network.</summary>
     public UiButton SwitchButton => _switch;

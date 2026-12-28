@@ -65,8 +65,9 @@ public sealed class LongEventHudTests
         AssertThat(card.Visible).IsTrue();
         AssertThat(card.Title).Contains(_nav.Hud.EventCard.Title);
         AssertThat(card.MuteButton.Visible).IsFalse();
-        _nav.Hud.Panels.Open(HudPanelTable.Events);
-        AssertThat(card.GetGlobalRect().Intersects(_nav.Hud.EventCard.GetGlobalRect())).IsFalse();
+        _nav.Hud.Notices.Refresh();
+        AssertThat(_nav.Hud.Notices.Rows.Any(row => row.Notice!.Panel == HudPanelTable.Trade)).IsTrue();
+        AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade)).IsTrue();
 
         card.YesButton.InvokeClick();
         _match.RunTicks(1);
@@ -129,7 +130,8 @@ public sealed class LongEventHudTests
     public void ThePlayerPaysAnotherSideForItsHelp()
     {
         TradePanel panel = _nav.Hud!.Trade;
-        _nav.Hud.TradeButton.InvokeClick();
+        UiTestHelper.OpenPanel(_nav, HudPanelTable.Trade);
+        panel.Refresh();
         panel.Gives.Choose(new DefinitionId("planks"), 20);
         panel.Asks.ChooseHelp();
         AssertThat(panel.OfferButton.Interactable).IsTrue();

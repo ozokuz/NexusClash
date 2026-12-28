@@ -97,7 +97,6 @@ public static class GameActions
     public static readonly GameAction MarketKeyboard = Press("market_keyboard", "Trade by keyboard / stop", Market, InputContext.Market, Key.F4);
     public static readonly GameAction Bid = Press("bid", "Bid at the auction", Market, InputContext.Match, Key.G);
 
-    public static readonly GameAction ToggleResearch = Press("toggle_research", "Open / close the tree", Research, InputContext.Always, Key.K);
     public static readonly GameAction QueueTechnology = Press("research_queue", "Put it in the queue, or take it out", Research, InputContext.Research, Key.Space);
     public static readonly GameAction NextHall = Press("research_next_hall", "Next Study Hall", Research, InputContext.Research, Key.H);
     public static readonly GameAction NextResearchSide = Press("research_next_side", "Research of the next Side", Research, InputContext.Research, Key.Tab);
@@ -110,6 +109,17 @@ public static class GameActions
     public static readonly GameAction ToggleForecasts = Press("toggle_forecasts", "Forecasts", Panels, InputContext.Match, Key.Y);
     public static readonly GameAction ToggleEvents = Press("toggle_events", "Events", Panels, InputContext.Match, Key.N);
     public static readonly GameAction ToggleGlades = Press("toggle_glades", "Glades", Panels, InputContext.Match, Key.L);
+    public static readonly GameAction ToggleTrade = Press("toggle_trade", "Trade and votes", Panels, InputContext.Match, Key.O);
+    public static readonly GameAction ToggleEffects = Press("toggle_effects", "Effects on your buildings", Panels, InputContext.Match, Key.U);
+    public static readonly GameAction ToggleMood = Press("toggle_mood", "Mood", Panels, InputContext.Match, Key.I);
+
+    /// <summary>It is heard on the research screen too, which it closes.</summary>
+    public static readonly GameAction ToggleResearch = Press("toggle_research", "Research", Panels, InputContext.Always, Key.K);
+    public static readonly GameAction ToggleStock = Press("toggle_stock", "Stock and power", Panels, InputContext.Match, Key.F5);
+    public static readonly GameAction ToggleWeather = Press("toggle_weather", "Weather", Panels, InputContext.Match, Key.F6);
+    public static readonly GameAction TogglePeoples = Press("toggle_peoples", "Peoples", Panels, InputContext.Match, Key.F7);
+    public static readonly GameAction ToggleStandstills = Press("toggle_standstills", "What stands still", Panels, InputContext.Match, Key.F8);
+    public static readonly GameAction ToggleRuleStates = Press("toggle_rule_states", "Faction rules", Panels, InputContext.Match, Key.F9);
 
     /// <summary>Everything but urgent warnings, until it is pressed again.</summary>
     public static readonly GameAction HideAll = Press("hide_all", "Hide all, and bring it back", Panels, InputContext.Match, Key.F2);
