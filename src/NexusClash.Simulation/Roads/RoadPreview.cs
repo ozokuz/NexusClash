@@ -40,7 +40,7 @@ public static class RoadPreview
         FactionRecord faction = definitions.GetFaction(own.Faction);
         byte[] codes = roads.WithPlansOf(side);
         IEnumerable<NavFootprint> solids = view.Buildings.Where(building => !Match.IsRoof(definitions.GetBuilding(building.Definition))).Select(building => new NavFootprint(building.Position, building.Footprint, PassWidth: definitions.GetBuilding(building.Definition).Gate?.PassWidth ?? 0f))
-            .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)))
+            .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted && deposit.Fill == null).Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)))
             .Concat(RoadGround.ObstaclesOf(settings.Map));
         VisibilityState least = faction.Roads is { LaysAtOnce: true } ? VisibilityState.Visible : VisibilityState.Explored;
         var grid = BuildGrid.For(settings);

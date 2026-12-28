@@ -322,6 +322,9 @@ public enum UnitActivityKind
     /// <summary>On its way to an enemy Cart it is to take, or holding it up.</summary>
     TakingCart = 228,
 
+    /// <summary>It clears away a piece of a fill, or is on its way to one.</summary>
+    Clearing = 175,
+
     /// <summary>It drives a Cart home that it took.</summary>
     DrivingTakenCart = 229,
 }

@@ -60,7 +60,7 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> puts down what it does and goes the way it found to <paramref name="at"/>. One without a job comes back to where it stands now.</summary>
     private void SetOffFor(UnitState unit, NeedKind need, EntityId at, Vector3 point, Vector3[]? path)
     {
-        bool hasWork = unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id);
+        bool hasWork = unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id) || HasClearErrand(unit.Id);
         PutWorkDown(unit);
         unit.NeedTrip = new NeedTrip(at, need) { Back = hasWork ? null : unit.Position };
         WalkPlanned(unit, point, path);
@@ -114,7 +114,7 @@ public sealed partial class Match
     private bool CanLeaveWork(UnitState unit) =>
         unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Hurt: null or { Bed.IsNone: true }, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
         && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsAwayForItself(unit) && !IsRacing(unit.Id) && !IsAtMapEvent(unit.Id) && !IsAtGlade(unit.Id) && WheelOf(unit.Id).IsNone
-        && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
+        && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id) || HasClearErrand(unit.Id));
 
     /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
     private bool WaitsWithCart(UnitState unit) =>

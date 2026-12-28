@@ -969,6 +969,9 @@ public enum OrderRejection : ushort
     /// <summary>Nobody from outside comes for a while, so no people gives anything.</summary>
     PeopleGiveNothing = 845,
 
+    /// <summary>The Side knows of nothing there that Workers could clear away.</summary>
+    NothingToClear = 846,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 

@@ -58,6 +58,11 @@ public static partial class Observer
             return atStake;
         }
 
+        if (match.ClearErrandOf(unit.Id) is ClearErrand clear)
+        {
+            return new RoutePoint(MatchOrderKind.Clear, match.PieceClearedBy(unit.Id)?.Position ?? (clear.Target.IsNone ? clear.Area.Center : unit.Position));
+        }
+
         if (match.Roads is RoadNetwork roads && match.RoadWorkOf(unit.Id) is int cell)
         {
             return new RoutePoint(MatchOrderKind.WorkOnRoads, roads.CenterOf(cell));

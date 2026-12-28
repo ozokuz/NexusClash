@@ -62,6 +62,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How many Workers each Side starts with; 0 to leave that to its Faction.</summary>
     [Export] public int OpeningWorkers { get; set; }
 
+    /// <summary>How long the Goods of a cleared tree or rock lie on the ground that nobody had a hand free for; 0 when they are lost.</summary>
+    [Export] public float ClearedGoodsSeconds { get; set; }
+
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
 
@@ -136,6 +139,7 @@ public sealed partial class MatchModeDefinition : Resource
         Weather = Weather?.ToRecord(),
         Offers = Offers?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
+        ClearedGoodsSeconds = ClearedGoodsSeconds,
         Workshops = Workshops?.ToRecord(),
         People = People?.ToRecord(),
         Batteries = Batteries?.ToRecord(),

@@ -74,7 +74,7 @@ public sealed partial class Match
 
         VisibilityState least = LaysAtOnce(side, kind) ? VisibilityState.Visible : VisibilityState.Explored;
         RoadGround ground = new(
-            BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side).Concat(RoadGround.ObstaclesOf(Map)), codes,
+            BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side, withPieces: false).Concat(RoadGround.ObstaclesOf(Map)), codes,
             cell => !Fog.Enabled || Fog.TeamOf(side).Cells[cell] >= least);
         return ground.Draft(kind, cells);
     }
@@ -121,7 +121,10 @@ public sealed partial class Match
 
         // A road over Rail-bed that lies there or is planned only adds the crossing to it.
         List<int> bought = [.. laid.Where(cell => RoadOrPlanAt(roads, side, cell.Cell).Kind != cell.Becomes.Kind).Select(cell => cell.Cell)];
-        bool atOnce = LaysAtOnce(side, kind);
+        bool laysAtOnce = LaysAtOnce(side, kind);
+        // What stands on pieces of a fill is planned by everybody, and laid once somebody has cleared it.
+        HashSet<int> uncleared = [.. laid.Select(cell => cell.Cell).Where(cell => PiecesOn(CellGround(roads, cell)).Count > 0)];
+        bool atOnce = laysAtOnce && uncleared.Count == 0;
         if (!TryPayRoad(roads, side, kind, laid, bought.Count, atOnce, out int payment, out int crossingPayment, out OrderRejection unpaid))
         {
             return unpaid;
@@ -139,7 +142,15 @@ public sealed partial class Match
             else if (!atOnce)
             {
                 int paidBy = bought.Contains(cell.Cell) ? payment : roads.PlansOf(side).GetValueOrDefault(cell.Cell).Payment;
-                roads.SetPlan(side, cell.Cell, new RoadPlan(cell.Becomes, paidBy, cell.Becomes.IsCrossing ? crossingPayment : 0, 0f));
+                RoadPlan plan = new(cell.Becomes, paidBy, cell.Becomes.IsCrossing ? crossingPayment : 0, 0f);
+                if (laysAtOnce && !uncleared.Contains(cell.Cell) && IsRoadGroundFree(roads, cell.Cell))
+                {
+                    FinishRoad(roads, side, cell.Cell, plan);
+                }
+                else
+                {
+                    roads.SetPlan(side, cell.Cell, plan);
+                }
             }
         }
 
@@ -220,6 +231,11 @@ public sealed partial class Match
             return;
         }
 
+        if (TickRoadClearing(roads, unit, job))
+        {
+            return;
+        }
+
         NavFootprint ground = CellGround(roads, job.Cell);
         if (!IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), InteractionReachOf(unit)))
         {
@@ -228,7 +244,7 @@ public sealed partial class Match
                 unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
                 if (!unit.Mover.TryMoveTo(this, ground.Center, roads.Rules.StandReach, 1f))
                 {
-                    EndRoadJob(roads, unit);
+                    GoOnAlongTheRim(roads, unit, job.Cell);
                 }
             }
 
@@ -236,7 +252,7 @@ public sealed partial class Match
         }
 
         unit.Mover.Stop(this);
-        float seconds = plan.IsTearUp ? roads.Rules.TearUpSeconds : roads.Rules.Of(plan.Becomes.Kind).DigSeconds;
+        float seconds = plan.IsTearUp ? roads.Rules.TearUpSeconds : LaysAtOnce(unit.Side, plan.Becomes.Kind) ? 0f : roads.Rules.Of(plan.Becomes.Kind).DigSeconds;
         plan = plan with { WorkDone = plan.WorkDone + (TickRate.TickSeconds * WorkerSpeedOf(unit)) };
         if (plan.WorkDone < seconds)
         {
@@ -249,14 +265,18 @@ public sealed partial class Match
             NoteRoadCut(roads, job.Cell, unit.Side);
         }
 
-        roads.FinishPlan(unit.Side, job.Cell, plan);
-        roads.Set(job.Cell, plan.Becomes);
+        FinishRoad(roads, unit.Side, job.Cell, plan);
+        GoOnWithRoads(roads, unit, job.Cell);
+    }
+
+    private void FinishRoad(RoadNetwork roads, SideId side, int cell, RoadPlan plan)
+    {
+        roads.FinishPlan(side, cell, plan);
+        roads.Set(cell, plan.Becomes);
         if (!plan.IsTearUp)
         {
-            NoteRoadLaid(unit.Side, job.Cell);
+            NoteRoadLaid(side, cell);
         }
-
-        GoOnWithRoads(roads, unit, job.Cell);
     }
 
     /// <summary>False when somebody else changed what lies on <paramref name="cell"/>, or built there, so that <paramref name="plan"/> makes no sense any more.</summary>
@@ -275,6 +295,7 @@ public sealed partial class Match
             && (now.Kind is RoadKind.None or RoadKind.RailBed || plan.Becomes.IsCrossing || (plan.Becomes.Kind != RoadKind.RailBed && plan.Becomes.Kind > now.Kind));
     }
 
+    /// <summary>True when a road can be laid on <paramref name="cell"/>, at once or once the pieces of a fill there are cleared.</summary>
     private bool IsRoadGroundFree(RoadNetwork roads, int cell)
     {
         Vector3 center = roads.CenterOf(cell);
@@ -282,7 +303,7 @@ public sealed partial class Match
         return (Map == null || Map.Terrain.IsWalkable(cell))
             && !CoverStandsOn(center)
             && !OverlapsBuilding(center, half, half, _ => true)
-            && !DepositsTouching(center, half, half).Any(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, deposit.Footprint));
+            && !DepositsTouching(center, half, half).Any(deposit => deposit.Fill == null && !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, deposit.Footprint));
     }
 
     private void GoOnWithRoads(RoadNetwork roads, UnitState unit, int from)
@@ -300,6 +321,7 @@ public sealed partial class Match
 
     private void EndRoadJob(RoadNetwork roads, UnitState unit)
     {
+        _clearing.Remove(unit.Id);
         roads.EndJob(unit.Id);
         unit.Mover.Stop(this);
     }

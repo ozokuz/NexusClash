@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Units;
 
@@ -17,6 +18,9 @@ public readonly record struct QueuedOrder(UnitOrderKind Kind, Vector3 Point, Ent
 
     /// <summary>The spot of the Map event for one that goes back there; 0 for any other Order.</summary>
     public int Spot { get; init; }
+
+    /// <summary>The ground a Clear without a target is for; nothing for any other Order.</summary>
+    public ClearArea Area { get; init; }
 
     /// <summary>True for an Order that never ends by itself (Assign to Station, Crew, and Steal except for a raider): it can only be a queue's last entry.</summary>
     public bool IsLooping => Kind is UnitOrderKind.AssignWorker or UnitOrderKind.Crew or UnitOrderKind.Steal;

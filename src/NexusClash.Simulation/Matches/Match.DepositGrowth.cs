@@ -167,7 +167,7 @@ public sealed partial class Match
         Vector3 position = place.Center;
         Vector2 half = place.Size * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (HasRoadOn(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
+        if (HasRoadOn(place) || IsPlannedForRoad(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
             || _stakes.Exists(stake => stake.Overlaps(position, half.X + padding, half.Y + padding)))
         {
             return false;

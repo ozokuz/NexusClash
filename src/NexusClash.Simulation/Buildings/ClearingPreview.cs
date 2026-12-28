@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Buildings;
+
+/// <summary>
+/// The pieces of a fill that would be cleared, worked out from a player's <see cref="MatchView"/> alone: a LAN Guest sees the same as the Host, and nobody is told
+/// of a piece their Team hasn't found. More may stand there.
+/// </summary>
+/// <param name="Pieces">The known pieces that stand, as far as the viewer knows.</param>
+/// <param name="Seconds">How long one Worker takes to clear them, without the ways between.</param>
+public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Seconds)
+{
+    /// <summary>What Workers have to clear first for a <paramref name="building"/> at <paramref name="placement"/>.</summary>
+    public static ClearingPreview ForBuilding(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, DefinitionId building, BuildPlacement placement)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        BuildingRecord record = definitions.GetBuilding(building);
+        NavFootprint ground = new(BuildGrid.For(settings).CenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation));
+        float padding = definitions.Rules.PlacementDepositClearancePadding;
+        return Of(view, definitions, settings, piece => Match.IsClearedFor(definitions.WorldOf(settings), record, PlacementPurpose.Site) && Match.IsInWayOf(ground, piece.Position, piece.Footprint, padding));
+    }
+
+    /// <summary>What they have to clear for a road on the cells of <paramref name="draft"/> that can take one.</summary>
+    public static ClearingPreview ForRoad(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, IReadOnlyList<DraftCell> draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        var grid = BuildGrid.For(settings);
+        HashSet<int> cells = [.. draft.Where(cell => cell.Answer == RoadAnswer.Free).Select(cell => cell.Cell)];
+        return Of(view, definitions, settings, piece => RoadGround.CellsUnder(grid, new NavFootprint(piece.Position, piece.Footprint)).Any(cells.Contains));
+    }
+
+    /// <summary>What a Clear Order for <paramref name="area"/> begins with.</summary>
+    public static ClearingPreview ForArea(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, ClearArea area) =>
+        Of(view, definitions, settings, piece => area.Contains(piece.Position));
+
+    private static ClearingPreview Of(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, Func<DepositView, bool> isMeant)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(definitions);
+        EnvironmentRecord world = definitions.WorldOf(settings);
+        List<DepositView> pieces = [];
+        float seconds = 0f;
+        if (world.Fills.Count == 0)
+        {
+            return new ClearingPreview(pieces, seconds);
+        }
+
+        foreach (DepositView deposit in view.Deposits)
+        {
+            if (deposit.Fill is DefinitionId id && !deposit.IsDepleted && isMeant(deposit) && world.FindFill(id) is FillRecord fill)
+            {
+                pieces.Add(deposit);
+                seconds += fill.SecondsToRemove * (deposit.MaxYield > 0 ? (float)deposit.Yield / deposit.MaxYield : 1f);
+            }
+        }
+
+        return new ClearingPreview(pieces, seconds);
+    }
+}

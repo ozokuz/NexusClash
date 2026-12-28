@@ -219,7 +219,13 @@ internal sealed partial class BotWorld
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 
-    public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement) => Match.CheckPlacement(Side, building, placement);
+    /// <summary>Whether the Side could place it there. Bots build where nothing has to be cleared first.</summary>
+    public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement) => CheckOpenGround(Match, Side, building, placement, PlacementPurpose.Site);
+
+    /// <summary>The match's answer, but that pieces of a fill keep a building away.</summary>
+    internal static PlacementCheck CheckOpenGround(Match match, SideId side, DefinitionId building, BuildPlacement placement, PlacementPurpose purpose) => match.NeedsClearing(side, building, placement)
+        ? new PlacementCheck(PlacementRejection.BlockedByDeposit, match.BuildGrid.CenterOf(match.Definitions.GetBuilding(building), placement), placement)
+        : match.CheckPlacement(side, building, placement, purpose);
 
     private static EntityId[] One(EntityId unit) => [unit];
 

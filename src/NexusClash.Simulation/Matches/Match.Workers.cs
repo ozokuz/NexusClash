@@ -114,8 +114,15 @@ public sealed partial class Match
         float reach = InteractionReachOf(worker);
         Vector3 point = worker.Position;
         Vector3[]? path = null;
-        bool inReach = IsInBuildReach(worker, building);
-        if (!inReach && !TryFindInteractionPoint(worker, building.Position, building.Footprint, reach, out point, out path))
+        bool inReach = !building.WaitsForGround && IsInBuildReach(worker, building);
+        if (building.WaitsForGround)
+        {
+            if (!TryChoosePiece(worker, PiecesInWayOf(building.NavFootprint), out _, out _, out _))
+            {
+                return WorkerOrderRejection.ConstructionSiteUnreachable;
+            }
+        }
+        else if (!inReach && !TryFindInteractionPoint(worker, building.Position, building.Footprint, reach, out point, out path))
         {
             return WorkerOrderRejection.ConstructionSiteUnreachable;
         }
@@ -129,6 +136,12 @@ public sealed partial class Match
         {
             worker.Mover.Stop(this);
             job.Phase = BuilderPhase.Building;
+        }
+        else if (building.WaitsForGround)
+        {
+            worker.Mover.Stop(this);
+            worker.RepathCooldown = 0f;
+            job.Phase = BuilderPhase.MovingToConstructionSite;
         }
         else
         {
@@ -201,6 +214,7 @@ public sealed partial class Match
         _stores?.Release(unit.Id);
         DropStakeErrand(unit.Id);
         _roads?.EndJob(unit.Id);
+        DropClearing(unit.Id);
         LetCartGo(unit);
         _fleet?.EndEscort(unit.Id);
         DropWheelJob(unit.Id);
@@ -250,6 +264,7 @@ public sealed partial class Match
             return;
         }
 
+        _clearing.Remove(unit.Id);
         job.Phase = BuilderPhase.Idle;
         job.RepairHpPerSecond = 0f;
         if (!job.ConstructionSite.IsNone)

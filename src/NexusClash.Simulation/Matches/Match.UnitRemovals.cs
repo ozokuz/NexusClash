@@ -69,6 +69,7 @@ public sealed partial class Match
             }
 
             DropCarried(unit);
+            DropClearing(unit.Id);
             _roads?.EndJob(unit.Id);
             DropWheelJob(unit.Id);
             _robotErrands.RemoveAll(errand => errand.Unit == unit.Id);

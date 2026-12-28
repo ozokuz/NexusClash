@@ -171,6 +171,7 @@ public sealed partial class Match
                 MatchOrderKind.GatherPile => ValidatePileTarget(issuer, target),
                 MatchOrderKind.Steal => ValidateStealTarget(issuer, target),
                 MatchOrderKind.Carry => ValidateCarry(issuer, order),
+                MatchOrderKind.Clear => ValidateClear(issuer, new ClearErrand(target, order.Area, LooksAgain: false)),
                 _ => OrderRejection.NotQueueable,
             };
         }
@@ -194,6 +195,7 @@ public sealed partial class Match
                 order.Kind is MatchOrderKind.Retrain or MatchOrderKind.Carry ? order.Definition : null)
             {
                 From = order.Kind == MatchOrderKind.Carry ? order.CarryFrom : EntityId.None,
+                Area = order.Kind == MatchOrderKind.Clear && target.IsNone ? order.Area : default,
             };
             QueueRejection queueable = EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, entry);
             if (queueable != QueueRejection.None)

@@ -54,7 +54,7 @@ public sealed class EnvironmentFillTests
     // The middle of a cell, where a piece of three by three cells lies: from -1 to 2.
     private static readonly Vector3 _spot = new(0.5f, 0f, 0.5f);
 
-    /// <summary>A piece from -1 to 2 beside an ordinary Deposit from 3 to 5: each closes its own ground, and a 2 by 2 building keeps a cell's gap from either, in the match and in the preview.</summary>
+    /// <summary>A piece from -1 to 2 beside an ordinary Deposit from 3 to 5: each closes its own ground, and a 2 by 2 building keeps a cell's gap from either or has the piece cleared for it, in the match and in the preview.</summary>
     [Fact]
     public void APieceClosesItsOwnNineCellsBesideADepositOfFour()
     {
@@ -71,7 +71,10 @@ public sealed class EnvironmentFillTests
             PlacementRejection answer = match.CheckPlacement(SideId.Cyan, TestMatches.Turret, at).Rejection;
             Assert.Equal(answer, PlacementPreview.Check(view, match.Definitions, match.Settings, SideId.Cyan, TestMatches.Turret, at).Rejection);
             Assert.True(answer is PlacementRejection.None or PlacementRejection.BlockedByDeposit);
-            return answer == PlacementRejection.None;
+            BuildPlacement place = match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.Turret), at);
+            bool isOnPiece = match.NeedsClearing(SideId.Cyan, TestMatches.Turret, place);
+            Assert.Equal(isOnPiece ? [piece] : [], ClearingPreview.ForBuilding(view, match.Definitions, match.Settings, TestMatches.Turret, place).Pieces.Select(found => found.Id));
+            return answer == PlacementRejection.None && !isOnPiece;
         })];
         Assert.Equal([-5, -4, -3, 7, 8], open);
     }
@@ -110,14 +113,15 @@ public sealed class EnvironmentFillTests
         TestMatches.RunTicks(match, TestRecipes.Ticks(1f));
 
         Assert.False(match.GetDeposit(scree).IsDepleted);
-        Assert.Equal(PlacementRejection.BlockedByDeposit, match.CheckPlacement(SideId.Cyan, TestMatches.Turret, Vector3.Zero).Rejection);
+        BuildPlacement over = match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.Turret), Vector3.Zero);
+        Assert.True(match.NeedsClearing(SideId.Cyan, TestMatches.Turret, over));
 
         Assert.Equal(0, match.ExtractFromDeposit(scree, 1));
         match.ExtractFromDeposit(grove, 30);
         TestMatches.RunTicks(match, TestRecipes.Ticks(4f));
 
         Assert.True(match.GetDeposit(scree).IsDepleted && match.GetDeposit(grove).IsDepleted);
-        Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Turret, Vector3.Zero).Rejection);
+        Assert.False(match.NeedsClearing(SideId.Cyan, TestMatches.Turret, over));
 
         TestMatches.RunTicks(match, TestRecipes.Ticks(4f));
 

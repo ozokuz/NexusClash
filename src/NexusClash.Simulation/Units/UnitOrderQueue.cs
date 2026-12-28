@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Units;
 
@@ -90,6 +91,12 @@ public sealed class UnitOrderQueue
                 walker.Walk(ref spot);
             }
 
+            ClearArea area = entry.Area;
+            if ((UnitOrderKind)kind == UnitOrderKind.Clear)
+            {
+                Match.WalkArea(walker, ref area);
+            }
+
             if (walker.IsReading)
             {
                 _entries.Add(new QueuedOrder((UnitOrderKind)kind, point, new EntityId(target), stopping,
@@ -97,6 +104,7 @@ public sealed class UnitOrderQueue
                 {
                     From = new EntityId(from),
                     Spot = spot,
+                    Area = area,
                 });
             }
         }

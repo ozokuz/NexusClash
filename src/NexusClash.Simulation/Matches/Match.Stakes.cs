@@ -110,7 +110,7 @@ public sealed partial class Match
         }
 
         return ClaimsInUseOf(side) + promised < ClaimsOf(side)
-            ? CheckPhysicalRoom(Definitions.GetBuilding(definition), placement, check.Position)
+            ? CheckPhysicalRoom(Definitions.GetBuilding(definition), placement, check.Position, PlacementPurpose.Stake)
             : PlacementRejection.NoClaimFree;
     }
 
@@ -181,10 +181,7 @@ public sealed partial class Match
         });
         foreach (UnitState unit in able)
         {
-            bool inReach = IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), InteractionReachOf(unit));
-            Vector3[]? path = null;
-            Vector3 point = unit.Position;
-            if (!inReach && !TryFindInteractionPoint(unit, ground.Center, ground.Size, InteractionReachOf(unit), out point, out path))
+            if (!TryFindWayToGround(unit, ground, out bool inReach, out Vector3 point, out Vector3[]? path))
             {
                 continue;
             }
@@ -233,7 +230,8 @@ public sealed partial class Match
         }
 
         float reach = InteractionReachOf(unit);
-        if (IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), reach))
+        if (IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), reach)
+            || PiecesInWayOf(ground).Exists(piece => IsWithinReach(unit, ClosestEdgePoint(piece.Position, piece.Footprint, unit.Position), reach)))
         {
             EndStakeErrand(unit);
             if (errand.IsPull)
@@ -254,7 +252,7 @@ public sealed partial class Match
         }
 
         unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-        if (TryFindInteractionPoint(unit, ground.Center, ground.Size, reach, out Vector3 point, out Vector3[]? path))
+        if (TryFindWayToGround(unit, ground, out _, out Vector3 point, out Vector3[]? path) && path != null)
         {
             unit.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
         }
@@ -296,7 +294,7 @@ public sealed partial class Match
     private void SetStake(UnitState worker, StakeErrand errand, NavFootprint ground)
     {
         PlacementCheck check = CheckStake(worker.Side, errand.Building, errand.Placement);
-        if (!check.IsValid || CheckPhysicalRoom(Definitions.GetBuilding(errand.Building), errand.Placement, check.Position) != PlacementRejection.None)
+        if (!check.IsValid || CheckPhysicalRoom(Definitions.GetBuilding(errand.Building), errand.Placement, check.Position, PlacementPurpose.Stake) != PlacementRejection.None)
         {
             return;
         }

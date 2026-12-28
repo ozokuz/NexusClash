@@ -121,10 +121,11 @@ public sealed partial class Match
     }
 
     /// <summary>What <paramref name="side"/>'s Team knows to stand on the Map, as its view shows it. With <paramref name="near"/> as <see cref="AllSolids"/>.</summary>
-    private IEnumerable<NavFootprint> KnownSolids(SideId side, NavFootprint? near = null)
+    /// <param name="withPieces">False to leave out the pieces of a fill, which Workers clear away.</param>
+    private IEnumerable<NavFootprint> KnownSolids(SideId side, NavFootprint? near = null, bool withPieces = true)
     {
         IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && building.IsSolid && Fog.HasDiscovered(side, building.Id)).Select(building => building.NavFootprint)
-            .Concat(DepositsRound(near).Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf))
+            .Concat(DepositsRound(near).Where(deposit => !deposit.IsDepleted && (withPieces || deposit.Fill == null) && KnowsDeposit(side, deposit.Id)).Select(FootprintOf))
             .Concat(KnownCoverSolids(side));
         return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }

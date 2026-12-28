@@ -99,6 +99,11 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
         }
 
+        if (ClearErrandOf(unit.Id) is ClearErrand clear)
+        {
+            return new QueuedOrder(UnitOrderKind.Clear, unit.Position, clear.Target, stopping) { Area = clear.Area };
+        }
+
         if (DeliveryOf(unit.Id) is { } errand)
         {
             return new QueuedOrder(UnitOrderKind.DeliverToEvent, unit.Position, errand.Event, stopping, errand.Good);

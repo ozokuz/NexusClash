@@ -3113,6 +3113,7 @@
         "ReturnShare": 0.1,
         "SteadySeconds": 150
       },
+      "ClearedGoodsSeconds": 240,
       "IsCombatOff": true,
       "Economy": {
         "OpeningCredits": 500,
@@ -6801,6 +6802,7 @@
         "GrownShare": 0.33,
         "SteadySeconds": 300
       },
+      "ClearedGoodsSeconds": 240,
       "Events": {
         "Grounds": [
           {

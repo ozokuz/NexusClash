@@ -30,7 +30,7 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            if (!building.IsSolid)
+            if (!building.IsSolid || building.WaitsForGround)
             {
                 continue;
             }

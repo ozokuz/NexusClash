@@ -25,6 +25,11 @@ public sealed class DepositState
     // Which fill of the Environment it is a piece of, counted from 1; 0 for none.
     private int _fillNumber;
 
+    // Work towards the next of its Good, or all of it when it gives nothing. Everyone who clears it adds to that.
+    private float _clearedSeconds;
+    private int _looseGoods;
+    private bool _isBeingCleared;
+
     /// <summary>Where it reports every change; null before the match has it. Not state: the match sets it again after a restore.</summary>
     internal DepositField? Field { get; set; }
 
@@ -139,9 +144,44 @@ public sealed class DepositState
         return extracted;
     }
 
+    /// <summary>
+    /// Somebody clears it, a piece of a fill, for <paramref name="seconds"/> of one Worker's work. True when the next of its Good comes out of it, or when it falls
+    /// in case it gives nothing: then <see cref="Extract"/> is due. It doesn't grow meanwhile.
+    /// </summary>
+    internal bool Clear(float seconds)
+    {
+        _isBeingCleared = true;
+        _clearedSeconds += seconds;
+        float each = Fill!.SecondsToRemove / SimMath.Max(1, _maxYield);
+        if (_clearedSeconds < each)
+        {
+            return false;
+        }
+
+        _clearedSeconds -= each;
+        return true;
+    }
+
+    /// <summary>Leaves <paramref name="amount"/> of what was taken out of it lying at its foot until it falls.</summary>
+    internal void PutLoose(int amount) => _looseGoods += amount;
+
+    /// <summary>Takes away what lies at its foot.</summary>
+    internal int TakeLoose()
+    {
+        int loose = _looseGoods;
+        _looseGoods = 0;
+        return loose;
+    }
+
     /// <summary>Lets it grow for <paramref name="seconds"/>; true while it is empty and due to come back.</summary>
     internal bool Tick(DepositGrowthRecord growth, float seconds)
     {
+        if (_isBeingCleared)
+        {
+            _isBeingCleared = false;
+            return false;
+        }
+
         switch (_kind)
         {
             case var _ when _youth == DepositYouth.FallenIn:
@@ -188,6 +228,7 @@ public sealed class DepositState
     {
         // What holds nothing has no Yield to grow up by.
         StandsEmpty = _maxYield == 0;
+        _clearedSeconds = 0f;
         _youth = StandsEmpty ? DepositYouth.None : youth;
         _remainingYield = StandsEmpty ? 0 : SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
         Field?.NoteChanged(this);
@@ -234,6 +275,9 @@ public sealed class DepositState
             bool standsEmpty = StandsEmpty;
             walker.Walk(ref standsEmpty);
             StandsEmpty = standsEmpty;
+            walker.Walk(ref _clearedSeconds);
+            walker.Walk(ref _looseGoods);
+            walker.Walk(ref _isBeingCleared);
         }
 
         if (walker.IsReading)

@@ -565,6 +565,7 @@ Tiers = SubResource("tiers")
 Research = ExtResource("long_research")
 Weather = SubResource("weather")
 OpeningWorkers = 8
+ClearedGoodsSeconds = 240.0
 Workshops = SubResource("workshops")
 People = SubResource("people")
 Batteries = SubResource("batteries")

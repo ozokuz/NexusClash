@@ -92,7 +92,7 @@ public sealed partial class Match
     {
         foreach (BuildingState site in _buildings)
         {
-            if (!site.IsAlive || !site.IsUnderConstruction || !site.IsSolid)
+            if (!site.IsAlive || !site.IsUnderConstruction || !site.IsSolid || site.WaitsForGround)
             {
                 continue;
             }

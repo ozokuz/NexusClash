@@ -198,6 +198,9 @@ public enum MatchOrderKind : ushort
     /// <summary>Workers lay and tear up the roads their Side has planned, from the named cell on.</summary>
     WorkOnRoads = 174,
 
+    /// <summary>Units clear the piece of a fill in Target, or those in an area (<see cref="MatchOrder.Area"/>), from what they can reach inwards.</summary>
+    Clear = 175,
+
     /// <summary>The Side draws a line: its Carts bring a Good from one of its HQs and Depots (Target) to another (Value).</summary>
     DrawLine = 185,
 

@@ -434,6 +434,12 @@ public sealed partial class Match
             return;
         }
 
+        if (site.WaitsForGround)
+        {
+            TickSiteClearing(worker, site);
+            return;
+        }
+
         float reach = InteractionReachOf(worker);
         if (IsInBuildReach(worker, site))
         {
@@ -462,6 +468,12 @@ public sealed partial class Match
         if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !NeedsBuilder(site, job.RepairHpPerSecond))
         {
             HandleConstructionEnded(worker);
+            return;
+        }
+
+        if (site.WaitsForGround)
+        {
+            TickSiteClearing(worker, site);
             return;
         }
 

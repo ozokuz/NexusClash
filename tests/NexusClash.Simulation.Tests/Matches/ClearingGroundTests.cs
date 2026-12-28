@@ -1,0 +1,233 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Tests.Matches;
+
+/// <summary>What happens when players clear pieces of a fill (<see cref="FillRecord"/>) by an Order, for a building or for a road.</summary>
+public sealed class ClearingGroundTests
+{
+    private const ulong Guest = 2;
+    private const int Load = 10;
+    private const int Amount = 25;
+    private const float SecondsEach = 5f;
+
+    // It grows back at once and refills far faster than one Worker clears it, wherever Deposits grow.
+    private static readonly FillRecord _grove = new()
+    {
+        Id = new DefinitionId("grove"),
+        Good = ShippedGoods.Ore,
+        FootprintCells = 3,
+        Light = new(30, Amount),
+        Medium = new(45, Amount),
+        Dense = new(60, Amount),
+        SecondsToRemove = SecondsEach,
+        Returns = FillReturn.GrowsBack,
+    };
+
+    private static readonly DepositGrowthRecord _growth = new()
+    {
+        HealthyShare = 0.25f,
+        RefillSeconds = 1f,
+        SlowRefillSeconds = 1f,
+        ReturnSeconds = 1f,
+        ReturnShare = 0.1f,
+        SteadySeconds = 20f,
+    };
+
+    /// <summary>Four Workers before a wood 6 deep: nobody stands about, nobody joins another while there is a piece for each, and what lies outside the area stays.</summary>
+    [Fact]
+    public void WorkersShareAnAreaAndClearItInwards()
+    {
+        Match match = NewMatch();
+        EntityId[] wood = Wood(match, columns: 6, rows: 6, new Vector3(-7.5f, 0f, -3.5f));
+        EntityId[] workers = [.. Enumerable.Range(0, 4).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-6f + (3f * i), 0f, -8f)))];
+        ClearArea area = new(new Vector3(0f, 0f, 1f), 6f, 6.1f, 0);
+        EntityId[] meant = [.. wood.Where(id => area.Contains(match.GetDeposit(id).Position))];
+        Assert.InRange(meant.Length, 12, wood.Length - 12);
+
+        Assert.True(Clear(match, area, workers).Succeeded);
+        int crowded = 0;
+        int ticks = 0;
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            ticks++;
+            EntityId[] at = [.. workers.Select(id => match.PieceClearedBy(id)?.Id ?? EntityId.None).Where(id => !id.IsNone)];
+            crowded += at.Length - at.Distinct().Count();
+            return meant.All(id => match.GetDeposit(id).IsDepleted);
+        }, meant.Length * SecondsEach));
+
+        Assert.All(wood.Except(meant), id => Assert.Equal(Amount, match.GetDeposit(id).RemainingYield));
+        Assert.InRange(crowded, 0, ticks / 4);
+        Assert.InRange(ticks * TickRate.TickSeconds, 0f, (meant.Length * SecondsEach / workers.Length) + 25f);
+        TestMatches.RunTicks(match, 3 * TickRate.TicksPerSecond);
+        Assert.All(workers, id => Assert.True(match.IsUnitIdle(id)));
+        Assert.All(workers, id => Assert.Equal(Load, match.GetUnit(id).Gathering!.CargoAmount));
+        Assert.Empty(match.Piles);
+    }
+
+    /// <summary>It keeps its first load, and one whose hands are full of something else keeps that.</summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(60f)]
+    public void WhatNobodyHasAHandFreeForLiesThereWhereTheModeHasPiles(float secondsOnTheGround)
+    {
+        Match match = NewMatch(TestMatches.ShortCombat with { ClearedGoodsSeconds = secondsOnTheGround });
+        EntityId first = match.AddFill(_grove.Id, new Vector3(-4.5f, 0f, 0.5f), FillDensity.Dense);
+        EntityId second = match.AddFill(_grove.Id, new Vector3(5.5f, 0f, 0.5f), FillDensity.Dense);
+        EntityId free = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-4.5f, 0f, -3f));
+        EntityId laden = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(5.5f, 0f, -3f));
+        match.SetWorkerCargo(laden, ShippedGoods.Wood, 3);
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.Clear, [free], first).Succeeded);
+        Assert.True(TestOrders.For(match, MatchOrderKind.Clear, [laden], second).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(first).IsDepleted && match.GetDeposit(second).IsDepleted, SecondsEach + 5f));
+
+        Assert.Equal((ShippedGoods.Ore, Load), (match.GetUnit(free).Gathering!.CargoType!.Value, match.GetUnit(free).Gathering!.CargoAmount));
+        Assert.Equal((ShippedGoods.Wood, 3), (match.GetUnit(laden).Gathering!.CargoType!.Value, match.GetUnit(laden).Gathering!.CargoAmount));
+        int[] expected = secondsOnTheGround > 0f ? [Amount - Load, Amount] : [];
+        Assert.Equal(expected, match.Piles.Select(pile => pile.Amount).Order());
+    }
+
+    /// <summary>Otherwise a piece that refills faster than one Worker clears it would never go.</summary>
+    [Fact]
+    public void APieceDoesNotRefillWhileItIsCleared()
+    {
+        Match match = NewMatch(TestMatches.ShortCombat with { DepositGrowth = _growth });
+        EntityId piece = match.AddFill(_grove.Id, new Vector3(0.5f, 0f, 0.5f), FillDensity.Dense);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0.5f, 0f, -3f));
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.Clear, [worker], piece).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(piece).RemainingYield <= Amount / 2, SecondsEach + 5f));
+        TestMatches.RunTicks(match, 5);
+        Assert.InRange(match.GetDeposit(piece).RemainingYield, 1, Amount / 2);
+
+        Assert.True(TestOrders.Move(match, [worker], new Vector3(0.5f, 0f, -10f)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(piece).RemainingYield == Amount, 5f));
+    }
+
+    /// <summary>The site keeps its place and is in nobody's way until the last piece is gone. Whoever takes over goes on where the first Worker left off, and nothing grows back on its ground.</summary>
+    [Fact]
+    public void ABuildingInAWoodHasItsGroundClearedFirst()
+    {
+        Match match = NewMatch(TestMatches.ShortCombat with { DepositGrowth = _growth });
+        Wood(match, columns: 3, rows: 3, new Vector3(-2.5f, 0f, 0.5f));
+        EntityId[] workers = [.. Enumerable.Range(0, 2).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(3f * i, 0f, -5f)))];
+        BuildPlacement place = match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.OreStation), new Vector3(1f, 0f, 1f));
+        var offer = ClearingPreview.ForBuilding(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, TestMatches.OreStation, place);
+        EntityId[] inTheWay = [.. offer.Pieces.Select(piece => piece.Id)];
+        Assert.InRange(inTheWay.Length, 2, 6);
+        Assert.Equal(inTheWay.Length * SecondsEach, offer.Seconds, 0.01f);
+
+        Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.OreStation, place).Succeeded);
+        BuildingState site = match.Buildings[^1];
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [workers[0]], site.Id).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => inTheWay.Any(id => match.GetDeposit(id).IsDepleted), 20f));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, workers[0]));
+        TestMatches.RunTicks(match, 3 * TickRate.TicksPerSecond);
+        Assert.True(site.WaitsForGround);
+        Assert.Equal(0f, site.ConstructionProgress);
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [workers[1]], site.Id).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !site.IsUnderConstruction, (inTheWay.Length * (SecondsEach + 5f)) + 30f));
+        Assert.All(inTheWay, id => Assert.True(match.GetDeposit(id).IsDepleted));
+    }
+
+    [Fact]
+    public void ASiteInAWoodIsTakenBackForAllItCost()
+    {
+        Match match = NewMatch();
+        EntityId[] wood = Wood(match, columns: 2, rows: 2, new Vector3(-0.5f, 0f, 0.5f));
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, -3f));
+        var before = TestMatches.GoodsOf(match, SideId.Cyan);
+        Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.OreStation, new Vector3(1f, 0f, 2f)).Succeeded);
+        EntityId site = match.Buildings[^1].Id;
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], site).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => wood.Any(id => match.GetDeposit(id).IsDepleted), 20f));
+
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, site).Succeeded);
+        TestMatches.RunTicks(match, 2);
+
+        Assert.Equal(before, TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.True(match.IsUnitIdle(worker));
+    }
+
+    /// <summary>What a player's Team hasn't found is in no count, and an Order for it is refused like one for open ground. Workers still go on to what they find in their area.</summary>
+    [Fact]
+    public void ClearingTellsNothingOfWhatIsHidden()
+    {
+        Match match = NewMatch(fogOfWar: true);
+        EntityId near = match.AddFill(_grove.Id, new Vector3(-10.5f, 0f, 0.5f), FillDensity.Dense);
+        EntityId hidden = match.AddFill(_grove.Id, new Vector3(4.5f, 0f, 0.5f), FillDensity.Dense);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-14f, 0f, 0.5f));
+        match.Fog.Refresh();
+        Assert.False(match.Fog.TeamOf(SideId.Cyan).HasDiscoveredDeposit(hidden));
+        ClearArea all = new(new Vector3(-2.5f, 0f, 0.5f), 10f, 3f, 0);
+
+        MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        SnapshotOutbox host = new();
+        host.Begin([Guest]);
+        MatchView guest = new SnapshotInbox().Read(host.Next(Guest, view, [])).View;
+        Assert.All([view, guest], seen => Assert.Equal(near, Assert.Single(ClearingPreview.ForArea(seen, match.Definitions, match.Settings, all).Pieces).Id));
+
+        Assert.Equal(OrderRejection.NothingToClear, TestOrders.For(match, MatchOrderKind.Clear, [worker], hidden).Rejection);
+        Assert.Equal(OrderRejection.NothingToClear, Clear(match, all with { Center = new Vector3(4.5f, 0f, 0.5f), HalfWidth = 3f }, worker).Rejection);
+        Assert.Equal(OrderRejection.NothingToClear, Clear(match, all with { Center = new Vector3(4.5f, 0f, 10f), HalfWidth = 3f }, worker).Rejection);
+
+        Assert.True(Clear(match, all, worker).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(near).IsDepleted, SecondsEach + 10f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(4.5f, 0f, -3f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(hidden).IsDepleted, SecondsEach + 15f));
+    }
+
+    /// <summary>A Faction whose roads are there at once waits for the ground too. Workers start at the rim, and nothing grows back on a planned road.</summary>
+    [Theory]
+    [InlineData("clankers")]
+    [InlineData("gorrakai")]
+    public void ARoadThroughAWoodIsClearedAndLaidFromItsRim(string faction)
+    {
+        Match match = TestColonies.BeginWith(
+            definitions => definitions.With(
+                modes: [.. definitions.Modes.Select(mode => mode with { DepositGrowth = _growth })],
+                environments: [.. definitions.Environments.Select(world => world with { Fills = [_grove], Modes = [] })]),
+            new DefinitionId(faction));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, [new(TestColonies.Stone, 100), new(TestColonies.Planks, 100)]);
+        Vector3 hq = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        Vector3 at = match.BuildGrid.SnapFootprint(hq + new Vector3(12f, 0f, 0f), _grove.Footprint);
+        EntityId[] wood = Wood(match, columns: 3, rows: 3, at - new Vector3(0f, 0f, 3f));
+        EntityId[] workers = [.. TestColonies.WorkersOf(match).Take(2)];
+
+        Vector3 start = at - new Vector3(3f, 0f, 0f);
+        Vector3 end = at + new Vector3(9f, 0f, 0f);
+        Assert.True(TestRoads.Place(match, RoadKind.Dirt, start, end, workers).Succeeded);
+        Assert.NotEmpty(match.Roads!.PlansOf(SideId.Cyan));
+        Assert.True(TestMatches.RunUntil(match, () => match.Roads.PlansOf(SideId.Cyan).Count == 0, 120f));
+
+        for (float x = start.X; x <= end.X; x++)
+        {
+            Assert.Equal(RoadKind.Dirt, TestRoads.At(match, start with { X = x }).Kind);
+        }
+
+        Assert.Equal(3, wood.Count(id => match.GetDeposit(id).IsDepleted));
+    }
+
+    private static EntityId[] Wood(Match match, int columns, int rows, Vector3 corner) =>
+        [.. from z in Enumerable.Range(0, rows) from x in Enumerable.Range(0, columns) select match.AddFill(_grove.Id, corner + new Vector3(3f * x, 0f, 3f * z), FillDensity.Dense)];
+
+    private static OrderOutcome Clear(Match match, ClearArea area, params EntityId[] workers) =>
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.Clear(SideId.Cyan, workers, area));
+
+    private static Match NewMatch(MatchModeRecord? mode = null, bool fogOfWar = false) => TestMatches.OnFlatGround(fogOfWar: fogOfWar, definitions: TestMatches.Definitions().With(
+        modes: [mode ?? TestMatches.ShortCombat],
+        environments: [TestMatches.Forest with { Fills = [_grove] }]));
+}

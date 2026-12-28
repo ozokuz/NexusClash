@@ -55,6 +55,11 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Match mode \"{mode.Id}\" starts with {mode.OpeningWorkers} Workers.");
             }
 
+            if (!(mode.ClearedGoodsSeconds >= 0f))
+            {
+                throw new ArgumentException($"Match mode \"{mode.Id}\" leaves cleared Goods lying for {mode.ClearedGoodsSeconds} seconds.");
+            }
+
             if (mode.DepositGrowth is { } growth
                 && !(growth is { HealthyShare: > 0f and < 1f, ReturnShare: > 0f and <= 1f, RefillSeconds: > 0f, SlowRefillSeconds: > 0f, ReturnSeconds: > 0f, SteadySeconds: > 0f, GrownShare: >= 0f and < 1f }))
             {

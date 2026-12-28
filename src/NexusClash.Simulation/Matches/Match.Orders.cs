@@ -222,6 +222,7 @@ public sealed partial class Match
             MatchOrderKind.SetCircuit => SubmitSetCircuit(issuer, order, tag),
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
+            MatchOrderKind.Clear => SubmitClear(issuer, order, tag),
             MatchOrderKind.DrawLine or MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine
                 or MatchOrderKind.SetKeep or MatchOrderKind.SetRightOfWay or MatchOrderKind.SetCartQueue or MatchOrderKind.PullCart
                 or MatchOrderKind.SetConvoy or MatchOrderKind.EscortConvoy => SubmitCartOrder(issuer, order, tag),

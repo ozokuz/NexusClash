@@ -73,6 +73,9 @@ public sealed class BuildingState
         Turret = record.WeaponDamage > 0 ? new TurretState(record.Magazine) : null;
     }
 
+    /// <summary>True for a Construction site on pieces of a fill, until its Workers have cleared them: it is in no navmesh yet and doesn't grow. The match walks it, only where it has a fill.</summary>
+    public bool WaitsForGround { get; internal set; }
+
     /// <summary>A Turret's weapon; null for a building without one.</summary>
     public TurretState? Turret { get; private set; }
 

@@ -192,7 +192,9 @@ public sealed partial class Match
             return PlacementRejection.OnRailBed;
         }
 
-        PlacementRejection onDeposit = isRoof ? PlacementRejection.None : CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id));
+        bool isCleared = IsClearedFor(Environment, partOf is DefinitionId part ? Definitions.GetBuilding(part) : record, purpose);
+        PlacementRejection onDeposit = isRoof ? PlacementRejection.None
+            : CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, deposit => !(isCleared && deposit.Fill != null) && KnowsDeposit(side, deposit.Id));
         if (onDeposit != PlacementRejection.None)
         {
             return onDeposit;
@@ -341,7 +343,8 @@ public sealed partial class Match
     /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
     /// Something hidden there is answered as fog, the one reason that names no blocker.
     /// </summary>
-    private PlacementRejection CheckPhysicalRoom(BuildingRecord record, BuildPlacement placement, Vector3 position)
+    /// <param name="purpose">Pieces of a fill, hidden ones too, are in nobody's way where Workers clear them first (<see cref="IsClearedFor"/>).</param>
+    private PlacementRejection CheckPhysicalRoom(BuildingRecord record, BuildPlacement placement, Vector3 position, PlacementPurpose purpose = PlacementPurpose.Move)
     {
         Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
         float halfX = footprint.X * 0.5f;
@@ -351,8 +354,9 @@ public sealed partial class Match
             return OverlapsBuilding(position, halfX, halfZ, _ => true, isRoof: true) ? PlacementRejection.InFogOfWar : PlacementRejection.None;
         }
 
+        bool isCleared = IsClearedFor(Environment, record, purpose);
         if (OverlapsBuilding(position, halfX, halfZ, _ => true)
-            || CheckDeposits(record.Id, null, position, footprint, 0f, _ => true) != PlacementRejection.None)
+            || CheckDeposits(record.Id, null, position, footprint, 0f, deposit => !(isCleared && deposit.Fill != null)) != PlacementRejection.None)
         {
             return PlacementRejection.InFogOfWar;
         }
@@ -364,7 +368,7 @@ public sealed partial class Match
 
         // Right against a rock only the middle of a charge is ground that Units walk on.
         // What wakes a Ruin takes the place of what stood in the middle of its Glade.
-        return record.Ruin is Glades.Ruins.Rebuilt || (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
+        return record.Ruin is Glades.Ruins.Rebuilt || (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ, isCleared ? BuildGrid.CellSize : 0f)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>
@@ -393,11 +397,11 @@ public sealed partial class Match
 
     /// <summary>What the Deposits that <paramref name="counts"/> say to a footprint of <paramref name="building"/>, or to one cell of a <paramref name="partOf"/>.</summary>
     private PlacementRejection CheckDeposits(
-        DefinitionId building, DefinitionId? partOf, Vector3 center, Vector2 footprint, float padding, System.Func<EntityId, bool> counts)
+        DefinitionId building, DefinitionId? partOf, Vector3 center, Vector2 footprint, float padding, System.Func<DepositState, bool> counts)
     {
         foreach (DepositState deposit in DepositsTouching(center, (footprint.X * 0.5f) + padding, (footprint.Y * 0.5f) + padding))
         {
-            if ((!deposit.IsDepleted || _leaving.Contains(deposit.Id)) && counts(deposit.Id)
+            if ((!deposit.IsDepleted || _leaving.Contains(deposit.Id)) && counts(deposit)
                 && DepositSites.Check(
                     Definitions, partOf ?? building, partOf != null, new NavFootprint(center, footprint), deposit.PlaceGood, new NavFootprint(deposit.Position, deposit.Footprint), padding)
                     is var rejection and not PlacementRejection.None)
@@ -446,21 +450,27 @@ public sealed partial class Match
     }
 
     /// <summary>True when the centre and four inset corners of the footprint lie on the navmesh, or on a Deposit the building may cover.</summary>
-    private bool IsBuildableGround(Vector3 center, float halfX, float halfZ)
+    /// <param name="besidePieces">How near to a piece of a fill, in metres, ground does that is too narrow to walk on until that is cleared.</param>
+    private bool IsBuildableGround(Vector3 center, float halfX, float halfZ, float besidePieces = 0f)
     {
         float insetX = SimMath.Max(0.1f, halfX - 0.15f);
         float insetZ = SimMath.Max(0.1f, halfZ - 0.15f);
-        return IsOnNavMesh(center)
-            && IsOnNavMesh(center + new Vector3(insetX, 0f, insetZ))
-            && IsOnNavMesh(center + new Vector3(-insetX, 0f, insetZ))
-            && IsOnNavMesh(center + new Vector3(insetX, 0f, -insetZ))
-            && IsOnNavMesh(center + new Vector3(-insetX, 0f, -insetZ));
+        return IsOnNavMesh(center, besidePieces)
+            && IsOnNavMesh(center + new Vector3(insetX, 0f, insetZ), besidePieces)
+            && IsOnNavMesh(center + new Vector3(-insetX, 0f, insetZ), besidePieces)
+            && IsOnNavMesh(center + new Vector3(insetX, 0f, -insetZ), besidePieces)
+            && IsOnNavMesh(center + new Vector3(-insetX, 0f, -insetZ), besidePieces);
     }
 
-    private bool IsOnNavMesh(Vector3 point)
+    private bool IsOnNavMesh(Vector3 point, float besidePieces = 0f)
     {
         // A Deposit is a hole in the navmesh. The checks before this one refuse every Deposit that may not lie there.
         if (DepositsTouching(point, 0f, 0f).Any(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(point, 0f, 0f, deposit.Position, deposit.Footprint)))
+        {
+            return true;
+        }
+
+        if (besidePieces > 0f && PiecesOn(new NavFootprint(point, Vector2.Zero), besidePieces).Count > 0)
         {
             return true;
         }

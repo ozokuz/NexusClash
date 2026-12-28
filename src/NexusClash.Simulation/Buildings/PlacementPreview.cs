@@ -290,9 +290,10 @@ public static class PlacementPreview
             return PlacementRejection.OnRailBed;
         }
 
+        bool isCleared = Match.IsClearedFor(definitions.WorldOf(settings), partOf is DefinitionId part ? definitions.GetBuilding(part) : record, purpose);
         foreach (DepositView deposit in isRoof ? [] : view.Deposits)
         {
-            if (!deposit.IsDepleted
+            if (!deposit.IsDepleted && !(isCleared && deposit.Fill != null)
                 && DepositSites.Check(
                     definitions, partOf ?? record.Id, partOf != null, new NavFootprint(position, footprint), deposit.PlaceGood, new NavFootprint(deposit.Position, deposit.Footprint), rules.PlacementDepositClearancePadding)
                     is var onDeposit and not PlacementRejection.None)

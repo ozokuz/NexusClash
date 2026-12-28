@@ -38,6 +38,7 @@ public sealed partial class Match
             && !unit.Mover.IsMoving
             && !unit.IsWorking
             && !HasStakeErrand(unit.Id)
+            && !HasClearErrand(unit.Id)
             && !IsRacing(unit.Id)
             && !IsAtMapEvent(unit.Id)
             && !IsAtGlade(unit.Id)

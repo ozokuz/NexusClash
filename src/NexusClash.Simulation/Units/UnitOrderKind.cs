@@ -19,6 +19,9 @@ public enum UnitOrderKind : byte
     /// <summary>Goes on with the roads near the point. Nobody queues it: a Unit that has to charge remembers it.</summary>
     WorkOnRoads = 174,
 
+    /// <summary>Clears the piece of a fill in the target, or those in the area.</summary>
+    Clear = 175,
+
     /// <summary>Goes on bringing the Good to the Map event. Nobody queues it: a Unit that is called away remembers it.</summary>
     DeliverToEvent = 230,
 

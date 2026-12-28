@@ -79,7 +79,7 @@ public sealed partial class Match
         }
 
         BuildingRecord record = Definitions.GetBuilding(definition);
-        PlacementRejection room = CheckPhysicalRoom(record, placement, check.Position);
+        PlacementRejection room = CheckPhysicalRoom(record, placement, check.Position, PlacementPurpose.Site);
         if (room != PlacementRejection.None)
         {
             return room;
@@ -116,6 +116,11 @@ public sealed partial class Match
         if (!_buildingsById.TryGetValue(site, out BuildingState? building) || !building.FinishConstruction())
         {
             return false;
+        }
+
+        if (building.WaitsForGround)
+        {
+            ClaimGround(building);
         }
 
         FinishStores(building);
@@ -307,7 +312,7 @@ public sealed partial class Match
         if (building.IsSolid)
         {
             BuildOverRoads(building.NavFootprint);
-            Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+            ClaimGround(building);
         }
 
         NoteCamp(building);

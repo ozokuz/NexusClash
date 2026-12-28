@@ -64,6 +64,9 @@ public sealed partial record MatchOrder(
     /// <summary>The Side that the law of a CallAssembly order is against; null for none.</summary>
     public SideId? Named => Value > 0 ? (SideId)(Value - 1) : null;
 
+    /// <summary>The ground a Clear order without a Target is for: Point is its middle, Spacing and StoppingDistance are half its width and depth, and Value is its turn.</summary>
+    public ClearArea Area => new(Point, SimMath.Abs(Spacing), SimMath.Abs(StoppingDistance), (Value & ~QueuedFlag) % ClearArea.FullTurn);
+
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
 
@@ -374,6 +377,10 @@ public sealed partial record MatchOrder(
     /// <summary><paramref name="units"/> lay and tear up what is planned near cell <paramref name="near"/>.</summary>
     public static MatchOrder WorkOnRoads(SideId side, IReadOnlyList<EntityId> units, (int X, int Z) near) =>
         new(MatchOrderKind.WorkOnRoads, side, units, Placement: new BuildPlacement(near.X, near.Z));
+
+    /// <summary><paramref name="units"/> clear every piece of a fill that their Side finds in <paramref name="area"/>.</summary>
+    public static MatchOrder Clear(SideId side, IReadOnlyList<EntityId> units, ClearArea area) =>
+        new(MatchOrderKind.Clear, side, units, Point: area.Center, Spacing: area.HalfWidth, StoppingDistance: area.HalfDepth, Value: ((area.Turn % ClearArea.FullTurn) + ClearArea.FullTurn) % ClearArea.FullTurn);
 
     private static MatchOrder ForRoad(MatchOrderKind order, SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst, IReadOnlyList<EntityId>? units) =>
         new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:

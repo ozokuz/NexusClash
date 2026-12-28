@@ -147,6 +147,7 @@ public sealed partial class Match
     {
         _chargeLooksLeft = ChargeLooksPerTick;
         _airLooksLeft = AirLooksPerTick;
+        ForgetClearingChoices();
         if (!matchEnded)
         {
             TickAuras();
@@ -316,6 +317,7 @@ public sealed partial class Match
         {
             TickStakeErrand(unit);
             TickRoadWork(unit);
+            TickClearErrand(unit);
             TickWheelWork(unit);
             TickRace(unit);
             TickDelivery(unit);
@@ -505,6 +507,7 @@ public sealed partial class Match
                 || unit.IsWorking
                 || HasStakeErrand(unit.Id)
                 || HasRoadJob(unit.Id)
+                || HasClearErrand(unit.Id)
                 || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
                 || IsAtMapEvent(unit.Id)

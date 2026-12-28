@@ -108,6 +108,7 @@ public sealed class NetCodecTests
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
             MatchOrder.ForUnits(MatchOrderKind.GatherPile, SideId.Cyan, [new(3), new(5)], new EntityId(31)),
             MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [new(3), new(5)], new EntityId(31)),
+            MatchOrder.Clear(SideId.Cyan, [new(3), new(5)], new ClearArea(new Vector3(2f, 0f, -7.5f), 12.25f, 3f, 31_550)),
             MatchOrder.SetCranked(SideId.Lime, new EntityId(8), true),
             MatchOrder.SwitchRecipe(SideId.Cyan, new EntityId(8), new DefinitionId("slag_bricks")),
             MatchOrder.SetPaidArrivals(SideId.Cyan, new EntityId(9), false),
