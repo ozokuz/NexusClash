@@ -143,13 +143,42 @@ public sealed class ClearingGroundTests
         Assert.All(inTheWay, id => Assert.True(match.GetDeposit(id).IsDepleted));
     }
 
+    /// <summary>A stake can stand among trees. Once its ground is cleared nothing grows back there, while the place beside it is taken again.</summary>
+    [Fact]
+    public void StakedGroundStaysClear()
+    {
+        MatchDefinitions land = TestLand.Definitions();
+        Match match = TestLand.OnFlatGround(definitions: land.With(
+            modes: [.. land.Modes.Select(mode => mode with { DepositGrowth = _growth })],
+            environments: [TestMatches.Forest with { Fills = [_grove] }]));
+        EntityId[] wood = Wood(match, columns: 3, rows: 1, new Vector3(0.5f, 0f, 0.5f));
+        TestMatches.SetGoods(match, SideId.Orange, []);
+        TestMatches.RunTicks(match, 1);
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(0.5f, 0f, -3f));
+        Assert.True(TestLand.Stake(match, worker, TestMatches.Shed, match.GetDeposit(wood[0]).Position).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.Stakes.Count == 1, 5f));
+
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Clear(SideId.Orange, [worker], new ClearArea(new Vector3(3.5f, 0f, 0.5f), 6f, 2f, 0))).Succeeded);
+        HashSet<EntityId> fallen = [];
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            fallen.UnionWith(wood.Where(id => match.GetDeposit(id).IsDepleted));
+            return fallen.Count == wood.Length;
+        }, 60f));
+        Assert.True(TestOrders.Move(match, SideId.Orange, [worker], new Vector3(0.5f, 0f, -10f)).Succeeded);
+        TestLand.RunSeconds(match, 5f);
+
+        Assert.True(match.GetDeposit(wood[0]).IsDepleted);
+        Assert.False(match.GetDeposit(wood[2]).IsDepleted);
+    }
+
     [Fact]
     public void ASiteInAWoodIsTakenBackForAllItCost()
     {
         Match match = NewMatch();
         EntityId[] wood = Wood(match, columns: 2, rows: 2, new Vector3(-0.5f, 0f, 0.5f));
         EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, -3f));
-        var before = TestMatches.GoodsOf(match, SideId.Cyan);
+        GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
         Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.OreStation, new Vector3(1f, 0f, 2f)).Succeeded);
         EntityId site = match.Buildings[^1].Id;
         Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], site).Succeeded);
