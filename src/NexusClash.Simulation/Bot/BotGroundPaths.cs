@@ -14,6 +14,33 @@ namespace NexusClash.Simulation.Bot;
 internal sealed class BotGroundPaths
 {
     private readonly Dictionary<EntityId, GroundDistanceField> _fields = new();
+    private readonly Dictionary<EntityId, BotFillGround> _filled = [];
+
+    /// <summary>The ground round <paramref name="hq"/> as its Side knows it where a fill covers the land; null in every other match.</summary>
+    public BotFillGround? FillRound(Match match, BuildingState hq)
+    {
+        if (!match.HasFills)
+        {
+            return null;
+        }
+
+        MapTerrain? terrain = match.Map?.Terrain;
+        if (terrain != null && _ground != terrain)
+        {
+            _ground = terrain;
+            _fields.Clear();
+            _filled.Clear();
+        }
+
+        if (!_filled.TryGetValue(hq.Id, out BotFillGround? ground))
+        {
+            ground = new BotFillGround(match, hq, terrain ?? MapTerrain.CreateFlat(match.BuildGrid.CellsX, match.BuildGrid.CellsZ));
+            _filled.Add(hq.Id, ground);
+        }
+
+        ground.Look();
+        return ground;
+    }
 
     /// <summary>Ground-path metres from <paramref name="hq"/> to <paramref name="point"/>; infinite when no path reaches it.</summary>
     public float FromHq(Match match, BuildingState hq, Vector3 point)
@@ -29,7 +56,7 @@ internal sealed class BotGroundPaths
             return float.PositiveInfinity;
         }
 
-        return FieldFor(terrain, hq).MetersAt(terrain.Index(x, z));
+        return (FillRound(match, hq)?.Open ?? FieldFor(terrain, hq)).MetersAt(terrain.Index(x, z));
     }
 
     /// <summary>
@@ -38,6 +65,11 @@ internal sealed class BotGroundPaths
     /// </summary>
     public float ApproachFromHq(Match match, BuildingState hq, Vector3 center, Vector2 footprint, float reach)
     {
+        if (FillRound(match, hq) is BotFillGround filled)
+        {
+            return filled.Open.ApproachMeters(center, footprint, reach);
+        }
+
         MapTerrain? terrain = match.Map?.Terrain;
         if (terrain == null)
         {
@@ -48,7 +80,11 @@ internal sealed class BotGroundPaths
     }
 
     /// <summary>Forgets every field (a match restored to a keyframe may hold other HQs).</summary>
-    public void Clear() => _fields.Clear();
+    public void Clear()
+    {
+        _fields.Clear();
+        _filled.Clear();
+    }
 
     private MapTerrain? _ground;
 

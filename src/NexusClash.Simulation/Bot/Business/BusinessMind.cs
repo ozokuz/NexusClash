@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -18,6 +19,7 @@ internal sealed class BusinessMind
     private readonly HeroDirector _hero = new();
     private readonly Sight _sight = new();
     private readonly Stash _stash = new();
+    private readonly WayCutter _cutter = new();
     private readonly GrowthDirector _growth;
     private readonly DealDirector _deals;
     private readonly BusinessBotRecord _rules;
@@ -53,6 +55,7 @@ internal sealed class BusinessMind
             _dealings.Doubts.Tick(world);
         }
 
+        CutWays(world);
         _work.Tick(world, _trade.Upkeep);
         _trade.Prepare(world, _work.Now);
         _growth.Reserve(world);
@@ -71,6 +74,19 @@ internal sealed class BusinessMind
         _growth.Tick(world, _trade.Upkeep);
         _hero.Tick(world);
         _trade.Tick(world);
+    }
+
+    /// <summary>Has Workers open the way to Deposits its buildings need, or to one of those, where a fill closes it.</summary>
+    private void CutWays(BusinessWorld world)
+    {
+        OwnBase home = world.Home;
+        if (home.Fill is BotFillGround ground)
+        {
+            _cutter.Tick(world.Match, home.Hq!, ground, home.Workers, worker => worker.Inside.IsNone && !_work.IsOnErrand(world, worker) && !worker.Gathering!.HasCargo, IsNeeded, world.Rules.Reach, [], world.Does);
+        }
+
+        bool IsNeeded(DefinitionId good) => home.Faction.Buildings.Any(id => world.Match.Definitions.GetBuilding(id) is { } building
+            && ((building.StationGood == good && !building.GathersAroundDeposits) || world.Match.Definitions.RecipesOf(id).Any(recipe => recipe.OnDeposit == good)));
     }
 
     /// <summary>Those who deal with Schemes, Tells, shocks, Patents, Map events and Glades, all of whom see only an <see cref="IDesk"/>.</summary>

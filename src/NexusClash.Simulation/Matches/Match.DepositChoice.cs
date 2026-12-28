@@ -23,6 +23,22 @@ public sealed partial class Match
         return FlatDistanceSquared(deposit.Position, station) <= reach * reach;
     }
 
+    /// <summary>The Deposits that Workers of some Station with its middle at <paramref name="station"/> might go to, and a few further off, in entity-id order.</summary>
+    internal IReadOnlyList<DepositState> DepositsRoundStation(Vector3 station) => _deposits.Near(station, _widestStationReach ??= WidestStationReach());
+
+    private float? _widestStationReach;
+
+    private float WidestStationReach()
+    {
+        float widest = Definitions.Rules.ResourceStationDepositRange;
+        foreach (FillRecord fill in Environment.Fills)
+        {
+            widest = SimMath.Max(widest, Definitions.Rules.StationReachTo(fill));
+        }
+
+        return widest;
+    }
+
     /// <summary>The Deposit within its reach that a Worker of <paramref name="station"/> goes to next, and the way there.</summary>
     /// <param name="felled">The piece of a fill the Worker was at with a load that isn't full; null for one that begins a new load.</param>
     private bool TryFindReachableDeposit(UnitState worker, BuildingState station, out EntityId chosen, out Vector3 point, out Vector3[]? path, DepositState? felled = null)

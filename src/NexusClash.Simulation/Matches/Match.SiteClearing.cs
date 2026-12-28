@@ -28,16 +28,25 @@ public sealed partial class Match
     }
 
     /// <summary>True when a building of <paramref name="definition"/> at <paramref name="placement"/> would stand on pieces that <paramref name="side"/> knows of, so that its Workers had to clear them first.</summary>
-    public bool NeedsClearing(SideId side, DefinitionId definition, BuildPlacement placement)
+    public bool NeedsClearing(SideId side, DefinitionId definition, BuildPlacement placement) => SecondsToClear(side, definition, placement) > 0f;
+
+    /// <summary>How long one Worker would take to clear the pieces that <paramref name="side"/> knows of on the ground of such a building; 0 for open ground.</summary>
+    internal float SecondsToClear(SideId side, DefinitionId definition, BuildPlacement placement)
     {
         if (!HasFills || !Definitions.HasBuilding(definition))
         {
-            return false;
+            return 0f;
         }
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         NavFootprint ground = new(BuildGrid.CenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation));
-        return PiecesInWayOf(ground).Exists(piece => StandsFor(side, piece));
+        float seconds = 0f;
+        foreach (DepositState piece in PiecesInWayOf(ground))
+        {
+            seconds += StandsFor(side, piece) ? piece.Fill!.SecondsToRemove : 0f;
+        }
+
+        return seconds;
     }
 
     /// <summary>True for a <paramref name="piece"/> of a fill that a building on <paramref name="ground"/> can't stand beside, over or under.</summary>

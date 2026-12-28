@@ -12,6 +12,9 @@ namespace NexusClash.Simulation.Bot.Business;
 /// <summary>Works out what each building gives its Workers to do, one that stands as well as one that doesn't yet.</summary>
 internal static class JobBook
 {
+    /// <summary>At how many pieces of a fill the Workers of one Station are at a time, at most, as far as the Bot reckons. It has room for as many Workers as a good Cluster.</summary>
+    private const int PiecesAtOnce = 5;
+
     /// <summary>The jobs in the finished buildings of <paramref name="home"/>; with <paramref name="planned"/> also in those that are being built or made Bigger.</summary>
     public static void AddJobs(BusinessWorld world, OwnBase home, bool planned, List<Job> jobs)
     {
@@ -139,7 +142,9 @@ internal static class JobBook
         double way = 0d;
         double steady = 0d;
         double digging = 0d;
-        foreach (DepositState deposit in world.Match.Deposits)
+        DepositState? fill = null;
+        List<float>? pieces = null;
+        foreach (DepositState deposit in world.Match.DepositsRoundStation(position))
         {
             // The distance first: a search asks this of many places, and hardly any Deposit is near one.
             if (!world.Match.IsInStationReach(position, deposit)
@@ -148,10 +153,33 @@ internal static class JobBook
                 continue;
             }
 
+            if (deposit.Fill != null)
+            {
+                if (!deposit.IsLeftAlone && !deposit.IsDepleted)
+                {
+                    (pieces ??= []).Add(BotWorld.HorizontalDistance(deposit.Position, position));
+                    fill = deposit;
+                }
+
+                continue;
+            }
+
             deposits++;
             digging += deposit.IsDepleted ? home.EmptyDepositSpeed : 1d;
             way += SimMath.Max(0f, BotWorld.HorizontalDistance(deposit.Position, position) - 2.5f);
             steady += deposit.Kind == DepositKind.Steady && deposit.Good == good && world.Match.Mode.DepositGrowth is DepositGrowthRecord growth ? deposit.MaxYield * 60d / growth.SteadySeconds : 0d;
+        }
+
+        if (pieces != null)
+        {
+            // Its Workers take a wood from its rim inwards, so for a long time they only go to the nearest pieces.
+            pieces.Sort();
+            for (int i = 0; i < pieces.Count && i < PiecesAtOnce; i++)
+            {
+                deposits++;
+                digging++;
+                way += SimMath.Max(0f, pieces[i] - 2.5f);
+            }
         }
 
         if (deposits == 0)
@@ -162,7 +190,8 @@ internal static class JobBook
         int load = (record.StationLoad > 0 ? record.StationLoad : gathering.CarryCapacity) * times;
         double speed = record.GathersAroundDeposits ? 1d : SimMath.Max(0.1f, world.Match.Environment.GatherSpeedOf(good));
         speed *= record.GathersAroundDeposits ? 1d : digging / deposits;
-        double round = (gathering.FillSeconds * times / speed) + gathering.UnloadSeconds + (2d * way / deposits / home.WorkerSpeed) + 1d;
+        double fillSeconds = pieces == null || record.GathersAroundDeposits ? gathering.FillSeconds * times / speed : load * fill!.Fill!.SecondsToRemove / fill.MaxYield;
+        double round = fillSeconds + gathering.UnloadSeconds + (2d * way / deposits / home.WorkerSpeed) + 1d;
         double pace = load * 60d / round;
         int most = deposits * world.Rules.WorkersPerDeposit;
         if (steady > 0d)

@@ -42,7 +42,8 @@ public sealed partial class Match
     /// <summary>How many Units have chosen a piece in this tick. Not state either.</summary>
     private int _clearingChoices;
 
-    private bool HasFills => Environment.Fills.Count > 0;
+    /// <summary>True where pieces of a fill cover the land.</summary>
+    internal bool HasFills => Environment.Fills.Count > 0;
 
     /// <summary>What <paramref name="unit"/> was told to clear; null when nothing.</summary>
     internal ClearErrand? ClearErrandOf(EntityId unit) => _clearErrands.TryGetValue(unit, out ClearErrand errand) ? errand : null;
@@ -51,7 +52,7 @@ public sealed partial class Match
     internal DepositState? PieceClearedBy(EntityId unit) =>
         _clearing.TryGetValue(unit, out EntityId piece) && _deposits.TryGet(piece, out DepositState? deposit) ? deposit : null;
 
-    private bool HasClearErrand(EntityId unit) => _clearErrands.ContainsKey(unit);
+    internal bool HasClearErrand(EntityId unit) => _clearErrands.ContainsKey(unit);
 
     private OrderOutcome SubmitClear(SideId issuer, MatchOrder order, OrderTag tag)
     {
@@ -292,7 +293,7 @@ public sealed partial class Match
     }
 
     /// <summary>True for a piece of a fill that stands as far as <paramref name="side"/> knows.</summary>
-    private bool StandsFor(SideId side, DepositState deposit)
+    internal bool StandsFor(SideId side, DepositState deposit)
     {
         if (deposit.Fill == null || !Fog.Enabled)
         {

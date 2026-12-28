@@ -108,18 +108,21 @@ internal sealed partial class BotPlacementPlanner
             return false;
         }
 
-        foreach (int x in _cellSteps)
+        for (int pass = 0; pass < (w.Match.HasFills ? 2 : 1); pass++)
         {
-            foreach (int z in _cellSteps)
+            foreach (int x in _cellSteps)
             {
-                PlacementCheck check = w.CheckPlacement(type, w.GridPlacementNear(type, deposit.Position + (new Vector3(x, 0f, z) * BuildGrid.CellSize)));
-                if (check.IsValid)
+                foreach (int z in _cellSteps)
                 {
-                    spot = check.Placement;
-                    return true;
-                }
+                    PlacementCheck check = w.CheckPlacement(type, w.GridPlacementNear(type, deposit.Position + (new Vector3(x, 0f, z) * BuildGrid.CellSize)), mayClear: pass == 1);
+                    if (check.IsValid)
+                    {
+                        spot = check.Placement;
+                        return true;
+                    }
 
-                isFogged |= check.Rejection == PlacementRejection.InFogOfWar;
+                    isFogged |= check.Rejection == PlacementRejection.InFogOfWar;
+                }
             }
         }
 

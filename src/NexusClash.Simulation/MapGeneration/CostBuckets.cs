@@ -9,15 +9,15 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 internal sealed class CostBuckets
 {
-    private const int Count = GroundDistanceField.DiagonalCost + 1;
-
-    private readonly Stack<int>[] _buckets = new Stack<int>[Count];
+    private readonly Stack<int>[] _buckets;
     private int _cost = -1;
     private int _queued;
 
-    public CostBuckets()
+    /// <param name="largestStep">No step of the search costs more than this.</param>
+    public CostBuckets(int largestStep = GroundDistanceField.DiagonalCost)
     {
-        for (int i = 0; i < Count; i++)
+        _buckets = new Stack<int>[largestStep + 1];
+        for (int i = 0; i < _buckets.Length; i++)
         {
             _buckets[i] = new Stack<int>();
         }
@@ -25,7 +25,7 @@ internal sealed class CostBuckets
 
     /// <summary>
     /// Queues <paramref name="item"/>. The items a search starts from all have one cost; from then on
-    /// <paramref name="cost"/> is at least the last one dequeued and at most a diagonal step above it.
+    /// <paramref name="cost"/> is at least the last one dequeued and at most the largest step above it.
     /// </summary>
     public void Enqueue(int item, int cost)
     {
@@ -34,7 +34,7 @@ internal sealed class CostBuckets
             _cost = cost;
         }
 
-        _buckets[cost % Count].Push(item);
+        _buckets[cost % _buckets.Length].Push(item);
         _queued++;
     }
 
@@ -48,7 +48,7 @@ internal sealed class CostBuckets
             return false;
         }
 
-        while (!_buckets[_cost % Count].TryPop(out item))
+        while (!_buckets[_cost % _buckets.Length].TryPop(out item))
         {
             _cost++;
         }

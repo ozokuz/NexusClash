@@ -372,7 +372,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>
-    private bool KnowsDeposit(SideId side, EntityId deposit) =>
+    internal bool KnowsDeposit(SideId side, EntityId deposit) =>
         !Fog.Enabled || Fog.TeamOf(side).RemembersStanding(deposit) || Fog.IsDepositVisible(side, deposit);
 
     /// <summary>Whether <paramref name="side"/> has seen that a <paramref name="deposit"/> is used up.</summary>

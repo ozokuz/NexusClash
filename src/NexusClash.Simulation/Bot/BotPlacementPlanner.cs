@@ -67,6 +67,11 @@ internal sealed partial class BotPlacementPlanner
         }
 
         DepositState? fogged = null;
+        if (w.GathersInFill(good))
+        {
+            return TryPlaceStationAtFill(w, stationType);
+        }
+
         foreach (DepositState targetDeposit in w.NearestAvailableDeposits(good, StationDepositsTried))
         {
             if (TryFindStationSpot(w, stationType, good, targetDeposit, out BuildPlacement spot, out bool blockedByFog))
@@ -213,7 +218,7 @@ internal sealed partial class BotPlacementPlanner
         Vector3 toCenter = -ownHq.Position;
         toCenter.Y = 0f;
         float baseAngle = SimMath.LengthSquared(toCenter) > 0.01f ? BotWorld.Atan2(toCenter.Z, toCenter.X) : 0f;
-        return TryPlaceBesideOthers(w, type, ownHq) || TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps);
+        return TryPlaceBesideOthers(w, type, ownHq) || TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps) || TryPlaceOnClearedGround(w, type, ownHq, _nearHqRadii);
     }
 
     /// <summary>

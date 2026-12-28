@@ -200,7 +200,7 @@ internal sealed class BotThiefDirector
             foreach (DepositState deposit in w.Match.Deposits)
             {
                 float meters = BotWorld.HorizontalDistance(deposit.Position, hq.Position);
-                if (meters < nearest && IsWorthGoingTo(w, deposit.Id) && !_aims.ContainsValue(deposit.Id))
+                if (deposit.Fill == null && meters < nearest && IsWorthGoingTo(w, deposit.Id) && !_aims.ContainsValue(deposit.Id))
                 {
                     (best, nearest) = (deposit.Id, meters);
                 }
@@ -295,7 +295,7 @@ internal sealed class BotThiefDirector
     {
         foreach (DepositState deposit in w.Match.Deposits)
         {
-            if (w.Match.Fog.IsVisible(w.Side, deposit.Position))
+            if (deposit.Fill == null && w.Match.Fog.IsVisible(w.Side, deposit.Position))
             {
                 _waryUntil[deposit.Id] = _now + w.Tuning.ThiefWarySeconds;
             }

@@ -18,6 +18,9 @@ internal sealed partial class BotPlacementPlanner
     private readonly HashSet<(DefinitionId Building, BuildPlacement Cells)> _closing = new();
     private readonly List<EntityId> _closingBuildings = [];
 
+    /// <summary>What the Side knew of the fill then (<see cref="BotFillGround.Version"/>); 0 without one.</summary>
+    private int _closingFill;
+
     /// <summary>The ground around the buildings as they stand, and those buildings and Deposits; made again once they change.</summary>
     private GroundDistanceField? _openGround;
     private readonly List<GroundRect> _solids = [];
@@ -122,7 +125,7 @@ internal sealed partial class BotPlacementPlanner
         bool closes = !after.StillReachesEverywhere(_openGround)
             || after.CountApproaches(position, footprint, w.Roster.WorkerInteractionReach) < w.Tuning.NeighbourOpenSpots
             || w.Buildings.Any(building => building.IsAlive && IsHemmedIn(building.Position, building.Footprint))
-            || w.Match.Deposits.Any(deposit => !deposit.IsDepleted && IsHemmedIn(deposit.Position, deposit.Footprint));
+            || w.Match.Deposits.Any(deposit => deposit.Fill == null && !deposit.IsDepleted && IsHemmedIn(deposit.Position, deposit.Footprint));
         if (closes)
         {
             _closing.Add((type, cells));
@@ -142,20 +145,25 @@ internal sealed partial class BotPlacementPlanner
     private void NoteStandingBuildings(BotWorld w)
     {
         BuildingState[] known = [.. w.Match.Buildings.Where(building => building.IsAlive && (building.Side == w.Side || w.Match.Fog.HasDiscovered(w.Side, building.Id)))];
-        DepositState[] deposits = [.. w.Match.Deposits.Where(deposit => !deposit.IsDepleted)];
+        DepositState[] deposits = [.. w.Match.Deposits.Where(deposit => deposit.Fill == null && !deposit.IsDepleted)];
+        BotFillGround? fill = w.Fill;
         EntityId[] standing = [.. known.Select(building => building.Id), .. deposits.Select(deposit => deposit.Id)];
-        if (_openGround != null && _closingBuildings.SequenceEqual(standing))
+        if (_openGround != null && _closingFill == (fill?.Version ?? 0) && _closingBuildings.SequenceEqual(standing))
         {
             return;
         }
 
         _closing.Clear();
+        _closingFill = fill?.Version ?? 0;
         _closingBuildings.Clear();
         _closingBuildings.AddRange(standing);
         _openGround = null;
         _solids.Clear();
         _solids.AddRange(known.Select(building => Solid(building.Position, building.Footprint)));
         _solids.AddRange(deposits.Select(deposit => GroundRect.Around(deposit.Position, deposit.Footprint)));
+
+        // In a wood the pieces hem each other in, so only the ways past them count.
+        _solids.AddRange((fill?.Standing ?? []).Select(piece => Solid(piece.Position, piece.Footprint)));
     }
 
     /// <summary>A building's footprint, a little larger so that nobody walks along the seam between two that touch.</summary>

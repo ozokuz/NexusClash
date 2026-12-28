@@ -41,7 +41,7 @@ internal sealed partial class BotWorld
     private static readonly System.Collections.Frozen.FrozenSet<EntityId> _emptyAbroad = System.Collections.Frozen.FrozenSet<EntityId>.Empty;
 
     /// <summary>True for one of its own that nobody at home gives any work.</summary>
-    public bool IsAbroad(EntityId unit) => Abroad.Contains(unit) || Match.IsAtMapEvent(unit) || Match.IsAtGlade(unit);
+    public bool IsAbroad(EntityId unit) => Abroad.Contains(unit) || Match.IsAtMapEvent(unit) || Match.IsAtGlade(unit) || Match.HasClearErrand(unit);
 
     /// <summary>True for a Construction site that a crew abroad sees to itself, at which nobody from home is any help.</summary>
     public bool IsBuiltByCrew(BuildingState site) => Match.IsCamp(site.Definition) || Match.Definitions.GetBuilding(site.Definition).Ruin is Glades.Ruins.Rebuilt;
@@ -219,8 +219,10 @@ internal sealed partial class BotWorld
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 
-    /// <summary>Whether the Side could place it there. Bots build where nothing has to be cleared first.</summary>
-    public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement) => CheckOpenGround(Match, Side, building, placement, PlacementPurpose.Site);
+    /// <summary>Whether the Side could place it there. Only with <paramref name="mayClear"/> where its Workers had to clear the ground first: Bots do that when there is no other place.</summary>
+    public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement, bool mayClear = false) => mayClear
+        ? Match.CheckPlacement(Side, building, placement, PlacementPurpose.Site)
+        : CheckOpenGround(Match, Side, building, placement, PlacementPurpose.Site);
 
     /// <summary>The match's answer, but that pieces of a fill keep a building away.</summary>
     internal static PlacementCheck CheckOpenGround(Match match, SideId side, DefinitionId building, BuildPlacement placement, PlacementPurpose purpose) => match.NeedsClearing(side, building, placement)
@@ -240,6 +242,9 @@ internal sealed partial class BotWorld
     /// <summary>Ground-path metres from <paramref name="hq"/> to where a Worker stands to use a footprint at <paramref name="center"/>.</summary>
     public float ApproachFromHq(BuildingState hq, Vector3 center, Vector2 footprint) =>
         _paths.ApproachFromHq(Match, hq, center, footprint, Roster.WorkerInteractionReach);
+
+    /// <summary>The ground round its HQ as the Side knows it, where a fill covers the land; null in every other match, and without an HQ.</summary>
+    public BotFillGround? Fill => Hq is BuildingState hq ? _paths.FillRound(Match, hq) : null;
 
     /// <summary>The Elevation level under <paramref name="point"/>; 0 without a generated Map.</summary>
     public int LevelAt(Vector3 point) => Match.Map?.Terrain.LevelAt(point) ?? 0;

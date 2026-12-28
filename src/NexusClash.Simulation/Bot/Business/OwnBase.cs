@@ -90,6 +90,9 @@ internal sealed class OwnBase
 
     private float FromHq(Vector3 point, Vector2 size) => Hq == null ? float.PositiveInfinity : _world.Paths.ApproachFromHq(_world.Match, Hq, point, size, WorkerReach);
 
+    /// <summary>The ground round its HQ as its Side knows it, where a fill covers the land; null in every other match, and without an HQ.</summary>
+    public BotFillGround? Fill => Hq == null ? null : _world.Paths.FillRound(_world.Match, Hq);
+
     /// <summary>How near its Workers stand to what they use.</summary>
     public float WorkerReach => Workers.Count > 0 ? RecordOf(Workers[0]).InteractionReach : 1f;
 

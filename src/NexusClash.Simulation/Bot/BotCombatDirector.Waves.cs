@@ -21,6 +21,11 @@ internal sealed partial class BotCombatDirector
     /// <summary>What the wave goes for because of an Oath; none when it picks its target as always.</summary>
     private EntityId _oathTarget;
 
+    /// <summary>How long a wave that found no way does what it was told last. It bounds the searches, and no tuning.</summary>
+    private const float LookAgainSeconds = 4f;
+
+    private long _waysClosedUntil;
+
     private void DriveAttackGroup(BotWorld w)
     {
         BotTuningRecord tuning = w.Tuning;
@@ -101,9 +106,15 @@ internal sealed partial class BotCombatDirector
             w.ForUnits(MatchOrderKind.Rearm, _emptyMagazineBuffer, EntityId.None);
         }
 
-        if (_groupMoveBuffer.Count > 0)
+        if (_groupMoveBuffer.Count > 0 && w.Match.Tick >= _waysClosedUntil
+            && w.AttackMove(_groupMoveBuffer, destination, tuning.WaveStoppingDistance) is { Applied: false, Rejection: OrderRejection.DestinationUnreachable } && w.Fill is BotFillGround land)
         {
-            w.AttackMove(_groupMoveBuffer, destination, tuning.WaveStoppingDistance);
+            // Something nobody has seen yet closes the way: they go and see it. Then its Workers know what to cut.
+            _waysClosedUntil = w.Match.Tick + (long)(LookAgainSeconds * TickRate.TicksPerSecond);
+            if (land.LastKnownOnWayTo(destination, new Vector2(BuildGrid.CellSize), tuning.WaveRetargetDistance) is Vector3 known)
+            {
+                w.AttackMove(_groupMoveBuffer, known, tuning.WaveStoppingDistance);
+            }
         }
     }
 

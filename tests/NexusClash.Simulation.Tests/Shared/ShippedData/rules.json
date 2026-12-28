@@ -10798,7 +10798,13 @@
     "CareLowShare": 0.5,
     "CareHqShare": 0.25,
     "JamSeconds": 6,
-    "SitesAtOnce": 3
+    "SitesAtOnce": 3,
+    "FillStationGoods": 400,
+    "FillStationMeters": 80,
+    "FillStationHaulWeight": 3,
+    "ClearingMetersPerSecond": 3,
+    "WayCutters": 3,
+    "DepositWayMaxSeconds": 240
   },
   "StandardMap": {
     "Shape": "Square",

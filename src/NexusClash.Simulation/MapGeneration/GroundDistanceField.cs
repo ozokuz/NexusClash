@@ -38,9 +38,11 @@ public sealed class GroundDistanceField
     private readonly int _cornersX;
     private readonly bool[] _clear;
     private readonly int[] _cost;
+    private readonly int[]? _tolls;
 
-    private GroundDistanceField(MapTerrain terrain, bool[] clear, int[] cost)
+    private GroundDistanceField(MapTerrain terrain, bool[] clear, int[] cost, int[]? tolls)
     {
+        _tolls = tolls;
         this._terrain = terrain;
         _cornersX = terrain.CellsX + 1;
         this._clear = clear;
@@ -69,11 +71,58 @@ public sealed class GroundDistanceField
             BlockFootprints(beside, cornersX, cornersZ, terrain.Origin, solidFootprints);
         }
 
-        int[] cost = new int[cornersX * cornersZ];
-        Array.Fill(cost, Unreachable);
-        GroundDistanceField field = new(terrain, clear, cost);
+        GroundDistanceField field = Empty(terrain, clear, null);
         CostBuckets open = new();
         field.Seed(sourceCell, open);
+        field.Spread(open, beside);
+        return field;
+    }
+
+    /// <summary>
+    /// The ground distance from what stands on <paramref name="source"/>, over the corners that <paramref name="clear"/> says are clear. To step on a corner costs its
+    /// <paramref name="tolls"/> besides the way, none of them more than <paramref name="largestToll"/>.
+    /// </summary>
+    internal static GroundDistanceField Around(MapTerrain terrain, GroundRect source, bool[] clear, int[]? tolls = null, int largestToll = 0)
+    {
+        GroundDistanceField field = Empty(terrain, clear, tolls);
+        CostBuckets open = new(DiagonalCost + largestToll);
+        Vector2 middle = source.Position + (source.Size * 0.5f);
+        Vector3 center = new(middle.X, 0f, middle.Y);
+        bool isSeeded = false;
+        foreach (int corner in field.CornersNear(center, source.Size, MapTerrain.CellSize, isReached: false))
+        {
+            if (clear[corner] && (tolls == null || tolls[corner] == 0))
+            {
+                field._cost[corner] = 0;
+                open.Enqueue(corner, 0);
+                isSeeded = true;
+            }
+        }
+
+        if (!isSeeded && terrain.TryWorldToCell(center, out int x, out int z))
+        {
+            field.Seed(terrain.Index(x, z), open);
+        }
+
+        field.Spread(open, clear);
+        return field;
+    }
+
+    private static GroundDistanceField Empty(MapTerrain terrain, bool[] clear, int[]? tolls)
+    {
+        int[] cost = new int[clear.Length];
+        Array.Fill(cost, Unreachable);
+        return new GroundDistanceField(terrain, clear, cost, tolls);
+    }
+
+    /// <summary>Walks on from the corners in <paramref name="open"/> to all that can be reached.</summary>
+    /// <param name="beside">Which corners a diagonal step may pass.</param>
+    private void Spread(CostBuckets open, bool[] beside)
+    {
+        int cornersX = _cornersX;
+        bool[] clear = _clear;
+        int[] cost = _cost;
+        int[]? tolls = _tolls;
 
         // A clear corner never lies on the grid's edge (see ClearCorners), so all eight neighbours exist.
         ReadOnlySpan<int> straight = [-cornersX, -1, 1, cornersX];
@@ -119,10 +168,9 @@ public sealed class GroundDistanceField
             }
         }
 
-        return field;
-
         void Relax(int neighbour, int next)
         {
+            next += tolls == null ? 0 : tolls[neighbour];
             if (clear[neighbour] && next < cost[neighbour])
             {
                 cost[neighbour] = next;
@@ -174,9 +222,9 @@ public sealed class GroundDistanceField
     public float ApproachMeters(Vector3 center, Vector2 footprint, float reach)
     {
         int best = Unreachable;
-        foreach (int cost in ReachableCostsNear(center, footprint, reach))
+        foreach (int corner in CornersNear(center, footprint, reach, isReached: true))
         {
-            best = SimMath.Min(best, cost);
+            best = SimMath.Min(best, _cost[corner]);
         }
 
         return ToMeters(best);
@@ -186,7 +234,7 @@ public sealed class GroundDistanceField
     public int CountApproaches(Vector3 center, Vector2 footprint, float reach)
     {
         int count = 0;
-        foreach (int _ in ReachableCostsNear(center, footprint, reach))
+        foreach (int _ in CornersNear(center, footprint, reach, isReached: true))
         {
             count++;
         }
@@ -194,7 +242,38 @@ public sealed class GroundDistanceField
         return count;
     }
 
-    private IEnumerable<int> ReachableCostsNear(Vector3 center, Vector2 footprint, float reach)
+    /// <summary>The corners on the shortest way to where a Unit can stand within <paramref name="reach"/> of a <paramref name="footprint"/>, from the start on; none when there is no way.</summary>
+    internal List<int> WayTo(Vector3 center, Vector2 footprint, float reach)
+    {
+        int at = -1;
+        foreach (int corner in CornersNear(center, footprint, reach, isReached: true))
+        {
+            at = (at < 0 || _cost[corner] < _cost[at]) ? corner : at;
+        }
+
+        List<int> way = [];
+        ReadOnlySpan<int> steps = [-_cornersX, -1, 1, _cornersX, -_cornersX - 1, -_cornersX + 1, _cornersX - 1, _cornersX + 1];
+        while (at >= 0)
+        {
+            way.Add(at);
+            int before = -1;
+            int left = _cost[at] - (_tolls?[at] ?? 0);
+            for (int i = 0; i < steps.Length && before < 0; i++)
+            {
+                int from = at + steps[i];
+                bool isOpen = i < 4 || (_clear[at + (steps[i] < 0 ? -_cornersX : _cornersX)] && _clear[at + steps[i] + (steps[i] < 0 ? _cornersX : -_cornersX)]);
+                before = isOpen && _cost[from] != Unreachable && _cost[from] + (i < 4 ? StraightCost : DiagonalCost) == left ? from : -1;
+            }
+
+            at = before;
+        }
+
+        way.Reverse();
+        return way;
+    }
+
+    /// <param name="isReached">Only those a way leads to.</param>
+    private IEnumerable<int> CornersNear(Vector3 center, Vector2 footprint, float reach, bool isReached)
     {
         Vector2 origin = _terrain.Origin;
         Vector2 half = footprint * 0.5f;
@@ -208,7 +287,7 @@ public sealed class GroundDistanceField
             for (int x = minX; x <= maxX; x++)
             {
                 int corner = z * _cornersX + x;
-                if (_cost[corner] == Unreachable)
+                if (isReached && _cost[corner] == Unreachable)
                 {
                     continue;
                 }
@@ -217,7 +296,7 @@ public sealed class GroundDistanceField
                 float gapZ = SimMath.Max(0f, SimMath.Abs(origin.Y + z * MapTerrain.CellSize - center.Z) - half.Y);
                 if (gapX * gapX + gapZ * gapZ <= reach * reach)
                 {
-                    yield return _cost[corner];
+                    yield return corner;
                 }
             }
         }

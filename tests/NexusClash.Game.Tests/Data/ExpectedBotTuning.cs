@@ -96,5 +96,11 @@ internal static class ExpectedBotTuning
         CareHqShare = v.CareHqShare,
         JamSeconds = v.JamSeconds,
         SitesAtOnce = v.SitesAtOnce,
+        FillStationGoods = v.FillStationGoods,
+        FillStationMeters = v.FillStationMeters,
+        FillStationHaulWeight = v.FillStationHaulWeight,
+        ClearingMetersPerSecond = v.ClearingMetersPerSecond,
+        WayCutters = v.WayCutters,
+        DepositWayMaxSeconds = v.DepositWayMaxSeconds,
     };
 }

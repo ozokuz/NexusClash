@@ -19,7 +19,7 @@ internal sealed partial class BotWorld
     public int CountDepositsInRange(Vector3 center, DefinitionId good)
     {
         int count = 0;
-        foreach (DepositState deposit in Match.Deposits)
+        foreach (DepositState deposit in Match.DepositsRoundStation(center))
         {
             if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit))
             {
@@ -30,25 +30,51 @@ internal sealed partial class BotWorld
         return count;
     }
 
+    /// <summary>True when Workers of a Station for <paramref name="good"/> at <paramref name="center"/> have something to go to: of a fill only a piece they can walk to counts.</summary>
+    private bool HasWorkAt(Vector3 center, DefinitionId good)
+    {
+        if (Fill is not BotFillGround ground)
+        {
+            return CountDepositsInRange(center, good) > 0;
+        }
+
+        foreach (DepositState deposit in Match.DepositsRoundStation(center))
+        {
+            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit) && (deposit.Fill == null || ground.IsInReach(deposit.Id)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>True when Stations for <paramref name="good"/> send their Workers to a fill of this world.</summary>
+    public bool GathersInFill(DefinitionId good) => Match.Environment.Fills.Any(fill => fill.IsGathered && Roster.GathersAt(good, fill.Good));
+
     public bool HasActiveOrBuildingStationServingDeposits(DefinitionId good)
     {
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsAlive && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good) > 0)
+            if (b.IsAlive && StationGoodOf(b) == good && HasWorkAt(b.Position, good))
             {
                 return true;
             }
         }
 
         // If no matching Deposit remains anywhere on the map, don't block the rest of the tech tree.
-        return FindNearestAvailableDeposit(good) == null;
+        return FindNearestAvailableDeposit(good) == null && !MayFindInFill(good);
     }
+
+    /// <summary>True while the Side knows of a piece of a fill for <paramref name="good"/>, however closed in, or of ground that nobody has looked at and that may hold some.</summary>
+    private bool MayFindInFill(DefinitionId good) =>
+        GathersInFill(good) && Fill is BotFillGround ground && (ground.Standing.Any(piece => Match.IsGatherable(piece) && Roster.GathersAt(good, piece.Good)) || UnseenGround.Nearest(this, Hq!.Position) != null);
 
     public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId good)
     {
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsOperational && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good) > 0)
+            if (b.IsOperational && StationGoodOf(b) == good && HasWorkAt(b.Position, good))
             {
                 return b;
             }
@@ -84,7 +110,7 @@ internal sealed partial class BotWorld
         return nearest.Count > 0 ? nearest[0] : null;
     }
 
-    /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ.</summary>
+    /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ. Of a fill only the pieces it knows are among them.</summary>
     public List<DepositState> NearestAvailableDeposits(DefinitionId good, int max)
     {
         List<(float Meters, DepositState Deposit)> found = new();
@@ -95,7 +121,7 @@ internal sealed partial class BotWorld
 
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.IsLeftAlone || !Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
+            if (d.Fill != null || d.IsLeftAlone || !Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
             {
                 continue;
             }
@@ -104,6 +130,21 @@ internal sealed partial class BotWorld
             if (!float.IsInfinity(meters))
             {
                 found.Add((meters, d));
+            }
+        }
+
+        int pieces = 0;
+        foreach ((float meters, DepositState piece) in Fill?.InReach ?? [])
+        {
+            if (pieces == max)
+            {
+                break;
+            }
+
+            if (!piece.IsLeftAlone && Match.IsGatherable(piece) && Roster.GathersAt(good, piece.Good))
+            {
+                found.Add((meters, piece));
+                pieces++;
             }
         }
 
@@ -156,7 +197,7 @@ internal sealed partial class BotWorld
     private bool CanEverGet(DefinitionId good, int amount, int depth)
     {
         int missing = amount - Stockpile[good];
-        if (missing <= 0 || (Roster.StationIndexOf(good) >= 0 && FindNearestAvailableDeposit(good) != null))
+        if (missing <= 0 || (Roster.StationIndexOf(good) >= 0 && (FindNearestAvailableDeposit(good) != null || MayFindInFill(good))))
         {
             return true;
         }
@@ -263,7 +304,9 @@ internal sealed partial class BotWorld
     {
         BuildingState? ownHq = Hq is { IsAlive: true } ? Hq : null;
         BuildingState? nearest = null;
+        BuildingState? closedIn = null;
         float bestMeters = float.PositiveInfinity;
+        float leastMeters = float.PositiveInfinity;
         foreach (SideId enemy in MatchFormats.EnemiesOf(Match.Settings.Format, Side))
         {
             if (Match.IsDefeated(enemy))
@@ -294,6 +337,11 @@ internal sealed partial class BotWorld
                     bestMeters = meters;
                     nearest = hq;
                 }
+
+                if (Match.HasFills && float.IsPositiveInfinity(meters) && HorizontalDistance(hq.Position, ownHq?.Position ?? Vector3.Zero) is float straight && straight < leastMeters)
+                {
+                    (closedIn, leastMeters) = (hq, straight);
+                }
             }
 
             if (enemy == Foremost && nearest?.Side == enemy)
@@ -302,8 +350,13 @@ internal sealed partial class BotWorld
             }
         }
 
-        return nearest;
+        // A fill may close the way there for now: the Bot marches once its Workers have cut one (WayCutter).
+        return nearest ?? closedIn;
     }
+
+    /// <summary>The enemy HQs it knows, of those not yet Defeated.</summary>
+    public List<BuildingState> KnownEnemyHqs() =>
+        [.. MatchFormats.EnemiesOf(Match.Settings.Format, Side).Where(enemy => !Match.IsDefeated(enemy)).SelectMany(FinishedHqsOf).Where(hq => Match.KnowsHq(Side, hq))];
 
     private List<BuildingState> FinishedHqsOf(SideId side)
     {

@@ -30,6 +30,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotHoardDirector _hoard = new();
     private readonly BotThiefDirector _thieves = new();
     private readonly BotJams _jams = new();
+    private readonly WayCutter _cutter = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private BusinessMind? _business;
@@ -209,6 +210,7 @@ public sealed class MatchBot : IOrderSource
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _field?.Tick(w, _combat);
         _jams.Tick(w);
+        _economy.TickClosedWays(w, _cutter);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
         BotEconomyDirector.TickMood(w);

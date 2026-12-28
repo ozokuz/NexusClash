@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -17,11 +18,15 @@ namespace NexusClash.Simulation.Bot.Business;
 internal sealed class SiteSearch
 {
     private const int DepositsTried = 5;
+    private const int FillSitesTried = 16;
 
     private static readonly ImmutableArray<float> _stationRadii = [3.5f, 5f, 7f];
 
     private readonly List<(double Score, BuildPlacement Placement)> _places = [];
     private int _next;
+
+    /// <summary>True in the second round, for places whose ground has to be cleared first: it comes when there is no other.</summary>
+    private bool _mayClear;
 
     private SiteSearch(BuildingRecord building) => Building = building;
 
@@ -43,10 +48,10 @@ internal sealed class SiteSearch
     /// <summary>Tries up to <paramref name="most"/> places and says which the match allows; null when none of them, so far.</summary>
     public BuildPlacement? Find(BusinessWorld world, OwnBase home, int most)
     {
-        for (int tried = 0; tried < most && !IsExhausted; tried++)
+        PlacementPurpose purpose = Building.NeedsClaim && world.Economy.Land != null ? PlacementPurpose.Stake : PlacementPurpose.Site;
+        for (int tried = 0; tried < most && (!IsExhausted || GoesOnUnderPieces(world, home)); tried++)
         {
-            PlacementCheck check = BotWorld.CheckOpenGround(
-                world.Match, home.Side, Building.Id, Next, Building.NeedsClaim && world.Economy.Land != null ? PlacementPurpose.Stake : PlacementPurpose.Site);
+            PlacementCheck check = _mayClear ? world.Match.CheckPlacement(home.Side, Building.Id, Next, purpose) : BotWorld.CheckOpenGround(world.Match, home.Side, Building.Id, Next, purpose);
             if (check.IsValid || check.Rejection == PlacementRejection.InsufficientResources)
             {
                 return Next;
@@ -63,6 +68,34 @@ internal sealed class SiteSearch
         return null;
     }
 
+    /// <summary>Starts on the places it passed over because pieces of a fill stand there, those that take least to clear first; false when there are none.</summary>
+    private bool GoesOnUnderPieces(BusinessWorld world, OwnBase home)
+    {
+        if (_mayClear || !world.Match.HasFills)
+        {
+            return false;
+        }
+
+        _mayClear = true;
+        List<(float Seconds, double Score, BuildPlacement Placement)> covered = [];
+        foreach ((double score, BuildPlacement placement) in _places)
+        {
+            if (world.Match.SecondsToClear(home.Side, Building.Id, placement) is > 0f and float seconds)
+            {
+                covered.Add((seconds, score, placement));
+            }
+        }
+
+        _places.Clear();
+        _next = 0;
+        foreach ((float _, double score, BuildPlacement placement) in covered.OrderBy(place => place.Seconds))
+        {
+            _places.Add((score, placement));
+        }
+
+        return _places.Count > 0;
+    }
+
     /// <summary>Goes on to the next place: this one turned out not to do.</summary>
     public void Skip() => _next++;
 
@@ -73,7 +106,7 @@ internal sealed class SiteSearch
         List<(float Way, DepositState Deposit)> free = [];
         foreach (DepositState deposit in world.Match.Deposits)
         {
-            if (!deposit.IsForStations || !station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
+            if (deposit.Fill != null || !deposit.IsForStations || !station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
                 || home.Buildings.Exists(other => home.RecordOf(other).StationGood == station.StationGood && world.Match.IsInStationReach(other.Position, deposit)))
             {
                 continue;
@@ -109,8 +142,35 @@ internal sealed class SiteSearch
             }
         }
 
+        search.AddInFill(world, home);
         search.Sort();
         return search;
+    }
+
+    /// <summary>Adds the best places for a Station among the pieces of a fill that no other Station of its Side has in reach.</summary>
+    private void AddInFill(BusinessWorld world, OwnBase home)
+    {
+        BotFillGround? ground = home.Fill;
+        if (ground == null || !world.Match.Environment.Fills.Any(fill => fill.IsGathered && Building.GathersAt(fill.Good)))
+        {
+            return;
+        }
+
+        List<Vector3> others = home.Buildings.FindAll(other => home.RecordOf(other).StationGood == Building.StationGood).ConvertAll(other => other.Position);
+        for (int pass = 0; pass < 2 && _places.Count == 0; pass++)
+        {
+            foreach (StationSite site in StationSites.Find(
+                world.Match, ground, home.Hq!, Building, home.WorkerReach, mayClear: pass == 1, piece => others.Exists(other => world.Match.IsInStationReach(other, piece)), world.Rules.Reach, FillSitesTried))
+            {
+                if (JobBook.StationJob(world, home, EntityId.None, Building, site.Position, FreightAt(world, home, site.Position), 1) is Job job)
+                {
+                    // What is within reach later counts too, which the job there is now doesn't tell.
+                    int hands = SimMath.Min(job.Most, world.Rules.StationHands);
+                    double lasts = SimMath.Clamp(((float)site.Score / world.Match.Definitions.BotTuning.FillStationMeters) + 1f, 0.1f, 1f);
+                    _places.Add(((world.Outlook.ValueOf(job.Paces[0].Good, job.Paces[0].PerMinute * hands) - (job.Freight * hands)) * lasts, site.Placement));
+                }
+            }
+        }
     }
 
     /// <summary>

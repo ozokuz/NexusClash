@@ -283,6 +283,12 @@ CareLowShare = 0.5
 CareHqShare = 0.25
 JamSeconds = 6.0
 SitesAtOnce = 3
+FillStationGoods = 400.0
+FillStationMeters = 80.0
+FillStationHaulWeight = 3.0
+ClearingMetersPerSecond = 3.0
+WayCutters = 3
+DepositWayMaxSeconds = 240.0
 
 [sub_resource type="Resource" id="fill_layout"]
 script = ExtResource("fill_layout")

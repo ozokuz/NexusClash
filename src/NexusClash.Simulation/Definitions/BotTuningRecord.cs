@@ -217,4 +217,22 @@ public sealed record BotTuningRecord
 
     /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them: at more of them builders wait for what nobody carries.</summary>
     public int SitesAtOnce { get; init; }
+
+    /// <summary>How much of its Good among the pieces of a fill in its reach makes a Station as good as it gets; what is near counts most.</summary>
+    public float FillStationGoods { get; init; }
+
+    /// <summary>How many metres further from its HQ the Bot puts a Station for that, instead of one with next to nothing in reach.</summary>
+    public float FillStationMeters { get; init; }
+
+    /// <summary>How much a metre from the HQ to such a Station counts in a mode where its Goods have to be brought home, against 1 elsewhere.</summary>
+    public float FillStationHaulWeight { get; init; }
+
+    /// <summary>How many metres of way a second of clearing the ground for a building counts as.</summary>
+    public float ClearingMetersPerSecond { get; init; }
+
+    /// <summary>How many Workers the Bot sends to cut a way through a fill at most.</summary>
+    public int WayCutters { get; init; }
+
+    /// <summary>How long one Worker may take for a way to a Deposit that is closed in for the Bot to cut it, in seconds. To an enemy it cuts any way.</summary>
+    public float DepositWayMaxSeconds { get; init; }
 }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
-using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
@@ -166,7 +165,7 @@ internal sealed class WorkDirector
 
     /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race, something to read or a look around.</summary>
     public bool IsOnErrand(BusinessWorld world, UnitState worker) =>
-        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null || world.Match.IsAtMapEvent(worker.Id) || world.Match.IsAtGlade(worker.Id)
+        worker.Id == _scout || world.Match.HasClearErrand(worker.Id) || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null || world.Match.IsAtMapEvent(worker.Id) || world.Match.IsAtGlade(worker.Id)
         || (_readsUntil.TryGetValue(worker.Id, out double until) && world.Seconds < until);
 
     private bool IsFree(BusinessWorld world, UnitState worker) => PlaceOf(worker).IsNone && !IsOnErrand(world, worker);
@@ -394,40 +393,10 @@ internal sealed class WorkDirector
     /// <summary>The nearest point to <paramref name="from"/> within the Bot's reach of its HQ that its Team has never seen; null when there is none.</summary>
     private Vector3? FindUnseen(BusinessWorld world, OwnBase home, Vector3 from)
     {
-        const int Step = 6;
-        FogOfWar fog = world.Match.Fog;
-        if (!fog.Enabled)
+        return UnseenGround.Nearest(world.Match, home.Side, point =>
         {
-            return null;
-        }
-
-        IReadOnlyList<VisibilityState> cells = fog.TeamOf(home.Side).Cells;
-        Vector3? best = null;
-        float least = float.PositiveInfinity;
-        for (int z = Step / 2; z < fog.Height; z += Step)
-        {
-            for (int x = Step / 2; x < fog.Width; x += Step)
-            {
-                if (cells[fog.CellIndex(x, z)] != VisibilityState.Unexplored)
-                {
-                    continue;
-                }
-
-                Vector3 point = world.Match.BuildGrid.CellCenter(x, z);
-                if (_looked.Contains(point))
-                {
-                    continue;
-                }
-
-                float way = home.FromHq(point);
-                float meters = BotWorld.HorizontalDistance(from, point) + (way * (world.Rules.ScoutHomePerMille / 1000f));
-                if (way <= world.Rules.Reach && meters < least)
-                {
-                    (best, least) = (point, meters);
-                }
-            }
-        }
-
-        return best;
+            float way = _looked.Contains(point) ? float.PositiveInfinity : home.FromHq(point);
+            return way <= world.Rules.Reach ? BotWorld.HorizontalDistance(from, point) + (way * (world.Rules.ScoutHomePerMille / 1000f)) : float.PositiveInfinity;
+        });
     }
 }
