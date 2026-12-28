@@ -202,7 +202,7 @@ public static class ArenaBuilder
         var rules = MapGenerationRules.FromConfig(config);
         return MapGeneratorOverride != null
             ? MapGeneratorOverride(config.MapSettings, config.MapSeed, rules)
-            : MapGenerator.Generate(config.MapSettings, config.MapSeed, rules);
+            : LastMap.Generate(config.MapSettings, config.MapSeed, rules);
     }
 
     /// <summary>Generates the Map for <paramref name="config"/>'s Map settings and Map seed; throws when no valid Map exists.</summary>

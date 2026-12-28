@@ -6,6 +6,7 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.World.MapGeneration;
@@ -224,6 +225,12 @@ public sealed class MatchSetupMapSettingsTests
         AssertThat(StartAndCaptureLoad(setup)).IsEqual(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentMatchSettings.MapSeed).IsEqual(424242);
         AssertThat(LoadStartedMatch().Map!.Fingerprint).IsEqual(expected.Map.Fingerprint);
+
+        // It is the Map of the preview, not another one just like it: to generate one takes seconds.
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        var config = MatchConfig.FromRules(rules);
+        setup.Settings.ApplyTo(config, rules);
+        AssertThat(ReferenceEquals(LastMap.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config)).Map, setup.Preview.Map)).IsTrue();
     }
 
     [TestCase]

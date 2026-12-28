@@ -237,7 +237,7 @@ public sealed partial class MapPreviewView : Control
 
     private static Rendered Render(PreviewRequest request, TerrainColors colors)
     {
-        MapGenerationResult result = MapGenerator.Generate(request.Map, request.Seed, request.Rules);
+        MapGenerationResult result = LastMap.Generate(request.Map, request.Seed, request.Rules);
         if (!result.Succeeded)
         {
             return new Rendered(request, result, null, 0, MinimapTerrainShading.UpHeadingFor(StartHeading.Fallback));

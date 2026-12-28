@@ -236,7 +236,7 @@ public sealed record MapGenerationRules
     public required int ObstacleClearanceCells { get; init; }
 
     /// <summary>The Obstacle footprints (X × height × Z, in metres) drawn from.</summary>
-    public required IReadOnlyList<Vector3> ObstacleShapes { get; init; }
+    public required ValueList<Vector3> ObstacleShapes { get; init; }
 
     /// <summary>How sharply a full Obstacle bias gathers Obstacles into the band between the HQs.</summary>
     public required double ObstacleMiddleBandSharpness { get; init; }

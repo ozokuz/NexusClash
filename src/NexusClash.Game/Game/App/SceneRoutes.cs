@@ -113,6 +113,12 @@ public static class SceneRoutes
         if (Engine.GetMainLoop() is SceneTree tree)
         {
             tree.Paused = false;
+            if (scenePath == MatchScenePath)
+            {
+                // To build a match takes seconds in which nothing is drawn.
+                LoadingPicture.Show(tree);
+            }
+
             tree.ChangeSceneToFile(scenePath);
         }
     }

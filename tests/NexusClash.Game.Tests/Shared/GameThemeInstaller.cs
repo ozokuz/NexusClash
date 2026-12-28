@@ -1,7 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
 using System.Runtime.CompilerServices;
 using Godot;
 using NexusClash.Match;
@@ -18,8 +15,7 @@ namespace NexusClash.Tests.Shared;
 /// </summary>
 public sealed partial class GameThemeInstaller : Node
 {
-    private static readonly Dictionary<(MapSettings Settings, int Seed, MapGenerationRules Rules), MapGenerationResult> _mapCache =
-        new(MapCacheKeyComparer.Instance);
+    private static readonly Dictionary<(MapSettings Settings, int Seed, MapGenerationRules Rules), MapGenerationResult> _mapCache = [];
     private static readonly ConditionalWeakTable<MapTerrain, DotRecastPathfinder> _pathfinderCache = new();
 
     public override void _EnterTree()
@@ -65,33 +61,5 @@ public sealed partial class GameThemeInstaller : Node
             DotRecastPathfinder basePathfinder = _pathfinderCache.GetValue(terrain, static t => new DotRecastPathfinder(t));
             return basePathfinder.Clone();
         };
-    }
-
-    /// <summary>Compares <see cref="MapGenerationRules"/> by value, including its <see cref="MapGenerationRules.ObstacleShapes"/> list.</summary>
-    private sealed class MapCacheKeyComparer : IEqualityComparer<(MapSettings Settings, int Seed, MapGenerationRules Rules)>
-    {
-        private static readonly IReadOnlyList<System.Numerics.Vector3> _placeholderShapes = [];
-
-        public static readonly MapCacheKeyComparer Instance = new();
-
-        public bool Equals((MapSettings Settings, int Seed, MapGenerationRules Rules) x, (MapSettings Settings, int Seed, MapGenerationRules Rules) y) =>
-            x.Seed == y.Seed
-            && x.Settings.Equals(y.Settings)
-            && (x.Rules with { ObstacleShapes = _placeholderShapes }).Equals(y.Rules with { ObstacleShapes = _placeholderShapes })
-            && x.Rules.ObstacleShapes.SequenceEqual(y.Rules.ObstacleShapes);
-
-        public int GetHashCode((MapSettings Settings, int Seed, MapGenerationRules Rules) obj)
-        {
-            HashCode hash = new();
-            hash.Add(obj.Settings);
-            hash.Add(obj.Seed);
-            hash.Add(obj.Rules with { ObstacleShapes = _placeholderShapes });
-            foreach (System.Numerics.Vector3 shape in obj.Rules.ObstacleShapes)
-            {
-                hash.Add(shape);
-            }
-
-            return hash.ToHashCode();
-        }
     }
 }

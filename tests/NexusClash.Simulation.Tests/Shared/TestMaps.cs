@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
 using System.Runtime.CompilerServices;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -18,7 +15,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// </summary>
 internal static class TestMaps
 {
-    private static readonly ConcurrentDictionary<(MapSettings Settings, int Seed, MapGenerationRules Rules), Lazy<MapGenerationResult>> _maps = new(new MapKeyComparer());
+    private static readonly ConcurrentDictionary<(MapSettings Settings, int Seed, MapGenerationRules Rules), Lazy<MapGenerationResult>> _maps = new();
     private static readonly ConcurrentDictionary<(int Width, int Depth), Lazy<DotRecastPathfinder>> _flat = new();
     private static readonly ConditionalWeakTable<MapTerrain, Lazy<DotRecastPathfinder>> _onTerrain = new();
 
@@ -33,21 +30,4 @@ internal static class TestMaps
     /// <summary>A pathfinder of its own on flat, open ground of <paramref name="width"/> by <paramref name="depth"/> cells.</summary>
     public static DotRecastPathfinder FlatPathfinder(int width, int depth) =>
         _flat.GetOrAdd((width, depth), static size => new(() => new DotRecastPathfinder(MapTerrain.CreateFlat(size.Width, size.Depth)))).Value.Clone();
-
-    /// <summary>Compares the rules by value, their list of Obstacle shapes included.</summary>
-    private sealed class MapKeyComparer : IEqualityComparer<(MapSettings Settings, int Seed, MapGenerationRules Rules)>
-    {
-        private static readonly IReadOnlyList<Vector3> _noShapes = [];
-
-        public bool Equals((MapSettings Settings, int Seed, MapGenerationRules Rules) x, (MapSettings Settings, int Seed, MapGenerationRules Rules) y) =>
-            x.Seed == y.Seed
-            && x.Settings.Equals(y.Settings)
-            && WithoutShapes(x.Rules).Equals(WithoutShapes(y.Rules))
-            && x.Rules.ObstacleShapes.SequenceEqual(y.Rules.ObstacleShapes);
-
-        public int GetHashCode((MapSettings Settings, int Seed, MapGenerationRules Rules) key) =>
-            HashCode.Combine(key.Settings, key.Seed, WithoutShapes(key.Rules));
-
-        private static MapGenerationRules WithoutShapes(MapGenerationRules rules) => rules with { ObstacleShapes = _noShapes };
-    }
 }

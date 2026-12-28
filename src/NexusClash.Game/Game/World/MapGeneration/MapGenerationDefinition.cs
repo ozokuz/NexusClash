@@ -166,7 +166,7 @@ public sealed partial class MapGenerationDefinition : Resource
             HqRingPerMille = HqRingPerMille,
             MiddleRoomPerMille = MiddleRoomPerMille,
             FillLayout = (FillLayout ?? new FillLayoutDefinition()).ToRecord(),
-            ObstacleShapes = Array.AsReadOnly(ObstacleShapes.Select(shape => shape.ToNumerics()).ToArray()),
+            ObstacleShapes = [.. ObstacleShapes.Select(shape => shape.ToNumerics())],
             HqFootprint = System.Numerics.Vector2.Zero,
             InteractionReach = 0f,
             StationFootprint = System.Numerics.Vector2.Zero,
