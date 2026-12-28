@@ -365,6 +365,7 @@ public sealed partial class Match
             WalkMapEvents(walker);
             WalkGlades(walker);
             WalkClearing(walker);
+            WalkSightings(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             FindShutGates();
             Fog.Walk(walker);
@@ -409,6 +410,7 @@ public sealed partial class Match
         WalkMapEvents(walker);
         WalkGlades(walker);
         WalkClearing(walker);
+        WalkSightings(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);

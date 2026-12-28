@@ -159,6 +159,26 @@ public sealed class SightThroughFillsTests
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(target).Hp < hp, 15f), $"The fighter is at {match.GetUnit(fighter).Position}, {match.GetUnit(fighter).Weapon!.Order}, its target at {match.GetUnit(target).Position}.");
     }
 
+    /// <summary>One that was stunned while its target slipped away and went on: where the target is by then stays hidden.</summary>
+    [Fact]
+    public void AnAttackerDoesNotLearnWhereItsTargetWentWhileItCouldNotLook()
+    {
+        Match match = NewMatch(_hedge);
+        Wall(match, columns: 2);
+        EntityId fighter = TestCaster.Shooter(match, Cyan, new Vector3(-9.5f, 0f, 0.5f));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Runner, new Vector3(-1.5f, 0f, 0.5f));
+        TestMatches.RunTicks(match, 1);
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [fighter], target).Succeeded);
+        TestMatches.RunTicks(match, 1);
+        Vector3 lastSeen = match.GetUnit(target).Position;
+
+        match.GetUnit(fighter).Conditions.Give(new UnitCondition(UnitConditionKind.Stunned, 1f), SideId.Orange);
+        match.GetUnit(target).Position = new Vector3(8.5f, 0f, 8.5f);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(fighter).Weapon!.Order == CombatOrder.AttackMoving, 3f));
+
+        Assert.InRange(Vector3.Distance(match.GetUnit(fighter).Weapon!.AttackMovePoint, lastSeen), 0f, 1f);
+    }
+
     /// <summary>
     /// Scouts of one Side walk the ways while trees fall and come back all over the Map, most of them where nobody looks. A LAN Guest works its fog out from its views alone.
     /// </summary>
