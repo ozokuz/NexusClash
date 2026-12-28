@@ -28,6 +28,7 @@ public sealed partial class TreeFires : MultiMeshInstance3D
     [Export] private int _flames = 16;
 
     private readonly Dictionary<EntityId, Fire> _fires = [];
+    private readonly HashSet<EntityId> _burning = [];
 
     private sealed class Fire
     {
@@ -91,13 +92,27 @@ public sealed partial class TreeFires : MultiMeshInstance3D
     public void Show(MatchView view)
     {
         ArgumentNullException.ThrowIfNull(view);
-        HashSet<EntityId> burning = [.. view.Deposits.Where(deposit => deposit.IsBurning).Select(deposit => deposit.Id)];
-        foreach ((EntityId id, Fire fire) in _fires)
+        if (view.Weather == null && _fires.Count == 0)
         {
-            fire.IsOut = !burning.Contains(id);
+            // Only a Storm lights fires.
+            return;
         }
 
-        foreach (EntityId id in burning)
+        _burning.Clear();
+        foreach (DepositView deposit in view.Deposits)
+        {
+            if (deposit.IsBurning)
+            {
+                _burning.Add(deposit.Id);
+            }
+        }
+
+        foreach ((EntityId id, Fire fire) in _fires)
+        {
+            fire.IsOut = !_burning.Contains(id);
+        }
+
+        foreach (EntityId id in _burning)
         {
             if (!_fires.ContainsKey(id) && _matchController!.TryGetDeposit(id, out Deposit? tree) && tree.IsRenderedForPlayer)
             {
