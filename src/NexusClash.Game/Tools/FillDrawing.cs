@@ -17,7 +17,7 @@ using NexusClash.World;
 namespace NexusClash.Tools;
 
 /// <summary>
-/// Plays a match of Bots with an army of each Side marching to and fro, on a Standard Map or the largest, as shipped or with a dense fill (<see cref="FillStaging"/>), and prints what a
+/// Plays a match of Bots with an army of each Side marching to and fro, on a Standard Map or the largest, with a dense fill or on open ground (<see cref="FillStaging"/>), and prints what a
 /// frame costs from the height a match starts at, from as high as a player gets and with the whole Map in view. tools/measure_fill_drawing.py runs it.
 /// </summary>
 public sealed partial class FillDrawing : Node

@@ -111,15 +111,9 @@ So give **CastsShadow** to all that closes the land off, such as trees and large
 
 ## What fills the land
 
-**Fills** lists what covers a large part of the Maps and closes the way until somebody removes it, such as a forest or a field of rocks. Each piece of a fill is a Deposit with a footprint and rules of its own ([ADR 0049](adr/0049-a-fill-is-made-of-deposits.md)). An Environment without **Fills** is open country, and its Maps are what they always were. The Forest World has one in every Match mode, its trees (`ForestWorld/trees.tres`).
+**Fills** lists what covers a large part of the Maps and closes the way until somebody removes it, such as a forest or a field of rocks. Each piece of a fill is a Deposit with a footprint and rules of its own ([ADR 0049](adr/0049-a-fill-is-made-of-deposits.md)). An Environment without **Fills** is open country, and its Maps are what they always were. The Forest World has one in every Match mode, its trees (`ForestWorld/trees.tres`), and so has the Mineral Planet, its rock: `MineralPlanet/ore_rocks.tres` in Short Combat and `stone_rocks.tres` in the longer modes.
 
-**The Mineral Planet lists none yet** ([#263](https://github.com/ozokuz/NexusClash/issues/263)). Its rocks (`MineralPlanet/ore_rocks.tres`, and `stone_rocks.tres` for the longer modes) are ready, and wait in **UnlistedFills** of `match_rules.tres` with the Match mode each is for. To start the game with them, give it the user argument `--fills`:
-
-```sh
-"$GODOT_BIN" --path src/NexusClash.Game -- --fills
-```
-
-It is for developers, off by default, and in no menu. A game started with it calls itself another version (`+fills`), so over LAN it plays only with others started so. A test asks for them with `FillSwitch.IsOn` in the game or `FilledMaps` in the simulation. A test of something else that needs open ground takes the worlds without any fill from `OpenCountry`. To switch a fill on for good, move it from **UnlistedFills** into **Fills** of its world, or of the world's `EnvironmentModeDefinition`. The numbers below are where we start, and playing will change them.
+A test of something else that needs open ground takes the worlds without any fill from `OpenCountry`. The numbers below are where we start, and playing will change them.
 
 1. Add a `FillDefinition` to **Fills**:
 
@@ -128,10 +122,12 @@ It is for developers, off by default, and in no menu. A game started with it cal
    | **Id** | Saved in Keyframes and Replays, so never change it | trees | rocks |
    | **DisplayName** | What Match setup calls it | Woods | Rock fields |
    | **PieceName** | What one piece is called, for "4 trees" | tree | rock |
-   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | |
+   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | none: **MassLook** |
+   | **IsMass**, **MassLook** | True when the pieces join into one mass without gaps ([how](#one-mass-of-rock)), and what that looks like | no | yes, `rock_mass.tres` |
+   | **Layout** | How the generator lays it, a `FillLayoutDefinition` in place of the usual one | | `rock_layout.tres` |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
    | **Good** | What a piece gives. One that gives nothing names a Good too | Wood | Ore or Stone |
-   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 50 % with 40, 57 % with 30, 66 % with 30 | 25 % with 5, 32 % with 4, 40 % with 3 |
+   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 50 % with 40, 57 % with 30, 66 % with 30 | 30, 37 and 43 %; with 5, 4 and 3 Ore, or 1 Stone |
    | **UsualDensity** | How dense it is while the Host chooses nothing else | Medium | Dense |
    | **SecondsToRemove** | How long one Worker takes for a whole piece, however much is in it | 24 | 45 |
    | **IsGathered** | True when Stations send Workers to it | yes | no |
@@ -161,9 +157,17 @@ Workers clear pieces on an Order or for a site or road that stands on them (`Mat
 
 An Order names one piece, an area or a stroke of the brush (`Orders/ClearStroke.cs`): the size of the brush and at most 128 corners, never the pieces. `Player/BrushPath.cs` makes the corners of the way the brush went. A view lists the Clear Orders of its Team (`MatchView.ClearOrders`), queued ones too, and says only where. `ClearingOverlay` marks the pieces of its own view there.
 
-The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
+The Minimap shows a fill as areas in the colour of its Good, or in the **MapColour** of its **MassLook**. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
 
-`uv run tools/measure_fill_drawing.py` measures a dense fill, and `res://Tools/fill_pictures.tscn` saves pictures of it.
+`uv run tools/measure_fill_drawing.py` measures a dense fill, `res://Tools/fill_pictures.tscn` saves pictures of it, and `res://Tools/rock_pictures.tscn` more of the rock.
+
+### One mass of rock
+
+With **IsMass** a fill has no gaps and no thin parts (`FillPlot.Mass.cs`): each cell it covers lies under a piece, so it is closed right up to its edge, however narrow it is. Pieces lie side by side, and along the edge partly on each other; a cell opens once all that lie over it are gone. The share is what is solid. A mass goes right up to the edge of the Map, closes slits narrower than three cells that nothing needs, and has at least eight pieces.
+
+`World/Masses/MassView.cs` draws it in place of `DepositBatches`, as columns close together. There is one column for each cell (`MassColumns`), so it looks closed exactly where it is. How high each is follows from the Map as it was generated and never changes. A piece that is broken takes away its own columns and shows the sides of those beside them in **Fresh**. So only the squares of 16 cells that these lie in are built again, one or two for a piece, and a frame spends about 3 ms on that at most. It goes by what the viewer knows, like every Deposit: rock that was broken out of sight stands until its place is seen. A mark, such as that of a Clear Order, is a skin over the columns of its piece.
+
+Clicks and what hides a Unit from the camera follow the columns too. The large crystals on top are only drawn, and go when a piece under them does. Keep the colours of a **MassLook** apart from the Obstacles and Cliffs of its world, and what stands on it apart from the Deposits: the crystals are far larger than a Crystal Deposit and never stand on the ground.
 
 ### What it hides
 
@@ -205,7 +209,7 @@ First comes the Map as it would be without a fill, then the fill on top. `FillPl
 - HQs get about as much ground to build on, as short a way to the first piece and as many pieces in reach. Where one has more, its edge of the wood is cut back. If that isn't enough the next draw is tried, and then the next Map.
 - If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is; Match setup says nothing about it. The shares are about as much as fits on a Standard Map of their mode, and smaller Maps with as many Clusters get less.
 
-The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), the same for every world. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
+The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), for every fill that has no **Layout** of its own. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
 
 ## Deposits for a Match mode
 

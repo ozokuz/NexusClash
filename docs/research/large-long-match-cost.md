@@ -648,6 +648,8 @@ Measured on 28 December 2026 on titan with simulation version 163, on the Intel 
 | Whole Map, Medium | 24.5 to 29.8 | 27 to 38 | 24 to 28 | 24.2 | 25 |
 | Mineral Planet, start, Medium | 12.1 | 16 | 11.1 | | |
 
+With the shares and the layout the forest was given in the end (simulation version 164, 1,388 trees) a frame takes 13.5 ms at the start, 15.9 from as high as a player gets and 29.9 with the whole Map in view, at Medium quality: as before.
+
 The slow frames are those with a tick in them, as the simulation runs on the main thread: a tick takes 4 to 5 ms on average here, 10 to 14 in the slowest 5 %, and 32 at most. In the slow ones the Bots spend 5 to 7 ms on their decisions
 and 6 to 9 on paths. All of them decide in the same tick, and most of what they decide is to call back the 160 fighters that the measurement sends away again. Nothing else in a frame with a tick stands out: the fog takes 0.6 ms, drawing the entities
 0.9, and everything that follows the view under 0.5 together.
