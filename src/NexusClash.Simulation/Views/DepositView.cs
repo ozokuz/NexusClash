@@ -21,6 +21,9 @@ public sealed record DepositView(EntityId Id, DefinitionId Good, Vector3 Positio
     /// <summary>Its Good for whatever looks for a Deposit of that Good as a place to build on or beside; null for a piece of a fill, which only stands in the way there.</summary>
     public DefinitionId? PlaceGood => Fill == null ? Good : null;
 
+    /// <summary>False for a piece of a fill that Stations send nobody to, whatever Good it gives. It never changes.</summary>
+    public bool IsForStations { get; init; } = true;
+
     /// <summary>True for a piece of a fill that gives nothing and still stood when the viewer last saw it.</summary>
     public bool StandsEmpty { get; init; }
 

@@ -469,6 +469,7 @@ public static partial class Observer
         {
             Footprint = deposit.Footprint,
             Fill = deposit.Fill?.Id,
+            IsForStations = deposit.IsForStations,
             Youth = youth,
             StandsEmpty = standsEmpty,
         };

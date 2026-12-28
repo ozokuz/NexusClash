@@ -297,7 +297,7 @@ public sealed partial class SelectionPanelView
         int count = 0;
         foreach (DepositView deposit in view.Deposits)
         {
-            if (deposit.IsDepleted || _match?.Definitions?.GetBuilding(station.Definition).GathersAt(deposit.Good) != true)
+            if (deposit.IsDepleted || !deposit.IsForStations || _match?.Definitions?.GetBuilding(station.Definition).GathersAt(deposit.Good) != true)
             {
                 continue;
             }

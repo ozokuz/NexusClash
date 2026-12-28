@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -127,7 +126,7 @@ public sealed class EnvironmentFillTests
         Assert.True(match.Pathfinder.Footprints.ContainsKey(grove));
     }
 
-    /// <summary>A restored match and a Guest know which fill a piece is of, its footprint, and that an empty-handed one stands, or stood when the Team last looked.</summary>
+    /// <summary>A restored match and a Guest know which fill a piece is of, its footprint, whether Stations gather it and that an empty-handed one stands, or stood when the Team last looked.</summary>
     [Fact]
     public void AKeyframeAndAGuestKeepWhatAPieceIs()
     {
@@ -150,6 +149,7 @@ public sealed class EnvironmentFillTests
 
         Assert.Equal([_scree.Id, _grove.Id, null], Received(match).Deposits.Select(deposit => deposit.Fill));
         Assert.Equal([3f, 3f, 2f], Received(match).Deposits.Select(deposit => deposit.Footprint.X));
+        Assert.Equal([false, true, true], Received(match).Deposits.Select(deposit => deposit.IsForStations));
 
         // Removed while nobody looks.
         TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, scout));
