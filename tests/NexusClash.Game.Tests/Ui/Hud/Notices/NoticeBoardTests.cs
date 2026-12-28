@@ -29,6 +29,18 @@ public sealed class NoticeBoardTests
         AssertThat(Shown()).IsEqual("air auction event");
     }
 
+    /// <summary>One countdown ticks once a second and another all the time, so of two that end together now this is nearer and now that.</summary>
+    [TestCase]
+    public void DeadlinesThatEndTogetherKeepTheirOrder()
+    {
+        _board.Update([Deadline("trader", 60f), Deadline("glade", 60.4f)]);
+        _board.Update([Deadline("trader", 60f), Deadline("glade", 59.5f)]);
+        AssertThat(Shown()).IsEqual("trader glade");
+
+        _board.Update([Deadline("trader", 59f), Deadline("glade", 40f), Deadline("auction", 58.5f)]);
+        AssertThat(Shown()).IsEqual("glade auction trader");
+    }
+
     [TestCase]
     public void ADismissedDeadlineComesBackOnceBeforeItsEnd()
     {

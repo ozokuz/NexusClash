@@ -7,11 +7,17 @@ namespace NexusClash.Ui.Hud.Notices;
 
 /// <summary>
 /// The one rule for which notices show and in what order, without any node: what is urgent, then running deadlines by the time they have left, then the rest, <see cref="MostLines"/> at most.
-/// A notice stays until its matter is over or the player dismisses it. A dismissed one comes back once, when it gets loud.
+/// A notice stays until its matter is over or the player dismisses it. A dismissed one comes back once, when it gets loud. Deadlines close together keep their order (<see cref="SureSeconds"/>).
 /// </summary>
 public sealed class NoticeBoard
 {
     public const int MostLines = 4;
+
+    /// <summary>A line goes before one above it only when it ends sooner by this much: some countdowns tick once a second and others don't, and two that end together would change places all the time.</summary>
+    private const float SureSeconds = 1.5f;
+
+    /// <summary>The keys of all that goes on, in the order they last had.</summary>
+    private readonly List<string> _order = [];
 
     private readonly HashSet<string> _known = [];
     private readonly HashSet<string> _loud = [];
@@ -81,6 +87,7 @@ public sealed class NoticeBoard
         _loud.Clear();
         _read.Clear();
         _dismissed.Clear();
+        _order.Clear();
         Arrange();
     }
 
@@ -99,10 +106,35 @@ public sealed class NoticeBoard
 
     private bool IsDismissed(Notice notice) => _dismissed.TryGetValue(notice.Key, out bool wasLoud) && (wasLoud || !notice.IsLoud);
 
+    /// <summary>All that goes on in order: as before, but for what is new and what now surely ends before the one above it.</summary>
+    private List<Notice> InOrder()
+    {
+        List<Notice> sorted = [];
+        foreach (Notice notice in _notices.OrderBy(notice => _order.IndexOf(notice.Key) is >= 0 and int before ? before : int.MaxValue))
+        {
+            float sure = _order.Contains(notice.Key) ? SureSeconds : 0f;
+            int place = sorted.Count;
+            while (place > 0 && IsBefore(notice, sorted[place - 1], sure))
+            {
+                place--;
+            }
+
+            sorted.Insert(place, notice);
+        }
+
+        _order.Clear();
+        _order.AddRange(sorted.Select(notice => notice.Key));
+        return sorted;
+    }
+
+    private static bool IsBefore(Notice notice, Notice other, float sureSeconds) =>
+        notice.IsUrgent != other.IsUrgent ? notice.IsUrgent
+        : notice.IsDeadline != other.IsDeadline ? notice.IsDeadline
+        : notice.SecondsLeft is float left && (other.SecondsLeft is not float othersLeft || left < othersLeft - sureSeconds);
+
     private void Arrange()
     {
-        Notice[] all = [.. _notices.Where(notice => _isUrgentOnly ? notice.IsLoud && !IsDismissed(notice) : !IsDismissed(notice))
-            .OrderByDescending(notice => notice.IsUrgent).ThenByDescending(notice => notice.IsDeadline).ThenBy(notice => notice.SecondsLeft ?? float.MaxValue)];
+        Notice[] all = [.. InOrder().Where(notice => _isUrgentOnly ? notice.IsLoud && !IsDismissed(notice) : !IsDismissed(notice))];
         bool isHeld = IsHeld && !all.Any(notice => notice.IsLoud && !_shown.Contains(notice.Key));
         Notice?[] kept = isHeld ? [.. _shown.Select(key => Array.Find(all, notice => notice.Key == key))] : [];
         Notice[] rest = [.. all.Where(notice => !kept.Contains(notice))];

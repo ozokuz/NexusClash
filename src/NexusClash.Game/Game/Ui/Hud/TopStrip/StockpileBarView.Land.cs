@@ -17,6 +17,6 @@ public sealed partial class StockpileBarView
             ? view.SideOf(_side.Side)?.Land
             : null;
         UiKit.SetActive(_claims, land != null);
-        UiKit.SetText(_claims, land == null ? string.Empty : $"Claims {land.ClaimsInUse}/{land.Claims}");
+        UiKit.SetSteadyText(_claims, land == null ? string.Empty : $"Claims {land.ClaimsInUse}/{land.Claims}");
     }
 }

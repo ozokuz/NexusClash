@@ -26,6 +26,7 @@ public sealed partial class HudPanel : PanelContainer
     private bool _isDragged;
     private bool _isUrgent;
     private bool _isAllHidden;
+    private float _authoredWidth;
 
     public string Id => _id;
     public Control Header => _header;
@@ -82,12 +83,17 @@ public sealed partial class HudPanel : PanelContainer
 
     public override void _Ready()
     {
+        _authoredWidth = CustomMinimumSize.X;
         _header.GuiInput += OnHeaderInput;
         _minimiseButton.Pressed += () => Do((desk, panel) => desk.SetMinimised(panel, !panel.State.IsMinimised));
         _pinButton.Pressed += () => Do((desk, panel) => desk.SetPinned(panel, !panel.State.IsPinned));
         _closeButton.Pressed += () => Do((desk, panel) => desk.Close(panel));
         // Its content may have grown past the edge of the window.
-        MinimumSizeChanged += Place;
+        MinimumSizeChanged += () =>
+        {
+            KeepWidth();
+            Place();
+        };
         UiKit.AddTooltip(_minimiseButton, () => new TooltipContent { Title = _panel?.State.IsMinimised == true ? "Show all of it" : "Minimise", Body = "Only this header stays." });
         UiKit.AddTooltip(_pinButton, () => new TooltipContent
         {
@@ -119,9 +125,20 @@ public sealed partial class HudPanel : PanelContainer
 
         UiKit.SetActive(this, _panel.IsShown && (!isAllHidden || _isUrgent));
         UiKit.SetActive(_body, !_panel.State.IsMinimised);
+        KeepWidth();
         _minimiseButton.Text = _panel.State.IsMinimised ? "+" : "–";
         _pinButton.ThemeTypeVariation = _panel.State.IsPinned ? UiStyles.PanelHeaderButtonOn : UiStyles.PanelHeaderButton;
         Place();
+    }
+
+    /// <summary>While it is open it stays as wide as it ever was, so that its buttons don't move with the texts in it.</summary>
+    private void KeepWidth()
+    {
+        float width = IsOpen && !_panel!.Definition.IsScreen ? GetCombinedMinimumSize().X : _authoredWidth;
+        if (CustomMinimumSize.X != width)
+        {
+            CustomMinimumSize = new Vector2(width, CustomMinimumSize.Y);
+        }
     }
 
     private Vector2 Measure()

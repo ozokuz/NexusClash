@@ -53,6 +53,7 @@ public sealed class PanelDesk
             panel.State = stateOf(panel.Definition);
             panel.Spot = panel.State.Place ?? panel.Definition.Home;
             panel.IsOpenedNow = false;
+            panel.LooksLeft = LooksAfterOpening;
             if (panel.State.IsOpen)
             {
                 _opened.Add(panel);
@@ -85,6 +86,7 @@ public sealed class PanelDesk
         if (panel.IsAvailable != isAvailable)
         {
             panel.IsAvailable = isAvailable;
+            panel.LooksLeft = LooksAfterOpening;
             Settle();
         }
     }
@@ -259,19 +261,34 @@ public sealed class PanelDesk
 
     private IEnumerable<DeskPanel> OthersShown(DeskPanel panel) => Standing.Where(other => other != panel);
 
-    /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already.</summary>
+    /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already. One that can't go home stays where it stepped aside to, as long as it covers nothing there.</summary>
     private void Settle()
     {
         List<DeskPanel> standing = [.. Standing.Where(panel => panel.State.Place != null)];
         foreach (DeskPanel panel in Standing.Where(panel => panel.State.Place == null))
         {
+            PanelPlace before = panel.Spot;
             panel.Spot = panel.Definition.Home;
-            StepAside(panel, standing);
+            if (panel.LooksLeft == 0 && !IsFree(panel, panel.Spot, standing) && IsFree(panel, before, standing))
+            {
+                panel.Spot = before;
+            }
+            else
+            {
+                StepAside(panel, standing);
+            }
+
             panel.PlacedSize = panel.Size;
             standing.Add(panel);
         }
 
         Changed?.Invoke();
+    }
+
+    private bool IsFree(DeskPanel panel, PanelPlace spot, IEnumerable<DeskPanel> others)
+    {
+        Rect2 place = spot.In(_window, panel.Size);
+        return !_bars.Concat(others.Select(RectOf)).Any(each => place.Intersects(each));
     }
 
     /// <summary>Moves <paramref name="panel"/> clear of <paramref name="others"/>, and of the bars unless it was dragged. Where there is no room for that it keeps clear of the others only, or stays.</summary>

@@ -26,8 +26,8 @@ public sealed partial class StockpileBarView
         UiKit.SetActive(_moodEntry, rules != null);
         if (rules != null)
         {
-            UiKit.SetText(_mood, rules.Steps[(int)mood!.Step].DisplayName);
-            MoodPanel.SetStyle(_mood, MoodPanel.StyleOf(mood.Step));
+            MoodPanel.SetStyle(_mood, MoodPanel.StyleOf(mood!.Step));
+            UiKit.SetSteadyText(_mood, rules.Steps[(int)mood.Step].DisplayName);
         }
     }
 

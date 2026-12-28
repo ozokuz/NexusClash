@@ -111,6 +111,16 @@ public sealed class PanelDeskTests
         AssertThat(_desk.RectOf(home).Intersects(selection)).IsFalse();
         AssertThat(_desk.RectOf(dragged).Position).IsEqual(new Vector2(100f, 500f));
 
+        // While it can't go home it stays there, though the bars change.
+        for (int look = 0; look < 10; look++)
+        {
+            _desk.Fit(new Vector2(1280f, 720f), [selection]);
+        }
+
+        Rect2 aside = _desk.RectOf(home);
+        _desk.Fit(new Vector2(1280f, 720f), [new(960f, 200f, 320f, 520f)]);
+        AssertThat(_desk.RectOf(home)).IsEqual(aside);
+
         _desk.Fit(new Vector2(1280f, 720f), []);
         AssertThat(_desk.RectOf(home)).IsEqual(before);
     }
