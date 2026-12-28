@@ -226,7 +226,7 @@ internal static class WorldLookStaging
     }
 
     /// <summary>Shows the whole Map from higher up than a player gets.</summary>
-    private static void LookFromHighUp(NavSceneRoot scene)
+    public static void LookFromHighUp(NavSceneRoot scene)
     {
         ArenaEnvironmentResult light = scene.Arena!.Environment;
         Vector2 size = scene.Arena.MatchController.MapSize;
