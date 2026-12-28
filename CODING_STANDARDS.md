@@ -100,6 +100,9 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
     Storm/          the weather of an Omen and a Storm, and lightning; Cover/ shows what is in the lee or has air
     Growth/         stumps and trees that grow back
+    Clearing/       the ground Workers were told to clear, as it is marked, and the words for it
+    Masses/         a fill that is one mass, such as a field of rock, as one mesh
+    Silhouettes/    Units and Carts that shine through the Deposits in front of them
     Landmarks/ Traders/  the towers in the fog, and where traders land
     Carts/ Roads/ Depots/ Power/ Stakes/  Carts, roads, networks and claims on the ground
     Borders/ Links/ Expeditions/ Statecraft/ Wounded/  what research adds: borders, hoists, balloons and pipes,
