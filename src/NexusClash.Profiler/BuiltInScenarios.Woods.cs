@@ -15,21 +15,35 @@ using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Many Workers who live off the woods of the largest Map: what it costs that they choose their trees.</summary>
+/// <summary>Many Workers who live off the woods of the largest Map: what it costs that they choose their trees, for a Station or on an Order to clear the ground.</summary>
 public static partial class BuiltInScenarios
 {
     private const int WoodStationsPerSide = 6;
 
-    /// <summary>The same stations in the same woods, with or without anybody at work there: 60 Workers stand by them where none gather.</summary>
-    private static ProfileScenario InTheWoods(string name, int workersPerStation)
+    private const int WorkersPerWoodStation = 10;
+
+    private enum WoodWork
     {
-        string description = workersPerStation > 0
-            ? $"2 Sides of {WoodStationsPerSide} Wood Stations with {workersPerStation} Workers each on the largest Map, 60 % of it woods"
-            : $"The same Map, Stations and Workers, who stand idle";
-        return new ProfileScenario(name, description, DefaultTicks: 1800, DefaultSeed: 12, (ticks, warmup, seed) => RunInTheWoods(name, description, workersPerStation, ticks, warmup, seed));
+        None,
+        Gathering,
+
+        /// <summary>Everybody clears the whole Map, on one Order for each Side.</summary>
+        Clearing,
     }
 
-    private static ScenarioReport RunInTheWoods(string name, string description, int workersPerStation, int ticks, int warmup, int seed)
+    /// <summary>The same Stations and Workers in the same woods, whatever they do there.</summary>
+    private static ProfileScenario InTheWoods(string name, WoodWork work)
+    {
+        string description = $"2 Sides of {WoodStationsPerSide} Wood Stations with {WorkersPerWoodStation} Workers each on the largest Map, 60 % of it woods" + work switch
+        {
+            WoodWork.Gathering => "",
+            WoodWork.Clearing => ", all told to clear the whole of it",
+            _ => ", who stand idle",
+        };
+        return new ProfileScenario(name, description, DefaultTicks: 1800, DefaultSeed: 12, (ticks, warmup, seed) => RunInTheWoods(name, description, work, ticks, warmup, seed));
+    }
+
+    private static ScenarioReport RunInTheWoods(string name, string description, WoodWork work, int ticks, int warmup, int seed)
     {
         const MatchFormat Format = MatchFormat.OneVsOne;
         DefinitionId clankers = new("clankers");
@@ -57,14 +71,14 @@ public static partial class BuiltInScenarios
                 BuildPlacement place = match.BuildGrid.Near(record, tree.Position + (towards * 5f));
                 PlacementCheck check = match.CheckPlacement(side, station, place);
                 bool isFree = check.Rejection is PlacementRejection.None or PlacementRejection.InsufficientResources or PlacementRejection.InFogOfWar;
-                if (isFree && sites.All(site => Vector3.Distance(site, check.Position) > 20f) && match.TryValidateDestination(walker, check.Position - (towards * -2.5f), out _, out _, 1.2f))
+                if (isFree && !match.NeedsClearing(side, station, place) && sites.All(site => Vector3.Distance(site, check.Position) > 20f) && match.TryValidateDestination(walker, check.Position - (towards * -2.5f), out _, out _, 1.2f))
                 {
                     sites.Add(check.Position);
                     EntityId built = match.AddBuilding(side, station, check.Position);
-                    IReadOnlyList<EntityId> workers = SpawnSquad(match, side, new DefinitionId("worker"), check.Position, 10);
-                    if (workersPerStation > 0)
+                    IReadOnlyList<EntityId> workers = SpawnSquad(match, side, new DefinitionId("worker"), check.Position, WorkersPerWoodStation);
+                    if (work == WoodWork.Gathering)
                     {
-                        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, [.. workers.Take(workersPerStation)], built));
+                        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, [.. workers], built));
                     }
                 }
 
@@ -72,6 +86,14 @@ public static partial class BuiltInScenarios
                 {
                     break;
                 }
+            }
+        }
+
+        if (work == WoodWork.Clearing)
+        {
+            foreach (SideId side in MatchFormats.Sides(Format))
+            {
+                match.Submit(side, MatchOrder.Clear(side, [.. match.Units.Where(unit => unit.Side == side).Select(unit => unit.Id)], new ClearArea(Vector3.Zero, map.Size.X * 0.5f, map.Size.Y * 0.5f, 0)));
             }
         }
 

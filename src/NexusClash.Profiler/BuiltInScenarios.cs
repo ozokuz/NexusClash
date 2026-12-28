@@ -94,8 +94,9 @@ public static partial class BuiltInScenarios
             DefaultTicks: 900,
             DefaultSeed: StageScenarios.DefaultSeed,
             Run: (ticks, warmup, seed) => RunFallingTrees(ticks, warmup, seed)),
-        InTheWoods("woods_idle", workersPerStation: 0),
-        InTheWoods("woods_gathering", workersPerStation: 10),
+        InTheWoods("woods_idle", WoodWork.None),
+        InTheWoods("woods_gathering", WoodWork.Gathering),
+        InTheWoods("woods_clearing", WoodWork.Clearing),
         .. LongMatches(),
     ];
 
