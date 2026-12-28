@@ -9,6 +9,9 @@ public static class AirText
     /// <summary>"Air for 1:24", or "No air left".</summary>
     public static string Left(AirView air) => air.IsEmpty ? "No air left" : $"Air for {air.SecondsLeft / 60}:{air.SecondsLeft % 60:00}";
 
+    /// <summary>Whether its Unit loses HP for want of air, or will before it is back.</summary>
+    public static bool IsDeadly(AirView air) => air.IsEmpty || air.Trouble is AirTrouble.NoSource or AirTrouble.NoWay or AirTrouble.TooLate;
+
     /// <summary>What is wrong, as a sentence of its own; empty while all is well.</summary>
     public static string Of(AirView air) => air.IsEmpty ? "Its tank is empty: it loses HP until it breathes again" : air.GoesOn && air.Trouble == AirTrouble.None ? "Goes on until its job is done" : Why(air.Trouble);
 

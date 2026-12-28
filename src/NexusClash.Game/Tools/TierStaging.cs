@@ -101,7 +101,7 @@ internal static class TierStaging
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         nav.Hud!.BuildBar.ShowPage(MachinesPage);
-        nav.Hud.Alarms.Refresh();
+        nav.Hud.Notices.Refresh();
     }
 
     /// <summary>Stands every look in a row: the living in front, the Clankers behind.</summary>

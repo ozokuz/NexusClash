@@ -12,6 +12,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
 using NexusClash.Ui.Hud.Hints;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -106,6 +107,7 @@ internal static class WeatherStaging
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         nav.StormWeather!.Advance(SettleSeconds);
+        nav.Hud!.Panels.Open(HudPanelTable.Weather);
         if (shotId == StormShot)
         {
             LightningStruck? struck = null;

@@ -14,7 +14,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Research;
 
 /// <summary>
-/// The research of a Side over the whole screen, authored in research_screen.tscn: the tree, and below it the picked technology with what its player can do. The match goes on behind it.
+/// The research of a Side, authored in research_screen.tscn as the content of a panel over the whole screen: the tree, and below it the picked technology with what its player can do. The match goes on behind it.
 /// A player also looks up what is known of the others, and a Spectator reads the notes of all. It has the keyboard while it is open (ResearchScreen.Keys.cs).
 /// </summary>
 public sealed partial class ResearchScreen : PanelContainer
@@ -39,9 +39,7 @@ public sealed partial class ResearchScreen : PanelContainer
     private DefinitionId? _picked;
     private EntityId _hall;
 
-    /// <summary>Raised when the player opens it.</summary>
-    public event Action? Opened;
-
+    /// <summary>Whether its panel shows it, and so whether it has the keyboard.</summary>
     public bool IsOpen => _isOpen;
     public TechnologyBoard Board => _board;
     public TechnologyDetails Details => _details;
@@ -54,7 +52,7 @@ public sealed partial class ResearchScreen : PanelContainer
     public SideId? ShownSide => _side;
 
     /// <summary>Whether anybody learns anything in this match, so that there is something to open.</summary>
-    public bool HasResearch => Researching.Length > 0;
+    public bool HasResearch => Researching.Length > 0 && !_match!.HasMatchEnded;
 
     private bool HasMatch => _match != null && IsInstanceValid(_match) && _match.Config != null;
 
@@ -71,6 +69,8 @@ public sealed partial class ResearchScreen : PanelContainer
         _playersKeys = _keys.Source;
         _board.Picked += number => Pick(number);
         _board.Resized += ShowAgain;
+        VisibilityChanged += FollowPanel;
+        FollowPanel();
         UiKit.AddTooltip(_details.QueueButton, () => new TooltipContent
         {
             Title = "What comes next",
@@ -82,7 +82,7 @@ public sealed partial class ResearchScreen : PanelContainer
     public void Bind(MatchController? match)
     {
         (_match, _shown, _side, _picked, _hall, _question) = (match, null, null, null, EntityId.None, null);
-        Close();
+        Refresh();
     }
 
     public override void _Process(double delta)
@@ -93,42 +93,34 @@ public sealed partial class ResearchScreen : PanelContainer
         }
     }
 
-    public void Toggle()
+    /// <summary>Begins with the player's own tree each time the panel shows it, and lets go of the keyboard and of a question when it no longer does.</summary>
+    private void FollowPanel()
     {
-        if (_isOpen)
-        {
-            Close();
-        }
-        else
-        {
-            Open();
-        }
-    }
-
-    /// <summary>Opens it on the player's own tree, to study in <paramref name="hall"/> when one is named.</summary>
-    public void Open(EntityId hall = default)
-    {
-        if (!HasResearch)
+        if (_isOpen == IsVisibleInTree())
         {
             return;
         }
 
-        _hall = hall;
-        _side = _match!.ControlledSide ?? _side;
-        _isOpen = true;
-        AddToGroup(UiGroups.OpenResearch);
-        HoldKeyboard(true);
-        Refresh();
-        Opened?.Invoke();
+        _isOpen = !_isOpen;
+        HoldKeyboard(_isOpen);
+        if (_isOpen)
+        {
+            AddToGroup(UiGroups.OpenResearch);
+            _side = (HasMatch ? _match!.ControlledSide : null) ?? _side;
+            Refresh();
+        }
+        else
+        {
+            RemoveFromGroup(UiGroups.OpenResearch);
+            (_question, _hall) = (null, EntityId.None);
+        }
     }
 
-    public void Close()
+    /// <summary>Studies in <paramref name="hall"/> from now on, until the panel closes.</summary>
+    public void ChooseHall(EntityId hall)
     {
-        _isOpen = false;
-        RemoveFromGroup(UiGroups.OpenResearch);
-        _question = null;
-        HoldKeyboard(false);
-        UiKit.SetActive(this, false);
+        _hall = hall;
+        Refresh();
     }
 
     /// <summary>Shows the research of <paramref name="side"/>.</summary>
@@ -154,11 +146,9 @@ public sealed partial class ResearchScreen : PanelContainer
         SideId[] sides = Researching;
         if (!_isOpen || sides.Length == 0 || _match!.HasMatchEnded)
         {
-            Close();
             return;
         }
 
-        UiKit.SetActive(this, true);
         _shown = _match.LastView;
         _side = _side is SideId wanted && sides.Contains(wanted) ? wanted : sides[0];
         ShowTabs(sides);
@@ -180,9 +170,6 @@ public sealed partial class ResearchScreen : PanelContainer
         UiKit.SetText(_now, NowOf(tree, side.Research.Notes));
         _keys.Source = isPlayer ? _playersKeys : ReadersKeys;
     }
-
-    /// <summary>Connected in research_screen.tscn.</summary>
-    public void OnClosePressed() => Close();
 
     /// <summary>Connected in research_screen.tscn: the next hall is the one that the player's Orders go to.</summary>
     public void OnHallPressed()

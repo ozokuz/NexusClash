@@ -12,7 +12,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Statecraft;
 
-/// <summary>The vote that is open, with what everybody has said so far and the player's yes or no, authored in assembly_card.tscn. Once it is law only its name and who broke it are left.</summary>
+/// <summary>The vote that is open, with what everybody has said so far and the player's yes or no, authored in assembly_card.tscn, in the panel for trade. Once it is law only its name and who broke it are left.</summary>
 public sealed partial class AssemblyCard : PanelContainer
 {
     [Export] private Label _title = null!;

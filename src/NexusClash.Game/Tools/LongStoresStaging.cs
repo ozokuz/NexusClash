@@ -67,8 +67,8 @@ internal static class LongStoresStaging
         return hq + (inward * new Vector3(9f, 0f, 3f));
     }
 
-    /// <summary>The alarm list looks only now and then, so the shot makes it look now.</summary>
-    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud?.Alarms.Refresh();
+    /// <summary>The notices look only now and then, so the shot makes them look now.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud?.Notices.Refresh();
 
     /// <summary>Where the Depot of <see cref="PlacingShot"/> is held.</summary>
     public static Vector3 PlacingSpot(ArenaBuildResult arena) => arena.CameraController.FocusPoint;

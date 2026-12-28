@@ -1,35 +1,31 @@
 using Godot;
 using NexusClash.Match;
-using NexusClash.Player;
 using NexusClash.Simulation.Matches;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Research;
-using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Research in the HUD: its button, and the screen that it, its key and a Study Hall open.</summary>
+/// <summary>Research in the HUD: the screen that its key, its button and a Study Hall open.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private ResearchScreen _research = null!;
-    [Export] private UiButton _researchButton = null!;
 
     private MatchController? _researchOf;
 
     public ResearchScreen Research => _research;
-    public UiButton ResearchButton => _researchButton;
 
-    private void MakeRoomForResearch()
+    private void ListenForResearch()
     {
-        _researchButton.Pressed += _research.Toggle;
         _selectionView.LearningBar.MoveAsked += laboratory => _placementController?.BeginMove(laboratory);
-        _selectionView.StudyBar.TreeAsked += hall => _research.Open(hall);
-        UiKit.AddTooltip(_researchButton, () => new TooltipContent
+        _selectionView.StudyBar.TreeAsked += hall =>
         {
-            Title = "Research",
-            Hotkey = ControlBindings.Current.Label(GameActions.ToggleResearch),
-            Body = "What you can learn, what you study now, and what is known of the others.",
-        });
+            if (_panels.Open(HudPanelTable.Research))
+            {
+                _research.ChooseHall(hall);
+            }
+        };
     }
 
     private void BindResearch(MatchController? match)
@@ -40,6 +36,7 @@ public sealed partial class ArenaHudController
         }
 
         _researchOf = match;
+        _panels.Close(HudPanelTable.Research);
         _research.Bind(match);
         if (match != null)
         {
@@ -55,7 +52,4 @@ public sealed partial class ArenaHudController
             _minimapView.Ping(news.Position.ToGodot());
         }
     }
-
-    /// <summary>The button is there where anybody can learn something.</summary>
-    private void RefreshResearch() => UiKit.SetActive(_researchButton, _research.HasResearch);
 }

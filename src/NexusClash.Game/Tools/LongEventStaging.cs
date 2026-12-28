@@ -156,12 +156,7 @@ internal static partial class LongEventStaging
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         nav.Hud!.Panels.Open(HudPanelTable.Events);
-        nav.Hud.OfferCard.Refresh();
-        nav.Hud.Mood.Refresh();
-        if (nav.Hud.Mood.Visible)
-        {
-            nav.Hud.Mood.Toggle(); // A Walkout of the staged people is not what the shot is of.
-        }
+        nav.Hud.Notices.Refresh();
     }
 
     /// <summary>Plays the Weather on until the first event is open.</summary>

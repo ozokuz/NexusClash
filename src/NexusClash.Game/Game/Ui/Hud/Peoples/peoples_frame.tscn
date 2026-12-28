@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Peoples/peoples_panel.tscn" id="c0"]
+
+[node name="PeoplesFrame" instance=ExtResource("panel")]
+_id = "peoples"
+
+[node name="PeoplesPanel" parent="Layout/Margin/Content" index="0" instance=ExtResource("c0")]
+layout_mode = 2

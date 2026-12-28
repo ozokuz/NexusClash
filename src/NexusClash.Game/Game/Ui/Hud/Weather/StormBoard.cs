@@ -17,7 +17,7 @@ namespace NexusClash.Ui.Hud.Weather;
 
 /// <summary>
 /// What the player needs to get everybody inside, authored in storm_board.tscn: the name, the clock and the wind of the Storm, how many places are free and how many people are outside in big numbers, with those under cover,
-/// who is farthest from a place when there are too few, and the bell. It stands in the middle of the screen from the Omen until the Storm is over.
+/// who is farthest from a place when there are too few, and the bell. It stands in the panel of the Weather from the Omen until the Storm is over.
 /// </summary>
 public sealed partial class StormBoard : PanelContainer
 {
@@ -61,6 +61,9 @@ public sealed partial class StormBoard : PanelContainer
         });
     }
 
+    /// <summary>How many of <paramref name="side"/>'s people outside have cover from this Storm, as far as anybody knows.</summary>
+    public static int CoveredIn(MatchController match, MatchView view, SideId side) => match.Cover is { IsKnown: true } cover ? view.Units.Count(unit => unit.Side == side && cover.IsCovered(unit.Position)) : 0;
+
     /// <summary>Hides the board.</summary>
     public void Clear()
     {
@@ -85,7 +88,7 @@ public sealed partial class StormBoard : PanelContainer
         UiKit.SetText(_outside, $"{shelter.Outside}");
         _kind = match.Config.PlayedEnvironment.CoverIn(weather.Number);
         _wind.Show(_kind?.YawIn(weather.WindYaw));
-        int covered = match.Cover is { IsKnown: true } cover ? view.Units.Count(unit => unit.Side == player && cover.IsCovered(unit.Position)) : 0;
+        int covered = CoveredIn(match, view, player);
         UiKit.SetText(_outsideText, WeatherText.OutsideOf(covered, _kind));
         bool isTooFew = !shelter.Farthest.IsNone;
         _outside.AddThemeColorOverride("font_color", shelter.Outside > covered && (isTooFew || weather.Phase == WeatherPhase.Storm) ? _alarm : _calm);

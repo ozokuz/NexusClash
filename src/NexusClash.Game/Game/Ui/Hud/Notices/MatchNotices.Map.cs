@@ -84,7 +84,7 @@ public sealed partial class MatchNotices
     {
         foreach (OfferCardView offer in view.Sides.Where(side => reader == null || side.Side == reader).SelectMany(side => side.Offers?.Open.Where(offer => offer.Terms.To == side.Side) ?? []))
         {
-            yield return new Notice($"offer {offer.Id}", null, reader == null && offer.From is SideId from ? $"{SideNames.Of(from)} makes {SideNames.Of(offer.Terms.To)} an offer" : OffersText.Title(offer, view))
+            yield return new Notice($"offer {offer.Id}", HudPanelTable.Trade, reader == null && offer.From is SideId from ? $"{SideNames.Of(from)} makes {SideNames.Of(offer.Terms.To)} an offer" : OffersText.Title(offer, view))
             {
                 Icon = offer.Terms.Gives.Concat(offer.Terms.Asks).Select(item => item.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null).FirstOrDefault(icon => icon != null)
                     ?? ((OfferTerms.HelpIn(offer.Terms.Asks) ?? OfferTerms.HelpIn(offer.Terms.Gives)) is EntityId asker && EventOf(asker, view) is MapEventView asking ? MatchConfig.FindMapEvent(asking.Event)?.Icon : null),

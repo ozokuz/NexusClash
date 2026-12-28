@@ -18,7 +18,7 @@ namespace NexusClash.Ui.Hud.Notices;
 
 /// <summary>
 /// Reads the notices of a match out of what its view tells the player or Spectator, so nothing is in a notice that isn't in a panel. This part has buyouts and the deals; what goes on
-/// on the Map is in the other one. A Spectator reads the same with names in place of "you", and can act on nothing.
+/// on the Map and what a colony worries about are in the others. A Spectator reads the same with names in place of "you", and can act on nothing.
 /// </summary>
 /// <param name="isListed">Whether the list of what affects the player's buildings has a card, and so whether the player may read of it. It leaves out what is still to be found.</param>
 public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
@@ -50,6 +50,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
         [
             .. Buyouts(match, view, reader), .. Auctions(match, view, reader), .. Contracts(match, view, reader), .. Forecasts(view, reader), .. Schemes(match, view), .. Stall(view),
             .. Events(view, reader), .. Glades(match, view, reader), .. Offers(match, view, reader),
+            .. Weather(match, view, reader), .. Air(match, view), .. Standstills(match, view), .. Votes(match, view, reader), .. Walkouts(match, view, reader), .. WaitingDeals(match, view, reader),
         ];
     }
 
@@ -204,7 +205,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
                 continue;
             }
 
-            yield return new Notice($"card {card.Id}", HudPanelTable.Schemes, text)
+            yield return new Notice($"card {card.Id}", isListed(card.Id) ? HudPanelTable.Effects : HudPanelTable.Schemes, text)
             {
                 Icon = definition.Icon,
                 SecondsLeft = card.StartsInSeconds > 0f ? card.StartsInSeconds : card.SecondsLeft,

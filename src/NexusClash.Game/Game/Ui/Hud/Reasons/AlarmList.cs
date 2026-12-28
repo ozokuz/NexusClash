@@ -12,16 +12,16 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Reasons;
 
-/// <summary>What keeps the player's buildings waiting, authored in alarm_list.tscn: at most five causes, the one that stops the most first, and below them deals that wait for the player. A click shows a building it stops, with the whole chain, or the deal.</summary>
+/// <summary>What keeps the player's buildings waiting, authored in alarm_list.tscn, the content of a panel: at most five causes, the one that stops the most first, and below them deals that wait for the player. A click shows a building it stops, with the whole chain, or the deal.</summary>
 public sealed partial class AlarmList : VBoxContainer
 {
     [Export] private UiButton[] _rows = [];
 
+    /// <summary>What it says while nothing waits.</summary>
+    [Export] private Label _none = null!;
+
     /// <summary>How often it looks again while the match runs, so that it can be read.</summary>
     [Export] private float _refreshSeconds = 0.5f;
-
-    /// <summary>A deal is listed once it has waited until no more than this part of its patience is left: what it needs is hauled there first.</summary>
-    [Export] private float _dealWaitsFrom = 0.75f;
 
     private readonly List<(string Text, Action Picked)> _shown = [];
     private MatchController? _match;
@@ -32,6 +32,9 @@ public sealed partial class AlarmList : VBoxContainer
 
     /// <summary>Raised with the other Side of a clicked deal.</summary>
     public event Action<SideId>? DealPicked;
+
+    /// <summary>Whether the player's buildings can stand still in this match: where Goods lie in the building that needs them. A Spectator has none.</summary>
+    public bool HasAlarms => _match != null && IsInstanceValid(_match) && _match is { ControlledSeat: not null, HasMatchEnded: false } && _match.Definitions?.ModeOrDefault(_match.Config.Mode).Supply != null;
 
     public IReadOnlyList<UiButton> Rows => [.. _rows.Where(row => row.Visible)];
 
@@ -76,24 +79,11 @@ public sealed partial class AlarmList : VBoxContainer
             }
         }
 
-        UiKit.SetActive(this, _shown.Count > 0);
+        UiKit.SetActive(_none, _shown.Count == 0);
     }
 
-    private IEnumerable<(string Text, Action Picked)> DealsThatWait(MatchView view)
-    {
-        if (_match is not { ControlledSeat: SideId own, Config.Offers: OffersDefinition rules } || view.SideOf(own)?.Offers is not { } offers)
-        {
-            yield break;
-        }
-
-        foreach (DealView deal in offers.Deals.Where(deal => deal.SecondsLeft <= rules.PatienceSeconds * _dealWaitsFrom).OrderBy(deal => deal.SecondsLeft))
-        {
-            if (OffersText.WaitsForUs(deal, _match.Config.Goods) is { Length: > 0 } text)
-            {
-                yield return (text, () => DealPicked?.Invoke(deal.Other));
-            }
-        }
-    }
+    private IEnumerable<(string Text, Action Picked)> DealsThatWait(MatchView view) => _match!.ControlledSeat is SideId own
+        ? OffersText.WaitingFor(own, _match, view).Select<(DealView Deal, string What), (string, Action)>(waiting => (OffersText.Waits(waiting.Deal, waiting.What), () => DealPicked?.Invoke(waiting.Deal.Other))) : [];
 
     /// <summary>Connected to the rows, bound to their number.</summary>
     public void OnRowPressed(int index)

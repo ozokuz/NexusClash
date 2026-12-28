@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/offer_card.tscn" id="c0"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Statecraft/assembly_card.tscn" id="c1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_panel.tscn" id="c2"]
+
+[node name="TradeFrame" instance=ExtResource("panel")]
+_id = "trade"
+
+[node name="OfferCard" parent="Layout/Margin/Content" index="0" instance=ExtResource("c0")]
+layout_mode = 2
+
+[node name="AssemblyCard" parent="Layout/Margin/Content" index="1" instance=ExtResource("c1")]
+layout_mode = 2
+
+[node name="TradePanel" parent="Layout/Margin/Content" index="2" instance=ExtResource("c2")]
+layout_mode = 2

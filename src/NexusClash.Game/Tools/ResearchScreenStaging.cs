@@ -9,6 +9,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -104,7 +105,7 @@ internal static class ResearchScreenStaging
             return;
         }
 
-        nav.Hud!.Research.Open();
+        nav.Hud!.Panels.Open(HudPanelTable.Research);
         if (shotId == RivalShot)
         {
             nav.Hud.Research.ShowSide(SideId.Orange);

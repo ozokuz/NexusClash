@@ -10,6 +10,7 @@ using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -103,16 +104,12 @@ internal static class TradeStaging
         return At(8f, 6f);
     }
 
-    /// <summary>Opens the trade panel beside the card, with something put together.</summary>
+    /// <summary>Opens the panel for trade, with something put together below the offer.</summary>
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        if (shotId == SpectatorShot)
+        nav.Hud!.Panels.Open(HudPanelTable.Trade);
+        if (shotId == OfferShot)
         {
-            nav.Hud!.Trade.Toggle();
-        }
-        else if (shotId == OfferShot)
-        {
-            nav.Hud!.Trade.Toggle();
             nav.Hud.Trade.Gives.Choose(_steel, 10);
             nav.Hud.Trade.Asks.Choose(_bricks, 20);
         }

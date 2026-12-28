@@ -16,11 +16,12 @@ namespace NexusClash.Ui.Hud.Effects;
 
 /// <summary>
 /// The list of everything that affects the player's buildings now, authored in effects_list.tscn, with what is left of each. <see cref="BuildingEffects"/> says what may stand there: a Scheme that is still to be found does not.
-/// It takes no room while nothing does. A Spectator has no buildings and so no list.
+/// It is the content of a panel and keeps up while that is closed, as the notices ask it what may be told. A Spectator has no buildings and so no list.
 /// </summary>
 public sealed partial class EffectsListView : Node
 {
-    [Export] private UiPanel _panel = null!;
+    /// <summary>What it says while nothing affects them.</summary>
+    [Export] private Label _none = null!;
     [Export] private Container _list = null!;
     [Export] private PackedScene _rowScene = null!;
 
@@ -33,7 +34,9 @@ public sealed partial class EffectsListView : Node
     /// <summary>Raised with the place to look at and the building there, or none.</summary>
     public event Action<Vector3, EntityId>? LookAsked;
 
-    public UiPanel Panel => _panel;
+    /// <summary>Whether anything can affect the player's buildings in this match.</summary>
+    public bool HasEffects => _match != null && IsInstanceValid(_match) && _match is { ControlledSeat: not null, HasMatchEnded: false } && _match.Definitions?.ModeOrDefault(_match.Config.Mode).Economy != null;
+
     public IReadOnlyList<EffectRow> Rows => [.. _rows.Where(row => row.Visible)];
 
     /// <summary>True while the list shows <paramref name="card"/>, so that nothing else has to.</summary>
@@ -80,7 +83,7 @@ public sealed partial class EffectsListView : Node
             }
         }
 
-        UiKit.SetActive(_panel, _effects.Count > 0);
+        UiKit.SetActive(_none, _effects.Count == 0);
     }
 
     private static (long, int, int, SideId?) MomentOf(MatchController match) =>

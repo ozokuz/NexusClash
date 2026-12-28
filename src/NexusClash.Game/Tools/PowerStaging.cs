@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -95,8 +96,12 @@ internal static class PowerStaging
         return hq + new Vector3(hq.X < 0f ? 13f : -13f, 0f, hq.Z < 0f ? 12f : -12f);
     }
 
-    /// <summary>The alarm list looks only now and then, so the shot makes it look now.</summary>
-    public static void Settle(NavSceneRoot nav, string shotId) => nav.Hud?.Alarms.Refresh();
+    /// <summary>Opens the panel with the power. The notices look only now and then, so the shot makes them look now.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        nav.Hud!.Panels.Open(HudPanelTable.Stock);
+        nav.Hud.Notices.Refresh();
+    }
 
     /// <summary>A Generator of Orange's at <paramref name="place"/>, on ground a scout of Cyan's saw before it fell.</summary>
     private static Vector3 StageSmoke(MatchController match, Vector3 place)

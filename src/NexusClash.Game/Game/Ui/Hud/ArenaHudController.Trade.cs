@@ -1,43 +1,38 @@
 using Godot;
+using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Statecraft;
 using NexusClash.Ui.Hud.Trade;
-using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Offers in the HUD: the button and the panel where the player makes them, and the card of an offer to the player, with that of a vote all are called to below it. The panel stands where the selection does, so one closes the other.</summary>
+/// <summary>Trade in the HUD, in one panel: the offer somebody makes the player, the vote all are called to, and below them where the player makes offers.</summary>
 public sealed partial class ArenaHudController
 {
-    private const float TradeMargin = 14f;
-
     [Export] private TradePanel _trade = null!;
     [Export] private OfferCard _offerCard = null!;
     [Export] private AssemblyCard _assemblyCard = null!;
-    [Export] private UiButton _tradeButton = null!;
 
     public TradePanel Trade => _trade;
     public OfferCard OfferCard => _offerCard;
     public AssemblyCard AssemblyCard => _assemblyCard;
-    public UiButton TradeButton => _tradeButton;
 
-    private void MakeRoomForTrade()
+    private void ListenForTrade()
     {
-        _tradeButton.Pressed += _trade.Toggle;
-        _trade.Opened += () => _selectionManager?.Clear();
-        _selectionView.MarketPostBar.TradeAsked += () =>
+        _selectionView.MarketPostBar.TradeAsked += () => _panels.Open(HudPanelTable.Trade);
+        _alarms.DealPicked += other =>
         {
-            if (!_trade.IsOpen)
-            {
-                _trade.Toggle();
-            }
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            OpenTradeWith(other);
         };
-        UiKit.AddTooltip(_tradeButton, new TooltipContent
-        {
-            Title = "Trade",
-            Body = "Offer another Side Goods for Goods, or places in a Shelter while an Omen is on. Goods travel by Cart.",
-        });
-        _trade.ItemRectChanged += PlaceTrade;
+    }
+
+    private void OpenTradeWith(SideId partner)
+    {
+        _trade.Pick(partner);
+        _panels.Open(HudPanelTable.Trade);
     }
 
     private void BindTrade(MatchController? match)
@@ -47,28 +42,17 @@ public sealed partial class ArenaHudController
         _assemblyCard.Bind(match);
     }
 
-    /// <summary>The button is there where anybody trades, and the panel goes when something is selected.</summary>
+    /// <summary>The panel is there where anybody trades or votes. What the cards take of its height, the offers scroll in the rest of.</summary>
     private void RefreshTrade()
     {
-        UiKit.SetActive(_tradeButton, _trade.Offers is { Partners.Count: > 0 });
-        if (_trade.IsOpen && _selectionManager is { } selection && (selection.HasUnitSelection || selection.HasBuildingSelection))
+        bool isOver = _boundMatch?.HasMatchEnded != false;
+        _panels[HudPanelTable.Trade].IsAvailable = !isOver && (_trade.Offers is { Partners.Count: > 0 } || _offerCard.Visible || _assemblyCard.Visible);
+        float cards = 0f;
+        foreach (Control card in new Control[] { _offerCard, _assemblyCard })
         {
-            _trade.Close();
-        }
-    }
-
-    /// <summary>Puts the panel under the Stockpile bar, or under the notices where that is out of the way, and as high as fits above the Build bar.</summary>
-    private void PlaceTrade()
-    {
-        if (!_trade.Visible)
-        {
-            return;
+            cards += card.Visible ? card.GetCombinedMinimumSize().Y + PanelGap : 0f;
         }
 
-        UiPanel bar = _stockpileBar.Panel;
-        float left = _hudRoot.Size.X - TradeMargin - _trade.Size.X;
-        float top = bar.Visible && bar.GetGlobalRect().End.X > left ? Mathf.Max(BelowNotices, bar.GetGlobalRect().End.Y + HintGap) : BelowNotices;
-        _trade.Room = _buildBar.Panel.GetGlobalRect().Position.Y - HintGap - top;
-        MoveTo(_trade, new Vector2(-TradeMargin - _trade.Size.X, top));
+        _trade.Room = CardRoom() - cards;
     }
 }

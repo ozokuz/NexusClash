@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -18,6 +19,15 @@ internal static class StatecraftStaging
     public const string VoteShot = "hud_long_statecraft_vote";
     public const string MarqueShot = "hud_long_statecraft_marque";
     public const string ColonyShot = "hud_long_statecraft_colony";
+
+    /// <summary>Opens the panel with the vote.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        if (shotId == VoteShot)
+        {
+            nav.Hud!.Panels.Open(HudPanelTable.Trade);
+        }
+    }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {

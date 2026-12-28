@@ -35,9 +35,8 @@ namespace NexusClash.Ui.Hud;
 public sealed partial class ArenaHudController : CanvasLayer
 {
     public const string ScenePath = "res://Game/Ui/Hud/hud.tscn";
-    /// <summary>Where the HQ alert stands, 8 px under a Stockpile bar with one row of Goods.</summary>
+    /// <summary>Where the HQ alert stands, 8 px under the Stockpile bar.</summary>
     public const float HqAlertTop = 64f;
-    private const float HqAlertGap = 8f;
     public const float DefaultHqAlertDuration = 3.2f;
 
     [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
@@ -100,22 +99,19 @@ public sealed partial class ArenaHudController : CanvasLayer
     public override void _Ready()
     {
         _lastTicksUsec = Time.GetTicksUsec();
-        KeepRuleStatesClear();
         MakeRoomForInputMode();
-        MakeRoomForPanels();
+        ReadyPanels();
         ReadySpectating();
-        MakeRoomForNotices();
-        MakeRoomForEffects();
-        MakeRoomForPlacementHint();
+        ListenForNotices();
+        ListenForEffects();
         MakeRoomForHints();
-        MakeRoomForAlarms();
-        MakeRoomForTrade();
-        MakeRoomForMapEvents();
-        MakeRoomForPeoples();
-        MakeRoomForGlades();
-        MakeRoomForResearch();
+        ListenForAlarms();
+        ListenForTrade();
+        ListenForMapEvents();
+        ListenForGlades();
+        ListenForResearch();
+        ListenForChoices();
         ListenForLines();
-        _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
         _buildBar.BuildingPicked += OnBuildButtonClicked;
@@ -151,9 +147,9 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshTrade();
         RefreshMapEvents();
         RefreshGlades();
+        RefreshPanels();
         RefreshNotices();
-        RefreshResearch();
-        RefreshPeoples();
+        PlaceTopStrip();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -261,6 +257,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _shownGoods = null;
         _stockpileBar?.Bind(_playerSide, GoodsMatch());
+        _stock.Bind(_playerSide, GoodsMatch());
         _power.Bind(GoodsMatch(), _playerSide?.Side);
         RefreshGoods();
         RefreshBuildMenuVisuals();

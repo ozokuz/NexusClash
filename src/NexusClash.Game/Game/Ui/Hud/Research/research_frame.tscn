@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Research/research_screen.tscn" id="c0"]
+
+[node name="ResearchFrame" instance=ExtResource("panel")]
+theme_type_variation = &"OpaqueCardPanel"
+_id = "research"
+
+[node name="Margin" parent="Layout" index="1"]
+size_flags_vertical = 3
+
+[node name="ResearchScreen" parent="Layout/Margin/Content" index="0" instance=ExtResource("c0")]
+layout_mode = 2
+size_flags_vertical = 3

@@ -5,7 +5,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Notices;
 
-/// <summary>One line of <see cref="NoticeList"/>, authored in notice_row.tscn: a picture, a short text, the countdown and a button that dismisses it. A click on the rest of it opens its panel.</summary>
+/// <summary>One line of <see cref="NoticeList"/>, authored in notice_row.tscn: a picture, a short text, the countdown and a button that dismisses it. A click on the rest of it opens its panel, or takes the camera to its place.</summary>
 public sealed partial class NoticeRow : PanelContainer
 {
     [Export] private Button _head = null!;
@@ -30,7 +30,7 @@ public sealed partial class NoticeRow : PanelContainer
     {
         _head.Pressed += () => Raise(Picked);
         _dismissButton.Pressed += () => Raise(Dismissed);
-        UiKit.AddTooltip(_head, () => new TooltipContent { Title = _text.Text, Body = Notice?.Panel == null ? string.Empty : $"Click for the panel \"{Notice.Panel.Name}\"." });
+        UiKit.AddTooltip(_head, () => new TooltipContent { Title = _text.Text, Body = Notice?.Place != null ? "Click to go there." : Notice?.Panel == null ? string.Empty : $"Click for the panel \"{Notice.Panel.Name}\"." });
         UiKit.AddTooltip(_dismissButton, () => new TooltipContent { Title = "Dismiss", Body = Notice is { IsDeadline: true, CanAct: true, IsLoud: false } ? "It comes back once, shortly before the time is over." : "It doesn't come back." });
     }
 

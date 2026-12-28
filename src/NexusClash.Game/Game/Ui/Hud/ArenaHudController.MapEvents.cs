@@ -25,7 +25,7 @@ public sealed partial class ArenaHudController
     public EventCard EventCard => _eventCard;
     public EventDeck EventDeck => _eventDeck;
 
-    private void MakeRoomForMapEvents()
+    private void ListenForMapEvents()
     {
         _eventCard.RumourHeard += HearRumour;
         _eventCard.LookAsked += LookAt;
@@ -60,8 +60,7 @@ public sealed partial class ArenaHudController
     private float CardRoom()
     {
         float bottom = new Control[] { Ticker.Panel, _buildBar.Panel }.Where(bar => bar.IsVisibleInTree()).Select(bar => bar.GetGlobalRect().Position.Y).Append(_hudRoot.Size.Y).Min();
-        float top = _stockpileBar.Panel.Visible ? Mathf.Max(HqAlertTop, _stockpileBar.Panel.GetGlobalRect().End.Y + PanelGap) : HqAlertTop;
-        return bottom - PanelGap - top - FrameHeight;
+        return bottom - PanelGap - HqAlertTop - FrameHeight;
     }
 
     private void HearRumour(MapEventView rumour)

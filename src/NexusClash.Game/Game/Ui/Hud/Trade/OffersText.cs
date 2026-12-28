@@ -92,19 +92,28 @@ public static class OffersText
         ? "Goods lost on the way: whoever sent them sends them again"
         : "Goods lost on the way: whoever was to get them goes without";
 
-    /// <summary>What a deal waits for that the reader has to see to, and how long it still does; empty when it waits for the other, or for nothing.</summary>
-    public static string WaitsForUs(DealView deal, MatchGoods goods)
+    /// <summary>A deal is told of once it has waited until no more than this part of its patience is left: what it needs is hauled there first.</summary>
+    private const float WaitsFrom = 0.75f;
+
+    /// <summary>The deals that wait for <paramref name="side"/>, with what it has to do: "set out 20 Bread". The one with the least time is first.</summary>
+    public static IEnumerable<(DealView Deal, string What)> WaitingFor(SideId side, MatchController match, MatchView view) =>
+        match.Config.Offers is not OffersDefinition rules || view.SideOf(side)?.Offers is not OffersView offers ? []
+            : offers.Deals.Where(deal => deal.SecondsLeft <= rules.PatienceSeconds * WaitsFrom).OrderBy(deal => deal.SecondsLeft)
+                .Select(deal => (deal, WaitsForUs(deal, match.Config.Goods))).Where(deal => deal.Item2.Length > 0);
+
+    /// <summary>What a deal waits for that the reader has to see to; empty when it waits for the other, or for nothing.</summary>
+    private static string WaitsForUs(DealView deal, MatchGoods goods) => deal switch
     {
-        string what = deal switch
-        {
-            { End: not null } => string.Empty,
-            { IsDriver: false, Owed: > 0, Fetches: GoodAmount again } => $"set out {deal.Owed} {goods.GetDisplayName(again.Good)} again",
-            { IsDriver: false, Stage: DealStage.SetsOut, Fetches: GoodAmount part } => $"set out {part.Amount} {goods.GetDisplayName(part.Good)}",
-            { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } when deal.Brought < deal.Brings.Amount => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
-            _ => string.Empty,
-        };
-        return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {(deal is { PromisedBy: not null, Rest: 0 } ? "before the Storm" : $"{ShockText.Clock(deal.SecondsLeft)} left")}";
-    }
+        { End: not null } => string.Empty,
+        { IsDriver: false, Owed: > 0, Fetches: GoodAmount again } => $"set out {deal.Owed} {goods.GetDisplayName(again.Good)} again",
+        { IsDriver: false, Stage: DealStage.SetsOut, Fetches: GoodAmount part } => $"set out {part.Amount} {goods.GetDisplayName(part.Good)}",
+        { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } when deal.Brought < deal.Brings.Amount => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
+        _ => string.Empty,
+    };
+
+    /// <summary>"The deal with Lime waits for you to bring 20 Bread, 1:12 left".</summary>
+    public static string Waits(DealView deal, string what) =>
+        $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {(deal is { PromisedBy: not null, Rest: 0 } ? "before the Storm" : $"{ShockText.Clock(deal.SecondsLeft)} left")}";
 
     /// <summary>How far a deal is, with what it waits for.</summary>
     /// <param name="watched">For a Spectator: the Side whose deal it is, which is named then.</param>
