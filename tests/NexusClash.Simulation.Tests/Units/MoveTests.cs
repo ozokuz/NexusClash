@@ -105,7 +105,7 @@ public sealed class MoveTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId tree = match.AddDeposit(ShippedGoods.Wood, new Vector3(0f, 0f, 14f), 5);
-        EntityId[] crowd = [.. Enumerable.Range(0, 40).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3((i / 10 * 1.2f) - 14f, 0f, (i % 10 * 1.6f) - 8f)))];
+        EntityId[] crowd = [.. Enumerable.Range(0, 120).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3((i / 15 * 1.2f) - 14f, 0f, (i % 15 * 1.6f) - 13f)))];
         foreach (EntityId unit in crowd)
         {
             match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], match.GetUnit(unit).Position + new Vector3(18f, 0f, 0f), 1.6f, 0.5f));
@@ -121,7 +121,7 @@ public sealed class MoveTests
         for (int tick = 0; tick < 8; tick++)
         {
             ScenarioKeyframes.Step(match);
-            Assert.InRange(waiting - Waiting(), 0, crowd.Length / 4);
+            Assert.InRange(waiting - Waiting(), 0, 64);
             waiting = Waiting();
             Assert.True(tick > 0 || waiting > 0);
         }

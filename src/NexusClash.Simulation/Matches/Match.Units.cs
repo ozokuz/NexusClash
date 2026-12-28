@@ -423,6 +423,7 @@ public sealed partial class Match
         }
 
         _avoidance.Clear();
+        ShareOutNewPaths();
         foreach (UnitState unit in _units)
         {
             if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap && !IsOffItsFeet(unit))
