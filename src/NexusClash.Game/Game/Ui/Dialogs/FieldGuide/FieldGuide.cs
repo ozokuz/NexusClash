@@ -211,7 +211,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
             + "The small Market ({key:toggle_small_market}) trades what you need first; stars in the whole one ({key:toggle_market}) choose its Goods. Click a Good for lines that trade at your price. Every sale lowers its price for a while, so vary what you sell. Units use up Goods at every settlement.\n\n"
-            + "{key:toggle_rivals} shows each Side’s Worth and ten Shares. Over half starts a Final Call. Unless somebody takes one back in time, that Side becomes the buyer’s Branch. Each call others stop leaves less time for the next. Buy out every rival to win. At the Closing Bell the highest Worth wins.",
+            + "The Sides panel has each one’s Worth and ten Shares. Holding more than half starts a Final Call. Unless somebody takes one back in time, that Side becomes the buyer’s Branch. Each call others stop leaves less time for the next. Buy out every rival to win. At the Closing Bell the highest Worth wins.",
             "ShortEconomy"),
         new("Schemes and Tells",
             "In Short Economy the Back Market beside the Exchange sells Schemes. You can hold only a few. Click one in their panel ({key:toggle_schemes}), then click what it is for: a building, a Good, a Side or a place.\n\n"
@@ -222,7 +222,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Auctions, Patents and shocks",
             "After a while, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. Press {key:bid} to bid what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"
             + "A Patent is a rule for its owner alone, until the end or until its owner is bought. Hold the mouse over its icon ({key:toggle_deals}) to read it. Its owner can offer you a licence for Credits.\n\n"
-            + "A shock slows some Stations and moves prices for everyone. The forecast ({key:toggle_forecasts}) names it a while before. Pay to read whether it will be mild or hard, and sell Goods or stock up on what you use in time. What you buy at a moved price sells for no more than it cost.\n\n"
+            + "A shock slows some Stations and moves prices for everyone. The forecast names it a while before. Pay to read whether it will be mild or hard, and sell Goods or stock up on what you use in time. What you buy at a moved price sells for no more than it cost.\n\n"
             + "Select a Station that it would slow to put Cover on it for a few Goods. It then works through the shock.",
             "Auctions"),
     ];
