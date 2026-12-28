@@ -119,7 +119,7 @@ A test of something else that needs open ground takes the worlds without any fil
 
    | Field | Meaning | Trees | Rocks |
    |---|---|---|---|
-   | **Id** | Saved in Keyframes and Replays, so never change it | trees | rocks |
+   | **Id** | What code, tools and LAN snapshots know it by. No file holds it, see below | trees | rocks |
    | **DisplayName** | What Match setup calls it | Woods | Rock fields |
    | **PieceName** | What one piece is called, for "4 trees" | tree | rock |
    | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | none: **MassLook** |
@@ -137,6 +137,8 @@ A test of something else that needs open ground takes the worlds without any fil
    | **Covers** | The cover each piece gives | lee, 4 m | |
    | **Height** | How high it reaches for Lightning. 0 draws none and doesn't burn | 5 | 0 |
    | **BlocksSight**, **SightDepth** | Whether nobody sees through a closed part, and how many metres a Unit sees into it | yes, 4 | yes, 4 |
+
+   **The order of the list matters for saved matches.** A Keyframe, and so a Replay, holds the place of a piece's fill in **Fills** of the played mode, not its **Id**. Put a new fill at the end. Taking one out or changing the order makes saved matches read their pieces as another fill, so it needs a new `SimulationVersion`. Map presets and Match settings hold only how dense the fill is.
 
 2. An **Amount** of 0 is fine. Such a piece stands in the way like any other until something removes it, and then its place is open.
 3. For another fill in one Match mode, set **Fills** of its `EnvironmentModeDefinition`. As with **RawResources** that list replaces the usual one, so repeat what both have. A mode with a set of its own and no **Fills** is open country. That is how rocks can give Ore in one mode and Stone in the others. Where only the shares differ, repeat the fill and set **FillShares**, a `FillSharesDefinition` with the three shares and the **UsualDensity** of that mode. The trees cover 49, 55 or 60 % in Short Economy and 45, 50 or 55 % in Long Combined, and are dense there unless the Host says otherwise.

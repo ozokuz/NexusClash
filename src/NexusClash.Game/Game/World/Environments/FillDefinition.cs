@@ -15,7 +15,7 @@ namespace NexusClash.World.Environments;
 [GlobalClass]
 public sealed partial class FillDefinition : Resource
 {
-    /// <summary>Saved in Map presets, so it never changes.</summary>
+    /// <summary>What the game and LAN snapshots know it by. No file holds it: Keyframes and Replays hold its place in the list of fills, so that order matters.</summary>
     [Export] public string Id { get; set; } = string.Empty;
 
     /// <summary>What Match setup calls it, such as "Woods".</summary>

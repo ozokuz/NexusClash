@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Definitions;
 /// </summary>
 public sealed record FillRecord
 {
-    /// <summary>What Map settings and Keyframes know it by.</summary>
+    /// <summary>What rules, a generated Map and LAN snapshots know it by. Keyframes hold its place in the list of the played mode instead, and Map settings only how dense it is.</summary>
     public required DefinitionId Id { get; init; }
 
     /// <summary>The Good a piece gives. One that gives nothing names one too, and is as good as any the match has.</summary>
