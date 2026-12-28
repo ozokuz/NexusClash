@@ -6,7 +6,8 @@ namespace NexusClash.Ui.Kit;
 /// <summary>
 /// Shows one tooltip at a time for whichever <see cref="UiTooltipTrigger"/> the
 /// pointer rests on: after <see cref="ShowDelaySeconds"/> of hovering, next to
-/// the cursor, flipped left/below at the screen edges and kept on screen.
+/// the cursor, flipped left/below at the screen edges and kept on screen. A trigger may have it sooner
+/// (<see cref="UiTooltipTrigger.IsQuick"/>) and in a fixed place (<see cref="UiTooltipTrigger.Under"/>).
 /// Hidden while any blocker is set. Uses unscaled time so it also works while paused.
 /// The tooltip itself is authored in tooltip.tscn (<see cref="TooltipView"/>). Registered as the
 /// <see cref="AutoloadName"/> autoload; reach it with <see cref="From"/>.
@@ -14,6 +15,7 @@ namespace NexusClash.Ui.Kit;
 public sealed partial class TooltipService : Node
 {
     public const float ShowDelaySeconds = 0.35f;
+    public const float QuickDelaySeconds = 0.08f;
     public const float MaxWidth = 300f;
     public const int SortingOrder = 500;
     public const string ScenePath = "res://Game/Ui/Kit/tooltip.tscn";
@@ -26,6 +28,7 @@ public sealed partial class TooltipService : Node
     private const float GapRight = 16f;
     private const float GapAbove = 14f;
     private const float GapBelow = 20f;
+    private const float GapUnder = 6f;
     private const float ScreenMargin = 8f;
 
     private readonly HashSet<string> _blockers = new();
@@ -149,7 +152,7 @@ public sealed partial class TooltipService : Node
         }
 
         _hoverSeconds += unscaledDeltaTime;
-        if (_hoverSeconds < ShowDelaySeconds)
+        if (_hoverSeconds < (_hovered.IsQuick ? QuickDelaySeconds : ShowDelaySeconds))
         {
             Hide();
             return;
@@ -199,7 +202,9 @@ public sealed partial class TooltipService : Node
         Vector2 area = vp != null ? vp.GetVisibleRect().Size : UiKit.ReferenceResolution;
         UiPanel panel = _view.Panel;
         panel.RefitToContent();
-        panel.Position = ComputeTopLeft(screenPointer, panel.Size, area);
+        panel.Position = _hovered is { Under: Control above, Target: Control target }
+            ? new Vector2(Mathf.Clamp(target.GetGlobalRect().Position.X, ScreenMargin, Mathf.Max(ScreenMargin, area.X - ScreenMargin - panel.Size.X)), above.GetGlobalRect().End.Y + GapUnder).Floor()
+            : ComputeTopLeft(screenPointer, panel.Size, area);
     }
 
     private void Hide()

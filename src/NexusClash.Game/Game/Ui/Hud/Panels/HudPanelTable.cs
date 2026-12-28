@@ -145,8 +145,19 @@ public static class HudPanelTable
         IsQuiet = true,
     };
 
+    /// <summary>
+    /// In the order of their buttons, so that a button stands in the same place in every mode and for whoever watches: first what several modes have, then what only one mode has, then what depends
+    /// on the Factions, and at the end what only a player has. A new panel goes to the end of its line.
+    /// </summary>
     public static readonly IReadOnlyList<HudPanelDefinition> All =
-        [Market, SmallMarket, Stock, Rivals, Trade, Deals, Schemes, Effects, Forecasts, Weather, Events, Glades, Peoples, Mood, Standstills, Research, RuleStates, WatchedSide];
+    [
+        Events, Glades,
+        Market, SmallMarket, Rivals, Deals, Schemes, Forecasts,
+        Trade, Peoples, Weather, Research,
+        RuleStates,
+        Mood, Standstills, Effects, Stock,
+        WatchedSide,
+    ];
 
     public static HudPanelDefinition Find(string id) => All.First(panel => panel.Id == id);
 }

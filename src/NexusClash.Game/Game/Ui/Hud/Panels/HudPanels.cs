@@ -32,6 +32,7 @@ public sealed partial class HudPanels : Control
     private readonly PanelDesk _desk = new();
     private readonly Dictionary<HudPanelDefinition, (HudPanel View, DeskPanel Panel, UiButton? Button)> _panels = [];
     private readonly List<Control> _bars = [];
+    private readonly HashSet<HudPanelDefinition> _keptButtons = [];
     private GameSettings? _settings;
     private string? _layout;
     private string? _mode;
@@ -113,6 +114,15 @@ public sealed partial class HudPanels : Control
 
     /// <summary>Its button in the row, which every panel with a key has.</summary>
     public UiButton ButtonOf(HudPanelDefinition definition) => _panels[definition].Button ?? throw new System.ArgumentException($"The panel {definition.Id} has no button.", nameof(definition));
+
+    /// <summary>Whether its button stays, disabled, while the match hasn't got the panel: for one that comes and goes, so that the others keep their places.</summary>
+    public void KeepButton(HudPanelDefinition definition, bool isKept)
+    {
+        if (isKept ? _keptButtons.Add(definition) : _keptButtons.Remove(definition))
+        {
+            Redraw();
+        }
+    }
 
     public bool IsOpen(HudPanelDefinition definition) => _panels[definition].Panel.IsOpen;
 
@@ -288,13 +298,21 @@ public sealed partial class HudPanels : Control
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             Toggle(definition);
         };
-        UiKit.AddTooltip(button, () => new TooltipContent { Title = definition.Name, Hotkey = ControlBindings.Current.Label(action), Body = definition.Description });
+        UiTooltipTrigger tooltip = UiKit.AddTooltip(button, () => new TooltipContent
+        {
+            Title = definition.Name,
+            Hotkey = ControlBindings.Current.Label(action),
+            Body = button.Interactable ? definition.Description : $"{definition.Description} There is nothing in it now.",
+        });
+        // The picture alone is hard to guess.
+        tooltip.IsQuick = true;
+        tooltip.Under = _buttonRow;
         return button;
     }
 
     private void Redraw()
     {
-        foreach ((HudPanel view, DeskPanel panel, UiButton? button) in _panels.Values)
+        foreach ((HudPanelDefinition definition, (HudPanel view, DeskPanel panel, UiButton? button)) in _panels)
         {
             view.Show(IsAllHidden);
             if (button == null)
@@ -302,7 +320,8 @@ public sealed partial class HudPanels : Control
                 continue;
             }
 
-            UiKit.SetActive(button, panel.IsAvailable);
+            UiKit.SetActive(button, panel.IsAvailable || _keptButtons.Contains(definition));
+            button.Interactable = panel.IsAvailable;
             UiKit.SetActive(button.GetNode<Control>("%AttentionMark"), panel.WantsAttention);
             string look = panel.IsShown ? UiStyles.PanelOpenButton : UiStyles.PanelButton;
             if (button.ThemeTypeVariation != look)

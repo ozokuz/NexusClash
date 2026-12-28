@@ -73,6 +73,33 @@ public sealed class HudPanelsTests
     }
 
     [TestCase]
+    public async Task ItsButtonTellsItsNameAndTheKeyItHasNowRightBelowTheRow()
+    {
+        NavSceneRoot nav = await Start();
+        UiButton button = nav.Hud!.Panels.ButtonOf(HudPanelTable.Rivals);
+        TooltipService tooltips = TooltipService.FromMainLoop()!;
+        AssertThat(Hovered().Title).IsEqual(HudPanelTable.Rivals.Name);
+        AssertThat(Hovered().Hotkey).IsEqual("S");
+        Rect2 row = nav.Hud.TopLeftButtons.GetGlobalRect();
+        AssertThat(tooltips.ViewPanel!.Position.Y).IsBetween(row.End.Y, row.End.Y + 10f);
+
+        ControlBindings.Current.Set(GameActions.ToggleRivals, [Key.F12]);
+        AssertThat(Hovered().Hotkey).IsEqual("F12");
+        ControlBindings.Current.Set(GameActions.ToggleRivals, []);
+        AssertThat(Hovered().Hotkey).IsEmpty();
+        ControlBindings.Current.Reset(GameActions.ToggleRivals);
+
+        TooltipContent Hovered()
+        {
+            button.EmitSignal(Control.SignalName.MouseEntered);
+            tooltips.Tick(TooltipService.QuickDelaySeconds + 0.01f, new Vector2(700f, 400f));
+            TooltipContent content = tooltips.ShownContent!;
+            button.EmitSignal(Control.SignalName.MouseExited);
+            return content;
+        }
+    }
+
+    [TestCase]
     public async Task HideAllLeavesOnlyUrgentWarningsAndBringsEverythingBack()
     {
         NavSceneRoot nav = await Start();
