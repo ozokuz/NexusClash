@@ -50,7 +50,7 @@ public sealed partial class FirstMatchHints
             if (_tierBefore is int before && tier.Tier > before)
             {
                 Explain(Tier, $"Your first {_match.Config.TierNameOf(player, tier.Tier)}",
-                    $"You can have {side.UnitCap} Units now, and the build bar has more to build. Your {_match.Config.PeopleOf(player)} also expect more: click their mood at the top to read what. Select your HQ to see what the next Tier costs. If you lose it, you fall back one Tier.");
+                    $"You can have {side.UnitCap} Units now, and the build bar has more to build. Your {_match.Config.PeopleOf(player)} also expect more: their mood {KeyText.Of(GameActions.ToggleMood)} tells what. Select your HQ to see what the next Tier costs. If you lose it, you fall back one Tier.");
             }
 
             _tierBefore = tier.Tier;

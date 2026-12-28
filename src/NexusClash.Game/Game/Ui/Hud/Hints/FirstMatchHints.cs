@@ -91,7 +91,7 @@ public sealed partial class FirstMatchHints : Node
 
     /// <summary>The player sold something, or set a line that will.</summary>
     public void HearSale() => Explain(Sale, "Your first sale",
-        "Every Good you sell lowers its price, which only climbs back slowly. Sell some of this and some of that. A line under the Good sells for you, whenever the price is above yours.");
+        $"Every Good you sell lowers its price, which only climbs back slowly. Sell some of this and some of that. Click a Good in the Market {KeyText.Of(GameActions.ToggleMarket)} for a line that sells for you, whenever the price is above yours.");
 
     public override void _Process(double delta)
     {
@@ -122,7 +122,7 @@ public sealed partial class FirstMatchHints : Node
         if (view.Shocks?.Forecast is ForecastView forecast && _match!.ControlledSeat != null)
         {
             Explain(Forecast, "The first forecast",
-                $"In {BuyoutText.Clock((long)(forecast.HitsInSeconds * TickRate.TicksPerSecond))} a shock hits everybody. Pay to read how hard it will be, or wait and see. Select a building it would slow to put Cover on it.");
+                $"In {BuyoutText.Clock((long)(forecast.HitsInSeconds * TickRate.TicksPerSecond))} a shock hits everybody. Pay in the Forecasts {KeyText.Of(GameActions.ToggleForecasts)} to read how hard it will be, or wait and see. Select a building it would slow to put Cover on it.");
         }
     }
 
@@ -149,7 +149,7 @@ public sealed partial class FirstMatchHints : Node
         if (news is AuctionOpened && _match!.ControlledSeat != null)
         {
             Explain(Auction, "The first auction",
-                $"Everybody bids for the same lot: press {KeyText.Of(GameActions.Bid)} to bid. Only the winner pays. A Patent is a rule that holds for its owner alone.");
+                $"Everybody bids for the same lot: press {KeyText.Of(GameActions.Bid)} to bid, or look at the lot in the auctions {KeyText.Of(GameActions.ToggleDeals)} first. Only the winner pays. A Patent is a rule that holds for its owner alone.");
         }
     }
 
@@ -189,10 +189,10 @@ public sealed partial class FirstMatchHints : Node
 
         string shares = $"{rules.SharesNeeded} of the Shares of {SideNames.Of(call.Side)}";
         Explain(FinalCall, "The first Final Call", call.Side == player
-            ? $"{SideNames.Of(call.Buyer)} has {rules.SharesNeeded} of your Shares. Take one back in the list of Sides {KeyText.Of(GameActions.ToggleRivals)} before the clock runs out, or you become its Branch."
+            ? $"{SideNames.Of(call.Buyer)} has {rules.SharesNeeded} of your Shares. Take one back in the Sides panel {KeyText.Of(GameActions.ToggleRivals)} before the clock runs out, or you become its Branch."
             : call.Buyer == player
                 ? $"You have {shares}. Keep them until the clock runs out and it becomes your Branch. Anyone can stop it by taking one from you."
-                : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you.");
+                : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you in the Sides panel {KeyText.Of(GameActions.ToggleRivals)}.");
     }
 
     private bool IsNew(string hint) => _match is { IsSpectating: false, EffectsSuppressed: false } && GameSettings.From(this) is { Hints.Value: true } settings && !settings.HasSeenHint(hint);

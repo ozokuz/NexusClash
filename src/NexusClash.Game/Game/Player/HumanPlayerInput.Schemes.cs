@@ -208,9 +208,9 @@ public sealed partial class HumanPlayerInput
         bool needsWork = Array.Exists(card.Effects, effect => effect.ToRecord().NeedsWork);
         return card.Target switch
         {
-            CardTargetKind.Good => "Pick a Good in the Market",
-            CardTargetKind.RivalSide => isRival ? null : "Pick a rival, here or in the panel of the Sides",
-            CardTargetKind.AnySide => building != null ? null : "Pick a Side, here or in the panel of the Sides",
+            CardTargetKind.Good => KeyText.Fill("Pick a Good in the Market ({key:toggle_market})"),
+            CardTargetKind.RivalSide => isRival ? null : KeyText.Fill("Pick a rival, here or in the Sides panel ({key:toggle_rivals})"),
+            CardTargetKind.AnySide => building != null ? null : KeyText.Fill("Pick a Side, here or in the Sides panel ({key:toggle_rivals})"),
             CardTargetKind.Ground => hit != null && ground != null ? null : "Pick a place on the ground",
             CardTargetKind.RivalPlace => (isRival && building!.IsUnderConstruction) || (PlayerWorldPicking.FindAncestor<ClaimStake>(hit) is ClaimStake stake && !MatchController.AreAllied(match, stake.Shown.Side, player))
                 ? null : "Pick a stake or a Construction site of a rival",

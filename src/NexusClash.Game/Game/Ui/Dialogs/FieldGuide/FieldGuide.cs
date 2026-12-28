@@ -78,11 +78,11 @@ public sealed partial class FieldGuide : CanvasLayer
         new("What the longer modes add",
             "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy and Long Combined differ.\n\n"
             + "There living Deposits such as Wood and Berries grow back, faster while enough is left. An emptied one stays gone for a long while, then comes back small if nothing stands in its place. Water and Gas never run out, but give only so much a minute.\n\n"
-            + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. The Stockpile groups them by how much work is in them.\n\n"
+            + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. {key:toggle_stock} lists them by the work in them.\n\n"
             + "Grey Units and buildings are neutral: they belong to no Side. Click a neutral Unit to read what it does. Your Units leave it alone until it attacks your Team or you order them to attack. No Map has any yet.",
             "StationOrders"),
         new("Long Combined: where Goods lie",
-            "There is no Stockpile: every Good lies somewhere, and somebody has to carry it. The numbers at the top are your totals. The HQ and Depots hold a mix, up to a limit for each Good.\n\n"
+            "There is no Stockpile: every Good lies somewhere, and somebody has to carry it. At the top are your totals, and {key:toggle_stock} lists all. The HQ and Depots hold a mix, up to a limit for each Good.\n\n"
             + "A factory works from its In-tray and puts what it makes in its Out-tray. A Station has only an Out-tray. When that is full, the work stops. Select it to choose Lean, Normal or Hoard trays: more lasts longer, but is lost if the building falls.\n\n"
             + "Placing a building is free, but its Goods have to be brought to the site. The last short walk sorts itself out: idle Workers near an HQ or Depot become its haulers and serve every building in its circle. An Order takes a hauler away until it is idle there again.\n\n"
             + "To help by hand, right-click a site with Workers: they bring what it lacks, then build. Hold {key:modifier_other_order} and right-click a building to only carry Goods.",
@@ -142,7 +142,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Long Combined: people and their mood",
             "The living need beds and a meal every {Colony.People.MealSeconds:minutes} minutes. New people come while a bed is free. They eat at the HQ, a Depot or a Granary close by; the top strip says for how long there is food. The hungry work at {Colony.People.HungrySpeed:share} of their speed.\n\n"
             + "From Town on they also expect comforts. Put Bread, Clothes or Brandy on the shelf of a Commons near their Houses. What they had for {Colony.People.Mood.HabitCycles} Storms in a row becomes a habit, and they miss it when it runs out.\n\n"
-            + "Click their mood in the top strip to read what moves it. Some show it: a star when Proud, a rain cloud when Grumbling. Proud people arrive {Colony.People.Mood.Steps.3.ArrivalSpeed} times as fast. While they grumble, nobody new comes.\n\n"
+            + "Press {key:toggle_mood} to read what moves their mood. Some show it: a star when Proud, a rain cloud when Grumbling. Proud people arrive {Colony.People.Mood.Steps.3.ArrivalSpeed} times as fast. While they grumble, nobody new comes.\n\n"
             + "In a Walkout {Colony.People.Mood.Steps.0.WalkoutPercent}% stand at your HQ and ask for one thing. Click Bring it, or they leave after {Colony.People.Mood.WishSeconds:minutes} minutes.",
             "LongPeople"),
         new("Long Combined: Robots and what they need",
@@ -208,10 +208,10 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Daughter Colony makes your second HQ a colony. It begins at the first Tier, and one closed way of a fork can be open there.",
             "LongNeighbours"),
         new("Short Economy",
-            "Nobody fights here. Earn more than the others, then buy them out.\n\n"
+            "Nobody fights here. Earn more than the others, then buy them out. "
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
             + "The small Market ({key:toggle_small_market}) trades what you need first; stars in the whole one ({key:toggle_market}) choose its Goods. Click a Good for lines that trade at your price. Every sale lowers its price for a while, so vary what you sell. Units use up Goods at every settlement.\n\n"
-            + "The Sides panel has each one’s Worth and ten Shares. Holding more than half starts a Final Call. Unless somebody takes one back in time, that Side becomes the buyer’s Branch. Each call others stop leaves less time for the next. Buy out every rival to win. At the Closing Bell the highest Worth wins.",
+            + "{key:toggle_rivals} shows each Side’s Worth and ten Shares. More than half starts a Final Call. If nobody takes one back in time, that Side becomes a Branch. Each call others stop leaves less time for the next. Buy out every rival to win, or be worth most at the Closing Bell.",
             "ShortEconomy"),
         new("Schemes and Tells",
             "In Short Economy the Back Market beside the Exchange sells Schemes. You can hold only a few. Click one in their panel ({key:toggle_schemes}), then click what it is for: a building, a Good, a Side or a place.\n\n"
@@ -222,7 +222,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Auctions, Patents and shocks",
             "After a while, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. Press {key:bid} to bid what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"
             + "A Patent is a rule for its owner alone, until the end or until its owner is bought. Hold the mouse over its icon ({key:toggle_deals}) to read it. Its owner can offer you a licence for Credits.\n\n"
-            + "A shock slows some Stations and moves prices for everyone. The forecast names it a while before. Pay to read whether it will be mild or hard, and sell Goods or stock up on what you use in time. What you buy at a moved price sells for no more than it cost.\n\n"
+            + "A shock slows some Stations and moves prices for everyone. The forecast ({key:toggle_forecasts}) names it a while before. Pay to read how hard it will be, and sell or stock up in time. What you buy at a moved price sells for no more than it cost.\n\n"
             + "Select a Station that it would slow to put Cover on it for a few Goods. It then works through the shock.",
             "Auctions"),
     ];

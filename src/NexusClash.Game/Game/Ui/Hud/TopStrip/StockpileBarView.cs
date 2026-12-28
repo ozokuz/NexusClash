@@ -108,6 +108,7 @@ public sealed partial class StockpileBarView : Node
         UiKit.AddTooltip(_foodEntry, FoodTooltip);
         _ = new UiHoverHighlight(_moodEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
         _moodEntry.GuiInput += ReadMoodClick;
+        UiKit.AddTooltip(_moodEntry, MoodTooltip);
     }
 
     /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, none of which shows yet.</summary>

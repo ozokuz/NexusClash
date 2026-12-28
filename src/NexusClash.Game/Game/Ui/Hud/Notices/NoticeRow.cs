@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Player;
 using NexusClash.Ui.Hud.Shocks;
 using NexusClash.Ui.Kit;
 
@@ -30,7 +31,7 @@ public sealed partial class NoticeRow : PanelContainer
     {
         _head.Pressed += () => Raise(Picked);
         _dismissButton.Pressed += () => Raise(Dismissed);
-        UiKit.AddTooltip(_head, () => new TooltipContent { Title = _text.Text, Body = Notice?.Place != null ? "Click to go there." : Notice?.Panel == null ? string.Empty : $"Click for the panel \"{Notice.Panel.Name}\"." });
+        UiKit.AddTooltip(_head, () => new TooltipContent { Title = _text.Text, Hotkey = Notice?.Place == null ? ControlBindings.Current.Label(Notice?.Panel?.Action) : null, Body = Notice?.Place != null ? "Click to go there." : Notice?.Panel == null ? string.Empty : $"Click for the panel \"{Notice.Panel.Name}\"." });
         UiKit.AddTooltip(_dismissButton, () => new TooltipContent { Title = "Dismiss", Body = Notice is { IsDeadline: true, CanAct: true, IsLoud: false } ? "It comes back once, shortly before the time is over." : "It doesn't come back." });
     }
 
