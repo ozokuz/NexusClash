@@ -229,6 +229,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
         return SchemesText.MayName(match, view, card) || (match.ControlledSeat != null && isListed(card.Id)) ? SchemesText.Name(definition, card, match.Config.Goods, SchemesText.ToldSender(match, view, card, definition)) : null;
     }
 
+    /// <summary>One line for all that is new there, as the whole stall is filled at once.</summary>
     private IEnumerable<Notice> Stall(MatchView view)
     {
         if (view.BackMarket is not BackMarketView market)
@@ -245,9 +246,11 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
         bool isFirst = _stall == null;
         Dictionary<EntityId, long> before = _stall ?? [];
         _stall = market.Slots.Where(slot => slot.Scheme != null).ToDictionary(slot => slot.Offer, slot => before.TryGetValue(slot.Offer, out long since) ? since : isFirst ? long.MinValue / 2 : view.Tick);
-        foreach (StallSlotView slot in market.Slots.Where(slot => slot.Scheme != null && TickRate.SecondsOf(view.Tick - _stall[slot.Offer]) < StallNewsSeconds))
+        StallSlotView[] fresh = [.. market.Slots.Where(slot => slot.Scheme != null && TickRate.SecondsOf(view.Tick - _stall[slot.Offer]) < StallNewsSeconds).OrderBy(slot => _stall[slot.Offer])];
+        if (fresh is [.., StallSlotView newest])
         {
-            yield return new Notice($"stall {slot.Offer}", HudPanelTable.Schemes, $"Back Market sells {MatchConfig.GetCardDisplayName(slot.Scheme!.Value)}") { Icon = IconOf(slot.Scheme) };
+            string sold = fresh.Length > 1 ? $"{fresh.Length} new Schemes" : MatchConfig.GetCardDisplayName(newest.Scheme!.Value);
+            yield return new Notice($"stall {newest.Offer}", HudPanelTable.Schemes, $"Back Market sells {sold}") { Icon = IconOf(newest.Scheme) };
         }
     }
 

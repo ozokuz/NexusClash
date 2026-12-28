@@ -28,9 +28,9 @@ namespace NexusClash.Ui.Hud.BuildBar;
 /// </summary>
 public sealed partial class BuildBarView : Node
 {
-    public const float CardHeight = 98f;
+    public const float CardHeight = 93f;
     public const float BottomOffset = 14f;
-    public const int Padding = 10;
+    public const int Padding = 6;
     private const float ReservedLeft = MinimapView.ScreenMargin + MinimapView.PanelSize + 12f;
     private const float ReservedRight = 14f;
     private const int NarrowSeparation = 4;

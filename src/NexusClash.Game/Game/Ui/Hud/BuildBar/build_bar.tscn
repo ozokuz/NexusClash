@@ -6,13 +6,13 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/BuildBar/build_tab.tscn" id="4"]
 
 [node name="BuildBar" instance=ExtResource("1")]
-custom_minimum_size = Vector2(764, 118)
+custom_minimum_size = Vector2(764, 105)
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -382.0
-offset_top = -132.0
+offset_top = -119.0
 offset_right = 382.0
 offset_bottom = -14.0
 grow_horizontal = 2
@@ -21,10 +21,10 @@ theme_type_variation = &"BuildBarPanel"
 _fixedWidth = 764.0
 
 [node name="Margin" parent="." index="0"]
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
 
 [node name="Content" parent="Margin" index="0"]
 theme_override_constants/separation = 8
