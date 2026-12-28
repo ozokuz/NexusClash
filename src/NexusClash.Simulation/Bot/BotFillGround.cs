@@ -18,9 +18,6 @@ internal sealed class BotFillGround
     /// <summary>How often it looks at the pieces again. It bounds the work, and no tuning.</summary>
     private const int LookEveryTicks = 6 * TickRate.TicksPerSecond;
 
-    /// <summary>What a metre of cutting is measured against: about how far a Worker walks in a second.</summary>
-    private const float MetersPerSecond = 3f;
-
     private readonly Match _match;
     private readonly BuildingState _hq;
     private readonly MapTerrain _terrain;
@@ -273,6 +270,7 @@ internal sealed class BotFillGround
     private bool[] ClearCorners(int[]? tolls, out int largest)
     {
         largest = 0;
+        float metersPerSecond = _match.Definitions.BotTuning.ClearingMetersPerSecond;
         bool[] clear = GroundDistanceField.ClearCorners(_terrain, null);
         int cellsX = _terrain.CellsX;
         for (int z = 1; z < _terrain.CellsZ; z++)
@@ -294,7 +292,7 @@ internal sealed class BotFillGround
                 }
 
                 DepositState piece = _standing[number - 1];
-                tolls[corner] = (int)SimMath.Ceiling(piece.Fill!.SecondsToRemove * MetersPerSecond * GroundDistanceField.StraightCost / piece.Footprint.X);
+                tolls[corner] = (int)SimMath.Ceiling(piece.Fill!.SecondsToRemove * metersPerSecond * GroundDistanceField.StraightCost / piece.Footprint.X);
                 largest = SimMath.Max(largest, tolls[corner]);
             }
         }
