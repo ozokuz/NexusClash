@@ -41,4 +41,12 @@ internal static class LongCombinedStaging
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         return new Vector3(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
     }
+
+    /// <summary><see cref="InwardFromHq"/>, with the trees or the rock taken away from where a shot stands its buildings.</summary>
+    public static Vector3 ClearInwardFromHq(ArenaBuildResult arena)
+    {
+        Vector3 inward = InwardFromHq(arena);
+        MatchStaging.ClearGround(arena.MatchController, arena.PlayerHq.GlobalPosition + (inward * 12f), 20f);
+        return inward;
+    }
 }

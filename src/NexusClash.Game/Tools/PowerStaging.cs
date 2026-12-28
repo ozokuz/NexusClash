@@ -37,7 +37,7 @@ internal static class PowerStaging
         MatchController match = arena.MatchController;
         MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
+        Vector3 inward = LongCombinedStaging.ClearInwardFromHq(arena);
 
         // The HQ's own power reaches the network only where it isn't meant to be dark.
         float away = shotId == MineralShot ? 12f : 0f;

@@ -48,7 +48,7 @@ internal static class RoadStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
+        Vector3 inward = LongCombinedStaging.ClearInwardFromHq(arena);
         MatchStaging.SetGoods(match, SideId.Cyan, Goods(("ore", 60), ("stone", 90), ("bricks", 40), ("steel", 40), ("planks", 80)));
         if (shotId == RampShot)
         {

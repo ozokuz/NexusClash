@@ -35,7 +35,7 @@ internal static class BatteryStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
+        Vector3 inward = LongCombinedStaging.ClearInwardFromHq(arena);
         Vector3 At(float x, float z) => match.OnGround(hq + (inward * new Vector3(x, 0f, z)));
         match.Submit(MatchOrder.SetHaulers(SideId.Cyan, match.PlayerHq!.Id, 0));
         if (shotId == PlacingShot)

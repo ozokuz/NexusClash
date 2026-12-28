@@ -38,7 +38,7 @@ internal static class WorkshopStaging
         MatchController match = arena.MatchController;
         MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
+        Vector3 inward = LongCombinedStaging.ClearInwardFromHq(arena);
         Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
 
         EntityId Add(DefinitionId building, float x, float z, int crew = 0)
