@@ -668,3 +668,20 @@ From pressing Start until the match is on the screen, debug build:
 
 The match used to generate the Map that the preview had just shown a second time. `LastMap` keeps the last one now, for Restart too. The rest goes into the ground (0.9 s), the simulation and its navmesh (0.4), what lies about (0.4), the first view
 (0.3) and loading the scene. The main thread is held up all the while, so a picture that says so is drawn before it (`LoadingPicture`).
+
+## The Mineral Planet in its rock (#277)
+
+Measured on 28 December 2026 on titan with simulation version 165, in the same way: four Bots in Long Combined on the largest Map, about 2,200 pieces of rock over 43 % of it, 201 Units, Medium quality. In ms, two runs with the rock and two
+on open ground:
+
+| View | With rock: frame | GPU | Open ground: frame | GPU |
+| --- | ---: | ---: | ---: | ---: |
+| Start | 14.7, 14.9 | 12.7 | 12.4, 12.6 | 11.1 |
+| As high as a player gets | 17.2, 17.8 | 15.1 to 15.5 | 16.0, 17.0 | 14.2 to 14.6 |
+| Whole Map | 25.0, 29.3 | 24.2 to 28.3 | 25.5, 25.8 | 25.0 |
+
+So the rock costs about 2 ms at the start and 1 from high up. With the shadows thrown by the full mesh it was 16.3 ms at the start: half a million more triangles. They come from a plain mesh of the same columns now (`MassMesh.TakeShade`).
+
+A broken piece has one square of 16 by 16 cells built again, two at a border: 2.9 ms on average, 3.1 at most. `MassView` begins no other square once it has spent 3 ms in a frame, so several pieces broken at once are spread over as many frames.
+
+Generating a Map takes 0.2 s in Short Combat, 0.4 in Short Economy and 3.6 on the largest (8.8 at most; 1.4 without rock).

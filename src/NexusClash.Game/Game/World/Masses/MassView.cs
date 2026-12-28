@@ -261,6 +261,13 @@ public sealed partial class MassView : Node3D
         }
 
         part.Drawn = Draw(part.Drawn, _mesh.Take(), _look.Material);
+        part.Shade = Draw(part.Shade, _mesh.TakeShade(), null);
+        if (part.Drawn != null && part.Shade != null)
+        {
+            part.Drawn.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            part.Shade.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+        }
+
         foreach ((Node3D crystal, int[] cells) in part.Crystals)
         {
             crystal.Visible = cells.All(cell => _standing[cell] > 0);
@@ -293,6 +300,7 @@ public sealed partial class MassView : Node3D
                 _mesh.Add(x, z, _beside, MarkLift, withOre: false);
             }
 
+            _mesh.TakeShade()?.Dispose();
             MeshInstance3D drawn = Draw(part.Marks.GetValueOrDefault(mark), _mesh.Take(), mark)!;
             drawn.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             part.Marks[mark] = drawn;
@@ -431,6 +439,9 @@ public sealed partial class MassView : Node3D
         public int FirstX { get; } = firstX;
         public int FirstZ { get; } = firstZ;
         public MeshInstance3D? Drawn { get; set; }
+
+        /// <summary>What throws its shadow.</summary>
+        public MeshInstance3D? Shade { get; set; }
         public Dictionary<Material, MeshInstance3D> Marks { get; } = [];
 
         /// <summary>The crystals on it, each with the cells it stands on.</summary>

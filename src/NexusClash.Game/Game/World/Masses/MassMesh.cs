@@ -18,12 +18,17 @@ internal sealed class MassMesh
     private const float BevelHeight = 0.08f;
     private const float Tilt = 0.3f;
 
+    /// <summary>How far under its top a column throws its shadow from, so that none falls on the top itself, and from what drop on a side does too.</summary>
+    private const float ShadeDepth = 0.06f;
+    private const float ShadeDrop = 0.3f;
+
     private readonly MassColumns _columns;
     private readonly MassLook _look;
     private readonly List<Vector3> _corners = [];
     private readonly List<Vector3> _normals = [];
     private readonly List<Color> _colours = [];
     private readonly List<Vector2> _looks = [];
+    private readonly List<Vector3> _shade = [];
     private readonly Vector3[] _rim = new Vector3[6];
 
     public MassMesh(MassColumns columns, MassLook look)
@@ -69,6 +74,11 @@ internal sealed class MassMesh
             _rim[i] = new Vector3(corner.X, top + out2.Dot(tilt), corner.Y);
         }
 
+        for (int i = 1; i < 5; i++)
+        {
+            AddShade(_rim[0], _rim[i], _rim[i + 1]);
+        }
+
         Vector3 middle = new(at.X, top + 0.06f, at.Y);
         Vector3 crown = middle + (Vector3.Up * BevelHeight);
         Color colour = Shade(_look.Top, tone);
@@ -95,6 +105,12 @@ internal sealed class MassMesh
             Color side = Shade(beside[i] == Neighbour.Broken ? _look.Fresh : _look.Side, tone + ((LandNoise.Hash(x + i, z, 8) - 0.5f) * 0.06f));
             Vector3 footA = a with { Y = foot };
             Vector3 footB = b with { Y = foot };
+            if (!isInner || next < top - ShadeDrop)
+            {
+                AddShade(a, footB, b);
+                AddShade(a, footA, footB);
+            }
+
             Facet(a, footB, b, side, new Vector2(seam, 0f));
             Facet(a, footA, footB, side, new Vector2(seam, 0f));
             if (hasLumps && next < top - 0.5f)
@@ -136,6 +152,30 @@ internal sealed class MassMesh
         _colours.Clear();
         _looks.Clear();
         return mesh;
+    }
+
+    /// <summary>What throws the shadow of all that was added: the same columns without bevels, lumps and the sides between columns of about one height, a fifth of the facets.</summary>
+    public ArrayMesh? TakeShade()
+    {
+        if (_shade.Count == 0)
+        {
+            return null;
+        }
+
+        using Godot.Collections.Array arrays = [];
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = _shade.ToArray();
+        ArrayMesh mesh = new();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        _shade.Clear();
+        return mesh;
+    }
+
+    private void AddShade(Vector3 a, Vector3 b, Vector3 c)
+    {
+        _shade.Add(a + (Vector3.Down * ShadeDepth));
+        _shade.Add(b + (Vector3.Down * ShadeDepth));
+        _shade.Add(c + (Vector3.Down * ShadeDepth));
     }
 
     /// <summary>A lump of ore sunk into the rock at <paramref name="at"/>, looking along <paramref name="outwards"/>.</summary>
