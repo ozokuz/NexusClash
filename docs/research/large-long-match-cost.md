@@ -591,3 +591,16 @@ after woods hid what is behind them. `woods_marching` has 100 fighters of each S
 
 It costs 0.04 to 0.06 a tick, less than the 0.38 to 0.97 fog takes in the largest Long matches. What one sees from a cell is kept until a piece one sees from there falls or comes back, so nobody's sight is worked out
 again for a tree elsewhere. The slowest ticks are those in which a tree falls beside a building, as the sight of all buildings of that Team is then laid anew.
+
+## What Bots think in a wood (#273)
+
+Measured on 28 December 2026 on titan with simulation version 163, as above: four Bots on the largest Map, 60 % of it woods, seed 12, for a minute from minute 6. Medians of three runs of
+`tools/profile_sim.py`, in ms a tick for all four Bots, before and after they knew what a wood is.
+
+| Scenario | Bots | Tick, mean | Slowest 1 % of ticks |
+| --- | --- | --- | --- |
+| `woods_bots` | 0.28 → 0.17 | 0.75 → 0.62 | 3.8 → 4.9 |
+| `woods_bots_economy` | 0.33 → 0.28 | 1.06 → 0.98 | 6.7 → 6.5 |
+| `woods_bots_long` | 0.19 → 0.18 | 0.70 → 0.67 | 2.9 → 3.2 |
+
+Three Bots in Long Combined so take 0.13 of their 0.15. A Bot looks at the trees it knows every 6 s, and works out its ways and the places for Stations only when one has fallen or come back. That takes 1 to 2 ms, in one tick.
