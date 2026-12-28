@@ -9,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
 using NexusClash.World;
 
@@ -79,6 +80,9 @@ internal static class LongBusyStaging
         Add("market_post", 18f, 13f);
         EntityId table = Add("assembly_table", 9f, 6f);
         EntityId theirs = Add("depot", 25f, 0f, neighbour);
+        RoadStaging.LayFinished(match, RoadKind.Dirt, At(0f, 0f), At(25f, 0f));
+        RoadStaging.LayFinished(match, RoadKind.Dirt, At(18f, 0f), At(18f, 13f));
+        MatchStaging.AddCart(match, neighbour, theirs);
         match.RunTicks(2);
         IEnumerable<string> goods = ["wood", "stone", "ore", "crystal", "planks", "bricks", "metal", "tools", "bread", "berries", "meat", "clothes", "brandy", "steel", "coal", "glass"];
         MatchStaging.AddGoods(match, match.PlayerHq?.Id ?? match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot,
