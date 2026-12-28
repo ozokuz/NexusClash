@@ -103,34 +103,62 @@ public static partial class BuiltInScenarios
         return new ProfileScenario("woods_marching", description, DefaultTicks: 1800, DefaultSeed: 12, (ticks, warmup, seed) =>
         {
             (Match match, double mapGenMs, double navInitMs) = CreateWoods(seed);
-            IReadOnlyList<FillWay> ways = match.Map!.Fill!.Ways;
-            List<(SideId Side, List<EntityId> Units, IReadOnlyList<Vector3> Way)> squads = [];
-            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+            Action<int> march = MarchersIn(match, new DefinitionId("combat_robot"));
+            return ExecuteMeasured("woods_marching", description, seed, ticks, warmup, mapGenMs, navInitMs, new MatchRunner(match, Array.Empty<IOrderSource>(), record: false), onTick: march);
+        });
+    }
+
+    /// <summary>As many who march where half of the wood was felled at once: all of its stumps want to come back in the same moment, and those who march walk over many of them.</summary>
+    private static ProfileScenario StumpsInTheWoods()
+    {
+        const string Name = "woods_growing_back";
+        string description = $"2 Sides of {MarchersPerSide} Workers who march through the largest Map in Short Economy, where half of the trees fell at once: their shoots come after 20 s and the trees after 80 s";
+        return new ProfileScenario(Name, description, DefaultTicks: 2700, DefaultSeed: 12, (ticks, warmup, seed) =>
+        {
+            MatchDefinitions shipped = FilledMaps.Definitions;
+            MatchDefinitions quick = shipped.With(modes: [.. shipped.Modes.Select(mode => mode.DepositGrowth is DepositGrowthRecord growth ? mode with { DepositGrowth = growth with { ReturnSeconds = 80f } } : mode)]);
+            (Match match, double mapGenMs, double navInitMs) = CreateWoods(seed, MatchFormat.OneVsOne, new DefinitionId("short_economy"), [new("clankers"), new("clankers")], quick);
+            Action<int> march = MarchersIn(match, new DefinitionId("worker"));
+            foreach (DepositState tree in match.Deposits.Where(deposit => deposit.Fill != null && deposit.Id.Value / 2 % 2 == 0))
             {
-                for (int i = 0; i < MarchersPerSide / SquadSize; i++)
-                {
-                    IReadOnlyList<Vector3> way = ways[i % ways.Count].Points;
-                    int at = (int)((i + 0.5f) * SquadSize / MarchersPerSide * way.Count);
-                    squads.Add((side, SpawnSquad(match, side, new DefinitionId("combat_robot"), way[at], SquadSize), way));
-                }
+                match.ExtractFromDeposit(tree.Id, int.MaxValue);
             }
 
-            const int TurnEvery = 20 * TickRate.TicksPerSecond;
-            return ExecuteMeasured("woods_marching", description, seed, ticks, warmup, mapGenMs, navInitMs, new MatchRunner(match, Array.Empty<IOrderSource>(), record: false), onTick: tick =>
-            {
-                if (tick % TurnEvery != 0)
-                {
-                    return;
-                }
-
-                for (int i = 0; i < squads.Count; i++)
-                {
-                    (SideId side, List<EntityId> units, IReadOnlyList<Vector3> way) = squads[i];
-                    bool isOutward = ((tick / TurnEvery) + i) % 2 == 0;
-                    match.Submit(side, MatchOrder.GroupMove(MatchOrderKind.Move, side, [.. units.Where(id => match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)], way[isOutward ? way.Count - 3 : 2], -1f, 1f));
-                }
-            });
+            // By then what fell has left the navmesh.
+            return ExecuteMeasured(Name, description, seed, ticks, Math.Max(warmup, 300), mapGenMs, navInitMs, new MatchRunner(match, Array.Empty<IOrderSource>(), record: false), onTick: march);
         });
+    }
+
+    /// <summary>Puts squads of both Sides along the ways of <paramref name="match"/>. What is returned sends them to the other end and back, once called in every tick.</summary>
+    private static Action<int> MarchersIn(Match match, DefinitionId unit)
+    {
+        IReadOnlyList<FillWay> ways = match.Map!.Fill!.Ways;
+        List<(SideId Side, List<EntityId> Units, IReadOnlyList<Vector3> Way)> squads = [];
+        foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+        {
+            for (int i = 0; i < MarchersPerSide / SquadSize; i++)
+            {
+                IReadOnlyList<Vector3> way = ways[i % ways.Count].Points;
+                int at = (int)((i + 0.5f) * SquadSize / MarchersPerSide * way.Count);
+                squads.Add((side, SpawnSquad(match, side, unit, way[at], SquadSize), way));
+            }
+        }
+
+        const int TurnEvery = 20 * TickRate.TicksPerSecond;
+        return tick =>
+        {
+            if (tick % TurnEvery != 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < squads.Count; i++)
+            {
+                (SideId side, List<EntityId> units, IReadOnlyList<Vector3> way) = squads[i];
+                bool isOutward = ((tick / TurnEvery) + i) % 2 == 0;
+                match.Submit(side, MatchOrder.GroupMove(MatchOrderKind.Move, side, [.. units.Where(id => match.TryGetUnit(id, out UnitState marcher) && marcher.IsAlive)], way[isOutward ? way.Count - 3 : 2], -1f, 1f));
+            }
+        };
     }
 
     /// <summary>Four Bots who find their way, build and gather in the same woods, once each has a base.</summary>
@@ -176,9 +204,9 @@ public static partial class BuiltInScenarios
     /// <summary>A Short Combat match for two on the largest Map of a world with a fill, as dense as it gets.</summary>
     private static (Match Match, double MapGenMs, double NavInitMs) CreateWoods(int seed) => CreateWoods(seed, MatchFormat.OneVsOne, new DefinitionId("short_combat"), [new("clankers"), new("clankers")]);
 
-    private static (Match Match, double MapGenMs, double NavInitMs) CreateWoods(int seed, MatchFormat format, DefinitionId mode, DefinitionId[] factions)
+    private static (Match Match, double MapGenMs, double NavInitMs) CreateWoods(int seed, MatchFormat format, DefinitionId mode, DefinitionId[] factions, MatchDefinitions? definitions = null)
     {
-        MatchDefinitions catalogue = FilledMaps.Definitions;
+        MatchDefinitions catalogue = definitions ?? FilledMaps.Definitions;
         EnvironmentRecord world = catalogue.Environments.First(environment => environment.Fills.Any(fill => fill.IsGathered));
         MapSettings settings = world.Fit(TestMapSettings.Standard(MapShape.Square, 192, 192) with { FillDensity = FillDensity.Dense }, mode);
         long start = Stopwatch.GetTimestamp();
