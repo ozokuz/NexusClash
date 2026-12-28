@@ -147,7 +147,7 @@ A test of something else that needs open ground takes the worlds without any fil
 
 The marks of the lee leave out the ground under the trees and the gaps between them (`KnownCover.IsMarked`), and have no line there. What shows is the open ground beside a wood. `res://Tools/wood_storm_pictures.tscn` takes pictures of the marks, a fire and the gap it leaves.
 
-**Bots** go only by the pieces their Side knows (`Bot/BotFillGround.cs`), and look at them again every 6 s. They put a Station where many pieces are in reach (`Bot/StationSites.cs`), clear a site only when no open one is free, and cut a way only to an enemy, a building of their own or a Good they can't reach otherwise (`Bot/WayCutter.cs`). Their numbers are the ones from **FillStationGoods** to **DepositWayMaxSeconds** in the Bot tuning of `match_rules.tres`.
+**Bots** go only by the pieces their Side knows (`Bot/BotFillGround.cs`), and look at them again every 6 s. They put a Station where many pieces are in reach (`Bot/StationSites.cs`), clear a site only when no open one is free, after a scout has walked round the Deposit to see what the pieces hide, and cut a way only to an enemy, a building of their own or a Good they can't reach otherwise (`Bot/WayCutter.cs`). Their numbers are the ones from **FillStationGoods** to **DepositWayMaxSeconds** in the Bot tuning of `match_rules.tres`.
 
 A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or `DepositView.Fill` for what a player knows. A rule that looks for a Deposit as a *place*, to build on, to stand beside or for a Map event, asks `PlaceGood`, which a piece of a fill doesn't have. Use the **Footprint** of the Deposit at hand, never one size for all.
 
