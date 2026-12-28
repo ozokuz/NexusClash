@@ -31,7 +31,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
-from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -471,25 +471,40 @@ def finish_background(stage: Background, ended: float) -> bool:
 
 
 def run_concurrently(
-    commands: list[tuple[str, tuple[str, ...]]], times: list[tuple[str, float, bool]]
+    commands: list[tuple[str, tuple[str, ...]]],
+    times: list[tuple[str, float, bool]],
+    held_back: tuple[str, str] | None = None,
 ) -> bool:
-    """Run every command at once and report each as it ends; one failing doesn't stop the rest."""
+    """Run the commands at once and report each as it ends; one failing doesn't stop the rest.
+
+    held_back names a stage and the one it waits for: it starts when that one has ended.
+    """
     passed = True
+    waiting: dict[Future[float], Background] = {}
     with ThreadPoolExecutor(max_workers=max(1, len(commands))) as pool:
-        waiting: dict[Future[float], Background] = {}
-        for name, command in commands:
+
+        def start(name: str, command: tuple[str, ...]) -> bool:
             stage = start_in_background(name, command)
             if stage is None:
                 times.append((name, 0.0, False))
-                passed = False
-                continue
+                return False
             waiting[pool.submit(wait_until_done, stage.process)] = stage
-        for done in as_completed(waiting):
-            stage = waiting[done]
-            ended = done.result()
-            stage_passed = finish_background(stage, ended)
-            times.append((stage.name, ended - stage.started, stage_passed))
-            passed = stage_passed and passed
+            return True
+
+        by_name = dict(commands)
+        late, awaited = held_back or ("", "")
+        for name, command in commands:
+            if name != late or awaited not in by_name:
+                passed = start(name, command) and passed
+        while waiting:
+            for done in wait(waiting, return_when=FIRST_COMPLETED).done:
+                stage = waiting.pop(done)
+                ended = done.result()
+                stage_passed = finish_background(stage, ended)
+                times.append((stage.name, ended - stage.started, stage_passed))
+                passed = stage_passed and passed
+                if stage.name == awaited and late in by_name:
+                    passed = start(late, by_name[late]) and passed
     return passed
 
 
@@ -657,7 +672,9 @@ def main() -> int:
             parallel.append(("gdUnit4 suite", suite_command("godot")))
     else:
         print("The build failed, so no test suite runs.", file=sys.stderr)
-    results += [built, run_concurrently(parallel, times)]
+    # Each of these two takes gigabytes, and the simulation suite outlasts both one after the other.
+    held_back = ("dotnet format", "gdUnit4 suite")
+    results += [built, run_concurrently(parallel, times, held_back)]
     print_times(times, time.monotonic() - started)
     if not all(results):
         return 1
