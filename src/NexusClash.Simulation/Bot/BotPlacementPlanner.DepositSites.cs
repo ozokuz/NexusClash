@@ -90,7 +90,15 @@ internal sealed partial class BotPlacementPlanner
         {
             _siteScoutEnds ??= w.Match.Tick + (long)(w.Tuning.DepositScoutSeconds * TickRate.TicksPerSecond);
             _siteScoutTarget = fogged.Id;
-            DispatchStationScout(w, fogged, hq.Position);
+            if (HasScoutNothingLeftToSee(w, fogged))
+            {
+                _siteScoutEnds = w.Match.Tick;
+            }
+            else
+            {
+                DispatchStationScout(w, fogged, hq.Position);
+            }
+
             return true;
         }
 
@@ -110,6 +118,12 @@ internal sealed partial class BotPlacementPlanner
 
         for (int pass = 0; pass < (w.Match.HasFills ? 2 : 1); pass++)
         {
+            // Open ground that is only out of sight is worth a look before anybody clears the pieces beside it.
+            if (pass == 1 && isFogged && !IsSiteScoutOver(w))
+            {
+                return false;
+            }
+
             foreach (int x in _cellSteps)
             {
                 foreach (int z in _cellSteps)

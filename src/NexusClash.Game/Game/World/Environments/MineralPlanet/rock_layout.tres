@@ -6,9 +6,9 @@
 script = ExtResource("1")
 HqClearing = 12.0
 HqClearingSpread = 3.0
-DepositClearing = 1.5
+DepositClearing = 2.5
 StationClearing = 0.5
-PlaceClearing = 0.5
+PlaceClearing = 0.0
 RampClearing = 2.0
 WayWidthMin = 4.0
 WayWidthMax = 5.0

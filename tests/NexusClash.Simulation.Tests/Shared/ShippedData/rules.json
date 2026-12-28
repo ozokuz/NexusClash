@@ -10554,9 +10554,9 @@
           "Layout": {
             "HqClearing": 12,
             "HqClearingSpread": 3,
-            "DepositClearing": 1.5,
+            "DepositClearing": 2.5,
             "StationClearing": 0.5,
-            "PlaceClearing": 0.5,
+            "PlaceClearing": 0,
             "RampClearing": 2,
             "WayWidthMin": 4,
             "WayWidthMax": 5,
@@ -10621,9 +10621,9 @@
               "Layout": {
                 "HqClearing": 12,
                 "HqClearingSpread": 3,
-                "DepositClearing": 1.5,
+                "DepositClearing": 2.5,
                 "StationClearing": 0.5,
-                "PlaceClearing": 0.5,
+                "PlaceClearing": 0,
                 "RampClearing": 2,
                 "WayWidthMin": 4,
                 "WayWidthMax": 5,
@@ -10689,9 +10689,9 @@
               "Layout": {
                 "HqClearing": 12,
                 "HqClearingSpread": 3,
-                "DepositClearing": 1.5,
+                "DepositClearing": 2.5,
                 "StationClearing": 0.5,
-                "PlaceClearing": 0.5,
+                "PlaceClearing": 0,
                 "RampClearing": 2,
                 "WayWidthMin": 4,
                 "WayWidthMax": 5,
@@ -11012,7 +11012,7 @@
     "PreferHighGround": false
   },
   "MapRules": {
-    "RetryBudget": 16,
+    "RetryBudget": 24,
     "MinMapSide": 48,
     "MaxMapSide": 192,
     "HourglassWaistMin": 0.45,

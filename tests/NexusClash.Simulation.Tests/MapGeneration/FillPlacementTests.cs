@@ -83,6 +83,14 @@ public sealed class FillPlacementTests
             wrong.AddRange(map.Fill.Ways.Where(way => !way.Points.All(point => IsNear(point, 0f))).Select(way => $"a closed way from {way.From} to {way.To} at {way.Points.First(point => !IsNear(point, 0f))}"));
             wrong.AddRange(hqs.Where(hq => !map.Fill.Ways.Any(way => map.GetHqPosition(way.From) == hq || map.GetHqPosition(way.To) == hq)).Select(hq => $"no way to the HQ at {hq}"));
             wrong.AddRange(map.Clusters.SelectMany(cluster => cluster.Deposits).Where(deposit => !IsNear(deposit, 1f + c.Rules.InteractionReach)).Select(deposit => $"the Deposit at {deposit}"));
+            // A building goes straight onto a Deposit it stands on: a piece that only touches the corner of its site would have to be cleared first.
+            Vector2 piece = new(map.Fill.FootprintCells * MapTerrain.CellSize);
+            wrong.AddRange(from cluster in map.Clusters
+                           let cells = c.Rules.RawResources.First(raw => raw.Good == cluster.Good).SiteCells
+                           where cells > 0
+                           from deposit in cluster.Deposits
+                           where map.Fill.Pieces.Any(at => Match.IsInWayOf(new NavFootprint(deposit, new Vector2(cells * MapTerrain.CellSize)), at, piece, OpenCountry.Definitions.Rules.PlacementDepositClearancePadding))
+                           select $"the site on the Deposit at {deposit}");
             wrong.AddRange(map.Reserved.Where(place => place.Use != c.Rules.ClosedRamp?.Use && !IsNear(place.Position, (place.Size.X * 0.5f) + c.Rules.InteractionReach)).Select(place => $"the {place.Use} at {place.Position}"));
             wrong.AddRange(map.Terrain.Ramps.SelectMany(ramp => new[] { ramp.TopLanding(map.Terrain), ramp.BottomLanding(map.Terrain) }).Where(end => !IsNear(end, 1f)).Select(end => $"the Ramp at {end}"));
             return wrong.Count == 0 ? "" : $"{c}: {string.Join(", ", wrong)}";

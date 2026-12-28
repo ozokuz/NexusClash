@@ -21,6 +21,13 @@ internal sealed partial class BotPlacementPlanner
     /// <summary>How many of the nearest matching Deposits the Bot looks beside for a Station site.</summary>
     private const int StationDepositsTried = 4;
 
+    /// <summary>How far from a Deposit a scout stands, in metres.</summary>
+    private const float ScoutStandOff = 2.5f;
+
+    /// <summary>How far apart it stands when it looks from several sides, and how near a Deposit it counts as having looked, in metres.</summary>
+    private const float ScoutStandsApart = 4f;
+    private const float ScoutedFromMeters = 8f;
+
     private readonly float[] _nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
     private readonly float[] _stationRadii = { 4.2f, 5.5f, 7.0f, 8.5f, 10.0f };
     private readonly int[] _cellSteps = { 0, -1, 1 };
@@ -28,6 +35,12 @@ internal sealed partial class BotPlacementPlanner
     private readonly HashSet<BuildPlacement> _tried = new();
     private EntityId _stationScoutWorker;
     private EntityId _stationScoutTargetDeposit;
+
+    /// <summary>Where scouts stood beside each Deposit so far, and saw no room.</summary>
+    private readonly Dictionary<EntityId, List<Vector3>> _scoutedFrom = [];
+
+    /// <summary>Deposits that a scout went round without finding room: what is still hidden there lies inside a fill.</summary>
+    private readonly HashSet<EntityId> _scoutedRound = [];
 
     public bool IsActiveStationScout(BotWorld w, EntityId unit)
     {
@@ -57,7 +70,8 @@ internal sealed partial class BotPlacementPlanner
     /// <summary>
     /// Places a Station by the nearest matching Deposit with a site in sight on its level, passing
     /// over Deposits with no room. When none of the nearest has one but some sites are still
-    /// fogged, a Worker scouts the nearest such Deposit.
+    /// fogged, a Worker scouts the nearest such Deposit, from another side when a fill hides them there.
+    /// Where it finds no open ground at all the Station goes on pieces that are cleared for it.
     /// </summary>
     public bool TryPlaceResourceStation(BotWorld w, DefinitionId stationType, DefinitionId good)
     {
@@ -85,15 +99,44 @@ internal sealed partial class BotPlacementPlanner
                 return placed;
             }
 
-            if (blockedByFog)
+            if (blockedByFog && !_scoutedRound.Contains(targetDeposit.Id))
             {
                 fogged ??= targetDeposit;
             }
         }
 
-        if (fogged != null && w.Hq != null)
+        // A scout finishes its round: what a fill hides changes with every step it takes.
+        if (w.Match.HasFills && w.Unit(_stationScoutWorker) is { IsAlive: true } && !_scoutedRound.Contains(_stationScoutTargetDeposit)
+            && w.NearestAvailableDeposits(good, StationDepositsTried).Find(near => near.Id == _stationScoutTargetDeposit) is DepositState begun)
+        {
+            fogged = begun;
+        }
+
+        if (fogged != null && !HasScoutNothingLeftToSee(w, fogged))
         {
             DispatchStationScout(w, fogged, w.Hq.Position);
+            return false;
+        }
+
+        foreach (DepositState covered in w.Match.HasFills ? w.NearestAvailableDeposits(good, StationDepositsTried) : [])
+        {
+            if (TryFindStationSpot(w, stationType, good, covered, out BuildPlacement spot, out _, mayClear: true) && w.PlaceBuilding(stationType, spot).Applied)
+            {
+                ClearStationScout();
+                return true;
+            }
+        }
+
+        if (fogged != null)
+        {
+            _scoutedRound.Add(fogged.Id);
+            ClearStationScout();
+        }
+        else
+        {
+            // Whatever has changed since is worth another look.
+            _scoutedRound.Clear();
+            _scoutedFrom.Clear();
         }
 
         return false;
@@ -105,7 +148,8 @@ internal sealed partial class BotPlacementPlanner
         DefinitionId good,
         DepositState targetDeposit,
         out BuildPlacement bestSpot,
-        out bool anyBlockedByFog)
+        out bool anyBlockedByFog,
+        bool mayClear = false)
     {
         float maxStationRange = w.Rules.StationReachTo(targetDeposit.Fill);
         Vector3 depositPos = targetDeposit.Position;
@@ -134,7 +178,7 @@ internal sealed partial class BotPlacementPlanner
                 continue;
             }
 
-            PlacementCheck validation = w.CheckPlacement(stationType, cells);
+            PlacementCheck validation = w.CheckPlacement(stationType, cells, mayClear);
             if (!validation.IsValid)
             {
                 if (validation.Rejection == PlacementRejection.InFogOfWar)
@@ -157,7 +201,7 @@ internal sealed partial class BotPlacementPlanner
                 continue;
             }
 
-            float hqMeters = w.FromHq(w.Hq!, validation.Position);
+            float hqMeters = mayClear ? w.ApproachFromHq(w.Hq!, validation.Position, w.Footprint(stationType)) : w.FromHq(w.Hq!, validation.Position);
             if (float.IsInfinity(hqMeters))
             {
                 continue;
@@ -169,8 +213,9 @@ internal sealed partial class BotPlacementPlanner
                 continue;
             }
 
-            // Where nothing is used up, one Deposit serves as well as several.
-            served = anyDepositDoes ? 1 : served;
+            // Where nothing is used up, one Deposit serves as well as several, and so it does where pieces have to go first: what counts there is that it stands soon.
+            served = anyDepositDoes || mayClear ? 1 : served;
+            hqMeters += mayClear ? w.Match.SecondsToClear(w.Side, stationType, validation.Placement) * w.Tuning.ClearingMetersPerSecond : 0f;
             float cost = rule == null ? hqMeters : (hqMeters * w.Tuning.NeighbourWalkPenalty) - NeighbourGainAt(w, rule, stationType, validation.Position);
             if ((!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && cost < bestCost))
                 && (!looksForGaps || !ClosesAnyoneIn(w, stationType, validation.Placement, validation.Position)))
@@ -312,7 +357,7 @@ internal sealed partial class BotPlacementPlanner
 
         if (w.Unit(_stationScoutWorker) is { IsAlive: true, Gathering: not null } scout && _stationScoutTargetDeposit == targetDeposit.Id)
         {
-            bool nearGoal = BotWorld.HorizontalSqrDistance(scout.Position, scoutGoal) <= 3.5f * 3.5f;
+            bool nearGoal = IsAtScoutGoal(scout, scoutGoal);
             if (!nearGoal && !scout.Mover.HasActivePath)
             {
                 w.Move(scout.Id, scoutGoal, 1.5f);
@@ -349,36 +394,71 @@ internal sealed partial class BotPlacementPlanner
         }
     }
 
+    private static bool IsAtScoutGoal(UnitState scout, Vector3 goal) => BotWorld.HorizontalSqrDistance(scout.Position, goal) <= 3.5f * 3.5f;
+
+    /// <summary>
+    /// True once the scout stands beside <paramref name="target"/> and has seen it from every side a fill leaves open. Until then it is sent on whenever it has arrived somewhere
+    /// and there is still nothing in sight. Without a fill one side shows all there is.
+    /// </summary>
+    private bool HasScoutNothingLeftToSee(BotWorld w, DepositState target)
+    {
+        if (!w.Match.HasFills || _stationScoutTargetDeposit != target.Id || w.Unit(_stationScoutWorker) is not { IsAlive: true, Gathering: not null } scout
+            || scout.Mover.HasActivePath)
+        {
+            return false;
+        }
+
+        // It may have been stopped a little short, by pieces nobody had seen before.
+        Vector3 goal = ScoutGoalBeside(w, target, w.RequiredHq.Position);
+        if (!IsAtScoutGoal(scout, goal) && BotWorld.HorizontalDistance(scout.Position, target.Position) > ScoutedFromMeters)
+        {
+            return false;
+        }
+
+        (_scoutedFrom.TryGetValue(target.Id, out List<Vector3>? stands) ? stands : _scoutedFrom[target.Id] = []).Add(goal);
+        return NextScoutGoal(w, target, w.RequiredHq.Position) is not Vector3 next || !w.Move(scout.Id, next, 0.5f).Applied;
+    }
+
     /// <summary>
     /// Where a station scout stands to see round a Deposit: a little out from its footprint, on the
     /// Deposit's own level so a Cliff doesn't hide the sites, and somewhere the HQ's Workers walk
     /// to; the HQ side is tried first. Falls back to the HQ side when no such point is found.
     /// </summary>
-    private static Vector3 ScoutGoalBeside(BotWorld w, DepositState deposit, Vector3 hqPos)
+    private Vector3 ScoutGoalBeside(BotWorld w, DepositState deposit, Vector3 hqPos)
     {
-        Vector3 depositPos = deposit.Position;
-        const float standOff = 2.5f;
-        const int angleSteps = 16;
-        Vector3 towardHq = hqPos - depositPos;
-        towardHq.Y = 0f;
+        if (NextScoutGoal(w, deposit, hqPos) is Vector3 goal)
+        {
+            return goal;
+        }
+
+        Vector3 towardHq = (hqPos - deposit.Position) with { Y = 0f };
         Vector3 dir = SimMath.LengthSquared(towardHq) > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
-        Vector2 footprint = deposit.Footprint;
-        float radius = SimMath.Max(footprint.X, footprint.Y) * 0.5f + standOff;
-        float baseAngle = BotWorld.Atan2(dir.Z, dir.X);
+        Vector3 fallback = Match.ClosestEdgePoint(deposit.Position, deposit.Footprint, hqPos) + (dir * ScoutStandOff);
+        fallback.Y = 0f;
+        return fallback;
+    }
+
+    /// <summary>The first such point from the HQ's side round, or null when there is none. Points where the scout has stood already don't count.</summary>
+    private Vector3? NextScoutGoal(BotWorld w, DepositState deposit, Vector3 hqPos)
+    {
+        const int angleSteps = 16;
+        Vector3 depositPos = deposit.Position;
+        Vector3 towardHq = (hqPos - depositPos) with { Y = 0f };
+        float baseAngle = SimMath.LengthSquared(towardHq) > 0.01f ? BotWorld.Atan2(towardHq.Z, towardHq.X) : BotWorld.Atan2(1f, 0f);
+        float radius = (SimMath.Max(deposit.Footprint.X, deposit.Footprint.Y) * 0.5f) + ScoutStandOff;
         int level = w.LevelAt(depositPos);
         for (int s = 0; s < angleSteps; s++)
         {
-            Vector3 goal = BotWorld.OnRing(depositPos, BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps), radius);
-            goal.Y = 0f;
-            if (w.LevelAt(goal) == level && (w.Hq is not BuildingState hq || !float.IsInfinity(w.FromHq(hq, goal))))
+            Vector3 goal = BotWorld.OnRing(depositPos, BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps), radius) with { Y = 0f };
+            if (w.LevelAt(goal) == level && (w.Hq is not BuildingState hq || !float.IsInfinity(w.FromHq(hq, goal))) && !WasScouted(goal))
             {
                 return goal;
             }
         }
 
-        Vector3 fallback = Match.ClosestEdgePoint(depositPos, footprint, hqPos) + dir * standOff;
-        fallback.Y = 0f;
-        return fallback;
+        return null;
+
+        bool WasScouted(Vector3 goal) => _scoutedFrom.TryGetValue(deposit.Id, out List<Vector3>? stands) && stands.Exists(from => BotWorld.HorizontalDistance(from, goal) < ScoutStandsApart);
     }
 
     private bool IsSpotThreatenedByVisibleEnemy(BotWorld w, Vector3 worldPos, float radius)

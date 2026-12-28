@@ -1,0 +1,78 @@
+using System.Linq;
+using System.Threading.Tasks;
+using GdUnit4;
+using Godot;
+using NexusClash.App;
+using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tests.Shared;
+using NexusClash.World;
+using NexusClash.World.Masses;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.World.Masses;
+
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class MassViewTests
+{
+    private Node3D? _host;
+
+    [AfterTest]
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+
+    /// <summary>Rock broken out of sight stands and is picked as before until somebody looks, and then only the squares beside it are built again.</summary>
+    [TestCase]
+    public async Task RockBrokenOutOfSightStandsUntilItsPlaceIsSeen()
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Environment = new DefinitionId("mineral_planet"), MapSeed = 4242 });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
+        MatchController match = nav.MatchController;
+        match.SetBotEnabled(false);
+        match.RunTicks(1);
+        var mass = (MassView)_host!.FindChild("Mass", owned: false);
+        mass.BuildAll();
+        Unit scout = match.GetUnits(SideId.Cyan)[0];
+        Vector3 home = scout.GlobalPosition;
+        Deposit[] pieces = [.. match.Deposits.Where(deposit => deposit.IsPartOfFill)];
+        Deposit piece = pieces
+            .Where(one => !match.FogOfWar!.IsDepositVisibleTo(SideId.Cyan, one) && !pieces.Any(other => other != one && IsOverMiddle(other, one)))
+            .MaxBy(one => one.GlobalPosition.DistanceTo(home))!;
+        string whole = await HintOver();
+        AssertThat(whole).IsNotEmpty();
+        int built = mass.Builds;
+
+        match.Simulation!.ExtractFromDeposit(piece.Id, piece.MaxYield);
+        match.RunTicks(1);
+        mass.BuildAll();
+        AssertThat(mass.Standing.Contains(piece)).IsTrue();
+        AssertThat(mass.Builds).IsEqual(built);
+        AssertThat(await HintOver()).IsEqual(whole);
+
+        LanTestHelper.WarpUnit(scout, piece.GlobalPosition);
+        match.RunTicks(1);
+        mass.BuildAll();
+        AssertThat(mass.Standing.Contains(piece)).IsFalse();
+        AssertThat(mass.Builds - built).IsBetween(1, 4);
+        AssertThat(await HintOver()).IsNotEqual(whole);
+
+        async Task<string> HintOver()
+        {
+            await _host!.ToSignal(_host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            await _host.ToSignal(_host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            Camera3D camera = _host.GetViewport().GetCamera3D();
+            nav.Arena!.CameraController.SetProcess(false);
+            camera.LookAtFromPosition(piece.GlobalPosition + new Vector3(0f, 20f, 0.1f), piece.GlobalPosition);
+            return nav.Arena.PlayerInput.DepositHintAt(camera.UnprojectPosition(piece.GlobalPosition));
+        }
+    }
+
+    private static bool IsOverMiddle(Deposit other, Deposit piece)
+    {
+        Vector3 away = (other.GlobalPosition - piece.GlobalPosition).Abs();
+        return away.X < 2f && away.Z < 2f;
+    }
+}

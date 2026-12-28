@@ -52,6 +52,11 @@ internal sealed class FillGround
             {
                 Clearings.Add((deposit, SimMath.Max(half, site) + layout.DepositClearing));
                 Errands.Add(new Errand(deposit, rules.DepositFootprint, rules.InteractionReach));
+                if (site > 0f)
+                {
+                    // The corners of a site reach out of the round clearing, and nothing may touch them.
+                    Kept.Add(GroundRect.Around(deposit, new Vector2(2f * (site + MapTerrain.CellSize))));
+                }
             }
 
             if (StationRoom.Nearest(terrain, rules, cluster.Deposits, deposits, cell => !draft.IsReserved(terrain.CellCenter(cell), rules.StationFootprint.X * 0.5f, rules.StationFootprint.Y * 0.5f)) is Vector3 station)

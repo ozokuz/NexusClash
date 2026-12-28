@@ -316,7 +316,7 @@ MostMaps = 8
 
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")
-RetryBudget = 16
+RetryBudget = 24
 MinMapSide = 48
 MaxMapSide = 192
 HourglassWaistMin = 0.45
