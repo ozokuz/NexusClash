@@ -101,6 +101,7 @@ public static partial class BuiltInScenarios
         BotsInTheWoods("woods_bots", new DefinitionId("short_combat")),
         BotsInTheWoods("woods_bots_economy", ManyDeposits.ShortEconomy),
         BotsInTheWoods("woods_bots_long", LargeLongMatch.Mode),
+        StormOverTheWoods(),
         .. LongMatches(),
     ];
 

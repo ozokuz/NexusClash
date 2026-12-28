@@ -13,7 +13,9 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Profiler;
 
@@ -138,11 +140,37 @@ public static partial class BuiltInScenarios
         string description = $"4 Bots in {mode} on the largest Map, 60 % of it woods, from minute {Minutes}";
         return new ProfileScenario(name, description, DefaultTicks: 1800, DefaultSeed: 12, (ticks, warmup, seed) =>
         {
-            const MatchFormat Format = MatchFormat.FreeForAllFour;
-            (Match match, double mapGenMs, double navInitMs) = CreateWoods(seed, Format, mode, [new("clankers"), new("elarans"), new("clankers"), new("elarans")]);
-            List<IOrderSource> bots = [.. MatchFormats.Sides(Format).Select(side => new MatchBot(side))];
+            (Match match, double mapGenMs, double navInitMs, List<IOrderSource> bots) = CreateBotWoods(seed, mode);
             return ExecuteMeasured(name, description, seed, ticks, warmup + (Minutes * 60 * TickRate.TicksPerSecond), mapGenMs, navInitMs, new MatchRunner(match, bots, record: false), onTick: null);
         });
+    }
+
+    /// <summary>One of the strongest Storms over the same four Bots in Long Combined, from just before it breaks until just after it, when the wind of the next one is known.</summary>
+    private static ProfileScenario StormOverTheWoods()
+    {
+        const int Seconds = 170;
+        const int StormNumber = 11;
+        const string Name = "woods_storm";
+        string description = $"A whole Storm at full strength over 4 Bots in {LargeLongMatch.Mode} on the largest Map, 60 % of it woods, at minute 6";
+        return new ProfileScenario(Name, description, DefaultTicks: Seconds * TickRate.TicksPerSecond, DefaultSeed: 12, (ticks, warmup, seed) =>
+        {
+            int before = warmup + (6 * 60 * TickRate.TicksPerSecond);
+            (Match match, double mapGenMs, double navInitMs, List<IOrderSource> bots) = CreateBotWoods(seed, LargeLongMatch.Mode);
+            return ExecuteMeasured(Name, description, seed, ticks, before, mapGenMs, navInitMs, new MatchRunner(match, bots, record: false), onTick: tick =>
+            {
+                if (tick == before)
+                {
+                    match.StageWeather(WeatherPhase.Omen, secondsLeft: 10f, StormNumber);
+                }
+            });
+        });
+    }
+
+    private static (Match Match, double MapGenMs, double NavInitMs, List<IOrderSource> Bots) CreateBotWoods(int seed, DefinitionId mode)
+    {
+        const MatchFormat Format = MatchFormat.FreeForAllFour;
+        (Match match, double mapGenMs, double navInitMs) = CreateWoods(seed, Format, mode, [new("clankers"), new("elarans"), new("clankers"), new("elarans")]);
+        return (match, mapGenMs, navInitMs, [.. MatchFormats.Sides(Format).Select(side => new MatchBot(side))]);
     }
 
     /// <summary>A Short Combat match for two on the largest Map of a world with a fill, as dense as it gets.</summary>
