@@ -282,7 +282,7 @@ public sealed partial class Match
         return (Map == null || Map.Terrain.IsWalkable(cell))
             && !CoverStandsOn(center)
             && !OverlapsBuilding(center, half, half, _ => true)
-            && !DepositsTouching(center, half, half).Any(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, Settings.DepositFootprint));
+            && !DepositsTouching(center, half, half).Any(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, deposit.Footprint));
     }
 
     private void GoOnWithRoads(RoadNetwork roads, UnitState unit, int from)

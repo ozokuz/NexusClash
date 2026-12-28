@@ -324,12 +324,14 @@ public sealed class FactionHudTests
     public void ASpectatorSeesEachSidesFactionAndItsGoods()
     {
         NavSceneRoot nav = Start(MatchSeats.BotVsBot, SecondFaction.Clankers, SecondFaction.Homesteaders);
-        IReadOnlyList<SpectatorSideRow> rows = nav.Hud!.SpectatorPanel.SideRows;
+        WatchedSideView side = nav.Hud!.WatchedSide;
 
-        AssertThat(rows[0].FactionName).IsEqual("Clankers");
-        AssertThat(rows[1].FactionName).IsEqual("Homesteaders");
-        AssertThat(rows[0].Stockpile.IsShown(ShippedGoods.Ammo)).IsTrue();
-        AssertThat(rows[1].Stockpile.IsShown(ShippedGoods.Ammo)).IsFalse();
+        side.Toggle(SideId.Cyan);
+        AssertThat(side.FactionName).IsEqual("Clankers");
+        AssertThat(side.Stockpile.IsShown(ShippedGoods.Ammo)).IsTrue();
+        side.Toggle(SideId.Orange);
+        AssertThat(side.FactionName).IsEqual("Homesteaders");
+        AssertThat(side.Stockpile.IsShown(ShippedGoods.Ammo)).IsFalse();
     }
 
     [TestCase]

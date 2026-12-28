@@ -51,7 +51,7 @@ public sealed class DefeatedSpectatorTests
         NavSceneRoot nav = StartMatch(MatchFormat.TwoVsTwo);
         MatchController match = nav.MatchController;
         FogOfWarSystem fog = nav.FogOfWar;
-        AssertThat(nav.Hud!.SpectatorPanel.IsShown).IsFalse();
+        AssertThat(nav.Hud!.SideLines.IsShown).IsFalse();
 
         nav.MatchFlow!.SurrenderMatch();
 
@@ -63,8 +63,8 @@ public sealed class DefeatedSpectatorTests
         var team = FogView.Of(SideId.Cyan, SideId.Orange);
         AssertThat(fog.SpectatorView).IsEqual(team);
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(team);
-        AssertThat(nav.Hud.SpectatorPanel.IsShown).IsTrue();
-        AssertThat(nav.Hud.SpectatorPanel.FogChoiceNames).ContainsExactly("Cyan + Orange");
+        AssertThat(nav.Hud.SideLines.IsShown).IsTrue();
+        AssertThat(nav.Hud.SideLines.FogChoiceNames).ContainsExactly("Cyan + Orange");
 
         fog.ShowSpectatorView(FogView.FullReveal);
         AssertThat(fog.SpectatorView).IsEqual(team);
@@ -109,6 +109,6 @@ public sealed class DefeatedSpectatorTests
         AssertThat(fog.SpectatorView).IsEqual(FogView.FullReveal);
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(
             FogView.FullReveal, FogView.Of(SideId.Cyan), FogView.Of(SideId.Orange), FogView.Of(SideId.Lime));
-        AssertThat(nav.Hud!.SpectatorPanel.IsShown).IsTrue();
+        AssertThat(nav.Hud!.SideLines.IsShown).IsTrue();
     }
 }

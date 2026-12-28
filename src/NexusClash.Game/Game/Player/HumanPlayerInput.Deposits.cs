@@ -25,7 +25,7 @@ public sealed partial class HumanPlayerInput
 
         DepositView? shown = PlayerWorldPicking.FindAncestor<Deposit>(hitNode) is Deposit deposit
             ? view.TryGetDeposit(deposit.Id, out DepositView hit) ? hit : null
-            : ReturningDepositAt(view, hitPoint.ToNumerics(), config.MapGeneration.DepositFootprint * 0.5f);
+            : ReturningDepositAt(view, hitPoint.ToNumerics());
         return shown == null ? string.Empty : DepositHintFor(shown);
     }
 
@@ -51,12 +51,12 @@ public sealed partial class HumanPlayerInput
         $"{(building.Side == LocalSide ? "your" : $"{SideNames.Of(building.Side)}'s")} {config.Buildings.GetDisplayName(building.Definition)}";
 
     /// <summary>The emptied Deposit that is to come back at <paramref name="point"/>, where nothing of it stands to point at; null when none is.</summary>
-    private static DepositView? ReturningDepositAt(MatchView view, Vector3 point, Vector2 halfSize)
+    private static DepositView? ReturningDepositAt(MatchView view, Vector3 point)
     {
         foreach (DepositView deposit in view.Deposits)
         {
             var offset = Vector3.Abs(deposit.Position - point);
-            if (deposit.WillReturn && offset.X <= halfSize.X && offset.Z <= halfSize.Y)
+            if (deposit.WillReturn && offset.X <= deposit.Footprint.X * 0.5f && offset.Z <= deposit.Footprint.Y * 0.5f)
             {
                 return deposit;
             }

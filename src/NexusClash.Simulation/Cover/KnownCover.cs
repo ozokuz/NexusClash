@@ -18,7 +18,6 @@ public sealed class KnownCover
 {
     private readonly MatchDefinitions _definitions;
     private readonly EnvironmentRecord _environment;
-    private readonly Vector2 _depositSize;
     private readonly List<DefinitionId> _kinds = [];
     private readonly StormRecord? _storm;
     private int _stormNumber;
@@ -28,7 +27,6 @@ public sealed class KnownCover
     {
         _definitions = definitions;
         _environment = environment;
-        _depositSize = settings.DepositFootprint;
         Map = new CoverMap(settings.Map?.Size ?? settings.MapSize, settings.Map?.Terrain, environment.Covers);
         if (kind is DefinitionId only)
         {
@@ -86,7 +84,7 @@ public sealed class KnownCover
         {
             if (GivesCover(deposit))
             {
-                Map.Put(deposit.Id, _definitions.GetGood(deposit.Good).Covers, deposit.Position, _depositSize, TeamId.Neutral);
+                Map.Put(deposit.Id, CoversOf(deposit), deposit.Position, deposit.Footprint, TeamId.Neutral);
             }
         }
 
@@ -206,5 +204,7 @@ public sealed class KnownCover
         return cells;
     }
 
-    private bool GivesCover(DepositView deposit) => !deposit.IsDepleted && !deposit.IsYoung && _definitions.GetGood(deposit.Good).Covers.Count > 0;
+    private bool GivesCover(DepositView deposit) => !deposit.IsDepleted && !deposit.IsYoung && CoversOf(deposit).Count > 0;
+
+    private ValueList<CoverRecord> CoversOf(DepositView deposit) => _definitions.DepositCoversOf(deposit.Good, _environment.FindFill(deposit.Fill));
 }

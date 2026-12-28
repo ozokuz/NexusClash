@@ -17,7 +17,6 @@ using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Hud.Playback;
 using NexusClash.Ui.Hud.SelectionPanel;
-using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
@@ -29,7 +28,7 @@ namespace NexusClash.Ui.Hud;
 
 /// <summary>
 /// The in-match HUD, authored in hud.tscn on its CanvasLayer: Stockpile bar, build bar,
-/// placement hint, selection panel (with Conveyor Production building controls), minimap, playback bar,
+/// placement hint, selection panel (with Conveyor Production building controls), minimap, what a Spectator sees of the Sides, playback bar,
 /// cursor messages, notice line, HQ under attack alert, pause/? buttons, match timer, and selection box.
 /// The script binds the match, side, selection and placement to the authored children.
 /// </summary>
@@ -60,7 +59,6 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private UiPanel _matchResultPanel = null!;
     [Export] private Label _matchResultText = null!;
     [Export] private Panel _selectionBox = null!;
-    [Export] private SpectatorPanelView _spectatorPanel = null!;
     [Export] private PlaybackBarView _playbackBar = null!;
     [Export] private IdleFinderView _idleFinder = null!;
 
@@ -82,7 +80,6 @@ public sealed partial class ArenaHudController : CanvasLayer
     public UiButton PauseButton => _hudPauseButton;
     public UiButton ControlsButton => _hudControlsButton;
     public SelectionPanelView SelectionView => _selectionView;
-    public SpectatorPanelView SpectatorPanel => _spectatorPanel;
     public PlaybackBarView PlaybackBar => _playbackBar;
     public IdleFinderView IdleFinder => _idleFinder;
     public MinimapView Minimap => _minimapView;
@@ -106,6 +103,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         KeepRuleStatesClear();
         MakeRoomForInputMode();
         MakeRoomForPanels();
+        ReadySpectating();
         MakeRoomForNotices();
         MakeRoomForEffects();
         MakeRoomForPlacementHint();

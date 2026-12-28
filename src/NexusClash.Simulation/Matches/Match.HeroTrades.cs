@@ -116,7 +116,7 @@ public sealed partial class Match
             return false;
         }
 
-        System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
+        System.Numerics.Vector2 half = deposit.Footprint * 0.5f;
         if (_stakes.Exists(stake => !AreAllies(stake.Side, side) && PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, stake.Position, stake.Footprint)))
         {
             return false;

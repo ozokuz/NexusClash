@@ -17,9 +17,9 @@ public enum PanelStart
 /// <param name="Id">Its name in settings.cfg and in its scene, which never changes.</param>
 /// <param name="Name">What its header, its button and the Controls overlay say.</param>
 /// <param name="Description">What the tooltip of its button says it is for.</param>
-/// <param name="Action">What opens and closes it by key.</param>
+/// <param name="Action">What opens and closes it by key; null for one that something else in the HUD opens, which has no button in the row either.</param>
 /// <param name="Home">Where it stands until it is dragged: at an edge of the screen, never in the middle.</param>
-public sealed record HudPanelDefinition(string Id, string Name, string Description, GameAction Action, PanelPlace Home)
+public sealed record HudPanelDefinition(string Id, string Name, string Description, GameAction? Action, PanelPlace Home)
 {
     /// <summary>The white picture on its button, in the folder of the UI kit's icons; null writes the name there.</summary>
     public string? Icon { get; init; }

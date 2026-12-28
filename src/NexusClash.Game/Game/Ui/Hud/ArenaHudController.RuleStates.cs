@@ -6,7 +6,7 @@ namespace NexusClash.Ui.Hud;
 
 /// <summary>
 /// Rule states in the HUD: what each Faction's own rule has going, and its choices. They stand below the Idle finder and the power,
-/// or below the Spectator's panel. Where the other Sides' panel would reach the Minimap or the Build bar there, with
+/// or below a Spectator's lines of the Sides. Where the other Sides' panel would reach the Minimap or the Build bar there, with
 /// three or four Sides at a large UI scale, it stands beside the player's own panel, or for a Spectator right of the Minimap.
 /// They stand below the panels that are open there.
 /// </summary>
@@ -32,7 +32,7 @@ public sealed partial class ArenaHudController
     private void KeepRuleStatesClear()
     {
         _ruleStatesCorner = new Vector2(_ruleStatesRoot.OffsetLeft, _ruleStatesRoot.OffsetTop);
-        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _power })
+        foreach (Control panel in new[] { _sideLines.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _power })
         {
             panel.Resized += PlaceRuleStates;
             panel.VisibilityChanged += PlaceRuleStates;
@@ -46,11 +46,11 @@ public sealed partial class ArenaHudController
 
     private void PlaceRuleStates()
     {
-        Control spectator = _spectatorPanel.Panel;
+        Control lines = _sideLines.Panel;
         Vector2 spot = _ruleStatesCorner;
-        if (spectator.Visible)
+        if (lines.Visible)
         {
-            spot.Y = Mathf.Max(spot.Y, spectator.Position.Y + spectator.Size.Y + RuleStatesGap);
+            spot.Y = Mathf.Max(spot.Y, lines.Position.Y + lines.Size.Y + RuleStatesGap);
         }
 
         if (_power.Visible)
@@ -67,7 +67,7 @@ public sealed partial class ArenaHudController
         _ruleStatesSpots.Vertical = fitsBelow;
 
         // A Spectator has no panel of their own to stand beside, but no Build bar either: right of the Minimap is free.
-        bool standsByMinimap = spectator.Visible && !fitsBelow;
+        bool standsByMinimap = lines.Visible && !fitsBelow;
         _ruleStates.OthersColumns = standsByMinimap ? 2 : 1;
         if (standsByMinimap)
         {

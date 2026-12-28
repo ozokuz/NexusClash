@@ -12,6 +12,7 @@ namespace NexusClash.Simulation.Fog;
 public sealed class TeamFog
 {
     private readonly VisibilityState[] _cells;
+    private const int StandsEmptyMark = -1;
     private readonly SortedSet<EntityId> _discoveredDeposits = new();
     private readonly SortedDictionary<EntityId, int> _lastSeenYields = new();
     private readonly SortedDictionary<EntityId, int> _lastSeenYouths = new();
@@ -60,7 +61,18 @@ public sealed class TeamFog
         _discoveredBuildings.TryGetValue(building, out remembered!);
 
     /// <summary>The Yield the Team last saw in <paramref name="deposit"/>; it stays as it was while the Deposit is out of sight.</summary>
-    public bool TryGetLastSeenYield(EntityId deposit, out int yield) => _lastSeenYields.TryGetValue(deposit, out yield);
+    public bool TryGetLastSeenYield(EntityId deposit, out int yield)
+    {
+        bool isKnown = _lastSeenYields.TryGetValue(deposit, out yield);
+        yield = SimMath.Max(0, yield);
+        return isKnown;
+    }
+
+    /// <summary>True when <paramref name="deposit"/> stood when the Team last saw it, also one that never held anything.</summary>
+    public bool RemembersStanding(EntityId deposit) => _lastSeenYields.TryGetValue(deposit, out int seen) && seen != 0;
+
+    /// <summary>True when nothing was left of <paramref name="deposit"/> when the Team last saw it.</summary>
+    public bool RemembersGone(EntityId deposit) => _lastSeenYields.TryGetValue(deposit, out int seen) && seen == 0;
 
     /// <summary>How the Team last saw <paramref name="deposit"/>: young, planted or neither.</summary>
     public DepositYouth LastSeenYouthOf(EntityId deposit) => _lastSeenYouths.TryGetValue(deposit, out int youth) ? (DepositYouth)youth : DepositYouth.None;
@@ -73,15 +85,18 @@ public sealed class TeamFog
     {
         bool isFound = HasDiscoveredDeposit(deposit.Id);
         return isFound
-            ? !TryGetLastSeenYield(deposit.Id, out int seen) || seen != (deposit.IsDepleted ? 0 : deposit.RemainingYield) || LastSeenYouthOf(deposit.Id) != deposit.Youth
+            ? !_lastSeenYields.TryGetValue(deposit.Id, out int seen) || seen != MemoryOf(deposit.RemainingYield, deposit.StandsEmpty) || LastSeenYouthOf(deposit.Id) != deposit.Youth
             : !deposit.IsDepleted;
     }
+
+    /// <summary>What the last-seen Yields hold for a Deposit: its Yield, or <see cref="StandsEmptyMark"/> for one that holds nothing and stands all the same.</summary>
+    internal static int MemoryOf(int yield, bool standsEmpty) => standsEmpty ? StandsEmptyMark : yield;
 
     /// <summary>Remembers <paramref name="deposit"/> as it is now, for a Team that sees it.</summary>
     internal void NoteDeposit(DepositState deposit)
     {
         _discoveredDeposits.Add(deposit.Id);
-        _lastSeenYields[deposit.Id] = deposit.RemainingYield;
+        _lastSeenYields[deposit.Id] = MemoryOf(deposit.RemainingYield, deposit.StandsEmpty);
         if (deposit.Youth != DepositYouth.None)
         {
             _lastSeenYouths[deposit.Id] = (int)deposit.Youth;

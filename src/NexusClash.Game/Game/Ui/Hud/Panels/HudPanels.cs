@@ -30,7 +30,7 @@ public sealed partial class HudPanels : Control
     [Export] private Control _besidePanels = null!;
 
     private readonly PanelDesk _desk = new();
-    private readonly Dictionary<HudPanelDefinition, (HudPanel View, DeskPanel Panel, UiButton Button)> _panels = [];
+    private readonly Dictionary<HudPanelDefinition, (HudPanel View, DeskPanel Panel, UiButton? Button)> _panels = [];
     private readonly List<Control> _bars = [];
     private GameSettings? _settings;
     private string? _layout;
@@ -54,13 +54,13 @@ public sealed partial class HudPanels : Control
         foreach (HudPanel view in GetChildren().OfType<HudPanel>())
         {
             DeskPanel panel = view.PutOn(_desk);
-            _panels.Add(panel.Definition, (view, panel, AddButton(panel)));
+            _panels.Add(panel.Definition, (view, panel, panel.Definition.Action is GameAction action ? AddButton(panel.Definition, action) : null));
             view.Resized += () => LayoutChanged?.Invoke();
         }
 
-        foreach ((HudPanelDefinition definition, int place) in HudPanelTable.All.Where(_panels.ContainsKey).Select((definition, i) => (definition, i)))
+        foreach (UiButton button in HudPanelTable.All.Where(_panels.ContainsKey).Select(definition => _panels[definition].Button).OfType<UiButton>())
         {
-            _buttonRow.MoveChild(_panels[definition].Button, _buttonRow.GetChildCount() - _panels.Count + place);
+            _buttonRow.MoveChild(button, -1);
         }
 
         foreach (Control beside in _besidePanels.GetChildren().OfType<Control>())
@@ -111,7 +111,8 @@ public sealed partial class HudPanels : Control
 
     public HudPanel this[HudPanelDefinition definition] => _panels[definition].View;
 
-    public UiButton ButtonOf(HudPanelDefinition definition) => _panels[definition].Button;
+    /// <summary>Its button in the row, which every panel with a key has.</summary>
+    public UiButton ButtonOf(HudPanelDefinition definition) => _panels[definition].Button ?? throw new System.ArgumentException($"The panel {definition.Id} has no button.", nameof(definition));
 
     public bool IsOpen(HudPanelDefinition definition) => _panels[definition].Panel.IsOpen;
 
@@ -208,13 +209,22 @@ public sealed partial class HudPanels : Control
     }
 
     /// <summary>Whether the player pinned <paramref name="part"/> of a panel to the screen on its own. It is remembered with the layout.</summary>
-    public bool IsPartPinned(string part) => _layout != null && _settings?.PanelIn(_layout, part) is { IsPinned: true };
+    public bool IsPartPinned(string part) => PartState(part) is { IsPinned: true };
 
-    public void SetPartPinned(string part, bool isPinned)
+    public void SetPartPinned(string part, bool isPinned) => RememberPart(part, isPinned ? new PanelState(true, false, true, null) : null);
+
+    /// <summary>Whether the player minimised <paramref name="part"/> of the HUD, which is no panel but always there. It is remembered with the layout.</summary>
+    public bool IsPartMinimised(string part) => PartState(part) is { IsMinimised: true };
+
+    public void SetPartMinimised(string part, bool isMinimised) => RememberPart(part, isMinimised ? new PanelState(true, true, false, null) : null);
+
+    private PanelState? PartState(string part) => _layout == null ? null : _settings?.PanelIn(_layout, part);
+
+    private void RememberPart(string part, PanelState? state)
     {
         if (_layout != null)
         {
-            _settings?.SetPanelIn(_layout, part, isPinned ? new PanelState(true, false, true, null) : null);
+            _settings?.SetPanelIn(_layout, part, state);
             LayoutChanged?.Invoke();
         }
     }
@@ -257,14 +267,13 @@ public sealed partial class HudPanels : Control
             return true;
         }
 
-        return _panels.Keys.FirstOrDefault(definition => IsPress(definition.Action, press)) is HudPanelDefinition pressed && Toggle(pressed);
+        return _panels.Keys.FirstOrDefault(definition => definition.Action is GameAction action && IsPress(action, press)) is HudPanelDefinition pressed && Toggle(pressed);
     }
 
     private bool IsPress(GameAction action, InputEvent press) => ControlBindings.Current.IsPress(action, press) && PlayerInput?.IsLive(action) != false;
 
-    private UiButton AddButton(DeskPanel panel)
+    private UiButton AddButton(HudPanelDefinition definition, GameAction action)
     {
-        HudPanelDefinition definition = panel.Definition;
         UiButton button = _buttonScene.Instantiate<UiButton>();
         button.Name = $"{definition.Id.ToPascalCase()}PanelButton";
         _buttonRow.AddChild(button);
@@ -282,15 +291,20 @@ public sealed partial class HudPanels : Control
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             Toggle(definition);
         };
-        UiKit.AddTooltip(button, () => new TooltipContent { Title = definition.Name, Hotkey = ControlBindings.Current.Label(definition.Action), Body = definition.Description });
+        UiKit.AddTooltip(button, () => new TooltipContent { Title = definition.Name, Hotkey = ControlBindings.Current.Label(action), Body = definition.Description });
         return button;
     }
 
     private void Redraw()
     {
-        foreach ((HudPanel view, DeskPanel panel, UiButton button) in _panels.Values)
+        foreach ((HudPanel view, DeskPanel panel, UiButton? button) in _panels.Values)
         {
             view.Show(IsAllHidden);
+            if (button == null)
+            {
+                continue;
+            }
+
             UiKit.SetActive(button, panel.IsAvailable);
             UiKit.SetActive(button.GetNode<Control>("%AttentionMark"), panel.WantsAttention);
             string look = panel.IsShown ? UiStyles.PanelOpenButton : UiStyles.PanelButton;

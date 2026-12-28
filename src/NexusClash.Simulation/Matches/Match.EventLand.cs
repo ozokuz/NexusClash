@@ -34,14 +34,14 @@ public sealed partial class Match
 
     bool IEventHost.PutDeposit(DefinitionId good, Vector3 near, int yield)
     {
-        Vector2 half = Settings.DepositFootprint * 0.5f;
+        Vector2 half = Settings.ClusterDepositFootprint * 0.5f;
         IEnumerable<(int X, int Z)> around = Enumerable.Range(-DepositSearchCells, (2 * DepositSearchCells) + 1).SelectMany(x => Enumerable.Range(-DepositSearchCells, (2 * DepositSearchCells) + 1).Select(z => (x, z)));
         Lazy<WalkingGround> ground = new(() => new WalkingGround(GroundCorners, AllSolids()));
         NavFootprint[] hqs = [.. _buildings.Where(building => building.IsAlive && IsHq(building)).Select(building => building.NavFootprint)];
         foreach ((int x, int z) in around.OrderBy(cell => (cell.X * cell.X) + (cell.Z * cell.Z)).ThenBy(cell => cell.X).ThenBy(cell => cell.Z))
         {
-            Vector3 spot = BuildGrid.SnapFootprint(near + new Vector3(x * BuildGrid.CellSize, 0f, z * BuildGrid.CellSize), Settings.DepositFootprint);
-            if (IsFreeForDeposit(spot, half) && ground.Value.KeepsWaysOpen(new NavFootprint(spot, Settings.DepositFootprint), hqs))
+            Vector3 spot = BuildGrid.SnapFootprint(near + new Vector3(x * BuildGrid.CellSize, 0f, z * BuildGrid.CellSize), Settings.ClusterDepositFootprint);
+            if (IsFreeForDeposit(spot, half) && ground.Value.KeepsWaysOpen(new NavFootprint(spot, Settings.ClusterDepositFootprint), hqs))
             {
                 CreateDeposit(good, spot with { Y = GroundHeightAt(spot) }, yield > 0 ? yield : DepositYieldOf(good));
                 return true;
@@ -66,7 +66,7 @@ public sealed partial class Match
         int count = 0;
         foreach (DepositState deposit in _deposits.Near(at, radius))
         {
-            if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit.Position)))
+            if (deposit.PlaceGood != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(FootprintOf(deposit))))
             {
                 continue;
             }
@@ -227,7 +227,7 @@ public sealed partial class Match
     IReadOnlyList<(EntityId Building, SideId Side, Vector3 Place)> IEventHost.FieldsThatGrow =>
         [.. _buildings.Where(building => IsField(building) && !IsHeldUp(building)).OrderBy(building => building.Id.Value).Select(building => (building.Id, building.Side, building.Position))];
 
-    IReadOnlyList<(EntityId Deposit, Vector3 Place)> IEventHost.DepositsOf(DefinitionId good) => [.. _deposits.Where(deposit => deposit.Good == good && !deposit.IsDepleted).Select(deposit => (deposit.Id, deposit.Position))];
+    IReadOnlyList<(EntityId Deposit, Vector3 Place)> IEventHost.DepositsOf(DefinitionId good) => [.. _deposits.Where(deposit => deposit.PlaceGood == good && !deposit.IsDepleted).Select(deposit => (deposit.Id, deposit.Position))];
 
     void IEventHost.StripDeposit(EntityId deposit)
     {

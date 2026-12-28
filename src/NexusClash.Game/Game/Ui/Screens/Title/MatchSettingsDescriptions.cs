@@ -103,7 +103,7 @@ public static class MatchSettingsDescriptions
         foreach (RawResourceDefinition raw in rawResources)
         {
             DefinitionId good = new(raw.Good);
-            int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);
+            int yield = raw.Yield > 0 ? MatchSettings.Scale(raw.Yield, multiplier) : MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);
             yields.Add($"{yield} {GoodCatalog.GetDisplayName(good)}");
         }
 

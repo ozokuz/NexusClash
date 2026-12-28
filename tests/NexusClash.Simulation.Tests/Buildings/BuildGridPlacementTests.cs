@@ -127,11 +127,11 @@ public sealed class BuildGridPlacementTests
             ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
         Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, TestMatches.Definitions(), TestMaps.Pathfinder(map.Terrain));
 
-        Assert.Equal(new Vector2(2f, 2f), match.Settings.DepositFootprint);
+        Assert.Equal(new Vector2(2f, 2f), match.Settings.ClusterDepositFootprint);
         Assert.NotEmpty(match.Deposits);
         foreach (DepositState deposit in match.Deposits)
         {
-            AssertCoversWholeCells(match.BuildGrid, deposit.Position, match.Settings.DepositFootprint);
+            AssertCoversWholeCells(match.BuildGrid, deposit.Position, match.Settings.ClusterDepositFootprint);
         }
     }
 
@@ -145,7 +145,7 @@ public sealed class BuildGridPlacementTests
 
         DepositState deposit = match.GetDeposit(id);
         Assert.Equal(new Vector3(3f, 0f, -3f), deposit.Position);
-        AssertCoversWholeCells(match.BuildGrid, deposit.Position, match.Settings.DepositFootprint);
+        AssertCoversWholeCells(match.BuildGrid, deposit.Position, match.Settings.ClusterDepositFootprint);
     }
 
     private static void AssertCoversWholeCells(BuildGrid grid, Vector3 center, Vector2 footprint)

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Spectator/SideLinesView.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/side_line.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/eye.png" id="4"]
+
+[node name="SideLines" type="PanelContainer"]
+visible = false
+theme_type_variation = &"PanelFrame"
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Content" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Head" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="FogSwitcher" type="OptionButton" parent="Margin/Content/Head"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PanelDropdown"
+fit_to_longest_item = false
+clip_text = true
+
+[node name="Measure" type="Label" parent="Margin/Content/Head"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+
+[node name="Minimise" parent="Margin/Content/Head" instance=ExtResource("3")]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PanelHeaderButton"
+
+[node name="Label" parent="Margin/Content/Head/Minimise/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "–"
+
+[node name="Lines" type="VBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="SideLinesLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_fogSwitcher", "_measure", "_minimiseButton", "_list")]
+script = ExtResource("1")
+_panel = NodePath("..")
+_fogSwitcher = NodePath("../Margin/Content/Head/FogSwitcher")
+_fogIcon = ExtResource("4")
+_measure = NodePath("../Margin/Content/Head/Measure")
+_minimiseButton = NodePath("../Margin/Content/Head/Minimise")
+_list = NodePath("../Margin/Content/Lines")
+_lineScene = ExtResource("2")
+
+[connection signal="item_selected" from="Margin/Content/Head/FogSwitcher" to="SideLinesLogic" method="SelectFogChoice"]
+
+[editable path="Margin/Content/Head/Minimise"]

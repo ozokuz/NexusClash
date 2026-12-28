@@ -51,7 +51,7 @@ public readonly record struct TakenGround(Vector2 Middle, Vector2 Size, float Ya
 /// </summary>
 public static class LandPlan
 {
-    /// <summary>How far from the middle of a Deposit its ground reaches (its footprint is 2 by 2).</summary>
+    /// <summary>How wide the ground of a Deposit in a Cluster is.</summary>
     internal const float DepositSize = 2f;
 
     /// <summary>

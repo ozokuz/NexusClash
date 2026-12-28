@@ -303,7 +303,7 @@ internal sealed partial class BotPlacementPlanner
             return;
         }
 
-        Vector3 scoutGoal = ScoutGoalBeside(w, targetDeposit.Position, hqPos);
+        Vector3 scoutGoal = ScoutGoalBeside(w, targetDeposit, hqPos);
 
         if (w.Unit(_stationScoutWorker) is { IsAlive: true, Gathering: not null } scout && _stationScoutTargetDeposit == targetDeposit.Id)
         {
@@ -349,14 +349,15 @@ internal sealed partial class BotPlacementPlanner
     /// Deposit's own level so a Cliff doesn't hide the sites, and somewhere the HQ's Workers walk
     /// to; the HQ side is tried first. Falls back to the HQ side when no such point is found.
     /// </summary>
-    private static Vector3 ScoutGoalBeside(BotWorld w, Vector3 depositPos, Vector3 hqPos)
+    private static Vector3 ScoutGoalBeside(BotWorld w, DepositState deposit, Vector3 hqPos)
     {
+        Vector3 depositPos = deposit.Position;
         const float standOff = 2.5f;
         const int angleSteps = 16;
         Vector3 towardHq = hqPos - depositPos;
         towardHq.Y = 0f;
         Vector3 dir = SimMath.LengthSquared(towardHq) > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
-        Vector2 footprint = w.Match.Settings.DepositFootprint;
+        Vector2 footprint = deposit.Footprint;
         float radius = SimMath.Max(footprint.X, footprint.Y) * 0.5f + standOff;
         float baseAngle = BotWorld.Atan2(dir.Z, dir.X);
         int level = w.LevelAt(depositPos);

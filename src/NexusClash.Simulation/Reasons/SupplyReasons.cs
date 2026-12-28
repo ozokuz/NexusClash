@@ -29,7 +29,7 @@ internal static class SupplyReasons
         Fog.TeamFog? fog = search.Match.Fog.Enabled ? search.Match.Fog.TeamOf(search.Side) : null;
         foreach (DepositState deposit in search.Match.Deposits)
         {
-            bool isKnown = deposit.Good == good
+            bool isKnown = deposit.Good == good && deposit.IsForStations
                 && (fog == null ? !deposit.IsDepleted : fog.HasDiscoveredDeposit(deposit.Id) && (!fog.TryGetLastSeenYield(deposit.Id, out int seen) || seen > 0));
             if (isKnown && UnitMover.FlatDistance(deposit.Position, place) is float distance && distance < closest)
             {

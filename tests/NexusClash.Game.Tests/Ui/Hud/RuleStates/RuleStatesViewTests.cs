@@ -182,7 +182,7 @@ public sealed class RuleStatesViewTests
         AssertThat(_view.Others[1].DetailText).Contains("Tear It Down");
         AssertThat(_view.Others[1].ChooseButton.Visible).IsFalse();
         await LayOut();
-        AssertThat(_view.OthersPanel.GetGlobalRect().Intersects(_nav.Hud!.SpectatorPanel.Panel.GetGlobalRect())).IsFalse();
+        AssertThat(_view.OthersPanel.GetGlobalRect().Intersects(_nav.Hud!.SideLines.Panel.GetGlobalRect())).IsFalse();
     }
 
     [TestCase]
@@ -248,7 +248,7 @@ public sealed class RuleStatesViewTests
 
     private void AssertClearOfTheRest(Control[] shown)
     {
-        Control[] rest = [_nav.Hud!.StockpileBar.Panel, _nav.Hud.BuildBar.Panel, _nav.Hud.Minimap.GetParent().GetParent<Control>(), _nav.Hud.TopLeftButtons, _nav.Hud.SpectatorPanel.Panel, _nav.Hud.PlaybackBar.Panel];
+        Control[] rest = [_nav.Hud!.StockpileBar.Panel, _nav.Hud.BuildBar.Panel, _nav.Hud.Minimap.GetParent().GetParent<Control>(), _nav.Hud.TopLeftButtons, _nav.Hud.SideLines.Panel, _nav.Hud.PlaybackBar.Panel];
         foreach (Control panel in shown)
         {
             AssertThat(panel.Visible).IsTrue();

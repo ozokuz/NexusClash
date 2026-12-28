@@ -75,13 +75,13 @@ internal sealed class SiteSearch
         List<(float Way, DepositState Deposit)> free = [];
         foreach (DepositState deposit in world.Match.Deposits)
         {
-            if (!station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
+            if (!deposit.IsForStations || !station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
                 || home.Buildings.Exists(other => home.RecordOf(other).StationGood == station.StationGood && BotWorld.HorizontalSqrDistance(other.Position, deposit.Position) <= range * range))
             {
                 continue;
             }
 
-            float way = home.FromHq(deposit.Position);
+            float way = home.FromHq(deposit);
             if (way <= world.Rules.Reach)
             {
                 free.Add((way, deposit));
@@ -130,7 +130,7 @@ internal sealed class SiteSearch
         {
             foreach (DepositState deposit in world.Match.Deposits)
             {
-                float way = deposit.Good == vent && home.Knows(deposit) ? home.FromHq(deposit.Position) : float.PositiveInfinity;
+                float way = deposit.PlaceGood == vent && home.Knows(deposit) ? home.FromHq(deposit) : float.PositiveInfinity;
                 if (way <= world.Rules.Reach)
                 {
                     search._places.Add((-way, world.Match.BuildGrid.Near(building, deposit.Position)));

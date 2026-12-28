@@ -139,8 +139,14 @@ public static class HudPanelTable
         PinnedIn = MatchSettings.ShortCombat,
     };
 
+    /// <summary>Only a Spectator has it. The lines of the Sides open it, one for each Side, so it has neither a button nor a key.</summary>
+    public static readonly HudPanelDefinition WatchedSide = new("watched_side", "Side", "More about the Side you picked: its Faction, buildings, Stockpile, Units and Claims.", null, PanelPlace.TopLeft(206f, 64f))
+    {
+        IsQuiet = true,
+    };
+
     public static readonly IReadOnlyList<HudPanelDefinition> All =
-        [Market, SmallMarket, Stock, Rivals, Trade, Deals, Schemes, Effects, Forecasts, Weather, Events, Glades, Peoples, Mood, Standstills, Research, RuleStates];
+        [Market, SmallMarket, Stock, Rivals, Trade, Deals, Schemes, Effects, Forecasts, Weather, Events, Glades, Peoples, Mood, Standstills, Research, RuleStates, WatchedSide];
 
     public static HudPanelDefinition Find(string id) => All.First(panel => panel.Id == id);
 }

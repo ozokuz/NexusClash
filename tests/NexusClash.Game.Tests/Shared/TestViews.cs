@@ -21,5 +21,5 @@ public static class TestViews
             hp, maxHp, underConstruction, progress, false, 0f, null);
 
     public static DepositView Deposit(int id, DefinitionId good, Vector3 position, int maxYield, int yield) =>
-        new(new EntityId(id), good, position.ToNumerics(), maxYield, yield, true);
+        new(new EntityId(id), good, position.ToNumerics(), maxYield, yield, true) { Footprint = new(2f, 2f) };
 }

@@ -12,20 +12,27 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -14.0
-offset_bottom = -14.0
+offset_top = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_type_variation = &"PanelFrame"
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 3
 
 [node name="Controls" type="HBoxContainer" parent="Margin/Content" index="0"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="PauseButton" parent="Margin/Content/Controls" instance=ExtResource("3")]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(28, 24)
 layout_mode = 2
-theme_type_variation = &"PanelButton"
+theme_type_variation = &"PanelHeaderButton"
 
 [node name="Label" parent="Margin/Content/Controls/PauseButton/Content" index="1"]
 visible = false
@@ -33,41 +40,41 @@ visible = false
 [node name="Icon" parent="Margin/Content/Controls/PauseButton/Content" index="2"]
 visible = true
 modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(12, 12)
 texture = ExtResource("4")
 
 [node name="SpeedTrack" type="PanelContainer" parent="Margin/Content/Controls"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"SegmentTrack"
+theme_type_variation = &"PanelContent"
 
 [node name="SpeedRow" type="HBoxContainer" parent="Margin/Content/Controls/SpeedTrack"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 1
 
 [node name="ReplayControls" type="HBoxContainer" parent="Margin/Content/Controls"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="RestartButton" parent="Margin/Content/Controls/ReplayControls" instance=ExtResource("3")]
-custom_minimum_size = Vector2(84, 36)
+custom_minimum_size = Vector2(58, 24)
 layout_mode = 2
-theme_type_variation = &"PanelButton"
+theme_type_variation = &"PanelHeaderButton"
 
 [node name="Label" parent="Margin/Content/Controls/ReplayControls/RestartButton/Content" index="1"]
 theme_type_variation = &"ButtonLabelSmall"
 text = "Restart"
 
 [node name="Timeline" type="HSlider" parent="Margin/Content/Controls/ReplayControls"]
-custom_minimum_size = Vector2(240, 24)
+custom_minimum_size = Vector2(180, 16)
 layout_mode = 2
 size_flags_vertical = 4
 step = 1.0
 
 [node name="TimeLabel" type="Label" parent="Margin/Content/Controls/ReplayControls"]
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 theme_type_variation = &"SmallMutedLabel"
 text = "0:00 / 0:00"

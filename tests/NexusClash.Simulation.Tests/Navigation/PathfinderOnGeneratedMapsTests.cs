@@ -139,7 +139,7 @@ public sealed class PathfinderOnGeneratedMapsTests
 
             foreach (DepositState deposit in match.Deposits)
             {
-                if (!CanWalkUpTo(match, worker.Id, deposit.Position, start.DepositFootprint, reach))
+                if (!CanWalkUpTo(match, worker.Id, deposit.Position, start.ClusterDepositFootprint, reach))
                 {
                     problems.Add($"Seed {seed}: {side} can't walk up to the {deposit.Good} Deposit at {deposit.Position}.");
                 }

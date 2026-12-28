@@ -7,6 +7,8 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -15,6 +17,8 @@ using NexusClash.Ui.Hud.FactoryPanel;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
+using NexusClash.World;
+using NexusClash.World.Environments;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
@@ -31,7 +35,7 @@ public sealed class SelectionPanelTests
     [RequireGodotRuntime]
     public void UnitBarsMultiSelectionGroupsAndBuildingsDisplayCorrectly()
     {
-        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host, WithScree());
         try
         {
             MatchController match = nav.Arena!.MatchController;
@@ -87,6 +91,25 @@ public sealed class SelectionPanelTests
             view.Refresh(input.Selection, side, match);
             AssertThat(view.HpBar.ValueText).IsEqual($"{match.PlayerHq.CurrentHp}/{match.PlayerHq.MaxHp}");
             AssertThat(factoryView.IsShown).IsFalse();
+
+            // A Station counts the Deposits it sends Workers to, not a fill of the same Good that nobody gathers.
+            System.Numerics.Vector3 hq = match.PlayerHq.GlobalPosition.ToNumerics();
+            EntityId station = match.Simulation!.AddBuilding(SideId.Cyan, BuildingIds.WoodStation, hq + new System.Numerics.Vector3(0f, 0f, 8f));
+            string DetailsNow()
+            {
+                match.RunTicks(1);
+                AssertThat(match.TryGetBuilding(station, out Building? selected)).IsTrue();
+                input.Selection.SelectSingleBuilding(selected!);
+                view.Refresh(input.Selection, side, match);
+                return view.DetailsLabel.Text;
+            }
+
+            string before = DetailsNow();
+            AssertThat(before).Contains("Deposit(s) in range");
+            match.Simulation.AddFill(new DefinitionId("scree"), hq + new System.Numerics.Vector3(4.5f, 0f, 8.5f), FillDensity.Dense);
+            AssertThat(DetailsNow()).IsEqual(before);
+            match.Simulation.AddDeposit(ShippedGoods.Wood, hq + new System.Numerics.Vector3(-4f, 0f, 8f), 50);
+            AssertThat(DetailsNow()).IsNotEqual(before);
         }
         finally
         {
@@ -189,5 +212,16 @@ public sealed class SelectionPanelTests
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
+    }
+
+    /// <summary>The shipped rules, whose first Environment has a fill of Wood that Stations leave alone.</summary>
+    private static MatchRulesResource WithScree()
+    {
+        FillAmountDefinition amount = new() { SharePercent = 40, Amount = 3 };
+        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        var world = (EnvironmentDefinition)rules.EnvironmentCatalog!.Environments[0].Duplicate();
+        world.Fills = [new FillDefinition { Id = "scree", Good = ShippedGoods.Wood.Value, Light = amount, Medium = amount, Dense = amount, SecondsToRemove = 45f }];
+        rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world, .. rules.EnvironmentCatalog.Environments[1..]] };
+        return rules;
     }
 }

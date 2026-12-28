@@ -26,13 +26,16 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     private readonly Vector2 _origin;
     private readonly int _width;
     private readonly int _height;
+    private readonly Vector2 _largestHalf;
     private readonly List<DepositState>?[] _squares;
     private bool _isGrowingSorted = true;
 
     /// <param name="mapSize">The size of the Map in metres, X by Z.</param>
     /// <param name="growth">How Deposits grow in the match; null where none does.</param>
-    public DepositField(Vector2 mapSize, DepositGrowthRecord? growth)
+    /// <param name="largestFootprint">No Deposit of the match covers more than this, X by Z in metres.</param>
+    public DepositField(Vector2 mapSize, DepositGrowthRecord? growth, Vector2 largestFootprint)
     {
+        _largestHalf = largestFootprint * 0.5f;
         _growth = growth;
         _origin = mapSize * -0.5f;
         _width = SimMath.Max(1, (int)SimMath.Ceiling(mapSize.X / SquareSize));
@@ -95,6 +98,12 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
         found?.Sort(static (a, b) => a.Id.CompareTo(b.Id));
         return found ?? (IReadOnlyList<DepositState>)[];
     }
+
+    /// <summary>
+    /// The Deposits whose footprint may reach into the rectangle <paramref name="halfX"/> and <paramref name="halfZ"/> to each side of <paramref name="center"/>, however
+    /// large they are, empty ones too, in entity-id order. A few beside it may be among them.
+    /// </summary>
+    public IReadOnlyList<DepositState> Touching(Vector3 center, float halfX, float halfZ) => Near(center, halfX + _largestHalf.X, halfZ + _largestHalf.Y);
 
     /// <summary>As <see cref="Near(Vector3, float, float)"/>, for a circle.</summary>
     public IReadOnlyList<DepositState> Near(Vector3 place, float radius) => Near(place, radius, radius);

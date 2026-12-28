@@ -24,7 +24,7 @@ public sealed class DepositNavigationTests
             match.Buildings.Select(b => b.Id).Concat(match.Deposits.Select(d => d.Id)).Order(),
             match.Pathfinder.Footprints.Keys.Order());
         DepositState deposit = match.Deposits[0];
-        Assert.Equal(new NavFootprint(deposit.Position, match.Settings.DepositFootprint), match.Pathfinder.Footprints[deposit.Id]);
+        Assert.Equal(new NavFootprint(deposit.Position, match.Settings.ClusterDepositFootprint), match.Pathfinder.Footprints[deposit.Id]);
     }
 
     [Fact]

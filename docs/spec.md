@@ -676,7 +676,7 @@ Path markers show where the player's selected Units are heading: the path of the
 - A selected Hero shows its five abilities with their keys and cooldowns. Its Hero building shows that the Hero is out, how far it has healed inside with an **Exit** button, or the time until it comes back with **Revive Now** and what that costs at the moment. What an ability does to Units and buildings shows as a coloured ring on the ground or icons above.
 - A Production building offers the Units it makes and shows its active build, its queue and what the next build is waiting for.
 - Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
-- A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.
+- A Spectator gives no Orders. They see one line for each Side, with its colour, its name and the number that decides the match: Renown in Long Combined, Worth in Short Economy, Units in Short Combat. A click on a line opens a panel with that Side's Faction, buildings, Stockpile and Units. The lines can be minimised to colours and numbers. Watching has a layout of panels of its own, in which all of them start closed. A Spectator can also switch between the whole Map and one Side's or Team's fog.
 - A Solo match with no human in any Seat, and any Replay, can be paused and played at 0.5×, 1×, 2×, 4× or 8×.
 - `F3` opens a debug menu that explores or reveals the Map, adds one Good or all of them, spawns Units, and starts a new match with the same settings in any Match mode and Environment, also a mode that isn't offered. It isn't available in LAN matches.
 

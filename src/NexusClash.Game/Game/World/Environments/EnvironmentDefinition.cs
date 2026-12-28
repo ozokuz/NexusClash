@@ -28,6 +28,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// </summary>
     [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
 
+    /// <summary>What covers its Maps between the Clusters, such as a forest; empty for open country. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
+    [Export] public FillDefinition[] Fills { get; set; } = [];
+
     /// <summary>How far apart the centres of two Clusters stay on its Maps, in metres; 0 for the Map generator's own distance. Closer Clusters leave room for more of them.</summary>
     [Export] public float ClusterSpacing { get; set; }
 
@@ -69,6 +72,7 @@ public sealed partial class EnvironmentDefinition : Resource
     {
         Id = new DefinitionId(Id),
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
+        Fills = FillDefinition.ToRecords(Fills),
         MaxElevationLevels = MaxElevationLevels,
         ClusterSpacing = ClusterSpacing,
         Storm = Storm?.ToRecord(),

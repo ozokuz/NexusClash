@@ -80,12 +80,12 @@ public sealed partial class Match
     /// <summary>The place nearest the middle of <paramref name="glade"/> where a Deposit overlaps no building, no other and nothing that stands there; null when the open space is full.</summary>
     private Vector3? FindDepositSpot(GladeState glade)
     {
-        Vector2 half = Settings.DepositFootprint * 0.5f;
+        Vector2 half = Settings.ClusterDepositFootprint * 0.5f;
         NavFootprint? centre = CentreOf(glade);
         IEnumerable<int> cells = Enumerable.Range(0, glade.Screen.Count).Where(glade.Screen.IsInside).OrderBy(cell => SimMath.DistanceSquared(glade.Screen.CenterOf(cell), glade.Position)).ThenBy(cell => cell);
         foreach (int cell in cells)
         {
-            Vector3 spot = BuildGrid.SnapFootprint(glade.Screen.CenterOf(cell), Settings.DepositFootprint);
+            Vector3 spot = BuildGrid.SnapFootprint(glade.Screen.CenterOf(cell), Settings.ClusterDepositFootprint);
             if (!OverlapsBuilding(spot, half.X, half.Y, _ => true) && !(centre is NavFootprint taken && Overlaps(taken, spot, half.X, half.Y))
                 && !DepositsTouching(spot, half.X, half.Y).Any(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y)))
             {

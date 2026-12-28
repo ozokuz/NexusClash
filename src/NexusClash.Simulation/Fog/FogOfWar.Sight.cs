@@ -104,7 +104,7 @@ public sealed partial class FogOfWar
         }
 
         Vector3 center = state.Position;
-        Vector2 half = _match.Settings.DepositFootprint * 0.5f;
+        Vector2 half = state.Footprint * 0.5f;
         return AnySourceSees(viewer, center, half);
     }
 

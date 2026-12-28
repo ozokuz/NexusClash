@@ -422,7 +422,7 @@ public sealed partial class Match
         float reach = InteractionReachOf(worker);
         foreach (DepositState candidate in candidates)
         {
-            if (TryFindInteractionPoint(worker, candidate.Position, Settings.DepositFootprint, reach, out point, out path))
+            if (TryFindInteractionPoint(worker, candidate.Position, candidate.Footprint, reach, out point, out path))
             {
                 chosen = candidate.Id;
                 return true;
