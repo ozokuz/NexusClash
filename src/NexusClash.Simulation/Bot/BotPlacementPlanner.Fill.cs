@@ -93,8 +93,8 @@ internal sealed partial class BotPlacementPlanner
         _lookout = w.Move(scout.Id, goal, 1.5f).Applied ? scout.Id : EntityId.None;
     }
 
-    /// <summary>Places <paramref name="type"/> on pieces that its Workers clear first: where that and the way there take least.</summary>
-    private bool TryPlaceOnClearedGround(BotWorld w, DefinitionId type, BuildingState hq, float[] radii)
+    /// <summary>Places <paramref name="type"/> on pieces that its Workers clear first: where that and the way there take least. The spots are those of <see cref="TryPlaceOnRings"/>.</summary>
+    private bool TryPlaceOnClearedGround(BotWorld w, DefinitionId type, BuildingState hq, float[] radii, float baseAngle = 0f, int anglesPerRing = RingAngleSteps, float minDistance = 0f)
     {
         if (!w.Match.HasFills || !w.CanSpend(w.BuildingCost(type)))
         {
@@ -106,9 +106,9 @@ internal sealed partial class BotPlacementPlanner
         List<(float Meters, BuildPlacement Cells)> places = [];
         foreach (float radius in radii)
         {
-            for (int s = 0; s < RingAngleSteps; s++)
+            for (int s = 0; s < anglesPerRing; s++)
             {
-                BuildPlacement cells = w.GridPlacementNear(type, BotWorld.OnRing(hq.Position, BotWorld.GetAlternatingRingAngle(0f, s, RingAngleSteps), radius));
+                BuildPlacement cells = w.GridPlacementNear(type, BotWorld.OnRing(hq.Position, BotWorld.GetAlternatingRingAngle(baseAngle, s, RingAngleSteps), radius));
                 float seconds = _tried.Add(cells) ? w.Match.SecondsToClear(w.Side, type, cells) : 0f;
                 if (seconds > 0f && w.ApproachFromHq(hq, w.Match.BuildGrid.CenterOf(w.Match.Definitions.GetBuilding(type), cells), footprint) is float way && !float.IsInfinity(way))
                 {
@@ -121,7 +121,8 @@ internal sealed partial class BotPlacementPlanner
         foreach ((float _, BuildPlacement cells) in places.OrderBy(place => place.Meters))
         {
             PlacementCheck check = w.CheckPlacement(type, cells, mayClear: true);
-            if (check.IsValid && !IsSpotThreatenedByVisibleEnemy(w, check.Position, w.Tuning.PlacementThreatRadius) && w.PlaceBuilding(type, cells).Applied)
+            if (check.IsValid && BotWorld.HorizontalDistance(hq.Position, check.Position) >= minDistance && !IsSpotThreatenedByVisibleEnemy(w, check.Position, w.Tuning.PlacementThreatRadius)
+                && w.PlaceBuilding(type, cells).Applied)
             {
                 return true;
             }
