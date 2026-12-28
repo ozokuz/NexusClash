@@ -267,7 +267,9 @@ public sealed class GladeHudTests
 
     private void Begin(string mode, int mapSeed = 4242)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = mapSeed }, new DefinitionId(mode)));
+        // On a Map as small as Short Combat's: the seeds were picked for what lies on those.
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = mapSeed }, new DefinitionId(mode));
+        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(MatchSettings.Default.Map) });
         _nav = UiTestHelper.CreateMatchScene(out _host, eventSeed: 5);
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);
