@@ -635,3 +635,34 @@ To look for stumps near those who walk costs nothing that can be measured: 1.14 
 
 Before, each tree that was due looked for the last way with a search of its own for each HQ. Now one search a tick tells which parts of the ground are left, and one tree a tick comes back. Ticks over 15 ms are those in which all 200 Units are
 sent off (15 to 20 ms for their paths, before too), the first of them with .NET compiling the search on top, a garbage collection, and a tree that comes back in the same tick as a search (19 ms, once in 2,700 ticks).
+
+## The Forest World in its forest (#276)
+
+Measured on 28 December 2026 on titan with simulation version 163, on the Intel Iris Xe at 1920 x 1080 without vsync, with `tools/measure_fill_drawing.py`: four Bots in Long Combined on the largest Map, 1,214 trees, and 195 Units of which
+160 march to and fro. An optimised build. In ms, the range of five runs; the Mineral Planet, which has no fill yet, in one:
+
+| View and quality | Frame | Slowest 5 % of frames | GPU | A frame without a tick | One with a tick |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Start, Medium | 13.7 to 14.2 | 21 to 23 | 11.3 | 11.7 | 17 |
+| Start, High | 15.7 to 17.8 | 23 to 29 | 13.8 | 14.0 | 18 to 19 |
+| Whole Map, Medium | 24.5 to 29.8 | 27 to 38 | 24 to 28 | 24.2 | 25 |
+| Mineral Planet, start, Medium | 12.1 | 16 | 11.1 | | |
+
+The slow frames are those with a tick in them, as the simulation runs on the main thread: a tick takes 4 to 5 ms on average here, 10 to 14 in the slowest 5 %, and 32 at most. In the slow ones the Bots spend 5 to 7 ms on their decisions
+and 6 to 9 on paths. All of them decide in the same tick, and most of what they decide is to call back the 160 fighters that the measurement sends away again. Nothing else in a frame with a tick stands out: the fog takes 0.6 ms, drawing the entities
+0.9, and everything that follows the view under 0.5 together.
+
+In a match that only the Bots play (`woods_bots_long`, 9,000 ticks from minute 9) a tick takes 0.65 ms on average, 2.3 in the slowest 5 % and 3.6 in the slowest 1 %. The eight longest in seven and a half minutes take 11 to 31 ms: a Bot that sends people
+to a Map event or a Glade across the Map (12 to 15 ms, 8 of them for paths), a new navmesh, and .NET compiling.
+
+### Opening the largest match
+
+From pressing Start until the match is on the screen, debug build:
+
+| | Before | After |
+| --- | ---: | ---: |
+| The Map generated in Match setup or by the match before | 5.0 s | 2.2 s |
+| A Map nobody has generated yet, such as a Guest's whose preview isn't ready | 5.0 s | 5.0 s |
+
+The match used to generate the Map that the preview had just shown a second time. `LastMap` keeps the last one now, for Restart too. The rest goes into the ground (0.9 s), the simulation and its navmesh (0.4), what lies about (0.4), the first view
+(0.3) and loading the scene. The main thread is held up all the while, so a picture that says so is drawn before it (`LoadingPicture`).
