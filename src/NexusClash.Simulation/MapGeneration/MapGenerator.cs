@@ -46,6 +46,9 @@ public static class MapGenerator
     /// <summary>How many tries are made at the same time once the first was not good enough.</summary>
     private const int TriesAtOnce = 4;
 
+    /// <summary>How many times as many tries there are once a fill has turned a Map down.</summary>
+    private const int TriesWithFill = 4;
+
     /// <summary>Places the HQs and takes the places that are kept free. Where the same hills leave no fair room it moves the HQs, which costs far less than another Map.</summary>
     private static bool TryPlaceHqs(MapDraft draft, MapRandom random, out MapFailure failure)
     {
@@ -114,9 +117,10 @@ public static class MapGenerator
 
         // A try that finds no room for closed places ends early, so half as many again cost little.
         int budget = SimMath.Max(1, rules.Reserved.Any(places => places.IsClosed) ? rules.RetryBudget * 3 / 2 : rules.RetryBudget);
+        int most = budget;
         List<Attempt> tries = [];
 
-        // A Map on which no fill is fair to everybody is as good as one that failed, and the next best takes its place.
+        // A Map on which no fill is fair to everybody, or with a single Ramp to an HQ, is as good as one that failed. The next best takes its place, and there are more tries to find it.
         (GeneratedMap Map, PlaceShortage Shortage)? best = ChooseBest();
         for (int maps = 1; rules.Fill is FillRecord fill && best is { } bare; maps++)
         {
@@ -127,6 +131,7 @@ public static class MapGenerator
             }
 
             tries[bare.Map.Attempt] = new Attempt(null, PlaceShortage.None, lastFailure);
+            most = budget * TriesWithFill;
             best = maps < rules.FillLayout.MostMaps ? ChooseBest() : null;
         }
 
@@ -145,17 +150,17 @@ public static class MapGenerator
             return MapGenerationResult.Success(best.Value.Map, best.Value.Map.Attempt + 1);
         }
 
-        return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);
+        return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {most} tries. {lastFailure.Reason}" }, most);
 
         (GeneratedMap Map, PlaceShortage Shortage)? ChooseBest()
         {
             (GeneratedMap Map, PlaceShortage Shortage)? best = null;
-            for (int attempt = 0; attempt < budget; attempt++)
+            for (int attempt = 0; attempt < most; attempt++)
             {
                 if (attempt == tries.Count)
                 {
                     // The first one is often good enough. After it several are made at once, and still judged one after the other, so how many a machine makes changes no Map.
-                    var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(triesAtOnce, budget - attempt)];
+                    var more = new Attempt[attempt == 0 ? 1 : SimMath.Min(triesAtOnce, most - attempt)];
                     Parallel.For(0, more.Length, i => more[i] = TryAttempt(settings, seed, attempt + i, budget, rules, isLastResort));
                     tries.AddRange(more);
                 }

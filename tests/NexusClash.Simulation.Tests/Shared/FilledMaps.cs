@@ -20,11 +20,13 @@ internal static class FilledMaps
 
         public MapGenerationResult Generate() => MapGenerator.Generate(Map, Seed, Rules);
 
-        /// <summary>The Map, made once for all tests; null for settings and a seed that make none without a fill either.</summary>
-        public GeneratedMap? Make()
+        /// <summary>The Map, made once for all tests. Without one <paramref name="problem"/> says why, and is empty where the settings and seed make none without a fill either.</summary>
+        public GeneratedMap? Make(out string problem)
         {
             MapGenerationResult result = TestMaps.Generate(Map, Seed, Rules);
-            return result.Map ?? (MapGenerator.Generate(Map, Seed, Rules with { Fill = null, RawResources = Played.RawResources }).Map == null ? null : throw new InvalidOperationException($"{this}: {result.FailureReason}"));
+            bool isOwnFault = result.Map == null && MapGenerator.Generate(Map, Seed, Rules with { Fill = null, RawResources = Played.RawResources }).Succeeded;
+            problem = isOwnFault ? $"{this}: {result.FailureReason}" : "";
+            return result.Map;
         }
 
         public override string ToString() => $"{World.Id}, {Mode}, {Preset} {Map.Width}x{Map.Depth} {Map.FillDensity}, {Format}, seed {Seed}";

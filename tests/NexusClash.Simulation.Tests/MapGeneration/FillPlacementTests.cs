@@ -22,16 +22,17 @@ public sealed class FillPlacementTests
     {
         string[] problems = ParallelWork.Run(FilledMaps.Sample(_rounds), c =>
         {
-            if (c.Make() is not GeneratedMap map)
+            if (c.Make(out string problem) is not GeneratedMap map)
             {
-                return "";
+                return problem;
             }
 
             DotRecastPathfinder pathfinder = WithEverythingOn(map, c);
             MapTerrain terrain = map.Terrain;
             int[] ways = [.. FilledMapChecks.Hqs(map).Select(hq => IslandNear(pathfinder, hq, 8f))];
             int[] deep = [.. FilledMapChecks.Deep(map)];
-            int[] walked = [.. deep.Where(cell => ways.Contains(IslandNear(pathfinder, terrain.GroundPoint(cell), 0.4f)))];
+            // The navmesh cuts the corner of a piece by some centimetres, so the middle of a cell half a metre inside has to be nearer than that.
+            int[] walked = [.. deep.Where(cell => ways.Contains(IslandNear(pathfinder, terrain.GroundPoint(cell), 0.25f)))];
             bool isOne = ways.All(way => way > 0 && way == ways[0]);
             return isOne && walked.Length == 0 && deep.Length > 0 ? "" : $"{c}: {walked.Length} of {deep.Length} deep cells can be walked to, HQs on {string.Join(", ", ways)}, first {(walked.Length > 0 ? terrain.CellCenter(walked[0]) : default)}";
         });
@@ -44,9 +45,9 @@ public sealed class FillPlacementTests
     {
         string[] problems = ParallelWork.Run(FilledMaps.Sample(_rounds), c =>
         {
-            if (c.Make() is not GeneratedMap map)
+            if (c.Make(out string problem) is not GeneratedMap map)
             {
-                return "";
+                return problem;
             }
 
             List<string> wrong = [];
@@ -85,9 +86,9 @@ public sealed class FillPlacementTests
         FilledMaps.Case[] cases = [.. FilledMaps.Sample(_rounds).Where(c => c.Played.Fills[0].IsGathered)];
         string[] problems = ParallelWork.Run(cases, c =>
         {
-            if (c.Make() is not GeneratedMap map)
+            if (c.Make(out string problem) is not GeneratedMap map)
             {
-                return "";
+                return problem;
             }
 
             float[] nearest = [.. FilledMapChecks.Hqs(map).Select(hq => map.Fill!.Pieces.Min(piece => Flat(piece, hq)))];
@@ -105,9 +106,9 @@ public sealed class FillPlacementTests
         const int mostInARow = 6;
         string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => c.Map.Shape is MapShape.Square or MapShape.Rectangle)], c =>
         {
-            if (c.Make() is not GeneratedMap map)
+            if (c.Make(out string problem) is not GeneratedMap map)
             {
-                return "";
+                return problem;
             }
 
             int row = FilledMapChecks.LongestRowAtAnEdge(map, c.Played.Fills[0].Footprint.X);
