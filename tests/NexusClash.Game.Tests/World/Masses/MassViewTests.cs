@@ -38,9 +38,16 @@ public sealed class MassViewTests
         Unit scout = match.GetUnits(SideId.Cyan)[0];
         Vector3 home = scout.GlobalPosition;
         Deposit[] pieces = [.. match.Deposits.Where(deposit => deposit.IsPartOfFill)];
-        Deposit piece = pieces
-            .Where(one => !match.FogOfWar!.IsDepositVisibleTo(SideId.Cyan, one) && !pieces.Any(other => other != one && IsOverMiddle(other, one)))
-            .MaxBy(one => one.GlobalPosition.DistanceTo(home))!;
+        (Deposit piece, Vector3 lookout) = pieces
+            .Where(one => !match.FogOfWar!.IsDepositVisibleTo(SideId.Cyan, one) && !pieces.Any(other => other != one && IsOver(other, one.GlobalPosition)))
+            .SelectMany(one => new[] { Vector3.Left, Vector3.Right, Vector3.Forward, Vector3.Back }, (one, side) => (Piece: one, Beside: one.GlobalPosition + (side * 3f)))
+            .Where(spot => match.IsAreaInsideMap(spot.Beside, 1f, 1f) && !match.Deposits.Any(other => IsOver(other, spot.Beside)))
+            .MaxBy(spot => spot.Beside.DistanceTo(home));
+        LanTestHelper.WarpUnit(scout, lookout);
+        match.RunTicks(1);
+        LanTestHelper.WarpUnit(scout, home);
+        match.RunTicks(1);
+        mass.BuildAll();
         string whole = await HintOver();
         AssertThat(whole).IsNotEmpty();
         int built = mass.Builds;
@@ -52,7 +59,7 @@ public sealed class MassViewTests
         AssertThat(mass.Builds).IsEqual(built);
         AssertThat(await HintOver()).IsEqual(whole);
 
-        LanTestHelper.WarpUnit(scout, piece.GlobalPosition);
+        LanTestHelper.WarpUnit(scout, lookout);
         match.RunTicks(1);
         mass.BuildAll();
         AssertThat(mass.Standing.Contains(piece)).IsFalse();
@@ -70,9 +77,9 @@ public sealed class MassViewTests
         }
     }
 
-    private static bool IsOverMiddle(Deposit other, Deposit piece)
+    private static bool IsOver(Deposit piece, Vector3 at)
     {
-        Vector3 away = (other.GlobalPosition - piece.GlobalPosition).Abs();
+        Vector3 away = (piece.GlobalPosition - at).Abs();
         return away.X < 2f && away.Z < 2f;
     }
 }
