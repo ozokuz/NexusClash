@@ -167,7 +167,11 @@ public sealed class MarketPanelTests
             .ContainsExactly(match.LastView!.Sides.Select(side => side.Goods!.Value[_wood].ToString()));
         AssertThat(market.GoodPanel.SideLinesLabel.Text).IsEqual("Cyan: no lines\nOrange: buys up to 12 below 1");
         AssertThat(market.GoodPanel.BuyFewButton.IsVisibleInTree()).IsFalse();
-        AssertThat(nav.Hud.SpectatorPanel.SideRows.All(row => row.Stockpile.CreditsText.EndsWith("Credits"))).IsTrue();
+        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+        {
+            nav.Hud.WatchedSide.Toggle(side);
+            AssertThat(nav.Hud.WatchedSide.Stockpile.CreditsText).EndsWith("Credits");
+        }
     }
 
     [TestCase]

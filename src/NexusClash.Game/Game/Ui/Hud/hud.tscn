@@ -13,7 +13,8 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/placement_hint_chip.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/InputMode/input_mode.tscn" id="input_mode"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/spectator_panel.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/side_lines.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/watched_side_panel.tscn" id="watched_side"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Playback/playback_bar.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_states.tscn" id="16"]
@@ -57,7 +58,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Panels/HudPanels.cs" id="panels"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel_button.tscn" id="panel_button"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_inputMode", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_panels", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_eventCard", "_gladeCard", "_noGlade", "_eventDeck", "_notices", "_research", "_researchButton", "_assemblyCard", "_peoples", "_peoplesButton")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_inputMode", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_sideLines", "_watchedSide", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_panels", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_eventCard", "_gladeCard", "_noGlade", "_eventDeck", "_notices", "_research", "_researchButton", "_assemblyCard", "_peoples", "_peoplesButton")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -81,7 +82,8 @@ _hudControlsButton = NodePath("ArenaHUD/TopLeftButtons/HudControlsButton")
 _matchResultPanel = NodePath("ArenaHUDTop/MatchResultBanner")
 _matchResultText = NodePath("ArenaHUDTop/MatchResultBanner/Margin/Content/ResultText")
 _selectionBox = NodePath("ArenaHUDTop/SelectionBox")
-_spectatorPanel = NodePath("ArenaHUD/SpectatorPanel/SpectatorPanelLogic")
+_sideLines = NodePath("ArenaHUD/SideLines/SideLinesLogic")
+_watchedSide = NodePath("Panels/WatchedSidePanel/WatchedSideLogic")
 _playbackBar = NodePath("ArenaHUD/PlaybackBar/PlaybackBarLogic")
 _idleFinder = NodePath("ArenaHUD/IdleFinder/IdleFinderLogic")
 _ruleStates = NodePath("ArenaHUD/RuleStates/RuleStatesLogic")
@@ -159,8 +161,12 @@ _height = 4.5
 [node name="StockpileBar" parent="ArenaHUD" instance=ExtResource("2")]
 layout_mode = 1
 
-[node name="SpectatorPanel" parent="ArenaHUD" instance=ExtResource("13")]
-layout_mode = 1
+[node name="SideLines" parent="ArenaHUD" instance=ExtResource("13")]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 64.0
+offset_right = 14.0
+offset_bottom = 64.0
 
 [node name="InputMode" parent="ArenaHUD" instance=ExtResource("input_mode")]
 layout_mode = 0
@@ -371,6 +377,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="GladesPanel" parent="Panels" instance=ExtResource("glades")]
+layout_mode = 1
+
+[node name="WatchedSidePanel" parent="Panels" instance=ExtResource("watched_side")]
 layout_mode = 1
 
 [node name="BesidePanels" type="Control" parent="."]

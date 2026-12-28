@@ -50,7 +50,11 @@ public sealed class FactionReplayTests
         ReplayTestMatches.Outcome outcome = await ReplayTestMatches.PlayToOutcomeAsync(replay);
         await ReplayTestMatches.PlayAsync(replay, inspect: nav =>
         {
-            shown = Array.ConvertAll([.. nav.Hud!.SpectatorPanel.SideRows], row => row.FactionName);
+            shown = Array.ConvertAll([SideId.Cyan, SideId.Orange], side =>
+            {
+                nav.Hud!.WatchedSide.Toggle(side);
+                return nav.Hud.WatchedSide.FactionName;
+            });
             hqs = Array.ConvertAll([SideId.Cyan, SideId.Orange], side => $"{nav.MatchController.GetHq(side)!.Name}: {nav.MatchController.GetHq(side)!.Type}");
         });
 

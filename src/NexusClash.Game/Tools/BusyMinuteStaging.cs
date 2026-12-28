@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 using NexusClash.App;
@@ -9,14 +10,16 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Notices;
+using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
 
-/// <summary>Stages a minute of Short Economy with four Sides in which much goes on at once: an auction, a shock, a Map event, contracts and Schemes. As the player finds it, with one panel opened from its notice, and as a Spectator sees it.</summary>
+/// <summary>Stages a minute of Short Economy with four Sides in which much goes on at once: an auction, a shock, a Map event, contracts and Schemes. As the player finds it, with one panel opened from its notice, and as a Spectator sees it: also with the details of a Side, minimised, with eight Sides, which no Format has yet, and in a Replay.</summary>
 internal static class BusyMinuteStaging
 {
     public const string ShotPrefix = "hud_busy";
@@ -24,9 +27,15 @@ internal static class BusyMinuteStaging
     public const string PanelShot = "hud_busy_minute_panel";
     public const string SpectatorShot = "hud_busy_minute_spectator";
 
+    public const string SideShot = "hud_busy_minute_spectator_side";
+    public const string ShortShot = "hud_busy_minute_spectator_short";
+    public const string EightShot = "hud_busy_minute_spectator_eight";
+    public const string ReplayShot = "hud_busy_minute_spectator_replay";
+
+    private const int ReplaySeconds = 60;
     private const int MostSeconds = 900;
 
-    public static readonly string[] Shots = [PlayerShot, PanelShot, SpectatorShot];
+    public static readonly string[] Shots = [PlayerShot, PanelShot, SpectatorShot, SideShot, ShortShot, EightShot, ReplayShot];
 
     public static void ChooseMatch(string shotId)
     {
@@ -34,13 +43,18 @@ internal static class BusyMinuteStaging
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with
         {
             Format = MatchFormat.FreeForAllFour,
-            Seats = MatchSeats.Of(shotId == SpectatorShot ? SeatOccupant.Bot : SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
+            Seats = MatchSeats.Of(shotId.StartsWith(SpectatorShot, StringComparison.Ordinal) ? SeatOccupant.Bot : SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
         }, new DefinitionId("short_economy")));
     }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
         MatchController match = arena.MatchController;
+        if (shotId == ReplayShot)
+        {
+            return arena.PlayerHq.GlobalPosition;
+        }
+
         SideId[] sides = [.. match.LastView!.Sides.Select(side => side.Side)];
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         foreach (SideId side in sides)
@@ -84,14 +98,51 @@ internal static class BusyMinuteStaging
         return hq + new Vector3(2f, 0f, 5f);
     }
 
+    /// <summary>Plays the first minute of the match to record it, and for the shot of a Replay plays that back.</summary>
+    public static NavSceneRoot BuildMatch(Node parent, string shotId)
+    {
+        NavSceneRoot nav = ParityUiStaging.BuildMatch(parent);
+        if (shotId != ReplayShot)
+        {
+            return nav;
+        }
+
+        nav.MatchController.RunTicks(ReplaySeconds * TickRate.TicksPerSecond);
+        Replay replay = nav.ReplayRecorder!.Snapshot()!;
+        parent.RemoveChild(nav);
+        nav.QueueFree();
+        SceneRoutes.SceneChanger = _ => { };
+        SceneRoutes.LoadReplay(replay);
+        NavSceneRoot played = ParityUiStaging.BuildMatch(parent);
+        played.MatchController.RunTicks(ReplaySeconds / 2 * TickRate.TicksPerSecond);
+        return played;
+    }
+
     /// <summary>Clicks the notice of the auction in the shot with a panel.</summary>
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         NoticeList notices = nav.Hud!.Notices;
         notices.Refresh();
-        if (shotId == PanelShot && notices.Rows.FirstOrDefault(row => row.Notice!.Key.StartsWith("auction ", System.StringComparison.Ordinal)) is NoticeRow auction)
+        if (shotId == PanelShot && notices.Rows.FirstOrDefault(row => row.Notice!.Key.StartsWith("auction ", StringComparison.Ordinal)) is NoticeRow auction)
         {
             auction.Head.EmitSignal(BaseButton.SignalName.Pressed);
+        }
+
+        SideLinesView lines = nav.Hud.SideLines;
+        switch (shotId)
+        {
+            case SideShot:
+                lines.Lines[0].EmitSignal(BaseButton.SignalName.Pressed);
+                break;
+            case ShortShot:
+                lines.MinimiseButton.InvokeClick();
+                break;
+            case EightShot:
+                SideStanding[] now = [.. nav.MatchController.LastView!.Sides.Select(side => SideStanding.Of(nav.MatchController.LastView, side))];
+                (string Name, string Colour)[] more = [("Gold", "#e0b020"), ("Azure", "#3f78e0"), ("Crimson", "#c02a3c"), ("Violet", "#8a55d8")];
+                lines.SetProcess(false);
+                lines.Show("Worth", [.. now, .. more.Select((side, i) => new SideStanding((SideId)(i + now.Length), side.Name, Color.FromHtml(side.Colour), $"{2840 - (i * 573)}", IsDefeated: i == 1))]);
+                break;
         }
     }
 
