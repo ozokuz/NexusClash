@@ -245,7 +245,7 @@ public sealed partial class Match
             }
         }
 
-        foreach (DepositState deposit in _deposits)
+        foreach (DepositState deposit in _deposits.Near(place, radius))
         {
             float distance = UnitMover.FlatDistance(deposit.Position, place);
             if (distance <= radius && IsTall(deposit, out float height) && !IsUnderRoof(deposit, roofs))
@@ -287,7 +287,7 @@ public sealed partial class Match
                 building.Conditions.Break();
             }
         }
-        else if (_depositsById.TryGetValue(target, out DepositState? deposit))
+        else if (_deposits.TryGet(target, out DepositState? deposit))
         {
             Burn(strikes, deposit);
         }
@@ -299,13 +299,15 @@ public sealed partial class Match
         // Fire keeps off what a roof keeps the strikes off, too.
         List<BuildingState> roofs = _buildings.FindAll(building => !building.IsSolid && GivesCoverByWork(building));
         List<DepositState> burning = [struck];
+        HashSet<EntityId> caught = [struck.Id];
         for (int i = 0; i < burning.Count; i++)
         {
-            foreach (DepositState next in _deposits)
+            foreach (DepositState next in _deposits.Near(burning[i].Position, strikes.FireReach))
             {
-                if (!burning.Contains(next) && IsTall(next, out _) && UnitMover.FlatDistance(next.Position, burning[i].Position) <= strikes.FireReach && !IsUnderRoof(next, roofs) && EventRandom.Next(0, 100) < strikes.FirePercent)
+                if (!caught.Contains(next.Id) && IsTall(next, out _) && UnitMover.FlatDistance(next.Position, burning[i].Position) <= strikes.FireReach && !IsUnderRoof(next, roofs) && EventRandom.Next(0, 100) < strikes.FirePercent)
                 {
                     burning.Add(next);
+                    caught.Add(next.Id);
                 }
             }
         }

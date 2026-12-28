@@ -129,7 +129,7 @@ public sealed partial class Match
         return card.Effects.Any(effect => effect.IsOfUse(facts));
     }
 
-    private bool HasDepositsThatRunOut => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady);
+    private bool HasDepositsThatRunOut => _deposits.Any(deposit => deposit.Kind != DepositKind.Steady);
 
     /// <summary>All of <see cref="MatchFacts"/> that can change during a match, as one number: what was worked out from them holds until it is another.</summary>
     private int FactsNow => (HasDepositsThatRunOut ? 1 : 0) | (_landings.Count > 0 ? 2 : 0) | (HasShocks ? 4 : 0) | (HasSettlements ? 8 : 0) | (HasGlades ? 16 : 0);

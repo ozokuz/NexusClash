@@ -58,15 +58,6 @@ public sealed partial class Match
 
     private float OffRoadSpeedOf(SideId side) => side == SideId.Neutral ? 1f : _offRoadSpeeds[(int)side];
 
-    /// <summary>For how many ticks a change of the navmesh sends Units looking for new paths, in a mode with roads.</summary>
-    private const int TicksOfNewPaths = 8;
-
-    /// <summary>
-    /// True when <paramref name="unit"/> may look for a new path this tick because the navmesh changed. In a mode with roads they take turns, as
-    /// everybody looking in one tick is what makes it long; whoever has something in their way looks at once all the same.
-    /// </summary>
-    internal bool IsTurnForNewPath(EntityId unit) => _roads == null || (_tick + unit.Value) % TicksOfNewPaths == 0;
-
     private RoadNetwork? CreateRoads() => Mode.Roads is RoadsRecord rules
         ? new RoadNetwork(BuildGrid, Map?.Terrain, rules, _sides.Count, Settings.FogOfWar ? _sides.Count : 0)
         : null;

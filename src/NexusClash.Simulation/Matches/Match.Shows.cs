@@ -216,6 +216,13 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True when <see cref="IsSeenByGuests"/> can be true anywhere for <paramref name="viewer"/>'s Team.</summary>
+    internal bool SeesWithGuests(SideId viewer) => _peoples.Count > 0 && (GuideRangeOf(viewer) > 0f || _peoples.Exists(people => HostShowing(people, viewer) != null));
+
+    /// <summary>The Side in whose town <paramref name="people"/> give a show that <paramref name="viewer"/>'s Team is a guest of; null without one.</summary>
+    private SideId? HostShowing(PeopleState people, SideId viewer) =>
+        people.Stage is { IsShow: true, Host: SideId host } && GiftFrom<BringJoy>(people) is BringJoy joy && HasGuest(people, viewer, joy.GuestLiking) ? host : null;
+
     /// <summary>True when <paramref name="viewer"/>'s Team is among the guests of a show, and <paramref name="place"/> is in sight of a building of the town.</summary>
     internal bool IsSeenByGuests(SideId viewer, Vector3 place)
     {
@@ -226,7 +233,7 @@ public sealed partial class Match
 
         foreach (PeopleState people in _peoples)
         {
-            if (people.Stage is not { IsShow: true, Host: SideId host } || GiftFrom<BringJoy>(people) is not BringJoy joy || !HasGuest(people, viewer, joy.GuestLiking))
+            if (HostShowing(people, viewer) is not SideId host)
             {
                 continue;
             }

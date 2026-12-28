@@ -15,6 +15,9 @@ public sealed partial class Match
 {
     private readonly CoverMap? _cover;
 
+    /// <summary>The Deposits that changed since <see cref="_cover"/> was told of them; null without it.</summary>
+    private readonly DepositChanges? _coverChanges;
+
     /// <summary>Who has cover from what; null in a world without any.</summary>
     internal CoverMap? Cover => _cover;
 
@@ -61,15 +64,31 @@ public sealed partial class Match
             }
         }
 
-        foreach (DepositState deposit in _deposits)
+        _cover.End();
+        RefreshDepositCover(_cover, _coverChanges!);
+    }
+
+    /// <summary>Deposits stand still, and there may be thousands: only those that changed are looked at. Each of them reports that itself (<see cref="DepositField"/>).</summary>
+    private void RefreshDepositCover(CoverMap cover, DepositChanges changes)
+    {
+        if (changes.HasStartedOver)
+        {
+            cover.LeaveAll();
+        }
+
+        foreach (DepositState deposit in changes.Changed)
         {
             if (!deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).Covers is { Count: > 0 } covers)
             {
-                _cover.Put(deposit.Id, covers, deposit.Position, Settings.DepositFootprint, TeamId.Neutral);
+                cover.Stand(deposit.Id, covers, deposit.Position, Settings.DepositFootprint, TeamId.Neutral);
+            }
+            else
+            {
+                cover.Leave(deposit.Id);
             }
         }
 
-        _cover.End();
+        changes.Clear();
     }
 
     /// <summary>True while <paramref name="building"/> gives the cover that takes work (<see cref="CoverRecord.NeedsWork"/>). What else it may need, such as something to burn, is asked here.</summary>

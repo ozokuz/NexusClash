@@ -29,6 +29,7 @@ public sealed partial class DotRecastPathfinder
         }
 
         _footprints[entityId] = footprint;
+        FootprintsVersion++;
         _pendingRemovals.Remove(entityId);
         MarkDirty(footprint);
     }
@@ -40,6 +41,7 @@ public sealed partial class DotRecastPathfinder
             return false;
         }
 
+        FootprintsVersion++;
         _pendingRemovals.Add(entityId);
         MarkDirty(old);
         return true;
@@ -66,6 +68,7 @@ public sealed partial class DotRecastPathfinder
         ArgumentNullException.ThrowIfNull(footprints);
         ArgumentNullException.ThrowIfNull(pendingRemovals);
         _footprints.Clear();
+        FootprintsVersion++;
         _pendingRemovals.Clear();
         foreach (KeyValuePair<EntityId, NavFootprint> entry in footprints)
         {

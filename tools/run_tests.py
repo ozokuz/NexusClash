@@ -17,7 +17,8 @@ only them.
 
 Without --filter the gdUnit4 suite runs as parallel shards: one build, then one `dotnet test
 --no-build` (and so one Godot process) per shard, each with its own Godot user-data folder under
-TestResults/gdunit-shards/. With --filter, or on macOS, it runs as a single process.
+TestResults/gdunit-shards/. Four run at once; NEXUSCLASH_GODOT_SHARDS sets another number, as each
+takes about 1.1 GB of memory. With --filter, or on macOS, it runs as a single process.
 """
 
 from __future__ import annotations
@@ -69,15 +70,9 @@ class Shard:
     """Namespaces under NexusClash.Tests; an empty tuple takes every test no other shard takes."""
 
 
-# Balanced by time, up to three minutes each on ten cores. The slowest sets how long the
-# suite takes, so split one that grows well past the others.
+# Balanced by time, up to three minutes each on ten cores, and started in this order: keep the
+# slowest first, so none is left to run alone at the end. Split one that grows well past the others.
 SHARDS = (
-    Shard("lan", ("Systems.Lan.",)),
-    Shard("lan-a-to-g", tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFG")),
-    Shard("replays", ("Systems.Replays.",)),
-    # A new namespace of the HUD falls into ui-other until it is named here.
-    Shard("ui-other", ("Ui.",)),
-    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
     Shard(
         "hud-parts",
         tuple(
@@ -104,13 +99,23 @@ SHARDS = (
             )
         ),
     ),
-    # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
-    Shard("ui-screens", ("Ui.Screens.",)),
+    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
     Shard("player", ("Player.",)),
     Shard("rest", ()),
+    Shard("lan", ("Systems.Lan.",)),
+    # A new namespace of the HUD falls into ui-other until it is named here.
+    Shard("ui-other", ("Ui.",)),
+    Shard("replays", ("Systems.Replays.",)),
+    # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
+    Shard("ui-screens", ("Ui.Screens.",)),
+    Shard("lan-a-to-g", tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFG")),
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
+# Shards running at once. Each takes about 1.1 GB: all nine together ran a machine out of memory.
+# NEXUSCLASH_GODOT_SHARDS sets another number.
+SHARDS_AT_ONCE = 4
+SHARDS_AT_ONCE_VARIABLE = "NEXUSCLASH_GODOT_SHARDS"
 # A shard takes two to three minutes.
 SHARD_LIMIT_SECONDS = 600
 # When its Godot crashes, gdUnit4's test host reads the closed pipe in a loop forever. After a
@@ -135,11 +140,9 @@ GODOT_GEN0_VARIABLE = "NEXUSCLASH_GODOT_GEN0_SIZE"
 
 
 def shard_filter(shard: Shard) -> str:
-    """The shard's namespaces, less any taken by a later shard; the last shard takes the rest."""
-    later = SHARDS[SHARDS.index(shard) + 1 :]
-    taken = [ns for other in later for ns in other.namespaces]
+    """The shard's namespaces, less any narrower one another shard names; without any, the rest."""
+    taken = [ns for other in SHARDS if other != shard for ns in other.namespaces]
     if not shard.namespaces:
-        taken = [ns for other in SHARDS for ns in other.namespaces]
         return "&".join(_NS.replace("~", "!~") + ns for ns in taken)
     own = "|".join(_NS + ns for ns in shard.namespaces)
     excluded = [ns for ns in taken if any(ns.startswith(mine) for mine in shard.namespaces)]
@@ -295,6 +298,43 @@ def wait_for_shard(
             return "its Godot crashed or quit before the tests ended"
 
 
+def shards_at_once(environ: Mapping[str, str]) -> int:
+    return max(1, int(environ.get(SHARDS_AT_ONCE_VARIABLE) or SHARDS_AT_ONCE))
+
+
+@dataclass(frozen=True)
+class ShardRun:
+    code: int | str
+    """The exit code, or why the shard was stopped."""
+    seconds: float
+    data_home: Path
+    output_path: Path
+
+
+def run_shard(index: int, shard: Shard, extra: list[str]) -> ShardRun:
+    shard_dir = SHARDS_DIR / shard.name
+    data_home = shard_dir / "userdata"
+    data_home.mkdir(parents=True)
+    port_base = str(SHARD_PORT_BASE + index * SHARD_PORT_STRIDE)
+    env = (
+        godot_gen0_env(os.environ)
+        | os.environ
+        | (godot_data_env(data_home) or {})
+        | {"NEXUSCLASH_TEST_PORT_BASE": port_base}
+    )
+    output_path = shard_dir / "output.log"
+    cmd = godot_test_command(
+        shard_filter(shard), extra, results_dir=shard_dir / "results", no_build=True
+    )
+    # One write, so that shards starting together don't share a line.
+    print(f"Starting shard {shard.name}: {' '.join(cmd)}\n", end="", flush=True)
+    started = time.monotonic()
+    with output_path.open("wb") as output:
+        process = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT)
+    code = wait_for_shard(process, SHARD_LIMIT_SECONDS)
+    return ShardRun(code, time.monotonic() - started, data_home, output_path)
+
+
 def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -> int:
     for build in [] if no_build else build_commands("godot"):
         returncode = run(build)
@@ -303,51 +343,27 @@ def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -
 
     shutil.rmtree(SHARDS_DIR, ignore_errors=True)
     started = time.monotonic()
-    running: list[tuple[Shard, Path, Path, subprocess.Popen[bytes]]] = []
-    for index, shard in enumerate(SHARDS):
-        shard_dir = SHARDS_DIR / shard.name
-        data_home = shard_dir / "userdata"
-        data_home.mkdir(parents=True)
-        port_base = str(SHARD_PORT_BASE + index * SHARD_PORT_STRIDE)
-        env = (
-            godot_gen0_env(os.environ)
-            | os.environ
-            | (godot_data_env(data_home) or {})
-            | {"NEXUSCLASH_TEST_PORT_BASE": port_base}
-        )
-        output_path = shard_dir / "output.log"
-        cmd = godot_test_command(
-            shard_filter(shard), extra, results_dir=shard_dir / "results", no_build=True
-        )
-        print(f"Starting shard {shard.name}: {' '.join(cmd)}", flush=True)
-        with output_path.open("wb") as output:
-            process = subprocess.Popen(
-                cmd, cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT
-            )
-        running.append((shard, data_home, output_path, process))
-
     failed: list[str] = []
-    with ThreadPoolExecutor(max_workers=len(running)) as pool:
+    with ThreadPoolExecutor(max_workers=shards_at_once(os.environ)) as pool:
         futures = {
-            pool.submit(wait_for_shard, process, SHARD_LIMIT_SECONDS): (
-                shard,
-                data_home,
-                output_path,
-            )
-            for shard, data_home, output_path, process in running
+            pool.submit(run_shard, index, shard, extra): shard for index, shard in enumerate(SHARDS)
         }
-        for future in as_completed(futures):
-            shard, data_home, output_path = futures[future]
-            code = future.result()
-            elapsed = time.monotonic() - started
-            status = "passed" if code == 0 else f"FAILED (exit {code})"
-            if isinstance(code, str):
-                status = f"STOPPED: {code},"
-            print(f"\n=== Shard {shard.name} {status} after {elapsed:.0f} s ===", flush=True)
-            print(output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
-            if code != 0:
-                failed.append(shard.name)
-                print_godot_log(log_lines, data_home, f"shard {shard.name}")
+        try:
+            for future in as_completed(futures):
+                shard = futures[future]
+                result = future.result()
+                status = "passed" if result.code == 0 else f"FAILED (exit {result.code})"
+                if isinstance(result.code, str):
+                    status = f"STOPPED: {result.code},"
+                print(f"\n=== Shard {shard.name} {status} after {result.seconds:.0f} s ===")
+                print(result.output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
+                if result.code != 0:
+                    failed.append(shard.name)
+                    print_godot_log(log_lines, result.data_home, f"shard {shard.name}")
+        except BaseException:
+            # Ctrl+C must not start the shards still waiting for their turn.
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
 
     total = time.monotonic() - started
     if failed:

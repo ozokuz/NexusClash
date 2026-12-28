@@ -19,6 +19,9 @@ public interface IPathfinder
     /// <summary>The footprints in the navmesh (or waiting for <see cref="ApplyChanges"/>), by entity id.</summary>
     IReadOnlyDictionary<EntityId, NavFootprint> Footprints { get; }
 
+    /// <summary>Another number whenever <see cref="Footprints"/> may differ from before: whoever works something out from them does it again only then. No state.</summary>
+    int FootprintsVersion { get; }
+
     /// <summary>
     /// The entity ids whose footprints were removed since the last <see cref="ApplyChanges"/>: still
     /// in the navmesh until then, in id order.

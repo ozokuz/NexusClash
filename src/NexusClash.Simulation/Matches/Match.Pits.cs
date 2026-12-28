@@ -46,7 +46,7 @@ public sealed partial class Match
     private void LoseUnkept(BuildingState building)
     {
         Evacuate(building);
-        foreach (DepositState deposit in _deposits)
+        foreach (DepositState deposit in _deposits.Near(building.Position, building.Footprint.X * 0.5f, building.Footprint.Y * 0.5f))
         {
             if (deposit.IsDepleted && DepositSites.StandsOver(building.Position, building.Footprint, deposit.Position))
             {

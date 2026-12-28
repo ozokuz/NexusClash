@@ -42,15 +42,16 @@ public sealed partial class Match
             throw new InvalidOperationException("A tick is already running.");
         }
 
-        RefreshCover();
-        RefreshRuins();
-        _inStep = true;
-        _shownDebtLimits.Clear();
         ISimulationProfiler? profiler = _profiler;
         long tick = _tick;
         profiler?.BeginTick(tick);
         try
         {
+            RefreshCover();
+            RefreshRuins();
+            _inStep = true;
+            _depositTurns = 0;
+            _shownDebtLimits.Clear();
             _phase = MatchOrderPhase.BetweenTicks;
             SubmittedOrder[] pending = [.. _pendingOrders];
             _pendingOrders.Clear();
@@ -147,6 +148,7 @@ public sealed partial class Match
         _appliedOrders.Clear();
         _orderOutcomes.Clear();
         _tickEvents.Clear();
+        _searchedWaysAt = null;
     }
 
     /// <summary>The queued orders, in order: issuer, tag, then the order's fields.</summary>

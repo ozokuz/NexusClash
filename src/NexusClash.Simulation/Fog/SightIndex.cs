@@ -70,6 +70,28 @@ internal sealed class SightIndex
         }
     }
 
+    /// <summary>The number of the tile <paramref name="place"/> is on.</summary>
+    public int TileOf(Vector3 place) => (TileAt(place.Z - _origin.Y, _height) * _width) + TileAt(place.X - _origin.X, _width);
+
+    /// <summary>False when no source reaches tile <paramref name="tile"/> or one beside it, so that nobody sees anything there that is smaller than a tile.</summary>
+    public bool IsReachedAround(int tile)
+    {
+        int column = tile % _width;
+        int row = tile / _width;
+        for (int z = SimMath.Max(0, row - 1); z <= SimMath.Min(_height - 1, row + 1); z++)
+        {
+            for (int x = SimMath.Max(0, column - 1); x <= SimMath.Min(_width - 1, column + 1); x++)
+            {
+                if (_first[(z * _width) + x] >= 0)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>The tiles a rectangle lies on; what is off the Map counts to the tile at its edge.</summary>
     private (int MinX, int MaxX, int MinZ, int MaxZ) TilesOf(Vector3 center, Vector2 half) => (
         TileAt(center.X - half.X - _origin.X, _width), TileAt(center.X + half.X - _origin.X, _width),

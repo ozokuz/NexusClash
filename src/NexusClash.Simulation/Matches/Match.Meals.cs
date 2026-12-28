@@ -240,7 +240,7 @@ public sealed partial class Match
         Fog.TeamFog? fog = Fog.Enabled ? Fog.TeamOf(unit.Side) : null;
         ValueList<GoodAmount> eats = FactionOf(unit.Side).NeedFor(NeedKind.Food)!.Choices;
         float reach = Mode.People!.ForageReach * Mode.People.ForageReach;
-        return NearestOf(_deposits, deposit =>
+        return NearestOf(_deposits.Near(unit.Position, Mode.People.ForageReach), deposit =>
             eats.Any(choice => choice.Good == deposit.Good) && hands.Gathers(deposit.Good) && IsGatherable(deposit) && fog?.HasDiscoveredDeposit(deposit.Id) != false
                 && FlatDistanceSquared(deposit.Position, unit.Position) is float distance && distance < reach ? distance : null)?.Id ?? EntityId.None;
     }

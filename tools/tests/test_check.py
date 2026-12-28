@@ -177,6 +177,11 @@ class CheckCliTests(unittest.TestCase):
             18,  # nine shards, each echoed when started and by the fake dotnet
         )
         self.assertIn("All 9 gdUnit4 shards passed", result.stdout)
+        # Together they need more memory than a desktop has to spare.
+        self.assertLess(
+            result.stdout.index("--- gdUnit4 suite: passed in"),
+            result.stdout.index("Starting dotnet format:"),
+        )
 
     def test_a_full_pass_stamps_the_tree_for_status(self) -> None:
         self.stub("godot")

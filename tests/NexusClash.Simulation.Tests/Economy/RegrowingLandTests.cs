@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -70,6 +71,60 @@ public sealed class RegrowingLandTests
         match.ExtractFromDeposit(row[3], Yield);
         TestLand.RunSeconds(match, 1.5f);
         Assert.False(match.GetDeposit(row[12]).IsDepleted);
+    }
+
+    /// <summary>Whether a last way stays open takes a search of the whole Map, so of several that need one no tick lets more than one return. Whose turn it is outlives a Keyframe.</summary>
+    [Fact]
+    public void OfSeveralThatMightCloseTheLastWayOneReturnsInATickUntilOneWayIsLeft()
+    {
+        Match match = TestLand.OnFlatGround(definitions: Growing(TestLand.Definitions()));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-16f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(16f, 0f, 0f));
+        EntityId[] row = [.. Enumerable.Range(0, 24).Select(i => match.AddDeposit(i % 5 == 2 ? ShippedGoods.Wood : ShippedGoods.Ore, new Vector3(0f, 0f, -23f + (2f * i)), Yield))];
+        EntityId[] gaps = [.. row.Where((_, i) => i % 5 == 2)];
+        foreach (EntityId gap in gaps)
+        {
+            match.ExtractFromDeposit(gap, Yield);
+        }
+
+        int Open() => gaps.Count(gap => match.GetDeposit(gap).IsDepleted);
+        int open = gaps.Length;
+        for (int tick = 0; tick < (ReturnSeconds + 5) * TickRate.TicksPerSecond; tick++)
+        {
+            // Runs a copy from a Keyframe beside it.
+            ScenarioKeyframes.Step(match);
+            Assert.InRange(Open(), open - 1, open);
+            open = Open();
+        }
+
+        Assert.Equal(1, open);
+    }
+
+    /// <summary>What comes back changes the navmesh as well, so no tick brings back more than eight, and the others don't wait for the next second.</summary>
+    [Fact]
+    public void OfManyDueAtOnceEightReturnInATick()
+    {
+        Match match = TestLand.OnFlatGround(definitions: Growing(TestLand.Definitions()));
+        EntityId[] trees = [.. Enumerable.Range(0, 20).Select(i => match.AddDeposit(ShippedGoods.Wood, new Vector3((i % 5 * 6f) - 12f, 0f, (i / 5 * 6f) - 9f), Yield))];
+        foreach (EntityId tree in trees)
+        {
+            match.ExtractFromDeposit(tree, Yield);
+        }
+
+        List<int> returned = [];
+        int before = 0;
+        for (int tick = 0; tick < (ReturnSeconds + 2) * TickRate.TicksPerSecond; tick++)
+        {
+            ScenarioKeyframes.Step(match);
+            int now = trees.Count(tree => !match.GetDeposit(tree).IsDepleted);
+            if (now != before)
+            {
+                returned.Add(now - before);
+                before = now;
+            }
+        }
+
+        Assert.Equal([8, 8, 4], returned);
     }
 
     [Theory]

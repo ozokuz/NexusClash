@@ -87,7 +87,7 @@ public sealed partial class Match
         {
             Vector3 spot = BuildGrid.SnapFootprint(glade.Screen.CenterOf(cell), Settings.DepositFootprint);
             if (!OverlapsBuilding(spot, half.X, half.Y, _ => true) && !(centre is NavFootprint taken && Overlaps(taken, spot, half.X, half.Y))
-                && !_deposits.Exists(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y)))
+                && !DepositsTouching(spot, half.X, half.Y).Any(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y)))
             {
                 return spot;
             }

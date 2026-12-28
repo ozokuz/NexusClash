@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
@@ -96,6 +97,36 @@ public sealed class MoveTests
         Assert.True(TestOrders.Move(match, [.. group], new Vector3(4f, 0f, 4f), spacing: 3f).Succeeded);
 
         AssertSpread(group.ConvertAll(id => match.GetUnit(id).Mover.Destination), 2.5f);
+    }
+
+    /// <summary>A crowd that all looked for a new way in the tick after a tree fell would make that tick long.</summary>
+    [Fact]
+    public void ManyUnitsTakeTurnsToFindTheirPathsAgainAfterTheNavmeshChanged()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId tree = match.AddDeposit(ShippedGoods.Wood, new Vector3(0f, 0f, 14f), 5);
+        EntityId[] crowd = [.. Enumerable.Range(0, 120).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3((i / 15 * 1.2f) - 14f, 0f, (i % 15 * 1.6f) - 13f)))];
+        foreach (EntityId unit in crowd)
+        {
+            match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], match.GetUnit(unit).Position + new Vector3(18f, 0f, 0f), 1.6f, 0.5f));
+        }
+
+        TestMatches.RunTicks(match, 2);
+        match.ExtractFromDeposit(tree, 5);
+        ScenarioKeyframes.Step(match);
+        int Waiting() => crowd.Count(unit => match.GetUnit(unit).Mover.PathNavigationVersion != match.Pathfinder.NavigationVersion);
+        Assert.Equal(crowd.Length, Waiting());
+
+        int waiting = crowd.Length;
+        for (int tick = 0; tick < 8; tick++)
+        {
+            ScenarioKeyframes.Step(match);
+            Assert.InRange(waiting - Waiting(), 0, 64);
+            waiting = Waiting();
+            Assert.True(tick > 0 || waiting > 0);
+        }
+
+        Assert.Equal(0, waiting);
     }
 
     [Fact]

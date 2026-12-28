@@ -3,6 +3,7 @@ using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Navigation;
 
@@ -92,14 +93,14 @@ public sealed partial class Match
             }
         }
 
-        if (_ways.TryGetValue(side, out SideWays? known) && known.IsStill(Pathfinder, ids))
+        if (_ways.TryGetValue(side, out SideWays? known) && known.IsStill(Pathfinder, _leaving.Count, ids))
         {
             return known;
         }
 
         WaySearches++;
         WalkingGround ground = new(GroundCorners, AllSolids());
-        SideWays ways = new(ground, ground.DistancesFrom(stores), Pathfinder.NavigationVersion, Pathfinder.PendingRemovals.Count, ids);
+        SideWays ways = new(ground, ground.DistancesFrom(stores), Pathfinder.NavigationVersion, Pathfinder.PendingRemovals.Count, _leaving.Count, ids);
         _ways[side] = ways;
         return ways;
     }
@@ -110,20 +111,20 @@ public sealed partial class Match
 
     private GroundCorners GroundCorners => _groundCorners ??= new GroundCorners(BuildGrid, Map?.Terrain);
 
-    /// <summary>Everything that stands on the Map, whoever knows of it.</summary>
-    private IEnumerable<NavFootprint> AllSolids()
+    /// <summary>Everything that stands on the Map, whoever knows of it. With <paramref name="near"/> it leaves out Deposits too far from there to matter to walking round it.</summary>
+    private IEnumerable<NavFootprint> AllSolids(NavFootprint? near = null)
     {
         IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && building.IsSolid).Select(building => building.NavFootprint)
-            .Concat(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf))
+            .Concat(DepositsRound(near).Where(deposit => !deposit.IsDepleted).Select(FootprintOf))
             .Concat(CoverSolids());
         return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }
 
-    /// <summary>What <paramref name="side"/>'s Team knows to stand on the Map, as its view shows it.</summary>
-    private IEnumerable<NavFootprint> KnownSolids(SideId side)
+    /// <summary>What <paramref name="side"/>'s Team knows to stand on the Map, as its view shows it. With <paramref name="near"/> as <see cref="AllSolids"/>.</summary>
+    private IEnumerable<NavFootprint> KnownSolids(SideId side, NavFootprint? near = null)
     {
         IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && building.IsSolid && Fog.HasDiscovered(side, building.Id)).Select(building => building.NavFootprint)
-            .Concat(_deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf))
+            .Concat(DepositsRound(near).Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf))
             .Concat(KnownCoverSolids(side));
         return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }
@@ -131,17 +132,28 @@ public sealed partial class Match
     /// <summary>In a mode with an economy no building may close the last way between the HQs, with Claims or without: Freight, Traders and races need it.</summary>
     private bool WaysStayOpen => Mode.Economy != null;
 
-    /// <summary>True when a building on <paramref name="added"/> leaves a way between the HQs, among <paramref name="solids"/>.</summary>
-    private bool KeepsWaysOpen(NavFootprint added, IEnumerable<NavFootprint> solids, System.Func<BuildingState, bool> counts) =>
-        new WalkingGround(GroundCorners, solids).KeepsWaysOpen(
+    private IEnumerable<DepositState> DepositsRound(NavFootprint? near) => near is NavFootprint place
+        ? DepositsTouching(place.Center, (place.Size.X * 0.5f) + WalkingGround.RoundReach, (place.Size.Y * 0.5f) + WalkingGround.RoundReach)
+        : _deposits;
+
+    /// <summary>True when a building on <paramref name="added"/> leaves a way between the HQs, among all that stands or only what <paramref name="knownTo"/>'s Team knows of.</summary>
+    private bool KeepsWaysOpen(NavFootprint added, SideId? knownTo = null)
+    {
+        using FogOfWar.StillScope still = Fog.WhileNothingMoves();
+        return CanWalkRound(added, knownTo) || new WalkingGround(GroundCorners, knownTo is SideId side ? KnownSolids(side) : AllSolids()).KeepsWaysOpen(
             added,
-            [.. _buildings.Where(building => building.IsAlive && IsHq(building) && counts(building)).Select(building => building.NavFootprint)]);
+            [.. _buildings.Where(building => building.IsAlive && IsHq(building) && (knownTo is not SideId viewer || Fog.HasDiscovered(viewer, building.Id))).Select(building => building.NavFootprint)]);
+    }
+
+    /// <summary>True when <paramref name="added"/> closes no way because one can walk round it, which most places are and takes no search.</summary>
+    private bool CanWalkRound(NavFootprint added, SideId? knownTo = null) =>
+        new WalkingGround(GroundCorners, knownTo is SideId side ? KnownSolids(side, added) : AllSolids(added)).CanWalkRound(added);
 
     /// <summary>The ways of one Side to its stores, and what they were searched for.</summary>
-    private sealed record SideWays(WalkingGround Ground, int[] Distances, int NavigationVersion, int PendingRemovals, List<EntityId> Stores)
+    private sealed record SideWays(WalkingGround Ground, int[] Distances, int NavigationVersion, int PendingRemovals, int LeavingDeposits, List<EntityId> Stores)
     {
-        public bool IsStill(IPathfinder pathfinder, List<EntityId> stores) =>
-            NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && Stores.SequenceEqual(stores);
+        public bool IsStill(IPathfinder pathfinder, int leavingDeposits, List<EntityId> stores) =>
+            NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && LeavingDeposits == leavingDeposits && Stores.SequenceEqual(stores);
 
         public int? From(NavFootprint building) => Ground.WayFrom(Distances, building);
 

@@ -47,9 +47,10 @@ public sealed class LanRematchTests
         _standInRoot = created;
         // The stand-in Guest runs no match: it does what a Guest's match does with the snapshot that ends it.
         LanSession standIn = _standIn;
+        SnapshotInbox inbox = new();
         standIn.StateSnapshotReceived += (_, reader) =>
         {
-            if (standIn.IsLanGuest && MatchSnapshot.Decode(reader.ReadBytes(reader.Remaining)).View.Outcome.IsOver)
+            if (standIn.IsLanGuest && inbox.Read(reader.ReadBytes(reader.Remaining)).View.Outcome.IsOver)
             {
                 standIn.NotifyMatchEnded();
             }

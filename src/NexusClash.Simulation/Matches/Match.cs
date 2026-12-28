@@ -26,8 +26,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private readonly List<DepositState> _deposits = new();
-    private readonly Dictionary<EntityId, DepositState> _depositsById = new();
+    private readonly DepositField _deposits;
+
     /// <summary>Exactly one of the two holds the Goods, as the Match mode's logistics say.</summary>
     private readonly SideStockpiles? _stockpiles;
     private readonly LocalStores? _stores;
@@ -50,6 +50,7 @@ public sealed partial class Match
         Mode = definitions.ModeOrDefault(Mode.Id);
         Definitions = definitions;
         Pathfinder = pathfinder;
+        _deposits = new DepositField(settings.Map?.Size ?? settings.MapSize, Mode.DepositGrowth);
         Random = new MatchRandom(settings.MapSeed);
         EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
@@ -69,6 +70,7 @@ public sealed partial class Match
         _weather = CreateWeather();
         _moods = CreateMoods();
         _cover = CreateCover();
+        _coverChanges = _cover == null ? null : _deposits.Follow();
         _roads = CreateRoads();
         _fleet = CreateFleet();
         _offers = CreateOffers();
@@ -93,7 +95,7 @@ public sealed partial class Match
 
         UpdateWorths();
 
-        Fog = new FogOfWar(this);
+        Fog = new FogOfWar(this, _deposits);
         Fog.DiscoverKnownEnemyHqs();
         if (settings.Map != null)
         {
@@ -187,12 +189,12 @@ public sealed partial class Match
 
     public bool TryGetDeposit(EntityId id, out DepositState deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit!);
+        return _deposits.TryGet(id, out deposit!);
     }
 
     public DepositState GetDeposit(EntityId id)
     {
-        return _depositsById.TryGetValue(id, out DepositState? deposit)
+        return _deposits.TryGet(id, out DepositState? deposit)
             ? deposit
             : throw new KeyNotFoundException($"The match has no Deposit {id}.");
     }
@@ -216,14 +218,14 @@ public sealed partial class Match
 
     /// <summary>
     /// Takes up to <paramref name="amount"/> Yield out of <paramref name="deposit"/>. A Deposit this
-    /// depletes leaves the navmesh with the tick's other removals. A Renewable one may return (Match.DepositGrowth.cs).
+    /// depletes leaves the navmesh with a tick's other removals, once it has its turn (Match.NavmeshTurns.cs). A Renewable one may return (Match.DepositGrowth.cs).
     /// </summary>
     private int Extract(DepositState deposit, int amount)
     {
         int extracted = deposit.Extract(amount, Mode.DepositGrowth);
         if (extracted > 0 && deposit.IsDepleted)
         {
-            Pathfinder.RemoveFootprint(deposit.Id);
+            _leaving.Add(deposit.Id);
             AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
         }
 
@@ -279,7 +281,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
+    /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, the buildings and the Deposits that are about to leave the navmesh, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order, or every store and load on its way), the roads and Carts of a mode that has them, the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one, the power of one that has that, the Tiers of one that has those, the rest that long shifts take, the meals, the batteries, the Weather and the moods of one that has them, which Deposits are young where they grow up, the offers, the Map events and the Glades of a mode that has them,
@@ -299,6 +301,7 @@ public sealed partial class Match
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
         List<EntityId> pendingRemovals = WalkPendingRemovals(walker);
+        WalkLeavingDeposits(walker);
         _stockpiles?.Walk(walker);
         _stores?.Walk(walker);
         WalkRoads(walker);
@@ -309,13 +312,11 @@ public sealed partial class Match
         if (walker.IsReading)
         {
             _deposits.Clear();
-            _depositsById.Clear();
             for (int i = 0; i < depositCount; i++)
             {
                 DepositState deposit = new();
                 deposit.Walk(walker);
                 _deposits.Add(deposit);
-                _depositsById.Add(deposit.Id, deposit);
             }
 
             Random.Restore(random);
@@ -450,8 +451,7 @@ public sealed partial class Match
     {
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield), DepositKindOf(good));
         _deposits.Add(deposit);
-        _depositsById.Add(deposit.Id, deposit);
-        Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
+        EnterNavmesh(deposit);
         return deposit;
     }
 

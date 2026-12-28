@@ -205,6 +205,22 @@ internal sealed class WalkingGround
         return keeps;
     }
 
+    /// <summary>How far from a footprint what stands there can matter to <see cref="CanWalkRound(NavFootprint)"/>, in metres.</summary>
+    public const float RoundReach = 2f * BuildGrid.CellSize;
+
+    /// <summary>
+    /// True when somebody could walk all the way round a building on <paramref name="added"/>, so that it closes no way. This takes no search, and only what
+    /// stands within <see cref="RoundReach"/> of it matters.
+    /// </summary>
+    public bool CanWalkRound(NavFootprint added)
+    {
+        List<int> closed = CoveredBy(added);
+        SetCovered(closed, true);
+        bool can = CanWalkRound(CellsOf(added));
+        SetCovered(closed, false);
+        return can;
+    }
+
     /// <summary>
     /// True when nobody could get any more to one of <paramref name="places"/> that can be got to now, once <paramref name="added"/> is there
     /// too: what is shut in on its own as well as what is shut in together with others.

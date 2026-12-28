@@ -65,6 +65,18 @@ public sealed class TeamFog
     /// <summary>How the Team last saw <paramref name="deposit"/>: young, planted or neither.</summary>
     public DepositYouth LastSeenYouthOf(EntityId deposit) => _lastSeenYouths.TryGetValue(deposit, out int youth) ? (DepositYouth)youth : DepositYouth.None;
 
+    /// <summary>What the Team would learn something about if it saw it now. Not state: <see cref="FogOfWar"/> keeps it up.</summary>
+    internal StaleDeposits Stale { get; } = new();
+
+    /// <summary>True when seeing <paramref name="deposit"/> as it is now would tell the Team something. An empty one says nothing to who never found it.</summary>
+    internal bool IsStale(DepositState deposit)
+    {
+        bool isFound = HasDiscoveredDeposit(deposit.Id);
+        return isFound
+            ? !TryGetLastSeenYield(deposit.Id, out int seen) || seen != (deposit.IsDepleted ? 0 : deposit.RemainingYield) || LastSeenYouthOf(deposit.Id) != deposit.Youth
+            : !deposit.IsDepleted;
+    }
+
     /// <summary>Remembers <paramref name="deposit"/> as it is now, for a Team that sees it.</summary>
     internal void NoteDeposit(DepositState deposit)
     {

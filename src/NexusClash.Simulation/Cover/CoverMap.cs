@@ -14,6 +14,9 @@ namespace NexusClash.Simulation.Cover;
 /// <see cref="Put"/> and <see cref="End"/>. That is cheap, because only a source that came, went, moved, turned, was switched or changed hands has
 /// its cells worked out again.
 /// </para>
+/// <para>
+/// Of sources that never move, and are too many to go through each time, it is told only when one comes or goes (<see cref="Stand"/>, <see cref="Leave"/>).
+/// </para>
 /// </summary>
 public sealed class CoverMap
 {
@@ -28,6 +31,8 @@ public sealed class CoverMap
     /// <summary>What a source was when its cells were worked out. As long as it is equal they still hold.</summary>
     private readonly record struct Cast(int Kind, int Audience, int Share, CoverArea Area);
 
+    private readonly record struct Standing(ValueList<CoverRecord> Covers, Vector3 Center, Vector2 Size, TeamId Team);
+
     private sealed class Entry
     {
         public required Cast Cast { get; init; }
@@ -40,6 +45,10 @@ public sealed class CoverMap
     private readonly Dictionary<Key, Entry> _entries = [];
     private readonly Dictionary<(int Kind, int Audience), int[]> _layers = [];
     private readonly List<Key> _gone = [];
+
+    /// <summary>What <see cref="Stand"/> was told, to lay it anew when the wind turns, and what became of it.</summary>
+    private readonly Dictionary<EntityId, Standing> _standing = [];
+    private readonly Dictionary<Key, Entry> _standingEntries = [];
     private int _round;
     private int _mostParts;
     private float? _stormYaw;
@@ -66,14 +75,22 @@ public sealed class CoverMap
     public void Begin(float? stormYaw)
     {
         _round++;
-        _stormYaw = stormYaw;
+        if (_stormYaw != stormYaw)
+        {
+            _stormYaw = stormYaw;
+            foreach ((EntityId source, Standing standing) in _standing)
+            {
+                LayStanding(source, standing);
+            }
+        }
+
         for (int kind = 0; kind < _kinds.Count; kind++)
         {
             if (_kinds[kind].GroundReach > 0f && YawOf(_kinds[kind]) is float yaw)
             {
                 // The ground counts as one source that never moves; only its direction and its reach can change.
                 CoverArea area = new(CoverShape.Behind, Vector3.Zero, Vector2.Zero, _kinds[kind].GroundReach, 0f, yaw, 0);
-                Lay(new Key(EntityId.None, kind), new Cast(kind, Everybody, Full, area), isGround: true);
+                Lay(new Key(EntityId.None, kind), new Cast(kind, Everybody, Full, area), _entries, isGround: true);
             }
         }
     }
@@ -91,9 +108,55 @@ public sealed class CoverMap
             CoverRecord cover = covers[part];
             if ((isWorking || !cover.NeedsWork) && KindOf(cover.Kind) is >= 0 and int kind && AreaOf(cover, center, size) is CoverArea area)
             {
-                Lay(new Key(source, part), new Cast(kind, cover.IsForTeam ? team.Index : Everybody, cover.Share, area), isGround: false);
+                Lay(new Key(source, part), new Cast(kind, cover.IsForTeam ? team.Index : Everybody, cover.Share, area), _entries);
             }
         }
+    }
+
+    /// <summary>Says that <paramref name="source"/>, which <see cref="Put"/> doesn't name, stands at <paramref name="center"/> and gives <paramref name="covers"/> until <see cref="Leave"/>. Saying it again changes nothing.</summary>
+    /// <param name="size">Its footprint in metres.</param>
+    /// <param name="team">Whose it is, for cover that is only for its Team.</param>
+    public void Stand(EntityId source, ValueList<CoverRecord> covers, Vector3 center, Vector2 size, TeamId team)
+    {
+        System.ArgumentNullException.ThrowIfNull(covers);
+        Standing standing = new(covers, center, size, team);
+        if (_standing.TryGetValue(source, out Standing known))
+        {
+            if (known == standing)
+            {
+                return;
+            }
+
+            Leave(source);
+        }
+
+        _mostParts = SimMath.Max(_mostParts, covers.Count);
+        _standing.Add(source, standing);
+        LayStanding(source, standing);
+    }
+
+    /// <summary>Says that <paramref name="source"/> stands there no more. It may be one that never did.</summary>
+    public void Leave(EntityId source)
+    {
+        if (_standing.Remove(source, out Standing standing))
+        {
+            for (int part = 0; part < standing.Covers.Count; part++)
+            {
+                LiftStanding(new Key(source, part));
+            }
+        }
+    }
+
+    /// <summary>Says that nothing of what <see cref="Stand"/> named stands there any more.</summary>
+    public void LeaveAll()
+    {
+        foreach (Entry entry in _standingEntries.Values)
+        {
+            Lift(entry);
+        }
+
+        _standingEntries.Clear();
+        _standing.Clear();
     }
 
     /// <summary>Ends going through the sources: those that weren't named are gone.</summary>
@@ -216,7 +279,7 @@ public sealed class CoverMap
     {
         for (int part = 0; part < _mostParts; part++)
         {
-            if (_entries.TryGetValue(new Key(source, part), out Entry? entry))
+            if (Find(new Key(source, part)) is Entry entry)
             {
                 CoverArea area = entry.Cast.Area;
                 float most = area.Reach + area.Spread + area.Size.X + area.Size.Y + size.X + size.Y;
@@ -235,7 +298,7 @@ public sealed class CoverMap
         int share = 0;
         for (int part = 0; part < _mostParts; part++)
         {
-            if (!_entries.TryGetValue(new Key(source, part), out Entry? entry))
+            if (Find(new Key(source, part)) is not Entry entry)
             {
                 continue;
             }
@@ -247,9 +310,36 @@ public sealed class CoverMap
         return share;
     }
 
-    private void Lay(Key key, Cast cast, bool isGround)
+    private Entry? Find(Key key) => _entries.GetValueOrDefault(key) ?? _standingEntries.GetValueOrDefault(key);
+
+    private void LayStanding(EntityId source, Standing standing)
     {
-        if (_entries.TryGetValue(key, out Entry? known))
+        for (int part = 0; part < standing.Covers.Count; part++)
+        {
+            CoverRecord cover = standing.Covers[part];
+            Key key = new(source, part);
+            if (KindOf(cover.Kind) is >= 0 and int kind && AreaOf(cover, standing.Center, standing.Size) is CoverArea area)
+            {
+                Lay(key, new Cast(kind, cover.IsForTeam ? standing.Team.Index : Everybody, cover.Share, area), _standingEntries);
+            }
+            else
+            {
+                LiftStanding(key);
+            }
+        }
+    }
+
+    private void LiftStanding(Key key)
+    {
+        if (_standingEntries.Remove(key, out Entry? entry))
+        {
+            Lift(entry);
+        }
+    }
+
+    private void Lay(Key key, Cast cast, Dictionary<Key, Entry> entries, bool isGround = false)
+    {
+        if (entries.TryGetValue(key, out Entry? known))
         {
             if (known.Cast == cast)
             {
@@ -262,7 +352,7 @@ public sealed class CoverMap
 
         List<int> cells = isGround ? CoverArea.BehindHighGround(_grid, cast.Area.Yaw, cast.Area.Reach) : cast.Area.CellsOn(_grid);
         Entry entry = new() { Cast = cast, Cells = cells, Round = _round };
-        _entries[key] = entry;
+        entries[key] = entry;
         Add(entry, 1);
     }
 

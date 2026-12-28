@@ -5,7 +5,9 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Matches;
 
@@ -82,6 +84,26 @@ public sealed class MatchKeyframeTests
         resumed.AddRange(Run(match, 120));
 
         Assert.Equal(uninterrupted, resumed);
+    }
+
+    /// <summary>What the match looks up instead of going through every Deposit follows a restore: trees that fell, grew or returned since are as they were.</summary>
+    [Fact]
+    public void AMatchWoundBackKnowsItsDepositsAsTheyWereThen()
+    {
+        const int ticks = 8 * TickRate.TicksPerSecond;
+        MatchRunner runner = ManyDeposits.Declare(LargeLongMatch.Mode, count: 200, StageScenarios.DefaultSeed, returnSeconds: 12f).Build().Runner;
+        Match match = runner.Match;
+        runner.Run(ticks);
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        int stumps = match.Deposits.Count(deposit => deposit.IsDepleted);
+        runner.Run(ticks);
+        ulong uninterrupted = match.ComputeStateHash();
+        Assert.True(match.Deposits.Count(deposit => deposit.IsDepleted) < stumps);
+
+        match.RestoreKeyframe(keyframe);
+        runner.Run(ticks);
+
+        Assert.Equal(uninterrupted, match.ComputeStateHash());
     }
 
     [Fact]

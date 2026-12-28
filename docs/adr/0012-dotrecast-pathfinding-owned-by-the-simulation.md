@@ -4,7 +4,7 @@
 
 The simulation library (ADR 0011) owns pathfinding through DotRecast, a C# port of Recast and Detour, behind a pathfinder interface. It replaces Godot's navigation server, including the synchronous navmesh rebake and the avoidance-priority mapping from ADR 0004.
 
-The navmesh is built from the generated Map's data. Obstacles (buildings, Construction sites, Deposits) are pushed into it in entity-id order, with batched, deterministic updates, so the result no longer depends on the scene's child order. The pathfinder answers path queries and nearest-point queries and exposes a navigation version that tells Robots when to repath. Tiled rebuilds keep placement and Deposit depletion cheap. After a keyframe restore the navmesh is rebuilt exactly from the restored state.
+The navmesh is built from the generated Map's data. Obstacles (buildings, Construction sites, Deposits) are pushed into it in entity-id order, with batched, deterministic updates, so the result no longer depends on the scene's child order. The pathfinder answers path queries and nearest-point queries and exposes a navigation version that tells Robots when to repath. Tiled rebuilds keep placement and Deposit depletion cheap. At most eight Deposits enter or leave in a tick and the rest wait, which is part of the state: one that is to leave blocks until its turn, and one that is to come back is not there before it. After a keyframe restore the navmesh is rebuilt exactly from the restored state.
 
 Placement's static-obstacle check uses Map data instead of engine physics, so placement rules are the same in tests, on the Host and in Replays.
 

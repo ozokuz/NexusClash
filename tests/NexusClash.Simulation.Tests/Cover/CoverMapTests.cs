@@ -114,6 +114,35 @@ public sealed class CoverMapTests
         Assert.False(map.IsCovered(_shade, new Vector3(-7.5f, 0f, 0.5f), _mine));
     }
 
+    /// <summary>What stands still is named once, and still follows the wind as what is named every time does.</summary>
+    [Fact]
+    public void AStandingSourceTurnsWithTheWindAndCoversUntilItLeaves()
+    {
+        DefinitionId lee = new("lee");
+        CoverMap map = new(new Vector2(40f, 40f), null, [new CoverKindRecord { Id = lee, Direction = CoverDirection.StormWind }]);
+        EntityId tree = new(1);
+        Vector3 ahead = new(0.5f, 0f, 2.5f);
+        void Refresh(float? wind)
+        {
+            map.Begin(wind);
+            map.End();
+        }
+
+        Refresh(null);
+        map.Stand(tree, [new CoverRecord { Kind = lee, Shape = CoverShape.Behind, Share = 100, Reach = 6f }], Vector3.Zero, _size, TeamId.Neutral);
+        Assert.False(map.IsCovered(lee, ahead, _mine));
+
+        Refresh(0f);
+        Assert.Equal((true, false), (map.IsCovered(lee, ahead, _mine), map.IsCovered(lee, -ahead, _mine)));
+        Assert.True(map.DependsOn(tree, lee, ahead, Vector2.One, _mine));
+
+        Refresh((float)SimMath.Pi);
+        Assert.Equal((false, true), (map.IsCovered(lee, ahead, _mine), map.IsCovered(lee, -ahead, _mine)));
+
+        map.Leave(tree);
+        Assert.False(map.IsCovered(lee, -ahead, _mine));
+    }
+
     private static CoverMap NewMap() => new(new Vector2(40f, 40f), null, [new CoverKindRecord { Id = _air }, new CoverKindRecord { Id = _shade, Yaw = (float)(SimMath.Pi / 2) }]);
 
     private static void Lay(CoverMap map, Vector3 at, TeamId team, bool isWorking = true)

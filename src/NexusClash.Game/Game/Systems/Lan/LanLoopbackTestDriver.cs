@@ -163,6 +163,7 @@ public sealed partial class LanLoopbackTestDriver : Node
             (_, "guest") => TickGuestMovement,
             _ => null,
         };
+        WriteDownDeposits();
         tick?.Invoke();
     }
 
