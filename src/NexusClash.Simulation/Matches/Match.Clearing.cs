@@ -297,7 +297,8 @@ public sealed partial class Match
     {
         foreach (DepositState piece in _deposits.Touching(center, reach.X, reach.Y))
         {
-            if (piece.Fill != null && !piece.IsDepleted)
+            Vector2 apart = new(SimMath.Abs(piece.Position.X - center.X), SimMath.Abs(piece.Position.Z - center.Z));
+            if (piece.Fill != null && !piece.IsDepleted && apart.X < reach.X + (piece.Footprint.X * 0.5f) && apart.Y < reach.Y + (piece.Footprint.Y * 0.5f))
             {
                 Extract(piece, piece.RemainingYield);
             }

@@ -28,9 +28,6 @@ public sealed partial class MatchRulesResource : Resource
     /// <summary>The Environments, the default one first; null takes the shipped ones.</summary>
     [Export] public EnvironmentCatalogResource? EnvironmentCatalog { get; set; }
 
-    /// <summary>What will cover the worlds once it is listed there; only a developer's switch lists it so far (<see cref="FillSwitch"/>).</summary>
-    [Export] public UnlistedFillDefinition[] UnlistedFills { get; set; } = [];
-
     [Export] public MapGenerationDefinition? MapGeneration { get; set; }
 
     /// <summary>The built-in Map presets, in order; the first is Standard, whose Map settings are the default.</summary>

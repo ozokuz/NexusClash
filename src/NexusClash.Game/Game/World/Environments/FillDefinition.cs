@@ -3,6 +3,8 @@ using System.Linq;
 using Godot;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.World.MapGeneration;
+using NexusClash.World.Masses;
 
 namespace NexusClash.World.Environments;
 
@@ -37,6 +39,15 @@ public sealed partial class FillDefinition : Resource
 
     /// <summary>How dense it is when nobody chose.</summary>
     [Export] public FillDensity UsualDensity { get; set; } = FillDensity.Dense;
+
+    /// <summary>True when its pieces join into one mass without gaps, such as a field of rock.</summary>
+    [Export] public bool IsMass { get; set; }
+
+    /// <summary>What it looks like as one mass, in place of <see cref="Models"/>; null for pieces that are drawn one by one.</summary>
+    [Export] public MassLook? MassLook { get; set; }
+
+    /// <summary>How the Map generator lays it; null for as it lays any other.</summary>
+    [Export] public FillLayoutDefinition? Layout { get; set; }
 
     /// <summary>How long one Worker takes to remove a whole piece.</summary>
     [Export] public float SecondsToRemove { get; set; }
@@ -79,6 +90,8 @@ public sealed partial class FillDefinition : Resource
         Medium = AmountOf(Medium, nameof(Medium)),
         Dense = AmountOf(Dense, nameof(Dense)),
         UsualDensity = UsualDensity,
+        IsMass = IsMass,
+        Layout = Layout?.ToRecord(),
         SecondsToRemove = SecondsToRemove,
         IsGathered = IsGathered,
         StationReach = StationReach,

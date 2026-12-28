@@ -156,9 +156,8 @@ public sealed partial class MatchConfig : Resource
     {
         if (_cachedDefaultRules == null)
         {
-            MatchRulesResource rules = ResourceLoader.Load<MatchRulesResource>(DefaultRulesPath)
+            _cachedDefaultRules = ResourceLoader.Load<MatchRulesResource>(DefaultRulesPath)
                 ?? throw new InvalidOperationException($"Failed to load MatchRulesResource at {DefaultRulesPath}.");
-            _cachedDefaultRules = FillSwitch.IsOn ? FillSwitch.List(rules) : rules;
         }
 
         return _cachedDefaultRules;

@@ -1,5 +1,6 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -25,6 +26,12 @@ public sealed record FillRecord
 
     /// <summary>How dense it is when nobody chose (<see cref="MapGeneration.MapSettings.FillDensity"/>).</summary>
     public required FillDensity UsualDensity { get; init; }
+
+    /// <summary>True when its pieces join into one mass, such as a field of rock: no gap stays between them, and it has no thin parts.</summary>
+    public bool IsMass { get; init; }
+
+    /// <summary>How the generator lays it, in place of <see cref="MapGenerationRules.FillLayout"/>; null for as that says.</summary>
+    public FillLayoutRules? Layout { get; init; }
 
     /// <summary>How long one Worker takes to remove a whole piece, however much it gives.</summary>
     public required float SecondsToRemove { get; init; }

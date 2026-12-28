@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.World.Masses;
 
 namespace NexusClash.Entities.Deposits;
 
@@ -36,7 +37,17 @@ public sealed partial class DepositBatches : Node3D
     public int Version { get; private set; }
 
     /// <summary>The Deposits that are drawn now.</summary>
-    public IEnumerable<Deposit> Shown => _batches.Values.SelectMany(batch => batch.Deposits);
+    public IEnumerable<Deposit> Shown => _batches.Values.SelectMany(batch => batch.Deposits).Concat(Mass?.Standing ?? []);
+
+    /// <summary>What draws the pieces of the Map's fill instead, when they join into one mass; null when they don't.</summary>
+    public MassView? Mass { get; private set; }
+
+    /// <summary>Leaves the pieces of the Map's fill to <paramref name="mass"/> from now on.</summary>
+    public void LeaveFillTo(MassView mass)
+    {
+        Mass = mass;
+        AddChild(mass);
+    }
 
     /// <summary>What draws the Deposits of the world that <paramref name="node"/> is in; null when it has none.</summary>
     public static DepositBatches? FindFor(Node3D node)
@@ -68,6 +79,11 @@ public sealed partial class DepositBatches : Node3D
     {
         System.ArgumentNullException.ThrowIfNull(deposit);
         deposit.Batches = null;
+        if (Mass?.Remove(deposit) == true)
+        {
+            Version++;
+        }
+
         TakeOut(deposit);
         if (_fallen.Remove(deposit, out Node3D? hole))
         {
@@ -79,7 +95,7 @@ public sealed partial class DepositBatches : Node3D
     /// <param name="direction">Of length 1.</param>
     public (Deposit Deposit, float Distance)? FirstOn(Vector3 from, Vector3 direction, float reach)
     {
-        (Deposit Deposit, float Distance)? first = null;
+        (Deposit Deposit, float Distance)? first = Mass?.FirstOn(from, direction, reach);
         foreach (Deposit deposit in _slots.Keys)
         {
             if (DistanceTo(deposit, from, direction) is float distance && distance < (first?.Distance ?? reach))
@@ -102,6 +118,11 @@ public sealed partial class DepositBatches : Node3D
 
         // Past here the line of sight is above every crown.
         Vector3 above = at + (direction * Mathf.Min(Tallest / direction.Y, at.DistanceTo(camera)));
+        if (Mass?.IsBetween(at, above) == true)
+        {
+            return true;
+        }
+
         Vector2I low = SquareAt(at.Min(above) - new Vector3(Widest, 0f, Widest));
         Vector2I high = SquareAt(at.Max(above) + new Vector3(Widest, 0f, Widest));
         for (int z = low.Y; z <= high.Y; z++)
@@ -121,6 +142,16 @@ public sealed partial class DepositBatches : Node3D
     /// <summary>Draws <paramref name="deposit"/> as it is now, or no longer.</summary>
     internal void Show(Deposit deposit)
     {
+        if (Mass != null && deposit.IsPartOfFill)
+        {
+            if (Mass.Show(deposit))
+            {
+                Version++;
+            }
+
+            return;
+        }
+
         ShowFallenIn(deposit);
         if (!deposit.IsRenderedForPlayer)
         {

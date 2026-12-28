@@ -2,42 +2,33 @@
 
 [ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
-[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/stone_deposit.glb" id="stone_deposit"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/ore_deposit.glb" id="ore_deposit"]
+[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/rock_layout.tres" id="layout"]
+[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/rock_mass.tres" id="mass"]
 
 [sub_resource type="Resource" id="light"]
 script = ExtResource("amount")
-SharePercent = 25
-Amount = 5
+SharePercent = 30
+Amount = 2
 
 [sub_resource type="Resource" id="medium"]
 script = ExtResource("amount")
-SharePercent = 32
-Amount = 4
+SharePercent = 37
+Amount = 1
 
 [sub_resource type="Resource" id="dense"]
 script = ExtResource("amount")
-SharePercent = 40
-Amount = 3
-
-[sub_resource type="Resource" id="stone_deposit_model"]
-script = ExtResource("model")
-Model = ExtResource("stone_deposit")
-Scale = 2.1
-
-[sub_resource type="Resource" id="ore_deposit_model"]
-script = ExtResource("model")
-Model = ExtResource("ore_deposit")
-Scale = 2.0
+SharePercent = 43
+Amount = 1
 
 [resource]
 script = ExtResource("1")
 Id = "rocks"
 DisplayName = "Rock fields"
 PieceName = "rock"
-Models = Array[Resource]([SubResource("stone_deposit_model"), SubResource("ore_deposit_model")])
 FootprintCells = 3
+IsMass = true
+MassLook = ExtResource("mass")
+Layout = ExtResource("layout")
 Good = "stone"
 Light = SubResource("light")
 Medium = SubResource("medium")

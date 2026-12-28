@@ -26,12 +26,7 @@ public sealed class ShippedDataTests
     public void TheGeneratedNumbersAreWhatTheResourcesConvertTo()
     {
         var config = MatchConfig.LoadDefault();
-        ShippedFill[] fills =
-        [
-            .. MatchConfig.LoadDefaultRules().UnlistedFills.Select(fill => new ShippedFill(
-                new DefinitionId(fill.Environment), fill.Mode.Length == 0 ? null : new DefinitionId(fill.Mode), fill.Fill!.ToRecord())),
-        ];
-        Dictionary<string, string> files = ShippedData.Generate(config.BuildDefinitions(), MapGenerationRules.FromConfig(config), config.MapSettings, fills);
+        Dictionary<string, string> files = ShippedData.Generate(config.BuildDefinitions(), MapGenerationRules.FromConfig(config), config.MapSettings);
 
         if (Environment.GetEnvironmentVariable(FolderVariable) is { Length: > 0 } folder)
         {

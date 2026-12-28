@@ -6,11 +6,12 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
+using NexusClash.World.Masses;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
 /// <summary>
-/// Woods and fields of rock, drawn into the terrain: every pixel that a piece of a fill covers takes on the colour of its Good, and so does one among Deposits
+/// Woods and fields of rock, drawn into the terrain: every pixel that a piece of a fill covers takes on the colour of its Good or of its look as one mass, and so does one among Deposits
 /// that stand close together, of a Good that its definition shows so. Any other Deposit is a dot. Only what is drawn of them on the Map counts, so nothing shows that the viewer hasn't found.
 /// </summary>
 public sealed partial class MinimapView
@@ -60,7 +61,7 @@ public sealed partial class MinimapView
                 continue;
             }
 
-            Color colour = GoodCatalog.GetMapColor(all[0].Good);
+            Color colour = kind.Key.IsFill && batches.Mass is MassView mass ? mass.MapColour : GoodCatalog.GetMapColor(all[0].Good);
             foreach (Deposit deposit in all.Where(deposit => kind.Key.IsFill || all.Count(other => other != deposit && IsNear(deposit, other)) >= WoodNeighbours))
             {
                 _woods.Add(deposit.Id);

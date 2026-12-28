@@ -37,6 +37,13 @@ internal sealed partial class FillPlot
     /// </summary>
     public void Plant()
     {
+        if (Fill.IsMass)
+        {
+            PlantMass();
+            _pieces.Sort();
+            return;
+        }
+
         int[] shuffled = [.. Enumerable.Range(0, _covered.Length).Where(cell => _covered[cell])];
         for (int i = shuffled.Length - 1; i > 0; i--)
         {

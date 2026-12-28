@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MassLook" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Masses/MassLook.cs" id="1"]
+[ext_resource type="Shader" path="res://Game/World/Masses/rock_mass.gdshader" id="shader"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/ridge_crystal_tall.glb" id="crystal_tall"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/ridge_crystal_wide.glb" id="crystal_wide"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("shader")
+
+[resource]
+script = ExtResource("1")
+Side = Color(0.25, 0.215, 0.28, 1)
+Top = Color(0.375, 0.325, 0.41, 1)
+Fresh = Color(0.55, 0.47, 0.57, 1)
+Ore = Color(0.95, 0.66, 0.2, 1)
+MapColour = Color(0.42, 0.34, 0.5, 1)
+Material = SubResource("material")
+Crystals = Array[PackedScene]([ExtResource("crystal_tall"), ExtResource("crystal_wide")])
+CrystalSpacing = 9.0
+CrystalLight = Color(0.55, 0.25, 1, 1)
+CrystalLightEnergy = 3.0
+CrystalLightReach = 7.0

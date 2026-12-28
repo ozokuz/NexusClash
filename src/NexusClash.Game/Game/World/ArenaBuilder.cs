@@ -15,6 +15,7 @@ using NexusClash.Systems.FogOfWar;
 using NexusClash.World.Environments;
 using NexusClash.World.Land;
 using NexusClash.World.MapGeneration;
+using NexusClash.World.Masses;
 
 namespace NexusClash.World;
 
@@ -83,6 +84,10 @@ public static class ArenaBuilder
         // 4. Runtime Deposits container (filled from the Map's Clusters when the match initializes)
         DepositBatches depositsRoot = new() { Name = "Deposits" };
         arenaRoot.AddChild(depositsRoot);
+        if (map.Fill is GeneratedFill fill && config.FindFill(fill.Fill)?.MassLook is MassLook mass)
+        {
+            depositsRoot.LeaveFillTo(MassView.Create(map, mass));
+        }
 
         // 5. Runtime Units container
         Node3D unitsRoot = new() { Name = "Units" };

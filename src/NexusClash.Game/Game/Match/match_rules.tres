@@ -18,9 +18,6 @@
 [ext_resource type="Resource" path="res://Game/Data/ruin_recipes.tres" id="ruin_recipes"]
 [ext_resource type="Resource" path="res://Game/Data/company_recipes.tres" id="company_recipes"]
 [ext_resource type="Script" path="res://Game/World/MapGeneration/FillLayoutDefinition.cs" id="fill_layout"]
-[ext_resource type="Script" path="res://Game/World/Environments/UnlistedFillDefinition.cs" id="unlisted_fill"]
-[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/ore_rocks.tres" id="ore_rocks"]
-[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/stone_rocks.tres" id="stone_rocks"]
 
 [sub_resource type="Resource" id="metal_vent_recipe"]
 script = ExtResource("2")
@@ -390,23 +387,6 @@ HqRingPerMille = 140
 MiddleRoomPerMille = 240
 FillLayout = SubResource("fill_layout")
 
-[sub_resource type="Resource" id="rocks_in_short_combat"]
-script = ExtResource("unlisted_fill")
-Environment = "mineral_planet"
-Fill = ExtResource("ore_rocks")
-
-[sub_resource type="Resource" id="rocks_in_short_economy"]
-script = ExtResource("unlisted_fill")
-Environment = "mineral_planet"
-Mode = "short_economy"
-Fill = ExtResource("stone_rocks")
-
-[sub_resource type="Resource" id="rocks_in_long_combined"]
-script = ExtResource("unlisted_fill")
-Environment = "mineral_planet"
-Mode = "long_combined"
-Fill = ExtResource("stone_rocks")
-
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")
 Name = "Standard"
@@ -476,7 +456,6 @@ UnitCatalog = ExtResource("6")
 FactionCatalog = ExtResource("9")
 ModeCatalog = ExtResource("11")
 EnvironmentCatalog = ExtResource("12")
-UnlistedFills = Array[Resource]([SubResource("rocks_in_short_combat"), SubResource("rocks_in_short_economy"), SubResource("rocks_in_long_combined")])
 MapGeneration = SubResource("map_generation")
 BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubResource("map_preset_open_field"), SubResource("map_preset_highlands"), SubResource("map_preset_maze")])
 MaxWaitingUnits = 24

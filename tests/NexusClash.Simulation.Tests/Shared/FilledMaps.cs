@@ -6,10 +6,10 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>Maps of the shipped worlds with the fills that are ready for them.</summary>
+/// <summary>Maps of the shipped worlds, which their fills cover.</summary>
 internal static class FilledMaps
 {
-    public static readonly MatchDefinitions Definitions = WithFills();
+    public static readonly MatchDefinitions Definitions = ShippedDefinitions.Create();
 
     /// <param name="Mode">Null for the first Match mode.</param>
     public sealed record Case(EnvironmentRecord World, DefinitionId Mode, string Preset, MapSettings Map, MatchFormat Format, int Seed)
@@ -63,19 +63,5 @@ internal static class FilledMaps
         }
 
         return [.. cases];
-    }
-
-    /// <summary>The whole catalogue with every fill listed that is ready but not in the shipped worlds yet (docs/environments.md).</summary>
-    private static MatchDefinitions WithFills()
-    {
-        MatchDefinitions shipped = ShippedDefinitions.Create();
-        return shipped.With(environments: [.. shipped.Environments.Select(world => world with
-        {
-            Fills = [.. In(world.Id, null), .. world.Fills],
-            Modes = [.. world.Modes.Select(mode => mode with { Fills = [.. In(world.Id, mode.Mode), .. mode.Fills] })],
-        })]);
-
-        static ValueList<FillRecord> In(DefinitionId world, DefinitionId? mode) =>
-            [.. ShippedData.Rules.UnlistedFills.Where(fill => fill.Environment == world && fill.Mode == mode).Select(fill => fill.Fill)];
     }
 }

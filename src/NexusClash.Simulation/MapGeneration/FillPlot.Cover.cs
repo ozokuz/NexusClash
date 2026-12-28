@@ -61,6 +61,14 @@ internal sealed partial class FillPlot
             }
         }
 
+        if (Fill.IsMass)
+        {
+            for (int cell = 0; cell < lie.Length; cell++)
+            {
+                lie[cell] += SimMath.Min(SimMath.Min(_terrain.XOf(cell), _cellsX - 1 - _terrain.XOf(cell)), SimMath.Min(_terrain.ZOf(cell), _cellsZ - 1 - _terrain.ZOf(cell))) < EdgeBelt ? EdgeBonus : 0;
+            }
+        }
+
         return lie;
     }
 
@@ -117,6 +125,11 @@ internal sealed partial class FillPlot
             }
         }
 
+        if (Fill.IsMass)
+        {
+            MakeWhole();
+        }
+
         return _covered.Count(covered => covered);
     }
 
@@ -153,6 +166,12 @@ internal sealed partial class FillPlot
     /// <summary>Chooses the thin parts: what is too narrow to close, and where the country is easiest next to open ground, away from the HQs, whose first wood is all alike.</summary>
     private void Thin(double[] lie)
     {
+        if (Fill.IsMass)
+        {
+            _covered.CopyTo(_closed, 0);
+            return;
+        }
+
         int covered = _covered.Count(cell => cell);
         double[] ease = FillNoise.Make(_random, _cellsX, _cellsZ, _featureSize + (_featureSize / 2));
         bool MayThin(int cell) => _covered[cell] && lie[cell] == _lie[cell];
@@ -182,6 +201,11 @@ internal sealed partial class FillPlot
     /// <summary>What is too narrow to close counts as thin: its pieces stand loosely, and somebody walks between them.</summary>
     private void OpenNarrow()
     {
+        if (Fill.IsMass)
+        {
+            return;
+        }
+
         bool[] wide = Widened(cell => _closed[cell]);
         for (int cell = 0; cell < _closed.Length; cell++)
         {

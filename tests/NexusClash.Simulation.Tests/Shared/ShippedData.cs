@@ -14,10 +14,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// default Match mode: what comes with a Map, a mode or a Faction still to be made. They come after every Faction's in the catalogue.
 /// </summary>
 internal sealed record ShippedRules(
-    DefinitionId[] Factions, GoodRecord[] Goods, UnitRecord[] Units, BuildingRecord[] Buildings, FactoryRecipeRecord[] Recipes, MatchModeRecord[] Modes, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules, ShippedFill[] UnlistedFills);
-
-/// <summary>A fill that is ready for <paramref name="Environment"/> but not listed there yet, for one Match mode or, without one, for those the Environment has no Raw resources of its own for.</summary>
-internal sealed record ShippedFill(DefinitionId Environment, DefinitionId? Mode, FillRecord Fill);
+    DefinitionId[] Factions, GoodRecord[] Goods, UnitRecord[] Units, BuildingRecord[] Buildings, FactoryRecipeRecord[] Recipes, MatchModeRecord[] Modes, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
 
 /// <summary>
 /// The files in Shared/ShippedData: every shipped number, generated from the game's Resources with
@@ -56,7 +53,7 @@ internal static class ShippedData
     /// The files for what the game ships. Each record goes to the first Faction that can use it, and a Good, Unit, building or
     /// recipe that none can use to rules.json. Throws when any other record is left over or the files don't read back as exactly the same, so a file is never quietly wrong.
     /// </summary>
-    public static Dictionary<string, string> Generate(MatchDefinitions shipped, MapGenerationRules mapRules, MapSettings standardMap, ShippedFill[] unlistedFills)
+    public static Dictionary<string, string> Generate(MatchDefinitions shipped, MapGenerationRules mapRules, MapSettings standardMap)
     {
         HashSet<DefinitionId> goods = [], units = [], buildings = [], recipes = [];
         List<ShippedFaction> factions = [];
@@ -84,7 +81,7 @@ internal static class ShippedData
             [.. shipped.Units.Where(unit => !units.Contains(unit.Id))],
             [.. shipped.Buildings.Where(building => !buildings.Contains(building.Id))],
             [.. shipped.Recipes.Where(recipe => !recipes.Contains(recipe.Id))],
-            [.. shipped.Modes], [.. shipped.Environments], shipped.Rules, shipped.BotTuning, standardMap, mapRules, unlistedFills)));
+            [.. shipped.Modes], [.. shipped.Environments], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
         (ShippedRules rules, ShippedFaction[] read) = Parse(files);
         RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods).Concat(rules.Goods), good => good.Id);

@@ -181,7 +181,7 @@ public sealed partial class MapPreviewView : Control
             return;
         }
 
-        var terrainColors = TerrainColors.From(this, request.Rules.Fill?.Good);
+        var terrainColors = TerrainColors.From(this, request.Rules.Fill);
         _task = Task.Run(() => Render(request, terrainColors));
     }
 
@@ -283,10 +283,10 @@ public sealed partial class MapPreviewView : Control
     /// <summary>The Minimap theme colours a terrain render needs, read on the main thread.</summary>
     private readonly record struct TerrainColors(Color Outside, Color Ground, Color Obstacle, Color Fill)
     {
-        public static TerrainColors From(Control control, DefinitionId? fill) => new(
+        public static TerrainColors From(Control control, FillRecord? fill) => new(
             control.GetThemeColor("outside", MinimapView.ThemeType),
             control.GetThemeColor("visible_ground", MinimapView.ThemeType),
             control.GetThemeColor("visible_obstacle", MinimapView.ThemeType),
-            fill is { } good ? GoodCatalog.GetMapColor(good) : Colors.White);
+            fill != null ? MatchConfig.MapColourOf(fill) : Colors.White);
     }
 }

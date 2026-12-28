@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Entities.Deposits;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
@@ -53,6 +55,14 @@ public sealed partial class MatchConfig
 
     /// <summary>The fill <paramref name="id"/> of this match's Environment; null when it has no such one.</summary>
     public FillDefinition? FindFill(DefinitionId id) => Array.Find(PlayedEnvironment.FillsIn(PlayedMode), known => known.Id == id.Value);
+
+    /// <summary>The colour of <paramref name="fill"/> on a Map drawn small: that of its look as one mass, or else of its Good.</summary>
+    public static Color MapColourOf(FillRecord fill)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        return AvailableEnvironments.SelectMany(world => world.Fills.Concat(world.Modes.SelectMany(mode => mode.Fills))).FirstOrDefault(known => known.Id == fill.Id.Value)?.MassLook?.MapColour
+            ?? GoodCatalog.GetMapColor(fill.Good);
+    }
 
     private static EnvironmentDefinition? Find(EnvironmentDefinition[] environments, DefinitionId id) => Array.Find(environments, environment => environment.Id == id.Value);
 
