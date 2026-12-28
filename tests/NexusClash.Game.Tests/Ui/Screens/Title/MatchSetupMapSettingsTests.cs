@@ -27,11 +27,13 @@ public sealed class MatchSetupMapSettingsTests
     private TitleScreenController? _title;
     private Node3D? _matchHost;
     private IDisposable? _isolatedSettings;
+    private OpenCountry? _country;
 
     [BeforeTest]
     public void SetUp()
     {
         _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _country = new OpenCountry();
     }
 
     [AfterTest]
@@ -50,7 +52,7 @@ public sealed class MatchSetupMapSettingsTests
         }
 
         _host = null;
-        FillSwitch.IsOn = false;
+        _country?.Dispose();
         _isolatedSettings?.Dispose();
         _isolatedSettings = null;
     }
@@ -181,7 +183,7 @@ public sealed class MatchSetupMapSettingsTests
         AssertThat(setup.MapControls.FillDensityRow.IsVisibleInTree()).IsFalse();
         UiTestHelper.CleanupUiSingletonsAndHost(_host!);
 
-        FillSwitch.IsOn = true;
+        _country!.Dispose();
         setup = OpenSetup();
         MapSettingsControls map = setup.MapControls;
         AssertThat(map.FillDensityRow.IsVisibleInTree()).IsTrue();

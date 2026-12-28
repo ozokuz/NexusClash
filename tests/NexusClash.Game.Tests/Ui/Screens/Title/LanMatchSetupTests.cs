@@ -39,12 +39,14 @@ public sealed class LanMatchSetupTests
     private LanSession? _standIn;
     private Node3D? _standInRoot;
     private IDisposable? _isolatedSettings;
+    private OpenCountry? _country;
     private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
         _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _country = new OpenCountry();
         _loads.Clear();
         SceneRoutes.SceneChanger = _loads.Add;
         _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
@@ -58,6 +60,7 @@ public sealed class LanMatchSetupTests
         LanTestHelper.CleanupLanAndUi(_titleHost);
         _titleHost = null;
 
+        _country?.Dispose();
         _isolatedSettings?.Dispose();
         _isolatedSettings = null;
     }

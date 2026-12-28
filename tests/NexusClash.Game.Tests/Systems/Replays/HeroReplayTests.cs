@@ -306,6 +306,7 @@ public sealed class HeroReplayTests
     /// <param name="castsBefore">How many <paramref name="casts"/> ordered itself before it returned the others.</param>
     private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts, string faction = "clankers", DefinitionId? heroHome = null, int seconds = RecordedSeconds, int castsBefore = 0)
     {
+        using OpenCountry country = new();
         int castCount = 0;
         DefinitionId home = heroHome ?? HeroIds.SwitchRoom;
         MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with { Seats = MatchSeats.HostVsBot, Factions = [new DefinitionId(faction), new DefinitionId("clankers")] };

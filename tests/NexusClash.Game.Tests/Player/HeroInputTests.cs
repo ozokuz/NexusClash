@@ -26,16 +26,21 @@ namespace NexusClash.Tests.Player;
 public sealed class HeroInputTests
 {
     private Node3D? _host;
+    private OpenCountry? _country;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
     private HumanPlayerInput _input = null!;
     private SelectionPanelView _panel = null!;
     private readonly List<string> _refusals = [];
 
+    [BeforeTest]
+    public void SetUp() => _country = new OpenCountry();
+
     [AfterTest]
     public void TearDown()
     {
         UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+        _country?.Dispose();
         TestSceneRoutes.Reset();
     }
 

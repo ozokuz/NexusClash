@@ -41,6 +41,7 @@ public sealed class ShotBurstEffectsTests
     [TestCase("combat_robot", 0)]
     public void AShotBurstsWhereItLandsWhenItsWeaponHasABlast(string shooter, int bursts)
     {
+        using OpenCountry country = new();
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot, Factions = [ShippedSnaggletooths.Id, new DefinitionId("clankers")] });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;

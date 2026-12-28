@@ -35,6 +35,7 @@ public sealed class LanCombatAndResultTests
     [RequireGodotRuntime]
     public void CommandsCombatReplicationAndSightFiltering()
     {
+        using OpenCountry country = new();
         Node3D? hostRoot = null;
         Node3D? guestRoot = null;
         try

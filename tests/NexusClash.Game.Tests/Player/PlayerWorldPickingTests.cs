@@ -29,6 +29,7 @@ public sealed class PlayerWorldPickingTests
     [TestCase]
     public async Task ATreeIsFoundByItsCrownButAUnitOrBuildingBehindItWinsTheClickUnlessThePlayerCannotSeeIt()
     {
+        using OpenCountry country = new();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
         MatchController match = nav.Arena!.MatchController;
         HumanPlayerInput input = nav.Arena.PlayerInput;

@@ -27,6 +27,7 @@ public sealed class SilhouettesTests
     [TestCase]
     public async Task OnlyAUnitThatThePlayerSeesShinesThroughTheTreeInFrontOfIt()
     {
+        using OpenCountry country = new();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);

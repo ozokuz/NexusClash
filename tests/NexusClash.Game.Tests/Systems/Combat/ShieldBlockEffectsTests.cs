@@ -23,6 +23,7 @@ public sealed class ShieldBlockEffectsTests
     [TestCase]
     public async Task ABlockedShotFlashesTheShieldAndIsNoMiss()
     {
+        using OpenCountry country = new();
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ShieldBlockScene" });
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene());
         try

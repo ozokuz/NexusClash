@@ -29,6 +29,7 @@ namespace NexusClash.Tests.Player;
 public sealed class CastTargetInputTests
 {
     private Node3D? _host;
+    private OpenCountry? _country;
     private IDisposable? _caster;
     private IDisposable? _settings;
     private NavSceneRoot _nav = null!;
@@ -38,10 +39,14 @@ public sealed class CastTargetInputTests
     private Unit _hero = null!;
     private readonly List<string> _refusals = [];
 
+    [BeforeTest]
+    public void SetUp() => _country = new OpenCountry();
+
     [AfterTest]
     public void TearDown()
     {
         UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+        _country?.Dispose();
         TestSceneRoutes.Reset();
         _caster?.Dispose();
         _settings?.Dispose();

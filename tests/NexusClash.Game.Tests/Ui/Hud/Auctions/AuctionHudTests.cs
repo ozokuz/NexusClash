@@ -34,6 +34,7 @@ public sealed class AuctionHudTests
     private const int MostSeconds = 60;
 
     private IDisposable? _early;
+    private OpenCountry? _country;
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
@@ -44,6 +45,7 @@ public sealed class AuctionHudTests
     public void SetUp()
     {
         _early = EarlyEvents.Install();
+        _country = new OpenCountry();
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }, new DefinitionId("short_economy")));
         _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);
         _host = created;
@@ -61,6 +63,7 @@ public sealed class AuctionHudTests
         }
 
         _host = null;
+        _country?.Dispose();
         _early?.Dispose();
         TestSceneRoutes.Reset();
     }

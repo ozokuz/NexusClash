@@ -28,7 +28,6 @@ public sealed class TreeStumpTests
     [BeforeTest]
     public void SetUp()
     {
-        FillSwitch.IsOn = true;
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")) with { MapSeed = 42 };
         SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
         _nav = UiTestHelper.CreateMatchScene(out _host);
@@ -37,11 +36,7 @@ public sealed class TreeStumpTests
     }
 
     [AfterTest]
-    public void TearDown()
-    {
-        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
-        FillSwitch.IsOn = false;
-    }
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
 
     [TestCase]
     public void AShootShowsBesideTheStumpUntilSomebodyWalksBy()

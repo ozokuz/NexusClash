@@ -222,6 +222,7 @@ public sealed class MatchSetupTests
     [TestCase]
     public void TheHostCanSpectateAGuestsMatchAndPickingHostElsewhereMovesTheHost()
     {
+        using OpenCountry country = new();
         ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
         title.CreateMatchButton.InvokeClick();

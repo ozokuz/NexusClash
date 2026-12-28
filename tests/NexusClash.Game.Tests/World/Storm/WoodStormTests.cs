@@ -31,7 +31,6 @@ public sealed class WoodStormTests
     [BeforeTest]
     public void SetUp()
     {
-        FillSwitch.IsOn = true;
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = 42 };
         SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
         _nav = UiTestHelper.CreateMatchScene(out _host);
@@ -48,11 +47,7 @@ public sealed class WoodStormTests
     }
 
     [AfterTest]
-    public void TearDown()
-    {
-        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
-        FillSwitch.IsOn = false;
-    }
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
 
     [TestCase]
     public void TheLeeIsMarkedBesideTheTreesAndNotUnderThem()
@@ -67,7 +62,8 @@ public sealed class WoodStormTests
         // Once one is felled that stood in the lee of others, that ground is open.
         int[] InLee(DepositView tree) => [.. Under(tree).Where(cell => cover.ShareAt(cell) >= CoverMap.Full)];
         DepositView felled = trees.Where(tree => tree.IsVisible).MaxBy(tree => InLee(tree).Length)!;
-        int[] ground = InLee(felled);
+        // A piece may stand on the edge of another.
+        int[] ground = [.. InLee(felled).Where(cell => !trees.Any(other => other.Id != felled.Id && IsUnder(cover.Map.CenterOf(cell), other)))];
         AssertThat(ground.Length).IsGreater(0);
         AssertThat(ground.Any(cover.IsOpen)).IsFalse();
         _match.Simulation!.ExtractFromDeposit(felled.Id, 100000);

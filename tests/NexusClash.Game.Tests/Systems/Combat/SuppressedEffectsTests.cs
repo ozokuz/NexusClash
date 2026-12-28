@@ -25,6 +25,7 @@ public sealed class SuppressedEffectsTests
     [TestCase]
     public async Task SuppressedTicksPlayNoTracersAndClearingDropsTheRunningOnes()
     {
+        using OpenCountry country = new();
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SuppressedEffectsScene" });
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene());
         try

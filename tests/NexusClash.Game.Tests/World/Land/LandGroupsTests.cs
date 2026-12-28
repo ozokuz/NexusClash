@@ -22,6 +22,7 @@ public sealed class LandGroupsTests
     [TestCase]
     public void GroupsLeaveOpenGroundBetweenThemAndOnesOfAGoodLieRoundItsClusters()
     {
+        using OpenCountry country = new();
         MatchController match = LandMatch.Start(out _host);
         LandLook look = match.Config.PlayedEnvironment.Look!.Land!;
         List<LandGroup> groups = LandGroups.Place(match.Map!, look);

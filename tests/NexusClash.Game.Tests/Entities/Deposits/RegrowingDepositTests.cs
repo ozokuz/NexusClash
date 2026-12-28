@@ -21,10 +21,12 @@ public sealed class RegrowingDepositTests
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
+    private OpenCountry? _country;
 
     [BeforeTest]
     public void SetUp()
     {
+        _country = new OpenCountry();
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         var mode = (MatchModeDefinition)rules.ModeCatalog!.Modes[0].Duplicate();
         mode.DepositGrowth = new DepositGrowthDefinition { HealthyShare = 0.5f, RefillSeconds = 1000f, SlowRefillSeconds = 1000f, ReturnSeconds = 12f, ReturnShare = 0.1f, SteadySeconds = 100f };
@@ -34,7 +36,11 @@ public sealed class RegrowingDepositTests
     }
 
     [AfterTest]
-    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+    public void TearDown()
+    {
+        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+        _country?.Dispose();
+    }
 
     [TestCase]
     public async Task ADepositThatComesBackOutOfSightShowsOnlyOnceSomeoneLooks()

@@ -37,7 +37,6 @@ public sealed class ClearInputTests
     [BeforeTest]
     public void SetUp()
     {
-        FillSwitch.IsOn = true;
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.MatchController;
         _input = _nav.PlayerInput;
@@ -50,11 +49,7 @@ public sealed class ClearInputTests
     }
 
     [AfterTest]
-    public void TearDown()
-    {
-        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
-        FillSwitch.IsOn = false;
-    }
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
 
     [TestCase]
     public void ADragSquareToTheCameraClearsAnAreaAndCountsOnlyWhatIsKnown()

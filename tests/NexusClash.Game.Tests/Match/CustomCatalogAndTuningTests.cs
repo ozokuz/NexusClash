@@ -58,6 +58,7 @@ public sealed class CustomCatalogAndTuningTests
     [RequireGodotRuntime]
     public void CustomCatalogsDriveSoloAndProxySpawnDefinitionsFootprintsAndDepositYield()
     {
+        using OpenCountry country = new();
         MatchRulesResource defaultRules = MatchConfig.LoadDefaultRules();
         BuildingDefinition defaultTurret = BuildingCatalog.Default.Find(BuildingIds.Turret)!;
         UnitDefinition defaultWorker = UnitCatalog.Default.Find(UnitIds.Worker)!;

@@ -221,6 +221,7 @@ public sealed class DepositAndSpawnerTests
     [RequireGodotRuntime]
     public async Task MatchInitializeSpawnsTheMapsClustersAsDeposits()
     {
+        using OpenCountry country = new();
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "DepositSpawnerTestScene" });
         Node3D root = new() { Name = "DepositSpawnerRoot" };
         runner.Scene().AddChild(root);

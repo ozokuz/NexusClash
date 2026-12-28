@@ -54,6 +54,7 @@ public sealed class MatchSettingsInMatchTests
     [TestCase]
     public void LoadedMatchUsesChosenStockpilesYieldsAndClusterCountsForBothSides()
     {
+        using OpenCountry country = new();
         MapSettings map = MatchSettings.Default.Map with
         {
             Clusters = TestMapSettings.Clusters(wood: 6, ore: 6, crystal: 4),
@@ -90,6 +91,7 @@ public sealed class MatchSettingsInMatchTests
     [TestCase]
     public void DenseClusterSettingsNeverFailMapGenerationAndPlaceMore()
     {
+        using OpenCountry country = new();
         NavSceneRoot sparse = LoadMatch(new MatchSettings(
             StartingResourcesLevel.Standard,
             DepositYieldLevel.Standard)
