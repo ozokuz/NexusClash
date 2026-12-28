@@ -40,6 +40,18 @@ public sealed class ReplayRoundTripTests
     }
 
     [Fact]
+    public void AnOrderForPaintedGroundIsReadBackAsItWasGiven()
+    {
+        var order = MatchOrder.Clear(SideId.Cyan, [], ClearArea.Of(new ClearStroke(12, [new(-40, 16), new(5, 90)])));
+        AppliedOrder applied = new(1, default, order, null);
+
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(new Replay(Header(2), [applied, applied], 1, [])));
+
+        Assert.All(replay.Orders, read => Assert.Equal(order.Area, read.Order.Area));
+        Assert.Equal(2, replay.Orders.Count);
+    }
+
+    [Fact]
     public void AMatchEndedByASurrenderReplaysToTheSameEndAndItsFinalHash()
     {
         MatchRunner runner = BotMatches.Create(Seed);

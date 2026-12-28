@@ -77,6 +77,7 @@ public static partial class MatchViewCodec
         }
 
         WriteLinks(writer, view.Links);
+        WriteClearOrders(writer, view.ClearOrders);
         WriteStrangePlaces(writer, view);
         WriteStatecraft(writer, view);
     }
@@ -136,6 +137,7 @@ public static partial class MatchViewCodec
             Weather = ReadWeather(reader),
             GoneRocks = ReadGoneRocks(reader),
             Links = ReadLinks(reader),
+            ClearOrders = ReadClearOrders(reader),
         };
         return ReadStatecraft(reader, ReadStrangePlaces(reader, view));
     }

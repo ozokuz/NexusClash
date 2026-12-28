@@ -36,6 +36,9 @@ public sealed partial record MatchOrder(
     /// <summary>The <see cref="Value"/> bit of an order for Units that joins their Order queues.</summary>
     public const int QueuedFlag = 1 << 30;
 
+    /// <summary>The <see cref="Value"/> bit of a Clear order for painted ground, which comes with a <see cref="Stroke"/>. No Order from before there were any has it.</summary>
+    public const int StrokeFlag = 1 << 29;
+
     /// <summary>The highest number a choice of an ability can have.</summary>
     public const int MaxChoice = byte.MaxValue;
 
@@ -53,6 +56,12 @@ public sealed partial record MatchOrder(
     /// <summary>What a MakeOffer order offers; null for any other.</summary>
     public OfferTerms? Offer { get; init; }
 
+    /// <summary>The ground a Clear order with <see cref="StrokeFlag"/> is for; null for any other.</summary>
+    public ClearStroke? Stroke { get; init; }
+
+    /// <summary>True for a Clear order for painted ground.</summary>
+    public bool HasStroke => Kind == MatchOrderKind.Clear && (Value & StrokeFlag) != 0;
+
     /// <summary>The Side a MuteOffers order is about, and whether it is muted from now on.</summary>
     public SideId OffersFrom => (SideId)(Value & ((1 << HolderShift) - 1));
     public bool IsMuting => Value >> HolderShift != 0;
@@ -64,8 +73,9 @@ public sealed partial record MatchOrder(
     /// <summary>The Side that the law of a CallAssembly order is against; null for none.</summary>
     public SideId? Named => Value > 0 ? (SideId)(Value - 1) : null;
 
-    /// <summary>The ground a Clear order without a Target is for: Point is its middle, Spacing and StoppingDistance are half its width and depth, and Value is its turn.</summary>
-    public ClearArea Area => new(Point, SimMath.Abs(Spacing), SimMath.Abs(StoppingDistance), (Value & ~QueuedFlag) % ClearArea.FullTurn);
+    /// <summary>The ground a Clear order without a Target is for: Point is its middle, Spacing and StoppingDistance are half its width and depth, and Value is its turn, or it is its <see cref="Stroke"/>.</summary>
+    public ClearArea Area => HasStroke && Stroke != null ? ClearArea.Of(Stroke)
+        : new(Point, SimMath.Abs(Spacing), SimMath.Abs(StoppingDistance), (Value & ~(QueuedFlag | StrokeFlag)) % ClearArea.FullTurn);
 
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
@@ -379,8 +389,9 @@ public sealed partial record MatchOrder(
         new(MatchOrderKind.WorkOnRoads, side, units, Placement: new BuildPlacement(near.X, near.Z));
 
     /// <summary><paramref name="units"/> clear every piece of a fill that their Side finds in <paramref name="area"/>.</summary>
-    public static MatchOrder Clear(SideId side, IReadOnlyList<EntityId> units, ClearArea area) =>
-        new(MatchOrderKind.Clear, side, units, Point: area.Center, Spacing: area.HalfWidth, StoppingDistance: area.HalfDepth, Value: ((area.Turn % ClearArea.FullTurn) + ClearArea.FullTurn) % ClearArea.FullTurn);
+    public static MatchOrder Clear(SideId side, IReadOnlyList<EntityId> units, ClearArea area) => area.Stroke != null
+        ? new(MatchOrderKind.Clear, side, units, Value: StrokeFlag) { Stroke = area.Stroke }
+        : new(MatchOrderKind.Clear, side, units, Point: area.Center, Spacing: area.HalfWidth, StoppingDistance: area.HalfDepth, Value: ((area.Turn % ClearArea.FullTurn) + ClearArea.FullTurn) % ClearArea.FullTurn);
 
     private static MatchOrder ForRoad(MatchOrderKind order, SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst, IReadOnlyList<EntityId>? units) =>
         new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:

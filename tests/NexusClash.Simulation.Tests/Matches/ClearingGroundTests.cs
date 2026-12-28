@@ -81,6 +81,59 @@ public sealed class ClearingGroundTests
         Assert.Empty(match.Piles);
     }
 
+    /// <summary>A stroke round two sides of a wood takes what the brush went over and leaves the rest, also what the rectangle round it holds. One that no brush can paint is refused.</summary>
+    [Fact]
+    public void WorkersClearWhatWasPainted()
+    {
+        Match match = NewMatch(fogOfWar: true);
+        EntityId[] wood = Wood(match, columns: 6, rows: 6, new Vector3(-7.5f, 0f, -3.5f));
+        EntityId[] workers = [.. Enumerable.Range(0, 3).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-9f + (2f * i), 0f, -8f)))];
+        ClearStroke stroke = new(8, [.. new Vector3[] { new(-7.5f, 0f, -3.5f), new(-7.5f, 0f, 11.5f), new(4.5f, 0f, 11.5f) }.Select(ClearStroke.Corner.At)]);
+        EntityId[] meant = [.. wood.Where((_, i) => i % 6 == 0 || (i >= 30 && i % 6 < 5))];
+        TestMatches.RunTicks(match, 1);
+
+        Assert.All(new[] { stroke with { Radius = 1 }, stroke with { Radius = 100_000 }, stroke with { Corners = [] }, stroke with { Corners = [new(int.MaxValue, 0)] } },
+            bad => Assert.Equal(OrderRejection.InvalidOrder, Clear(match, ClearArea.Of(bad), workers).Rejection));
+        Assert.True(Clear(match, ClearArea.Of(stroke), workers).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => workers.All(match.IsUnitIdle), meant.Length * SecondsEach));
+
+        Assert.Equal(meant, wood.Where(id => match.GetDeposit(id).IsDepleted));
+    }
+
+    /// <summary>What is ordered shows to the whole Team and nobody else, whichever Workers do it, until the last of them is done with it or told something else.</summary>
+    [Fact]
+    public void TheTeamSeesWhatIsToBeClearedUntilTheOrderEnds()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.TwoVsTwo, definitions: NewMatch().Definitions);
+        EntityId first = match.AddFill(_grove.Id, new Vector3(-6.5f, 0f, 0.5f), FillDensity.Dense);
+        EntityId second = match.AddFill(_grove.Id, new Vector3(0.5f, 0f, 0.5f), FillDensity.Dense);
+        SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan).First(side => side != SideId.Cyan);
+        SideId enemy = MatchFormats.EnemiesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[0];
+        EntityId[] workers = [.. Enumerable.Range(0, 2).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-6f + i, 0f, -3f)))];
+        match.SpawnUnit(enemy, TestMatches.Worker, new Vector3(-3f, 0f, -4f));
+        TestMatches.RunTicks(match, 1);
+        var painted = ClearArea.Of(new ClearStroke(8, [ClearStroke.Corner.At(new Vector3(0.5f, 0f, 0.5f))]));
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.Clear, workers, first).Succeeded);
+        var next = MatchOrder.Clear(SideId.Cyan, workers, painted);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, next with { Value = next.Value | MatchOrder.QueuedFlag }).Succeeded);
+        Assert.Equal([first, second], Marked(SideId.Cyan));
+        Assert.Equal([first, second], Marked(ally));
+        Assert.Empty(Marked(enemy));
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(first).IsDepleted, SecondsEach + 5f));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 2);
+        Assert.Equal([second], Marked(SideId.Cyan));
+        Assert.True(TestOrders.Move(match, workers, new Vector3(-6f, 0f, -10f)).Succeeded);
+        Assert.Empty(Marked(SideId.Cyan));
+
+        EntityId[] Marked(SideId side)
+        {
+            MatchView view = AtGuest(match, side);
+            return [.. view.Deposits.Where(piece => !piece.IsDepleted && view.ClearOrders.Any(order => order.IsFor(piece))).Select(piece => piece.Id)];
+        }
+    }
+
     /// <summary>It keeps its first load, and one whose hands are full of something else keeps that.</summary>
     [Theory]
     [InlineData(0f)]
@@ -209,9 +262,7 @@ public sealed class ClearingGroundTests
         ClearArea all = new(new Vector3(-2.5f, 0f, 0.5f), 10f, 3f, 0);
 
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
-        SnapshotOutbox host = new();
-        host.Begin([Guest]);
-        MatchView guest = new SnapshotInbox().Read(host.Next(Guest, view, [])).View;
+        MatchView guest = AtGuest(match, SideId.Cyan);
         Assert.All([view, guest], seen => Assert.Equal(near, Assert.Single(ClearingPreview.ForArea(seen, match.Definitions, match.Settings, all).Pieces).Id));
 
         Assert.Equal(OrderRejection.NothingToClear, TestOrders.For(match, MatchOrderKind.Clear, [worker], hidden).Rejection);
@@ -219,6 +270,8 @@ public sealed class ClearingGroundTests
         Assert.Equal(OrderRejection.NothingToClear, Clear(match, all with { Center = new Vector3(4.5f, 0f, 10f), HalfWidth = 3f }, worker).Rejection);
 
         Assert.True(Clear(match, all, worker).Succeeded);
+        guest = AtGuest(match, SideId.Cyan);
+        Assert.Equal(near, Assert.Single(guest.Deposits, piece => Assert.Single(guest.ClearOrders).IsFor(piece)).Id);
         Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(near).IsDepleted, SecondsEach + 10f));
         match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(4.5f, 0f, -3f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(hidden).IsDepleted, SecondsEach + 15f));
@@ -253,6 +306,14 @@ public sealed class ClearingGroundTests
         }
 
         Assert.Equal(3, wood.Count(id => match.GetDeposit(id).IsDepleted));
+    }
+
+    /// <summary>The view of <paramref name="side"/> as a LAN Guest gets it.</summary>
+    private static MatchView AtGuest(Match match, SideId side)
+    {
+        SnapshotOutbox host = new();
+        host.Begin([Guest]);
+        return new SnapshotInbox().Read(host.Next(Guest, Observer.Observe(match, Viewer.Of(side)), [])).View;
     }
 
     private static EntityId[] Wood(Match match, int columns, int rows, Vector3 corner) =>
