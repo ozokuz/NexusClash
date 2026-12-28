@@ -19,7 +19,7 @@ internal sealed class WayCutter
     /// <summary>How long it leaves a way alone that nobody could start on, in ticks.</summary>
     private const int RestTicks = 10 * TickRate.TicksPerSecond;
 
-    private int _version = -1;
+    private object? _version;
     private WayToCut? _way;
     private long _restsUntil;
 

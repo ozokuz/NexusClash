@@ -604,3 +604,6 @@ Measured on 28 December 2026 on titan with simulation version 163, as above: fou
 | `woods_bots_long` | 0.19 → 0.18 | 0.70 → 0.67 | 2.9 → 3.2 |
 
 Three Bots in Long Combined so take 0.13 of their 0.15. A Bot looks at the trees it knows every 6 s, and works out its ways and the places for Stations only when one has fallen or come back. That takes 1 to 2 ms, in one tick.
+
+The slowest ticks of `woods_bots_economy` had grown from 11 to 36 ms: a stake between trees can't be walked round, so the match looked whether every way between the HQs stays open, with six searches over the whole Map.
+It now looks once, which parts of the ground are left. The answers are the same, and the slowest tick takes 13 ms.

@@ -371,15 +371,21 @@ internal sealed class WalkingGround
 
     private bool KeepsEveryWay(List<int> closed, IReadOnlyList<NavFootprint> hqs)
     {
+        List<HashSet<int>> after = PartsRound(hqs);
+        if (after.TrueForAll(parts => parts.Overlaps(after[0])) && after.TrueForAll(parts => parts.Count == 1))
+        {
+            // One look is enough while everybody is on the same ground.
+            return true;
+        }
+
+        SetCovered(closed, false);
+        List<HashSet<int>> before = PartsRound(hqs);
+        SetCovered(closed, true);
         for (int i = 0; i < hqs.Count - 1; i++)
         {
-            int[] after = DistancesFrom([hqs[i]]);
-            SetCovered(closed, false);
-            int[] before = DistancesFrom([hqs[i]]);
-            SetCovered(closed, true);
             for (int j = i + 1; j < hqs.Count; j++)
             {
-                if (IsReached(before, hqs[j]) && !IsReached(after, hqs[j]))
+                if (before[i].Overlaps(before[j]) && !after[i].Overlaps(after[j]))
                 {
                     return false;
                 }
@@ -387,6 +393,13 @@ internal sealed class WalkingGround
         }
 
         return true;
+    }
+
+    /// <summary>For each of <paramref name="places"/> the parts of the ground one can stand on beside it, by the numbers of <see cref="PartsOfGround"/>.</summary>
+    private List<HashSet<int>> PartsRound(IReadOnlyList<NavFootprint> places)
+    {
+        int[] parts = PartsOfGround().Parts;
+        return [.. places.Select(place => EdgeCorners(CellsOf(place)).Select(corner => parts[corner]).Where(part => part != 0).ToHashSet())];
     }
 
     private bool IsReached(int[] distances, NavFootprint hq)

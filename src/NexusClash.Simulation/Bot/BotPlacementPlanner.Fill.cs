@@ -15,7 +15,7 @@ internal sealed partial class BotPlacementPlanner
     private const int FillSitesTried = 12;
 
     /// <summary>The places worked out last for each kind of Station, while the ground is what it was then.</summary>
-    private readonly Dictionary<(DefinitionId Station, bool MayClear), (int Version, List<StationSite> Sites)> _fillSites = [];
+    private readonly Dictionary<(DefinitionId Station, bool MayClear), (object Version, List<StationSite> Sites)> _fillSites = [];
 
     /// <summary>Where scouts were sent to find a wood.</summary>
     private readonly HashSet<Vector3> _lookedAt = [];
@@ -64,7 +64,7 @@ internal sealed partial class BotPlacementPlanner
     private List<StationSite> SitesAtFill(BotWorld w, DefinitionId station, bool mayClear)
     {
         BotFillGround ground = w.Fill!;
-        if (!_fillSites.TryGetValue((station, mayClear), out (int Version, List<StationSite> Sites) known) || known.Version != ground.Version)
+        if (!_fillSites.TryGetValue((station, mayClear), out (object Version, List<StationSite> Sites) known) || known.Version != ground.Version)
         {
             known = (ground.Version, StationSites.Find(
                 w.Match, ground, w.RequiredHq, w.Match.Definitions.GetBuilding(station), w.Roster.WorkerInteractionReach, mayClear, isTaken: null, float.PositiveInfinity, FillSitesTried));

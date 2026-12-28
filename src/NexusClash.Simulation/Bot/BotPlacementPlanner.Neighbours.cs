@@ -18,8 +18,8 @@ internal sealed partial class BotPlacementPlanner
     private readonly HashSet<(DefinitionId Building, BuildPlacement Cells)> _closing = new();
     private readonly List<EntityId> _closingBuildings = [];
 
-    /// <summary>What the Side knew of the fill then (<see cref="BotFillGround.Version"/>); 0 without one.</summary>
-    private int _closingFill;
+    /// <summary>What the Side knew of the fill then (<see cref="BotFillGround.Version"/>); null without one.</summary>
+    private object? _closingFill;
 
     /// <summary>The ground around the buildings as they stand, and those buildings and Deposits; made again once they change.</summary>
     private GroundDistanceField? _openGround;
@@ -148,13 +148,13 @@ internal sealed partial class BotPlacementPlanner
         DepositState[] deposits = [.. w.Match.Deposits.Where(deposit => deposit.Fill == null && !deposit.IsDepleted)];
         BotFillGround? fill = w.Fill;
         EntityId[] standing = [.. known.Select(building => building.Id), .. deposits.Select(deposit => deposit.Id)];
-        if (_openGround != null && _closingFill == (fill?.Version ?? 0) && _closingBuildings.SequenceEqual(standing))
+        if (_openGround != null && _closingFill == fill?.Version && _closingBuildings.SequenceEqual(standing))
         {
             return;
         }
 
         _closing.Clear();
-        _closingFill = fill?.Version ?? 0;
+        _closingFill = fill?.Version;
         _closingBuildings.Clear();
         _closingBuildings.AddRange(standing);
         _openGround = null;

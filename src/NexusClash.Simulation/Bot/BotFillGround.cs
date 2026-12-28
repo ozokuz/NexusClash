@@ -35,7 +35,7 @@ internal sealed class BotFillGround
     private GroundDistanceField? _cut;
     private bool _hasInReach;
     private long _lookedAt = long.MinValue;
-    private int _seen;
+    private int? _seen;
 
     private const int Built = -1;
 
@@ -47,8 +47,8 @@ internal sealed class BotFillGround
         _cover = new int[terrain.CellCount];
     }
 
-    /// <summary>Another number whenever something has changed since.</summary>
-    public int Version { get; private set; }
+    /// <summary>Another object whenever something has changed since, and for each HQ and each match one of its own.</summary>
+    public object Version { get; private set; } = new();
 
     /// <summary>The ways that are open.</summary>
     public GroundDistanceField Open => _open ??= GroundDistanceField.Around(_terrain, Ground(_hq.Position, _hq.Footprint), ClearCorners(tolls: null, out _));
@@ -118,13 +118,13 @@ internal sealed class BotFillGround
             }
         }
 
-        if (now == _seen && Version > 0)
+        if (now == _seen)
         {
             return;
         }
 
         _seen = now;
-        Version++;
+        Version = new object();
         (_open, _cut, _hasInReach) = (null, null, false);
         Array.Clear(_cover);
         for (int i = 0; i < _standing.Count; i++)
