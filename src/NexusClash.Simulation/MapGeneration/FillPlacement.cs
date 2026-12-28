@@ -117,14 +117,16 @@ internal static class FillPlacement
             }
 
             return MapFairness.WithinShare([.. measured.InReach], layout.FirstWoodTolerance) && MapFairness.WithinShare([.. measured.Room], draft.Rules.BuildableAreaTolerance) && plot.IsJoined()
-                && measured.FirstPiece.Max() - measured.FirstPiece.Min() <= draft.Rules.NearestGoodTolerance ? plot.Finish(draft.Settings.FillDensity) : null;
+                && AreAsNear(measured.FirstPiece) && AreAsNear(measured.NearestPiece) ? plot.Finish(draft.Settings.FillDensity) : null;
         }
 
         return null;
+
+        bool AreAsNear(float[] metres) => metres.Max() - metres.Min() <= draft.Rules.NearestGoodTolerance;
     }
 
-    /// <summary>What has to be about the same for every HQ, in Seat order: the cells to build on near it, the metres to the first piece, and how many pieces the best first Resource Station has in reach.</summary>
-    private sealed record Measures(float[] Room, float[] FirstPiece, float[] InReach, GroundDistanceField[] Walks)
+    /// <summary>What has to be about the same for every HQ, in Seat order: the cells to build on near it, the metres to the first piece, on foot and in a straight line, and how many pieces the best first Resource Station has in reach.</summary>
+    private sealed record Measures(float[] Room, float[] FirstPiece, float[] NearestPiece, float[] InReach, GroundDistanceField[] Walks)
     {
         public static Measures Of(MapDraft draft, FillPlot plot)
         {
@@ -132,7 +134,7 @@ internal static class FillPlacement
             GroundRect[] pieces = [.. plot.Footprints()];
             int[] fromPiece = ChamferDistance.From(terrain.CellsX, terrain.CellsZ, plot.IsPlanted, borderIsSource: false);
             int sides = draft.Sides.Count;
-            Measures measured = new(new float[sides], new float[sides], new float[sides], new GroundDistanceField[sides]);
+            Measures measured = new(new float[sides], new float[sides], new float[sides], new float[sides], new GroundDistanceField[sides]);
             for (int i = 0; i < sides; i++)
             {
                 SideId side = draft.Sides[i];
@@ -140,6 +142,7 @@ internal static class FillPlacement
                 measured.Walks[i] = walk;
                 measured.Room[i] = MapFairness.CountBuildableCells(draft, side, walk, cell => fromPiece[cell] > GroundDistanceField.StraightCost);
                 measured.FirstPiece[i] = plot.WayToFirstPiece(draft.HqPosition(side), walk);
+                measured.NearestPiece[i] = plot.DistanceToFirstPiece(draft.HqPosition(side));
                 measured.InReach[i] = plot.MostInReach(draft.HqPosition(side), walk);
             }
 

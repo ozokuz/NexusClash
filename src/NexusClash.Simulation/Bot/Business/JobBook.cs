@@ -135,7 +135,6 @@ internal static class JobBook
             return null;
         }
 
-        float range = world.Match.Definitions.Rules.ResourceStationDepositRange;
         int deposits = 0;
         double way = 0d;
         double steady = 0d;
@@ -143,7 +142,7 @@ internal static class JobBook
         foreach (DepositState deposit in world.Match.Deposits)
         {
             // The distance first: a search asks this of many places, and hardly any Deposit is near one.
-            if (BotWorld.HorizontalSqrDistance(deposit.Position, position) > range * range
+            if (!world.Match.IsInStationReach(position, deposit)
                 || !deposit.IsForStations || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit))
             {
                 continue;

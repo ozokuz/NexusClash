@@ -15,14 +15,13 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Read-only queries the Bot's directors share.</summary>
 internal sealed partial class BotWorld
 {
-    /// <summary>Live Deposits a Station for <paramref name="good"/> gathers at within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
-    public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
+    /// <summary>Live Deposits a Station for <paramref name="good"/> gathers at from <paramref name="center"/>.</summary>
+    public int CountDepositsInRange(Vector3 center, DefinitionId good)
     {
-        float rangeSqr = range * range;
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit))
             {
                 count++;
             }
@@ -33,10 +32,9 @@ internal sealed partial class BotWorld
 
     public bool HasActiveOrBuildingStationServingDeposits(DefinitionId good)
     {
-        float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsAlive && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good, range) > 0)
+            if (b.IsAlive && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good) > 0)
             {
                 return true;
             }
@@ -48,10 +46,9 @@ internal sealed partial class BotWorld
 
     public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId good)
     {
-        float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsOperational && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good, range) > 0)
+            if (b.IsOperational && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good) > 0)
             {
                 return b;
             }

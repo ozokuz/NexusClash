@@ -71,6 +71,7 @@ Medium = SubResource("medium")
 Dense = SubResource("dense")
 SecondsToRemove = 24.0
 IsGathered = true
+StationReach = 18.0
 ReplacesClusters = true
 Returns = 1
 Covers = Array[Resource]([SubResource("lee")])

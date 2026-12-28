@@ -36,6 +36,23 @@ public sealed class ExpeditionTests
         Assert.Null(match.FindGoodsError());
     }
 
+    /// <summary>In a wood something is felled all the time, and nobody has to go far for it.</summary>
+    [Fact]
+    public void AUsedUpPieceOfAFillIsNotStrange()
+    {
+        FillRecord wood = new() { Id = new("wood"), Good = ShippedGoods.Wood, FootprintCells = 3, Light = new(30, 30), Medium = new(45, 30), Dense = new(60, 30), SecondsToRemove = 24f };
+        Match match = TestColonies.BeginWith(whole =>
+        {
+            MatchDefinitions learning = With(whole, Three());
+            return learning.With(environments: [.. learning.Environments.Select(world => world with { Fills = [wood], Modes = [.. world.Modes.Select(mode => mode with { Fills = [wood] })] })]);
+        });
+
+        match.ExtractFromDeposit(match.AddFill(wood.Id, new Vector3(-8f, 0f, 12f), FillDensity.Dense), 30);
+
+        Assert.DoesNotContain(match.StrangePlaces, place => place.Kind == StrangePlaceKind.EmptyDeposit);
+        UseUpDeposit(match, new Vector3(-8f, 0f, 20f));
+    }
+
     [Fact]
     public void ItsCrewCarriesItOnWithTheSamplesAndGoesOnWithItsWork()
     {

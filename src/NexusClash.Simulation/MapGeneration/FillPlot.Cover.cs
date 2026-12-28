@@ -49,7 +49,7 @@ internal sealed partial class FillPlot
     private double[] LieWithFirstWoods(float[] clearings, float[] leanings)
     {
         double[] lie = [.. _lie];
-        float near = _draft.Rules.StarterClusterMaxDistance + (_draft.Rules.StationReach * 0.5f);
+        float near = _draft.Rules.StarterClusterMaxDistance + (StationReach * 0.5f);
         for (int side = 0; side < _draft.Sides.Count; side++)
         {
             GroundDistanceField walk = _draft.FieldFor(_draft.Sides[side]);

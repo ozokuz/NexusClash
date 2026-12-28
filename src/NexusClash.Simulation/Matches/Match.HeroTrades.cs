@@ -145,7 +145,7 @@ public sealed partial class Match
     private bool IsAt(BuildingState building, DepositState deposit, System.Numerics.Vector2 half) =>
         (building.IsSolid && PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint))
         || (Definitions.GetBuilding(building.Definition).GathersAt(deposit.Good)
-            && Movement.UnitMover.FlatDistance(building.Position, deposit.Position) <= Definitions.Rules.ResourceStationDepositRange);
+            && Movement.UnitMover.FlatDistance(building.Position, deposit.Position) <= Definitions.Rules.StationReachTo(deposit.Fill));
 
     /// <summary>What each piece costs that is flown home from <paramref name="deposit"/>: its Freight, as if a building stood there.</summary>
     private Credits FreightFrom(SideId side, DepositState deposit) =>

@@ -154,7 +154,7 @@ public sealed partial class Match
 
             int wanted = SimMath.Min(times, capacity - job.CargoAmount);
             int extracted = good == deposit.Good && !wasEmpty ? Extract(deposit, wanted) : wanted;
-            NoteDeed(worker.Side, DeedKind.EmptyDeposit, deposit.IsDepleted && !wasEmpty ? 1 : 0, good: deposit.Good);
+            NoteDeed(worker.Side, DeedKind.EmptyDeposit, deposit is { IsDepleted: true, PlaceGood: not null } && !wasEmpty ? 1 : 0, good: deposit.Good);
 
             // One that gives less than was asked for takes only that share of the work, so a Bigger Station gets all a Steady Deposit gives.
             job.GatherUnitTimer -= extracted < wanted ? secondsPerUnit * extracted / wanted : secondsPerUnit;
@@ -185,13 +185,13 @@ public sealed partial class Match
 
         if (deposit.IsDepleted && !wasEmpty)
         {
-            if (job.CargoAmount > 0)
-            {
-                StartMovingToStation(worker);
-            }
-            else
+            if (job.CargoAmount <= 0)
             {
                 MoveToNextDepositOrIdle(worker);
+            }
+            else if (!TryFillUpBeside(worker, deposit))
+            {
+                StartMovingToStation(worker);
             }
         }
     }
@@ -354,7 +354,11 @@ public sealed partial class Match
             && job.CargoAmount > 0
             && job.CargoType == stationGood)
         {
-            StartMovingToStation(worker);
+            if (!_deposits.TryGet(job.Deposit, out DepositState? lost) || !lost.IsDepleted || !TryFillUpBeside(worker, lost))
+            {
+                StartMovingToStation(worker);
+            }
+
             return;
         }
 
@@ -372,9 +376,7 @@ public sealed partial class Match
 
         if (TryFindReachableDeposit(worker, _buildingsById[job.Station], out EntityId deposit, out Vector3 point, out Vector3[]? path))
         {
-            job.Deposit = deposit;
-            job.Phase = GatheringPhase.MovingToDeposit;
-            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
+            GoToDeposit(worker, deposit, point, path);
         }
         else
         {

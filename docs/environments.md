@@ -133,6 +133,7 @@ It is for developers, off by default, and in no menu. A game started with it cal
    | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 30 % with 40, 45 % with 30, 60 % with 30 | 25 % with 5, 32 % with 4, 40 % with 3 |
    | **SecondsToRemove** | How long one Worker takes for a whole piece, however much is in it | 24 | 45 |
    | **IsGathered** | True when Stations send Workers to it | yes | no |
+   | **StationReach** | How far from their Station Workers go to it, in metres. 0 is as far as to any other Deposit (12). A piece holds little, so a Station needs more of them in reach | 18 | |
    | **ReplacesClusters** | True when it takes the place of the Clusters of its **Good**. The generator lays none, and Match setup hides their setting | yes | no |
    | **Returns** | `Never`, or `GrowsBack` in a Match mode whose Deposits grow | GrowsBack | Never |
    | **Covers** | The cover each piece gives | lee, 4 m | |
@@ -145,6 +146,8 @@ It is for developers, off by default, and in no menu. A game started with it cal
 **Height** is in the fill because Lightning and fire need to know how high a piece stands, and a Good has only one height for all its Deposits. Rocks that give Ore and trees that give Wood would otherwise be struck, or spared, by the numbers of the Clusters.
 
 A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or `DepositView.Fill` for what a player knows. A rule that looks for a Deposit as a *place*, to build on, to stand beside or for a Map event, asks `PlaceGood`, which a piece of a fill doesn't have. Use the **Footprint** of the Deposit at hand, never one size for all.
+
+Workers of a Station take a fill back ring by ring around the Station, whichever pieces can be reached, and leave no tunnel (`Match.DepositChoice.cs`). When one is used up before a Worker's load is full, it goes on at the next. A used-up piece is no strange place and counts for no deed. While a player places a Station, the hint says how much of its Good is in reach, as far as the Team knows (`StationSupply`).
 
 The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
 

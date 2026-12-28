@@ -57,9 +57,7 @@ public sealed partial class Match
 
         ClearOrders(worker);
         job.Station = station;
-        job.Deposit = deposit;
-        job.Phase = GatheringPhase.MovingToDeposit;
-        worker.Mover.TryMoveToValidated(this, depositPoint, depositPath, Definitions.Rules.WorkerStopDistance);
+        GoToDeposit(worker, deposit, depositPoint, depositPath);
         return WorkerOrderRejection.None;
     }
 
@@ -372,64 +370,6 @@ public sealed partial class Match
         path = null;
         inReach = IsWithinReach(worker, ClosestEdgePoint(station.Position, station.Footprint, point), reach);
         return inReach || TryFindInteractionPoint(worker, station.Position, station.Footprint, reach, out point, out path);
-    }
-
-    /// <summary>The nearest reachable Deposit the Station gathers at within its range.</summary>
-    private bool TryFindReachableDeposit(
-        UnitState worker,
-        BuildingState station,
-        out EntityId chosen,
-        out Vector3 point,
-        out Vector3[]? path)
-    {
-        chosen = EntityId.None;
-        point = Vector3.Zero;
-        path = null;
-        BuildingRecord record = Definitions.GetBuilding(station.Definition);
-        float maxRange = Definitions.Rules.ResourceStationDepositRange;
-        float maxRangeSquared = maxRange * maxRange;
-        Vector3 stationPosition = station.Position;
-        Vector3 unitPosition = worker.Position;
-
-        List<DepositState> candidates = new();
-        foreach (DepositState deposit in _deposits.Near(stationPosition, maxRange))
-        {
-            if (deposit.IsLeftAlone || !IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
-            {
-                continue;
-            }
-
-            float dx = deposit.Position.X - stationPosition.X;
-            float dz = deposit.Position.Z - stationPosition.Z;
-            if (dx * dx + dz * dz <= maxRangeSquared)
-            {
-                candidates.Add(deposit);
-            }
-        }
-
-        // A stable sort, so equally near Deposits keep entity-id order. Empty ones come last, for those who can go on there.
-        candidates.Sort((a, b) =>
-        {
-            if (a.IsDepleted != b.IsDepleted)
-            {
-                return a.IsDepleted ? 1 : -1;
-            }
-
-            int byDistance = SimMath.LengthSquared(a.Position - unitPosition).CompareTo(SimMath.LengthSquared(b.Position - unitPosition));
-            return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
-        });
-
-        float reach = InteractionReachOf(worker);
-        foreach (DepositState candidate in candidates)
-        {
-            if (TryFindInteractionPoint(worker, candidate.Position, candidate.Footprint, reach, out point, out path))
-            {
-                chosen = candidate.Id;
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>The Station's still standing: finished and not removed; one being Deconstructed or broken still stands until it is gone.</summary>

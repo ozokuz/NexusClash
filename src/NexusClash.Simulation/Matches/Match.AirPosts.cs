@@ -83,7 +83,7 @@ public sealed partial class Match
     private BuildPlacement? PlaceOfOpeningPost(SideId side, BuildingRecord post, BuildingState hq)
     {
         float reach = AirReachOf(hq, side);
-        List<DepositState> outside = [.. _deposits.Where(deposit => DistanceToEdge(hq, deposit.Position) > reach)];
+        List<DepositState> outside = [.. _deposits.Where(deposit => deposit.PlaceGood != null && DistanceToEdge(hq, deposit.Position) > reach)];
         outside.Sort((a, b) => DistanceToEdge(hq, a.Position) is float one && DistanceToEdge(hq, b.Position) is float other && one != other ? one.CompareTo(other) : a.Id.CompareTo(b.Id));
         foreach (DepositState deposit in outside)
         {

@@ -29,6 +29,9 @@ public sealed record FillRecord
     /// <summary>True when Stations send Workers to it. Else nobody takes from it unless told to.</summary>
     public bool IsGathered { get; init; }
 
+    /// <summary>How far from their Station, in metres, Workers go to it; 0 for as far as to any other Deposit (<see cref="MatchRulesRecord.ResourceStationDepositRange"/>).</summary>
+    public float StationReach { get; init; }
+
     /// <summary>True when Maps with it have no Clusters of its <see cref="Good"/>, however many the Map settings ask for.</summary>
     public bool ReplacesClusters { get; init; }
 

@@ -91,7 +91,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (FillRecord fill in fills)
         {
-            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f }
+            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f }
                 && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 });
             if (!named.Add(fill.Id) || !makesSense)
             {

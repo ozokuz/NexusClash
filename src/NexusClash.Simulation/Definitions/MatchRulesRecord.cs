@@ -78,6 +78,7 @@ public sealed record MatchRulesRecord
     /// <summary>The avoidance radius of a Unit with no radius of its own, in metres.</summary>
     public float FallbackUnitRadius { get; init; }
 
+    /// <summary>How far from their Station, in metres, Workers go to a Deposit. A fill may have a reach of its own, so ask <see cref="StationReachTo"/>.</summary>
     public float ResourceStationDepositRange { get; init; }
     public float ConstructionSiteSightRange { get; init; }
     public float ConstructionMaxSpeedMultiplier { get; init; }
@@ -186,4 +187,24 @@ public sealed record MatchRulesRecord
 
     /// <summary>An evacuated building takes Units in again once its HP is above this share of its full HP.</summary>
     public float ReopenAboveHpShare { get; init; }
+
+    /// <summary>How far from their Station, in metres, Workers go to a Deposit that is a piece of <paramref name="fill"/>, or of none.</summary>
+    public float StationReachTo(FillRecord? fill) => fill is { StationReach: > 0f } ? fill.StationReach : ResourceStationDepositRange;
+
+    /// <summary>The furthest that Workers of <paramref name="station"/> go in <paramref name="environment"/>, whatever they gather at.</summary>
+    public float StationReachOf(BuildingRecord station, EnvironmentRecord environment)
+    {
+        System.ArgumentNullException.ThrowIfNull(station);
+        System.ArgumentNullException.ThrowIfNull(environment);
+        float reach = ResourceStationDepositRange;
+        foreach (FillRecord fill in environment.Fills)
+        {
+            if (fill.IsGathered && station.GathersAt(fill.Good))
+            {
+                reach = SimMath.Max(reach, StationReachTo(fill));
+            }
+        }
+
+        return reach;
+    }
 }

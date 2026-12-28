@@ -339,6 +339,9 @@ internal sealed partial class FillPlot
         return least;
     }
 
+    /// <summary>How far the nearest piece is from an HQ at <paramref name="hq"/> in a straight line, in metres.</summary>
+    public float DistanceToFirstPiece(Vector3 hq) => _pieces.Select(piece => FlatDistance(MiddleOf(piece), hq)).DefaultIfEmpty(float.PositiveInfinity).Min();
+
     /// <summary>How many pieces the best site for a Resource Station has in its reach, no further from an HQ at <paramref name="hq"/> than its Starter Clusters may be.</summary>
     public int MostInReach(Vector3 hq, GroundDistanceField walk)
     {
@@ -371,9 +374,12 @@ internal sealed partial class FillPlot
         _pieces.Sort();
     }
 
-    private bool IsNearHq(Vector3 piece, Vector3 hq) => FlatDistance(piece, hq) <= _draft.Rules.StarterClusterMaxDistance + _draft.Rules.StationReach;
+    /// <summary>How far from their Station Workers go to a piece.</summary>
+    private float StationReach => Fill.StationReach > 0f ? Fill.StationReach : _draft.Rules.StationReach;
 
-    private bool IsInReach(Vector3 piece, Vector3 site) => FlatDistance(piece, site) <= _draft.Rules.StationReach;
+    private bool IsNearHq(Vector3 piece, Vector3 hq) => FlatDistance(piece, hq) <= _draft.Rules.StarterClusterMaxDistance + StationReach;
+
+    private bool IsInReach(Vector3 piece, Vector3 site) => FlatDistance(piece, site) <= StationReach;
 
     /// <summary>Where a Resource Station fits between the pieces <paramref name="near"/> an HQ and is no further from it than its Starter Clusters may be.</summary>
     private IEnumerable<Vector3> SitesNear(Vector3[] near, GroundDistanceField walk)

@@ -92,7 +92,7 @@ public sealed partial class Match
         return walk.CanReach(unit, anchor, out destination);
     }
 
-    private bool TryFindInteractionPoint(UnitState unit, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)
+    private bool TryFindInteractionPoint(UnitState unit, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path, int island = 0)
     {
         point = center;
         path = null;
@@ -114,7 +114,8 @@ public sealed partial class Match
                 Vector3 direction = Direction(preferredAngle, i);
                 Vector3 edge = ProjectRayToBoxEdge(center, halfX, halfZ, direction);
                 Vector3 candidate = new(edge.X + direction.X * standoff, edge.Y, edge.Z + direction.Z * standoff);
-                if (!unit.Mover.TryValidateDestination(this, candidate, out Vector3 sampled, out Vector3[]? found, sampleRadius))
+                if ((island != 0 && !IsOnIsland(unit, candidate, sampleRadius, island))
+                    || !unit.Mover.TryValidateDestination(this, candidate, out Vector3 sampled, out Vector3[]? found, sampleRadius))
                 {
                     continue;
                 }
@@ -132,6 +133,13 @@ public sealed partial class Match
         }
 
         return false;
+    }
+
+    /// <summary>True when the navmesh near <paramref name="point"/> belongs to its part <paramref name="island"/>, so that a path from there surely gets to it.</summary>
+    private bool IsOnIsland(UnitState unit, Vector3 point, float sampleRadius, int island)
+    {
+        ushort closed = ClosedTo(unit);
+        return TrySampleNavMesh(point with { Y = GroundHeightAt(point) }, sampleRadius, out Vector3 near, closed) && Pathfinder.IslandAt(near, closed) == island;
     }
 
     /// <summary>

@@ -71,12 +71,11 @@ internal sealed class SiteSearch
     public static SiteSearch ForStation(BusinessWorld world, OwnBase home, BuildingRecord station)
     {
         SiteSearch search = new(station);
-        float range = world.Match.Definitions.Rules.ResourceStationDepositRange;
         List<(float Way, DepositState Deposit)> free = [];
         foreach (DepositState deposit in world.Match.Deposits)
         {
             if (!deposit.IsForStations || !station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
-                || home.Buildings.Exists(other => home.RecordOf(other).StationGood == station.StationGood && BotWorld.HorizontalSqrDistance(other.Position, deposit.Position) <= range * range))
+                || home.Buildings.Exists(other => home.RecordOf(other).StationGood == station.StationGood && world.Match.IsInStationReach(other.Position, deposit)))
             {
                 continue;
             }

@@ -19,7 +19,6 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     public void DeconstructDepletedStations(BotWorld w)
     {
-        float range = w.Rules.ResourceStationDepositRange;
         _depletedStationsBuffer.Clear();
         foreach (BuildingState b in w.Buildings)
         {
@@ -28,7 +27,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (w.CountDepositsInRange(b.Position, good, range) > 0)
+            if (w.CountDepositsInRange(b.Position, good) > 0)
             {
                 continue;
             }

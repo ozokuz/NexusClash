@@ -102,7 +102,7 @@ internal sealed partial class BotPlacementPlanner
         out BuildPlacement bestSpot,
         out bool anyBlockedByFog)
     {
-        float maxStationRange = w.Rules.ResourceStationDepositRange;
+        float maxStationRange = w.Rules.StationReachTo(targetDeposit.Fill);
         Vector3 depositPos = targetDeposit.Position;
         Vector3 towardHq = w.Hq!.Position - depositPos;
         towardHq.Y = 0f;
@@ -158,7 +158,7 @@ internal sealed partial class BotPlacementPlanner
                 continue;
             }
 
-            int served = w.CountDepositsInRange(validation.Position, good, maxStationRange);
+            int served = w.CountDepositsInRange(validation.Position, good);
             if (served <= 0)
             {
                 continue;

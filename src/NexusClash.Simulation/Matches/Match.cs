@@ -236,7 +236,10 @@ public sealed partial class Match
         if (stood && deposit.IsDepleted)
         {
             _leaving.Add(deposit.Id);
-            AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
+            if (deposit.PlaceGood != null)
+            {
+                AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
+            }
         }
 
         return extracted;

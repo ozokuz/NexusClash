@@ -38,6 +38,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>True when Stations send Workers to it.</summary>
     [Export] public bool IsGathered { get; set; }
 
+    /// <summary>How far from their Station Workers go to it, in metres; 0 for as far as to any other Deposit.</summary>
+    [Export] public float StationReach { get; set; }
+
     /// <summary>True when it takes the place of the Clusters of its Good. Match setup then hides their setting.</summary>
     [Export] public bool ReplacesClusters { get; set; }
 
@@ -71,6 +74,7 @@ public sealed partial class FillDefinition : Resource
         Dense = AmountOf(Dense, nameof(Dense)),
         SecondsToRemove = SecondsToRemove,
         IsGathered = IsGathered,
+        StationReach = StationReach,
         ReplacesClusters = ReplacesClusters,
         Returns = Returns,
         Covers = CoverDefinition.ToRecords(Covers),

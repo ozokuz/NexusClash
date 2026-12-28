@@ -94,7 +94,7 @@ public sealed partial class Match
     {
         if (StrangePlaceOf(StrangePlaceKind.FarDeposit) is StrangePlaceRecord deposits)
         {
-            AddFurthest(deposits, _deposits.Select(deposit => deposit.Position));
+            AddFurthest(deposits, _deposits.Where(deposit => deposit.PlaceGood != null).Select(deposit => deposit.Position));
         }
 
         if (StrangePlaceOf(StrangePlaceKind.HighGround) is StrangePlaceRecord heights && Map?.Terrain is MapTerrain { MaxLevel: > 0 } terrain)
