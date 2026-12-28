@@ -65,9 +65,12 @@ def own_folders() -> dict[str, str]:
 def main() -> None:
     args = parse_args()
     godot_bin = find_godot()
-    if not ensure_imported(ROOT):
-        raise SystemExit("The Godot import failed; see the output above.")
     project = ROOT / GAME_PROJECT
+    if args.quick:
+        if not (project / ".godot/mono/temp/bin/Debug/NexusClash.Game.dll").exists():
+            raise SystemExit("Nothing is built here: run `uv run tools/setup_worktree.py` first.")
+    elif not ensure_imported(ROOT):
+        raise SystemExit("The Godot import failed; see the output above.")
     if not (args.no_build or args.quick):
         build = ["dotnet", "build", str(project / "NexusClash.Game.csproj"), "-v", "q"]
         subprocess.run([*build, "-p:Optimize=true"], check=True)
@@ -82,30 +85,35 @@ def main() -> None:
     )
     deadline = time.monotonic() + QUICK_LIMIT if args.quick else None
     for world, size_of_map, fill in chosen:
-        subprocess.run(
-            [
-                str(godot_bin),
-                "--path",
-                str(project),
-                "--windowed",
-                "--resolution",
-                args.size,
-                "--disable-vsync",
-                "--audio-driver",
-                "Dummy",
-                "res://Tools/fill_drawing.tscn",
-                "--",
-                f"--world={world}",
-                f"--map={size_of_map}",
-                f"--fill={fill}",
-                f"--quality={args.quality}",
-                f"--size={args.size}",
-                f"--seconds={3 if args.quick else 8}",
-            ],
-            env={**os.environ, **folders},
-            check=True,
-            timeout=max(1.0, deadline - time.monotonic()) if deadline else None,
-        )
+        try:
+            subprocess.run(
+                [
+                    str(godot_bin),
+                    "--path",
+                    str(project),
+                    "--windowed",
+                    "--resolution",
+                    args.size,
+                    "--disable-vsync",
+                    "--audio-driver",
+                    "Dummy",
+                    "res://Tools/fill_drawing.tscn",
+                    "--",
+                    f"--world={world}",
+                    f"--map={size_of_map}",
+                    f"--fill={fill}",
+                    f"--quality={args.quality}",
+                    f"--size={args.size}",
+                    f"--seconds={3 if args.quick else 8}",
+                ],
+                env={**os.environ, **folders},
+                check=True,
+                timeout=max(1.0, deadline - time.monotonic()) if deadline else None,
+            )
+        except subprocess.TimeoutExpired:
+            raise SystemExit(f"Gave up: it took more than {QUICK_LIMIT:.0f} s in all.") from None
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(f"The game ended with exit code {error.returncode}.") from None
 
 
 if __name__ == "__main__":
