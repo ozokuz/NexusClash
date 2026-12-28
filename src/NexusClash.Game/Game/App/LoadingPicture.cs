@@ -4,17 +4,15 @@ namespace NexusClash.App;
 
 /// <summary>
 /// What the player sees while a match is built, which holds up the main thread for seconds. It is drawn at once, before the scene changes, and goes when the new scene has been drawn under it.
+/// Authored in loading_picture.tscn, on a layer over the HUD, the screens and the tooltips.
 /// </summary>
-public sealed partial class LoadingPicture : Node2D
+public sealed partial class LoadingPicture : Control
 {
+    private const string ScenePath = "res://Game/App/loading_picture.tscn";
     private const string LayerName = "LoadingPicture";
-    private const string Text = "Preparing the Map…";
-    private const int FontSize = 28;
+    private const string ThemeType = "LoadingPicture";
 
-    /// <summary>The layer over the HUD, the screens and the tooltips.</summary>
-    private const int AboveAll = 1000;
-    private static readonly Color _ground = new(0.055f, 0.065f, 0.075f);
-    private static readonly Color _ink = new(0.86f, 0.88f, 0.86f);
+    [Export] private string _text = string.Empty;
 
     private int _framesWithScene;
 
@@ -25,14 +23,12 @@ public sealed partial class LoadingPicture : Node2D
             return;
         }
 
-        CanvasLayer layer = new() { Name = LayerName, Layer = AboveAll };
-        LoadingPicture picture = new() { Name = "Picture" };
-        layer.AddChild(picture);
+        CanvasLayer layer = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<CanvasLayer>();
         tree.Root.AddChild(layer);
-        picture.Paint();
+        layer.GetChild<LoadingPicture>(0).Paint();
 
         // Godot would put the layer over the others only at the end of the frame.
-        RenderingServer.ViewportSetCanvasStacking(tree.Root.GetViewportRid(), layer.GetCanvas(), AboveAll, 0);
+        RenderingServer.ViewportSetCanvasStacking(tree.Root.GetViewportRid(), layer.GetCanvas(), layer.Layer, 0);
         RenderingServer.ForceDraw();
     }
 
@@ -51,8 +47,8 @@ public sealed partial class LoadingPicture : Node2D
     private void Paint()
     {
         Vector2 size = GetViewport().GetVisibleRect().Size;
-        Font font = ThemeDB.GetProjectTheme()?.DefaultFont ?? ThemeDB.FallbackFont;
-        RenderingServer.CanvasItemAddRect(GetCanvasItem(), new Rect2(Vector2.Zero, size), _ground);
-        font.DrawString(GetCanvasItem(), new Vector2(0f, size.Y * 0.5f), Text, HorizontalAlignment.Center, size.X, FontSize, _ink);
+        RenderingServer.CanvasItemAddRect(GetCanvasItem(), new Rect2(Vector2.Zero, size), GetThemeColor("ground", ThemeType));
+        GetThemeFont("font", ThemeType).DrawString(
+            GetCanvasItem(), new Vector2(0f, size.Y * 0.5f), _text, HorizontalAlignment.Center, size.X, GetThemeFontSize("font_size", ThemeType), GetThemeColor("font_color", ThemeType));
     }
 }
