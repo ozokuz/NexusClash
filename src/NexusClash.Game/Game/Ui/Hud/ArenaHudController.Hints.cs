@@ -1,7 +1,10 @@
 using Godot;
+using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Ui.Hud.Hints;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Rivals;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud;
 
@@ -32,8 +35,24 @@ public sealed partial class ArenaHudController
         }
 
         _panels.LayoutChanged += PlaceHints;
+        _hints.Changed += () => _panels.PointAt(_hints.About);
+        _hints.PanelAsked += OpenFromHint;
+        // Not in the _Ready of the hints, which are a child of the panel: it takes no other child until that is over.
+        UiKit.AddTooltip(_hints.Panel, _hints.Tooltip);
 
         PlaceHints();
+    }
+
+    private void OpenFromHint(HudPanelDefinition panel)
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        if (panel != HudPanelTable.Research)
+        {
+            // That lies over all the others.
+            _panels.Close(HudPanelTable.Research);
+        }
+
+        _panels.Open(panel);
     }
 
     private void PlaceHints()
@@ -50,6 +69,6 @@ public sealed partial class ArenaHudController
             place = _panels.Below(new Rect2(right - size.X, top, size));
         }
 
-        MoveTo(hint, new Vector2(right - _hudRoot.Size.X, place.Position.Y));
+        UiKit.MoveTo(hint, new Vector2(right - _hudRoot.Size.X, place.Position.Y));
     }
 }

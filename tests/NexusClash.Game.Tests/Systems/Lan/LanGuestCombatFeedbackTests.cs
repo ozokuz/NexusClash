@@ -55,8 +55,8 @@ public sealed class LanGuestCombatFeedbackTests
             LanTestHelper.ApplySerializedSnapshot(guestNav.Arena!.MatchController.LanSync!, snapshot);
 
             AssertThat(audio.GetPlayCount(AudioCue.Hit) - hitsBefore).IsEqual(1);
-            AssertThat(guestNav.Hud!.Notice.Message).IsEqual(CombatUnitLogic.FormatStop(CombatStop.MagazineEmpty, weaponGood: null, rearmBuilding: null));
-            AssertThat(guestNav.Hud.Notice.RepeatCount).IsEqual(0);
+            AssertThat(guestNav.Hud!.PassingNotice.Message).IsEqual(CombatUnitLogic.FormatStop(CombatStop.MagazineEmpty, weaponGood: null, rearmBuilding: null));
+            AssertThat(guestNav.Hud.PassingNotice.RepeatCount).IsEqual(0);
         }
         finally
         {

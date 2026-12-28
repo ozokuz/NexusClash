@@ -21,7 +21,7 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 6
 
 [node name="Content" parent="Margin" index="0"]
-theme_override_constants/separation = 6
+theme_override_constants/separation = 2
 
 [node name="Books" type="PanelContainer" parent="Margin/Content"]
 visible = false
@@ -54,7 +54,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/h_separation = 6
+theme_override_constants/h_separation = 2
 theme_override_constants/v_separation = 2
 
 [node name="Divider" type="Panel" parent="Margin/Content"]
@@ -67,7 +67,7 @@ theme_type_variation = &"Divider"
 [node name="People" type="HBoxContainer" parent="Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 2
 
 [node name="UnitCap" type="PanelContainer" parent="Margin/Content/People"]
 layout_mode = 2
@@ -98,6 +98,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
 text = "0"
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Cap" type="Label" parent="Margin/Content/People/UnitCap/Row/Numbers"]

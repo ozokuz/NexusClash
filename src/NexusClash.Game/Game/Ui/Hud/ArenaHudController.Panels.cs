@@ -39,6 +39,7 @@ public sealed partial class ArenaHudController
         _panels[HudPanelTable.Standstills].IsAvailable = _alarms.HasAlarms;
         _panels[HudPanelTable.Effects].IsAvailable = _effects.HasEffects;
         _panels[HudPanelTable.RuleStates].IsAvailable = _ruleStates.HasStates;
+        _panels.KeepButton(HudPanelTable.RuleStates, _ruleStates.MayHaveStates);
         _panels[HudPanelTable.Research].IsAvailable = _research.HasResearch;
     }
 }

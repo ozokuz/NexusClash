@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_header_button.tscn" id="btn"]
+
+[node name="PanelCloseButton" instance=ExtResource("btn")]
+
+[node name="Label" parent="Content" index="1"]
+text = "×"

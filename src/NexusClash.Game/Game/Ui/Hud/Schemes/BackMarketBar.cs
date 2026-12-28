@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Cards;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -70,9 +71,9 @@ public sealed partial class BackMarketBar : VBoxContainer
         {
             lines.Add(waiting.Target switch
             {
-                CardTargetKind.Good => "Click a Good in the Market",
-                CardTargetKind.RivalSide => "Click a rival, on the Map or in the panel of the Sides",
-                CardTargetKind.AnySide => "Click a Side, on the Map or in the panel of the Sides, or yourself",
+                CardTargetKind.Good => KeyText.Fill("Click a Good in the Market ({key:toggle_market})"),
+                CardTargetKind.RivalSide => KeyText.Fill("Click a rival, on the Map or in the Sides panel ({key:toggle_rivals})"),
+                CardTargetKind.AnySide => KeyText.Fill("Click a Side, on the Map or in the Sides panel ({key:toggle_rivals}), or yourself"),
                 CardTargetKind.RivalPlace => "Click a rival's stake or Construction site",
                 CardTargetKind.Ground => "Click a place that rivals' Freight passes",
                 _ => "Click a building",

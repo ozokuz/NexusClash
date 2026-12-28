@@ -85,7 +85,7 @@ public sealed partial class ScreenshotStagingBridge : Node
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);
 
     /// <summary>The UI scale to capture <paramref name="shotId"/> at.</summary>
-    public float GetUiScale(string shotId) => Mathf.Max(LongBusyStaging.UiScaleOf(shotId), Mathf.Max(FactionPickerStaging.UiScaleOf(shotId), GorrakaiStaging.UiScaleOf(shotId)));
+    public float GetUiScale(string shotId) => Mathf.Max(Mathf.Max(LongBusyStaging.UiScaleOf(shotId), BusyMinuteStaging.UiScaleOf(shotId)), Mathf.Max(FactionPickerStaging.UiScaleOf(shotId), GorrakaiStaging.UiScaleOf(shotId)));
 
     public Node StageShot(Node parent, string shotId)
     {

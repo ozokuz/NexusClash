@@ -63,7 +63,7 @@ public sealed partial class ArenaHudController
         Rect2 bar = _buildBar.Panel.GetGlobalRect();
         float below = Ticker.Panel.Visible ? Mathf.Min(bar.Position.Y, Ticker.Panel.GetGlobalRect().Position.Y) : bar.Position.Y;
         _inputMode.PlaceOn(below, bar.Position.X);
-        _notice.Lift = (Ticker.Panel.Visible ? Ticker.Panel.Size.Y + PanelGap : 0f)
+        _passingNotice.Lift = (Ticker.Panel.Visible ? Ticker.Panel.Size.Y + PanelGap : 0f)
             + (_inputMode.Button.Visible ? _inputMode.Button.CustomMinimumSize.Y + InputModeView.Gap : 0f);
     }
 }

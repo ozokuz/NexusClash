@@ -50,7 +50,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private SelectionPanelView _selectionView = null!;
     [Export] private MinimapView _minimapView = null!;
     [Export] private CursorMessageBox _cursorMessage = null!;
-    [Export] private NoticeLine _notice = null!;
+    [Export] private NoticeLine _passingNotice = null!;
     [Export] private UiPanel _hqAlertPanel = null!;
     [Export] private Label _hqAlertText = null!;
     [Export] private UiButton _hudPauseButton = null!;
@@ -87,7 +87,8 @@ public sealed partial class ArenaHudController : CanvasLayer
     public Label? SelectionTitleLabel => _selectionView?.TitleLabel;
     public Label? SelectionDetailsLabel => _selectionView?.DetailsLabel;
     public CursorMessageBox CursorMessage => _cursorMessage;
-    public NoticeLine Notice => _notice;
+    /// <summary>The line above the build bar that says something for a moment, unlike <see cref="Notices"/>, which stay.</summary>
+    public NoticeLine PassingNotice => _passingNotice;
     public UiPanel HqAlertPanel => _hqAlertPanel;
 
     /// <summary>Instantiates the authored HUD (hud.tscn).</summary>
@@ -428,7 +429,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _cursorMessage?.FlashBriefly(string.IsNullOrEmpty(message) ? "Cannot place here" : message, screenPos);
     }
 
-    public void ShowNotice(string message) => _notice?.Show(message);
+    public void ShowNotice(string message) => _passingNotice?.Show(message);
 
     public void RefuseWithNotice(string message)
     {

@@ -9,7 +9,9 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
@@ -195,7 +197,35 @@ public sealed class SmallMarketTests
         market.AllButton.InvokeClick();
         AssertThat(market.Full.Goods.Count).IsEqual(all);
 
+        // Once every Good is in use there is nothing left to switch to, and what stands beside the switch stays.
+        await Frames();
+        Rect2 room = market.AllButton.GetParent<Control>().GetGlobalRect();
+        AssertThat(market.AllButton.IsVisibleInTree()).IsTrue();
+        MatchStaging.SetGoods(match, SideId.Cyan, [.. unused.Select(good => new GoodAmount(good, 1))]);
+        Play(nav);
+        await Frames();
+        AssertThat(market.AllButton.IsVisibleInTree()).IsFalse();
+        AssertThat(market.AllButton.GetParent<Control>().GetGlobalRect()).IsEqual(room);
+
         bool IsListed(DefinitionId good) => market.Full.Rows.Any(row => row.Good == good);
+    }
+
+    /// <summary>Nobody trades at a line until the price is there, but the player finds their own again.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AStandingLineListsAGoodOnlyForItsOwner(bool isOwn)
+    {
+        NavSceneRoot nav = await Start(Clankers, isOwn ? MatchSeats.HostVsBot : MatchSeats.BotVsBot);
+        MatchController match = nav.MatchController;
+        MarketList full = nav.Hud!.Market.Full;
+        nav.Hud.Panels.Open(HudPanelTable.Market);
+        await Frames();
+        DefinitionId unused = match.LastView!.Market!.Goods.Select(good => good.Good).First(good => full.Goods.All(shown => shown.Id != good));
+
+        LanTestHelper.SubmitAsGuest(match, SideId.Cyan, MatchOrder.SetSellLine(SideId.Cyan, unused, 5, Credits.Of(900)));
+        Play(nav);
+        AssertThat(match.LastView!.SideOf(SideId.Cyan)!.MarketLines!.Any(line => line.Good == unused)).IsTrue();
+        AssertThat(full.Goods.Any(good => good.Id == unused)).IsEqual(isOwn);
     }
 
     [TestCase]
@@ -235,9 +265,9 @@ public sealed class SmallMarketTests
         AssertThat(nav.Hud.Ticker.Panel.Visible).IsFalse();
     }
 
-    private async Task<NavSceneRoot> Start(string faction)
+    private async Task<NavSceneRoot> Start(string faction, MatchSeats? seats = null)
     {
-        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsBot, Factions = [new DefinitionId(faction), new DefinitionId("elarans")] };
+        MatchSettings settings = MatchSettings.Default with { Seats = seats ?? MatchSeats.HostVsBot, Factions = [new DefinitionId(faction), new DefinitionId("elarans")] };
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(settings, new DefinitionId("short_economy")));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;

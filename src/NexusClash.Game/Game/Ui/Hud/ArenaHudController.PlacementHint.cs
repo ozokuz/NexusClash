@@ -50,7 +50,7 @@ public sealed partial class ArenaHudController
 
         Vector2 size = _placementHint.FitTo(right - left);
         float middle = Mathf.Clamp(_hudRoot.Size.X * 0.5f, left + (size.X * 0.5f), Mathf.Max(left, right - (size.X * 0.5f)));
-        MoveTo(_placementHint.Panel, new Vector2(middle - (_hudRoot.Size.X * 0.5f), top));
+        UiKit.MoveTo(_placementHint.Panel, new Vector2(middle - (_hudRoot.Size.X * 0.5f), top));
         return top + size.Y;
     }
 

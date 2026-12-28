@@ -7,8 +7,8 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Ui.Hud.Market;
 
 /// <summary>
-/// The Goods that somebody has or trades in a match, as far as the viewer may know: one that a Side has whose Goods the viewer sees, one with a line that the viewer reads, one whose Shelf or price
-/// ever moved, which everybody sees, and one that the board, a Trader or the ticker names. That a rival has some without trading them is not told. A Good stays one of them for the rest of the match.
+/// The Goods that somebody has or trades in a match, as far as the viewer may know: one that a Side has whose Goods the viewer sees, one with a line of the viewer's own, so that they find it again, one whose Shelf or price
+/// ever moved, which everybody sees, and one that the board, a Trader or the ticker names. That a rival has some without trading them is not told, and a line of somebody else is no trade yet. A Good stays one of them for the rest of the match.
 /// </summary>
 public sealed class UsedGoods
 {
@@ -28,11 +28,8 @@ public sealed class UsedGoods
         }
 
         _used.UnionWith(market.Goods.Where(good => good.Shelf != normalShelf(good.Good) || good.Lent != 0 || good.History.Any(price => price != good.Price)).Select(good => good.Good));
-        foreach (SideView side in view.Sides)
-        {
-            _used.UnionWith((side.Goods ?? default).Where(held => held.Amount > 0).Select(held => held.Good));
-            _used.UnionWith((side.MarketLines ?? []).Select(lines => lines.Good));
-        }
+        _used.UnionWith(view.Sides.SelectMany(side => side.Goods ?? default).Where(held => held.Amount > 0).Select(held => held.Good));
+        _used.UnionWith(view.Sides.Where(side => view.Controlled.Contains(side.Side)).SelectMany(side => side.MarketLines ?? []).Select(lines => lines.Good));
 
         _used.UnionWith(market.Contracts.Select(contract => contract.Good));
         _used.UnionWith(market.Ticker.OfType<GoodTraded>().Select(trade => trade.Good));

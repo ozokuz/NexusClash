@@ -23,7 +23,7 @@ public sealed partial class WatchedSideView : Node
     private MatchView? _shown;
 
     /// <summary>The panels, which open and close it.</summary>
-    public HudPanels Panels { private get; set; } = null!;
+    public HudPanels? Panels { private get; set; }
 
     public HudPanel Panel => _panel;
     public string FactionName => _faction.Text;
@@ -40,14 +40,14 @@ public sealed partial class WatchedSideView : Node
         _panel.IsAvailable = _match != null;
         if (_match != null)
         {
-            Show(match.SideIds.Contains(Side) ? Side : match.SideIds[0]);
+            Show(match, match.SideIds.Contains(Side) ? Side : match.SideIds[0]);
         }
     }
 
     /// <summary>Opens the panel with <paramref name="side"/>, or closes it when it shows that one already.</summary>
     public void Toggle(SideId side)
     {
-        if (_match == null)
+        if (_match == null || Panels == null)
         {
             return;
         }
@@ -58,7 +58,7 @@ public sealed partial class WatchedSideView : Node
             return;
         }
 
-        Show(side);
+        Show(_match, side);
         Panels.Open(HudPanelTable.WatchedSide);
     }
 
@@ -85,11 +85,11 @@ public sealed partial class WatchedSideView : Node
         _stockpile.Refresh();
     }
 
-    private void Show(SideId side)
+    private void Show(MatchController match, SideId side)
     {
         Side = side;
-        UiKit.SetText(_faction, _match!.Config.GetFactionDisplayName(_match.Config.FactionOf(side).Id));
-        _stockpile.Bind(_match.GetSide(side), _match);
+        UiKit.SetText(_faction, match.Config.GetFactionDisplayName(match.Config.FactionOf(side).Id));
+        _stockpile.Bind(match.GetSide(side), match);
         Refresh();
     }
 }

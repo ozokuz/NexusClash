@@ -6,9 +6,11 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_line_row.tscn" id="line"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Market/BrokerRow.cs" id="broker"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_close_button.tscn" id="close_btn"]
 
 [node name="MarketGoodPanel" instance=ExtResource("panel")]
 visible = false
+theme_type_variation = &"PanelFrame"
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 9
@@ -35,17 +37,8 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
-[node name="Close" parent="Margin/Content/Top" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(26, 20)
+[node name="Close" parent="Margin/Content/Top" instance=ExtResource("close_btn")]
 layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"HudSmallButton"
-
-[node name="Label" parent="Margin/Content/Top/Close/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-theme_type_variation = &"ButtonLabelSmall"
-text = "×"
 
 [node name="Trades" type="HBoxContainer" parent="Margin/Content"]
 layout_mode = 2
@@ -245,7 +238,6 @@ _sendFew = NodePath("../Margin/Content/Sends/Few")
 _sendMany = NodePath("../Margin/Content/Sends/Many")
 _sendTo = NodePath("../Margin/Content/Sends/To")
 
-[editable path="Margin/Content/Top/Close"]
 [editable path="Margin/Content/Trades/SellMany"]
 [editable path="Margin/Content/Trades/SellFew"]
 [editable path="Margin/Content/Trades/BuyFew"]

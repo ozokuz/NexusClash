@@ -42,13 +42,13 @@ public sealed partial class ArenaHudController
             _stockpileBar.Room = EndOfStrip - left;
             float half = bar.GetCombinedMinimumSize().X * 0.5f;
             float middle = Mathf.Max(left + half, Mathf.Min(_hudRoot.Size.X * 0.5f, EndOfStrip - half));
-            MoveTo(bar, new Vector2(middle - (_hudRoot.Size.X * 0.5f), bar.OffsetTop));
+            UiKit.MoveTo(bar, new Vector2(middle - (_hudRoot.Size.X * 0.5f), bar.OffsetTop));
         }
 
         float below = _topLeftButtons.Position.Y + _topLeftButtons.GetCombinedMinimumSize().Y + PanelGap;
         foreach (Control under in new[] { _idleFinderRoot, _sideLines.Panel })
         {
-            MoveTo(under, new Vector2(under.OffsetLeft, below));
+            UiKit.MoveTo(under, new Vector2(under.OffsetLeft, below));
         }
     }
 

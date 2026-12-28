@@ -34,15 +34,18 @@ public sealed partial class StockpileBarView
 
         UiKit.SetActive(_booksEntry, true);
         ShowCredits(books);
-        string due = string.Join(", ", books.Upkeep.Where(amount => amount.Amount > 0).Select(amount => $"{amount.Amount} {_match!.Config.Goods.GetDisplayName(amount.Good)}"));
+        string[] names = [.. books.Upkeep.Where(amount => amount.Amount > 0).Select(amount => _match!.Config.Goods.GetDisplayName(amount.Good))];
+        string due = string.Join(", ", books.Upkeep.Where(amount => amount.Amount > 0).Zip(names, (amount, name) => $"{amount.Amount} {name}"));
         int seconds = Mathf.CeilToInt(market.SecondsToSettlement);
-        UiKit.SetText(_upkeep, due.Length > 0 ? $"-{due} in {seconds / 60}:{seconds % 60:00}" : string.Empty);
         bool isShort = books.Upkeep.Any(amount => amount.Amount > (side.Goods?[amount.Good] ?? 0));
         string variation = (isShort ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
         if (_upkeep.ThemeTypeVariation != variation)
         {
             _upkeep.ThemeTypeVariation = variation;
         }
+
+        string room = names.Length > 0 ? $"-{string.Join(", ", names.Select(name => $"00 {name}"))} in 0:00" : string.Empty;
+        UiKit.SetSteadyText(_upkeep, due.Length > 0 ? $"-{due} in {seconds / 60}:{seconds % 60:00}" : string.Empty, room);
     }
 
     /// <summary>"500 Credits", or "Debt 120 of 300" in the colour of how near the limit is.</summary>
@@ -50,13 +53,14 @@ public sealed partial class StockpileBarView
     {
         bool inDebt = books.Credits < default(Credits);
         Credits debt = default(Credits) - books.Credits;
-        UiKit.SetText(_credits, inDebt ? $"Debt {Market.CreditsText.Whole(debt)} of {Market.CreditsText.Whole(books.DebtLimit)}" : $"{Market.CreditsText.Whole(books.Credits)} Credits");
         _creditsStyle ??= _credits.ThemeTypeVariation;
         string variation = books.IsAtDebtLimit ? UiTextStyle.SmallBoldBad.Variation : inDebt ? UiTextStyle.SmallBoldAmber.Variation : _creditsStyle;
         if (_credits.ThemeTypeVariation != variation)
         {
             _credits.ThemeTypeVariation = variation;
         }
+
+        UiKit.SetSteadyText(_credits, inDebt ? $"Debt {Market.CreditsText.Whole(debt)} of {Market.CreditsText.Whole(books.DebtLimit)}" : $"{Market.CreditsText.Whole(books.Credits)} Credits", "0000 Credits");
     }
 
     private TooltipContent BooksTooltip() => new()

@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
@@ -51,7 +52,7 @@ public sealed partial class WeatherPanel : Node
             }
         };
         UiKit.AddTooltip(_pill, () => _match?.LastView?.Weather is WeatherView weather
-            ? new TooltipContent { Title = weather.Phase == WeatherPhase.Calm ? "Weather: Calm" : WeatherText.Title(weather, Storm), Body = WeatherText.Body(weather, Storm, _match) }
+            ? new TooltipContent { Title = weather.Phase == WeatherPhase.Calm ? "Weather: Calm" : WeatherText.Title(weather, Storm), Hotkey = ControlBindings.Current.Label(GameActions.ToggleWeather), Body = WeatherText.Body(weather, Storm, _match) }
             : new TooltipContent());
     }
 

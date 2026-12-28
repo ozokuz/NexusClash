@@ -26,8 +26,9 @@ public sealed partial class NoticeList : Control
 
     private readonly NoticeBoard _board = new();
     private readonly List<NoticeRow> _rows = [];
-    private MatchController? _match;
-    private MatchNotices? _notices;
+
+    /// <summary>The match it looks at, with what reads the notices out of it; null without one.</summary>
+    private (MatchController Match, MatchNotices Notices)? _source;
     private long _shownAt;
 
     /// <summary>Raised when the player clicks a notice.</summary>
@@ -50,8 +51,7 @@ public sealed partial class NoticeList : Control
     /// <param name="isListed">See <see cref="MatchNotices"/>.</param>
     public void Bind(MatchController? match, Func<EntityId, bool> isListed)
     {
-        _match = match;
-        _notices = match == null ? null : new MatchNotices(isListed);
+        _source = match == null ? null : (match, new MatchNotices(isListed));
         _board.Clear();
         Refresh();
     }
@@ -61,7 +61,7 @@ public sealed partial class NoticeList : Control
         bool isHeld = Rows.Count > 0 && _lines.GetGlobalRect().HasPoint(GetGlobalMousePosition());
         bool wasHeld = _board.IsHeld;
         _board.IsHeld = isHeld;
-        if (_match != null && IsInstanceValid(_match) && _match.LastView is MatchView view && (Math.Abs(view.Tick - _shownAt) >= LookTicks || (wasHeld && !isHeld)))
+        if (_source is (MatchController match, _) && IsInstanceValid(match) && match.LastView is MatchView view && (Math.Abs(view.Tick - _shownAt) >= LookTicks || (wasHeld && !isHeld)))
         {
             Refresh();
         }
@@ -70,9 +70,9 @@ public sealed partial class NoticeList : Control
     /// <summary>Works the notices out from the newest view now.</summary>
     public void Refresh()
     {
-        MatchController? match = _match != null && IsInstanceValid(_match) ? _match : null;
-        _shownAt = match?.LastView?.Tick ?? 0;
-        if (_board.Update(match == null ? [] : _notices!.Of(match)) && match is { EffectsSuppressed: false })
+        (MatchController Match, MatchNotices Notices)? source = _source is (MatchController open, _) && IsInstanceValid(open) ? _source : null;
+        _shownAt = source?.Match.LastView?.Tick ?? 0;
+        if (_board.Update(source?.Notices.Of(source.Value.Match) ?? []) && source is { Match.EffectsSuppressed: false })
         {
             NexusClashAudio.PlayCue(this, AudioCue.Bell);
         }
@@ -105,7 +105,8 @@ public sealed partial class NoticeList : Control
             }
 
             UiKit.SetActive(_rows[i], i < _board.Lines.Count);
-            _rows[i].Show(i < _board.Lines.Count ? _board.Lines[i] : null);
+            Notice? notice = i < _board.Lines.Count ? _board.Lines[i] : null;
+            _rows[i].Show(notice, notice != null && _board.ComesBack(notice));
         }
 
         UiKit.SetActive(_more, _board.More.Count > 0);

@@ -29,6 +29,18 @@ public sealed class NoticeBoardTests
         AssertThat(Shown()).IsEqual("air auction event");
     }
 
+    /// <summary>One countdown ticks once a second and another all the time, so of two that end together now this is nearer and now that.</summary>
+    [TestCase]
+    public void DeadlinesThatEndTogetherKeepTheirOrder()
+    {
+        _board.Update([Deadline("trader", 60f), Deadline("glade", 60.4f)]);
+        _board.Update([Deadline("trader", 60f), Deadline("glade", 59.5f)]);
+        AssertThat(Shown()).IsEqual("trader glade");
+
+        _board.Update([Deadline("trader", 59f), Deadline("glade", 40f), Deadline("auction", 58.5f)]);
+        AssertThat(Shown()).IsEqual("glade auction trader");
+    }
+
     [TestCase]
     public void ADismissedDeadlineComesBackOnceBeforeItsEnd()
     {
@@ -48,6 +60,41 @@ public sealed class NoticeBoardTests
         _board.Dismiss(_board.Lines[0]!);
         _board.Update([Telling("strike", 5f)]);
         AssertThat(Shown()).IsEmpty();
+    }
+
+    /// <summary>A Final Call on the player is loud from its first second, and still warns again before it is too late.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ADeadlineDismissedWhileItIsLoudComesBackOnceToo(bool isAllHidden)
+    {
+        _board.IsUrgentOnly = isAllHidden;
+        _board.Update([FinalCall(120f)]);
+        _board.Dismiss(_board.Lines[0]!);
+        AssertThat(_board.Update([FinalCall(60f)])).IsFalse();
+        AssertThat(Shown()).IsEmpty();
+
+        AssertThat(_board.Update([FinalCall(10f)])).IsTrue();
+        AssertThat(Shown()).IsEqual("call");
+        _board.Dismiss(_board.Lines[0]!);
+        AssertThat(_board.Update([FinalCall(2f)])).IsFalse();
+        AssertThat(Shown()).IsEmpty();
+    }
+
+    [TestCase]
+    public void ALoudDeadlineIsNeverFoldedBehindSoonerOnesThatThePlayerCantActOn()
+    {
+        Notice[] others = [Other("a", 1f), Other("b", 2f), Other("c", 3f), Other("d", 4f)];
+        _board.Update([.. others, Deadline("auction", 40f)]);
+        AssertThat(Shown()).IsEqual("a b c d");
+
+        _board.Update([.. others, Deadline("auction", 10f)]);
+        AssertThat(Shown()).IsEqual("auction a b c");
+
+        // A bid at the last moment gives it more time, and the line stays where it is.
+        _board.Update([.. others, Deadline("auction", 20f)]);
+        AssertThat(Shown()).IsEqual("auction a b c");
+
+        static Notice Other(string key, float seconds) => Deadline(key, seconds) with { CanAct = false };
     }
 
     [TestCase]
@@ -90,6 +137,8 @@ public sealed class NoticeBoardTests
     private string Shown() => string.Join(' ', _board.Lines.Select(notice => notice?.Key ?? "-"));
 
     private static Notice Deadline(string key, float seconds) => new(key, HudPanelTable.Deals, key) { SecondsLeft = seconds, IsDeadline = true, CanAct = true };
+
+    private static Notice FinalCall(float seconds) => Deadline("call", seconds) with { LoudSeconds = float.MaxValue };
 
     private static Notice Telling(string key, float? seconds) => new(key, HudPanelTable.Deals, key) { SecondsLeft = seconds };
 }

@@ -17,9 +17,6 @@ public sealed partial class ArenaHudController
     [Export] private EventCard _eventCard = null!;
     [Export] private EventDeck _eventDeck = null!;
 
-    /// <summary>What the frame of a panel takes of its height, with the gap to the card in it.</summary>
-    private const float FrameHeight = 46f;
-
     private MatchController? _eventsOf;
 
     public EventCard EventCard => _eventCard;
@@ -60,7 +57,7 @@ public sealed partial class ArenaHudController
     private float CardRoom()
     {
         float bottom = new Control[] { Ticker.Panel, _buildBar.Panel }.Where(bar => bar.IsVisibleInTree()).Select(bar => bar.GetGlobalRect().Position.Y).Append(_hudRoot.Size.Y).Min();
-        return bottom - PanelGap - HqAlertTop - FrameHeight;
+        return bottom - PanelGap - HqAlertTop - _panels[HudPanelTable.Events].FrameHeight;
     }
 
     private void HearRumour(MapEventView rumour)

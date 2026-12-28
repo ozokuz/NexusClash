@@ -28,6 +28,9 @@ public sealed partial class StockpileBarView : Node
     public const float EntryIconSize = 18f;
     private const float PlentyOfRoom = 60f;
 
+    /// <summary>The bar has room for amounts this wide from the start, so that nothing in it moves while they grow. The list is never in anything's way.</summary>
+    private const string UsualAmount = "000";
+
     [Export] private PackedScene _entryScene = null!;
 
     /// <summary>The most Goods in the one row of the bar; 0 for the list, which has them all in rows.</summary>
@@ -105,6 +108,7 @@ public sealed partial class StockpileBarView : Node
         UiKit.AddTooltip(_foodEntry, FoodTooltip);
         _ = new UiHoverHighlight(_moodEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
         _moodEntry.GuiInput += ReadMoodClick;
+        UiKit.AddTooltip(_moodEntry, MoodTooltip);
     }
 
     /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, none of which shows yet.</summary>
@@ -153,6 +157,7 @@ public sealed partial class StockpileBarView : Node
         }
 
         _shownGoods = null;
+        UiKit.ForgetWidth([_credits, _upkeep, _food, _claims, _mood, _unitCapUsed, _unitCapMax, .. _amounts.Values]);
         if (_match?.Config?.Goods is MatchGoods goods && !ReferenceEquals(goods, _goods))
         {
             MakeEntries(goods);
@@ -267,13 +272,14 @@ public sealed partial class StockpileBarView : Node
         RefreshLand();
         RefreshFood();
         RefreshMood();
-        UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
-        UiKit.SetText(_unitCapMax, "/" + UnitCap);
         string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
         if (_unitCapUsed.ThemeTypeVariation != capVariation)
         {
             _unitCapUsed.ThemeTypeVariation = capVariation;
         }
+
+        UiKit.SetSteadyText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()), "00");
+        UiKit.SetSteadyText(_unitCapMax, "/" + UnitCap);
     }
 
     /// <summary>The Side's Goods as the local viewer's <see cref="MatchView"/> shows them (the match itself on a LAN Guest).</summary>
@@ -308,7 +314,7 @@ public sealed partial class StockpileBarView : Node
         {
             int held = good == _goods?.Paper ? MatchGoods.PapersIn(goods).Sum(paper => goods[paper]) : goods[good];
             isNew |= held > 0 && !_onMarket.Contains(good) && _shown.Add(good);
-            UiKit.SetText(amount, held.ToString());
+            UiKit.SetSteadyText(amount, held.ToString(), _mostGoods > 0 ? UsualAmount : string.Empty);
         }
 
         if (isNew)

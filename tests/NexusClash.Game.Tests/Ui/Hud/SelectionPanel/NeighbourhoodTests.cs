@@ -78,7 +78,7 @@ public sealed class NeighbourhoodTests
         FenceView possible = _match.LastView!.Fences.Single();
         _match.Submit(SideId.Orange, MatchOrder.AgreeFence(SideId.Orange, possible.Maker, possible.User, possible.Good), _ => { });
         _match.RunTicks(1);
-        AssertThat(_nav.Hud!.Notice.Message).StartsWith("Over the fence at your Metal Factory: buy Ore from Orange");
+        AssertThat(_nav.Hud!.PassingNotice.Message).StartsWith("Over the fence at your Metal Factory: buy Ore from Orange");
         Select(factory);
         AssertThat(bar.TradeButtons.Select(button => button.Text.Split(' ')[0]).ToArray()).IsEqual(new[] { "Agree", "Decline" });
 

@@ -71,6 +71,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
 text = "0"
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Cap" type="Label" parent="Margin/Content/People/UnitCap/Row/Numbers"]

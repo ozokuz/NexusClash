@@ -61,6 +61,39 @@ public static class UiKit
         }
     }
 
+    /// <summary>
+    /// <see cref="SetText"/> for a text that changes while something stands beside it: its label keeps the widest it ever was, and at least the room for <paramref name="room"/>,
+    /// so that a digit more or less moves nothing. <see cref="ForgetWidth"/> begins anew.
+    /// </summary>
+    public static void SetSteadyText(Label label, string value, string room = "")
+    {
+        if (label.CustomMinimumSize.X == 0f && room.Length > 0)
+        {
+            label.Text = room;
+            KeepWidth(label);
+        }
+
+        SetText(label, value);
+        KeepWidth(label);
+    }
+
+    public static void ForgetWidth(params Label[] labels)
+    {
+        foreach (Label label in labels)
+        {
+            label.CustomMinimumSize = new Vector2(0f, label.CustomMinimumSize.Y);
+        }
+    }
+
+    private static void KeepWidth(Label label)
+    {
+        float width = label.GetMinimumSize().X;
+        if (width > label.CustomMinimumSize.X)
+        {
+            label.CustomMinimumSize = new Vector2(width, label.CustomMinimumSize.Y);
+        }
+    }
+
     /// <summary>Shows a status line: muted for progress, the error style for a failure.</summary>
     public static void SetStatusText(Label? label, string? value, bool isError)
     {
@@ -82,6 +115,19 @@ public static class UiKit
         control.OffsetRight = -right;
         control.OffsetTop = top;
         control.OffsetBottom = -bottom;
+    }
+
+    /// <summary>Moves what grows from its anchor to <paramref name="offset"/> from it. Setting its position would fix the size it has now.</summary>
+    /// <returns>False when it is there already.</returns>
+    public static bool MoveTo(Control control, Vector2 offset)
+    {
+        if (control.OffsetLeft == offset.X && control.OffsetTop == offset.Y && control.OffsetRight == offset.X && control.OffsetBottom == offset.Y)
+        {
+            return false;
+        }
+
+        (control.OffsetLeft, control.OffsetTop, control.OffsetRight, control.OffsetBottom) = (offset.X, offset.Y, offset.X, offset.Y);
+        return true;
     }
 
     public static Control Spacer(Node parent, float height, string name = "Spacer")

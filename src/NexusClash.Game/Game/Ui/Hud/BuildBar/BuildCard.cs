@@ -20,6 +20,8 @@ namespace NexusClash.Ui.Hud.BuildBar;
 /// </summary>
 public sealed partial class BuildCard : Node
 {
+    private const int NarrowCreditsFontSize = 12;
+
     [Export] private UiButton _button = null!;
     [Export] private TextureRect _preview = null!;
     [Export] private Label _fallbackName = null!;
@@ -93,6 +95,15 @@ public sealed partial class BuildCard : Node
         int fontSize = isNarrow ? _narrowCostFontSize : UiCostRow.DefaultFontSize;
         _costRow.Configure(iconSize, fontSize);
         _moreCostRow.Configure(iconSize, fontSize);
+        if (isNarrow)
+        {
+            _creditsCost.AddThemeFontSizeOverride("font_size", NarrowCreditsFontSize);
+        }
+        else
+        {
+            _creditsCost.RemoveThemeFontSizeOverride("font_size");
+        }
+
         ShowCost();
     }
 

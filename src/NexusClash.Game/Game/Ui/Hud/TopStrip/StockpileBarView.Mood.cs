@@ -1,8 +1,10 @@
 using System;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Mood;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.TopStrip;
@@ -26,10 +28,18 @@ public sealed partial class StockpileBarView
         UiKit.SetActive(_moodEntry, rules != null);
         if (rules != null)
         {
-            UiKit.SetText(_mood, rules.Steps[(int)mood!.Step].DisplayName);
-            MoodPanel.SetStyle(_mood, MoodPanel.StyleOf(mood.Step));
+            MoodPanel.SetStyle(_mood, MoodPanel.StyleOf(mood!.Step));
+            UiKit.SetSteadyText(_mood, rules.Steps[(int)mood.Step].DisplayName);
         }
     }
+
+    /// <summary>The key is for the player's own people, whose word opens the panel.</summary>
+    private TooltipContent MoodTooltip() => new()
+    {
+        Title = $"{HudPanelTable.Mood.Name}: {_mood.Text}",
+        Hotkey = MoodPressed != null ? ControlBindings.Current.Label(GameActions.ToggleMood) : null,
+        Body = MoodPressed != null ? HudPanelTable.Mood.Description : string.Empty,
+    };
 
     private void ReadMoodClick(InputEvent input)
     {

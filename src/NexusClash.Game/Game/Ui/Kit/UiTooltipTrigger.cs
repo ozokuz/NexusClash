@@ -14,6 +14,13 @@ public sealed partial class UiTooltipTrigger : Node
     private Func<TooltipContent>? _provider;
 
     public Control? Target => _target;
+
+    /// <summary>Whether it comes almost at once, as for a button that has only a picture.</summary>
+    public bool IsQuick { get; set; }
+
+    /// <summary>What the tooltip stands right below, level with its target; null for one at the pointer.</summary>
+    public Control? Under { get; set; }
+
     public bool IsTargetActive => _target != null && GodotObject.IsInstanceValid(_target) && _target.IsVisibleInTree();
 
     public void AttachTo(Control control)

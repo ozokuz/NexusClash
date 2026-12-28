@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Ui.Hud.Panels;
 
@@ -11,14 +12,15 @@ public sealed partial class GameSettings
     private const string PanelsSectionName = "panels";
 
     private readonly SortedDictionary<string, PanelState> _panels = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<string, HudPartState> _hudParts = new(StringComparer.Ordinal);
 
     /// <summary>Raised by <see cref="ResetPanels"/>, so that an open match follows.</summary>
     public event Action? PanelsReset;
 
-    /// <summary>Whether the player changed anything about any panel.</summary>
+    /// <summary>Whether the player changed anything about any panel or part of the HUD.</summary>
     public bool HasPanelLayout
     {
-        get { EnsureLoaded(); return _panels.Count > 0; }
+        get { EnsureLoaded(); return _panels.Count + _hudParts.Count > 0; }
     }
 
     /// <summary>What is remembered of <paramref name="panel"/> in <paramref name="layout"/>; null when it is as at the start.</summary>
@@ -45,11 +47,35 @@ public sealed partial class GameSettings
         Save();
     }
 
+    /// <summary>What is remembered of a <see cref="HudPart"/> in <paramref name="layout"/>.</summary>
+    public HudPartState HudPartIn(string layout, string part)
+    {
+        EnsureLoaded();
+        return _hudParts.GetValueOrDefault(PanelKey(layout, part));
+    }
+
+    public void SetHudPartIn(string layout, string part, HudPartState state)
+    {
+        EnsureLoaded();
+        string key = PanelKey(layout, part);
+        if (state == HudPartState.Usual)
+        {
+            _hudParts.Remove(key);
+        }
+        else
+        {
+            _hudParts[key] = state;
+        }
+
+        Save();
+    }
+
     /// <summary>Puts every panel of every layout back as it was at first.</summary>
     public void ResetPanels()
     {
         EnsureLoaded();
         _panels.Clear();
+        _hudParts.Clear();
         Save();
         PanelsReset?.Invoke();
         Changed?.Invoke();
@@ -60,9 +86,22 @@ public sealed partial class GameSettings
     private void ReadPanels(ConfigFile cfg)
     {
         _panels.Clear();
+        _hudParts.Clear();
         foreach (string key in cfg.HasSection(PanelsSectionName) ? cfg.GetSectionKeys(PanelsSectionName) : [])
         {
-            if (cfg.GetValue(PanelsSectionName, key) is { VariantType: Variant.Type.String } text && PanelState.TryParse(text.AsString(), out PanelState state))
+            if (cfg.GetValue(PanelsSectionName, key) is not { VariantType: Variant.Type.String } text)
+            {
+                continue;
+            }
+
+            if (HudPart.All.Any(part => key.EndsWith(PanelKey(string.Empty, part), StringComparison.Ordinal)))
+            {
+                if (HudPart.Read(text.AsString()) is var part and not HudPartState.Usual)
+                {
+                    _hudParts[key] = part;
+                }
+            }
+            else if (PanelState.TryParse(text.AsString(), out PanelState state))
             {
                 _panels[key] = state;
             }
@@ -74,6 +113,11 @@ public sealed partial class GameSettings
         foreach ((string key, PanelState state) in _panels)
         {
             cfg.SetValue(PanelsSectionName, key, state.ToText());
+        }
+
+        foreach ((string key, HudPartState state) in _hudParts)
+        {
+            cfg.SetValue(PanelsSectionName, key, HudPart.ToText(state));
         }
     }
 }

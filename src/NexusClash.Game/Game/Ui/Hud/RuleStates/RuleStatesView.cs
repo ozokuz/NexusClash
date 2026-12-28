@@ -51,6 +51,10 @@ public sealed partial class RuleStatesView : Node
     /// <summary>Whether any Side has a state now.</summary>
     public bool HasStates => _own.Count + _others.Count > 0;
 
+    /// <summary>Whether a Faction in this match has a rule with states, though there may be none just now.</summary>
+    public bool MayHaveStates => _match != null && GodotObject.IsInstanceValid(_match) && !_match.HasMatchEnded
+        && _shown?.Sides.Any(side => _match.Config?.GetRule(side.Side, OathsRecord.Rule) != null || _match.Config?.GetRule(side.Side, HoardRecord.Rule) != null) == true;
+
     /// <summary>Raised when a state of the player's asks for a choice that it didn't before.</summary>
     public event Action? ChoiceOffered;
 

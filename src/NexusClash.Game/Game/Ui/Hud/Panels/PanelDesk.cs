@@ -53,6 +53,7 @@ public sealed class PanelDesk
             panel.State = stateOf(panel.Definition);
             panel.Spot = panel.State.Place ?? panel.Definition.Home;
             panel.IsOpenedNow = false;
+            panel.LooksLeft = LooksAfterOpening;
             if (panel.State.IsOpen)
             {
                 _opened.Add(panel);
@@ -85,6 +86,7 @@ public sealed class PanelDesk
         if (panel.IsAvailable != isAvailable)
         {
             panel.IsAvailable = isAvailable;
+            panel.LooksLeft = LooksAfterOpening;
             Settle();
         }
     }
@@ -139,18 +141,6 @@ public sealed class PanelDesk
             CloseQuietly(panel);
             Changed?.Invoke();
         }
-    }
-
-    /// <summary>What its key and its button do: a minimised one opens again.</summary>
-    public bool Toggle(DeskPanel panel)
-    {
-        if (!panel.IsOpen)
-        {
-            return Open(panel);
-        }
-
-        Close(panel);
-        return true;
     }
 
     /// <summary>The panel that Escape closes: the last one opened. Pinned ones and those open since the start of the match stay. Null when there is none.</summary>
@@ -217,14 +207,9 @@ public sealed class PanelDesk
         Rect2 owner = RectOf(panel);
         Rect2[] taken = [.. OthersShown(panel).Select(RectOf), .. _bars];
         float[] lefts = [owner.End.X + Gap, owner.Position.X - Gap - size.X, owner.Position.X];
-        float[] tops = [owner.Position.Y, owner.End.Y - size.Y, owner.End.Y + Gap, owner.Position.Y - Gap - size.Y, .. taken.SelectMany(each => new[] { each.Position.Y - Gap - size.Y, each.End.Y + Gap })];
+        float[] tops = [owner.Position.Y, owner.End.Y - size.Y, .. NextTo([owner, .. taken], size, Vector2.Axis.Y)];
         var wanted = new Vector2(lefts[0], tops[0]);
-        return (from left in lefts
-                from top in tops
-                let place = new Rect2(left, top, size)
-                where new Rect2(Vector2.Zero, _window).Encloses(place) && !place.Intersects(owner)
-                orderby !mayCoverMiddle && place.HasPoint(_window * 0.5f), taken.Sum(each => each.Intersection(place).Area), place.Position.DistanceSquaredTo(wanted)
-                select (Rect2?)place).FirstOrDefault() ?? PanelPlace.TopLeft(wanted.X, wanted.Y).In(_window, size);
+        return BestPlace(size, lefts, tops, wanted, never: [owner], rather: taken, mayCoverMiddle) ?? PanelPlace.TopLeft(wanted.X, wanted.Y).In(_window, size);
     }
 
     private void Set(DeskPanel panel, PanelState state)
@@ -259,19 +244,34 @@ public sealed class PanelDesk
 
     private IEnumerable<DeskPanel> OthersShown(DeskPanel panel) => Standing.Where(other => other != panel);
 
-    /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already.</summary>
+    /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already. One that can't go home stays where it stepped aside to, as long as it covers nothing there.</summary>
     private void Settle()
     {
         List<DeskPanel> standing = [.. Standing.Where(panel => panel.State.Place != null)];
         foreach (DeskPanel panel in Standing.Where(panel => panel.State.Place == null))
         {
+            PanelPlace before = panel.Spot;
             panel.Spot = panel.Definition.Home;
-            StepAside(panel, standing);
+            if (panel.LooksLeft == 0 && !IsFree(panel, panel.Spot, standing) && IsFree(panel, before, standing))
+            {
+                panel.Spot = before;
+            }
+            else
+            {
+                StepAside(panel, standing);
+            }
+
             panel.PlacedSize = panel.Size;
             standing.Add(panel);
         }
 
         Changed?.Invoke();
+    }
+
+    private bool IsFree(DeskPanel panel, PanelPlace spot, IEnumerable<DeskPanel> others)
+    {
+        Rect2 place = spot.In(_window, panel.Size);
+        return !_bars.Concat(others.Select(RectOf)).Any(each => place.Intersects(each));
     }
 
     /// <summary>Moves <paramref name="panel"/> clear of <paramref name="others"/>, and of the bars unless it was dragged. Where there is no room for that it keeps clear of the others only, or stays.</summary>
@@ -280,24 +280,32 @@ public sealed class PanelDesk
         Rect2 wanted = RectOf(panel);
         Rect2[] panels = [.. others.Select(RectOf)];
         Rect2[] all = panel.State.Place == null ? [.. panels, .. _bars] : panels;
-        if (all.Any(each => wanted.Intersects(each)) && (FindRoom(wanted, all) ?? FindRoom(wanted, panels)) is Vector2 corner)
+        if (all.Any(each => wanted.Intersects(each)) && (FindRoom(wanted, all) ?? FindRoom(wanted, panels)) is Rect2 room)
         {
-            panel.Spot = PanelPlace.Of(new Rect2(corner, wanted.Size), _window);
+            panel.Spot = PanelPlace.Of(room, _window);
         }
     }
 
-    /// <summary>The corner nearest to <paramref name="wanted"/> where it covers none of <paramref name="taken"/>, rather not over the middle of the screen; null when there is no room.</summary>
-    private Vector2? FindRoom(Rect2 wanted, Rect2[] taken)
+    /// <summary>The place nearest to <paramref name="wanted"/> where it covers none of <paramref name="taken"/>, rather not over the middle of the screen; null when there is no room.</summary>
+    private Rect2? FindRoom(Rect2 wanted, Rect2[] taken) => BestPlace(
+        wanted.Size, [wanted.Position.X, .. NextTo(taken, wanted.Size, Vector2.Axis.X)], [wanted.Position.Y, .. NextTo(taken, wanted.Size, Vector2.Axis.Y)], wanted.Position, never: taken, rather: [], mayCoverMiddle: false);
+
+    /// <summary>The best place in the window for something of <paramref name="size"/> with its corner on one of the <paramref name="lefts"/> and <paramref name="tops"/>; null when there is none.</summary>
+    /// <param name="wanted">The corner it is best near to.</param>
+    /// <param name="never">What it must not cover.</param>
+    /// <param name="rather">What it covers as little of as it can.</param>
+    private Rect2? BestPlace(Vector2 size, float[] lefts, float[] tops, Vector2 wanted, Rect2[] never, Rect2[] rather, bool mayCoverMiddle)
     {
-        Vector2 size = wanted.Size;
-        float[] lefts = [wanted.Position.X, .. taken.SelectMany(each => new[] { each.Position.X - Gap - size.X, each.End.X + Gap })];
-        float[] tops = [wanted.Position.Y, .. taken.SelectMany(each => new[] { each.Position.Y - Gap - size.Y, each.End.Y + Gap })];
         var window = new Rect2(Vector2.Zero, _window);
         return (from left in lefts
                 from top in tops
                 let place = new Rect2(left, top, size)
-                where window.Encloses(place) && !taken.Any(each => place.Intersects(each))
-                orderby place.HasPoint(_window * 0.5f), place.Position.DistanceSquaredTo(wanted.Position)
-                select (Vector2?)place.Position).FirstOrDefault();
+                where window.Encloses(place) && !never.Any(each => place.Intersects(each))
+                orderby !mayCoverMiddle && place.HasPoint(_window * 0.5f), rather.Sum(each => each.Intersection(place).Area), place.Position.DistanceSquaredTo(wanted)
+                select (Rect2?)place).FirstOrDefault();
     }
+
+    /// <summary>Where something of <paramref name="size"/> can begin right before and right after each of <paramref name="taken"/>.</summary>
+    private static IEnumerable<float> NextTo(Rect2[] taken, Vector2 size, Vector2.Axis axis) =>
+        taken.SelectMany(each => new[] { each.Position[(int)axis] - Gap - size[(int)axis], each.End[(int)axis] + Gap });
 }

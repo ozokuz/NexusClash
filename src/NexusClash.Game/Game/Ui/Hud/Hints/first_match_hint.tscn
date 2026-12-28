@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="panel"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Hints/FirstMatchHints.cs" id="hints"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_close_button.tscn" id="close_btn"]
 
 [node name="FirstMatchHint" instance=ExtResource("panel")]
 visible = false
@@ -36,17 +36,8 @@ mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
 vertical_alignment = 1
 
-[node name="Close" parent="Margin/Content/Top" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(26, 24)
+[node name="Close" parent="Margin/Content/Top" instance=ExtResource("close_btn")]
 layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"HudSmallButton"
-
-[node name="Label" parent="Margin/Content/Top/Close/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-theme_type_variation = &"ButtonLabelSmall"
-text = "×"
 
 [node name="Text" type="RichTextLabel" parent="Margin/Content" index="1"]
 custom_minimum_size = Vector2(286, 0)
@@ -65,5 +56,3 @@ _panel = NodePath("..")
 _title = NodePath("../Margin/Content/Top/Title")
 _text = NodePath("../Margin/Content/Text")
 _close = NodePath("../Margin/Content/Top/Close")
-
-[editable path="Margin/Content/Top/Close"]

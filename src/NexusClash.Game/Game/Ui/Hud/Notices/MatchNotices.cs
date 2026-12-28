@@ -13,12 +13,13 @@ using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Hud.Buyouts;
 using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Schemes;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Notices;
 
 /// <summary>
 /// Reads the notices of a match out of what its view tells the player or Spectator, so nothing is in a notice that isn't in a panel. This part has buyouts and the deals; what goes on
-/// on the Map and what a colony worries about are in the others. A Spectator reads the same with names in place of "you", and can act on nothing.
+/// on the Map and what a colony worries about are in the others. A Spectator reads the same with names in place of "you", but only what one of their panels or the Map shows as well, and can act on nothing.
 /// </summary>
 /// <param name="isListed">Whether the list of what affects the player's buildings has a card, and so whether the player may read of it. It leaves out what is still to be found.</param>
 public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
@@ -116,7 +117,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
                 {
                     Icon = IconOf(patent.Patent),
                     CanAct = true,
-                    Patent = patent.Patent,
+                    Target = new NoticeTarget.Licence(patent.Patent),
                 };
             }
         }
@@ -205,14 +206,22 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
                 continue;
             }
 
-            yield return new Notice($"card {card.Id}", isListed(card.Id) ? HudPanelTable.Effects : HudPanelTable.Schemes, text)
+            // The Back Market's panel has nothing of what is at a building or a stake. A Spectator, who has no list of effects, finds it there.
+            NoticeTarget? place = isListed(card.Id) ? null : PlaceOf(view, card);
+            yield return new Notice($"card {card.Id}", isListed(card.Id) ? HudPanelTable.Effects : place == null ? HudPanelTable.Schemes : null, text)
             {
+                Target = place,
                 Icon = definition.Icon,
                 SecondsLeft = card.StartsInSeconds > 0f ? card.StartsInSeconds : card.SecondsLeft,
                 IsComing = card.StartsInSeconds > 0f,
             };
         }
     }
+
+    private static NoticeTarget? PlaceOf(MatchView view, CardView card) =>
+        view.TryGetBuilding(card.Target.Building, out BuildingView building) ? new NoticeTarget.Place(building.Position.ToGodot(), building.Id)
+        : view.Land?.Stakes.FirstOrDefault(stake => stake.Id == card.Target.Stake) is StakeView stake ? new NoticeTarget.Place(stake.Position.ToGodot())
+        : null;
 
     private string? TextOf(MatchController match, MatchView view, CardView card, CardDefinition definition)
     {
@@ -229,6 +238,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
         return SchemesText.MayName(match, view, card) || (match.ControlledSeat != null && isListed(card.Id)) ? SchemesText.Name(definition, card, match.Config.Goods, SchemesText.ToldSender(match, view, card, definition)) : null;
     }
 
+    /// <summary>One line for all that is new there, as the whole stall is filled at once.</summary>
     private IEnumerable<Notice> Stall(MatchView view)
     {
         if (view.BackMarket is not BackMarketView market)
@@ -245,9 +255,11 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
         bool isFirst = _stall == null;
         Dictionary<EntityId, long> before = _stall ?? [];
         _stall = market.Slots.Where(slot => slot.Scheme != null).ToDictionary(slot => slot.Offer, slot => before.TryGetValue(slot.Offer, out long since) ? since : isFirst ? long.MinValue / 2 : view.Tick);
-        foreach (StallSlotView slot in market.Slots.Where(slot => slot.Scheme != null && TickRate.SecondsOf(view.Tick - _stall[slot.Offer]) < StallNewsSeconds))
+        StallSlotView[] fresh = [.. market.Slots.Where(slot => slot.Scheme != null && TickRate.SecondsOf(view.Tick - _stall[slot.Offer]) < StallNewsSeconds).OrderBy(slot => _stall[slot.Offer])];
+        if (fresh is [.., StallSlotView newest])
         {
-            yield return new Notice($"stall {slot.Offer}", HudPanelTable.Schemes, $"Back Market sells {MatchConfig.GetCardDisplayName(slot.Scheme!.Value)}") { Icon = IconOf(slot.Scheme) };
+            string sold = fresh.Length > 1 ? $"{fresh.Length} new Schemes" : MatchConfig.GetCardDisplayName(newest.Scheme!.Value);
+            yield return new Notice($"stall {newest.Offer}", HudPanelTable.Schemes, $"Back Market sells {sold}") { Icon = IconOf(newest.Scheme) };
         }
     }
 

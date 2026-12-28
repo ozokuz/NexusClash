@@ -7,6 +7,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Research;
 
 namespace NexusClash.Ui.Hud.Hints;
@@ -31,14 +32,14 @@ public sealed partial class FirstMatchHints
             {
                 string goods = GoodsOf(tree[study.Technology]);
                 Explain(Study, "Your first study",
-                    $"The crew of your {BuildingNameOf(view, study.Building)} learns {_match.Config.TechnologyNameOf(tree[study.Technology].Id)} bit by bit.{goods} Press {KeyText.Of(GameActions.ToggleResearch)} for the tree, where you also say what comes next. The notes lie in that building: if you lose it, you lose them.");
+                    $"The crew of your {BuildingNameOf(view, study.Building)} learns {_match.Config.TechnologyNameOf(tree[study.Technology].Id)} bit by bit.{goods} Press {KeyText.Of(GameActions.ToggleResearch)} for the tree, where you also say what comes next. The notes lie in that building: if you lose it, you lose them.", HudPanelTable.Research);
             }
         }
 
         if (OpenFork(tree, notes, side.Progress.Tier) is (int one, int other))
         {
             Explain(Fork, "The first fork",
-                $"You can study {_match.Config.TechnologyNameOf(tree[one].Id)} now, or {_match.Config.TechnologyNameOf(tree[other].Id)}, but never both. Whichever you begin with closes the other for the whole match, and all that needs it. Every rival hears which way you went. The tree asks before it happens.");
+                $"You can study {_match.Config.TechnologyNameOf(tree[one].Id)} now, or {_match.Config.TechnologyNameOf(tree[other].Id)}, but never both. Whichever you begin with closes the other for the whole match, and all that needs it. Every rival hears which way you went. The tree {KeyText.Of(GameActions.ToggleResearch)} asks before it happens.", HudPanelTable.Research);
         }
     }
 
@@ -47,7 +48,7 @@ public sealed partial class FirstMatchHints
         if (news is BreakthroughMade made && _match!.ControlledSeat == made.Side && _match.Config.Research is ResearchDefinition rules)
         {
             Explain(Breakthrough, "The first Breakthrough",
-                $"What just happened taught your people something: {_match.Config.TechnologyNameOf(made.Technology)} costs {rules.BreakthroughPerMille / 10f:0.#}% less of what is left to pay. Every technology has such a deed. It counts long before you study it, and some of the deeds are accidents. The tree says what each one is.");
+                $"What just happened taught your people something: {_match.Config.TechnologyNameOf(made.Technology)} costs {rules.BreakthroughPerMille / 10f:0.#}% less of what is left to pay. Every technology has such a deed. It counts long before you study it, and some of the deeds are accidents. The tree {KeyText.Of(GameActions.ToggleResearch)} says what each one is.", HudPanelTable.Research);
         }
     }
 

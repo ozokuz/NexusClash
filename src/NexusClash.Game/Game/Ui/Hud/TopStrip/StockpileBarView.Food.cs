@@ -28,12 +28,13 @@ public sealed partial class StockpileBarView
             return;
         }
 
-        UiKit.SetText(_food, state.Meals == 0 ? "none" : state.Eaters == 0 ? $"{state.Meals}" : state.Seconds >= 60 ? $"{state.Seconds / 60} min" : $"{state.Seconds} s");
         string variation = (state.Meals == 0 ? UiTextStyle.SmallBoldBad : state.Seconds < People?.LowFoodSeconds ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
         if (_food.ThemeTypeVariation != variation)
         {
             _food.ThemeTypeVariation = variation;
         }
+
+        UiKit.SetSteadyText(_food, state.Meals == 0 ? "none" : state.Eaters == 0 ? $"{state.Meals}" : state.Seconds >= 60 ? $"{state.Seconds / 60} min" : $"{state.Seconds} s", "00 min");
     }
 
     private TooltipContent FoodTooltip()

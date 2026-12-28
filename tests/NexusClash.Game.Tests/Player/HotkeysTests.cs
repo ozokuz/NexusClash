@@ -97,11 +97,11 @@ public sealed class HotkeysTests
 
             // Rearm with no Munitions Factory shows notice
             selection.ReplaceWithUnits(new[] { combatA, combatB });
-            hud!.Notice.Hide();
+            hud!.PassingNotice.Hide();
             input.HandleHotkey(GameActions.RearmCombatUnits, false, match);
             match.RunTicks(1);
-            AssertThat(hud.Notice.IsVisible).IsTrue();
-            AssertThat(hud.Notice.Message).IsEqual("No reachable Munitions Factory");
+            AssertThat(hud.PassingNotice.IsVisible).IsTrue();
+            AssertThat(hud.PassingNotice.Message).IsEqual("No reachable Munitions Factory");
 
             // ? button opens Controls overlay, freezes time; Esc closes without opening pause
             hud.ControlsButton.InvokeClick();

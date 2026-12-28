@@ -280,7 +280,7 @@ public sealed class SpectatorViewTests
 
         panels.Open(HudPanelTable.Market);
         nav.Hud.SideLines.MinimiseButton.InvokeClick();
-        AssertThat(nav.Hud.SideLines.Lines.All(line => line.GetNode<Control>("Line/Name").Visible)).IsFalse();
+        AssertThat(nav.Hud.SideLines.Lines.Any(line => line.GetNode<Control>("Line/Name").Visible)).IsFalse();
 
         panels.UseLayout("short_economy", isWatching: false);
         AssertThat(HudPanelTable.All.Where(panels.IsOpen)).ContainsExactly(HudPanelTable.SmallMarket);

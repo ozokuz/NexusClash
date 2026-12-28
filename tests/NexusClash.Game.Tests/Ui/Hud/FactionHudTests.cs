@@ -383,6 +383,6 @@ public sealed class FactionHudTests
         input.Selection.SelectSingleUnit(SpawnCombatRobot(match));
         input.HandleHotkey(GameActions.RearmCombatUnits, addHeld: false, match);
         match.RunTicks(1);
-        return nav.Hud!.Notice.Message;
+        return nav.Hud!.PassingNotice.Message;
     }
 }
