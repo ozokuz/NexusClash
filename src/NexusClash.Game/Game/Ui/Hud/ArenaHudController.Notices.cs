@@ -15,7 +15,7 @@ public sealed partial class ArenaHudController
 
     private readonly HashSet<HudPanelDefinition> _unread = [];
 
-    /// <summary>Where the notices stand while nobody is watched.</summary>
+    /// <summary>Where the notices stand below the clock.</summary>
     private float _noticesTop;
 
     public NoticeList Notices => _notices;
@@ -29,17 +29,24 @@ public sealed partial class ArenaHudController
         _notices.Changed += MarkUnread;
         _panels.LayoutChanged += MarkUnread;
         _noticesTop = _notices.OffsetTop;
-        _spectatorPanel.Panel.ItemRectChanged += PlaceNotices;
-        _spectatorPanel.Panel.VisibilityChanged += PlaceNotices;
+        foreach (Control bar in new Control[] { _spectatorPanel.Panel, _stockpileBar.Panel })
+        {
+            bar.ItemRectChanged += PlaceNotices;
+            bar.VisibilityChanged += PlaceNotices;
+        }
+
         PlaceNotices();
     }
 
-    /// <summary>Below the panel of the Sides that a Spectator watches, which reaches as far as the lines.</summary>
+    /// <summary>Under the clock, or below what is so wide that it reaches as far as the lines: the many Goods of Long Combined, or the Sides that a Spectator watches.</summary>
     private void PlaceNotices()
     {
-        Control watched = _spectatorPanel.Panel;
         float height = _notices.Size.Y;
-        _notices.OffsetTop = watched.Visible ? Mathf.Max(_noticesTop, watched.GetGlobalRect().End.Y + PanelGap) : _noticesTop;
+        float left = _notices.GetGlobalRect().Position.X;
+        _notices.OffsetTop = new Control[] { _spectatorPanel.Panel, _stockpileBar.Panel }
+            .Where(bar => bar.Visible && bar.GetGlobalRect().End.X + PanelGap > left)
+            .Select(bar => bar.GetGlobalRect().End.Y + PanelGap)
+            .Append(_noticesTop).Max();
         _notices.OffsetBottom = _notices.OffsetTop + height;
     }
 

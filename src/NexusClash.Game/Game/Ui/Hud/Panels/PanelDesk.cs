@@ -13,6 +13,8 @@ public sealed class PanelDesk
     /// <summary>What stays free between a panel and what it steps aside for.</summary>
     public const float Gap = 8f;
 
+    private const int LooksAfterOpening = 5;
+
     private readonly List<DeskPanel> _panels = [];
 
     /// <summary>Those that are open, the last opened at the end.</summary>
@@ -20,9 +22,6 @@ public sealed class PanelDesk
 
     private Vector2 _window;
     private Rect2[] _bars = [];
-
-    /// <summary>How large those that are open were when they got their places.</summary>
-    private Vector2[] _sizes = [];
 
     /// <summary>Raised when anything is to be drawn anew.</summary>
     public event Action? Changed;
@@ -60,14 +59,20 @@ public sealed class PanelDesk
         Settle();
     }
 
-    /// <summary>The room there is, and what stands in it that is no panel. A panel whose size changed finds its place anew, too. Panels at home keep clear of the <paramref name="bars"/>; where one was dragged is the player's affair.</summary>
+    /// <summary>The room there is, and what stands in it that is no panel. A panel that has just opened finds its place anew once it has its real size, and later one that grew over something. Panels at home keep clear of the <paramref name="bars"/>; where one was dragged is the player's affair.</summary>
     public void Fit(Vector2 window, IEnumerable<Rect2> bars)
     {
         Rect2[] standing = [.. bars];
-        Vector2[] sizes = [.. _opened.Where(panel => panel.IsShown).Select(panel => panel.Size)];
-        if (window != _window || !standing.SequenceEqual(_bars) || !sizes.SequenceEqual(_sizes))
+        bool isMoving = window != _window || !standing.SequenceEqual(_bars);
+        foreach (DeskPanel panel in _opened.Where(panel => panel.IsShown && panel.State.Place == null))
         {
-            (_window, _bars, _sizes) = (window, standing, sizes);
+            isMoving |= panel.Size != panel.PlacedSize && (panel.LooksLeft > 0 || CoversSomething(panel));
+            panel.LooksLeft = Mathf.Max(0, panel.LooksLeft - 1);
+        }
+
+        if (isMoving)
+        {
+            (_window, _bars) = (window, standing);
             Settle();
         }
     }
@@ -102,6 +107,7 @@ public sealed class PanelDesk
             _opened.Remove(panel);
             _opened.Add(panel);
             panel.IsOpenedNow = true;
+            panel.LooksLeft = LooksAfterOpening;
             if (!isUnfolding)
             {
                 panel.Spot = panel.State.Place ?? panel.Definition.Home;
@@ -241,6 +247,12 @@ public sealed class PanelDesk
         }
     }
 
+    private bool CoversSomething(DeskPanel panel)
+    {
+        Rect2 place = RectOf(panel);
+        return _bars.Any(bar => bar.Intersects(place)) || OthersShown(panel).Any(other => RectOf(other).Intersects(place));
+    }
+
     private IEnumerable<DeskPanel> OthersShown(DeskPanel panel) => _opened.Where(other => other != panel && other.IsShown);
 
     /// <summary>Puts the panels that nobody dragged home again, in the order they were opened, each clear of the bars and of the panels that stand already.</summary>
@@ -251,6 +263,7 @@ public sealed class PanelDesk
         {
             panel.Spot = panel.Definition.Home;
             StepAside(panel, standing);
+            panel.PlacedSize = panel.Size;
             standing.Add(panel);
         }
 

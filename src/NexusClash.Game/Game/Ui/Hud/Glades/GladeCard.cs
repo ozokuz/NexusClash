@@ -184,7 +184,9 @@ public sealed partial class GladeCard : PanelContainer
         return (picked.IsNone ? null : glades.Find(picked))
             ?? CampedAt(glades, selected)
             ?? (selected.IsNone || glades.Burdens.All(burden => burden.At != selected) ? null : glades.Find(glades.Burdens.First(burden => burden.At == selected).Glade))
-            ?? glades.All.FirstOrDefault(glade => glade.Call != null && glade.Content is not { IsOver: true });
+            // Where the player's party waits for an answer comes first.
+            ?? glades.All.Where(glade => glade.Call != null && glade.Content is not { IsOver: true })
+                .OrderByDescending(glade => glade.Call!.Parties.Any(party => party.Side == _match?.ControlledSeat && party.TurnSeconds != null)).FirstOrDefault();
     }
 
     private static GladeView? CampedAt(GladesView glades, EntityId camp) => camp.IsNone ? null : glades.All.FirstOrDefault(glade => glade.Camps.Any(each => each.Building == camp));

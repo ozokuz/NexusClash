@@ -33,4 +33,10 @@ public sealed class DeskPanel(HudPanelDefinition definition, Func<Vector2> measu
     internal bool IsOpenedNow { get; set; }
 
     internal Vector2 Size => measure();
+
+    /// <summary>How large it was when it got its place.</summary>
+    internal Vector2 PlacedSize { get; set; }
+
+    /// <summary>How often the desk still looks whether it has its real size: texts wrap a frame or two after they are shown.</summary>
+    internal int LooksLeft { get; set; }
 }

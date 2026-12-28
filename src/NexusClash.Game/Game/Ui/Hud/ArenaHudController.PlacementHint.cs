@@ -20,6 +20,8 @@ public sealed partial class ArenaHudController
     /// <summary>How tall the mood panel is when it says everything.</summary>
     private float _wholeMoodHeight;
 
+    private bool _isPlacingUnderBar;
+
     private void MakeRoomForPlacementHint()
     {
         foreach (Control panel in new Control[] { _effects.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
@@ -33,6 +35,19 @@ public sealed partial class ArenaHudController
 
     /// <summary>Puts the placement hint, the HQ alert and the notices under the Stockpile bar, however many rows it has.</summary>
     private void PlaceUnderStockpileBar()
+    {
+        // Each edge that is moved here says that something moved.
+        if (_isPlacingUnderBar)
+        {
+            return;
+        }
+
+        _isPlacingUnderBar = true;
+        PlaceAllUnderStockpileBar();
+        _isPlacingUnderBar = false;
+    }
+
+    private void PlaceAllUnderStockpileBar()
     {
         UiPanel bar = _stockpileBar.Panel;
         // The bar tells how long the food lasts and how people feel, so a tall panel scrolls before it covers that.
@@ -64,8 +79,12 @@ public sealed partial class ArenaHudController
 
         if (_offerCard.Visible)
         {
-            _offerCard.OffsetTop = _offerCard.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
-            belowHint += _offerCard.Size.Y + HintGap;
+            float hangsAt = PlacementHintChip.TopOffset + belowHint;
+            Vector2 size = _offerCard.GetCombinedMinimumSize();
+            Rect2 place = _panels.RoomFor(new Rect2((_hudRoot.Size.X - size.X) * 0.5f, hangsAt, size));
+            MoveTo(_offerCard, new Vector2(place.GetCenter().X - (_hudRoot.Size.X * 0.5f), place.Position.Y));
+            // Beside an open panel it hangs over nothing.
+            belowHint += Mathf.IsEqualApprox(place.Position.Y, hangsAt) ? size.Y + HintGap : 0f;
         }
 
         if (_assemblyCard.Visible)

@@ -232,7 +232,7 @@ internal static class GladeStaging
     public static void Settle(NavSceneRoot nav, string shotId)
     {
         nav.Hud!.GladeCard.Refresh();
-        if (shotId is CallShot or TurnShot)
+        if (shotId is CallShot or TurnShot || !nav.PlayerInput.PickedGlade.IsNone)
         {
             nav.Hud.Panels.Open(HudPanelTable.Glades);
         }

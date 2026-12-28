@@ -489,7 +489,8 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(Ellipse(11.4, 6.6, 5.0, 5.0, COLOR_WHITE))
         s.append(RoundRect(3.0, 7.6, 15.0, 4.8, 2.3, COLOR_WHITE))
         for x in (5.4, 10.0, 14.6):
-            s.append(polygon(COLOR_WHITE, x + 0.6, 14.0, x + 2.4, 14.0, x + 0.6, 18.4, x - 1.2, 18.4))
+            slant = (x + 0.6, 14.0, x + 2.4, 14.0, x + 0.6, 18.4, x - 1.2, 18.4)
+            s.append(polygon(COLOR_WHITE, *slant))
     elif name == "events":
         # Something to look at.
         s.append(polygon(COLOR_WHITE, 7.6, 1.6, 12.4, 1.6, 11.4, 12.4, 8.6, 12.4))

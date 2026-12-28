@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Glades;
 using NexusClash.Ui.Hud.Panels;
@@ -77,13 +78,16 @@ public sealed partial class MatchNotices
         }
     }
 
+    private static MapEventView? EventOf(EntityId asker, MatchView view) => new[] { view.Events?.Current, view.Events?.LeftOpen }.FirstOrDefault(each => each?.Id == asker);
+
     private static IEnumerable<Notice> Offers(MatchController match, MatchView view, SideId? reader)
     {
         foreach (OfferCardView offer in view.Sides.Where(side => reader == null || side.Side == reader).SelectMany(side => side.Offers?.Open.Where(offer => offer.Terms.To == side.Side) ?? []))
         {
             yield return new Notice($"offer {offer.Id}", null, reader == null && offer.From is SideId from ? $"{SideNames.Of(from)} makes {SideNames.Of(offer.Terms.To)} an offer" : OffersText.Title(offer, view))
             {
-                Icon = offer.Terms.Gives.Concat(offer.Terms.Asks).Select(item => item.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null).FirstOrDefault(icon => icon != null),
+                Icon = offer.Terms.Gives.Concat(offer.Terms.Asks).Select(item => item.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null).FirstOrDefault(icon => icon != null)
+                    ?? ((OfferTerms.HelpIn(offer.Terms.Asks) ?? OfferTerms.HelpIn(offer.Terms.Gives)) is EntityId asker && EventOf(asker, view) is MapEventView asking ? MatchConfig.FindMapEvent(asking.Event)?.Icon : null),
                 SecondsLeft = offer.SecondsLeft,
                 IsDeadline = true,
                 CanAct = reader != null,
