@@ -291,6 +291,7 @@ public static partial class ParityShotStaging
         ParityUiStaging.EconomySetupShot,
         ParityUiStaging.EventsSetupShot,
         .. BusyMinuteStaging.Shots,
+        .. LongBusyStaging.Shots,
         .. MapEventStaging.Shots,
         .. GladeStaging.Shots,
         .. GladeReachStaging.Shots,
