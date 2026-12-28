@@ -81,17 +81,9 @@ internal sealed partial class FillPlot
             OpenRound(center, radius, isRagged: false);
         }
 
-        foreach (GroundRect kept in _ground.Kept)
+        foreach (int cell in _ground.Kept.SelectMany(CellsIn))
         {
-            Vector2 middle = kept.Position + (kept.Size * 0.5f);
-            _terrain.CellRange(new Vector3(middle.X, 0f, middle.Y), kept.Size.X * 0.5f, kept.Size.Y * 0.5f, out int minX, out int maxX, out int minZ, out int maxZ);
-            for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(_cellsZ - 1, maxZ); z++)
-            {
-                for (int x = SimMath.Max(0, minX); x <= SimMath.Min(_cellsX - 1, maxX); x++)
-                {
-                    _open[_terrain.Index(x, z)] = true;
-                }
-            }
+            _open[cell] = true;
         }
 
         foreach ((int from, int to) in _ground.Ring)

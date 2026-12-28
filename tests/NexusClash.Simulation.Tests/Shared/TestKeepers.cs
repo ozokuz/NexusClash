@@ -129,11 +129,11 @@ internal static class TestKeepers
         return new Match(settings, AddTo(TestMatches.Definitions()), TestMaps.FlatPathfinder(40, 40));
     }
 
-    /// <summary>The Keepers, as Cyan, against the Clankers on a generated Map, each opening as its Faction does; Presses and Dens stand as soon as they are placed.</summary>
+    /// <summary>The Keepers, as Cyan, against the Clankers on a generated Map in open country, each opening as its Faction does; Presses and Dens stand as soon as they are placed.</summary>
     public static Match OnGeneratedMap()
     {
-        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
-        MatchDefinitions definitions = AddTo(ShippedDefinitions.Create());
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, OpenCountry.MapRules).Map!;
+        MatchDefinitions definitions = AddTo(OpenCountry.Definitions);
         definitions = definitions.With(buildings: [.. definitions.Buildings.Select(b => b.Id == Press || b.Id == Den ? b with { ConstructionSeconds = 0f } : b)]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 4242) { Map = map, Factions = [Keepers, TestFactions.Clankers] };
         return new Match(settings, definitions, TestMaps.Pathfinder(map.Terrain));

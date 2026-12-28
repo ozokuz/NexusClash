@@ -32,6 +32,11 @@ internal sealed class FillGround
     /// <param name="IsFaced">True when the path has to come to the middle of a side, not only to a corner.</param>
     public readonly record struct Errand(Vector3 Center, Vector2 Size, float Reach, bool IsFaced = false);
 
+    /// <summary>The path to an open place comes right up to its edge: with a tree between them nobody would get onto it.</summary>
+    public static Errand ErrandTo(ReservedPlace place) => new(place.Position, place.Size, 0f, IsFaced: place.WayRound == 0f);
+
+    public static Errand ErrandTo(Vector3 landing) => new(landing, Vector2.Zero, MapTerrain.CellSize);
+
     public FillGround(MapDraft draft)
     {
         MapTerrain terrain = draft.Terrain;
@@ -60,11 +65,13 @@ internal sealed class FillGround
         {
             // Houses, wagons and more come to stand on open places as well, so no way leads across one either.
             bool isShut = place.Use == rules.ClosedRamp?.Use;
-            Kept.Add(GroundRect.Around(place.Position, place.Size + new Vector2(2f * (place.WayRound + layout.PlaceClearing))));
+            // The house of a people fills its place but for a strip, which trees all round it would shut in.
+            float round = rules.Reserved.Any(set => set.IsLast && set.Use == place.Use) ? SimMath.Max(place.WayRound, MapTerrain.CellSize) : place.WayRound;
+            Kept.Add(GroundRect.Around(place.Position, place.Size + new Vector2(2f * (round + layout.PlaceClearing))));
             solids.Add(GroundRect.Around(place.Position, place.Size));
             if (!isShut)
             {
-                Errands.Add(new Errand(place.Position, place.Size, rules.InteractionReach, IsFaced: place.WayRound == 0f));
+                Errands.Add(ErrandTo(place));
             }
         }
 
@@ -72,8 +79,8 @@ internal sealed class FillGround
         {
             Vector2 size = new Vector2(ramp.SizeX, ramp.SizeZ) * MapTerrain.CellSize;
             Kept.Add(new GroundRect(terrain.Origin + (new Vector2(ramp.MinX, ramp.MinZ) * MapTerrain.CellSize) - new Vector2(layout.RampClearing), size + new Vector2(2f * layout.RampClearing)));
-            Errands.Add(new Errand(ramp.BottomLanding(terrain), Vector2.Zero, MapTerrain.CellSize));
-            Errands.Add(new Errand(ramp.TopLanding(terrain), Vector2.Zero, MapTerrain.CellSize));
+            Errands.Add(ErrandTo(ramp.BottomLanding(terrain)));
+            Errands.Add(ErrandTo(ramp.TopLanding(terrain)));
         }
 
         if (rules.MiddleRoom is MiddleRoomRules room && room.FindSpot(draft) is Vector3 middle)
