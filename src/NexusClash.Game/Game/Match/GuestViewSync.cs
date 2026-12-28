@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -36,6 +37,7 @@ internal sealed class GuestViewSync
     private int _epoch = int.MinValue;
     private long _viewTick = long.MinValue;
     private ViewFog? _fog;
+    private ValueList<DepositView>? _shownDeposits;
     private readonly Dictionary<SideId, ViewFog> _spectatedFogs = new();
     private float _viewSpanSeconds = TickRate.TickSeconds;
 
@@ -84,6 +86,7 @@ internal sealed class GuestViewSync
             }
         }
 
+        _shownDeposits = null;
         _nodes.Deposits.Clear();
     }
 
@@ -111,7 +114,7 @@ internal sealed class GuestViewSync
         _buildings.Show(view, _destroyed);
         ShowUnits(view, sameTick, jump || !inTree);
         _nodes.ShowReservations(view);
-        ShowDeposits(view);
+        ShowDeposits(view, jump);
     }
 
     /// <summary>
@@ -279,11 +282,42 @@ internal sealed class GuestViewSync
     /// <summary>Takes away the view of the Host's building <paramref name="id"/>; a starting HQ's scene view only hides.</summary>
     public void HideBuilding(EntityId id) => _buildings.Hide(id, _destroyed.Contains(id));
 
-    private void ShowDeposits(MatchView view)
+    /// <summary>Draws the Deposits of <paramref name="view"/>, which holds the list of the last one while nothing about them changed.</summary>
+    private void ShowDeposits(MatchView view, bool isRestored)
     {
+        if (ReferenceEquals(view.Deposits, _shownDeposits))
+        {
+            return;
+        }
+
+        _shownDeposits = view.Deposits;
+        if (isRestored)
+        {
+            DropOtherDeposits(view);
+        }
+
         foreach (DepositView shown in view.Deposits)
         {
             ShowDeposit(shown);
+        }
+    }
+
+    /// <summary>After a restore: takes away the Deposits its Team hasn't found any more, and those whose id is another's now.</summary>
+    private void DropOtherDeposits(MatchView view)
+    {
+        List<Deposit> deposits = _nodes.Deposits;
+        for (int i = deposits.Count - 1; i >= 0; i--)
+        {
+            Deposit deposit = deposits[i];
+            if (view.TryGetDeposit(deposit.Id, out DepositView same) && same.Good == deposit.Good && same.Position.ToGodot() == deposit.Position)
+            {
+                continue;
+            }
+
+            deposits.RemoveAt(i);
+            _nodes.Entities.Remove(deposit);
+            deposit.GetParent()?.RemoveChild(deposit);
+            deposit.QueueFree();
         }
     }
 

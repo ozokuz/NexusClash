@@ -16,6 +16,9 @@ public static partial class LanMessages
     public const string MatchStart = "NexusClash.MatchStart";
     public const string StateSnapshot = "NexusClash.StateSnapshot";
 
+    /// <summary>Guest → Host: a snapshot was missing or unreadable, so the changes that follow are no use; the next one is to hold everything the Guest may know.</summary>
+    public const string SnapshotMissed = "NexusClash.SnapshotMissed";
+
     /// <summary>Guest → Host: one order of the Guest's Side, as the core <see cref="OrderCodec"/> writes it.</summary>
     public const string CmdOrder = "NexusClash.CmdOrder";
 

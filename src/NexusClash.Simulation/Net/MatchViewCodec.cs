@@ -19,7 +19,8 @@ namespace NexusClash.Simulation.Net;
 /// </summary>
 public static partial class MatchViewCodec
 {
-    public static void Write(PacketWriter writer, MatchView view)
+    /// <summary>Writes <paramref name="view"/> for a reader that has the Deposits <paramref name="known"/> from the view before; null for one that has none.</summary>
+    public static void Write(PacketWriter writer, MatchView view, ValueList<DepositView>? known = null)
     {
         System.ArgumentNullException.ThrowIfNull(writer);
         System.ArgumentNullException.ThrowIfNull(view);
@@ -45,19 +46,7 @@ public static partial class MatchViewCodec
             WriteBuilding(writer, building);
         }
 
-        writer.WriteCount(view.Deposits.Count);
-        foreach (DepositView deposit in view.Deposits)
-        {
-            writer.Write(deposit.Id);
-            writer.Write(deposit.Good);
-            writer.Write(deposit.Position);
-            writer.Write(deposit.MaxYield);
-            writer.Write(deposit.Yield);
-            writer.Write(deposit.IsVisible);
-            writer.Write((byte)deposit.Kind);
-            writer.Write((byte)deposit.Youth);
-        }
-
+        WriteDeposits(writer, known ?? [], view.Deposits);
         WriteOutcome(writer, view.Outcome);
         WriteAreas(writer, view.Areas);
         WritePiles(writer, view.Piles);
@@ -92,8 +81,8 @@ public static partial class MatchViewCodec
         WriteStatecraft(writer, view);
     }
 
-    /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
-    public static MatchView Read(PacketReader reader)
+    /// <summary>Reads a view written by <see cref="Write"/> for the same <paramref name="known"/> Deposits; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
+    public static MatchView Read(PacketReader reader, ValueList<DepositView>? known = null)
     {
         System.ArgumentNullException.ThrowIfNull(reader);
         long tick = reader.ReadInt64();
@@ -119,22 +108,9 @@ public static partial class MatchViewCodec
             buildings[i] = ReadBuilding(reader);
         }
 
-        var deposits = new DepositView[reader.ReadCount()];
-        for (int i = 0; i < deposits.Length; i++)
-        {
-            deposits[i] = new DepositView(
-                reader.ReadEntityId(),
-                reader.ReadDefinitionId(),
-                reader.ReadVector3(),
-                reader.ReadInt32(),
-                reader.ReadInt32(),
-                reader.ReadBool(),
-                reader.ReadEnum<DepositKind>())
-            { Youth = reader.ReadEnum<DepositYouth>() };
-        }
-
+        ValueList<DepositView> deposits = ReadDeposits(reader, known ?? []);
         MatchOutcome outcome = ReadOutcome(reader);
-        MatchView view = new(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome)
+        MatchView view = new(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], deposits, null, outcome)
         {
             Areas = ReadAreas(reader),
             Piles = ReadPiles(reader),

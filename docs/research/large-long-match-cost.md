@@ -538,3 +538,18 @@ Two more things were found on the way:
 - **A Storm took half of `long_4_event`.** The stage let one pass to have the event called, with everybody outside, and measured 185 Units where it says 320. It goes from the Omen to the Calm now.
 - **Path queries come from stepping aside.** In one run of `long_4_tales` with a crowd at the child there were 880 a tick, 0.5 ms, and 88 % of them were Units in somebody's way who looked for a free place, found none, and
   looked again in the next tick. Remembering the answers doesn't help, as they are nudged a little each time. A pause after a search that found nothing would, but it changes play.
+
+## What a Guest is sent of 2,000 Deposits (#267)
+
+Measured on 28 December 2026 on titan with simulation version 163: the largest Map (192 x 192 m) with 2,150 evenly spread trees, all of them known to the Guest's Team, and 100 marching Units of each
+Side in Short Combat. Each number is the mean of 5 s of play at 30 snapshots a second. `GuestTrafficTests` plays a shorter one and checks it against the budget of 1 MiB (1,024 KiB) a second.
+
+| | Before | After |
+| --- | --- | --- |
+| Guest, a second | 2,547 KiB | 582 KiB |
+| Guest, while 72 trees a second fall all over the Map | 2,467 KiB | 502 KiB |
+| Spectator, who sees every tree fall and the Units of both Sides in detail | not measured | 991 KiB |
+| First snapshot, with all Deposits | 86 KiB | 68 KiB |
+| Encoding one snapshot for a Guest (before: a whole one, by the new code) | 0.26 ms | 0.08 ms |
+
+Without any Deposits the same Guest takes 565 KiB, so they cost some 16 KiB a second, nearly all of it for trees that come into sight and leave it. The rest are the Units.

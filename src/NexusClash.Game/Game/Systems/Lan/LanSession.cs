@@ -53,6 +53,9 @@ public sealed partial class LanSession : Node
     public event Action<string>? ConnectionInterrupted;
     public event Action<ulong, PacketReader>? StateSnapshotReceived;
 
+    /// <summary>Raised on the Host when a Guest couldn't read a snapshot and needs a whole one.</summary>
+    public event Action<ulong>? SnapshotMissed;
+
     public NetworkRole Mode => _mode;
     public bool IsLanMatch => _mode != NetworkRole.Solo;
     public bool IsLanHost => _mode == NetworkRole.LanHost;

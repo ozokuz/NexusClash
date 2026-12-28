@@ -134,6 +134,7 @@ public sealed partial class LanMatchSync : Node
     {
         s.MatchStarted += HandleMatchStarted;
         s.StateSnapshotReceived += HandleStateSnapshotReceived;
+        s.SnapshotMissed += _snapshots.SendEverythingNext;
         s.OrderReceived += HandleOrderReceived;
         s.OrderOutcomeReceived += HandleOrderOutcomeReceived;
         s.PlacementQueryReceived += HandlePlacementQueryReceived;
@@ -145,6 +146,7 @@ public sealed partial class LanMatchSync : Node
     {
         s.MatchStarted -= HandleMatchStarted;
         s.StateSnapshotReceived -= HandleStateSnapshotReceived;
+        s.SnapshotMissed -= _snapshots.SendEverythingNext;
         s.OrderReceived -= HandleOrderReceived;
         s.OrderOutcomeReceived -= HandleOrderOutcomeReceived;
         s.PlacementQueryReceived -= HandlePlacementQueryReceived;

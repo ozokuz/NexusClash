@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>
+/// The Deposits of a view, as what makes them out of those the reader has already: a view knows thousands, of which few change. They are worked
+/// out from the two lists of the viewer alone, so they tell nothing that the view itself doesn't, also not by their number or size.
+/// </summary>
+public static partial class MatchViewCodec
+{
+    [System.Flags]
+    private enum DepositChange : byte
+    {
+        None = 0,
+        IsVisible = 1,
+        Yield = 2,
+        Youth = 4,
+
+        /// <summary>All of it follows, for one the reader doesn't have.</summary>
+        Whole = 8,
+        Gone = 16,
+    }
+
+    private const DepositChange AllDepositChanges = DepositChange.IsVisible | DepositChange.Yield | DepositChange.Youth | DepositChange.Whole | DepositChange.Gone;
+
+    /// <summary>Writes what turns <paramref name="before"/> into <paramref name="after"/>, both in entity-id order.</summary>
+    private static void WriteDeposits(PacketWriter writer, ValueList<DepositView> before, ValueList<DepositView> after)
+    {
+        List<(DepositChange What, DepositView Deposit)> changes = [];
+        int old = 0;
+        foreach (DepositView deposit in after)
+        {
+            for (; old < before.Count && before[old].Id.Value < deposit.Id.Value; old++)
+            {
+                changes.Add((DepositChange.Gone, before[old]));
+            }
+
+            DepositView? known = old < before.Count && before[old].Id == deposit.Id ? before[old++] : null;
+            if (known != deposit)
+            {
+                changes.Add((ChangeOf(known, deposit), deposit));
+            }
+        }
+
+        for (; old < before.Count; old++)
+        {
+            changes.Add((DepositChange.Gone, before[old]));
+        }
+
+        writer.WriteCount(changes.Count);
+        int last = 0;
+        foreach ((DepositChange what, DepositView deposit) in changes)
+        {
+            writer.WriteCompact(deposit.Id.Value - last);
+            last = deposit.Id.Value;
+            writer.Write((byte)what);
+            if (what.HasFlag(DepositChange.Whole))
+            {
+                writer.Write(deposit.Good);
+                writer.Write(deposit.Position);
+                writer.WriteCompact(deposit.MaxYield);
+                writer.Write((byte)deposit.Kind);
+            }
+
+            if (what.HasFlag(DepositChange.Yield))
+            {
+                writer.WriteCompact(deposit.Yield);
+            }
+
+            if (what.HasFlag(DepositChange.Youth))
+            {
+                writer.Write((byte)deposit.Youth);
+            }
+        }
+    }
+
+    private static DepositChange ChangeOf(DepositView? known, DepositView deposit)
+    {
+        DepositChange what = deposit.IsVisible ? DepositChange.IsVisible : DepositChange.None;
+        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth } != deposit)
+        {
+            return what | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
+        }
+
+        what |= known.Yield != deposit.Yield ? DepositChange.Yield : DepositChange.None;
+        return what | (known.Youth != deposit.Youth ? DepositChange.Youth : DepositChange.None);
+    }
+
+    /// <summary>Reads the Deposits that come out of <paramref name="before"/>: the same list while nothing changed.</summary>
+    private static ValueList<DepositView> ReadDeposits(PacketReader reader, ValueList<DepositView> before)
+    {
+        int count = reader.ReadCount();
+        if (count == 0)
+        {
+            return before;
+        }
+
+        List<DepositView> after = new(before.Count + count);
+        int old = 0;
+        long last = 0;
+        for (int i = 0; i < count; i++)
+        {
+            long step = reader.ReadCompact();
+            long next = unchecked(last + step);
+            if (step <= 0 || next is <= 0 or > int.MaxValue)
+            {
+                throw new InvalidDataException("The changed Deposits are not in order.");
+            }
+
+            last = next;
+            EntityId id = new((int)next);
+            for (; old < before.Count && before[old].Id.Value < id.Value; old++)
+            {
+                after.Add(before[old]);
+            }
+
+            DepositView? known = old < before.Count && before[old].Id == id ? before[old++] : null;
+            var what = (DepositChange)reader.ReadByte();
+            if ((what & ~AllDepositChanges) != 0)
+            {
+                throw new InvalidDataException($"Unknown change {(byte)what} of a Deposit.");
+            }
+
+            if (what.HasFlag(DepositChange.Whole))
+            {
+                DefinitionId good = reader.ReadDefinitionId();
+                Vector3 position = reader.ReadVector3();
+                known = new DepositView(id, good, position, ReadYield(reader), 0, false, reader.ReadEnum<DepositKind>());
+            }
+
+            if (known == null)
+            {
+                throw new InvalidDataException($"Deposit {id} changed, which nobody told of before.");
+            }
+
+            if (what.HasFlag(DepositChange.Gone))
+            {
+                continue;
+            }
+
+            after.Add(known with
+            {
+                IsVisible = what.HasFlag(DepositChange.IsVisible),
+                Yield = what.HasFlag(DepositChange.Yield) ? ReadYield(reader) : known.Yield,
+                Youth = what.HasFlag(DepositChange.Youth) ? reader.ReadEnum<DepositYouth>() : known.Youth,
+            });
+        }
+
+        for (; old < before.Count; old++)
+        {
+            after.Add(before[old]);
+        }
+
+        return [.. after];
+    }
+
+    private static int ReadYield(PacketReader reader) =>
+        reader.ReadCompact() is >= int.MinValue and <= int.MaxValue and long yield ? (int)yield : throw new InvalidDataException("That is no Yield.");
+}

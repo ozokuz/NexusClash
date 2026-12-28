@@ -21,6 +21,7 @@ public sealed class ViewFog
     private readonly MapTerrain? _terrain;
     private readonly MatchDefinitions _definitions;
     private readonly TeamFog _fog;
+    private ValueList<DepositView>? _deposits;
 
     /// <summary>The Cover of the Glades in the last view.</summary>
     private List<Glades.CoverScreen> _screens = [];
@@ -107,10 +108,17 @@ public sealed class ViewFog
             }
         }
 
-        foreach (DepositView deposit in view.Deposits)
+        // A Guest's view keeps its list while no Deposit changed.
+        if (!ReferenceEquals(view.Deposits, _deposits))
         {
-            _fog.MutableDiscoveredDeposits.Add(deposit.Id);
-            _fog.MutableLastSeenYields[deposit.Id] = deposit.Yield;
+            _deposits = view.Deposits;
+            _fog.MutableDiscoveredDeposits.Clear();
+            _fog.MutableLastSeenYields.Clear();
+            foreach (DepositView deposit in view.Deposits)
+            {
+                _fog.MutableDiscoveredDeposits.Add(deposit.Id);
+                _fog.MutableLastSeenYields[deposit.Id] = deposit.Yield;
+            }
         }
 
         // The view lists every enemy building the Team has found and not since seen gone.

@@ -38,6 +38,10 @@ public sealed class LanSeatsAndSpectatorsTests
     };
 
     private readonly List<(LanSession Session, Node3D Root)> _guests = new();
+
+    /// <summary>What takes the snapshots of each Guest, from the first one on.</summary>
+    private readonly Dictionary<LanSession, System.Action<PacketReader>> _receivers = new();
+    private readonly Dictionary<LanSession, SnapshotInbox> _inboxes = new();
     private Node3D? _sceneHost;
 
     private static LanSession Host => LanSession.From(null)!;
@@ -57,6 +61,8 @@ public sealed class LanSeatsAndSpectatorsTests
         }
 
         _guests.Clear();
+        _receivers.Clear();
+        _inboxes.Clear();
         LanTestHelper.CleanupLanAndUi(_sceneHost);
         _sceneHost = null;
         Host.ShutdownSession(silent: true);
@@ -81,6 +87,8 @@ public sealed class LanSeatsAndSpectatorsTests
     {
         LanSession guest = LanTestHelper.CreateStandInSession(out Node3D root);
         _guests.Add((guest, root));
+        guest.StateSnapshotReceived += (_, reader) => _receivers[guest](reader);
+        Capture(guest, _ => { });
         AssertThat(guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(Pump(() => guest.Phase == LanSessionPhase.InMatchSetup && guest.LocalGuestNumber > 0)).IsTrue();
         return guest;
@@ -301,6 +309,20 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(spectatorView!.Units.Count).IsEqual(CountUnits(match));
         AssertThat(StockpilesIn(spectatorView)).IsEqual(2);
 
+        // One that lost its place among the snapshots, each of which holds only changes, asks the Host and gets a whole one.
+        LanSnapshotSync lost = new();
+        _receivers[spectator] = reader => lost.HandleStateSnapshotReceived(match, spectator, reader);
+        LanTestHelper.PumpUntil(() => false, 100, All());
+        match.LanSync.SendSnapshotToGuest();
+        LanTestHelper.PumpUntil(() => false, 200, All());
+        AssertThat(lost.SnapshotsReceived).IsEqual(0);
+        _inboxes.Clear();
+        spectatorView = null;
+        Capture(spectator, view => spectatorView = view);
+        match.LanSync.SendSnapshotToGuest();
+        AssertThat(Pump(() => spectatorView != null)).IsTrue();
+        AssertThat(spectatorView!.Deposits.Count).IsEqual(match.Simulation!.Deposits.Count);
+
         // A Spectator gives no orders: the Host refuses one under its tag, so the Spectator hears an outcome.
         OrderOutcome? answer = null;
         spectator.OrderOutcomeReceived += (_, reader) => answer = OrderOutcomeCodec.Read(reader);
@@ -336,8 +358,12 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(spectator.Phase).IsEqual(LanSessionPhase.Playing);
     }
 
-    private static void Capture(LanSession guest, System.Action<MatchView> into) =>
-        guest.StateSnapshotReceived += (_, reader) => into(MatchSnapshot.Decode(reader.ReadBytes(reader.Remaining)).View);
+    /// <summary>Has <paramref name="into"/> take the views <paramref name="guest"/> is sent from now on, in place of whoever took them before.</summary>
+    private void Capture(LanSession guest, System.Action<MatchView> into)
+    {
+        SnapshotInbox inbox = _inboxes.TryGetValue(guest, out SnapshotInbox? known) ? known : _inboxes[guest] = new SnapshotInbox();
+        _receivers[guest] = reader => into(inbox.Read(reader.ReadBytes(reader.Remaining)).View);
+    }
 
     /// <summary>How many Sides' Stockpiles <paramref name="view"/> shows.</summary>
     private static int StockpilesIn(MatchView view)

@@ -15,16 +15,22 @@ namespace NexusClash.Systems.Lan;
 /// on tick boundaries, and hands the ones a Guest receives to its match to draw. A Guest in a Seat
 /// sees as its Team and holds only its own Stockpile (ADR 0005); a Spectator sees everything
 /// (ADR 0010). The viewer is the Side whose Team view a snapshot shows, or null for everything.
+/// Each snapshot holds only the Deposits that changed since the one before (<see cref="SnapshotOutbox"/>).
+/// They travel inside it, on the one reliable and ordered channel, so they are always those of its own
+/// tick; a Guest that dropped one all the same asks for everything (<see cref="LanMessages.SnapshotMissed"/>).
 /// </summary>
 internal sealed class LanSnapshotSync
 {
     private readonly List<TickEvent> _pendingEvents = new();
     private readonly Dictionary<int, MatchView> _lastViewByViewer = new();
-    private readonly Dictionary<int, byte[]> _payloadByViewer = new();
+    private readonly Dictionary<int, (MatchView View, TickEvent[] Events)> _dueByViewer = new();
+    private readonly SnapshotOutbox _outbox = new();
+    private readonly SnapshotInbox _inbox = new();
     private readonly List<EntityId> _lastReceivedEnemyUnitIds = new();
     private readonly List<EntityId> _lastReceivedEnemyBuildingIds = new();
     private readonly List<EntityId> _lastReceivedDepositIds = new();
     private long _lastReceivedTick = -1;
+    private int _lastReceivedEpoch;
 
     public int SnapshotsSent { get; private set; }
     public int SnapshotsReceived { get; private set; }
@@ -47,6 +53,8 @@ internal sealed class LanSnapshotSync
         _pendingEvents.Clear();
         _lastViewByViewer.Clear();
         _lastReceivedTick = -1;
+        _outbox.Clear();
+        _inbox.Clear();
         HasPending = false;
         LastReceived = null;
     }
@@ -67,7 +75,7 @@ internal sealed class LanSnapshotSync
 
     /// <summary>
     /// Sends every connected Guest its snapshot: each distinct view (<paramref name="viewerOf"/> a
-    /// Guest's peer) is taken and encoded once, with the pending events it saw.
+    /// Guest's peer) is taken once, with the pending events it saw.
     /// </summary>
     public void SendSnapshotsToGuests(MatchController? match, LanSession? session, Func<ulong, SideId?> viewerOf)
     {
@@ -77,21 +85,23 @@ internal sealed class LanSnapshotSync
             return;
         }
 
-        _payloadByViewer.Clear();
+        _dueByViewer.Clear();
+        _outbox.Begin(session.GuestPeerIds);
         foreach (ulong guest in session.GuestPeerIds)
         {
             SideId? viewer = viewerOf(guest);
             int key = viewer is SideId side ? (int)side : -1;
-            if (!_payloadByViewer.TryGetValue(key, out byte[]? payload))
+            if (!_dueByViewer.TryGetValue(key, out (MatchView View, TickEvent[] Events) due))
             {
                 MatchView view = ViewFor(simulation, viewer);
                 _lastViewByViewer.TryGetValue(key, out MatchView? before);
-                IReadOnlyList<TickEvent> seen = Observer.FilterEvents(_pendingEvents, before, simulation, view.Viewer);
-                payload = MatchSnapshot.Encode(view, [.. seen]);
+                due = (view, [.. Observer.FilterEvents(_pendingEvents, before, simulation, view.Viewer)]);
                 _lastViewByViewer[key] = view;
-                _payloadByViewer[key] = payload;
-                LastSnapshotBytes = payload.Length;
+                _dueByViewer[key] = due;
             }
+
+            byte[] payload = _outbox.Next(guest, due.View, due.Events);
+            LastSnapshotBytes = payload.Length;
 
             using PacketWriter writer = new(payload.Length);
             writer.WriteRaw(payload);
@@ -103,7 +113,13 @@ internal sealed class LanSnapshotSync
         HasPending = false;
     }
 
-    /// <summary>On a Guest: reads a snapshot from the Host and has the match draw it; an older tick than the last is dropped.</summary>
+    /// <summary>On the Host: <paramref name="guest"/> couldn't read a snapshot, so its next one holds everything.</summary>
+    public void SendEverythingNext(ulong guest) => _outbox.Forget(guest);
+
+    /// <summary>
+    /// On a Guest: reads a snapshot from the Host and has the match draw it; an older tick than the last is dropped, unless the Host's
+    /// match was restored. One that can't be read has the Guest ask for everything.
+    /// </summary>
     public void HandleStateSnapshotReceived(MatchController? match, LanSession? session, PacketReader reader)
     {
         if (match == null || session == null || session.Mode != NetworkRole.LanGuest)
@@ -114,20 +130,22 @@ internal sealed class LanSnapshotSync
         MatchSnapshot snapshot;
         try
         {
-            snapshot = MatchSnapshot.Decode(reader.ReadBytes(reader.Remaining));
+            snapshot = _inbox.Read(reader.ReadBytes(reader.Remaining));
         }
         catch (System.IO.InvalidDataException e)
         {
             Godot.GD.PushWarning($"Dropped a bad snapshot from the Host: {e.Message}");
+            session.SendMessageToHost(LanMessages.SnapshotMissed, null);
             return;
         }
 
-        if (snapshot.Tick < _lastReceivedTick)
+        if (snapshot.Tick < _lastReceivedTick && snapshot.View.Epoch == _lastReceivedEpoch)
         {
             return;
         }
 
         _lastReceivedTick = snapshot.Tick;
+        _lastReceivedEpoch = snapshot.View.Epoch;
         ShowSnapshot(match, snapshot);
     }
 
