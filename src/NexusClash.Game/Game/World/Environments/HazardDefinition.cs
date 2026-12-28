@@ -85,6 +85,10 @@ public sealed partial class HazardDefinition : Resource
     [Export] public float FireReach { get; set; }
     /// <summary>How often it goes over to each of those, in percent.</summary>
     [Export] public int FirePercent { get; set; }
+    /// <summary>In a world with a fill: how many Deposits burn from one strike at most.</summary>
+    [Export] public int FireMost { get; set; }
+    /// <summary>There too: how long each of them burns, in seconds.</summary>
+    [Export] public float FireSeconds { get; set; }
 
     public HazardRecord ToRecord() => new()
     {
@@ -101,7 +105,7 @@ public sealed partial class HazardDefinition : Resource
         WatchPercent = WatchPercent,
         Mud = MudRoad != RoadKind.None ? new MudRecord(MudRoad, MudCartSpeed, MudDrySeconds) : null,
         Strikes = StrikeEverySeconds > 0f
-            ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm, FireReach = FireReach, FirePercent = FirePercent }
+            ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm, FireReach = FireReach, FirePercent = FirePercent, FireMost = FireMost, FireSeconds = FireSeconds }
             : null,
     };
 }

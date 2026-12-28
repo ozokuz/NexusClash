@@ -199,13 +199,13 @@ public static partial class Observer
         {
             if (side == null || !fog.Enabled)
             {
-                deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty));
+                deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty, match.IsBurning(deposit.Id)));
                 continue;
             }
 
             if ((!deposit.IsDepleted || teamFog!.HasDiscoveredDeposit(deposit.Id)) && fog.SeesPlaceOf(side.Value, deposit))
             {
-                deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty));
+                deposits.Add(Shown(deposit, deposit.RemainingYield, isVisible: true, deposit.Youth, deposit.StandsEmpty, match.IsBurning(deposit.Id)));
             }
             else if (teamFog!.HasDiscoveredDeposit(deposit.Id))
             {
@@ -464,12 +464,13 @@ public static partial class Observer
     }
 
     /// <summary><paramref name="deposit"/> with what the viewer knows of what can change about it.</summary>
-    private static DepositView Shown(DepositState deposit, int yield, bool isVisible, DepositYouth youth, bool standsEmpty) =>
+    private static DepositView Shown(DepositState deposit, int yield, bool isVisible, DepositYouth youth, bool standsEmpty, bool isBurning = false) =>
         new(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, isVisible, deposit.Kind)
         {
             Footprint = deposit.Footprint,
             Fill = deposit.Fill?.Id,
             IsForStations = deposit.IsForStations,
+            IsBurning = isBurning,
             Youth = youth,
             StandsEmpty = standsEmpty,
         };

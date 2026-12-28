@@ -126,6 +126,7 @@ public sealed partial class Match
             return;
         }
 
+        TickFires();
         TickHazards(weather);
         TickShelters(weather);
         weather.MudTicks = SimMath.Max(0, weather.MudTicks - 1);

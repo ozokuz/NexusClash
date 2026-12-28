@@ -45,6 +45,32 @@ public sealed class LeeTests
         Assert.InRange(match.Cover.CellsCast - cast, 1, 150);
     }
 
+    /// <summary>A wood shelters as far behind it as its fill says, wherever along its edge one stands, and not further.</summary>
+    [Fact]
+    public void AWoodSheltersAFewMetresBehindIt()
+    {
+        Match match = TestColonies.BeginWith(_ => FilledMaps.Definitions);
+        match.StageWeather(WeatherPhase.Omen);
+        Vector3 wind = WindOf(match);
+        bool isAlongX = MathF.Abs(wind.X) > MathF.Abs(wind.Z);
+        Vector3 back = isAlongX ? new Vector3(MathF.Sign(wind.X), 0f, 0f) : new Vector3(0f, 0f, MathF.Sign(wind.Z));
+        Vector3 aside = isAlongX ? Vector3.UnitZ : Vector3.UnitX;
+        FillRecord trees = match.Environment.Fills[0];
+        for (int i = 0; i < 3 * 9; i++)
+        {
+            match.AddFill(trees.Id, _place + (aside * 3f * ((i % 9) - 4)) - (back * 3f * (i / 9)), FillDensity.Dense);
+        }
+
+        TestMatches.RunTicks(match, 1);
+        Vector3 edge = match.Deposits[4].Position + (back * trees.Footprint.X * 0.5f);
+        float straight = Vector3.Dot(wind, back) * trees.Covers[0].Reach;
+        for (float along = -3f; along <= 3f; along++)
+        {
+            Assert.True(match.IsCovered(_lee, edge + (aside * along) + (back * (straight - 0.6f)), SideId.Cyan), $"No lee {along} m along the edge.");
+            Assert.False(match.IsCovered(_lee, edge + (aside * along) + (back * (trees.Covers[0].Reach + 2f)), SideId.Cyan), $"The lee {along} m along the edge is too long.");
+        }
+    }
+
     /// <summary>The strip is long behind a wall that stands across the wind, and there is none before it.</summary>
     [Fact]
     public void ALeeWallCoversALongStripBehindItAndNothingBeforeIt()

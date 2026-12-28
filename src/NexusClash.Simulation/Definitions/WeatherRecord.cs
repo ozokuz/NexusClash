@@ -130,6 +130,12 @@ public sealed record StrikesRecord
 
     /// <summary>How often fire goes over to each of those, in percent. It goes on from there in the same way.</summary>
     public int FirePercent { get; init; }
+
+    /// <summary>In a world with a fill: how many Deposits one strike sets on fire at most, the one it hits among them.</summary>
+    public int FireMost { get; init; }
+
+    /// <summary>There too: how long each of them burns, in seconds. Halfway through, the fire goes over to others.</summary>
+    public float FireSeconds { get; init; }
 }
 
 /// <summary>How a building stands in the open, for what strikes out of the sky.</summary>

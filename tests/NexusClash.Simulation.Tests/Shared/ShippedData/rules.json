@@ -10381,7 +10381,9 @@
               "BuildingHarm": 60,
               "DepositHarm": 50,
               "FireReach": 4,
-              "FirePercent": 25
+              "FirePercent": 25,
+              "FireMost": 12,
+              "FireSeconds": 12
             }
           }
         ]

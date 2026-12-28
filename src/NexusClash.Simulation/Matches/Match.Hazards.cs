@@ -289,15 +289,21 @@ public sealed partial class Match
         }
         else if (_deposits.TryGet(target, out DepositState? deposit))
         {
-            Burn(strikes, deposit);
+            if (HasFills)
+            {
+                LightFire(strikes, deposit);
+            }
+            else
+            {
+                Burn(strikes, deposit);
+            }
         }
     }
 
     /// <summary>Burns a part of <paramref name="struck"/>, and of each tall Deposit the fire goes over to from one that burns.</summary>
     private void Burn(StrikesRecord strikes, DepositState struck)
     {
-        // Fire keeps off what a roof keeps the strikes off, too.
-        List<BuildingState> roofs = _buildings.FindAll(building => !building.IsSolid && GivesCoverByWork(building));
+        List<BuildingState> roofs = RoofsAtWork();
         List<DepositState> burning = [struck];
         HashSet<EntityId> caught = [struck.Id];
         for (int i = 0; i < burning.Count; i++)
@@ -317,6 +323,9 @@ public sealed partial class Match
             Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrengthAt(deposit.Position) / 10_000L));
         }
     }
+
+    /// <summary>The roofs that hold. Fire keeps off what they keep the strikes off, too.</summary>
+    private List<BuildingState> RoofsAtWork() => _buildings.FindAll(building => !building.IsSolid && GivesCoverByWork(building));
 
     private static bool IsUnderRoof(DepositState deposit, List<BuildingState>? roofs) =>
         roofs?.Exists(roof => PlacementPreview.FootprintsOverlap(deposit.Position, 0f, 0f, roof.Position, roof.Footprint)) == true;

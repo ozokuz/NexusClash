@@ -13,9 +13,9 @@ namespace NexusClash.Simulation.Net;
 /// </summary>
 public static partial class MatchViewCodec
 {
-    /// <summary>Every bit has a meaning, so there is no unknown one to refuse.</summary>
+    /// <summary>Sent as a compact number, so only what is rare is worth a second byte.</summary>
     [System.Flags]
-    private enum DepositChange : byte
+    private enum DepositChange
     {
         None = 0,
         IsVisible = 1,
@@ -34,6 +34,10 @@ public static partial class MatchViewCodec
 
         /// <summary>With <see cref="Whole"/>: Stations send nobody to it (<see cref="DepositView.IsForStations"/>).</summary>
         NotForStations = 128,
+
+        /// <summary>The viewer sees it burn (<see cref="DepositView.IsBurning"/>).</summary>
+        Burning = 256,
+        All = (Burning * 2) - 1,
     }
 
     /// <summary>Writes what turns <paramref name="before"/> into <paramref name="after"/>, both in entity-id order.</summary>
@@ -66,7 +70,7 @@ public static partial class MatchViewCodec
         {
             writer.WriteCompact(deposit.Id.Value - last);
             last = deposit.Id.Value;
-            writer.Write((byte)what);
+            writer.WriteCompact((int)what);
             if (what.HasFlag(DepositChange.Whole))
             {
                 writer.Write(deposit.Good);
@@ -95,8 +99,9 @@ public static partial class MatchViewCodec
 
     private static DepositChange ChangeOf(DepositView? known, DepositView deposit)
     {
-        DepositChange what = (deposit.IsVisible ? DepositChange.IsVisible : DepositChange.None) | (deposit.StandsEmpty ? DepositChange.StandsEmpty : DepositChange.None);
-        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth, StandsEmpty = deposit.StandsEmpty } != deposit)
+        DepositChange what = (deposit.IsVisible ? DepositChange.IsVisible : DepositChange.None) | (deposit.StandsEmpty ? DepositChange.StandsEmpty : DepositChange.None)
+            | (deposit.IsBurning ? DepositChange.Burning : DepositChange.None);
+        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth, StandsEmpty = deposit.StandsEmpty, IsBurning = deposit.IsBurning } != deposit)
         {
             return what | (deposit.Fill != null ? DepositChange.Fill : DepositChange.None) | (deposit.IsForStations ? DepositChange.None : DepositChange.NotForStations) | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
         }
@@ -134,7 +139,7 @@ public static partial class MatchViewCodec
             }
 
             DepositView? known = old < before.Count && before[old].Id == id ? before[old++] : null;
-            var what = (DepositChange)reader.ReadByte();
+            DepositChange what = ReadChange(reader);
             if (what.HasFlag(DepositChange.Whole))
             {
                 DefinitionId good = reader.ReadDefinitionId();
@@ -161,6 +166,7 @@ public static partial class MatchViewCodec
             {
                 IsVisible = what.HasFlag(DepositChange.IsVisible),
                 StandsEmpty = what.HasFlag(DepositChange.StandsEmpty),
+                IsBurning = what.HasFlag(DepositChange.Burning),
                 Yield = what.HasFlag(DepositChange.Yield) ? ReadYield(reader) : known.Yield,
                 Youth = what.HasFlag(DepositChange.Youth) ? reader.ReadEnum<DepositYouth>() : known.Youth,
             });
@@ -173,6 +179,9 @@ public static partial class MatchViewCodec
 
         return [.. after];
     }
+
+    private static DepositChange ReadChange(PacketReader reader) =>
+        reader.ReadCompact() is >= 0 and <= (long)DepositChange.All and long what ? (DepositChange)what : throw new InvalidDataException("That is no change of a Deposit.");
 
     private static int ReadYield(PacketReader reader) =>
         reader.ReadCompact() is >= int.MinValue and <= int.MaxValue and long yield ? (int)yield : throw new InvalidDataException("That is no Yield.");

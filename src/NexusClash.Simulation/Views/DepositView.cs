@@ -36,6 +36,9 @@ public sealed record DepositView(EntityId Id, DefinitionId Good, Vector3 Positio
     /// <summary>True when nothing of it was left when the viewer last saw it: its place was open.</summary>
     public bool IsDepleted => Yield <= 0 && !StandsEmpty;
 
+    /// <summary>True while the viewer sees it burn. Of one out of sight nobody is told.</summary>
+    public bool IsBurning { get; init; }
+
     /// <summary>Whether it was planted and whether it still had to grow up when the viewer last saw it.</summary>
     public DepositYouth Youth { get; init; }
 
