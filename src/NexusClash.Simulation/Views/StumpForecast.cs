@@ -112,7 +112,7 @@ public sealed class StumpForecast
     {
         System.ArgumentNullException.ThrowIfNull(deposit);
         System.ArgumentNullException.ThrowIfNull(view);
-        if (!_known.TryGetValue(deposit.Id, out Known? stump) || !deposit.WillReturn)
+        if (!_known.TryGetValue(deposit.Id, out Known? stump) || !deposit.WillReturn || deposit.Youth == DepositYouth.FallenIn)
         {
             return null;
         }

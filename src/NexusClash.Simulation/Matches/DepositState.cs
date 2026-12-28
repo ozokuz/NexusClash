@@ -101,8 +101,8 @@ public sealed class DepositState
     /// <summary>True for one that Workers take only when they are told to, and Heroes not by themselves: it is young, somebody planted it to have it stand there, or it is a fill that isn't gathered.</summary>
     internal bool IsLeftAlone => _youth != DepositYouth.None || !IsForStations;
 
-    /// <summary>True for the empty place of a piece of a fill that comes back once nobody has passed for long enough. A shoot shows there first.</summary>
-    internal bool IsStump => Fill != null && _kind == DepositKind.Renewable && IsDepleted;
+    /// <summary>True for the empty place of a piece of a fill that comes back once nobody has passed for long enough. A shoot shows there first. Not one that a pit fell in over: that is lost for good.</summary>
+    internal bool IsStump => Fill != null && _kind == DepositKind.Renewable && IsDepleted && _youth != DepositYouth.FallenIn;
 
     /// <summary>True for a stump with a shoot that is due to stand again.</summary>
     internal bool IsShootDue => _youth == DepositYouth.Shoot && _secondsUntilReturn <= 0f;
