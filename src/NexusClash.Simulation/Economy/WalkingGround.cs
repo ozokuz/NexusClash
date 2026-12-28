@@ -250,6 +250,24 @@ internal sealed class WalkingGround
         return false;
     }
 
+    /// <summary>True when somebody at <paramref name="places"/> who can get out into the open now couldn't any more with <paramref name="added"/> there too: what <see cref="ThoseShuttingIn"/> would hold back.</summary>
+    public bool ShutsAnyIn(NavFootprint added, IReadOnlyList<NavFootprint> places)
+    {
+        List<int> closed = CoveredBy(added);
+        SetCovered(closed, true);
+        (int[] parts, List<int> sizes) = PartsOfGround();
+        SetCovered(closed, false);
+        if (AreAllInLargest(parts, sizes, places))
+        {
+            return false;
+        }
+
+        int[] before = PartsOfGround().Parts;
+        Dictionary<int, int> open = LargestLeft(before, parts, sizes);
+        return places.Any(place => EdgeCorners(CellsOf(place)).Select(corner => before[corner]).Where(part => part != 0).Distinct()
+            .Any(was => !open.TryGetValue(was, out int way) || !EdgeCorners(CellsOf(place)).Any(corner => parts[corner] == way)));
+    }
+
     /// <summary>
     /// Those of the grid's cells <paramref name="added"/> that must stay free, so that everybody at <paramref name="places"/> who can get out
     /// into the open now still can with the others covered. The open is the largest part that is left of the ground they are on.
@@ -266,9 +284,7 @@ internal sealed class WalkingGround
             SetCovered(closed, false);
             if (before == null)
             {
-                // Most of the time nobody is anywhere but in the open, and one look is enough.
-                int largest = sizes.IndexOf(sizes.Count == 0 ? 0 : sizes.Max()) + 1;
-                if (places.All(place => EdgeCorners(CellsOf(place)).Any(corner => parts[corner] == largest)))
+                if (AreAllInLargest(parts, sizes, places))
                 {
                     return held;
                 }
@@ -276,16 +292,7 @@ internal sealed class WalkingGround
                 before = PartsOfGround().Parts;
             }
 
-            // The largest part left of each part there was.
-            Dictionary<int, int> open = [];
-            for (int corner = 0; corner < parts.Length; corner++)
-            {
-                if (parts[corner] != 0 && (!open.TryGetValue(before[corner], out int best) || sizes[parts[corner] - 1] > sizes[best - 1]))
-                {
-                    open[before[corner]] = parts[corner];
-                }
-            }
-
+            Dictionary<int, int> open = LargestLeft(before, parts, sizes);
             HashSet<int> shut = [];
             HashSet<int> near = [];
             foreach (NavFootprint place in places)
@@ -319,15 +326,43 @@ internal sealed class WalkingGround
         return held;
     }
 
+    /// <summary>Most of the time nobody is anywhere but in the open, and one look is enough.</summary>
+    private bool AreAllInLargest(int[] parts, List<int> sizes, IReadOnlyList<NavFootprint> places)
+    {
+        int largest = sizes.IndexOf(sizes.Count == 0 ? 0 : sizes.Max()) + 1;
+        return places.All(place => EdgeCorners(CellsOf(place)).Any(corner => parts[corner] == largest));
+    }
+
+    /// <summary>For each part of the ground there was <paramref name="before"/>, the largest of the <paramref name="parts"/> left of it.</summary>
+    private static Dictionary<int, int> LargestLeft(int[] before, int[] parts, List<int> sizes)
+    {
+        Dictionary<int, int> open = [];
+        for (int corner = 0; corner < parts.Length; corner++)
+        {
+            if (parts[corner] != 0 && (!open.TryGetValue(before[corner], out int best) || sizes[parts[corner] - 1] > sizes[best - 1]))
+            {
+                open[before[corner]] = parts[corner];
+            }
+        }
+
+        return open;
+    }
+
     /// <summary>Which part of the ground each corner is in, by numbers from 1 (0: nobody can stand there), and how many corners each has. One can walk everywhere within a part and nowhere else.</summary>
     private (int[] Parts, List<int> Sizes) PartsOfGround()
     {
         int[] parts = new int[_cornersX * (_grid.CellsZ + 1)];
+        bool[] isOpen = new bool[parts.Length];
+        for (int corner = 0; corner < isOpen.Length; corner++)
+        {
+            isOpen[corner] = IsOpen(corner);
+        }
+
         List<int> sizes = [];
         Stack<int> open = new();
         for (int first = 0; first < parts.Length; first++)
         {
-            if (parts[first] != 0 || !IsOpen(first))
+            if (parts[first] != 0 || !isOpen[first])
             {
                 continue;
             }
@@ -340,19 +375,20 @@ internal sealed class WalkingGround
             {
                 size++;
 
-                // A step across a cell never leads where two along its edges don't.
-                Visit(corner, 1, 0);
-                Visit(corner, -1, 0);
-                Visit(corner, 0, 1);
-                Visit(corner, 0, -1);
+                // A step across a cell never leads where two along its edges don't. The four cells round an open corner all exist, and two covered ones close the edge between them.
+                int southEast = (corner / _cornersX * _grid.CellsX) + (corner % _cornersX);
+                int northEast = southEast - _grid.CellsX;
+                Visit(corner + 1, _covered[northEast] && _covered[southEast]);
+                Visit(corner - 1, _covered[northEast - 1] && _covered[southEast - 1]);
+                Visit(corner + _cornersX, _covered[southEast - 1] && _covered[southEast]);
+                Visit(corner - _cornersX, _covered[northEast - 1] && _covered[northEast]);
             }
 
             sizes.Add(size);
 
-            void Visit(int corner, int dx, int dz)
+            void Visit(int next, bool isClosed)
             {
-                int next = corner + (dz * _cornersX) + dx;
-                if (parts[next] == 0 && CanStep(corner, dx, dz))
+                if (!isClosed && isOpen[next] && parts[next] == 0)
                 {
                     parts[next] = part;
                     open.Push(next);

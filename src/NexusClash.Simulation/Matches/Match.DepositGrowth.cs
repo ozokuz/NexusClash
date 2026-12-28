@@ -11,6 +11,7 @@ namespace NexusClash.Simulation.Matches;
 /// Deposits that give more over time, in the Match modes that have them. A Renewable one grows from the Yield that is left,
 /// whoever took the rest. Emptied, it is gone like any other: nobody gathers at it or around it, and its place is free to walk
 /// and build on. After a long while it comes back small, but only once no building, no stake and no Unit is in its place and it closes no way between HQs.
+/// The pieces of a fill come back by a rule of their own (Match.Regrowth.cs).
 /// </summary>
 public sealed partial class Match
 {
@@ -46,9 +47,12 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True where a Deposit can be young, or have a shoot in its place.</summary>
+    internal bool DepositsHaveYouth => DepositsGrowUp || (HasFills && Mode.DepositGrowth != null);
+
     private void WalkYouth(IStateWalker walker)
     {
-        if (!DepositsGrowUp)
+        if (!DepositsHaveYouth)
         {
             return;
         }
@@ -69,8 +73,11 @@ public sealed partial class Match
             return;
         }
 
+        PassStumps();
         _dueDeposits.Clear();
-        _deposits.Grow(TickRate.TickSeconds, _dueDeposits);
+        _dueStumps.Clear();
+        _deposits.Grow(TickRate.TickSeconds, _dueDeposits, _dueStumps);
+        TickStumps(growth);
         if (WaysStayOpen)
         {
             ReturnWhereWaysStayOpen(growth);
@@ -162,17 +169,23 @@ public sealed partial class Match
     /// True when nothing stands where a Deposit on <paramref name="place"/> would, with the room around it that placement leaves around a
     /// Deposit: no building or Construction site, no road, no stake, no Unit of any Side and no Hero standing as a wall.
     /// </summary>
-    private bool HasRoomForDeposit(NavFootprint place)
+    private bool HasRoomForDeposit(NavFootprint place) => !IsKeptFree(place) && !IsAnybodyOn(place);
+
+    /// <summary>True where a road, a plan for one, a stake or a building or Construction site keeps a Deposit from <paramref name="place"/>.</summary>
+    private bool IsKeptFree(NavFootprint place)
     {
         Vector3 position = place.Center;
         Vector2 half = place.Size * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (HasRoadOn(place) || IsPlannedForRoad(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
-            || _stakes.Exists(stake => stake.Overlaps(position, half.X + padding, half.Y + padding)))
-        {
-            return false;
-        }
+        return HasRoadOn(place) || IsPlannedForRoad(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
+            || _stakes.Exists(stake => stake.Overlaps(position, half.X + padding, half.Y + padding));
+    }
 
+    /// <summary>True where a Unit of any Side, or a Hero standing as a wall, is in the way of a Deposit on <paramref name="place"/>.</summary>
+    private bool IsAnybodyOn(NavFootprint place)
+    {
+        Vector3 position = place.Center;
+        Vector2 half = place.Size * 0.5f;
         SiteArea area = new(position, half.X, half.Y, Definitions.Rules.PlacementUnitClearancePadding);
         foreach (UnitState unit in _units)
         {
@@ -180,10 +193,10 @@ public sealed partial class Match
                 && (area.DistanceTo(unit.Position) <= unit.Radius + area.Padding
                     || (unit.Hero is { IsWall: true, Wall: NavFootprint wall } && Overlaps(wall, position, half.X, half.Y))))
             {
-                return false;
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 }

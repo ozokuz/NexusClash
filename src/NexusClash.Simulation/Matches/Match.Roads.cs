@@ -172,16 +172,7 @@ public sealed partial class Match
     /// </summary>
     private HashSet<int> WallsThatShutIn(RoadNetwork roads, List<int> rising)
     {
-        List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive && building.IsSolid).Select(building => building.NavFootprint)];
-        places.AddRange(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
-        foreach (UnitState unit in _units)
-        {
-            if (unit.IsAlive && roads.Grid.TryCellAt(unit.Position, out int x, out int z))
-            {
-                places.Add(CellGround(roads, roads.IndexOf(x, z)));
-            }
-        }
-
+        List<NavFootprint> places = [.. BuildingsAndUnits(), .. _deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf)];
         return new Economy.WalkingGround(GroundCorners, Pathfinder.Footprints.Values).ThoseShuttingIn(rising, places);
     }
 

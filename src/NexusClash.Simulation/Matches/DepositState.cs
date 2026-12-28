@@ -101,6 +101,12 @@ public sealed class DepositState
     /// <summary>True for one that Workers take only when they are told to, and Heroes not by themselves: it is young, somebody planted it to have it stand there, or it is a fill that isn't gathered.</summary>
     internal bool IsLeftAlone => _youth != DepositYouth.None || !IsForStations;
 
+    /// <summary>True for the empty place of a piece of a fill that comes back once nobody has passed for long enough. A shoot shows there first.</summary>
+    internal bool IsStump => Fill != null && _kind == DepositKind.Renewable && IsDepleted;
+
+    /// <summary>True for a stump with a shoot that is due to stand again.</summary>
+    internal bool IsShootDue => _youth == DepositYouth.Shoot && _secondsUntilReturn <= 0f;
+
     /// <summary>False for a fill that Stations send nobody to.</summary>
     internal bool IsForStations => Fill?.IsGathered != false;
 
@@ -173,7 +179,7 @@ public sealed class DepositState
         return loose;
     }
 
-    /// <summary>Lets it grow for <paramref name="seconds"/>; true while it is empty and due to come back.</summary>
+    /// <summary>Lets it grow for <paramref name="seconds"/>; true while it is empty and due to come back, and for a stump already when a shoot is due and as long as one is up.</summary>
     internal bool Tick(DepositGrowthRecord growth, float seconds)
     {
         if (_isBeingCleared)
@@ -191,6 +197,12 @@ public sealed class DepositState
                 float ready = _maxYield / growth.SteadySeconds * seconds;
                 _growth = SimMath.Min(_growth + ready, 1f + ready);
                 return false;
+            case DepositKind.Renewable when IsStump:
+                // Without a shoot its time stands still just before one shows.
+                bool isShoot = _youth == DepositYouth.Shoot;
+                float least = isShoot ? 0f : SimMath.Min(growth.ShootSeconds, growth.ReturnSeconds);
+                _secondsUntilReturn = SimMath.Max(least, _secondsUntilReturn - seconds);
+                return isShoot || _secondsUntilReturn <= least;
             case DepositKind.Renewable when IsDepleted:
                 _secondsUntilReturn = SimMath.Max(0f, _secondsUntilReturn - seconds);
                 return _secondsUntilReturn <= 0f;
@@ -221,6 +233,23 @@ public sealed class DepositState
 
     /// <summary>Has an empty Renewable one be due to come back now.</summary>
     internal void HurryReturn() => _secondsUntilReturn = 0f;
+
+    /// <summary>Starts the time of a stump again, as somebody passed it. A shoot there is trodden down.</summary>
+    internal void StartReturnAgain(DepositGrowthRecord growth)
+    {
+        _secondsUntilReturn = growth.ReturnSeconds;
+        Youth = DepositYouth.None;
+    }
+
+    /// <summary>Has a shoot show at a stump.</summary>
+    internal void PutOutShoot() => Youth = DepositYouth.Shoot;
+
+    /// <summary>Takes the shoot from a stump whose place is kept free now. It is up again as soon as that ends.</summary>
+    internal void LoseShoot(DepositGrowthRecord growth)
+    {
+        _secondsUntilReturn = SimMath.Min(growth.ShootSeconds, growth.ReturnSeconds);
+        Youth = DepositYouth.None;
+    }
 
     /// <summary>Puts an empty Deposit back, small.</summary>
     /// <param name="youth">None for one that is grown from the start.</param>

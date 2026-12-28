@@ -28,6 +28,10 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     private readonly int _height;
     private readonly Vector2 _largestHalf;
     private readonly List<DepositState>?[] _squares;
+
+    // The stumps alone, by the same squares: Units look for them all the time.
+    private readonly HashSet<EntityId> _stumpIds = [];
+    private readonly List<DepositState>?[] _stumps;
     private bool _isGrowingSorted = true;
 
     /// <param name="mapSize">The size of the Map in metres, X by Z.</param>
@@ -41,6 +45,7 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
         _width = SimMath.Max(1, (int)SimMath.Ceiling(mapSize.X / SquareSize));
         _height = SimMath.Max(1, (int)SimMath.Ceiling(mapSize.Y / SquareSize));
         _squares = new List<DepositState>?[_width * _height];
+        _stumps = new List<DepositState>?[_width * _height];
     }
 
     public int Count => _all.Count;
@@ -54,7 +59,7 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     {
         _all.Add(deposit);
         _byId.Add(deposit.Id, deposit);
-        (_squares[(SquareAt(deposit.Position.Z - _origin.Y, _height) * _width) + SquareAt(deposit.Position.X - _origin.X, _width)] ??= []).Add(deposit);
+        (_squares[SquareOf(deposit)] ??= []).Add(deposit);
         deposit.Field = this;
         NoteChanged(deposit);
     }
@@ -67,6 +72,8 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
         _growing.Clear();
         _growingIds.Clear();
         System.Array.Clear(_squares);
+        _stumpIds.Clear();
+        System.Array.Clear(_stumps);
         foreach (DepositChanges follower in _followers)
         {
             follower.StartOver();
@@ -108,8 +115,41 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     /// <summary>As <see cref="Near(Vector3, float, float)"/>, for a circle.</summary>
     public IReadOnlyList<DepositState> Near(Vector3 place, float radius) => Near(place, radius, radius);
 
-    /// <summary>Lets those grow that can, in entity-id order, and puts those into <paramref name="due"/> that are empty and may come back now.</summary>
-    public void Grow(float seconds, List<DepositState> due)
+    /// <summary>Has every stump start its time again that somebody at <paramref name="place"/> stands on or beside.</summary>
+    public void PassStumps(Vector3 place)
+    {
+        if (_growth == null || _stumpIds.Count == 0)
+        {
+            return;
+        }
+
+        Vector2 reach = _largestHalf + new Vector2(_growth.PathMargin + Margin);
+        int maxX = SquareAt(place.X + reach.X - _origin.X, _width);
+        int maxZ = SquareAt(place.Z + reach.Y - _origin.Y, _height);
+        for (int z = SquareAt(place.Z - reach.Y - _origin.Y, _height); z <= maxZ; z++)
+        {
+            for (int x = SquareAt(place.X - reach.X - _origin.X, _width); x <= maxX; x++)
+            {
+                foreach (DepositState stump in _stumps[(z * _width) + x] ?? [])
+                {
+                    if (IsPassedAt(stump.Position, stump.Footprint, place, _growth.PathMargin))
+                    {
+                        stump.StartReturnAgain(_growth);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>True when somebody at <paramref name="place"/> walks over the empty place of a piece at <paramref name="stump"/> or right beside it.</summary>
+    internal static bool IsPassedAt(Vector3 stump, Vector2 footprint, Vector3 place, float margin) =>
+        SimMath.Abs(place.X - stump.X) <= (footprint.X * 0.5f) + margin && SimMath.Abs(place.Z - stump.Z) <= (footprint.Y * 0.5f) + margin;
+
+    /// <summary>
+    /// Lets those grow that can, in entity-id order, and puts those into <paramref name="due"/> that are empty and may come back now, and into <paramref name="stumps"/>
+    /// the stumps that have a shoot or may get one.
+    /// </summary>
+    public void Grow(float seconds, List<DepositState> due, List<DepositState> stumps)
     {
         if (_growth == null)
         {
@@ -128,7 +168,7 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
             DepositState deposit = _growing[i];
             if (deposit.Tick(_growth, seconds))
             {
-                due.Add(deposit);
+                (deposit.Fill != null ? stumps : due).Add(deposit);
             }
 
             if (deposit.HasTimeAhead(_growth, seconds))
@@ -166,9 +206,29 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
             _isGrowingSorted = false;
         }
 
+        if (deposit.Fill != null && _growth != null)
+        {
+            NoteStump(deposit);
+        }
+
         foreach (DepositChanges follower in _followers)
         {
             follower.Note(deposit);
+        }
+    }
+
+    private void NoteStump(DepositState deposit)
+    {
+        if (!deposit.IsStump)
+        {
+            if (_stumpIds.Remove(deposit.Id))
+            {
+                _stumps[SquareOf(deposit)]!.Remove(deposit);
+            }
+        }
+        else if (_stumpIds.Add(deposit.Id))
+        {
+            (_stumps[SquareOf(deposit)] ??= []).Add(deposit);
         }
     }
 
@@ -177,6 +237,8 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     IEnumerator<DepositState> IEnumerable<DepositState>.GetEnumerator() => _all.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => _all.GetEnumerator();
+
+    private int SquareOf(DepositState deposit) => (SquareAt(deposit.Position.Z - _origin.Y, _height) * _width) + SquareAt(deposit.Position.X - _origin.X, _width);
 
     /// <summary>What lies off the Map counts to the square at its edge.</summary>
     private static int SquareAt(float offset, int count) => SimMath.Clamp((int)SimMath.Floor(offset / SquareSize), 0, count - 1);

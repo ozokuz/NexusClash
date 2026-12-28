@@ -24,6 +24,12 @@ public sealed record DepositGrowthRecord
     /// </summary>
     public float GrownShare { get; init; }
 
+    /// <summary>For how long before a piece of a <see cref="FillRecord">fill</see> comes back a shoot shows in its place.</summary>
+    public float ShootSeconds { get; init; }
+
+    /// <summary>How close to the empty place of a piece of a fill somebody has to pass, in metres, to start its <see cref="ReturnSeconds"/> again.</summary>
+    public float PathMargin { get; init; }
+
     /// <summary>How long a Steady Deposit takes to give its whole Yield once.</summary>
     public float SteadySeconds { get; init; }
 }

@@ -25,6 +25,12 @@ public sealed partial class DepositGrowthDefinition : Resource
     /// <summary>The share from which one that grows up is grown; 0 where none is ever young.</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public float GrownShare { get; set; }
 
+    /// <summary>For how long before a piece of a fill comes back a shoot shows in its place.</summary>
+    [Export] public float ShootSeconds { get; set; }
+
+    /// <summary>How close to the empty place of a piece of a fill somebody has to pass, in metres, to start its <see cref="ReturnSeconds"/> again.</summary>
+    [Export] public float PathMargin { get; set; }
+
     /// <summary>How long a steady Deposit takes to give its whole Yield once; it never runs out.</summary>
     [Export] public float SteadySeconds { get; set; }
 
@@ -37,5 +43,7 @@ public sealed partial class DepositGrowthDefinition : Resource
         ReturnShare = ReturnShare,
         SteadySeconds = SteadySeconds,
         GrownShare = GrownShare,
+        ShootSeconds = ShootSeconds,
+        PathMargin = PathMargin,
     };
 }

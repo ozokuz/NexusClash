@@ -3111,6 +3111,8 @@
         "SlowRefillSeconds": 240,
         "ReturnSeconds": 240,
         "ReturnShare": 0.1,
+        "ShootSeconds": 60,
+        "PathMargin": 1,
         "SteadySeconds": 150
       },
       "ClearedGoodsSeconds": 240,
@@ -6800,6 +6802,8 @@
         "ReturnSeconds": 900,
         "ReturnShare": 0.1,
         "GrownShare": 0.33,
+        "ShootSeconds": 60,
+        "PathMargin": 1,
         "SteadySeconds": 300
       },
       "ClearedGoodsSeconds": 240,

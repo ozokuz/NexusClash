@@ -305,7 +305,7 @@ public sealed partial class FogOfWar
     {
         foreach (TeamFog team in _teams)
         {
-            team.Walk(walker, _match.Mode.Tiers != null, _match.DepositsGrowUp);
+            team.Walk(walker, _match.Mode.Tiers != null, _match.DepositsHaveYouth);
         }
     }
 
