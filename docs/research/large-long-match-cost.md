@@ -607,3 +607,16 @@ Three Bots in Long Combined so take 0.13 of their 0.15. A Bot looks at the trees
 
 The slowest ticks of `woods_bots_economy` had grown from 11 to 36 ms: a stake between trees can't be walked round, so the match looked whether every way between the HQs stays open, with six searches over the whole Map.
 It now looks once, which parts of the ground are left. The answers are the same, and the slowest tick takes 13 ms.
+
+## A Storm over the woods (#275)
+
+Measured on 28 December 2026 on titan with simulation version 163, as above: `woods_storm`, four Bots in Long Combined through the whole eleventh Storm on the largest Map, before and after fire went from tree to tree. In ms a tick, two runs
+each, compiled up front (`DOTNET_TieredCompilation=0`).
+
+| | Mean | Slowest 5 % of ticks | Slowest 1 % of ticks | Slowest |
+| --- | --- | --- | --- | --- |
+| Before | 0.63 | 2.3 | 2.6 | 27 |
+| After | 0.69 | 2.3 | 4.0 | 29 |
+
+The slowest 1 % are the ticks in which a tree burns down and the navmesh round it is made anew. Every tick over 15 ms was there before too, and is .NET compiling. In the game, drawing the marks of the lee anew when a tree falls adds
+less than can be told from the noise.

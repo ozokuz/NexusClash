@@ -202,7 +202,7 @@ public sealed class CoverMap
             return false;
         }
 
-        (int fromX, int fromZ, int toX, int toZ) = CellsUnder(center, size);
+        (int fromX, int fromZ, int toX, int toZ) = SpanUnder(center, size);
         for (int z = SimMath.Max(0, fromZ); z <= SimMath.Min(CellsZ - 1, toZ); z++)
         {
             for (int x = SimMath.Max(0, fromX); x <= SimMath.Min(CellsX - 1, toX); x++)
@@ -243,6 +243,19 @@ public sealed class CoverMap
     /// <summary>The middle of cell number <paramref name="cell"/>, at height 0.</summary>
     public Vector3 CenterOf(int cell) => _grid.CenterOf(cell % CellsX, cell / CellsX);
 
+    /// <summary>The cells of the Map under a footprint.</summary>
+    internal IEnumerable<int> CellsUnder(Vector3 center, Vector2 size)
+    {
+        (int fromX, int fromZ, int toX, int toZ) = SpanUnder(center, size);
+        for (int z = SimMath.Max(0, fromZ); z <= SimMath.Min(CellsZ - 1, toZ); z++)
+        {
+            for (int x = SimMath.Max(0, fromX); x <= SimMath.Min(CellsX - 1, toX); x++)
+            {
+                yield return _grid.Index(x, z);
+            }
+        }
+    }
+
     private bool IsCovered(DefinitionId kind, Vector3 center, Vector2 size, TeamId team, EntityId without)
     {
         if (KindOf(kind) < 0)
@@ -250,7 +263,7 @@ public sealed class CoverMap
             return false;
         }
 
-        (int fromX, int fromZ, int toX, int toZ) = CellsUnder(center, size);
+        (int fromX, int fromZ, int toX, int toZ) = SpanUnder(center, size);
         int covered = 0;
         int all = 0;
         for (int z = fromZ; z <= toZ; z++)
@@ -266,7 +279,7 @@ public sealed class CoverMap
         return covered * 2 >= all;
     }
 
-    private (int FromX, int FromZ, int ToX, int ToZ) CellsUnder(Vector3 center, Vector2 size)
+    private (int FromX, int FromZ, int ToX, int ToZ) SpanUnder(Vector3 center, Vector2 size)
     {
         Vector3 reach = new((size.X * 0.5f) - 0.5f, 0f, (size.Y * 0.5f) - 0.5f);
         (int fromX, int fromZ) = _grid.CellAt(center - reach);

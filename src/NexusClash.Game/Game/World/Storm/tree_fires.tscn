@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Storm/TreeFires.cs" id="1"]
+[ext_resource type="Shader" path="res://Game/World/Storm/tree_fires.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="flames"]
+shader = ExtResource("2")
+
+[node name="TreeFires" type="MultiMeshInstance3D"]
+material_override = SubResource("flames")
+cast_shadow = 0
+script = ExtResource("1")

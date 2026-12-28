@@ -17,6 +17,7 @@ public static class DepositText
     {
         string text = deposit.Kind switch
         {
+            _ when deposit.IsBurning => $"{good} {deposit.Yield}/{deposit.MaxYield}, burning",
             _ when deposit.StandsEmpty => $"{good}, gives nothing",
             _ when deposit.IsYoung && !deposit.IsDepleted => $"{(deposit.Youth == DepositYouth.Planted ? "Planted" : "Young")} {good.ToLowerInvariant()} {deposit.Yield}/{deposit.MaxYield}, too small to give a lee",
             DepositKind.Steady => $"{good}, never runs out",

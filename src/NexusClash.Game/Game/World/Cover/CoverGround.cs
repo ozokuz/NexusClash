@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -25,7 +26,8 @@ public sealed partial class CoverGround : MeshInstance3D
     public IReadOnlySet<int> Cells => _cells;
 
     /// <summary>Draws <paramref name="cells"/> of <paramref name="map"/> on <paramref name="terrain"/>; none hides it.</summary>
-    public void Draw(IEnumerable<int> cells, CoverMap map, MapTerrain? terrain)
+    /// <param name="isOutside">Which cells beside them the area ends at with a line; null for all that aren't drawn.</param>
+    public void Draw(IEnumerable<int> cells, CoverMap map, MapTerrain? terrain, Func<int, bool>? isOutside = null)
     {
         _cells.Clear();
         _cells.UnionWith(cells);
@@ -36,6 +38,8 @@ public sealed partial class CoverGround : MeshInstance3D
             return;
         }
 
+        int all = map.CellsX * map.CellsZ;
+        float EndsAt(int neighbour) => _cells.Contains(neighbour) || (neighbour >= 0 && neighbour < all && isOutside?.Invoke(neighbour) == false) ? 0f : 1f;
         List<Vector3> corners = [];
         List<Vector2> uvs = [];
         List<Color> edges = [];
@@ -96,6 +100,4 @@ public sealed partial class CoverGround : MeshInstance3D
         _cells.Clear();
         Visible = false;
     }
-
-    private float EndsAt(int neighbour) => _cells.Contains(neighbour) ? 0f : 1f;
 }

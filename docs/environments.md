@@ -146,6 +146,10 @@ It is for developers, off by default, and in no menu. A game started with it cal
 
 **Height** is in the fill because Lightning and fire need to know how high a piece stands, and a Good has only one height for all its Deposits. Rocks that give Ore and trees that give Wood would otherwise be struck, or spared, by the numbers of the Clusters.
 
+**Fire** works differently in a world with a fill (`Match.Fires.cs`). A tree that Lightning hits burns for **FireSeconds** of the Hazard (12). Halfway through, the fire may go over to each grown tree within **FireReach**, with a chance of **FirePercent**, and on from there, up to **FireMost** trees from one strike (12). Then each either burns down, with the chance that **StrikeDepositHarm** and the strength of the Storm give, or stands as it was. One that burns down leaves its place open like one that was felled, and its Wood is lost. Fire harms no Units, buildings or roads, and Workers go on at a tree that burns. A Team learns of a fire only where it sees it. `World/Storm/TreeFires.cs` draws the flames.
+
+The marks of the lee leave out the ground under the trees and the gaps between them (`KnownCover.IsMarked`), and have no line there. What shows is the open ground beside a wood. `res://Tools/wood_storm_pictures.tscn` takes pictures of the marks, a fire and the gap it leaves.
+
 **Bots** go only by the pieces their Side knows (`Bot/BotFillGround.cs`), and look at them again every 6 s. They put a Station where many pieces are in reach (`Bot/StationSites.cs`), clear a site only when no open one is free, and cut a way only to an enemy, a building of their own or a Good they can't reach otherwise (`Bot/WayCutter.cs`). Their numbers are the ones from **FillStationGoods** to **DepositWayMaxSeconds** in the Bot tuning of `match_rules.tres`.
 
 A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or `DepositView.Fill` for what a player knows. A rule that looks for a Deposit as a *place*, to build on, to stand beside or for a Map event, asks `PlaceGood`, which a piece of a fill doesn't have. Use the **Footprint** of the Deposit at hand, never one size for all.

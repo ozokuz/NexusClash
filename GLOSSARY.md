@@ -1462,7 +1462,7 @@ Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade 
 _Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
 
 **Lee**:
-The ground behind something high, seen from where the wind of a **Storm** comes from. Nobody comes to harm there, **Carts** go on and Lightning strikes elsewhere. **High ground**, an **HQ**, a Depot and a **Shelter** each give one, and so do three grown trees together. The **Omen** marks it.
+The ground behind something high, seen from where the wind of a **Storm** comes from. Nobody comes to harm there, **Carts** go on and Lightning strikes elsewhere. **High ground**, an **HQ**, a Depot and a **Shelter** each give one, and so do three grown trees together, for a few metres behind them. The **Omen** marks it on open ground.
 _Avoid_: Roof, wind break, shadow, safe zone
 
 **Sapling**:

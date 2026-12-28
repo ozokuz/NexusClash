@@ -23,11 +23,22 @@ public sealed class KnownCover
     private int _stormNumber;
     private TeamId _team = TeamId.Neutral;
 
+    /// <summary>The Deposits as they were when their cover was last worked out.</summary>
+    private ValueList<DepositView> _deposits = [];
+
+    /// <summary>How many pieces of a fill stand on each cell, as the viewer knows; null where the world has no fill.</summary>
+    private readonly int[]? _pieces;
+    private int _piecesVersion;
+
+    /// <summary>No Deposit covers ground farther from its middle than this, in metres.</summary>
+    private float _farthest;
+
     private KnownCover(MatchDefinitions definitions, MatchStartSettings settings, EnvironmentRecord environment, DefinitionId? kind)
     {
         _definitions = definitions;
         _environment = environment;
         Map = new CoverMap(settings.Map?.Size ?? settings.MapSize, settings.Map?.Terrain, environment.Covers);
+        _pieces = environment.Fills.Count > 0 ? new int[Map.CellsX * Map.CellsZ] : null;
         if (kind is DefinitionId only)
         {
             _kinds.Add(only);
@@ -40,6 +51,9 @@ public sealed class KnownCover
 
     /// <summary>The sources and what they cover.</summary>
     public CoverMap Map { get; }
+
+    /// <summary>Goes up whenever <see cref="ShareAt"/> or <see cref="IsOpen"/> may have changed for any cell.</summary>
+    public int Version => Map.Version + _piecesVersion;
 
     /// <summary>True once the viewer knows where there is cover, for which it may have to know the wind, and there is any against the coming Storm.</summary>
     public bool IsKnown { get; private set; }
@@ -80,15 +94,65 @@ public sealed class KnownCover
             }
         }
 
-        foreach (DepositView deposit in view.Deposits)
+        Map.End();
+        TakeDeposits(view.Deposits);
+    }
+
+    /// <summary>There may be thousands, of which few change from one view to the next. Both lists are in entity-id order.</summary>
+    private void TakeDeposits(ValueList<DepositView> deposits)
+    {
+        if (ReferenceEquals(deposits, _deposits))
         {
-            if (GivesCover(deposit))
+            return;
+        }
+
+        int old = 0;
+        foreach (DepositView deposit in deposits)
+        {
+            for (; old < _deposits.Count && _deposits[old].Id.Value < deposit.Id.Value; old++)
             {
-                Map.Put(deposit.Id, CoversOf(deposit), deposit.Position, deposit.Footprint, TeamId.Neutral);
+                Take(_deposits[old], null);
+            }
+
+            Take(old < _deposits.Count && _deposits[old].Id == deposit.Id ? _deposits[old++] : null, deposit);
+        }
+
+        for (; old < _deposits.Count; old++)
+        {
+            Take(_deposits[old], null);
+        }
+
+        _deposits = deposits;
+    }
+
+    private void Take(DepositView? before, DepositView? after)
+    {
+        bool stood = before is { IsDepleted: false };
+        bool stands = after is { IsDepleted: false };
+        if (_pieces != null && stood != stands && (after ?? before) is { Fill: not null } piece)
+        {
+            _piecesVersion++;
+            foreach (int cell in Map.CellsUnder(piece.Position, piece.Footprint))
+            {
+                _pieces[cell] += stands ? 1 : -1;
             }
         }
 
-        Map.End();
+        bool covered = before != null && GivesCover(before);
+        bool covers = after != null && GivesCover(after);
+        if (covers && !covered)
+        {
+            foreach (CoverRecord cover in CoversOf(after!))
+            {
+                _farthest = SimMath.Max(_farthest, cover.Reach + cover.Spread + after!.Footprint.X + after.Footprint.Y);
+            }
+
+            Map.Stand(after!.Id, CoversOf(after), after.Position, after.Footprint, TeamId.Neutral);
+        }
+        else if (covered && !covers)
+        {
+            Map.Leave(before!.Id);
+        }
     }
 
     /// <summary>What cover counts against the coming Storm, as not every Storm of a world has the same Hazards.</summary>
@@ -127,6 +191,30 @@ public sealed class KnownCover
 
         return least;
     }
+
+    /// <summary>
+    /// False for a cell under a piece of a fill, or in a gap between pieces too narrow to stand two abreast. Most of a wood lies in the lee of its own trees, and marking
+    /// that would hide where it matters: the open ground beside the wood.
+    /// </summary>
+    public bool IsOpen(int cell)
+    {
+        if (_pieces == null)
+        {
+            return true;
+        }
+
+        int x = cell % Map.CellsX;
+        int z = cell / Map.CellsX;
+        return IsFree(x, z) && (AreFree(x - 1, z - 1) || AreFree(x, z - 1) || AreFree(x - 1, z) || AreFree(x, z));
+    }
+
+    /// <summary>True for a cell to show as covered: covered in full, and <see cref="IsOpen"/>.</summary>
+    public bool IsMarked(int cell) => ShareAt(cell) >= CoverMap.Full && IsOpen(cell);
+
+    /// <summary>True when nothing of a fill stands on the four cells from (<paramref name="x"/>, <paramref name="z"/>) on.</summary>
+    private bool AreFree(int x, int z) => IsFree(x, z) && IsFree(x + 1, z) && IsFree(x, z + 1) && IsFree(x + 1, z + 1);
+
+    private bool IsFree(int x, int z) => x >= 0 && z >= 0 && x < Map.CellsX && z < Map.CellsZ && _pieces![(z * Map.CellsX) + x] == 0;
 
     /// <summary>The buildings of the viewer's own Team that stay under cover only as long as <paramref name="source"/> stands, in the order of <paramref name="view"/>.</summary>
     public IReadOnlyList<BuildingView> SparedBy(EntityId source, MatchView view)
@@ -168,8 +256,9 @@ public sealed class KnownCover
         HashSet<EntityId> guards = [];
         foreach (DepositView deposit in view.Deposits)
         {
-            if (spared.Count > 0 && GivesCover(deposit)
-                && spared.Exists(each => _kinds.Exists(kind => Map.Helps(deposit.Id, kind, each.Center, each.Size, _team))))
+            // Of thousands, nearly all are too far off.
+            if (spared.Exists(each => SimMath.Abs(each.Center.X - deposit.Position.X) <= _farthest + each.Size.X && SimMath.Abs(each.Center.Z - deposit.Position.Z) <= _farthest + each.Size.Y)
+                && GivesCover(deposit) && spared.Exists(each => _kinds.Exists(kind => Map.Helps(deposit.Id, kind, each.Center, each.Size, _team))))
             {
                 guards.Add(deposit.Id);
             }

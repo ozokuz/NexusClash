@@ -15,7 +15,7 @@ using NexusClash.Systems.Construction;
 namespace NexusClash.World.Cover;
 
 /// <summary>
-/// Shows what lies in the lee of the coming Storm, authored in lee_overlay.tscn: the covered ground from the Omen on, what the building in hand would cover, and an outline on the
+/// Shows what lies in the lee of the coming Storm, authored in lee_overlay.tscn: the open covered ground from the Omen on, what the building in hand would cover, and an outline on the
 /// trees that keep the Storm off a building, while the player places one or has Workers selected who could fell them. A second one, air_overlay.tscn, shows in the same way where people
 /// can breathe. All of it comes from the local viewer's view.
 /// </summary>
@@ -93,10 +93,10 @@ public sealed partial class LeeOverlay : Node3D
             _ground.Clear();
             _drawn = null;
         }
-        else if (_drawn != cover || _drawnVersion != cover!.Map.Version)
+        else if (_drawn != cover || _drawnVersion != cover!.Version)
         {
-            (_drawn, _drawnVersion) = (cover, cover!.Map.Version);
-            _ground.Draw(Enumerable.Range(0, cover.Map.CellsX * cover.Map.CellsZ).Where(cell => cover.ShareAt(cell) >= CoverMap.Full), cover.Map, _matchController!.Map?.Terrain);
+            (_drawn, _drawnVersion) = (cover, cover!.Version);
+            _ground.Draw(Enumerable.Range(0, cover.Map.CellsX * cover.Map.CellsZ).Where(cover.IsMarked), cover.Map, _matchController!.Map?.Terrain, cell => cover.IsOpen(cell) && cover.ShareAt(cell) < CoverMap.Full);
         }
 
         if (isShown)
@@ -131,7 +131,7 @@ public sealed partial class LeeOverlay : Node3D
         }
 
         PlacementValidationResult at = _placement.LastValidation;
-        (DefinitionId ActiveBuildingType, BuildPlacement Placement, int Version) planned = (_placement.ActiveBuildingType, at.Placement, cover.Map.Version);
+        (DefinitionId ActiveBuildingType, BuildPlacement Placement, int Version) planned = (_placement.ActiveBuildingType, at.Placement, cover.Version);
         if (planned == _planned)
         {
             return;
@@ -139,7 +139,7 @@ public sealed partial class LeeOverlay : Node3D
 
         _planned = planned;
         IReadOnlyDictionary<int, bool> cells = cover.CellsBehind(definitions.GetBuilding(_placement.ActiveBuildingType), at.PlacementPosition.ToNumerics(), at.Placement);
-        int[] open = [.. cells.Keys.Where(cell => cover.ShareAt(cell) < CoverMap.Full)];
+        int[] open = [.. cells.Keys.Where(cell => cover.ShareAt(cell) < CoverMap.Full && cover.IsOpen(cell))];
         _gained.Draw(open.Where(cell => cells[cell]), cover.Map, match.Map?.Terrain);
         _shared.Draw(open.Where(cell => !cells[cell]), cover.Map, match.Map?.Terrain);
     }

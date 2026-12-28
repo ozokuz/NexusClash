@@ -39,6 +39,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 [ext_resource type="PackedScene" path="res://Game/World/Storm/storm_weather.tscn" id="storm"]
+[ext_resource type="PackedScene" path="res://Game/World/Storm/tree_fires.tscn" id="tree_fires"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/lee_overlay.tscn" id="lee"]
 [ext_resource type="PackedScene" path="res://Game/World/Clearing/clearing_overlay.tscn" id="clearing"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/air_overlay.tscn" id="air"]
@@ -183,6 +184,10 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="StormWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("storm")]
+_matchController = NodePath("../MatchController")
+
+[node name="TreeFires" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("tree_fires")]
+unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
 [node name="LeeOverlay" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placement", "_playerInput") instance=ExtResource("lee")]
