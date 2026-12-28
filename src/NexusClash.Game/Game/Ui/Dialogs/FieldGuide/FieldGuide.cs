@@ -154,7 +154,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "LongRobots"),
         new("Long Combined: the weather",
             "After {Colony.Weather.CalmSeconds:minutes} minutes of Calm comes an Omen of {Colony.Weather.OmenSeconds} seconds, then a Storm of {Colony.Weather.StormSeconds:minutes} minutes. The first Storm has {WithAir.Storm.FirstPercent}% of its force, and each later one {WithAir.Storm.StepPercent}% more, up to {WithAir.Storm.MostPercent}%.\n\n"
-            + "Ring the bell in the Omen: everyone outside goes to the nearest free place, and afterwards back to work. The HQ has {Colony.Weather.HqPlaces} places and a Shelter {shelter.Shelter.Places}. A crew is safe where it works. Those left outside are hurt and have to rest; an Infirmary makes that faster.\n\n"
+            + "In the Omen, ring the bell in the Weather panel {key:toggle_weather}: everyone outside goes to the nearest free place, and afterwards back to work. The HQ has {Colony.Weather.HqPlaces} places and a Shelter {shelter.Shelter.Places}. A crew is safe where it works. Those left outside are hurt and have to rest; an Infirmary makes that faster.\n\n"
             + "In the Forest World, rain harms whoever is out and turns Dirt roads to mud, but not Paved ones. Lightning Rods take the lightning. The Omen marks the lee on the ground, behind high ground, halls and groups of trees: no Storm gets there.\n\n"
             + "A Weather Vane with a Worker in it tells you {weather_vane.ForecastSeconds} seconds before the others.",
             "LongWeather"),

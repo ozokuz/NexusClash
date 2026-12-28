@@ -39,7 +39,7 @@ theme_override_constants/margin_bottom = 2
 [node name="Lines" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Lines"]
 custom_minimum_size = Vector2(0, 160)
@@ -50,7 +50,7 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="Partners" type="HBoxContainer" parent="Margin/Lines/Scroll/Content"]
 layout_mode = 2

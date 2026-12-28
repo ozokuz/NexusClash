@@ -94,7 +94,7 @@ public sealed partial class MatchNotices
             if (side.Mood?.Wish is WishView wish)
             {
                 string who = reader == null ? $"{SideNames.Of(side.Side)}: " : string.Empty;
-                string wanted = wish.Good is DefinitionId good ? $", want {(wish.IsPromised ? $"{wish.Brought} of " : string.Empty)}{wish.Amount} {match.Config.Goods.GetDisplayName(good)}" : string.Empty;
+                string wanted = wish.Good is DefinitionId good ? $": {(wish.IsPromised ? $"{wish.Brought}/" : string.Empty)}{wish.Amount} {match.Config.Goods.GetDisplayName(good)}" : string.Empty;
                 yield return new Notice($"walkout {side.Side}", HudPanelTable.Mood, $"{who}{MoodText.People(wish.People)} walked out{wanted}")
                 {
                     Icon = wish.Good is DefinitionId icon ? match.Config.GetGoodDefinition(icon)?.Icon : null,

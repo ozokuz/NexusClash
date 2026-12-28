@@ -71,8 +71,17 @@ public sealed partial class NewsNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under the placement hint, and above <paramref name="end"/>.</summary>
-    public void PlaceUnderAlerts(float down, float end) => _button.OffsetTop = Mathf.Min(_top + down, end - _button.GetCombinedMinimumSize().Y);
+    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under the placement hint, below the lines <paramref name="beside"/> it where it is too wide for the space they leave, and above <paramref name="end"/>.</summary>
+    public void PlaceUnderAlerts(float down, Rect2 beside, float end)
+    {
+        float top = _top + down;
+        if (_button.GetGlobalRect().End.X > beside.Position.X)
+        {
+            top = Mathf.Max(top, beside.End.Y);
+        }
+
+        _button.OffsetTop = Mathf.Min(top, end - _button.GetCombinedMinimumSize().Y);
+    }
 
     public override void _Process(double delta)
     {

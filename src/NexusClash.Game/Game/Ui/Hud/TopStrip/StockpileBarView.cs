@@ -34,7 +34,7 @@ public sealed partial class StockpileBarView : Node
     [Export] private int _mostGoods;
 
     /// <summary>The widest the list may be, which then takes another row.</summary>
-    [Export] private float _mostWidth = 390f;
+    [Export] private float _mostWidth = 310f;
 
     /// <summary>Holds the entries of the Goods that don't show.</summary>
     [Export] private Control _unshown = null!;

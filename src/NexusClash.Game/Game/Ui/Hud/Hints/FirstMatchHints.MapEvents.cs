@@ -82,7 +82,7 @@ public sealed partial class FirstMatchHints
         if (PeoplesOf(_match!) is PeoplesRecord rules)
         {
             Explain(Neighbours, "The first neighbours",
-                $"{MatchConfig.GetPeopleDisplayName(people.People)}: they were here before anybody, and they are nobody's. Do all they want in a Weather cycle and they like you more. From {rules.FlagLiking} on they fly the flag of the Side they like best, which brings {rules.FlagRenown} Renown and what they give. The Peoples button at the top says what they want. Attack them, and they remember it for {PeopleText.Cycles(rules.GrudgeCycles)}.");
+                $"{MatchConfig.GetPeopleDisplayName(people.People)}: they were here before anybody, and they are nobody's. Do all they want in a Weather cycle and they like you more. From {rules.FlagLiking} on they fly the flag of the Side they like best, which brings {rules.FlagRenown} Renown and what they give. The Peoples panel {KeyText.Of(GameActions.TogglePeoples)} says what they want. Attack them, and they remember it for {PeopleText.Cycles(rules.GrudgeCycles)}.");
         }
     }
 
