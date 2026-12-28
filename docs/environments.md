@@ -127,6 +127,7 @@ It is for developers, off by default, and in no menu. A game started with it cal
    |---|---|---|---|
    | **Id** | Saved in Keyframes and Replays, so never change it | trees | rocks |
    | **DisplayName** | What Match setup calls it | Woods | Rock fields |
+   | **PieceName** | What one piece is called, for "4 trees" | tree | rock |
    | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
    | **Good** | What a piece gives. One that gives nothing names a Good too | Wood | Ore or Stone |
@@ -148,6 +149,8 @@ It is for developers, off by default, and in no menu. A game started with it cal
 A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or `DepositView.Fill` for what a player knows. A rule that looks for a Deposit as a *place*, to build on, to stand beside or for a Map event, asks `PlaceGood`, which a piece of a fill doesn't have. Use the **Footprint** of the Deposit at hand, never one size for all.
 
 Workers of a Station take a fill back ring by ring around the Station, whichever pieces can be reached, and leave no tunnel (`Match.DepositChoice.cs`). When one is used up before a Worker's load is full, it goes on at the next. A used-up piece is no strange place and counts for no deed. While a player places a Station, the hint says how much of its Good is in reach, as far as the Team knows (`StationSupply`).
+
+Workers clear pieces on an Order or for a site or road that stands on them (`Match.Clearing.cs`, `Match.SiteClearing.cs`). What nobody has a hand free for lies there for **ClearedGoodsSeconds** of the Match mode, 0 for not at all. An Order goes by what the Side knows, never by what stands there, as its answer would tell. What a player is shown comes from `ClearingPreview`, which reads only their view.
 
 The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
 

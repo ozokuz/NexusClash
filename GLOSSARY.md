@@ -102,6 +102,10 @@ _Avoid_: Combhold (when meaning one Bee), insect, wasp
 What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. The **Host** picks how dense it is, and where that much doesn't fit the **Map preview** says so. No shipped Environment has one yet.
 _Avoid_: Terrain, scenery (that is only drawn), **Obstacle** (nobody can remove one), **Thicket** (that closes a **Glade**)
 
+**Clear**:
+The **Order** for **Workers** to take away pieces of a **Fill**, one or all in an area. They begin with what they can reach and work inwards, and go on as their **Team** discovers more there. A **Construction site** or planned **Road** on such pieces is cleared the same way before it is built. Each Worker keeps its first load of the **Good**. The rest lies there as a **Pile** for a few minutes, or is lost in Short Combat.
+_Avoid_: Fell, mine, demolish (that is a building), **Assign to Station** (which takes pieces for their Good)
+
 **Match mode**:
 The rules a match is played by: how it is won, how **Goods** are stored and moved, and which shared buildings every **Faction** may place. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
 _Avoid_: Game mode, Format (that is how many **Sides** play)
