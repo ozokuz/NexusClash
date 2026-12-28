@@ -16,6 +16,7 @@
   <ItemGroup>
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/Shipped*.cs" LinkBase="Linked" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/FilledMaps.cs" Link="Linked/FilledMaps.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/OpenCountry.cs" Link="Linked/OpenCountry.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/StandardMatches.cs" Link="Linked/StandardMatches.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMaps.cs" Link="Linked/TestMaps.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
