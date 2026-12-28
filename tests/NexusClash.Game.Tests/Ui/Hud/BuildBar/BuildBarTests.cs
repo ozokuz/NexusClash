@@ -95,7 +95,7 @@ public sealed class BuildBarTests
                 AssertThat(card.CostRow).IsNotNull();
             }
 
-            AssertThat(hud.Notice.BottomOffset).IsGreaterEqual(bar.TopEdge + 4f);
+            AssertThat(hud.PassingNotice.BottomOffset).IsGreaterEqual(bar.TopEdge + 4f);
             AssertThat(hud.PlacementHint.IsVisible).IsFalse();
 
             // Live affordability

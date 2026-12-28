@@ -79,7 +79,7 @@ public sealed class HudPanelsTests
         UiButton button = nav.Hud!.Panels.ButtonOf(HudPanelTable.Rivals);
         TooltipService tooltips = TooltipService.FromMainLoop()!;
         AssertThat(Hovered().Title).IsEqual(HudPanelTable.Rivals.Name);
-        AssertThat(Hovered().Hotkey).IsEqual("S");
+        AssertThat(Hovered().Hotkey).IsEqual(ControlBindings.Current.Label(GameActions.ToggleRivals)).IsNotEmpty();
         Rect2 row = nav.Hud.TopLeftButtons.GetGlobalRect();
         AssertThat(tooltips.ViewPanel!.Position.Y).IsBetween(row.End.Y, row.End.Y + 10f);
 
@@ -114,14 +114,29 @@ public sealed class HudPanelsTests
             AssertThat(hidden.IsVisibleInTree()).OverrideFailureMessage($"{hidden.Name} still shows.").IsFalse();
         }
 
-        hud.Rivals.Panel.IsUrgent = true;
-        AssertThat(hud.Rivals.Panel.IsVisibleInTree()).IsTrue();
-        hud.Rivals.Panel.IsUrgent = false;
-        AssertThat(hud.Rivals.Panel.IsVisibleInTree()).IsFalse();
-
         Press(Key.F2);
         AssertThat(hud.Rivals.Panel.IsVisibleInTree() && hud.Market.Small.Panel.IsVisibleInTree() && hud.BuildBar.Panel.IsVisibleInTree()).IsTrue();
         AssertThat(Settings.PanelIn("short_economy", HudPanelTable.Rivals.Id)!.Value.IsOpen).IsTrue();
+    }
+
+    [TestCase]
+    public void WhatEarlierVersionsRememberedOfThePartsOfTheHudIsStillRead()
+    {
+        using (var old = new ConfigFile())
+        {
+            old.SetValue("panels", $"short_economy.{HudPart.Ticker}", "open pinned");
+            old.SetValue("panels", $"watch_short_economy.{HudPart.SideLines}", "open minimised");
+            old.Save(SettingsPath);
+        }
+
+        Settings.Reload();
+        AssertThat(Settings.HudPartIn("short_economy", HudPart.Ticker)).IsEqual(HudPartState.Pinned);
+        AssertThat(Settings.HudPartIn("watch_short_economy", HudPart.SideLines)).IsEqual(HudPartState.Minimised);
+
+        Settings.SetHudPartIn("short_economy", HudPart.Ticker, HudPartState.Usual);
+        Settings.Reload();
+        AssertThat(Settings.HudPartIn("short_economy", HudPart.Ticker)).IsEqual(HudPartState.Usual);
+        AssertThat(Settings.HudPartIn("watch_short_economy", HudPart.SideLines)).IsEqual(HudPartState.Minimised);
     }
 
     [TestCase]

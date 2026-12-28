@@ -55,7 +55,7 @@ public sealed partial class MatchNotices
         if (choking.Length > 0)
         {
             bool isEmpty = choking[0].Detail!.Air!.IsEmpty;
-            yield return new Notice("air", null, $"{MoodText.People(choking.Length)}: {(isEmpty ? "no air left" : "air runs out")}") { IsUrgent = true, Place = choking[0].Position.ToGodot() };
+            yield return new Notice("air", null, $"{MoodText.People(choking.Length)}: {(isEmpty ? "no air left" : "air runs out")}") { IsUrgent = true, Target = new NoticeTarget.Place(choking[0].Position.ToGodot()) };
         }
     }
 
@@ -68,8 +68,7 @@ public sealed partial class MatchNotices
             ReasonStep cause = alarms[0].Cause;
             yield return new Notice($"alarm {cause.Kind} {cause.At} {cause.Other} {cause.Good} {cause.Place}", HudPanelTable.Standstills, ReasonText.Of(alarms[0], view, match.Config))
             {
-                Building = stopped.Id,
-                Place = stopped.Position.ToGodot(),
+                Target = new NoticeTarget.Place(stopped.Position.ToGodot(), stopped.Id),
             };
         }
     }
@@ -87,23 +86,20 @@ public sealed partial class MatchNotices
         }
     }
 
+    /// <summary>Of the player's own people only: a Spectator has no panel that tells of the moods of the Sides.</summary>
     private static IEnumerable<Notice> Walkouts(MatchController match, MatchView view, SideId? reader)
     {
-        foreach (SideView side in view.Sides.Where(side => reader == null || side.Side == reader))
+        if (reader is SideId side && view.SideOf(side)?.Mood?.Wish is WishView wish)
         {
-            if (side.Mood?.Wish is WishView wish)
+            string wanted = wish.Good is DefinitionId good ? $": {(wish.IsPromised ? $"{wish.Brought}/" : string.Empty)}{wish.Amount} {match.Config.Goods.GetDisplayName(good)}" : string.Empty;
+            yield return new Notice($"walkout {side}", HudPanelTable.Mood, $"{MoodText.People(wish.People)} walked out{wanted}")
             {
-                string who = reader == null ? $"{SideNames.Of(side.Side)}: " : string.Empty;
-                string wanted = wish.Good is DefinitionId good ? $": {(wish.IsPromised ? $"{wish.Brought}/" : string.Empty)}{wish.Amount} {match.Config.Goods.GetDisplayName(good)}" : string.Empty;
-                yield return new Notice($"walkout {side.Side}", HudPanelTable.Mood, $"{who}{MoodText.People(wish.People)} walked out{wanted}")
-                {
-                    Icon = wish.Good is DefinitionId icon ? match.Config.GetGoodDefinition(icon)?.Icon : null,
-                    SecondsLeft = wish.SecondsLeft,
-                    IsDeadline = true,
-                    CanAct = reader != null && wish.Good != null,
-                    LoudSeconds = PeopleLoudSeconds,
-                };
-            }
+                Icon = wish.Good is DefinitionId icon ? match.Config.GetGoodDefinition(icon)?.Icon : null,
+                SecondsLeft = wish.SecondsLeft,
+                IsDeadline = true,
+                CanAct = wish.Good != null,
+                LoudSeconds = PeopleLoudSeconds,
+            };
         }
     }
 
@@ -111,7 +107,7 @@ public sealed partial class MatchNotices
     {
         foreach ((DealView deal, string what) in reader is SideId side ? OffersText.WaitingFor(side, match, view) : [])
         {
-            yield return new Notice($"deal {deal.Id}", HudPanelTable.Trade, $"Deal with {SideNames.Of(deal.Other)}: {what}") { SecondsLeft = deal.SecondsLeft, IsDeadline = true, CanAct = true, Partner = deal.Other };
+            yield return new Notice($"deal {deal.Id}", HudPanelTable.Trade, $"Deal with {SideNames.Of(deal.Other)}: {what}") { SecondsLeft = deal.SecondsLeft, IsDeadline = true, CanAct = true, Target = new NoticeTarget.Partner(deal.Other) };
         }
     }
 }

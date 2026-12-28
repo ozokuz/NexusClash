@@ -117,6 +117,19 @@ public static class UiKit
         control.OffsetBottom = -bottom;
     }
 
+    /// <summary>Moves what grows from its anchor to <paramref name="offset"/> from it. Setting its position would fix the size it has now.</summary>
+    /// <returns>False when it is there already.</returns>
+    public static bool MoveTo(Control control, Vector2 offset)
+    {
+        if (control.OffsetLeft == offset.X && control.OffsetTop == offset.Y && control.OffsetRight == offset.X && control.OffsetBottom == offset.Y)
+        {
+            return false;
+        }
+
+        (control.OffsetLeft, control.OffsetTop, control.OffsetRight, control.OffsetBottom) = (offset.X, offset.Y, offset.X, offset.Y);
+        return true;
+    }
+
     public static Control Spacer(Node parent, float height, string name = "Spacer")
     {
         Control spacer = new()

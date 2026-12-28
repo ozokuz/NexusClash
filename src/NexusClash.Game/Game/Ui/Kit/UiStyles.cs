@@ -19,9 +19,8 @@ public static class UiStyles
     public const string PanelButton = "PanelButton";
     /// <summary>The button of a panel of the HUD that is open.</summary>
     public const string PanelOpenButton = "PanelOpenButton";
-    public const string PanelHeaderButton = "PanelHeaderButton";
-    /// <summary>The pin of a panel that is pinned.</summary>
-    public const string PanelHeaderButtonOn = "PanelHeaderButtonOn";
+    /// <summary>The button of a closed panel that a hint speaks of.</summary>
+    public const string PanelHintButton = "PanelHintButton";
     public const string HudSmallButton = "HudSmallButton";
     public const string HudSmallAmberButton = "HudSmallAmberButton";
     public const string HudSmallPausedButton = "HudSmallPausedButton";
@@ -93,6 +92,9 @@ public static class UiStyles
     // Other controls
     public const string LineEdit = "UiLineEdit";
     public const string ReleaseNotes = "ReleaseNotes";
+
+    /// <summary>The pin in the header of a panel, or of a part of it that can be pinned on its own.</summary>
+    public static string PinButton(bool isPinned) => isPinned ? "PanelHeaderButtonOn" : "PanelHeaderButton";
 
     /// <summary>The cost-row amount label for a font size of 10, 12 or 14 and a state.</summary>
     public static string CostAmount(int fontSize, UiCostAmountState state) => state switch

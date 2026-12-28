@@ -22,9 +22,6 @@ namespace NexusClash.Ui.Hud.Market;
 /// </summary>
 public sealed partial class MarketPanelView : Node
 {
-    /// <summary>What the pinned ticker is called in the layout.</summary>
-    private const string TickerPart = "ticker";
-
     /// <summary>Under which name a Spectator's stars are kept.</summary>
     private const string WatchingStars = "watching";
 
@@ -87,6 +84,7 @@ public sealed partial class MarketPanelView : Node
     /// <summary>The Good whose panel is open; null for none.</summary>
     public DefinitionId? Picked => _picked;
 
+    private bool IsTickerPinned => _panels?.StateOf(HudPart.Ticker) == HudPartState.Pinned;
     private MarketList PickedIn => _picksInSmall ? _small : _full;
     private HudPanelDefinition PickedPanel => _picksInSmall ? HudPanelTable.SmallMarket : HudPanelTable.Market;
 
@@ -116,12 +114,12 @@ public sealed partial class MarketPanelView : Node
         _pinTicker.Pressed += () =>
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            _panels?.SetPartPinned(TickerPart, !_panels.IsPartPinned(TickerPart));
+            _panels?.SetState(HudPart.Ticker, IsTickerPinned ? HudPartState.Usual : HudPartState.Pinned);
         };
         UiKit.AddTooltip(_allButton, new TooltipContent { Title = "Which Goods", Body = "At first only those that you have or that somebody trades." });
         UiKit.AddTooltip(_pinTicker, () => new TooltipContent
         {
-            Title = _panels?.IsPartPinned(TickerPart) == true ? "Pinned to the screen" : "Pin the news",
+            Title = IsTickerPinned ? "Pinned to the screen" : "Pin the news",
             Body = "Pinned, the news of the Market also stand above the build bar, whether the Market is open or not.",
         });
     }
@@ -169,6 +167,7 @@ public sealed partial class MarketPanelView : Node
         _full.ShowGoods(_goods, good => _showsAll || _used.Contains(good) || stars.Contains(good), _picksInSmall ? null : _picked, stars.Contains, _mustChange);
         _small.ShowGoods(_goods, stars.Contains, _picksInSmall ? _picked : null, stars.Contains, _mustChange);
         _mustChange = false;
+        UiKit.SetActive(_allButton, _goods.Any(good => !_used.Contains(good.Id) && !stars.Contains(good.Id)));
         _allButton.Text = _showsAll ? "Only in use" : $"Show all {_goods.Count}";
         _goodPanel.ShowGood(_goods.FirstOrDefault(good => good.Id == _picked), _hasKeys);
         FollowPanels();
@@ -240,10 +239,9 @@ public sealed partial class MarketPanelView : Node
             return;
         }
 
-        bool isPinned = _panels.IsPartPinned(TickerPart);
-        _looseTicker.IsWanted = isPinned;
+        _looseTicker.IsWanted = IsTickerPinned;
         _looseTicker.Refresh();
-        _pinTicker.ThemeTypeVariation = isPinned ? UiStyles.PanelHeaderButtonOn : UiStyles.PanelHeaderButton;
+        _pinTicker.ThemeTypeVariation = UiStyles.PinButton(IsTickerPinned);
         if ((_picked != null || _hasKeys) && !_panels.IsOpen(PickedPanel))
         {
             Close();

@@ -565,7 +565,7 @@ A Bot plays one of four characters, the Miller, the Shark, the Gossip or the Gam
 
 In Match setup the mode has settings of its own: the match length, the opening Credits, and whether there are Claims, Traders, Schemes, Patents and shocks. It has no Starting resources setting, as the Credits take its place. Without Claims anybody builds wherever there is room, there are no Charters, and buildings can't be sold. Without Patents there are no auctions, and so no Claims to bid for either.
 
-The first time a player takes a Claim, sells something, needs or raises a Charter, or sees a Final Call, an auction, a forecast or a Tell of what was done to a building of theirs, a short hint explains it. Each comes once on a machine, and never to a Spectator or in a Replay.
+The first time a player takes a Claim, sells something, needs or raises a Charter, or sees a Final Call, an auction, a forecast or a Tell of what was done to a building of theirs, a short hint explains it. While one that speaks of a panel shows, the button of that panel is lit, and a click on the hint opens it. Each comes once on a machine, and never to a Spectator or in a Replay.
 
 ## Long Combined
 

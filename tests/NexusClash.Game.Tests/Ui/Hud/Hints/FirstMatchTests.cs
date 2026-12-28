@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -14,6 +15,8 @@ using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Hints;
+using NexusClash.Ui.Hud.Panels;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 
@@ -65,6 +68,35 @@ public sealed class FirstMatchTests
         EndMatch();
         settings.Hints.Value = true;
         AssertThat(PlayThroughTheMoments().All(title => title.Length > 0)).IsTrue();
+    }
+
+    [TestCase]
+    public async Task AHintPointsToTheButtonOfItsPanelAndAClickOnItOpensThat()
+    {
+        NavSceneRoot nav = Start();
+        FirstMatchHints hints = nav.Hud!.Hints;
+        UiButton button = nav.Hud.Panels.ButtonOf(HudPanelTable.Market);
+        AssertThat(button.ThemeTypeVariation.ToString()).IsNotEqual(UiStyles.PanelHintButton);
+
+        hints.HearSale();
+        AssertThat(button.ThemeTypeVariation.ToString()).IsEqual(UiStyles.PanelHintButton);
+        AssertThat(nav.Hud.Panels[HudPanelTable.Market].WantsAttention).IsFalse();
+        for (int i = 0; i < 4; i++)
+        {
+            await nav.ToSignal(nav.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        // In the middle of its text.
+        Vector2 at = hints.Panel.GetGlobalRect().GetCenter();
+        foreach (bool isPressed in new[] { true, false })
+        {
+            nav.GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = at, GlobalPosition = at }, inLocalCoords: true);
+        }
+
+        AssertThat(nav.Hud.Panels.IsOpen(HudPanelTable.Market)).IsTrue();
+        nav.Hud.Panels.Close(HudPanelTable.Market);
+        hints.CloseButton.InvokeClick();
+        AssertThat(button.ThemeTypeVariation.ToString()).IsNotEqual(UiStyles.PanelHintButton);
     }
 
     /// <summary>Of a Scheme that is still to be found the player hears nothing, as a hint would give it away.</summary>

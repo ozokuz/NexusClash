@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Glades;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Shocks;
 
 namespace NexusClash.Ui.Hud.Hints;
@@ -32,7 +33,7 @@ public sealed partial class FirstMatchHints
             if (glade.Call is GladeCallView call && rules.Survey is GladeSurveyDefinition survey && IsNew(GladeCall))
             {
                 Explain(GladeCall, "The first Glade that is called",
-                    $"{(call.SecondsToCall > 0f ? $"In {ShockText.Clock(call.SecondsToCall)} everybody" : "Everybody")} may send one party there. Open its card with {KeyText.Of(GameActions.ToggleGlades)} or a click on its notice: pick a Good and how much of it, and press Send. The first {survey.MostAnswers} to arrive each choose one thing, in that order, and pay for it from the cart. The sign tells what they may want.");
+                    $"{(call.SecondsToCall > 0f ? $"In {ShockText.Clock(call.SecondsToCall)} everybody" : "Everybody")} may send one party there. Open its card with {KeyText.Of(GameActions.ToggleGlades)} or a click on its notice: pick a Good and how much of it, and press Send. The first {survey.MostAnswers} to arrive each choose one thing, in that order, and pay for it from the cart. The sign tells what they may want.", HudPanelTable.Glades);
             }
 
             if (glade is { Danger: GladeDanger danger, Content: null } && IsNew(WhiteStones))
@@ -51,7 +52,7 @@ public sealed partial class FirstMatchHints
         if (glades.Burdens.Any(burden => burden.Side == player && _match.Config.FindBurden(burden.Kind)?.Relic != null))
         {
             Explain(Relic, "Your first Relic",
-                $"It works for you once somebody has carried it into one of your buildings, and only from there. The Glades panel {KeyText.Of(GameActions.ToggleGlades)} says what it does. Everybody may come and take it out again, so think about which building you put it in, and who guards that.");
+                $"It works for you once somebody has carried it into one of your buildings, and only from there. The Glades panel {KeyText.Of(GameActions.ToggleGlades)} says what it does. Everybody may come and take it out again, so think about which building you put it in, and who guards that.", HudPanelTable.Glades);
         }
     }
 
@@ -60,7 +61,8 @@ public sealed partial class FirstMatchHints
         if (news is GladeOpened opened && _match!.ControlledSeat is SideId player && _match.LastView?.Glades?.Find(opened.Glade) is GladeView glade && GladeText.IsForbidden(opened, glade, _match.Config))
         {
             Explain(ForbiddenOpen, "The first Forbidden Glade is open",
-                $"{(opened.Side == player ? "You" : SideNames.Of(opened.Side))} opened it, and the whole Map heard. Something changes for everybody now, and a clock runs. It doesn't matter who opened it: you may go in and answer as well, but bring fighters. {(glade.Content == null ? "Look inside to read what it does and what can be done." : $"{GladeText.Title(glade, _match.Config)} {KeyText.Of(GameActions.ToggleGlades)} says what it does and what can be done.")}");
+                $"{(opened.Side == player ? "You" : SideNames.Of(opened.Side))} opened it, and the whole Map heard. Something changes for everybody now, and a clock runs. It doesn't matter who opened it: you may go in and answer as well, but bring fighters. {(glade.Content == null ? "Look inside to read what it does and what can be done." : $"{GladeText.Title(glade, _match.Config)} {KeyText.Of(GameActions.ToggleGlades)} says what it does and what can be done.")}",
+                glade.Content == null ? null : HudPanelTable.Glades);
         }
     }
 }

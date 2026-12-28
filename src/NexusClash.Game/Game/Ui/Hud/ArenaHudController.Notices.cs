@@ -67,27 +67,22 @@ public sealed partial class ArenaHudController
         }
 
         _panels.Close(HudPanelTable.Research);
-        if (notice.Place is Vector3 place)
+        switch (notice.Target)
         {
-            LookAtBuilding(place, notice.Building);
-            _notices.Board.Read(notice);
-            MarkUnread();
-            return;
-        }
-
-        if (!notice.Glade.IsNone)
-        {
-            _boundInput?.PickGlade(notice.Glade);
-        }
-
-        if (notice.Patent is { } patent)
-        {
-            _deals.AuctionBar.ShowPatent(patent);
-        }
-
-        if (notice.Partner is { } partner)
-        {
-            _trade.Pick(partner);
+            case NoticeTarget.Place place:
+                LookAtBuilding(place.Position, place.Building);
+                _notices.Board.Read(notice);
+                MarkUnread();
+                return;
+            case NoticeTarget.Glade glade:
+                _boundInput?.PickGlade(glade.Id);
+                break;
+            case NoticeTarget.Licence licence:
+                _deals.AuctionBar.ShowPatent(licence.Patent);
+                break;
+            case NoticeTarget.Partner partner:
+                _trade.Pick(partner.Side);
+                break;
         }
 
         if (notice.Panel is HudPanelDefinition panel)

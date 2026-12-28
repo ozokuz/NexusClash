@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/Spectator/SideLinesView.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/side_line.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/eye.png" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_header_button.tscn" id="header_btn"]
 
 [node name="SideLines" type="PanelContainer"]
 visible = false
@@ -43,17 +43,8 @@ mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
 
-[node name="Minimise" parent="Margin/Content/Head" instance=ExtResource("3")]
-custom_minimum_size = Vector2(20, 20)
+[node name="Minimise" parent="Margin/Content/Head" instance=ExtResource("header_btn")]
 layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"PanelHeaderButton"
-
-[node name="Label" parent="Margin/Content/Head/Minimise/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-theme_type_variation = &"ButtonLabelSmall"
-text = "–"
 
 [node name="Lines" type="VBoxContainer" parent="Margin/Content"]
 layout_mode = 2
@@ -71,5 +62,3 @@ _list = NodePath("../Margin/Content/Lines")
 _lineScene = ExtResource("2")
 
 [connection signal="item_selected" from="Margin/Content/Head/FogSwitcher" to="SideLinesLogic" method="SelectFogChoice"]
-
-[editable path="Margin/Content/Head/Minimise"]

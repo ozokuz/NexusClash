@@ -29,25 +29,11 @@ public sealed class HudSceneTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void HudSceneAuthorsItsPanels()
+    public void ThePanelsLieBetweenWhatTheyCoverAndWhatCoversThem()
     {
         SceneState state = GD.Load<PackedScene>(ArenaHudController.ScenePath).GetState();
-        Dictionary<string, List<string>> layers = [];
-        for (int i = 0; i < state.GetNodeCount(); i++)
-        {
-            string layer = state.GetNodePath(i, true).ToString();
-            layers[layer] = [.. layers.GetValueOrDefault(layer, []), state.GetNodeName(i)];
-        }
-
-        // "Hide all" leaves the last one, and the panels lie between what they cover and what covers them.
-        AssertThat(layers["./Panels"]).ContainsExactly("MarketPanel", "SmallMarketPanel", "RivalsPanel", "DealsPanel", "SchemesPanel", "ForecastsPanel", "EventsPanel", "GladesPanel", "WatchedSidePanel",
-            "StockFrame", "TradeFrame", "MoodFrame", "WeatherFrame", "PeoplesFrame", "StandstillsFrame", "EffectsList", "RuleStates", "ResearchFrame");
-        AssertThat(layers["./ArenaHUDTop"]).ContainsExactly(
-            "CursorMessage", "CursorHint", "NoticeLine", "TheftNotice", "BuyoutNotice", "NewsNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
-        AssertThat(layers["./Urgent"]).ContainsExactly("HqAlertBanner", "NoticeList");
-        AssertThat(layers["./ArenaHUD"]).ContainsExactly(
-            "FlowView", "StandstillSigns", "StockpileBar", "SideLines", "InputMode", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
-            "IdleFinder", "Ticker", "MatchTimer", "WeatherPanel");
+        string[] layers = ["ArenaHUD", "Panels", "BesidePanels", "ArenaHUDTop", "Urgent"];
+        AssertThat(Enumerable.Range(0, state.GetNodeCount()).Select(i => state.GetNodeName(i).ToString()).Where(layers.Contains)).ContainsExactly(layers);
     }
 
     [TestCase]

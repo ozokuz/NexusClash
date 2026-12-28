@@ -13,12 +13,13 @@ using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Hud.Buyouts;
 using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Schemes;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Notices;
 
 /// <summary>
 /// Reads the notices of a match out of what its view tells the player or Spectator, so nothing is in a notice that isn't in a panel. This part has buyouts and the deals; what goes on
-/// on the Map and what a colony worries about are in the others. A Spectator reads the same with names in place of "you", and can act on nothing.
+/// on the Map and what a colony worries about are in the others. A Spectator reads the same with names in place of "you", but only what one of their panels or the Map shows as well, and can act on nothing.
 /// </summary>
 /// <param name="isListed">Whether the list of what affects the player's buildings has a card, and so whether the player may read of it. It leaves out what is still to be found.</param>
 public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
@@ -116,7 +117,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
                 {
                     Icon = IconOf(patent.Patent),
                     CanAct = true,
-                    Patent = patent.Patent,
+                    Target = new NoticeTarget.Licence(patent.Patent),
                 };
             }
         }
@@ -205,14 +206,22 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
                 continue;
             }
 
-            yield return new Notice($"card {card.Id}", isListed(card.Id) ? HudPanelTable.Effects : HudPanelTable.Schemes, text)
+            // The Back Market's panel has nothing of what is at a building or a stake. A Spectator, who has no list of effects, finds it there.
+            NoticeTarget? place = isListed(card.Id) ? null : PlaceOf(view, card);
+            yield return new Notice($"card {card.Id}", isListed(card.Id) ? HudPanelTable.Effects : place == null ? HudPanelTable.Schemes : null, text)
             {
+                Target = place,
                 Icon = definition.Icon,
                 SecondsLeft = card.StartsInSeconds > 0f ? card.StartsInSeconds : card.SecondsLeft,
                 IsComing = card.StartsInSeconds > 0f,
             };
         }
     }
+
+    private static NoticeTarget? PlaceOf(MatchView view, CardView card) =>
+        view.TryGetBuilding(card.Target.Building, out BuildingView building) ? new NoticeTarget.Place(building.Position.ToGodot(), building.Id)
+        : view.Land?.Stakes.FirstOrDefault(stake => stake.Id == card.Target.Stake) is StakeView stake ? new NoticeTarget.Place(stake.Position.ToGodot())
+        : null;
 
     private string? TextOf(MatchController match, MatchView view, CardView card, CardDefinition definition)
     {

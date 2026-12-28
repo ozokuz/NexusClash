@@ -107,6 +107,22 @@ public sealed class RuleStatesViewTests
         AssertThat(UiTestHelper.OpenPanel(_nav, HudPanelTable.RuleStates)).IsFalse();
     }
 
+    /// <summary>In Short Combat, where the choices are the player's own.</summary>
+    [TestCase]
+    public void ItStartsOpenAndPinnedForThePlayerAndClosedForAWatcher()
+    {
+        using IDisposable settings = UiTestHelper.UseIsolatedSettings("user://test_settings_rule_states_281.cfg");
+        Start(OathRules.Settings());
+        _nav.Hud!._Process(0.0);
+        AssertThat(_nav.Hud.Panels.IsOpen(HudPanelTable.RuleStates) && _nav.Hud.Panels.IsPinned(HudPanelTable.RuleStates)).IsTrue();
+
+        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+        Start(OathRules.Settings() with { Seats = MatchSeats.BotVsBot });
+        _nav.Hud!._Process(0.0);
+        AssertThat(_nav.Hud.Panels[HudPanelTable.RuleStates].IsAvailable).IsTrue();
+        AssertThat(_nav.Hud.Panels.IsOpen(HudPanelTable.RuleStates)).IsFalse();
+    }
+
     [TestCase]
     public void ThePlayerOpensTheOffersAndSwearsOne()
     {
@@ -231,6 +247,7 @@ public sealed class RuleStatesViewTests
             }
 
             Run(1);
+            UiTestHelper.OpenPanel(_nav, HudPanelTable.RuleStates);
             await LayOut();
 
             AssertThat(_view.Others.Count).IsEqual(isSpectator ? 4 : 3);
@@ -247,7 +264,6 @@ public sealed class RuleStatesViewTests
     private static DefinitionId LongestOf(IReadOnlyList<DefinitionId> offers) =>
         offers.Contains(Orcs.HoldTheGround) ? Orcs.HoldTheGround : offers[0];
 
-    /// <summary>The panel is there from the start in Short Combat.</summary>
     private void AssertClearOfTheRest(params Control[] beside)
     {
         Control[] rest = [_nav.Hud!.StockpileBar.Panel, _nav.Hud.BuildBar.Panel, _nav.Hud.Minimap.GetParent().GetParent<Control>(), _nav.Hud.TopLeftButtons, _nav.Hud.SideLines.Panel, _nav.Hud.PlaybackBar.Panel];

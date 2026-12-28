@@ -18,6 +18,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Effects;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Notices;
 using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
@@ -42,9 +43,11 @@ public sealed class SchemesHudTests
     private MatchController _match = null!;
 
     [BeforeTest]
-    public void SetUp()
+    public void SetUp() => Begin(MatchSeats.HostVsBot);
+
+    private void Begin(MatchSeats seats)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }, new DefinitionId("short_economy")));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = seats }, new DefinitionId("short_economy")));
         _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);
         _host = created;
         _match = _nav.MatchController;
@@ -136,6 +139,25 @@ public sealed class SchemesHudTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         AssertThat(_nav.Hud.SelectionView.CardBar.Visible).IsFalse();
+    }
+
+    /// <summary>A watcher has no list of what holds on a Side, so the line of a card goes to the building it is on.</summary>
+    [TestCase]
+    public void AClickOnTheLineOfAStrikeTakesAWatcherToTheBuilding()
+    {
+        TearDown();
+        Begin(MatchSeats.BotVsBot);
+        EntityId id = _match.Simulation!.AddBuilding(SideId.Cyan, BuildingIds.RobotFactory, new System.Numerics.Vector3(8f, 0f, 8f));
+        MatchStaging.SpawnUnit(_match, SideId.Orange, UnitIds.Worker, new Vector3(12f, 0f, 8f));
+        _match.RunTicks(1);
+        _match.Simulation.GiveScheme(SideId.Orange, _strike);
+        LanTestHelper.SubmitAsGuest(_match, SideId.Orange, MatchOrder.PlayScheme(SideId.Orange, _strike, id));
+        _match.RunTicks((Card(_strike.Value).NoticeSeconds * TickRate.TicksPerSecond) + 2);
+
+        _nav.Hud!._Process(0.0);
+        _nav.Hud.Notices.Refresh();
+        _nav.Hud.Notices.Rows.Single(row => row.Notice!.Target is NoticeTarget.Place place && place.Building == id).Head.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(_nav.PlayerInput.Selection.SelectedBuilding?.Id).IsEqual(id);
     }
 
     /// <summary>The row of a Good is its target while the Scheme waits, and opens that Good's panel at any other time. The sender sees the crates and has nothing to find there.</summary>

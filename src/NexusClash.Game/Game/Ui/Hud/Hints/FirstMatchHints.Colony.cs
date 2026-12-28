@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Shocks;
 using NexusClash.World.Environments;
@@ -36,7 +37,7 @@ public sealed partial class FirstMatchHints
             StormDefinition? storm = _match.Config.PlayedEnvironment.Storm;
             string wet = _match.Config.NeedOf(player, NeedKind.DryPlace) != null && storm?.HazardsOf(weather.Number).Any(hazard => hazard.WetHarmPerMinute > 0) == true ? $" It is worst for {_match.Config.PeopleOf(player)}." : string.Empty;
             Explain(Omen, "The first Omen",
-                $"{storm?.NameOf(weather.Number) ?? "A Storm"} breaks in {ShockText.Clock(weather.SecondsLeft)} and harms everyone outside.{wet} Ring the bell in the Weather panel {KeyText.Of(GameActions.ToggleWeather)}, and they all go in. You have {shelter.Places} places for them. A Shelter has more, and whoever works inside a building is safe there.");
+                $"{storm?.NameOf(weather.Number) ?? "A Storm"} breaks in {ShockText.Clock(weather.SecondsLeft)} and harms everyone outside.{wet} Ring the bell in the Weather panel {KeyText.Of(GameActions.ToggleWeather)}, and they all go in. You have {shelter.Places} places for them. A Shelter has more, and whoever works inside a building is safe there.", HudPanelTable.Weather);
         }
 
         if (side.Food is { Hungry: > 0 } && mode.People is PeopleRecord people && _match.Definitions.GetFaction(_match.Config.FactionOf(player).Id).NeedFor(NeedKind.Food) is NeedRecord food)
@@ -50,7 +51,7 @@ public sealed partial class FirstMatchHints
             if (_tierBefore is int before && tier.Tier > before)
             {
                 Explain(Tier, $"Your first {_match.Config.TierNameOf(player, tier.Tier)}",
-                    $"You can have {side.UnitCap} Units now, and the build bar has more to build. Your {_match.Config.PeopleOf(player)} also expect more: their mood {KeyText.Of(GameActions.ToggleMood)} tells what. Select your HQ to see what the next Tier costs. If you lose it, you fall back one Tier.");
+                    $"You can have {side.UnitCap} Units now, and the build bar has more to build. Your {_match.Config.PeopleOf(player)} also expect more: their mood {KeyText.Of(GameActions.ToggleMood)} tells what. Select your HQ to see what the next Tier costs. If you lose it, you fall back one Tier.", HudPanelTable.Mood);
             }
 
             _tierBefore = tier.Tier;

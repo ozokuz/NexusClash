@@ -18,9 +18,6 @@ namespace NexusClash.Ui.Hud.Spectator;
 /// </summary>
 public sealed partial class SideLinesView : Node
 {
-    /// <summary>What is remembered of it with the layout.</summary>
-    private const string Part = "side_lines";
-
     [Export] private PanelContainer _panel = null!;
     [Export] private OptionButton _fogSwitcher = null!;
     [Export] private Texture2D _fogIcon = null!;
@@ -59,14 +56,14 @@ public sealed partial class SideLinesView : Node
     public UiButton MinimiseButton => _minimiseButton;
     public IReadOnlyList<string> FogChoiceNames => [.. _fogChoices.Select(view => view.Name)];
 
-    private bool IsMinimised => _panels?.IsPartMinimised(Part) == true;
+    private bool IsMinimised => _panels?.StateOf(HudPart.SideLines) == HudPartState.Minimised;
 
     public override void _Ready()
     {
         _minimiseButton.Pressed += () =>
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            _panels?.SetPartMinimised(Part, !IsMinimised);
+            _panels?.SetState(HudPart.SideLines, IsMinimised ? HudPartState.Usual : HudPartState.Minimised);
         };
         UiKit.AddTooltip(_minimiseButton, () => new TooltipContent { Title = IsMinimised ? "Show the names" : "Minimise", Body = "Only colours and numbers stay." });
         UiKit.AddTooltip(_fogSwitcher, () => new TooltipContent { Title = "Fog of war", Body = $"Whose sight you share: {(_fog?.SpectatorView ?? FogView.FullReveal).Name}." });

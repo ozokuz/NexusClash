@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_header_button.tscn" id="btn"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/pin.png" id="pin"]
+
+[node name="PanelPinButton" instance=ExtResource("btn")]
+
+[node name="Label" parent="Content" index="1"]
+visible = false
+
+[node name="Icon" parent="Content" index="2"]
+visible = true
+modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+texture = ExtResource("pin")

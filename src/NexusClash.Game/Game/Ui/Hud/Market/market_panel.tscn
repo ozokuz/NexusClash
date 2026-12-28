@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_row.tscn" id="row"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/ticker.tscn" id="ticker"]
-[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/pin.png" id="pin"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_pin_button.tscn" id="pin_btn"]
 
 [node name="MarketPanel" instance=ExtResource("panel")]
 _id = "market"
@@ -24,14 +24,19 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
 
-[node name="All" parent="Layout/Margin/Content/HeadSpace/Heads" instance=ExtResource("btn")]
+[node name="AllSpace" type="MarginContainer" parent="Layout/Margin/Content/HeadSpace/Heads"]
 custom_minimum_size = Vector2(115, 18)
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="All" parent="Layout/Margin/Content/HeadSpace/Heads/AllSpace" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"HudSmallButton"
 
-[node name="Label" parent="Layout/Margin/Content/HeadSpace/Heads/All/Content" index="1"]
+[node name="Label" parent="Layout/Margin/Content/HeadSpace/Heads/AllSpace/All/Content" index="1"]
 offset_left = 0.0
 offset_right = 0.0
 theme_type_variation = &"ButtonLabelSmall"
@@ -113,23 +118,8 @@ custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Pin" parent="Layout/Margin/Content/News" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(24, 20)
+[node name="Pin" parent="Layout/Margin/Content/News" instance=ExtResource("pin_btn")]
 layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"PanelHeaderButton"
-
-[node name="Label" parent="Layout/Margin/Content/News/Pin/Content" index="1"]
-visible = false
-
-[node name="Icon" parent="Layout/Margin/Content/News/Pin/Content" index="2"]
-visible = true
-modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
-offset_left = -6.0
-offset_top = -6.0
-offset_right = 6.0
-offset_bottom = 6.0
-texture = ExtResource("pin")
 
 [node name="MarketList" type="Node" parent="." node_paths=PackedStringArray("_panel", "_list", "_scroll", "_sideHeads", "_ownHead")]
 script = ExtResource("list")
@@ -141,5 +131,4 @@ _sideHeads = NodePath("../Layout/Margin/Content/HeadSpace/Heads/Sides")
 _ownHead = NodePath("../Layout/Margin/Content/HeadSpace/Heads/Sides/Side")
 _maxRowHeight = 19.0
 
-[editable path="Layout/Margin/Content/HeadSpace/Heads/All"]
-[editable path="Layout/Margin/Content/News/Pin"]
+[editable path="Layout/Margin/Content/HeadSpace/Heads/AllSpace/All"]

@@ -13,6 +13,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Notices;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World.Cover;
 using static GdUnit4.Assertions;
@@ -50,7 +51,7 @@ public sealed class AirHudTests
         AssertThat(bar.LeftText).Contains("0:0");
         AssertThat(bar.TroubleText).IsNotEmpty();
         _nav.Hud.Notices.Refresh();
-        AssertThat(_nav.Hud.Notices.Rows.Single(row => row.Notice!.IsUrgent).Notice!.Place).IsNotNull();
+        AssertThat(_nav.Hud.Notices.Rows.Single(row => row.Notice!.IsUrgent).Notice!.Target is NoticeTarget.Place).IsTrue();
 
         bar.GoOnButton.InvokeClick();
         _match.RunTicks(1);

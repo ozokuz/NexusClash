@@ -12,6 +12,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Notices;
 using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.World;
@@ -109,6 +110,31 @@ public sealed class PeopleHudTests
         AssertThat(_match.LastView!.SideOf(SideId.Cyan)!.Mood!.Wish!.IsPromised).IsTrue();
     }
 
+    /// <summary>What a watcher is told of is what they could see anyway, and a click on it leads somewhere.</summary>
+    [TestCase]
+    public void AWatcherIsToldOfNoWalkoutAndEveryLineLeadsSomewhere()
+    {
+        Begin(_elarans, seats: MatchSeats.BotVsBot);
+        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+        {
+            MatchStaging.SetTier(_match, side, 3);
+        }
+
+        _match.RunTicks(12 * TickRate.TicksPerSecond);
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 0.05f);
+        _match.RunTicks(3);
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 60f);
+        _match.RunTicks(1);
+        AssertThat(_match.LastView!.Sides.Any(side => side.Mood?.Wish != null)).IsTrue();
+
+        _nav.Hud!._Process(0.0);
+        _nav.Hud.Notices.Refresh();
+        Notice[] all = [.. _nav.Hud.Notices.Board.Lines.OfType<Notice>(), .. _nav.Hud.Notices.Board.More];
+        AssertThat(all).IsNotEmpty();
+        AssertThat(all.Any(notice => notice.Panel == HudPanelTable.Mood)).IsFalse();
+        AssertThat(all.Where(notice => notice.Target is not NoticeTarget.Place && !(notice.Panel is HudPanelDefinition panel && _nav.Hud.Panels[panel].IsAvailable)).Select(notice => notice.Key)).IsEmpty();
+    }
+
     [TestCase]
     public void AModeWithoutPeopleSeesNothingOfMoods()
     {
@@ -155,9 +181,9 @@ public sealed class PeopleHudTests
         AssertThat(shelf.IsLocked).IsTrue();
     }
 
-    private void Begin(DefinitionId faction, string mode = "long_combined")
+    private void Begin(DefinitionId faction, string mode = "long_combined", MatchSeats? seats = null)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [faction, _elarans] }, new DefinitionId(mode)));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = seats ?? MatchSettings.Default.Seats, Factions = [faction, _elarans] }, new DefinitionId(mode)));
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);

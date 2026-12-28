@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/Notices/NoticeRow.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/panel_close_button.tscn" id="close_btn"]
 
 [node name="NoticeRow" type="PanelContainer" node_paths=PackedStringArray("_head", "_icon", "_text", "_clock", "_dismissButton")]
 custom_minimum_size = Vector2(0, 26)
@@ -61,17 +61,6 @@ mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
 
-[node name="Dismiss" parent="Row" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(20, 20)
+[node name="Dismiss" parent="Row" instance=ExtResource("close_btn")]
 layout_mode = 2
 size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"PanelHeaderButton"
-
-[node name="Label" parent="Row/Dismiss/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-theme_type_variation = &"ButtonLabelSmall"
-text = "×"
-
-[editable path="Row/Dismiss"]

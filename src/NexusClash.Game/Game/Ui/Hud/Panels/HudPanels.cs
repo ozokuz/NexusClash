@@ -37,6 +37,7 @@ public sealed partial class HudPanels : Control
     private string? _layout;
     private string? _mode;
     private bool _isWatching;
+    private HudPanelDefinition? _pointedAt;
 
     /// <summary>Raised when a panel opened, closed, moved or got another size, for bars that keep clear of them.</summary>
     public event Action? LayoutChanged;
@@ -120,6 +121,16 @@ public sealed partial class HudPanels : Control
     {
         if (isKept ? _keptButtons.Add(definition) : _keptButtons.Remove(definition))
         {
+            Redraw();
+        }
+    }
+
+    /// <summary>Lights the button of <paramref name="definition"/> as long as that is closed, for a hint that speaks of it; null lights none.</summary>
+    public void PointAt(HudPanelDefinition? definition)
+    {
+        if (_pointedAt != definition)
+        {
+            _pointedAt = definition;
             Redraw();
         }
     }
@@ -208,30 +219,20 @@ public sealed partial class HudPanels : Control
     public void PlaceBeside(Control side, HudPanelDefinition owner, bool isQuestion = false)
     {
         Vector2 corner = _desk.Beside(_panels[owner].Panel, side.GetCombinedMinimumSize(), isQuestion).Position;
-        if (new Vector2(side.OffsetLeft, side.OffsetTop) != corner || side.OffsetRight != corner.X || side.OffsetBottom != corner.Y)
+        if (UiKit.MoveTo(side, corner))
         {
-            (side.OffsetLeft, side.OffsetTop, side.OffsetRight, side.OffsetBottom) = (corner.X, corner.Y, corner.X, corner.Y);
             LayoutChanged?.Invoke();
         }
     }
 
-    /// <summary>Whether the player pinned <paramref name="part"/> of a panel to the screen on its own. It is remembered with the layout.</summary>
-    public bool IsPartPinned(string part) => PartState(part) is { IsPinned: true };
+    /// <summary>What the player made of a <see cref="HudPart"/>. It is remembered with the layout.</summary>
+    public HudPartState StateOf(string part) => _layout == null ? HudPartState.Usual : _settings?.HudPartIn(_layout, part) ?? HudPartState.Usual;
 
-    public void SetPartPinned(string part, bool isPinned) => RememberPart(part, isPinned ? new PanelState(true, false, true, null) : null);
-
-    /// <summary>Whether the player minimised <paramref name="part"/> of the HUD, which is no panel but always there. It is remembered with the layout.</summary>
-    public bool IsPartMinimised(string part) => PartState(part) is { IsMinimised: true };
-
-    public void SetPartMinimised(string part, bool isMinimised) => RememberPart(part, isMinimised ? new PanelState(true, true, false, null) : null);
-
-    private PanelState? PartState(string part) => _layout == null ? null : _settings?.PanelIn(_layout, part);
-
-    private void RememberPart(string part, PanelState? state)
+    public void SetState(string part, HudPartState state)
     {
         if (_layout != null)
         {
-            _settings?.SetPanelIn(_layout, part, state);
+            _settings?.SetHudPartIn(_layout, part, state);
             LayoutChanged?.Invoke();
         }
     }
@@ -323,7 +324,7 @@ public sealed partial class HudPanels : Control
             UiKit.SetActive(button, panel.IsAvailable || _keptButtons.Contains(definition));
             button.Interactable = panel.IsAvailable;
             UiKit.SetActive(button.GetNode<Control>("%AttentionMark"), panel.WantsAttention);
-            string look = panel.IsShown ? UiStyles.PanelOpenButton : UiStyles.PanelButton;
+            string look = definition == _pointedAt && !panel.IsOpen ? UiStyles.PanelHintButton : panel.IsShown ? UiStyles.PanelOpenButton : UiStyles.PanelButton;
             if (button.ThemeTypeVariation != look)
             {
                 button.ThemeTypeVariation = look;

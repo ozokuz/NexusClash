@@ -98,7 +98,7 @@ public sealed class RefusedActionFeedbackTests
             AssertThat(hud.CursorMessage.IsVisible).IsTrue();
             AssertThat(hud.CursorMessage.Message).IsEqual($"Need {cost.Wood} more Wood");
             AssertThat(hud.CursorMessage.IsFlashing).IsTrue();
-            AssertThat(hud.Notice.IsVisible).IsFalse();
+            AssertThat(hud.PassingNotice.IsVisible).IsFalse();
 
             // Flash finishes before hiding
             hud.HideCursorMessage();
@@ -119,24 +119,24 @@ public sealed class RefusedActionFeedbackTests
             audio.ResetPlayCounts();
             hud.RefuseWithNotice("Destination unreachable");
             AssertThat(audio.GetPlayCount(AudioCue.Error)).IsEqual(1);
-            AssertThat(hud.Notice.IsVisible).IsTrue();
-            AssertThat(hud.Notice.Message).IsEqual("Destination unreachable");
+            AssertThat(hud.PassingNotice.IsVisible).IsTrue();
+            AssertThat(hud.PassingNotice.Message).IsEqual("Destination unreachable");
             AssertThat(hud.CursorMessage.IsVisible).IsFalse();
 
             for (int i = 0; i < 3; i++)
             {
                 fakeNow += 0.05f;
-                hud.Notice.Tick(0.5f);
+                hud.PassingNotice.Tick(0.5f);
                 hud.RefuseWithNotice("Destination unreachable");
             }
-            AssertThat(hud.Notice.RepeatCount).IsEqual(3);
-            AssertThat(hud.Notice.RemainingSeconds).IsEqualApprox(NoticeLine.DurationSeconds, 0.01f);
+            AssertThat(hud.PassingNotice.RepeatCount).IsEqual(3);
+            AssertThat(hud.PassingNotice.RemainingSeconds).IsEqualApprox(NoticeLine.DurationSeconds, 0.01f);
             AssertThat(audio.GetPlayCount(AudioCue.Error)).IsEqual(1);
 
-            hud.Notice.Tick(NoticeLine.DurationSeconds - 0.2f);
-            AssertThat(hud.Notice.IsVisible).IsTrue();
-            hud.Notice.Tick(0.3f);
-            AssertThat(hud.Notice.IsVisible).IsFalse();
+            hud.PassingNotice.Tick(NoticeLine.DurationSeconds - 0.2f);
+            AssertThat(hud.PassingNotice.IsVisible).IsTrue();
+            hud.PassingNotice.Tick(0.3f);
+            AssertThat(hud.PassingNotice.IsVisible).IsFalse();
 
             // HQ under attack alert + 10s rate limit: an enemy Combat unit shoots the HQ.
             Building hq = match.PlayerHq!;

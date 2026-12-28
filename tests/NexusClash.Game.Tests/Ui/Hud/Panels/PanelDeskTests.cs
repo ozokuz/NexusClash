@@ -52,11 +52,11 @@ public sealed class PanelDeskTests
     [TestCase]
     public void EscapeClosesTheLastOpenedPanelButNoneThatIsPinnedOrWasThereFromTheStart()
     {
-        DeskPanel start = Add("start", PanelPlace.TopLeft(14f, 64f), PanelStart.Open);
+        DeskPanel start = Add("start", PanelPlace.TopLeft(14f, 64f));
         DeskPanel pinned = Add("pinned", PanelPlace.TopLeft(14f, 400f));
         DeskPanel older = Add("older", PanelPlace.TopRight(14f, 64f));
         DeskPanel newer = Add("newer", PanelPlace.TopRight(14f, 400f));
-        _desk.Restore(definition => definition.StartOf(isWatching: false));
+        _desk.Restore(definition => new PanelState(definition == start.Definition, false, false, null));
         foreach (DeskPanel panel in new[] { older, newer, pinned })
         {
             _desk.Open(panel);
@@ -129,9 +129,9 @@ public sealed class PanelDeskTests
     [TestCase]
     public void APanelWhoseSizeChangedFindsItsPlaceAnew()
     {
-        DeskPanel pinned = Add("pinned", PanelPlace.TopLeft(14f, 64f), PanelStart.Pinned);
+        DeskPanel pinned = Add("pinned", PanelPlace.TopLeft(14f, 64f));
         DeskPanel opened = Add("opened", PanelPlace.TopLeft(206f, 64f));
-        _desk.Restore(definition => definition.StartOf(isWatching: false));
+        _desk.Restore(definition => new PanelState(definition == pinned.Definition, false, definition == pinned.Definition, null));
         _sizes["opened"] = new Vector2(300f, 900f);
         _desk.Open(opened);
         _sizes["opened"] = new Vector2(300f, 200f);
@@ -153,11 +153,11 @@ public sealed class PanelDeskTests
         AssertThat(_desk.RectOf(opened).Intersects(_desk.RectOf(pinned))).IsFalse();
     }
 
-    private DeskPanel Add(string id, PanelPlace home, PanelStart start = PanelStart.Closed)
+    private DeskPanel Add(string id, PanelPlace home)
     {
         _sizes[id] = new Vector2(300f, 200f);
         DeskPanel? panel = null;
-        panel = _desk.Add(new HudPanelDefinition(id, id, id, GameActions.ToggleRivals, home) { AtStart = start },
+        panel = _desk.Add(new HudPanelDefinition(id, id, id, GameActions.ToggleRivals, home),
             () => panel!.State.IsMinimised ? new Vector2(100f, 30f) : _sizes[id]);
         _desk.SetAvailable(panel, true);
         return panel;

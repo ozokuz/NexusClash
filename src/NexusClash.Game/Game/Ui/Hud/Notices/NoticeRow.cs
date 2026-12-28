@@ -15,6 +15,8 @@ public sealed partial class NoticeRow : PanelContainer
     [Export] private Label _clock = null!;
     [Export] private UiButton _dismissButton = null!;
 
+    private bool _comesBack;
+
     /// <summary>What it says; null for a line that is kept empty.</summary>
     public Notice? Notice { get; private set; }
 
@@ -31,14 +33,15 @@ public sealed partial class NoticeRow : PanelContainer
     {
         _head.Pressed += () => Raise(Picked);
         _dismissButton.Pressed += () => Raise(Dismissed);
-        UiKit.AddTooltip(_head, () => new TooltipContent { Title = _text.Text, Hotkey = Notice?.Place == null ? ControlBindings.Current.Label(Notice?.Panel?.Action) : null, Body = Notice?.Place != null ? "Click to go there." : Notice?.Panel == null ? string.Empty : $"Click for the panel \"{Notice.Panel.Name}\"." });
-        UiKit.AddTooltip(_dismissButton, () => new TooltipContent { Title = "Dismiss", Body = Notice is { IsDeadline: true, CanAct: true, IsLoud: false } ? "It comes back once, shortly before the time is over." : "It doesn't come back." });
+        UiKit.AddTooltip(_head, () => new TooltipContent { Title = _text.Text, Hotkey = Notice?.Target is NoticeTarget.Place ? null : ControlBindings.Current.Label(Notice?.Panel?.Action), Body = Notice?.Target is NoticeTarget.Place ? "Click to go there." : Notice?.Panel == null ? string.Empty : $"Click for the panel \"{Notice.Panel.Name}\"." });
+        UiKit.AddTooltip(_dismissButton, () => new TooltipContent { Title = "Dismiss", Body = _comesBack ? "It comes back once, shortly before the time is over." : "It doesn't come back." });
     }
 
     /// <summary>Shows <paramref name="notice"/>, or for null keeps the line and shows nothing in it.</summary>
-    public void Show(Notice? notice)
+    /// <param name="comesBack">Whether it shows once more after it is dismissed.</param>
+    public void Show(Notice? notice, bool comesBack)
     {
-        Notice = notice;
+        (Notice, _comesBack) = (notice, comesBack);
         Modulate = notice == null ? Colors.Transparent : Colors.White;
         MouseBehaviorRecursive = notice == null ? MouseBehaviorRecursiveEnum.Disabled : MouseBehaviorRecursiveEnum.Inherited;
         if (notice == null)

@@ -67,13 +67,13 @@ public sealed partial class MatchNotices
                         IsComing = stage == "soon",
                         IsDeadline = true,
                         CanAct = reader != null && (stage == "turn" || (stage == "called" && own == null)),
-                        Glade = glade.Id,
+                        Target = new NoticeTarget.Glade(glade.Id),
                     };
                 }
             }
             else if (glade.Content?.SecondsLeft is float left)
             {
-                yield return new Notice($"glade {glade.Id} clock", HudPanelTable.Glades, GladeText.Title(glade, match.Config)) { SecondsLeft = left, IsDeadline = true, CanAct = reader != null, Glade = glade.Id };
+                yield return new Notice($"glade {glade.Id} clock", HudPanelTable.Glades, GladeText.Title(glade, match.Config)) { SecondsLeft = left, IsDeadline = true, CanAct = reader != null, Target = new NoticeTarget.Glade(glade.Id) };
             }
         }
     }
@@ -84,6 +84,12 @@ public sealed partial class MatchNotices
     {
         foreach (OfferCardView offer in view.Sides.Where(side => reader == null || side.Side == reader).SelectMany(side => side.Offers?.Open.Where(offer => offer.Terms.To == side.Side) ?? []))
         {
+            // The panel shows a Spectator the offers that each Side makes, so none of an event's.
+            if (reader == null && offer.From == null)
+            {
+                continue;
+            }
+
             yield return new Notice($"offer {offer.Id}", HudPanelTable.Trade, reader == null && offer.From is SideId from ? $"{SideNames.Of(from)} makes {SideNames.Of(offer.Terms.To)} an offer" : OffersText.Title(offer, view))
             {
                 Icon = offer.Terms.Gives.Concat(offer.Terms.Asks).Select(item => item.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null).FirstOrDefault(icon => icon != null)
@@ -91,7 +97,7 @@ public sealed partial class MatchNotices
                 SecondsLeft = offer.SecondsLeft,
                 IsDeadline = true,
                 CanAct = reader != null,
-                Partner = offer.From,
+                Target = offer.From is SideId partner ? new NoticeTarget.Partner(partner) : null,
             };
         }
     }

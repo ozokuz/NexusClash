@@ -10,13 +10,14 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Buyouts;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Hints;
 
 /// <summary>
 /// Explains land, selling, buying out, Schemes, auctions and shocks, what a colony needs, research, Glades, Map events and neutral peoples to a player at the moment each first happens to them, once ever on this machine. Authored in
-/// first_match_hint.tscn: one hint at a time, until it is closed or its time is up. Spectators and Replays get none.
+/// first_match_hint.tscn: one hint at a time, until it is closed or its time is up. A click on one that speaks of a panel opens that. Spectators and Replays get none.
 /// </summary>
 public sealed partial class FirstMatchHints : Node
 {
@@ -39,10 +40,19 @@ public sealed partial class FirstMatchHints : Node
     [Export] private UiKeyedText _text = null!;
     [Export] private UiButton _close = null!;
 
-    private readonly Queue<(string Title, string Text)> _waiting = new();
+    private readonly Queue<(string Title, string Text, HudPanelDefinition? About)> _waiting = new();
     private MatchController? _match;
     private SideLandView? _landBefore;
     private float _secondsLeft;
+
+    /// <summary>Raised when another hint shows, or none any more.</summary>
+    public event Action? Changed;
+
+    /// <summary>Raised by a click on a hint that speaks of a panel.</summary>
+    public event Action<HudPanelDefinition>? PanelAsked;
+
+    /// <summary>The panel that the hint speaks of; null for none.</summary>
+    public HudPanelDefinition? About { get; private set; }
 
     public UiPanel Panel => _panel;
     public UiButton CloseButton => _close;
@@ -52,7 +62,18 @@ public sealed partial class FirstMatchHints : Node
 
     private EconomyRecord? Economy => _match?.Definitions?.ModeOrDefault(_match.Config.Mode).Economy;
 
-    public override void _Ready() => _close.Pressed += Next;
+    public override void _Ready()
+    {
+        _close.Pressed += Next;
+        _panel.GuiInput += input =>
+        {
+            if (About is HudPanelDefinition about && input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+            {
+                PanelAsked?.Invoke(about);
+            }
+        };
+        UiKit.AddTooltip(_panel, () => About == null ? new TooltipContent() : new TooltipContent { Title = About.Name, Body = "Click to open this panel." });
+    }
 
     public override void _ExitTree() => Bind(null);
 
@@ -91,7 +112,7 @@ public sealed partial class FirstMatchHints : Node
 
     /// <summary>The player sold something, or set a line that will.</summary>
     public void HearSale() => Explain(Sale, "Your first sale",
-        $"Every Good you sell lowers its price, which only climbs back slowly. Sell some of this and some of that. Click a Good in the Market {KeyText.Of(GameActions.ToggleMarket)} for a line that sells for you, whenever the price is above yours.");
+        $"Every Good you sell lowers its price, which only climbs back slowly. Sell some of this and some of that. Click a Good in the Market {KeyText.Of(GameActions.ToggleMarket)} for a line that sells for you, whenever the price is above yours.", HudPanelTable.Market);
 
     public override void _Process(double delta)
     {
@@ -122,7 +143,7 @@ public sealed partial class FirstMatchHints : Node
         if (view.Shocks?.Forecast is ForecastView forecast && _match!.ControlledSeat != null)
         {
             Explain(Forecast, "The first forecast",
-                $"In {BuyoutText.Clock((long)(forecast.HitsInSeconds * TickRate.TicksPerSecond))} a shock hits everybody. Pay in the Forecasts {KeyText.Of(GameActions.ToggleForecasts)} to read how hard it will be, or wait and see. Select a building it would slow to put Cover on it.");
+                $"In {BuyoutText.Clock((long)(forecast.HitsInSeconds * TickRate.TicksPerSecond))} a shock hits everybody. Pay in the Forecasts {KeyText.Of(GameActions.ToggleForecasts)} to read how hard it will be, or wait and see. Select a building it would slow to put Cover on it.", HudPanelTable.Forecasts);
         }
     }
 
@@ -149,7 +170,7 @@ public sealed partial class FirstMatchHints : Node
         if (news is AuctionOpened && _match!.ControlledSeat != null)
         {
             Explain(Auction, "The first auction",
-                $"Everybody bids for the same lot: press {KeyText.Of(GameActions.Bid)} to bid, or look at the lot in the auctions {KeyText.Of(GameActions.ToggleDeals)} first. Only the winner pays. A Patent is a rule that holds for its owner alone.");
+                $"Everybody bids for the same lot: press {KeyText.Of(GameActions.Bid)} to bid, or look at the lot in the auctions {KeyText.Of(GameActions.ToggleDeals)} first. Only the winner pays. A Patent is a rule that holds for its owner alone.", HudPanelTable.Deals);
         }
     }
 
@@ -192,12 +213,14 @@ public sealed partial class FirstMatchHints : Node
             ? $"{SideNames.Of(call.Buyer)} has {rules.SharesNeeded} of your Shares. Take one back in the Sides panel {KeyText.Of(GameActions.ToggleRivals)} before the clock runs out, or you become its Branch."
             : call.Buyer == player
                 ? $"You have {shares}. Keep them until the clock runs out and it becomes your Branch. Anyone can stop it by taking one from you."
-                : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you in the Sides panel {KeyText.Of(GameActions.ToggleRivals)}.");
+                : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you in the Sides panel {KeyText.Of(GameActions.ToggleRivals)}.",
+            call.Buyer == player ? null : HudPanelTable.Rivals);
     }
 
     private bool IsNew(string hint) => _match is { IsSpectating: false, EffectsSuppressed: false } && GameSettings.From(this) is { Hints.Value: true } settings && !settings.HasSeenHint(hint);
 
-    private void Explain(string hint, string title, string text)
+    /// <param name="about">The panel that <paramref name="text"/> sends the player to; null for none.</param>
+    private void Explain(string hint, string title, string text, HudPanelDefinition? about = null)
     {
         if (!IsNew(hint))
         {
@@ -205,7 +228,7 @@ public sealed partial class FirstMatchHints : Node
         }
 
         GameSettings.From(this)!.SetHintSeen(hint);
-        _waiting.Enqueue((title, text));
+        _waiting.Enqueue((title, text, about));
         if (!IsVisible)
         {
             Next();
@@ -214,7 +237,7 @@ public sealed partial class FirstMatchHints : Node
 
     private void Next()
     {
-        bool isMore = _waiting.TryDequeue(out (string Title, string Text) hint);
+        bool isMore = _waiting.TryDequeue(out (string Title, string Text, HudPanelDefinition? About) hint);
         if (isMore)
         {
             UiKit.SetText(_title, hint.Title);
@@ -222,7 +245,10 @@ public sealed partial class FirstMatchHints : Node
             _secondsLeft = DurationSeconds;
         }
 
+        About = hint.About;
+        _panel.MouseDefaultCursorShape = About == null ? Control.CursorShape.Arrow : Control.CursorShape.PointingHand;
         UiKit.SetActive(_panel, isMore);
+        Changed?.Invoke();
     }
 
     private void Clear()
