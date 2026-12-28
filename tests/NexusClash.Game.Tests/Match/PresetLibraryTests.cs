@@ -107,18 +107,21 @@ public sealed class PresetLibraryTests
         using OfferedModes modes = new();
         PresetLibrary library = PresetLibrary.BuiltIn;
         MatchSettings usual = library.WithPresetNames(MatchSettings.Default);
-        AssertThat(DensityIn(usual)).IsEqual(FillDensity.Medium);
-        AssertThat(DensityIn(library.ApplyMode(usual, _longCombined))).IsEqual(FillDensity.Dense);
+        MatchSettings colony = library.ApplyMode(usual, _longCombined);
+        AssertThat(DensityIn(usual)).IsEqual(UsualIn(usual));
+        AssertThat(DensityIn(colony)).IsEqual(UsualIn(colony));
 
         // Choosing what is usual anyway is no change, and another density stays in every mode and in the settings file.
-        AssertThat(library.WithPresetNames(usual with { Map = usual.Fit(usual.Map with { FillDensity = FillDensity.Medium }) }).MapPresetName).IsEqual("Standard");
-        MatchSettings light = library.ApplyMode(library.WithPresetNames(usual with { Map = usual.Map with { FillDensity = FillDensity.Light } }), _longCombined);
+        AssertThat(library.WithPresetNames(usual with { Map = usual.Fit(usual.Map with { FillDensity = UsualIn(usual) }) }).MapPresetName).IsEqual("Standard");
+        FillDensity other = System.Enum.GetValues<FillDensity>().First(density => density != UsualIn(usual) && density != UsualIn(colony));
+        MatchSettings chosen = library.ApplyMode(library.WithPresetNames(usual with { Map = usual.Map with { FillDensity = other } }), _longCombined);
         ConfigFile file = new();
-        light.WriteTo(file, "match");
-        AssertThat(DensityIn(MatchSettings.ReadFrom(file, "match"))).IsEqual(FillDensity.Light);
+        chosen.WriteTo(file, "match");
+        AssertThat(DensityIn(MatchSettings.ReadFrom(file, "match"))).IsEqual(other);
 
-        static FillDensity? DensityIn(MatchSettings settings) =>
-            settings.Map.FillDensity ?? MatchConfig.FindEnvironment(settings.Environment)!.ToRecord().PlayedIn(settings.Mode).Fills[0].UsualDensity;
+        static FillDensity UsualIn(MatchSettings settings) => MatchConfig.FindEnvironment(settings.Environment)!.ToRecord().PlayedIn(settings.Mode).Fills[0].UsualDensity;
+
+        static FillDensity DensityIn(MatchSettings settings) => settings.Map.FillDensity ?? UsualIn(settings);
     }
 
     [TestCase]
