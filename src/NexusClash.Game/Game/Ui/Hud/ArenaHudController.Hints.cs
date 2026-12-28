@@ -37,6 +37,8 @@ public sealed partial class ArenaHudController
         _panels.LayoutChanged += PlaceHints;
         _hints.Changed += () => _panels.PointAt(_hints.About);
         _hints.PanelAsked += OpenFromHint;
+        // Not in the _Ready of the hints, which are a child of the panel: it takes no other child until that is over.
+        UiKit.AddTooltip(_hints.Panel, _hints.Tooltip);
 
         PlaceHints();
     }

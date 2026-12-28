@@ -72,7 +72,6 @@ public sealed partial class FirstMatchHints : Node
                 PanelAsked?.Invoke(about);
             }
         };
-        UiKit.AddTooltip(_panel, () => About == null ? new TooltipContent() : new TooltipContent { Title = About.Name, Body = "Click to open this panel." });
     }
 
     public override void _ExitTree() => Bind(null);
@@ -109,6 +108,9 @@ public sealed partial class FirstMatchHints : Node
             match.MatchEnded += ClearAtEnd;
         }
     }
+
+    /// <summary>What a click on the hint does; empty for one that speaks of no panel.</summary>
+    public TooltipContent Tooltip() => About == null ? new TooltipContent() : new TooltipContent { Title = About.Name, Body = "Click to open this panel." };
 
     /// <summary>The player sold something, or set a line that will.</summary>
     public void HearSale() => Explain(Sale, "Your first sale",

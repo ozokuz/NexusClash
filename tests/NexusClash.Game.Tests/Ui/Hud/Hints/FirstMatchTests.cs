@@ -86,6 +86,8 @@ public sealed class FirstMatchTests
             await nav.ToSignal(nav.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
+        AssertThat(hints.Panel.GetChildren().OfType<UiTooltipTrigger>().Count()).IsEqual(1);
+
         // In the middle of its text.
         Vector2 at = hints.Panel.GetGlobalRect().GetCenter();
         foreach (bool isPressed in new[] { true, false })
