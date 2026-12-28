@@ -10537,7 +10537,7 @@
           "GatherSpeed": 0.5,
           "IsLifeless": true
         },
-        { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
+        { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },
         { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "GatherSpeed": 0, "SiteCells": 4 }
       ],
@@ -10595,7 +10595,7 @@
               "DefaultClusters": 8,
               "PrefersHighGround": true
             },
-            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
             { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
             { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
@@ -10613,7 +10613,7 @@
               "Id": "rocks",
               "Good": "stone",
               "FootprintCells": 3,
-              "Light": { "SharePercent": 30, "Amount": 2 },
+              "Light": { "SharePercent": 30, "Amount": 1 },
               "Medium": { "SharePercent": 37, "Amount": 1 },
               "Dense": { "SharePercent": 43, "Amount": 1 },
               "UsualDensity": "Dense",
@@ -10663,7 +10663,7 @@
               "DefaultClusters": 8,
               "PrefersHighGround": true
             },
-            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
             { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 8 },
             { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
@@ -10681,7 +10681,7 @@
               "Id": "rocks",
               "Good": "stone",
               "FootprintCells": 3,
-              "Light": { "SharePercent": 30, "Amount": 2 },
+              "Light": { "SharePercent": 30, "Amount": 1 },
               "Medium": { "SharePercent": 37, "Amount": 1 },
               "Dense": { "SharePercent": 43, "Amount": 1 },
               "UsualDensity": "Dense",

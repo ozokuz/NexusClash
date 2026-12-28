@@ -34,7 +34,16 @@ public sealed class FillPlacementTests
             // The navmesh cuts the corner of a piece by some centimetres, so the middle of a cell half a metre inside has to be nearer than that.
             int[] walked = [.. deep.Where(cell => ways.Contains(IslandNear(pathfinder, terrain.GroundPoint(cell), 0.25f)))];
             bool isOne = ways.All(way => way > 0 && way == ways[0]);
-            if (FilledMapChecks.TooNarrow(map).ToArray() is { Length: > 0 } narrow)
+            if (c.Played.Fills[0].IsMass)
+            {
+                // Without gaps it is closed however narrow it is.
+                int bare = FilledMapChecks.Bare(map).Count();
+                if (bare > 0)
+                {
+                    return $"{c}: {bare} cells of the mass lie under no piece";
+                }
+            }
+            else if (FilledMapChecks.TooNarrow(map).ToArray() is { Length: > 0 } narrow)
             {
                 return $"{c}: {narrow.Length} cells are called closed in strips too narrow for it, first {terrain.CellCenter(narrow[0])}";
             }
@@ -110,7 +119,7 @@ public sealed class FillPlacementTests
     {
         const int mostInARow = 6;
         const float mostInLines = 0.12f;
-        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => c.Map.Shape is MapShape.Square or MapShape.Rectangle)], c =>
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => !c.Played.Fills[0].IsMass && c.Map.Shape is MapShape.Square or MapShape.Rectangle)], c =>
         {
             if (c.Make(out string problem) is not GeneratedMap map)
             {

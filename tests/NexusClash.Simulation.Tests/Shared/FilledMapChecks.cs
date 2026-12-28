@@ -57,6 +57,15 @@ internal static class FilledMapChecks
             && (!terrain.IsWalkable(x, z) || map.Fill!.IsClosed(terrain.Index(x, z))));
     }
 
+    /// <summary>The cells the fill covers that lie under no piece.</summary>
+    public static IEnumerable<int> Bare(GeneratedMap map)
+    {
+        MapTerrain terrain = map.Terrain;
+        float half = map.Fill!.FootprintCells * 0.5f;
+        return Enumerable.Range(0, terrain.CellCount).Where(cell => map.Fill.Covers(cell)
+            && !map.Fill.Pieces.Any(piece => System.MathF.Abs(piece.X - terrain.CellCenter(cell).X) < half && System.MathF.Abs(piece.Z - terrain.CellCenter(cell).Z) < half));
+    }
+
     /// <summary>What share of the pieces stand in a line along the grid with at least <paramref name="least"/> in all, each as far from the next, at no more than twice their width.</summary>
     public static float ShareInLines(GeneratedMap map, int least)
     {
