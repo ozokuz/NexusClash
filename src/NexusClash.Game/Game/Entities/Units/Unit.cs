@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -63,6 +64,13 @@ public sealed partial class Unit : SideEntity
     public bool IsRemoteView => _isRemoteView;
     public MoveToTarget? Mover => _mover;
     public UnitConditionRing? ConditionRing => _conditionRing;
+
+    /// <summary>What is drawn of it itself, without the rings round it and the bar over it.</summary>
+    public IEnumerable<Node3D> BodyParts =>
+        _visuals?.GetChildren().OfType<Node3D>().Where(part => part != _selectionRing && part != _willMoveRing && part != _healthBarAnchor && part != _conditionRing) ?? [];
+
+    /// <summary>The middle of it as it is drawn now, between two ticks.</summary>
+    public Vector3 DrawnMiddle => (_visuals ?? this).GlobalPosition + (Vector3.Up * HealthBarHeight * 0.5f);
     public bool IsWallShown => _wall is { Visible: true };
     public bool IsSackShown => _modelWithSack is { Visible: true } && _model is { Visible: false };
     public bool IsShownEnlarged => _visuals != null && _visuals.Scale.Y > 1f;

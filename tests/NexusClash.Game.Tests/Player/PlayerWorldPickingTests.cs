@@ -69,6 +69,28 @@ public sealed class PlayerWorldPickingTests
     }
 
     [TestCase]
+    public async Task AUnitBehindATreeIsSelectedByAClickOnItsCrown()
+    {
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
+        MatchController match = nav.Arena!.MatchController;
+        HumanPlayerInput input = nav.Arena.PlayerInput;
+        match.SetBotEnabled(false);
+        match.RunTicks(1);
+        DepositView seen = match.LastView!.Deposits.First(deposit => deposit.Good == ShippedGoods.Wood && deposit.IsVisible);
+        AssertThat(match.TryGetDeposit(seen.Id, out Deposit? tree)).IsTrue();
+        Vector3 foot = tree!.GlobalPosition;
+        Unit hidden = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, foot + new Vector3(0f, 0f, -2f));
+        Camera3D camera = _host!.GetViewport().GetCamera3D();
+        camera.LookAtFromPosition(foot + new Vector3(0f, 20f, 14f), foot);
+        await Frames();
+
+        Vector2 onUnit = camera.UnprojectPosition(hidden.DrawnMiddle);
+        AssertThat(match.DepositsContainer!.IsBehind(hidden.DrawnMiddle, camera.GlobalPosition)).IsTrue();
+        input.PerformClickSelection(onUnit, addHeld: false);
+        AssertThat(input.Selection.SelectedUnits.Single() == hidden).IsTrue();
+    }
+
+    [TestCase]
     public async Task ATreeThatIsYoungHasNoCrownToClick()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);

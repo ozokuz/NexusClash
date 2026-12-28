@@ -42,6 +42,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Cover/lee_overlay.tscn" id="lee"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/air_overlay.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://Game/World/Growth/tree_stumps.tscn" id="stumps"]
+[ext_resource type="PackedScene" path="res://Game/World/Silhouettes/silhouettes.tscn" id="silhouettes"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer", "_shockWeather", "_stormWeather")]
 script = ExtResource("1")
@@ -196,6 +197,10 @@ _placement = NodePath("../BuildingPlacementController")
 _playerInput = NodePath("../HumanPlayerInput")
 
 [node name="TreeStumps" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("stumps")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="Silhouettes" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("silhouettes")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 

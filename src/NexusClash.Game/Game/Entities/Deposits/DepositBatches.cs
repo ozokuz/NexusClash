@@ -15,14 +15,22 @@ public sealed partial class DepositBatches : Node3D
     /// <summary>How long and wide the parts of the Map are that are drawn, or left out by the camera, as one, in metres.</summary>
     private const float Part = 24f;
 
+    /// <summary>How long and wide the squares are that a Deposit is looked up in by its place, in metres.</summary>
+    private const float Square = 6f;
+
+    /// <summary>How high and how far from its middle the largest Deposit reaches, with some room, in metres.</summary>
+    private const float Tallest = 9f;
+    private const float Widest = 4f;
+
     private readonly Dictionary<Key, Batch> _batches = [];
+    private readonly Dictionary<Vector2I, List<Deposit>> _near = [];
     private readonly Dictionary<Deposit, Slot> _slots = [];
     private readonly Dictionary<Deposit, Node3D> _fallen = [];
 
     private readonly record struct Key(DepositShape Shape, Material? Outline, int X, int Z);
 
-    /// <summary>Where a Deposit is drawn: the one numbered <paramref name="Number"/> of <paramref name="Batch"/>.</summary>
-    private readonly record struct Slot(Batch Batch, int Number);
+    /// <summary>Where a Deposit is drawn: the one numbered <paramref name="Number"/> of <paramref name="Batch"/>, and in <paramref name="Square"/> of the Map.</summary>
+    private readonly record struct Slot(Batch Batch, int Number, Vector2I Square);
 
     /// <summary>Goes up whenever a Deposit is drawn, or no longer, or drawn as something else.</summary>
     public int Version { get; private set; }
@@ -83,6 +91,33 @@ public sealed partial class DepositBatches : Node3D
         return first;
     }
 
+    /// <summary>True when something of a Deposit may stand between a Unit with its middle at <paramref name="at"/> and <paramref name="camera"/>. It is only as exact as a ball round each.</summary>
+    public bool IsBehind(Vector3 at, Vector3 camera)
+    {
+        Vector3 direction = at.DirectionTo(camera);
+        if (direction.Y <= 0f)
+        {
+            return false;
+        }
+
+        // Past here the line of sight is above every crown.
+        Vector3 above = at + (direction * Mathf.Min(Tallest / direction.Y, at.DistanceTo(camera)));
+        Vector2I low = SquareAt(at.Min(above) - new Vector3(Widest, 0f, Widest));
+        Vector2I high = SquareAt(at.Max(above) + new Vector3(Widest, 0f, Widest));
+        for (int z = low.Y; z <= high.Y; z++)
+        {
+            for (int x = low.X; x <= high.X; x++)
+            {
+                if (_near.TryGetValue(new Vector2I(x, z), out List<Deposit>? here) && here.Exists(deposit => IsNear(deposit, at, direction)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Draws <paramref name="deposit"/> as it is now, or no longer.</summary>
     internal void Show(Deposit deposit)
     {
@@ -97,7 +132,7 @@ public sealed partial class DepositBatches : Node3D
         Key key = new(deposit.Shape, deposit.Outline, Mathf.FloorToInt(at.X / Part), Mathf.FloorToInt(at.Z / Part));
         if (_slots.TryGetValue(deposit, out Slot slot))
         {
-            if (slot.Batch.Key == key)
+            if (slot.Batch.Key == key && slot.Square == SquareAt(at))
             {
                 slot.Batch.Place(slot.Number);
                 return;
@@ -113,8 +148,27 @@ public sealed partial class DepositBatches : Node3D
             AddChild(batch.Drawn);
         }
 
-        _slots[deposit] = new Slot(batch, batch.Add(deposit));
+        Vector2I square = SquareAt(at);
+        _slots[deposit] = new Slot(batch, batch.Add(deposit), square);
+        if (!_near.TryGetValue(square, out List<Deposit>? here))
+        {
+            _near[square] = here = [];
+        }
+
+        here.Add(deposit);
         Version++;
+    }
+
+    private static Vector2I SquareAt(Vector3 at) => new(Mathf.FloorToInt(at.X / Square), Mathf.FloorToInt(at.Z / Square));
+
+    private static bool IsNear(Deposit deposit, Vector3 from, Vector3 direction)
+    {
+        const float UnitRadius = 0.6f;
+        Aabb bounds = deposit.Shape.Bounds;
+        float radius = (bounds.Size.Length() * 0.5f * deposit.Place.Basis.X.Length()) + UnitRadius;
+        Vector3 offset = (deposit.Place * bounds.GetCenter()) - from;
+        float along = Mathf.Max(0f, offset.Dot(direction));
+        return (offset - (direction * along)).LengthSquared() <= radius * radius;
     }
 
     private static float? DistanceTo(Deposit deposit, Vector3 from, Vector3 direction)
@@ -157,9 +211,10 @@ public sealed partial class DepositBatches : Node3D
         }
 
         Version++;
+        _near[slot.Square].Remove(deposit);
         if (slot.Batch.RemoveAt(slot.Number) is Deposit moved)
         {
-            _slots[moved] = slot;
+            _slots[moved] = _slots[moved] with { Number = slot.Number };
         }
 
         if (slot.Batch.IsEmpty)

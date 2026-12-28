@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Silhouettes/Silhouettes.cs" id="1"]
+[ext_resource type="Shader" path="res://Game/World/Silhouettes/silhouette.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="look"]
+render_priority = -5
+shader = ExtResource("2")
+
+[node name="Silhouettes" type="Node"]
+script = ExtResource("1")
+_look = SubResource("look")
