@@ -4,8 +4,10 @@ Spawns a Host and a Guest instance of NexusClash via GODOT_BIN (--headless),
 passes -lanLoopbackRole / -lanLoopbackPort / -lanLoopbackResult / -lanLoopbackScenario,
 verifies both write PASS JSON result files, and exits 0. The "version" scenario launches the
 Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; the
-"factions" scenario has the Host play --host-faction (the Blackquill, who rob the Guest, unless it
-says otherwise) and the Guest the Gorrakai, until the Guest destroys the Host's HQ; the
+"movement" scenario uses up Deposits all over the Map meanwhile, and Host and Guest must agree in
+every tick on what the Guest's Team knows of each; the "factions" scenario has the Host play
+--host-faction (the Blackquill, who rob the Guest, unless it says otherwise) and the Guest the
+Gorrakai, until the Guest destroys the Host's HQ; the
 "mineral-planet" scenario plays on that Environment, where the Guest makes Metal without Wood on a
 Gas Vent; the "short-economy" scenario plays that Match mode with a short match length from Match
 setup to the Closing Bell and back to Match setup; in the "long-combined" scenario the Guest has a
@@ -214,7 +216,7 @@ def main() -> None:
             )
 
         print(f"[LanLoopback] Host and Guest generated the same Map ({host_map}).")
-        if args.scenario in ("storm", "research", "glades"):
+        if args.scenario in ("movement", "storm", "research", "glades"):
             shared = compare_accounts(host_result["accounts"], guest_result["accounts"])
             print(f"[LanLoopback] Host and Guest agree on all {shared} ticks both wrote down.")
         print(f"[LanLoopback] HOST PASS: {host_result.get('message')}")
