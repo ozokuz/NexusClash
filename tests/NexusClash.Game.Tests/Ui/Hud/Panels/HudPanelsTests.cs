@@ -70,6 +70,16 @@ public sealed class HudPanelsTests
         AssertThat(input.BuildKeys.IsBuilding).IsTrue();
     }
 
+    /// <summary>One that is pinned in this mode, for whoever plays.</summary>
+    [TestCase]
+    public async Task APanelPinnedInTheModeStartsOpenForThePlayerAndClosedForAWatcher()
+    {
+        HudPanels panels = (await Start()).Hud!.Panels;
+        AssertThat(panels.IsOpen(HudPanelTable.SmallMarket) && panels.IsPinned(HudPanelTable.SmallMarket)).IsTrue();
+        panels.UseLayout("short_economy", isWatching: true);
+        AssertThat(panels.IsOpen(HudPanelTable.SmallMarket)).IsFalse();
+    }
+
     [TestCase]
     public async Task ItsButtonTellsItsNameAndTheKeyItHasNowRightBelowTheRow()
     {

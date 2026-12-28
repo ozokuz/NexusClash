@@ -72,6 +72,9 @@ public static class GameActions
     public static readonly GameAction ClearGround = Press("clear_ground", "Clear trees or rocks with selected Workers", Orders, InputContext.Units, Key.X);
     public static readonly GameAction FindIdleUnits = Press("find_idle_units", "Next Idle Unit", Orders, InputContext.Match, Key.C);
 
+    /// <summary>The key for what a right-click does with anything in hand, and then for the open page of the build bar.</summary>
+    public static readonly GameAction PutBack = Press("put_back", "Put back what you place or aim", Orders, InputContext.Match, Key.Backspace);
+
     public static readonly GameAction SelectHero = Press("select_hero", "Select your Hero", Hero, InputContext.Match, Key.H);
     public static readonly GameAction HeroFirstCombat = Press("hero_first_combat", "First combat ability", Hero, InputContext.Hero, Key.Q);
     public static readonly GameAction HeroSecondCombat = Press("hero_second_combat", "Second combat ability", Hero, InputContext.Hero, Key.W);

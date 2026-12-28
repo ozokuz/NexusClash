@@ -248,6 +248,10 @@ public sealed class CastTargetInputTests
         // Its button is under the cursor, so there it still takes a click.
         _panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).Button.InvokeClick();
         AssertThat(_input.AimedAbility).IsEqual(AbilitySlot.SecondCombat);
+
+        // A right-click puts it back there too, though the HUD keeps clicks to itself.
+        Send(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = Cursor });
+        AssertThat(_input.AimedAbility).IsNull();
     }
 
     [TestCase]

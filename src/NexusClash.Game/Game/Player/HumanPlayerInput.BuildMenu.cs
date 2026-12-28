@@ -48,6 +48,18 @@ public sealed partial class HumanPlayerInput
         }
     }
 
+    /// <summary>Puts back whatever waits for a click: an answer, a Scheme or Relic, what is to be cleared, an ability, a building. False when there is nothing.</summary>
+    private bool PutBack()
+    {
+        if (AimedAnswer != null)
+        {
+            AimedAnswer = null;
+            return true;
+        }
+
+        return PutSchemeBack() || StopClearing() || CancelAim() || _placementController?.TryCancelPlacement() == true;
+    }
+
     private bool CanBuild => _placementController != null && ActiveMatch is { HasMatchEnded: false, IsSpectating: false, ControlledSide: not null } match
         && match.Config.HasBuildMenu(match.LocalSide);
 

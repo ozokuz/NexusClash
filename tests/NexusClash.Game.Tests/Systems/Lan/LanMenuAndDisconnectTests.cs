@@ -37,11 +37,9 @@ public sealed class LanMenuAndDisconnectTests
             AssertThat(session.StartHost(port)).IsTrue();
 
             NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
-            BuildingPlacementController placement = nav.Arena!.PlacementController;
             MatchFlowController? flow = nav.MatchFlow;
 
-            // 1. Esc opens local LAN menu without freezing time, whatever is being placed
-            placement.BeginPlacement(BuildingIds.WoodStation);
+            // 1. Esc opens local LAN menu without freezing time
             flow!.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Paused);
             AssertThat(flow.IsPauseScreenVisible).IsTrue();

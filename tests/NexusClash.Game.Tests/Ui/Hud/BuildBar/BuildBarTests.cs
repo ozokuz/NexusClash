@@ -241,7 +241,7 @@ public sealed class BuildBarTests
         AssertThat(string.Join("\n", wrong)).IsEmpty();
     }
 
-    /// <summary>Short Economy has more buildings than there are keys, so in building mode a page comes first, which a right-click or the end of building mode closes.</summary>
+    /// <summary>Short Economy has more buildings than there are keys, so in building mode a page comes first, which a right-click or a key closes.</summary>
     [TestCase]
     [RequireGodotRuntime]
     public void WithMoreBuildingsThanKeysAPageComesFirstAndARightClickClosesIt()
@@ -287,7 +287,7 @@ public sealed class BuildBarTests
 
             // The keys that a card of another page names lead there from the open one.
             input.Selection.Clear();
-            var hqKeys = bar.CardFor(BuildingIds.Hq)!.Tooltip.GetContent()!.Hotkey!.Split(' ');
+            string[] hqKeys = bar.CardFor(BuildingIds.Hq)!.Tooltip.GetContent()!.Hotkey!.Split(' ');
             foreach (string key in hqKeys)
             {
                 AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(key), false, match)).IsTrue();

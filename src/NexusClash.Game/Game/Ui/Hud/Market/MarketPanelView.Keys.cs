@@ -23,8 +23,15 @@ public sealed partial class MarketPanelView
 
     public override void _Input(InputEvent @event)
     {
-        if (_goods.Count == 0 || MatchFlowController.IsOverlayActiveIn(this))
+        if (_goods.Count == 0)
         {
+            return;
+        }
+
+        if (MatchFlowController.IsOverlayActiveIn(this))
+        {
+            // The field would go on hearing the keys under it.
+            _goodPanel.StopTyping();
             return;
         }
 

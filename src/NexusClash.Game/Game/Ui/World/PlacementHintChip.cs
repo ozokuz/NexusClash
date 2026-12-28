@@ -87,34 +87,33 @@ public sealed partial class PlacementHintChip : Node
     /// <summary>Shows the road tool in hand and, as <paramref name="road"/>, what letting go would lay.</summary>
     public void ShowRoad(string tool, string missing, string road)
     {
-        _buildingName = tool;
-        _missingGoods = missing;
-        UiKit.SetText(_buildingNameLabel, tool);
+        ShowTool(tool, missing, missing.Length > 0 ? $"needs {missing} more" : DrawText, road);
         ShowFirstKey(GameActions.RotatePlacement, "turn at the other corner");
-        UiKit.SetText(_actionLabel, missing.Length > 0 ? $"needs {missing} more" : DrawText);
-        UiKit.SetText(_detailLabel, road);
-        _detailLabel.Visible = road.Length > 0;
-        _actionLabel.ThemeTypeVariation = (missing.Length > 0 ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
-        _panel.Visible = true;
     }
 
     /// <summary>Shows a tool for Carts, which needs one click or a drag from one building to another: <paramref name="how"/>, and what letting go would do.</summary>
     public void ShowCartTool(string tool, string how, string effect)
     {
-        ShowRoad(tool, string.Empty, effect);
-        _firstKeyBadge.Visible = false;
-        ShowFirstKeyMeaning(string.Empty);
-        UiKit.SetText(_actionLabel, how);
+        ShowTool(tool, string.Empty, how, effect);
+        ShowFirstKey(null, string.Empty);
     }
 
-    private void ShowFirstKey(GameAction action, string meaning)
+    private void ShowTool(string tool, string missing, string action, string detail)
+    {
+        _buildingName = tool;
+        _missingGoods = missing;
+        UiKit.SetText(_buildingNameLabel, tool);
+        UiKit.SetText(_actionLabel, action);
+        UiKit.SetText(_detailLabel, detail);
+        _detailLabel.Visible = detail.Length > 0;
+        _actionLabel.ThemeTypeVariation = (missing.Length > 0 ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
+        _panel.Visible = true;
+    }
+
+    /// <summary>What else a key does with it, before the right-click that puts it back; null for nothing.</summary>
+    private void ShowFirstKey(GameAction? action, string meaning)
     {
         _firstKeyBadge.ShowAction(action);
-        ShowFirstKeyMeaning(meaning);
-    }
-
-    private void ShowFirstKeyMeaning(string meaning)
-    {
         UiKit.SetActive(_firstKeyMeaningLabel, _firstKeyBadge.Visible);
         UiKit.SetActive(_firstKeyDot, _firstKeyBadge.Visible);
         UiKit.SetText(_firstKeyMeaningLabel, meaning);

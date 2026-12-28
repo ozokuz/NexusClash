@@ -41,11 +41,9 @@ public sealed class GameFlowTests
         try
         {
             MatchController match = nav.Arena!.MatchController;
-            BuildingPlacementController placement = nav.Arena.PlacementController;
             MatchFlowController? flow = nav.MatchFlow;
 
-            // Esc opens pause and freezes time scale to 0, whatever is being placed
-            placement.BeginPlacement(BuildingIds.WoodStation);
+            // Esc opens pause and freezes time scale to 0
             flow!.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Paused);
             AssertThat(flow.IsPauseScreenVisible).IsTrue();

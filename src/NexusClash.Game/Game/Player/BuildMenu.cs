@@ -72,7 +72,7 @@ public sealed class BuildMenu
 
     /// <summary>
     /// All the keys that pick <paramref name="type"/> from where the player is in <paramref name="keys"/>, such as "Tab 1" in combat mode, "3 1" in building mode
-    /// and "1" with its page open; empty when one of them is missing.
+    /// "1" with its page open, and "Backspace 3 1" with another one open; empty when one of them is missing.
     /// </summary>
     public string LabelOf(DefinitionId type, BuildKeys keys = default)
     {
@@ -87,9 +87,7 @@ public sealed class BuildMenu
         {
             if (keys.OpenPage != null)
             {
-                // Out of building mode and back, which closes the page.
-                labels.Add(ControlBindings.Current.Label(GameActions.BuildingMode));
-                labels.Add(ControlBindings.Current.Label(GameActions.BuildingMode));
+                labels.Add(ControlBindings.Current.Label(GameActions.PutBack));
             }
 
             labels.Add(ControlBindings.Current.Label(PageAction(page)));

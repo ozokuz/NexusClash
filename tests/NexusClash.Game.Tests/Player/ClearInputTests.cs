@@ -89,6 +89,27 @@ public sealed class ClearInputTests
         AssertThat(_refusals).IsEmpty();
     }
 
+    /// <summary>The button may be let go over the menu, where nobody hears it.</summary>
+    [TestCase]
+    public void TheMenuEndsADragButClearingGoesOnUntilItIsPutBack()
+    {
+        _input.Selection.SelectSingleUnit(_match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild));
+        _input.ToggleClearing();
+        Vector3 wood = NearestKnownPiece().Position.ToGodot();
+        Vector2 at = LookAt(wood, turnedBy: 0f).UnprojectPosition(wood);
+        _input.PressToClear(at);
+        _nav.MatchFlow!.HandleEscapePressed();
+        _input._Process(0.0);
+        _nav.MatchFlow.HandleEscapePressed();
+        AssertThat(_input.IsClearing).IsTrue();
+        _input.MoveClearingTo(at + new Vector2(260f, 160f));
+        AssertThat(_input.ClearDraft?.Area).IsNull();
+
+        AssertThat(_input.HandleHotkey(GameActions.PutBack, addHeld: false, _match)).IsTrue();
+        AssertThat(_input.IsClearing).IsFalse();
+        AssertThat(_input.HandleHotkey(GameActions.PutBack, addHeld: false, _match)).IsFalse();
+    }
+
     [TestCase]
     public void WhatStandsInTheDarkIsNeitherShownNorOrdered()
     {

@@ -124,7 +124,7 @@ public sealed partial class HumanPlayerInput : Node
         KeepBuildingWhileItIsPossible();
         ShowAimCursor();
 
-        if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
+        if ((ActiveMatch != null && ActiveMatch.HasMatchEnded) || MatchFlowController.IsOverlayActiveIn(this))
         {
             CancelBoxDrag();
         }
@@ -274,7 +274,8 @@ public sealed partial class HumanPlayerInput : Node
             }
         }
 
-        return Does(GameActions.BuildingMode) ? ToggleBuildingMode()
+        return Does(GameActions.PutBack) ? PutBack() || CloseBuildPage()
+            : Does(GameActions.BuildingMode) ? ToggleBuildingMode()
             : Does(GameActions.SelectHero) ? SelectHero(addHeld, match)
             : Does(GameActions.SelectCombatUnits) ? SelectAllCombatUnits(addHeld, match)
             : Does(GameActions.RearmCombatUnits) ? RearmSelectedCombatUnits(match, addHeld)
