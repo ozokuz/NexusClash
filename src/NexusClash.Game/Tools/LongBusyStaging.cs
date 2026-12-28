@@ -27,10 +27,11 @@ internal static class LongBusyStaging
     public const string StormShot = "hud_long_busy_storm";
     public const string LargeShot = "hud_long_busy_150";
     public const string SpectatorShot = "hud_long_busy_spectator";
+    public const string SideShot = "hud_long_busy_spectator_side";
     public const string StartShot = "hud_long_start";
     public const string CombatStartShot = "hud_combat_start";
 
-    public static readonly string[] Shots = [StartShot, PlayerShot, PanelShot, StormShot, LargeShot, SpectatorShot, CombatStartShot];
+    public static readonly string[] Shots = [StartShot, PlayerShot, PanelShot, StormShot, LargeShot, SpectatorShot, SideShot, CombatStartShot];
 
     private static readonly DefinitionId _planks = new("planks");
     private static readonly DefinitionId _bricks = new("bricks");
@@ -46,7 +47,7 @@ internal static class LongBusyStaging
 
         SceneRoutes.EventSeed = 5;
         MatchSettings settings = LongCombinedStaging.SettingsFor(onMineralPlanet: false);
-        bool isWatched = shotId == SpectatorShot;
+        bool isWatched = shotId is SpectatorShot or SideShot;
         LongCombinedStaging.Play(settings with
         {
             Format = MatchFormat.FreeForAllFour,
@@ -107,6 +108,10 @@ internal static class LongBusyStaging
         if (shotId == PanelShot)
         {
             nav.Hud.Mood.Toggle();
+        }
+        else if (shotId == SideShot)
+        {
+            nav.Hud.WatchedSide.Toggle(SideId.Cyan);
         }
     }
 

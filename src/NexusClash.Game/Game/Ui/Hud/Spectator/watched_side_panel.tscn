@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Spectator/WatchedSideView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_list.tscn" id="stockpile"]
+
+[node name="WatchedSidePanel" instance=ExtResource("panel")]
+_id = "watched_side"
+
+[node name="FactsSpace" type="MarginContainer" parent="Layout/Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="Facts" type="HBoxContainer" parent="Layout/Margin/Content/FactsSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Faction" type="Label" parent="Layout/Margin/Content/FactsSpace/Facts"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
+[node name="Buildings" type="Label" parent="Layout/Margin/Content/FactsSpace/Facts"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="StockpileList" parent="Layout/Margin/Content" index="1" instance=ExtResource("stockpile")]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+
+[node name="WatchedSideLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_faction", "_buildings", "_stockpile")]
+script = ExtResource("view")
+_panel = NodePath("..")
+_faction = NodePath("../Layout/Margin/Content/FactsSpace/Facts/Faction")
+_buildings = NodePath("../Layout/Margin/Content/FactsSpace/Facts/Buildings")
+_stockpile = NodePath("../Layout/Margin/Content/StockpileList/StockpileBarLogic")

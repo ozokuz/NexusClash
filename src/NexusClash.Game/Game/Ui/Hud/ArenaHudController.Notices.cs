@@ -13,6 +13,9 @@ public sealed partial class ArenaHudController
 {
     [Export] private NoticeList _notices = null!;
 
+    /// <summary>The panels that no notice belongs to.</summary>
+    private static readonly HudPanelDefinition[] _withoutNotices = [HudPanelTable.Market, HudPanelTable.SmallMarket, HudPanelTable.WatchedSide];
+
     private readonly HashSet<HudPanelDefinition> _unread = [];
 
     /// <summary>Where the notices stand below the clock.</summary>
@@ -29,24 +32,18 @@ public sealed partial class ArenaHudController
         _notices.Changed += MarkUnread;
         _panels.LayoutChanged += MarkUnread;
         _noticesTop = _notices.OffsetTop;
-        foreach (Control bar in new Control[] { _spectatorPanel.Panel, _stockpileBar.Panel })
-        {
-            bar.ItemRectChanged += PlaceNotices;
-            bar.VisibilityChanged += PlaceNotices;
-        }
-
+        _stockpileBar.Panel.ItemRectChanged += PlaceNotices;
+        _stockpileBar.Panel.VisibilityChanged += PlaceNotices;
         PlaceNotices();
     }
 
-    /// <summary>Under the clock, or below what is so wide that it reaches as far as the lines: the many Goods of Long Combined, or the Sides that a Spectator watches.</summary>
+    /// <summary>Under the clock, or below the Stockpile bar where its many Goods in Long Combined reach as far as the lines.</summary>
     private void PlaceNotices()
     {
         float height = _notices.Size.Y;
         float left = _notices.GetGlobalRect().Position.X;
-        _notices.OffsetTop = new Control[] { _spectatorPanel.Panel, _stockpileBar.Panel }
-            .Where(bar => bar.Visible && bar.GetGlobalRect().End.X + PanelGap > left)
-            .Select(bar => bar.GetGlobalRect().End.Y + PanelGap)
-            .Append(_noticesTop).Max();
+        Control bar = _stockpileBar.Panel;
+        _notices.OffsetTop = bar.Visible && bar.GetGlobalRect().End.X + PanelGap > left ? Mathf.Max(_noticesTop, bar.GetGlobalRect().End.Y + PanelGap) : _noticesTop;
         _notices.OffsetBottom = _notices.OffsetTop + height;
     }
 
@@ -59,7 +56,7 @@ public sealed partial class ArenaHudController
     /// <summary>A mode where nothing comes and goes keeps the room for other things. The research screen takes the whole window, so only what is urgent is over it.</summary>
     private void RefreshNotices()
     {
-        _notices.Visible = HudPanelTable.All.Any(panel => panel != HudPanelTable.Market && panel != HudPanelTable.SmallMarket && _panels[panel].IsAvailable) || _trade.Offers != null;
+        _notices.Visible = HudPanelTable.All.Except(_withoutNotices).Any(panel => _panels[panel].IsAvailable) || _trade.Offers != null;
         _notices.ShowUrgentOnly(_panels.IsAllHidden || _research.Visible);
     }
 

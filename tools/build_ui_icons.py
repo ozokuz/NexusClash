@@ -502,6 +502,13 @@ def shapes_for(name: str) -> list[Shape]:
             s.append(RoundRect(x - 1.0, 15.0, 2.0, 3.6, 0.4, COLOR_WHITE))
     elif name == "star":
         add_star(s, 10.0, 10.6, 9.0, COLOR_WHITE)
+    elif name == "eye":
+        # Whose sight a Spectator shares.
+        lens: list[tuple[float, float]] = [(1.0, 10.0)]
+        add_cubic(lens, (1.0, 10.0), (5.0, 2.6), (15.0, 2.6), (19.0, 10.0))
+        add_cubic(lens, (19.0, 10.0), (15.0, 17.4), (5.0, 17.4), (1.0, 10.0))
+        s.append(Poly(points=tuple(lens), color=COLOR_WHITE))
+        s.append(Ellipse(10.0, 10.0, 3.6, 3.6, hex_color("#0d2a33")))
     elif name == "pin":
         s.append(RoundRect(5.5, 1.5, 9.0, 2.6, 1.2, COLOR_WHITE))
         s.append(RoundRect(7.2, 3.5, 5.6, 6.0, 0.0, COLOR_WHITE))
@@ -553,6 +560,7 @@ ICON_NAMES: tuple[str, ...] = (
     "glades",
     "star",
     "pin",
+    "eye",
     "worker",
     "combat_robot",
     "mana",

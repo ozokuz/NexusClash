@@ -2,18 +2,21 @@ using GdUnit4;
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Tools;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.Minimap;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Screens;
@@ -27,7 +30,7 @@ namespace NexusClash.Tests.Ui.Hud.Spectator;
 
 /// <summary>
 /// The Spectator view of a Host who takes no Seat: Bots play every Side while the Host watches
-/// with a fog switcher, a panel of every Side, read-only info cards, a north-up camera and Minimap,
+/// with a fog switcher, a line for every Side, read-only info cards, a north-up camera and Minimap,
 /// and a results screen naming the winner.
 /// </summary>
 [TestSuite]
@@ -49,9 +52,12 @@ public sealed class SpectatorViewTests
 
     private readonly List<string> _loads = new();
 
-    private NavSceneRoot WatchBotVsBot()
+    private static void Click(ArenaHudController hud, int line) => hud.SideLines.Lines[line].EmitSignal(BaseButton.SignalName.Pressed);
+
+    private NavSceneRoot WatchBotVsBot(string? mode = null)
     {
-        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.BotVsBot });
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.BotVsBot };
+        SceneRoutes.UseMatchSettings(mode == null ? settings : PresetLibrary.BuiltIn.ApplyMode(settings, new DefinitionId(mode)));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         _loads.Clear();
@@ -93,8 +99,8 @@ public sealed class SpectatorViewTests
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(
             FogView.FullReveal, cyanTeam, limeTeam,
             FogView.Of(SideId.Cyan), FogView.Of(SideId.Orange), FogView.Of(SideId.Lime), FogView.Of(SideId.Magenta));
-        AssertThat(nav.Hud!.SpectatorPanel.FogChoiceNames).Contains("Cyan + Orange", "Lime + Magenta");
-        AssertThat(nav.Hud.SpectatorPanel.SideRows.Select(row => row.NameColour).Distinct().Count()).IsEqual(4);
+        AssertThat(nav.Hud!.SideLines.FogChoiceNames).Contains("Cyan + Orange", "Lime + Magenta");
+        AssertThat(nav.Hud.SideLines.Lines.Select(line => line.MarkColour).Distinct().Count()).IsEqual(4);
 
         fog.ShowSpectatorView(cyanTeam);
         AssertThat(fog.SpectatorView).IsEqual(cyanTeam);
@@ -212,39 +218,82 @@ public sealed class SpectatorViewTests
     }
 
     [TestCase]
-    public void TheSidePanelShowsEverySidesStockpileUnitsAndBuildingsInPlaceOfTheOwnSideHud()
+    public void EachSideHasOneLineAndAClickOpensTheDetailsOfThatSide()
     {
         NavSceneRoot nav = WatchBotVsBot();
         MatchController match = nav.MatchController;
         ArenaHudController hud = nav.Hud!;
-        SpectatorPanelView panel = hud.SpectatorPanel;
+        WatchedSideView details = hud.WatchedSide;
+        match.SetGoods(SideId.Orange, ShippedGoods.Of(7, 8, 9, 10, 11));
+        UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
+        match.RunTicks(1);
+        hud.SideLines.Refresh();
 
         AssertThat(hud.StockpileBar.Panel.IsVisibleInTree()).IsFalse();
         AssertThat(hud.BuildBar.Panel.IsVisibleInTree()).IsFalse();
-        AssertThat(panel.IsShown).IsTrue();
-        AssertThat(panel.SideRows.Count).IsEqual(2);
+        AssertThat(hud.SideLines.IsShown).IsTrue();
+        AssertThat(hud.SideLines.Lines.Select(line => line.SideName)).ContainsExactly("Cyan", "Orange");
+        AssertThat(details.Panel.IsVisibleInTree()).IsFalse();
+        string units = $"{match.GetSide(SideId.Orange).UsedUnitCap}/{match.Config.DefaultFaction.UnitCap}";
+        AssertThat(hud.SideLines.Lines[1].NumberText).IsEqual(units);
 
-        match.SetGoods(SideId.Orange, ShippedGoods.Of(7, 8, 9, 10, 11));
-        UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
-        panel.RefreshNow();
+        Click(hud, 1);
+        AssertThat(details.Panel.IsVisibleInTree()).IsTrue();
+        AssertThat(details.Side).IsEqual(SideId.Orange);
+        AssertThat(details.Stockpile.AmountText(ShippedGoods.Wood)).IsEqual("7");
+        AssertThat(details.Stockpile.AmountText(ShippedGoods.Ammo)).IsEqual("11");
+        AssertThat(details.Stockpile.UnitCapText).IsEqual(units);
+        AssertThat(details.BuildingCountText).IsEqual("1 building");
 
-        SpectatorSideRow cyan = panel.SideRows[0];
-        SpectatorSideRow orange = panel.SideRows[1];
-        AssertThat(cyan.SideName).IsEqual("Cyan");
-        AssertThat(orange.SideName).IsEqual("Orange");
-        AssertThat(orange.Stockpile.AmountText(ShippedGoods.Wood)).IsEqual("7");
-        AssertThat(orange.Stockpile.AmountText(ShippedGoods.Ammo)).IsEqual("11");
-        int cap = match.Config!.DefaultFaction.UnitCap;
-        AssertThat(orange.Stockpile.UnitCapText).IsEqual($"{match.GetSide(SideId.Orange).UsedUnitCap}/{cap}");
-        AssertThat(cyan.BuildingCountText).IsEqual("2 buildings");
-        AssertThat(orange.BuildingCountText).IsEqual("1 building");
+        // Another line switches it, and the same one closes it.
+        Click(hud, 0);
+        AssertThat(details.Side).IsEqual(SideId.Cyan);
+        AssertThat(details.BuildingCountText).IsEqual("2 buildings");
+        Click(hud, 0);
+        AssertThat(details.Panel.IsVisibleInTree()).IsFalse();
+    }
+
+    /// <summary>No Format has as many Sides yet.</summary>
+    [TestCase]
+    public async Task EightSidesHaveALineEachClearOfTheMinimap()
+    {
+        NavSceneRoot nav = WatchBotVsBot();
+        SideLinesView lines = nav.Hud!.SideLines;
+        lines.Show("Worth", [.. Enumerable.Range(0, 8).Select(i => new SideStanding((SideId)i, $"Side {i}", Colors.White, $"{i}000", IsDefeated: false))]);
+        lines.SetProcess(false);
+        SceneTree tree = nav.GetTree();
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+        AssertThat(lines.Lines.Select(line => line.SideName)).ContainsExactly(Enumerable.Range(0, 8).Select(i => $"Side {i}"));
+        AssertThat(lines.Lines.All(line => line.IsVisibleInTree() && lines.Panel.GetGlobalRect().Encloses(line.GetGlobalRect()))).IsTrue();
+        AssertThat(lines.Panel.GetGlobalRect().Intersects(nav.Hud.Minimap.GetGlobalRect())).IsFalse();
+    }
+
+    [TestCase]
+    public void EverythingElseStartsClosedAndIsRememberedApartFromPlaying()
+    {
+        using System.IDisposable settings = UiTestHelper.UseIsolatedSettings("user://test_settings_watching_286.cfg");
+        NavSceneRoot nav = WatchBotVsBot("short_economy");
+        HudPanels panels = nav.Hud!.Panels;
+        AssertThat(HudPanelTable.All.Where(panels.IsOpen)).IsEmpty();
+
+        panels.Open(HudPanelTable.Market);
+        nav.Hud.SideLines.MinimiseButton.InvokeClick();
+        AssertThat(nav.Hud.SideLines.Lines.All(line => line.GetNode<Control>("Line/Name").Visible)).IsFalse();
+
+        panels.UseLayout("short_economy", isWatching: false);
+        AssertThat(HudPanelTable.All.Where(panels.IsOpen)).ContainsExactly(HudPanelTable.SmallMarket);
+        panels.UseLayout("short_economy", isWatching: true);
+        AssertThat(HudPanelTable.All.Where(panels.IsOpen)).ContainsExactly(HudPanelTable.Market);
+        AssertThat(nav.Hud.SideLines.Lines.Any(line => line.GetNode<Control>("Line/Name").Visible)).IsFalse();
     }
 
     [TestCase]
     public void TheFogSwitcherListsFullRevealAndEverySide()
     {
         NavSceneRoot nav = WatchBotVsBot();
-        SpectatorPanelView panel = nav.Hud!.SpectatorPanel;
+        SideLinesView panel = nav.Hud!.SideLines;
 
         AssertThat(panel.FogChoiceNames).ContainsExactly("Full reveal", "Cyan", "Orange");
         panel.SelectFogChoice(2);
@@ -261,7 +310,7 @@ public sealed class SpectatorViewTests
         _host = created;
 
         AssertThat(nav.FogOfWar.SpectatorView).IsNull();
-        AssertThat(nav.Hud!.SpectatorPanel.IsShown).IsFalse();
+        AssertThat(nav.Hud!.SideLines.IsShown).IsFalse();
         AssertThat(nav.Hud.StockpileBar.Panel.IsVisibleInTree()).IsTrue();
         AssertThat(nav.Hud.BuildBar.Panel.IsVisibleInTree()).IsTrue();
     }

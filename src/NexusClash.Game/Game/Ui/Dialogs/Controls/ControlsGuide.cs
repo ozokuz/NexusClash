@@ -111,7 +111,7 @@ public static class ControlsGuide
                 new("Research of the next Side", Of(GameActions.NextResearchSide))),
             new("Panels",
             [
-                .. HudPanelTable.All.Select(panel => new ControlsEntry(panel.Name, Of(panel.Action))),
+                .. HudPanelTable.All.Where(panel => panel.Action != null).Select(panel => new ControlsEntry(panel.Name, Of(panel.Action!))),
                 new("Close the last one opened", FixedInputs.Escape),
                 new("Hide all, and bring it back", Of(GameActions.HideAll)),
             ]),

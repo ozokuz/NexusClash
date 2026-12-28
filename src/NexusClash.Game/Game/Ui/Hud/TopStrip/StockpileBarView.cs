@@ -15,7 +15,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
-/// top centre with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
+/// top centre, or for the Side a Spectator picked the content of a panel (stockpile_list.tscn), with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
 /// The script adds an entry (stockpile_entry.tscn) for each Good of the match, shows those the
 /// Side's Faction uses and those the Side has held (without those on the Market, which lists them itself), and
 /// binds the Side's Goods and Unit cap. A few Goods stand in one row in catalogue order, as in Short Combat. More are grouped by <see cref="GoodStep"/>
@@ -33,7 +33,7 @@ public sealed partial class StockpileBarView : Node
     /// <summary>The most Goods that stand in one row without groups.</summary>
     [Export] private int _mostUngrouped = 8;
 
-    /// <summary>The widest it may be and still leave room for the rest of the top strip; when it is wider, the groups take another row.</summary>
+    /// <summary>The widest it may be and still leave room for the rest of the top strip; when it is wider, the Goods take another row.</summary>
     [Export] private float _mostWidth = 860f;
 
     /// <summary>Holds the entries of the Goods that don't show.</summary>
@@ -230,7 +230,7 @@ public sealed partial class StockpileBarView : Node
     /// <summary>Adds rows until the bar is narrow enough. It takes none away when amounts shrink, so it doesn't jump back and forth.</summary>
     private void AddRowsToFit()
     {
-        while (_isGrouped && _rows < _shown.Count && _panel.GetCombinedMinimumSize().X > _mostWidth)
+        while (_rows < _shown.Count && _panel.GetCombinedMinimumSize().X > _mostWidth)
         {
             SetRows(_rows + 1);
         }

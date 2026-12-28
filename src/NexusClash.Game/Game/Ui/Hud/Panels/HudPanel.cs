@@ -73,6 +73,13 @@ public sealed partial class HudPanel : PanelContainer
         }
     }
 
+    /// <summary>Has the header say what it is about now, in place of its name.</summary>
+    public void SetTitle(string title, Color colour)
+    {
+        UiKit.SetText(_title, title);
+        _title.SelfModulate = colour;
+    }
+
     public override void _Ready()
     {
         _header.GuiInput += OnHeaderInput;
@@ -87,7 +94,7 @@ public sealed partial class HudPanel : PanelContainer
             Title = _panel?.State.IsPinned == true ? "Pinned" : "Pin",
             Body = "A pinned panel stays open when another opens in its place, and Esc doesn't close it.",
         });
-        UiKit.AddTooltip(_closeButton, () => new TooltipContent { Title = "Close", Hotkey = _panel == null ? null : ControlBindings.Current.Label(_panel.Definition.Action) });
+        UiKit.AddTooltip(_closeButton, () => new TooltipContent { Title = "Close", Hotkey = _panel?.Definition.Action is GameAction action ? ControlBindings.Current.Label(action) : null });
     }
 
     /// <summary>Puts the panel on <paramref name="desk"/>, which decides about it from now on.</summary>

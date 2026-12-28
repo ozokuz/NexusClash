@@ -41,7 +41,7 @@ public sealed partial class ArenaHudController
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             _trade.OpenFor(other);
         };
-        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel, _spectatorPanel.Panel, _power, _topLeftButtons })
+        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel, _power, _topLeftButtons })
         {
             panel.ItemRectChanged += PlaceAlarms;
             panel.VisibilityChanged += PlaceAlarms;
@@ -71,7 +71,7 @@ public sealed partial class ArenaHudController
         return building;
     }
 
-    /// <summary>Puts the buttons in the corner into as few rows as keep them clear of the Stockpile bar or a Spectator's panel, which begins at <paramref name="bar"/>, and into fewer again only once there is plenty of room.</summary>
+    /// <summary>Puts the buttons in the corner into as few rows as keep them clear of the Stockpile bar, which begins at <paramref name="bar"/>, and into fewer again only once there is plenty of room.</summary>
     /// <returns>True for more than one row.</returns>
     private bool FoldButtons(float bar)
     {
@@ -102,7 +102,7 @@ public sealed partial class ArenaHudController
         // plenty, as the list gets wider and narrower with its numbers.
         float gap = _idleFinderRoot.OffsetTop == _idleFinderCorner.Y ? RuleStatesGap : PlentyOfRoom;
         float end = _idleFinderCorner.X + _idleFinderRoot.GetCombinedMinimumSize().X + gap;
-        float bar = new Control[] { _stockpileBar.Panel, _spectatorPanel.Panel }.Where(panel => panel.Visible).Select(panel => panel.GetGlobalRect().Position.X).DefaultIfEmpty(float.MaxValue).Min();
+        float bar = _stockpileBar.Panel.Visible ? _stockpileBar.Panel.GetGlobalRect().Position.X : float.MaxValue;
         // In two rows the buttons take the place of the counts.
         bool isFolded = FoldButtons(bar);
         bool isCramped = isFolded || end > bar;

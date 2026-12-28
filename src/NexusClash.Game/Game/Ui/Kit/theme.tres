@@ -89,6 +89,9 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_open_button.tres" id="panel_open"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_frame.tres" id="panel_frame"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_header.tres" id="panel_header"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/PanelDropdown/normal.tres" id="panel_dropdown_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/PanelDropdown/hover.tres" id="panel_dropdown_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/PanelDropdown/pressed.tres" id="panel_dropdown_pressed"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_attention_mark.tres" id="panel_mark"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_content.tres" id="panel_content"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_row.tres" id="notice_row"]
@@ -487,6 +490,18 @@ PanelAttentionMark/base_type = &"Panel"
 PanelAttentionMark/styles/panel = ExtResource("panel_mark")
 PanelContent/base_type = &"PanelContainer"
 PanelContent/styles/panel = ExtResource("panel_content")
+PanelDropdown/base_type = &"OptionButton"
+PanelDropdown/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
+PanelDropdown/constants/arrow_margin = 5
+PanelDropdown/constants/h_separation = 5
+PanelDropdown/constants/icon_max_width = 14
+PanelDropdown/font_sizes/font_size = 13
+PanelDropdown/fonts/font = ExtResource("3")
+PanelDropdown/styles/disabled = ExtResource("panel_dropdown_normal")
+PanelDropdown/styles/focus = ExtResource("panel_dropdown_normal")
+PanelDropdown/styles/hover = ExtResource("panel_dropdown_hover")
+PanelDropdown/styles/normal = ExtResource("panel_dropdown_normal")
+PanelDropdown/styles/pressed = ExtResource("panel_dropdown_pressed")
 PanelFrame/base_type = &"PanelContainer"
 PanelFrame/styles/panel = ExtResource("panel_frame")
 PanelHeader/base_type = &"PanelContainer"
