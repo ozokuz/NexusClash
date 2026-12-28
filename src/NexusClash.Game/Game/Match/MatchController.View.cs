@@ -57,6 +57,7 @@ public sealed partial class MatchController
         }
 
         _lastView = _simulation == null ? null : Observer.Observe(_simulation, LocalViewer);
+        WatchStumps();
     }
 
     /// <summary>Takes each Side's Unit cap reservations and redraws the fog from <see cref="LastView"/>, then raises <see cref="ViewUpdated"/>.</summary>

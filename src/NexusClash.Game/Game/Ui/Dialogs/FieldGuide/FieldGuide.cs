@@ -76,6 +76,11 @@ public sealed partial class FieldGuide : CanvasLayer
             + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build.\n\n"
             + "Each Worker keeps the first load. In Short Combat the rest is lost; in the longer modes it lies there for a few minutes, for anyone to gather.",
             "StationOrders"),
+        new("Trees that come back",
+            "In Short Economy and Long Combined a felled tree of a wood leaves a stump, and in time the tree comes back. Rocks never do, and in Short Combat nothing does.\n\n"
+            + "It never comes back on a path in use. The stump's time starts again whenever anybody on foot passes it, friend or enemy. Roads, buildings and stakes keep their ground free for good.\n\n"
+            + "Point at a stump to read how long it takes. Shortly before the tree is back, a shoot shows beside it.",
+            "StationOrders"),
         new("Factories with several recipes",
             "Some factories know more than one recipe, such as those that may stand on a Gas Vent. Select the factory to see a card for each, with what it takes and makes, and click one to switch.\n\n"
             + "The batch in the machine is lost, and the factory stands still for a while before it starts the new recipe. Everyone who sees the factory sees what it is switching to.\n\n"

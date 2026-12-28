@@ -56,6 +56,7 @@ public sealed partial class MatchController
 
         // The views read what they show from LastView, so it changes before they redraw.
         _lastView = view;
+        WatchStumps();
         GuestViews.Show(view, snapshot.Events, IsInsideTree());
         _nodes.ShowExchange(view);
         _fogOfWar?.Redraw();

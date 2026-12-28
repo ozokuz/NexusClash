@@ -37,7 +37,7 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        string text = DepositText.Of(shown, config.Goods.GetDisplayName(shown.Good), definitions.ModeOrDefault(config.Mode).DepositGrowth);
+        string text = DepositText.Of(shown, config.Goods.GetDisplayName(shown.Good), definitions.ModeOrDefault(config.Mode).DepositGrowth, ActiveMatch.OutlookOf(shown));
         IReadOnlyList<BuildingView> spared = ActiveMatch.Cover?.SparedBy(shown.Id, view) ?? [];
         return spared.Count == 0 ? text : $"{text}\n{DepositText.Spares([.. spared.Select(building => NameOf(building, config))])}";
     }
