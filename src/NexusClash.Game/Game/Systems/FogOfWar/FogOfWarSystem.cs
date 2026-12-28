@@ -254,7 +254,7 @@ public sealed partial class FogOfWarSystem : Node3D
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit deposit = deposits[i];
-            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsShownDepleted)
+            if (deposit.IsShownDepleted)
             {
                 continue;
             }
@@ -270,8 +270,9 @@ public sealed partial class FogOfWarSystem : Node3D
         UploadFogTexture();
     }
 
+    // No building stands on a piece of a fill, and a Map may have thousands of those.
     private void ShowDeposit(Deposit deposit, VisibilityState state, bool reveal) => deposit.SetPlayerVisibility(
-        state, reveal, View is MatchView view && _match?.Definitions is { } definitions && DepositSites.IsBuiltOver(view, definitions, deposit.Good, GetWorldPosition(deposit).ToNumerics()));
+        state, reveal, !deposit.IsPartOfFill && View is MatchView view && _match?.Definitions is { } definitions && DepositSites.IsBuiltOver(view, definitions, deposit.Good, deposit.GlobalPosition.ToNumerics()));
 
     /// <summary>True when <paramref name="side"/> plays this match, so it has a Team fog.</summary>
     private bool IsPlaying(SideId side)

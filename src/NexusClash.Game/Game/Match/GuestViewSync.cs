@@ -87,7 +87,7 @@ internal sealed class GuestViewSync
         }
 
         _shownDeposits = null;
-        _nodes.Deposits.Clear();
+        _nodes.ClearDeposits();
     }
 
     /// <summary>
@@ -309,15 +309,12 @@ internal sealed class GuestViewSync
         for (int i = deposits.Count - 1; i >= 0; i--)
         {
             Deposit deposit = deposits[i];
-            if (view.TryGetDeposit(deposit.Id, out DepositView same) && same.Good == deposit.Good && same.Position.ToGodot() == deposit.Position)
+            if (view.TryGetDeposit(deposit.Id, out DepositView same) && same.Good == deposit.Good && same.Position.ToGodot() == deposit.GlobalPosition)
             {
                 continue;
             }
 
-            deposits.RemoveAt(i);
-            _nodes.Entities.Remove(deposit);
-            deposit.GetParent()?.RemoveChild(deposit);
-            deposit.QueueFree();
+            _nodes.UnlistDepositAt(i);
         }
     }
 
@@ -331,17 +328,8 @@ internal sealed class GuestViewSync
             return existing;
         }
 
-        GoodDefinition definition = _match.Config.GetGoodDefinition(shown.Good) ?? Deposit.GetGoodDefinition(shown.Good);
-        var deposit = Deposit.Instantiate(shown.Good, definition, definition.DepositYield, _match.Config.EnvironmentDepositScene(shown.Good));
-        deposit.Name = $"Deposit_{shown.Good.Value.ToPascalCase()}_{id.Value}";
-        deposit.Position = shown.Position.ToGodot();
-        deposit.SetId(id);
-        (float yaw, float scale) = DepositSpawner.AppearanceOf(_match.Map, id);
-        deposit.SetAppearance(yaw, scale);
-        _nodes.EnsureDepositsContainer().AddChild(deposit);
-        deposit.BecomeRemoteView(shown);
-        _nodes.Entities.Add(deposit);
-        _nodes.Deposits.Add(deposit);
+        Deposit deposit = DepositSpawner.SpawnRemoteView(shown, _match.Config, _match.Map);
+        _nodes.List(deposit);
         return deposit;
     }
 

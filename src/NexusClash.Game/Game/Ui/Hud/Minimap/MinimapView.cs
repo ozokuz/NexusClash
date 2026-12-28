@@ -254,6 +254,8 @@ public sealed partial class MinimapView : Control
         _lastPixelVisibility = new VisibilityState[pixelCount];
         _pixelRoads = new bool[pixelCount];
         _drawnRoads = null;
+        _pixelWoods = new Color[pixelCount];
+        _drawnWoods = default;
 
         MapTerrain? terrain = _match?.Map?.Terrain;
         _drawnTerrain = terrain;
@@ -309,7 +311,7 @@ public sealed partial class MinimapView : Control
         }
 
         int currentFogVersion = fog.VisualVersion;
-        if (!LookAtRoads() && currentFogVersion == _lastFogVisualVersion)
+        if (!(LookAtRoads() | LookAtWoods()) && currentFogVersion == _lastFogVisualVersion)
         {
             return;
         }
@@ -352,7 +354,7 @@ public sealed partial class MinimapView : Control
             };
             if (visibility != VisibilityState.Unexplored)
             {
-                col = MinimapTerrainShading.Shade(col, _pixelLift[pixel], _pixelCliffs[pixel]);
+                col = WoodOver(MinimapTerrainShading.Shade(col, _pixelLift[pixel], _pixelCliffs[pixel]), pixel, visibility);
             }
 
             WritePixel(pixel, _pixelRoads[pixel] ? RoadOver(col, visibility) : col);
@@ -414,13 +416,12 @@ public sealed partial class MinimapView : Control
         // A LAN Guest has no match view yet (#24), and the debug full reveal shows every node.
         foreach (Deposit deposit in _match.Deposits)
         {
-            if (!CanDrawDeposit(deposit))
+            if (!CanDrawDeposit(deposit) || IsDepositInAreaOnMinimap(deposit))
             {
                 continue;
             }
 
-            Vector3 pos = deposit.IsInsideTree() ? deposit.GlobalPosition : deposit.Position;
-            Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
+            Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(deposit.GlobalPosition), size);
             Color tint = GoodCatalog.GetMapColor(deposit.Good);
             if (!fullReveal && deposit.PlayerVisibility == VisibilityState.Explored)
             {
@@ -461,7 +462,7 @@ public sealed partial class MinimapView : Control
         bool watchesOneFogView = WatchesOneFogView(view);
         foreach (DepositView deposit in view.Deposits)
         {
-            if (deposit.IsDepleted)
+            if (deposit.IsDepleted || IsInArea(deposit.Id, deposit.Position.ToGodot()))
             {
                 continue;
             }
@@ -570,10 +571,7 @@ public sealed partial class MinimapView : Control
         return new Vector2(norm.X * size.X, (1f - norm.Y) * size.Y);
     }
 
-    private static bool CanDrawDeposit(Deposit deposit)
-    {
-        return deposit != null && GodotObject.IsInstanceValid(deposit) && deposit.IsRenderedForPlayer;
-    }
+    private static bool CanDrawDeposit(Deposit deposit) => deposit.IsRenderedForPlayer;
 
     private static bool CanDraw(SideEntity entity)
     {

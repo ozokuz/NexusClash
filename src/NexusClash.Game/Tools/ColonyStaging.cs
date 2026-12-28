@@ -29,7 +29,7 @@ internal static class ColonyStaging
 
     public static void StageTown(ArenaBuildResult arena, Node3D container, Vector3 spot, bool fromBehind)
     {
-        ClearDeposits(arena, spot, 20f);
+        DepositStaging.Clear(arena.MatchController, spot, 20f);
         float yaw = fromBehind ? 180f : 0f;
         (string Scene, float X, float Z, SideId Side)[] town =
         [
@@ -65,7 +65,7 @@ internal static class ColonyStaging
     /// <summary>A camp that carries its air: three Air Posts, one of them out of Ice, and what feeds and mends it.</summary>
     public static void StageMineral(ArenaBuildResult arena, Node3D container, Vector3 spot)
     {
-        ClearDeposits(arena, spot, 16f);
+        DepositStaging.Clear(arena.MatchController, spot, 16f);
         (string Scene, float X, float Z)[] camp =
         [
             ("IceMelter/ice_melter", 9.5f, 2.5f), ("PasteVats/paste_vats", -2.5f, -5.5f), ("Hothouse/hothouse", 4f, -5.5f),
@@ -102,7 +102,7 @@ internal static class ColonyStaging
     /// <summary>What the models show: Shelters open, shut and bigger, the three phases, gates, shelves and stocks.</summary>
     public static void StageStates(ArenaBuildResult arena, Node3D container, Vector3 spot)
     {
-        ClearDeposits(arena, spot, 18f);
+        DepositStaging.Clear(arena.MatchController, spot, 18f);
         for (int i = 0; i < 3; i++)
         {
             Node3D shelter = Add(container, Buildings + "Shelter/shelter.tscn", spot + new Vector3(-9.5f + 4.6f * i, 0f, -5.5f), 0f, SideId.Cyan);
@@ -149,7 +149,7 @@ internal static class ColonyStaging
     /// <summary>The three Houses, the bell of an HQ and a tree in every step of its growth, close up.</summary>
     public static void StageClose(ArenaBuildResult arena, Node3D container, Vector3 spot)
     {
-        ClearDeposits(arena, spot, 12f);
+        DepositStaging.Clear(arena.MatchController, spot, 12f);
         for (int i = 0; i < 3; i++)
         {
             House(container, spot + new Vector3(-4.4f + 3.6f * i, 0f, -1.6f), 0f, i, SideId.Cyan);
@@ -206,20 +206,9 @@ internal static class ColonyStaging
             steps.GetChild<Node3D>(i).Position = new Vector3(apart * i, 0f, 0f);
         }
 
-        var grown = Deposit.Instantiate(StagedGoods.Wood);
-        container.AddChild(grown);
-        grown.GlobalPosition = at + Vector3.Right * (apart * steps.GetChildCount());
-        grown.SetPlayerVisibility(VisibilityState.Visible, reveal: true);
+        DepositStaging.Add(container, StagedGoods.Wood, at + Vector3.Right * (apart * steps.GetChildCount()));
     }
 
     private static void Person(ArenaBuildResult arena, Node3D container, Vector3 at, SideId side) =>
         ArenaBuilder.CreateUnitNode(side, new DefinitionId("human_worker"), at, Mathf.Pi, arena.Config, container);
-
-    private static void ClearDeposits(ArenaBuildResult arena, Vector3 spot, float radius)
-    {
-        foreach (Deposit deposit in arena.MatchController.Deposits.Where(deposit => deposit.GlobalPosition.DistanceTo(spot) < radius))
-        {
-            deposit.Visible = false;
-        }
-    }
 }

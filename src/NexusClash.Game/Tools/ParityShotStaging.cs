@@ -299,8 +299,7 @@ public static partial class ParityShotStaging
             bool clear = true;
             foreach (Deposit deposit in match.Deposits)
             {
-                if (deposit != null && GodotObject.IsInstanceValid(deposit)
-                    && deposit.GlobalPosition.DistanceTo(candidate) < NeutralGroundClearance)
+                if (deposit.GlobalPosition.DistanceTo(candidate) < NeutralGroundClearance)
                 {
                     clear = false;
                     break;
@@ -388,11 +387,9 @@ public static partial class ParityShotStaging
             forward * 1.4f
         };
 
-        GoodDefinition definition = Deposit.GetGoodDefinition(good);
         for (int i = 0; i < offsets.Length; i++)
         {
-            Deposit deposit = DepositSpawner.CreateDeposit(good, definition, spot + offsets[i], 35f * i, 1f, container, 900 + i);
-            deposit.SetPlayerVisibility(VisibilityState.Visible, reveal: true);
+            DepositStaging.Add(container, good, spot + offsets[i], 35f * i);
         }
     }
 }

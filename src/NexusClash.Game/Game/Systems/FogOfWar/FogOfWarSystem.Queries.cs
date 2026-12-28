@@ -56,7 +56,7 @@ public sealed partial class FogOfWarSystem
 
     public VisibilityState GetDepositPlayerVisibility(Deposit? deposit)
     {
-        if (!_initialized || deposit == null || !GodotObject.IsInstanceValid(deposit))
+        if (!_initialized || deposit == null)
         {
             return VisibilityState.Unexplored;
         }
@@ -120,7 +120,7 @@ public sealed partial class FogOfWarSystem
 
     public bool IsDepositVisibleTo(SideId viewingSide, Deposit? deposit)
     {
-        if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsDepleted)
+        if (deposit == null || deposit.IsDepleted)
         {
             return false;
         }

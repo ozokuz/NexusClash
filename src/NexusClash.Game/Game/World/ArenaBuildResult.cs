@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -17,7 +18,7 @@ public sealed class ArenaBuildResult
     public MapGround Ground { get; init; } = null!;
     public Node3D StaticTerrainRoot { get; init; } = null!;
     public Node3D BuildingsRoot { get; init; } = null!;
-    public Node3D DepositsRoot { get; init; } = null!;
+    public DepositBatches DepositsRoot { get; init; } = null!;
     public Node3D UnitsRoot { get; init; } = null!;
     public Building PlayerHq { get; init; } = null!;
     public Building OrangeHq { get; init; } = null!;

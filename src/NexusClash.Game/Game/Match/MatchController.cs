@@ -113,7 +113,7 @@ public sealed partial class MatchController : Node
     }
 
     public Node3D? BuildingsContainer => _nodes.BuildingsContainer;
-    public Node3D? DepositsContainer => _nodes.DepositsContainer;
+    public DepositBatches? DepositsContainer => _nodes.DepositsContainer;
     public Node3D? UnitsContainer => _nodes.UnitsContainer;
     public bool IsInitialized => _initialized;
 
@@ -166,7 +166,7 @@ public sealed partial class MatchController : Node
         Building? playerHqBuilding,
         Building? orangeHqBuilding,
         Node3D? buildingsRoot,
-        Node3D? depositsRoot,
+        DepositBatches? depositsRoot,
         Node3D? unitsRoot,
         GeneratedMap? generatedMap = null,
         FogOfWarSystem? fogOfWarSystem = null)

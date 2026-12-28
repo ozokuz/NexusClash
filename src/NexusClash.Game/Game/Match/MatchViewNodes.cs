@@ -45,7 +45,7 @@ internal sealed class MatchViewNodes
     public Dictionary<SideId, Building> SceneHqs { get; } = new();
 
     public Node3D? BuildingsContainer { get; set; }
-    public Node3D? DepositsContainer { get; set; }
+    public DepositBatches? DepositsContainer { get; set; }
     public Node3D? UnitsContainer { get; set; }
 
     /// <summary>Where a new Unit view goes: the Units container, or the match's node without one.</summary>
@@ -55,15 +55,50 @@ internal sealed class MatchViewNodes
     public Node BuildingParent => BuildingsContainer ?? _owner;
 
     /// <summary>The Deposits container, made under the match's node the first time it is needed.</summary>
-    public Node3D EnsureDepositsContainer()
+    public DepositBatches EnsureDepositsContainer()
     {
         if (DepositsContainer == null)
         {
-            DepositsContainer = new Node3D { Name = "Deposits" };
+            DepositsContainer = new DepositBatches { Name = "Deposits" };
             _owner.AddChild(DepositsContainer);
         }
 
         return DepositsContainer;
+    }
+
+    /// <summary>Lists <paramref name="deposit"/>, once, and has it drawn.</summary>
+    public void List(Deposit deposit)
+    {
+        if (deposit.Batches != null)
+        {
+            return;
+        }
+
+        if (!deposit.Id.IsNone)
+        {
+            Entities.Add(deposit);
+        }
+
+        Deposits.Add(deposit);
+        EnsureDepositsContainer().Add(deposit);
+    }
+
+    /// <summary>Stops listing and drawing the Deposit numbered <paramref name="number"/> in <see cref="Deposits"/>.</summary>
+    public void UnlistDepositAt(int number)
+    {
+        Deposit deposit = Deposits[number];
+        Deposits.RemoveAt(number);
+        Entities.Remove(deposit);
+        deposit.Batches?.Remove(deposit);
+    }
+
+    /// <summary>Stops listing and drawing every Deposit.</summary>
+    public void ClearDeposits()
+    {
+        for (int i = Deposits.Count - 1; i >= 0; i--)
+        {
+            UnlistDepositAt(i);
+        }
     }
 
     /// <summary>Stands the Exchange where <paramref name="view"/> has it, once: it never moves or goes away.</summary>
@@ -172,13 +207,12 @@ internal sealed class MatchViewNodes
         int count = 0;
         foreach (Deposit d in Deposits)
         {
-            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.Good != good)
+            if (d.IsDepleted || d.IsShownDepleted || d.Good != good)
             {
                 continue;
             }
 
-            Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
-            Vector3 delta = pos - center;
+            Vector3 delta = d.GlobalPosition - center;
             delta.Y = 0f;
             if (delta.LengthSquared() <= rangeSqr)
             {

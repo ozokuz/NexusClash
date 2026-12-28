@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Entities.Deposits;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Systems.Goods;
 using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
 
@@ -39,6 +41,15 @@ public sealed partial class MatchConfig
 
     /// <summary>The scene of this match's Deposits of <paramref name="good"/> when its Environment gives them one; null leaves them the Good's own.</summary>
     public PackedScene? EnvironmentDepositScene(DefinitionId good) => Array.Find([.. PlayedRawResources], raw => raw.Good == good.Value)?.DepositScene;
+
+    /// <summary>What a Deposit of <paramref name="good"/> in this match looks like, and what its Good's definition says: as a piece of <paramref name="fill"/> when it is one.</summary>
+    internal (GoodDefinition Definition, DepositLook Look) DepositLookOf(DefinitionId good, DefinitionId? fill)
+    {
+        GoodDefinition definition = GetGoodDefinition(good) ?? Deposit.GetGoodDefinition(good);
+        PackedScene scene = Deposit.SceneOf(good, definition, EnvironmentDepositScene(good));
+        FillDefinition? piece = fill is { } id ? Array.Find(PlayedEnvironment.FillsIn(PlayedMode), known => known.Id == id.Value) : null;
+        return (definition, piece != null ? DepositLook.Of(piece, scene) : DepositLook.Of(scene));
+    }
 
     private static EnvironmentDefinition? Find(EnvironmentDefinition[] environments, DefinitionId id) => Array.Find(environments, environment => environment.Id == id.Value);
 

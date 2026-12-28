@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.App;
+using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
@@ -141,14 +142,14 @@ public sealed partial class AbilityOverlay : Node3D
             AddRing(from, ability.CastRange, _lineThickness, _rangeColour);
         }
 
-        if (!input.TryAim(ability, cursor, out Node3D? target, out Vector3 point))
+        if (!input.TryAim(ability, cursor, out ICastTarget? target, out Vector3 point))
         {
             return;
         }
 
         if (ability.Targeting.NamesTarget())
         {
-            foreach (Node3D candidate in input.TargetsOf(hero, ability).Where(candidate => candidate != target))
+            foreach (ICastTarget candidate in input.TargetsOf(hero, ability).Where(candidate => candidate != target))
             {
                 AddRing(candidate.GlobalPosition, RingRadiusOf(candidate), _lineThickness, _rangeColour);
             }
@@ -196,11 +197,11 @@ public sealed partial class AbilityOverlay : Node3D
         }
     }
 
-    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Node3D? target, Vector3 point) =>
+    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, ICastTarget? target, Vector3 point) =>
         input.WhyNoTarget(hero, ability, target, point) == null ? _targetColour : _refusedColour;
 
     /// <summary>The radius of a ring round <paramref name="target"/>, a Unit, building or Deposit.</summary>
-    private float RingRadiusOf(Node3D target) => target switch
+    private float RingRadiusOf(ICastTarget target) => target switch
     {
         Building building => building.FootprintSize.Length() * 0.5f,
         Deposit deposit => deposit.FootprintSize.Length() * 0.5f,

@@ -109,6 +109,6 @@ public sealed class LeeOverlayTests
         _match.RestoreKeyframe(_match.CaptureKeyframe());
         AssertThat(_match.Deposits.Count).IsEqual(before + 1);
         AssertThat(_match.TryGetDeposit(planted.Id, out Deposit? again)).IsTrue();
-        AssertThat(again!.IsInsideTree()).IsTrue();
+        AssertThat(_match.DepositsContainer!.Shown.Contains(again!)).IsTrue();
     }
 }

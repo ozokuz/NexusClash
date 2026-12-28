@@ -60,6 +60,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
     public RawResourceDefinition[] RawResourcesIn(DefinitionId mode) => FindMode(mode)?.RawResources ?? RawResources;
 
+    /// <summary>What covers its Maps in <paramref name="mode"/>.</summary>
+    public FillDefinition[] FillsIn(DefinitionId mode) => FindMode(mode)?.Fills ?? Fills;
+
     /// <summary>What playing there is like in <paramref name="mode"/>.</summary>
     public string DescriptionIn(DefinitionId mode) => FindMode(mode) is { Description.Length: > 0 } own ? own.Description : Description;
 

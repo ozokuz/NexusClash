@@ -62,19 +62,16 @@ internal static class MatchSetup
         MatchConfig config,
         MatchViewNodes nodes)
     {
-        nodes.Deposits.Clear();
+        nodes.ClearDeposits();
         if (map == null || map.Clusters.Count == 0)
         {
             return;
         }
 
-        List<Deposit> spawned = DepositSpawner.SpawnViews(simulation, map, config, nodes.EnsureDepositsContainer());
-        for (int i = 0; i < spawned.Count; i++)
+        foreach (Deposit deposit in DepositSpawner.SpawnViews(simulation, map, config))
         {
-            nodes.Entities.Add(spawned[i]);
+            nodes.List(deposit);
         }
-
-        nodes.Deposits.AddRange(spawned);
     }
 
     /// <summary>Has a Bot play every Seat a Bot holds, as its character, unless Bots are off for the match. Fills <paramref name="seatedBots"/> by Side.</summary>

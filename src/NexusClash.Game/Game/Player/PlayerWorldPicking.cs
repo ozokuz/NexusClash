@@ -1,20 +1,30 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Godot;
+using NexusClash.Cards.Props;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World;
+using NexusClash.World.Carts;
+using NexusClash.World.Links;
+using NexusClash.World.Stakes;
+using NexusClash.World.Wounded;
 
 namespace NexusClash.Player;
 
 /// <summary>Camera raycasting, ground-plane intersection, click/box selection, and combat unit selection helpers.</summary>
 internal static class PlayerWorldPicking
 {
+    /// <summary>How far a click reaches, in metres.</summary>
+    private const float Reach = 500f;
+
     /// <summary>
     /// Selects the Unit or building under <paramref name="screenPos"/> if it belongs to
     /// <paramref name="selectableSide"/> or is neutral and in view; with no Side (a Spectator), any Unit or building in view.
@@ -165,45 +175,87 @@ internal static class PlayerWorldPicking
     private static bool IsSelectable(SideEntity entity, SideId? selectableSide) =>
         selectableSide is SideId side && entity.Side != SideId.Neutral ? entity.Side == side : entity.IsVisibleToPlayer;
 
+    /// <summary>What is under <paramref name="screenPos"/>, and where, for those who don't ask which Deposit it is: one is hit as the node that draws them all.</summary>
+    /// <param name="passesDeposits">True to look through Deposits at what stands behind them.</param>
+    public static bool TryRaycastWorld(Camera3D? mainCamera, Vector2 screenPos, [NotNullWhen(true)] out Node? hitNode, out Vector3 hitPoint, bool passesDeposits = false) =>
+        TryRaycastWorld(mainCamera, screenPos, out hitNode, out _, out hitPoint, passesDeposits);
+
     /// <summary>
-    /// What is under <paramref name="screenPos"/>, and where. Of a Deposit it gives the place at its foot, as the crown of a tree hangs far above ground that anybody could go to.
+    /// What is under <paramref name="screenPos"/>, and where. A Unit, a building or anything else that takes a click of its own wins over a Deposit in front of it, as a wood would hide it from every
+    /// Order. What the player can't see is passed, or the click would give it away. Of a Deposit it gives the place at its foot, as the crown of a tree hangs far above ground that anybody could go to.
     /// </summary>
     /// <param name="passesDeposits">True to look through Deposits at what stands behind them.</param>
-    public static bool TryRaycastWorld(Camera3D? mainCamera, Vector2 screenPos, out Node? hitNode, out Vector3 hitPoint, bool passesDeposits = false)
+    public static bool TryRaycastWorld(
+        Camera3D? mainCamera, Vector2 screenPos, [NotNullWhen(true)] out Node? hitNode, out Deposit? deposit, out Vector3 hitPoint, bool passesDeposits = false)
     {
         hitNode = null;
+        deposit = null;
         hitPoint = Vector3.Zero;
-
         if (mainCamera == null || !mainCamera.IsInsideTree())
         {
             return false;
         }
 
-        PhysicsDirectSpaceState3D? spaceState = mainCamera.GetWorld3D()?.DirectSpaceState;
-        if (spaceState == null)
-        {
-            return false;
-        }
-
         Vector3 from = mainCamera.ProjectRayOrigin(screenPos);
-        Vector3 to = from + mainCamera.ProjectRayNormal(screenPos) * 500f;
-
-        // Both are freed here: a pick on every mouse move would leave thousands to .NET's finalizer, which may still run while Godot quits.
-        using var query = PhysicsRayQueryParameters3D.Create(from, to, passesDeposits ? ~Deposit.HitLayer : uint.MaxValue);
-        using Godot.Collections.Dictionary hit = spaceState.IntersectRay(query);
-        if (hit.Count == 0)
+        Vector3 direction = mainCamera.ProjectRayNormal(screenPos);
+        (hitNode, hitPoint) = FirstBodyInSight(mainCamera, from, from + (direction * Reach));
+        if (passesDeposits || (hitNode != null && WinsOverDeposits(hitNode)) || DepositBatches.FindFor(mainCamera) is not DepositBatches batches)
         {
-            return false;
+            return hitNode != null;
         }
 
-        hitPoint = (Vector3)hit["position"];
-        hitNode = hit["collider"].AsGodotObject() as Node;
-        if (FindAncestor<Deposit>(hitNode) is Deposit deposit)
+        if (batches.FirstOn(from, direction, hitNode != null ? from.DistanceTo(hitPoint) : Reach) is var (found, distance))
         {
-            hitPoint = deposit.GetClosestEdgePoint(hitPoint);
+            hitNode = batches;
+            deposit = found;
+            hitPoint = found.GetClosestEdgePoint(from + (direction * distance));
         }
 
         return hitNode != null;
+    }
+
+    /// <summary>The first body between two points, without those of Units and buildings that the player doesn't see.</summary>
+    private static (Node? Node, Vector3 Point) FirstBodyInSight(Camera3D camera, Vector3 from, Vector3 to)
+    {
+        if (camera.GetWorld3D()?.DirectSpaceState is not PhysicsDirectSpaceState3D space)
+        {
+            return default;
+        }
+
+        // All are freed here: a pick on every mouse move would leave thousands to .NET's finalizer, which may still run while Godot quits.
+        using var query = PhysicsRayQueryParameters3D.Create(from, to);
+        Godot.Collections.Array<Rid> hidden = [];
+        while (true)
+        {
+            using Godot.Collections.Dictionary hit = space.IntersectRay(query);
+            if (hit.Count == 0)
+            {
+                return default;
+            }
+
+            var node = hit["collider"].AsGodotObject() as Node;
+            if (FindAncestor<SideEntity>(node) is not { IsVisibleToPlayer: false })
+            {
+                return (node, (Vector3)hit["position"]);
+            }
+
+            hidden.Add((Rid)hit["rid"]);
+            query.Exclude = hidden;
+        }
+    }
+
+    /// <summary>True for what is small or matters more than a Deposit in front of it: all but the ground, rocks, and what is laid out on it.</summary>
+    private static bool WinsOverDeposits(Node hit)
+    {
+        for (Node? node = hit; node != null; node = node.GetParent())
+        {
+            if (node is SideEntity or CartVisual or BalloonVisual or WoundedVisual or Pile or ClaimStake or CardProp)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

@@ -9,7 +9,7 @@ using NexusClash.Ui.World;
 namespace NexusClash.Entities;
 
 /// <summary>Base class for both sides' entities with health, visibility, selection, and a world health bar.</summary>
-public abstract partial class SideEntity : Node3D
+public abstract partial class SideEntity : Node3D, ICastTarget
 {
 
     [Export] private SideId _side = SideId.Cyan;

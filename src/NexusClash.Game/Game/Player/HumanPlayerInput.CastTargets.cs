@@ -67,7 +67,7 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>What <paramref name="ability"/> would be cast on with the cursor at <paramref name="screenPos"/>: the target there, null for none, or a point. False when it takes a point and none is there.</summary>
-    public bool TryAim(AbilityDefinition ability, Vector2 screenPos, out Node3D? target, out Vector3 point)
+    public bool TryAim(AbilityDefinition ability, Vector2 screenPos, out ICastTarget? target, out Vector3 point)
     {
         target = null;
         point = Vector3.Zero;
@@ -82,23 +82,23 @@ public sealed partial class HumanPlayerInput
             return TryAimPoint(screenPos, out point);
         }
 
-        if (PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _))
+        if (PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out Deposit? deposit, out _))
         {
-            target = (Node3D?)PlayerWorldPicking.FindAncestor<SideEntity>(hit) ?? PlayerWorldPicking.FindAncestor<Deposit>(hit);
+            target = (ICastTarget?)deposit ?? PlayerWorldPicking.FindAncestor<SideEntity>(hit);
         }
 
         return true;
     }
 
     /// <summary>Everything <paramref name="ability"/> could be cast on now; empty for one that takes a point.</summary>
-    public IEnumerable<Node3D> TargetsOf(UnitView hero, AbilityDefinition ability)
+    public IEnumerable<ICastTarget> TargetsOf(UnitView hero, AbilityDefinition ability)
     {
         if (ActiveMatch is not MatchController match || !ability.Targeting.NamesTarget())
         {
             return [];
         }
 
-        IEnumerable<Node3D> all = ability.Targeting switch
+        IEnumerable<ICastTarget> all = ability.Targeting switch
         {
             AbilityTargeting.Deposit => match.Deposits,
             AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit => match.Owners.SelectMany(match.GetUnits),
@@ -108,7 +108,7 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>What is wrong with a target as far as the player can see; the match checks the rest.</summary>
-    public string? WhyNoTarget(UnitView hero, AbilityDefinition ability, Node3D? target, Vector3 point)
+    public string? WhyNoTarget(UnitView hero, AbilityDefinition ability, ICastTarget? target, Vector3 point)
     {
         Vector3 from = hero.Position.ToGodot();
         if (ability.Targeting.NamesTarget())
@@ -118,12 +118,7 @@ public sealed partial class HumanPlayerInput
                 return refusal;
             }
 
-            point = target switch
-            {
-                SideEntity entity => entity.GetClosestEdgePoint(from),
-                Deposit deposit => deposit.GetClosestEdgePoint(from),
-                _ => point,
-            };
+            point = target?.GetClosestEdgePoint(from) ?? point;
         }
 
         bool isTooFar = ability.Targeting != AbilityTargeting.Direction && ability.CastRange > 0f
@@ -147,10 +142,10 @@ public sealed partial class HumanPlayerInput
             : AimedScheme != null ? (WhyNoSchemeTargetAt(screenPos) == null ? Input.CursorShape.Cross : Input.CursorShape.Forbidden)
             : !AimedRelic.IsNone ? Input.CursorShape.Cross
             : Aim is not var (hero, ability) ? Input.CursorShape.Arrow
-            : TryAim(ability, screenPos, out Node3D? target, out Vector3 point) && WhyNoTarget(hero, ability, target, point) == null ? Input.CursorShape.Cross
+            : TryAim(ability, screenPos, out ICastTarget? target, out Vector3 point) && WhyNoTarget(hero, ability, target, point) == null ? Input.CursorShape.Cross
             : Input.CursorShape.Forbidden;
 
-    private string? WhyWrongKind(AbilityDefinition ability, Node3D? target)
+    private string? WhyWrongKind(AbilityDefinition ability, ICastTarget? target)
     {
         AbilityTargetLimits limits = ability.TargetLimits;
         switch (ability.Targeting)
@@ -208,13 +203,6 @@ public sealed partial class HumanPlayerInput
 
     private bool IsEnemyInSight(SideEntity entity) =>
         !MatchController.AreAllied(ActiveMatch, entity.Side, LocalSide) && IsEnemyVisibleToPlayer(entity);
-
-    private static EntityId IdOf(Node3D? target) => target switch
-    {
-        SideEntity entity => entity.Id,
-        Deposit deposit => deposit.Id,
-        _ => EntityId.None,
-    };
 
     /// <summary>Gives the pointer the shape for what is under it; the HUD's controls keep their own.</summary>
     private void ShowAimCursor()

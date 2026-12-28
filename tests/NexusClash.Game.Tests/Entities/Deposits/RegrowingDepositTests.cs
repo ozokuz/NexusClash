@@ -49,19 +49,18 @@ public sealed class RegrowingDepositTests
         _match.RunTicks(1);
         _match.Simulation!.ExtractFromDeposit(deposit.Id, deposit.MaxYield);
         _match.RunTicks(1);
-        AssertThat(deposit.Visible).IsFalse();
+        AssertThat(deposit.IsRenderedForPlayer).IsFalse();
         string emptied = await HintOver(deposit);
         AssertThat(emptied).IsNotEmpty();
 
         LanTestHelper.WarpUnit(scout, home);
         _match.RunTicks(12 * TickRate.TicksPerSecond);
         AssertThat(deposit.RemainingYield).IsGreater(0);
-        AssertThat(deposit.Visible).IsFalse();
+        AssertThat(deposit.IsRenderedForPlayer).IsFalse();
         AssertThat(await HintOver(deposit)).StartsWith(emptied); // As last seen, and nothing of what is there now.
 
         LanTestHelper.WarpUnit(scout, lookout);
         _match.RunTicks(1);
-        AssertThat(deposit.Visible).IsTrue();
         AssertThat(deposit.IsRenderedForPlayer).IsTrue();
         AssertThat(await HintOver(deposit)).Contains($"{deposit.RemainingYield}/{deposit.MaxYield}");
     }
