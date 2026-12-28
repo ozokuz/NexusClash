@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Research;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -275,7 +276,7 @@ public sealed partial class SelectionPanelView
         }
         else if (definition?.StationGoodId is { } stationGood)
         {
-            int inRange = CountDepositsServing(view, building);
+            int inRange = _match?.Definitions is { } definitions ? StationSupply.At(view, definitions, _match.StartSettings(), building.Definition, building.Position).Deposits : 0;
             UiKit.SetText(_detailsText, WithLine($"{state}  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
         }
         else
@@ -289,28 +290,6 @@ public sealed partial class SelectionPanelView
         && brought.Held.Total < due && (site.ConstructionProgress ?? 0f) * due >= brought.Held.Total - 0.5f;
 
     private static string WithLine(string text, string line) => line.Length > 0 ? $"{text}\n{line}" : text;
-
-    private int CountDepositsServing(MatchView view, BuildingView station)
-    {
-        float range = _match?.Config != null ? _match.Config.ResourceStationDepositRange : 0f;
-        float rangeSqr = range * range;
-        int count = 0;
-        foreach (DepositView deposit in view.Deposits)
-        {
-            if (deposit.IsDepleted || !deposit.IsForStations || _match?.Definitions?.GetBuilding(station.Definition).GathersAt(deposit.Good) != true)
-            {
-                continue;
-            }
-
-            System.Numerics.Vector3 delta = deposit.Position - station.Position;
-            if ((delta.X * delta.X) + (delta.Z * delta.Z) <= rangeSqr)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
 
     private void ShowUnit(UnitView unit)
     {

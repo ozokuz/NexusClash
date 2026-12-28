@@ -92,7 +92,7 @@ public sealed partial class BuildingPlacementController
         float previewRange = 0f;
         if (definition.IsResourceStation)
         {
-            previewRange = match?.Config?.ResourceStationDepositRange ?? 12f;
+            previewRange = StationReachOf(match);
         }
         else if (definition.IsTurret)
         {

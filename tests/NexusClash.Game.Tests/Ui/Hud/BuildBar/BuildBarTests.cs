@@ -144,7 +144,7 @@ public sealed class BuildBarTests
             match.AddGoods(SideId.Cyan, ShippedGoods.Ore, cost.Ore);
             hud.RefreshBuildMenuVisuals();
             AssertThat(hud.PlacementHint.IsWaiting).IsFalse();
-            AssertThat(hud.PlacementHint.ActionText).IsEqual(PlacementHintChip.ReadyText);
+            AssertThat(hud.PlacementHint.ActionText).StartsWith(PlacementHintChip.ReadyText).Contains("Wood known in reach");
             placement.UpdatePreviewAt(spot, pointer);
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Valid);
             AssertThat(placement.TryConfirmPlacementAt(spot, pointer)).IsTrue();
