@@ -23,10 +23,6 @@ namespace NexusClash.Tools;
 public sealed partial class FillDrawing : Node
 {
     private const double SettleSeconds = 2.0;
-    private const int MapSeed = 309841;
-    private const int LargestSide = 192;
-    private const int StandardPieces = 550;
-    private const int LargestPieces = 2150;
     private const int Marchers = 40;
     private const int WarmUpTicks = 20 * TickRate.TicksPerSecond;
     private const int MarchTicks = 8 * TickRate.TicksPerSecond;
@@ -47,29 +43,17 @@ public sealed partial class FillDrawing : Node
 
     public override void _Ready()
     {
-        ParityShotStaging.PrepareCapture(ProjectSettings.GlobalizePath("user://fill_drawing.cfg"), Argument("quality"));
+        ParityShotStaging.PrepareCapture(ProjectSettings.GlobalizePath($"user://fill_drawing_{Time.GetUnixTimeFromSystem():0}.cfg"), Argument("quality"));
         _measuredSeconds = double.Parse(Argument("seconds"), CultureInfo.InvariantCulture);
         DefinitionId world = new(Argument("world"));
         bool isLargest = Argument("map") == "largest";
         bool isFilled = Argument("fill") == "dense";
-        MatchFormat format = isLargest ? MatchFormat.FreeForAllFour : MatchFormat.OneVsOne;
-        MatchSettings settings = MatchSettings.Default with { Environment = world, Format = format, MapSeed = MapSeed };
-        settings = PresetLibrary.BuiltIn.ApplyMapPreset(settings with { Seats = MatchSeats.DefaultFor(format) }, isLargest ? "Highlands" : "Standard");
-        settings = PresetLibrary.BuiltIn.ApplyMode(settings, new DefinitionId(isLargest ? "long_combined" : "short_combat"));
-        MapSettings map = settings.Fit(settings.Map);
-        settings = settings with { Map = isLargest ? settings.Fit(map with { Width = LargestSide, Depth = LargestSide }) : map };
-        SceneRoutes.SceneChanger = _ => { };
-        SceneRoutes.UseMatchSettings(settings);
-        SceneRoutes.EventSeed = 1;
-
-        var scene = NavSceneRoot.Instantiate();
-        scene.MatchRules = isFilled ? FillStaging.Rules(world) : null;
-        AddChild(scene);
+        NavSceneRoot scene = FillStaging.Open(this, world, isLargest, isFilled);
         _match = scene.MatchController;
         _camera = scene.Arena!.CameraController;
         _camera.SetProcess(false);
         scene.FogOfWar.ToggleFullMapReveal();
-        int pieces = isFilled ? FillStaging.Plant(_match, isLargest ? LargestPieces : StandardPieces) : 0;
+        int pieces = _match.Deposits.Count(deposit => deposit.IsPartOfFill);
         foreach (SideId side in _match.Sides)
         {
             Vector3 hq = _match.GetHq(side)!.GlobalPosition;

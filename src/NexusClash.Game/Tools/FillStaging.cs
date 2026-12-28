@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World;
@@ -17,9 +19,16 @@ namespace NexusClash.Tools;
 /// </summary>
 internal static class FillStaging
 {
-    public static readonly DefinitionId Fill = new("staged");
+    private static readonly DefinitionId _fill = new("staged");
+
+    private const int MapSeed = 309841;
+    private const int LargestSide = 192;
+    private const int StandardPieces = 550;
+    private const int LargestPieces = 2150;
 
     private const string DepositModels = "res://Game/Entities/Deposits/Models/";
+
+    private const string Growths = "res://Game/Entities/Deposits/Growth/";
 
     /// <summary>How much ground stays open round a building and between a piece and another Deposit, in metres.</summary>
     private const float RoomAtBuildings = 11f;
@@ -28,8 +37,33 @@ internal static class FillStaging
     /// <summary>How wide the woods and the open ground between them are, in metres.</summary>
     private const float PatchSize = 17f;
 
+    /// <summary>Opens a match of Bots under <paramref name="parent"/>, on a Standard Map or the largest, and fills it if wanted.</summary>
+    public static NavSceneRoot Open(Node parent, DefinitionId world, bool isLargest, bool isFilled)
+    {
+        MatchFormat format = isLargest ? MatchFormat.FreeForAllFour : MatchFormat.OneVsOne;
+        MatchSettings settings = MatchSettings.Default with { Environment = world, Format = format, MapSeed = MapSeed };
+        settings = PresetLibrary.BuiltIn.ApplyMapPreset(settings with { Seats = MatchSeats.DefaultFor(format) }, isLargest ? "Highlands" : "Standard");
+        settings = PresetLibrary.BuiltIn.ApplyMode(settings, new DefinitionId(isLargest ? "long_combined" : "short_combat"));
+        MapSettings map = settings.Fit(settings.Map);
+        settings = settings with { Map = isLargest ? settings.Fit(map with { Width = LargestSide, Depth = LargestSide }) : map };
+        SceneRoutes.SceneChanger = _ => { };
+        SceneRoutes.UseMatchSettings(settings);
+        SceneRoutes.EventSeed = 1;
+
+        var scene = NavSceneRoot.Instantiate();
+        scene.MatchRules = isFilled ? Rules(world) : null;
+        parent.AddChild(scene);
+        if (isFilled)
+        {
+            Plant(scene.MatchController, isLargest ? LargestPieces : StandardPieces);
+            scene.MatchController.RunTicks(1);
+        }
+
+        return scene;
+    }
+
     /// <summary>The shipped rules with a fill in the world <paramref name="environment"/>, whatever is played there.</summary>
-    public static MatchRulesResource Rules(DefinitionId environment)
+    private static MatchRulesResource Rules(DefinitionId environment)
     {
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         EnvironmentDefinition[] worlds = [.. rules.EnvironmentCatalog!.Environments];
@@ -53,10 +87,10 @@ internal static class FillStaging
         FillAmountDefinition amount = new() { SharePercent = 60, Amount = isWood ? 30 : 3 };
         return new FillDefinition
         {
-            Id = Fill.Value,
+            Id = _fill.Value,
             Good = isWood ? "wood" : "ore",
             Models = isWood
-                ? [.. new[] { "wood_oak", "wood_fir", "wood_fir_slim", "wood_oak_low", "wood_oak_amber" }.Select(name => Model(name, 1f))]
+                ? [.. new[] { "wood_oak", "wood_fir", "wood_fir_slim", "wood_oak_low", "wood_oak_amber" }.Select(name => Model(name, 1f, name.Contains("fir", System.StringComparison.Ordinal) ? "fir_growth" : "tree_growth"))]
                 : [Model("stone_deposit", 2.1f), Model("ore_deposit", 2f)],
             Light = amount,
             Medium = amount,
@@ -67,11 +101,16 @@ internal static class FillStaging
             Height = isWood ? 5f : 0f,
         };
 
-        static FillModelDefinition Model(string name, float scale) => new() { Model = GD.Load<PackedScene>($"{DepositModels}{name}.glb"), Scale = scale };
+        static FillModelDefinition Model(string name, float scale, string? growth = null) => new()
+        {
+            Model = GD.Load<PackedScene>($"{DepositModels}{name}.glb"),
+            Scale = scale,
+            Growth = growth == null ? null : GD.Load<PackedScene>($"{Growths}{growth}.tscn"),
+        };
     }
 
-    /// <summary>Puts <paramref name="count"/> pieces on open ground in <paramref name="match"/>, or as many as it has room for, where the woods are thickest first. Returns how many.</summary>
-    public static int Plant(MatchController match, int count)
+    /// <summary>Puts <paramref name="count"/> pieces on open ground in <paramref name="match"/>, or as many as it has room for, where the woods are thickest first.</summary>
+    private static void Plant(MatchController match, int count)
     {
         Simulation.Matches.Match simulation = match.Simulation!;
         MapTerrain terrain = match.Map!.Terrain;
@@ -94,10 +133,8 @@ internal static class FillStaging
         Vector3[] chosen = [.. places.OrderByDescending(one => one.Thickness).Take(count).Select(one => one.Place).OrderBy(place => place.Z).ThenBy(place => place.X)];
         foreach (Vector3 place in chosen)
         {
-            simulation.AddFill(Fill, place.ToNumerics(), FillDensity.Dense);
+            simulation.AddFill(_fill, place.ToNumerics(), FillDensity.Dense);
         }
-
-        return chosen.Length;
     }
 
     /// <summary>True where a whole piece stands on level ground that anybody could walk on.</summary>

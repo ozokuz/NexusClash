@@ -18,7 +18,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **IsLifeless** keeps a living Good's Deposits from growing back here, as with petrified trees.
    - **SiteCells** keeps every Deposit where a building of that many cells a side fits over it. Give it to a Deposit that a recipe wants to stand on.
    - **Yield** is how much a Deposit holds here. 0 keeps the Good's own. The Deposit yield Match setting scales either.
-   - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. The root needs the `Deposit` script, and the scene has to fit the Deposit footprint.
+   - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. Base the scene on `Entities/Deposits/deposit.tscn` and call its model `Model`, with a unique name. It has to fit the Deposit footprint. No Deposit is a node of it: `DepositBatches` takes the model out once and draws all that look alike in batches, so a model needs plain colours and can't move.
 4. Fill in the `EnvironmentLook`:
    - **Atmosphere** is a Godot `Environment`: sky, ambient light, fog, tonemapping, SSAO and glow. Its fog is only for looks and has nothing to do with Fog of war. The graphics quality sets the strength of SSAO and glow.
    - **SunColor**, **SunEnergy** and **SunRotationDegrees** set the sun.
@@ -49,7 +49,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
    - **Reach** is how far from its middle it reaches. That much stays free of Deposits, Obstacles, buildings and roads.
    - **Clump** and **ClumpSize** gather it in patches, and **Sheltered** keeps it near Deposits, Obstacles, Cliffs and the edge.
    - **OnWornEarth** lets it lie round an HQ as well. Only give it to what is low.
-   - **Beyond** is how far from the edge scenery stands.
+   - **Beyond** is how far from the edge scenery stands. **SceneryTint** of the Land is mixed into the colours of all of it, by as much as its alpha says, so that nobody takes a tree out there for one that can be felled.
    - **LitAsGround** is for grass, whose blades would flicker. **CastsShadow** costs the most, so leave it off for what is small.
    - **Glow** makes what glows in it glow more or less. **LightColor**, **LightEnergy** and **LightReach** let scenery near the Map light the rocks round it, with one light for all that stand within that reach. The first light of a world costs about 0.8 ms a frame on an Intel laptop, however few there are, so only High graphics quality has them. The crystals have to look right without.
 5. List what lies together in **Groups**, each a `LandGroupDefinition`, such as a thicket or a field of scree. What is in **Decoration** lies all over the Map, so keep that sparse and put most of what there is into groups.
@@ -85,7 +85,7 @@ They come from Blender, by a script, so that a world can be made again:
 | `wood_oak_low` | 5.8 m | 3.8 m | 260 | 6 |
 | `wood_oak_amber` | 6.0 m | 3.6 m | 260 | 8 |
 
-Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns touch. Each is one mesh, and `LandPieces` joins its materials into one, so that a batch of a kind is one draw call. `wood_deposit.tscn` undoes the scale that a Deposit gives its prop for its footprint, so a Deposit scene made for another footprint needs another scale there. The steps of a growing tree in `Entities/Deposits/Growth/` are drawn about 1.5 times their size in the file: a half-grown one is 3 m high, half of a grown tree.
+Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns touch. Each is one mesh, and `LandPieces` joins its materials into one, so that a batch of a kind is one draw call. `wood_deposit.tscn` undoes the scale that a Deposit gets for its footprint, so a Deposit scene made for another footprint needs another scale there. The steps of a growing tree in `Entities/Deposits/Growth/` are drawn about 1.5 times their size in the file: a half-grown one is 3 m high, half of a grown tree.
 
 ### Look at it
 
@@ -120,7 +120,7 @@ So give **CastsShadow** to all that closes the land off, such as trees and large
    | Field | Meaning | Trees | Rocks |
    |---|---|---|---|
    | **Id** | Saved in Map presets, so never change it | | |
-   | **Models** | What its pieces look like, each with a **Scale** | | |
+   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
    | **Good** | What a piece gives. One that gives nothing names a Good too | Wood | Ore or Stone |
    | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 30 % with 40, 45 % with 30, 60 % with 30 | 25 % with 5, 40 % with 3 |
@@ -138,7 +138,11 @@ So give **CastsShadow** to all that closes the land off, such as trees and large
 
 A rule about a piece asks its fill, never its Good: use `DepositState.Fill`, or `DepositView.Fill` for what a player knows. A rule that looks for a Deposit as a *place*, to build on, to stand beside or for a Map event, asks `PlaceGood`, which a piece of a fill doesn't have. Use the **Footprint** of the Deposit at hand, never one size for all.
 
-Nothing reads **Models**, **SharePercent**, **BlocksSight** and **SightDepth** yet.
+The Minimap shows a fill as areas in the colour of its Good. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
+
+To see and measure a fill before a world has one, `Tools/FillStaging.cs` puts a dense one into the shipped rules. `uv run tools/measure_fill_drawing.py` measures it, and `res://Tools/fill_pictures.tscn` saves pictures of it.
+
+Nothing reads **SharePercent**, **BlocksSight** and **SightDepth** yet.
 
 ## Deposits for a Match mode
 
