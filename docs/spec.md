@@ -54,14 +54,14 @@ Every match generates a new Map from the Map settings and a Map seed ([ADR 0008]
 - Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps). In Short Economy and Long Combined that is the size for two Sides: each further Side adds half as much ground again, so a Standard Map, 128 m wide in those modes, is 157 m for three Sides and 181 m for four. No side gets longer than 192 m.
 - Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
 - The number of Clusters of each of the Environment's Raw resources (Ore and Crystal in the Forest World, where trees give the Wood), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
-- In an Environment with a Fill, how dense it is: light, medium or dense (the default). A Fill that gives a Raw resource can take the place of its Clusters. The Forest World has one, its trees, which stand in for its Wood Clusters. The Mineral Planet has none yet.
+- In an Environment with a Fill, how dense it is: light, medium or dense. The forest is medium in Short Combat (57% of a Standard Map) and dense in Short Economy (60%) and Long Combined (55%) unless the Host chooses otherwise. A Fill that gives a Raw resource can take the place of its Clusters. The Forest World has one, its trees, which stand in for its Wood Clusters. The Mineral Planet has none yet.
 
 Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. In a Match mode with Deposits of its own the Environment supplies all of them. Four are built in:
 
 | Map preset | Shape and size | Wood / Ore / Crystal Clusters | Character |
 | --- | --- | --- | --- |
 | Standard (default) | Square, 96 m, or 128 m in Short Economy and Long Combined | 12 / 12 / 6 | Flat |
-| Open field | Rectangle, 128 × 96 m | 14 / 14 / 6 | More spread out |
+| Open field | Rectangle, 128 × 96 m | 14 / 14 / 6 | More spread out, and only light woods |
 | Highlands | Square, 112 m | 12 / 12 / 6 | Two Elevation levels, Crystal prefers High ground |
 | Maze | Square, 112 m | 12 / 12 / 6 | Dense Obstacles |
 

@@ -131,7 +131,8 @@ It is for developers, off by default, and in no menu. A game started with it cal
    | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
    | **Good** | What a piece gives. One that gives nothing names a Good too | Wood | Ore or Stone |
-   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 30 % with 40, 45 % with 30, 60 % with 30 | 25 % with 5, 32 % with 4, 40 % with 3 |
+   | **Light**, **Medium**, **Dense** | Each a `FillAmountDefinition`: **SharePercent** of the Map, and the **Amount** in a piece, which the Deposit yield setting scales | 50 % with 40, 57 % with 30, 66 % with 30 | 25 % with 5, 32 % with 4, 40 % with 3 |
+   | **UsualDensity** | How dense it is while the Host chooses nothing else | Medium | Dense |
    | **SecondsToRemove** | How long one Worker takes for a whole piece, however much is in it | 24 | 45 |
    | **IsGathered** | True when Stations send Workers to it | yes | no |
    | **StationReach** | How far from their Station Workers go to it, in metres. 0 is as far as to any other Deposit (12). A piece holds little, so a Station needs more of them in reach | 18 | |
@@ -142,7 +143,7 @@ It is for developers, off by default, and in no menu. A game started with it cal
    | **BlocksSight**, **SightDepth** | Whether nobody sees through a closed part, and how many metres a Unit sees into it | yes, 4 | yes, 4 |
 
 2. An **Amount** of 0 is fine. Such a piece stands in the way like any other until something removes it, and then its place is open.
-3. For another fill in one Match mode, set **Fills** of its `EnvironmentModeDefinition`. As with **RawResources** that list replaces the usual one, so repeat what both have. A mode with a set of its own and no **Fills** is open country. That is how rocks can give Ore in one mode and Stone in the others.
+3. For another fill in one Match mode, set **Fills** of its `EnvironmentModeDefinition`. As with **RawResources** that list replaces the usual one, so repeat what both have. A mode with a set of its own and no **Fills** is open country. That is how rocks can give Ore in one mode and Stone in the others. Where only the shares differ, repeat the fill and set **FillShares**, a `FillSharesDefinition` with the three shares and the **UsualDensity** of that mode. The trees cover 49, 55 or 60 % in Short Economy and 45, 50 or 55 % in Long Combined, and are dense there unless the Host says otherwise.
 
 **Height** is in the fill because Lightning and fire need to know how high a piece stands, and a Good has only one height for all its Deposits. Rocks that give Ore and trees that give Wood would otherwise be struck, or spared, by the numbers of the Clusters.
 
@@ -198,11 +199,13 @@ A stump's own time is secret, as it would tell of enemies who passed in the Fog 
 First comes the Map as it would be without a fill, then the fill on top. `FillPlacement` keeps open what has to stay open, covers the rest to the share that was asked for, plants the pieces and closes the gaps between them. Then it opens each way to a Glade, a people or the ground of a Map event that the pieces have made too long for one Side beside the others (**UnfairPerMille** of the place), and covers the rest again:
 
 - Open are a clearing round each HQ, the ground at each Cluster, Glade, Ramp and place kept for a Map event, two winding ways between each pair of neighbouring HQs, small meadows and one large one, and a path to whatever else would be shut in.
-- Most of the cover is closed: nobody gets through until somebody removes pieces. The rest is thin, with gaps to walk through.
+- Most of the cover is closed: nobody gets through until somebody removes pieces. The rest is thin, with gaps to walk through. So is every strip narrower than five cells, which would be too narrow to close.
+- No way leads over a place kept for a people or a Map event, as something may come to stand there.
+- Pieces are planted in no order. Laid side by side they looked like an orchard.
 - HQs get about as much ground to build on, as short a way to the first piece and as many pieces in reach. Where one has more, its edge of the wood is cut back. If that isn't enough the next draw is tried, and then the next Map.
-- If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is; Match setup says nothing about it. This happens on small Maps with many Clusters: Long Combined at 112 m has room for about half of the dense share.
+- If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is; Match setup says nothing about it. The shares are about as much as fits on a Standard Map of their mode, and smaller Maps with as many Clusters get less.
 
-The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), the same for every world. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset. `FillPlacementTests` checks a sample of Maps on the navmesh.
+The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), the same for every world. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
 
 ## Deposits for a Match mode
 
