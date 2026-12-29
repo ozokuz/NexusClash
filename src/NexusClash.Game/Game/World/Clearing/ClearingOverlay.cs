@@ -17,8 +17,8 @@ namespace NexusClash.World.Clearing;
 
 /// <summary>
 /// Shows what Workers would clear, authored in clearing_overlay.tscn: a frame round the area the player drags or a ring round the brush, and a tint on the pieces in it, on the one under the
-/// cursor, or on those that the building or road in hand would stand on. Another tint stays on whatever the player's Team was told to clear, as long as the Order stands
-/// (<see cref="MatchView.ClearOrders"/>). Only pieces the player knows of are marked. A tint is part of how <see cref="DepositBatches"/> draws a piece, so many cost no more nodes.
+/// cursor, or on those that the building or road in hand would stand on. Another tint stays on whatever the player's Team is about to clear, as long as the Clear Order, the
+/// Construction site or the planned road stands (<see cref="GroundToClear"/>). Only pieces the player knows of are marked. A tint is part of how <see cref="DepositBatches"/> draws a piece, so many cost no more nodes.
 /// </summary>
 public sealed partial class ClearingOverlay : Node3D
 {
@@ -40,14 +40,14 @@ public sealed partial class ClearingOverlay : Node3D
     private readonly HashSet<EntityId> _marked = [];
     private readonly HashSet<EntityId> _ordered = [];
 
-    /// <summary>The standing pieces that were looked at for <see cref="_orders"/>: a piece never moves, so once is enough.</summary>
+    /// <summary>The standing pieces that were looked at for <see cref="_ground"/>: a piece never moves, so once is enough.</summary>
     private readonly HashSet<EntityId> _asked = [];
-    private ValueList<ClearOrderView> _orders = [];
+    private GroundToClear? _ground;
     private MatchView? _view;
     private ClearingPreview? _shown;
     private ClearArea? _framed;
 
-    /// <summary>The known pieces the Team was told to clear.</summary>
+    /// <summary>The known pieces the Team is about to clear, by an Order or for what it builds.</summary>
     public IReadOnlySet<EntityId> Ordered => _ordered;
 
     /// <summary>The pieces that are marked for what the player has in hand now.</summary>
@@ -61,7 +61,7 @@ public sealed partial class ClearingOverlay : Node3D
     public override void _ExitTree()
     {
         Mark(null);
-        MarkOrders([], []);
+        MarkOrders(null, []);
     }
 
     /// <summary>Draws what the player has in hand now, as the game does every frame.</summary>
@@ -70,7 +70,7 @@ public sealed partial class ClearingOverlay : Node3D
         if (_matchController?.LastView is MatchView view && !ReferenceEquals(view, _view))
         {
             _view = view;
-            MarkOrders(view.ClearOrders, view.Deposits);
+            MarkOrders(_matchController is { Definitions: MatchDefinitions definitions } ? GroundToClear.Of(view, definitions, _matchController.StartSettings()) : null, view.Deposits);
         }
 
         ClearDraft? draft = _playerInput?.ClearDraft;
@@ -99,12 +99,17 @@ public sealed partial class ClearingOverlay : Node3D
         }
     }
 
-    /// <summary>Marks what the Team is to clear. A new view costs a look at each Deposit the Team knows while there are Orders, and nothing while there are none.</summary>
-    private void MarkOrders(ValueList<ClearOrderView> orders, ValueList<DepositView> deposits)
+    /// <summary>Marks what the Team is to clear. While there is anything, a new view costs a look at each Deposit the Team knows, and more only when the ground is another.</summary>
+    private void MarkOrders(GroundToClear? ground, ValueList<DepositView> deposits)
     {
-        if (!_orders.Equals(orders))
+        if (ground is { IsEmpty: true })
         {
-            _orders = orders;
+            ground = null;
+        }
+
+        if (!ReferenceEquals(ground, _ground) && ground?.IsSameAs(_ground) != true)
+        {
+            _ground = ground;
             _asked.Clear();
             HashSet<EntityId> meant = [.. deposits.Where(IsOrdered).Select(piece => piece.Id)];
             foreach (EntityId gone in _ordered.Where(id => !meant.Contains(id)).ToArray())
@@ -114,7 +119,7 @@ public sealed partial class ClearingOverlay : Node3D
             }
         }
 
-        if (orders.Count == 0)
+        if (_ground == null)
         {
             return;
         }
@@ -141,7 +146,7 @@ public sealed partial class ClearingOverlay : Node3D
         }
     }
 
-    private bool IsOrdered(DepositView piece) => !piece.IsDepleted && _orders.Any(order => order.IsFor(piece));
+    private bool IsOrdered(DepositView piece) => !piece.IsDepleted && _ground?.Holds(piece) == true;
 
     private void ShowMark(EntityId id)
     {

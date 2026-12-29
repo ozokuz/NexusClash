@@ -172,6 +172,7 @@ public sealed class ClearInputTests
         AssertThat(_refusals).ContainsExactly("Nothing known to clear there");
     }
 
+    /// <summary>What it says before it is placed stays marked from then on, until the site is cancelled.</summary>
     [TestCase]
     public void ABuildingInAWoodSaysWhatItsWorkersClearFirst()
     {
@@ -192,9 +193,23 @@ public sealed class ClearInputTests
         AssertThat(placement.ClearingHint).StartsWith($"Clears {placement.Clearing.Pieces.Count} tree");
         _overlay.Draw();
         AssertThat(_overlay.Marked.Count).IsEqual(placement.Clearing.Pieces.Count);
+        EntityId[] inTheWay = [.. placement.Clearing.Pieces.Select(piece => piece.Id).Order()];
+        Simulation.Buildings.BuildPlacement place = placement.LastValidation.Placement;
         placement.CancelPlacement();
         _overlay.Draw();
         AssertThat(_overlay.Marked.Count).IsEqual(0);
+
+        _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        _match.Submit(MatchOrder.PlaceBuilding(SideId.Cyan, BuildingIds.MunitionsFactory, place));
+        _match.RunTicks(2);
+        _overlay.Draw();
+        AssertThat(_overlay.Ordered.Order().ToArray()).IsEqual(inTheWay);
+        EntityId site = View.Buildings.Single(building => building.Definition == BuildingIds.MunitionsFactory && building.Side == SideId.Cyan).Id;
+        _match.Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, SideId.Cyan, site));
+        _match.RunTicks(3);
+        _overlay.Draw();
+        AssertThat(_overlay.Ordered.Count).IsEqual(0);
+        AssertThat(_refusals).IsEmpty();
     }
 
     private DepositView NearestKnownPiece() => View.Deposits.Where(deposit => deposit is { Fill: not null, IsVisible: true }).MinBy(DistanceFromHq)!;

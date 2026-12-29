@@ -101,7 +101,7 @@ public sealed class ClearingGroundTests
         Assert.Equal(meant, wood.Where(id => match.GetDeposit(id).IsDepleted));
     }
 
-    /// <summary>What is ordered shows to the whole Team and nobody else, whichever Workers do it, until the last of them is done with it or told something else.</summary>
+    /// <summary>What is ordered shows to the whole Team and nobody else, whichever Workers do it, until the last of them is done with it or told something else. The same goes for the ground of a site, until that is cancelled.</summary>
     [Fact]
     public void TheTeamSeesWhatIsToBeClearedUntilTheOrderEnds()
     {
@@ -128,11 +128,16 @@ public sealed class ClearingGroundTests
         Assert.True(TestOrders.Move(match, workers, new Vector3(-6f, 0f, -10f)).Succeeded);
         Assert.Empty(Marked(SideId.Cyan));
 
-        EntityId[] Marked(SideId side)
-        {
-            MatchView view = AtGuest(match, side);
-            return [.. view.Deposits.Where(piece => !piece.IsDepleted && view.ClearOrders.Any(order => order.IsFor(piece))).Select(piece => piece.Id)];
-        }
+        Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.OreStation, new Vector3(1f, 0f, 1f)).Succeeded);
+        Assert.Equal([second], Marked(SideId.Cyan));
+        Assert.Equal([second], Marked(ally));
+        Assert.Empty(Marked(enemy));
+        Assert.Null(GroundToClear.Of(Observer.Observe(match, Viewer.Spectator), match.Definitions, match.Settings));
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, match.Buildings[^1].Id).Succeeded);
+        TestMatches.RunTicks(match, 2);
+        Assert.Empty(Marked(SideId.Cyan));
+
+        EntityId[] Marked(SideId side) => MarkedFor(match, side);
     }
 
     /// <summary>It keeps its first load, and one whose hands are full of something else keeps that.</summary>
@@ -364,6 +369,7 @@ public sealed class ClearingGroundTests
         Vector3 end = at + new Vector3(9f, 0f, 0f);
         Assert.True(TestRoads.Place(match, RoadKind.Dirt, start, end, workers).Succeeded);
         Assert.NotEmpty(match.Roads!.PlansOf(SideId.Cyan));
+        Assert.Equal(3, MarkedFor(match, SideId.Cyan).Length);
         Assert.True(TestMatches.RunUntil(match, () => match.Roads.PlansOf(SideId.Cyan).Count == 0, 120f));
 
         for (float x = start.X; x <= end.X; x++)
@@ -372,6 +378,7 @@ public sealed class ClearingGroundTests
         }
 
         Assert.Equal(3, wood.Count(id => match.GetDeposit(id).IsDepleted));
+        Assert.Empty(MarkedFor(match, SideId.Cyan));
     }
 
     /// <summary>What Cyan is told of an Ore Station near <paramref name="at"/>, on the Host and at a Guest alike.</summary>
@@ -380,6 +387,14 @@ public sealed class ClearingGroundTests
         PlacementRejection answer = match.CheckPlacement(SideId.Cyan, TestMatches.OreStation, at).Rejection;
         Assert.Equal(answer, PlacementPreview.Check(AtGuest(match, SideId.Cyan), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, at).Rejection);
         return answer;
+    }
+
+    /// <summary>The standing pieces that show at a Guest on <paramref name="side"/> as about to be cleared.</summary>
+    private static EntityId[] MarkedFor(Match match, SideId side)
+    {
+        MatchView view = AtGuest(match, side);
+        GroundToClear ground = GroundToClear.Of(view, match.Definitions, match.Settings)!;
+        return [.. view.Deposits.Where(piece => !piece.IsDepleted && ground.Holds(piece)).Select(piece => piece.Id)];
     }
 
     /// <summary>The view of <paramref name="side"/> as a LAN Guest gets it.</summary>
