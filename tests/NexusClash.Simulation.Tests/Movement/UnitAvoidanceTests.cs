@@ -24,7 +24,7 @@ public sealed class UnitAvoidanceTests
     /// <summary>How far apart two Units' centres are when their bodies touch, less what rounding may cost.</summary>
     private const float BodiesTouch = (2f * Radius) - 0.001f;
 
-    private static UnitAvoidance NewAvoidance() => new(new AvoidanceTuning(4f, 1f, 0.2f, 0f, 1f, 10));
+    private static UnitAvoidance NewAvoidance() => new(new AvoidanceTuning(4f, 1f, 0.2f, 0f, 1f, 0.05f, 10));
 
     [Fact]
     public void TwoRunsOfACrossingCrowdEndBitForBitIdenticalWhateverTheOrderUnitsWereAdded()

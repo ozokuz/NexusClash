@@ -473,6 +473,7 @@ AvoidanceTimeHorizon = 1.0
 AvoidanceWallTimeHorizon = 0.2
 AvoidanceFootprintWallSlack = 0.0
 AvoidancePairClearanceShare = 1.0
+AvoidanceGoFirstOverlap = 0.05
 AvoidanceMaxNeighbours = 10
 StepAsideHeldUpShare = 0.5
 StepAsideContactMargin = 0.6

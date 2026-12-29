@@ -402,6 +402,7 @@ public sealed partial class Match
                 rules.AvoidanceWallTimeHorizon,
                 rules.AvoidanceFootprintWallSlack,
                 rules.AvoidancePairClearanceShare,
+                rules.AvoidanceGoFirstOverlap,
                 rules.AvoidanceMaxNeighbours));
         }
 

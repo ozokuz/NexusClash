@@ -83,6 +83,7 @@ internal static class TestMatches
             AvoidanceWallTimeHorizon = 0.2f,
             AvoidanceFootprintWallSlack = 0f,
             AvoidancePairClearanceShare = 1f,
+            AvoidanceGoFirstOverlap = 0.05f,
             AvoidanceMaxNeighbours = 10,
             StepAsideHeldUpShare = 0.5f,
             StepAsideContactMargin = 0.6f,

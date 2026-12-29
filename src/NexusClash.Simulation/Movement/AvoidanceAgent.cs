@@ -36,6 +36,13 @@ public sealed class AvoidanceAgent
     /// <summary>True for one that can't move at all: whoever meets it does all of the dodging.</summary>
     public bool IsRooted { get; set; }
 
+    /// <summary>How far the Unit still has to walk, in metres: <see cref="float.MaxValue"/> for one that stands or steps aside. Null for one that can't
+    /// make way as it likes, being pushed, pulled or rooted: it neither goes first nor lets others go first.</summary>
+    public float? PathLeft { get; set; }
+
+    /// <summary>True for a Unit that gets on so slowly that teammates with a longer way let it go first (<see cref="UnitAvoidance"/>).</summary>
+    public bool IsHeldUp { get; set; }
+
     /// <summary>The path-following velocity the Unit wants this tick.</summary>
     public Vector2 PreferredVelocity { get; set; }
 

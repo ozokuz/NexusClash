@@ -39,10 +39,13 @@ public sealed record MatchRulesRecord
     /// </summary>
     public float AvoidancePairClearanceShare { get; init; }
 
+    /// <summary>How far, in metres, a held-up Unit may press into a teammate that lets it go first (#308). At zero, rounding alone can hold up two that touch.</summary>
+    public float AvoidanceGoFirstOverlap { get; init; }
+
     /// <summary>How many of the nearest Units a Unit keeps clear of (RVO2's maxNeighbors).</summary>
     public int AvoidanceMaxNeighbours { get; init; }
 
-    /// <summary>A moving Unit slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Unit stepping aside gives up (#53).</summary>
+    /// <summary>A moving Unit slower than this share of its speed is held up: teammates with a longer way let it go first (#308), a standing one it presses into steps aside for it, and a Unit stepping aside gives up (#53).</summary>
     public float StepAsideHeldUpShare { get; init; }
 
     /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Unit that stands on its path.</summary>

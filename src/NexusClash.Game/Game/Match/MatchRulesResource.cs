@@ -44,8 +44,10 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float AvoidanceWallTimeHorizon { get; set; }
     [Export] public float AvoidanceFootprintWallSlack { get; set; }
     [Export] public float AvoidancePairClearanceShare { get; set; }
+    /// <summary>How far, in metres, a held-up Unit may press into a teammate that lets it go first (#308).</summary>
+    [Export] public float AvoidanceGoFirstOverlap { get; set; }
     [Export] public int AvoidanceMaxNeighbours { get; set; }
-    /// <summary>A moving Unit slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Unit stepping aside gives up (#53).</summary>
+    /// <summary>A moving Unit slower than this share of its speed is held up: teammates with a longer way let it go first (#308), a standing one it presses into steps aside for it, and a Unit stepping aside gives up (#53).</summary>
     [Export] public float StepAsideHeldUpShare { get; set; }
     /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Unit that stands on its path.</summary>
     [Export] public float StepAsideContactMargin { get; set; }
@@ -206,6 +208,7 @@ public sealed partial class MatchRulesResource : Resource
         AvoidanceWallTimeHorizon = AvoidanceWallTimeHorizon,
         AvoidanceFootprintWallSlack = AvoidanceFootprintWallSlack,
         AvoidancePairClearanceShare = AvoidancePairClearanceShare,
+        AvoidanceGoFirstOverlap = AvoidanceGoFirstOverlap,
         AvoidanceMaxNeighbours = AvoidanceMaxNeighbours,
         StepAsideHeldUpShare = StepAsideHeldUpShare,
         StepAsideContactMargin = StepAsideContactMargin,

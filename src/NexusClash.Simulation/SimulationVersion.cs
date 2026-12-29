@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 166;
+    public const int Current = 167;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -164,5 +164,6 @@ public static class SimulationVersion
         "164: the Forest World is covered by its forest in every mode: closed woods stand in the way until somebody fells them, hide what is behind them and take the place of its Wood Clusters; no wood makes the way to a Glade or a Map event far longer for one Side, and a Bot has the ground of its second HQ cleared where the forest leaves no room; sight through woods and rock is mutual between Units and buildings, whoever fires at a Side from behind them shows to it for as long as from a Cliff, and Clear orders can be for painted ground (#276)",
         "165: fields of rock cover the Mineral Planet in every mode: each is one mass without gaps, closed until somebody breaks it, that hides what is behind it and gives a little Ore in Short Combat and a little Stone in the longer modes, whose Clusters of these hold two Deposits each; a Bot looks at a Deposit from every side a fill leaves open before it has ground cleared there (#277)",
         "166: a building or a stake for which trees or rocks have to go is refused where nobody of its Side can get to any of them, as far as its Team knows (#263)",
+        "167: of teammates who are in each other's way, a Unit that is held up goes first before those who stand or have a longer way left, so that groups no longer jam at a gap one cell wide (#308)",
     ];
 }

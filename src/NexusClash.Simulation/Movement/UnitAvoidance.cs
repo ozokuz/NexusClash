@@ -11,7 +11,8 @@ namespace NexusClash.Simulation.Movement;
 /// ORCA with walls from footprints and the terrain (ADR 0015). Each tick the match adds every
 /// Unit, then <see cref="Resolve"/> computes every moving agent's new velocity from last tick's
 /// positions and velocities (a Jacobi step) before applying any of them; standing agents, with no
-/// preferred velocity, make way for moving ones of their own Team. It runs on one thread, orders agents by entity id, and takes neighbours and
+/// preferred velocity, make way for moving ones of their own Team. Of teammates in each other's way, one that is held up
+/// goes first before those who stand or have a longer way left: with nobody first, a crowd in front of a gap holds itself up like the stones of an arch (#308). It runs on one thread, orders agents by entity id, and takes neighbours and
 /// walls nearest first with ties broken by id and wall order, so the same inputs always give
 /// bit-identical velocities.
 /// </summary>
@@ -200,6 +201,12 @@ public sealed class UnitAvoidance
                 continue;
             }
 
+            if (GoesFirst(self, other) && !IsPressedInto(self, other))
+            {
+                // The other makes way, as far as it has room to.
+                continue;
+            }
+
             OrcaVector relativePosition = ToOrca(other.Position) - position;
             if (relativePosition.LengthSquared < TieEpsilon * TieEpsilon)
             {
@@ -306,11 +313,12 @@ public sealed class UnitAvoidance
     /// <summary>
     /// How much of a near miss or overlap <paramref name="self"/> takes on: its ORCA responsibility,
     /// split by Priority. A moving agent does less of it than a standing one it meets, so the
-    /// standing one makes way; but all of it when the standing one is an enemy, which does not.
+    /// standing one makes way; but all of it when the standing one is an enemy, which does not, or when
+    /// the other one goes first.
     /// </summary>
     private static float YieldShare(AvoidanceAgent self, AvoidanceAgent other)
     {
-        if (other.IsRooted || IsStandingEnemyOf(other, self))
+        if (other.IsRooted || IsStandingEnemyOf(other, self) || GoesFirst(other, self))
         {
             return 1f;
         }
@@ -322,6 +330,21 @@ public sealed class UnitAvoidance
     /// <summary>True when <paramref name="standing"/> stands still and <paramref name="moving"/> is a moving enemy: the standing one makes no way for it.</summary>
     private static bool IsStandingEnemyOf(AvoidanceAgent standing, AvoidanceAgent moving) =>
         !standing.IsMoving && moving.IsMoving && standing.Team != moving.Team;
+
+    /// <summary>
+    /// True when <paramref name="agent"/> is held up and has a shorter way left than its teammate
+    /// <paramref name="other"/>, who then does all of the avoidance. In a gap that lets out whoever is furthest through.
+    /// </summary>
+    private static bool GoesFirst(AvoidanceAgent agent, AvoidanceAgent other) =>
+        agent.IsHeldUp && agent.Team == other.Team && agent.PathLeft is float left && other.PathLeft is float othersLeft
+        && (left < othersLeft || (left == othersLeft && agent.Id.CompareTo(other.Id) < 0));
+
+    /// <summary>True when the two overlap by more than one that goes first may press into the other, which has no room to make way.</summary>
+    private bool IsPressedInto(AvoidanceAgent self, AvoidanceAgent other)
+    {
+        float apart = ((self.Radius + other.Radius) * _tuning.PairClearanceShare) - _tuning.GoFirstOverlap;
+        return SimMath.LengthSquared(FlatVectors.Subtract(other.Position, self.Position)) <= apart * apart;
+    }
 
     /// <summary>A fixed direction for two agents on the same spot, opposite for each of them.</summary>
     private static Vector2 TieBreakDirection(EntityId selfId, EntityId otherId)

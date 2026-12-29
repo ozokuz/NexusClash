@@ -22,23 +22,33 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
         OneFreeFace,
         FiveMetresPastGap,
         OneMetrePastGap,
+        OneMetrePastGapInRock,
     }
 
     /// <summary>
-    /// Each layout with its group size and how long it may take to rearm, from five start offsets: a
-    /// single offset misses the deadlocks. Measured with #53 (worst of the five): 6.0 s in the open,
-    /// 7.5 s at one free face, 11.0 s with the factory 5 m past the gap, 11.6 s (12 Units: 6.7 s) 1 m
-    /// past it. Before #53, 1 m past the gap left a Unit unarmed after 90 s from three of six offsets.
+    /// Each layout with its group size and how long it may take to rearm, from five start offsets and from
+    /// those where groups jammed before #308: a jam depends on the start to within centimetres. The worst of
+    /// all 81 starts from -4 to 0, 5 cm apart: 7.0 s in the open and at one free face, 9.3 s with the factory
+    /// 5 m past the gap, 8.7 s (12 Units: 7.1 s) 1 m past it, 7.7 s past the gap in rock. Before #308 up to
+    /// four of the 81 left a Unit unarmed after 60 s.
     /// </summary>
     public static TheoryData<Layout, int, float, float> Groups()
     {
         TheoryData<Layout, int, float, float> data = new();
-        (Layout, int, float)[] groups = [(Layout.Open, 20, 8f), (Layout.OneFreeFace, 24, 10f), (Layout.FiveMetresPastGap, 20, 14f), (Layout.OneMetrePastGap, 20, 15f), (Layout.OneMetrePastGap, 12, 9f)];
-        foreach ((Layout layout, int units, float seconds) in groups)
+        (Layout, int, float, int[])[] groups =
+        [
+            (Layout.Open, 20, 8f, [0, 20, 40, 60, 80]),
+            (Layout.OneFreeFace, 24, 10f, [0, 20, 40, 60, 80]),
+            (Layout.FiveMetresPastGap, 20, 11f, [0, 9, 20, 23, 40, 60, 80]),
+            (Layout.OneMetrePastGap, 20, 11f, [0, 20, 40, 49, 58, 60, 66, 78, 80]),
+            (Layout.OneMetrePastGap, 12, 9f, [0, 20, 40, 60, 80]),
+            (Layout.OneMetrePastGapInRock, 20, 11f, [24, 48]),
+        ];
+        foreach ((Layout layout, int units, float seconds, int[] starts) in groups)
         {
-            foreach (float startZ in (float[])[-4f, -3f, -2f, -1f, 0f])
+            foreach (int start in starts)
             {
-                data.Add(layout, units, startZ, seconds);
+                data.Add(layout, units, -4f + (start * 0.05f), seconds);
             }
         }
 
@@ -113,11 +123,17 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
     /// </summary>
     private static (Match Match, EntityId Factory, List<EntityId> Group) Stage(Layout layout, int units, float startZ)
     {
-        Match match = layout is Layout.FiveMetresPastGap or Layout.OneMetrePastGap ? GapLayouts.WithAOneCellGap() : TestMatches.OnFlatGround();
+        Match match = layout switch
+        {
+            Layout.FiveMetresPastGap or Layout.OneMetrePastGap => GapLayouts.WithAOneCellGap(),
+            Layout.OneMetrePastGapInRock => GapLayouts.WithAOneCellGapInRock(),
+            _ => TestMatches.OnFlatGround(),
+        };
         Vector3 at = layout switch
         {
             // The gap runs from x = -2 to 2 and z = 0 to 1; the factory's 3 m face looks back at it.
             Layout.FiveMetresPastGap => new Vector3(8.5f, 0f, 0.5f),
+            Layout.OneMetrePastGapInRock => new Vector3(3.5f, 0f, 0.5f),
             Layout.OneMetrePastGap => new Vector3(4.5f, 0f, 0.5f),
             _ => new Vector3(6.5f, 0f, 0.5f),
         };

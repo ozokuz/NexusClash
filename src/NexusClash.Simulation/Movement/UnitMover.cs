@@ -227,6 +227,8 @@ public sealed partial class UnitMover
         _agent.Team = match.TeamOf(match.WalksFor(_owner)).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
+        _agent.PathLeft = null;
+        _agent.IsHeldUp = false;
         _agent.IsRooted = _owner.Conditions.IsStunned || _owner.Hero is { IsStripping: true };
         Vector3 position = _owner.Position;
         _agent.Position = new Vector2(position.X, position.Z);
@@ -236,11 +238,19 @@ public sealed partial class UnitMover
             return _agent;
         }
 
-        if (!_navigationEnabled || !_isMoving || _agent.IsRooted)
+        if (!_navigationEnabled || _agent.IsRooted)
         {
             return _agent;
         }
 
+        // Whoever stands, or only steps aside, goes after everybody with somewhere to be.
+        _agent.PathLeft = float.MaxValue;
+        if (!_isMoving)
+        {
+            return _agent;
+        }
+
+        _agent.IsHeldUp = IsHeldUp(match);
         if (HasReachedDestination())
         {
             Stop(match);
@@ -277,7 +287,36 @@ public sealed partial class UnitMover
             ? FlatVectors.Scale(FlatVectors.Normalized(toNext), pace)
             : Vector2.Zero;
         _agent.IsMoving = true;
+        if (!_isSteppingAside)
+        {
+            _agent.PathLeft = LengthLeft();
+        }
+
         return _agent;
+    }
+
+    /// <summary>
+    /// True when the last step of the current move went slower than the rules' held-up share of the Unit's pace. A move not yet
+    /// stepped is not held up: its velocity is still the standstill it began from.
+    /// </summary>
+    internal bool IsHeldUp(Match match)
+    {
+        float heldUp = match.PaceOf(_owner) * match.Definitions.Rules.StepAsideHeldUpShare;
+        return HasStepped && SimMath.LengthSquared(_agent.Velocity) < heldUp * heldUp;
+    }
+
+    /// <summary>How far it is, across the ground, from where the Unit stands through its remaining waypoints to its destination.</summary>
+    private float LengthLeft()
+    {
+        Vector3 from = _owner.Position;
+        float length = 0f;
+        for (int i = _waypointIndex; i < _path.Length; i++)
+        {
+            length += FlatDistance(from, _path[i]);
+            from = _path[i];
+        }
+
+        return length + FlatDistance(from, _destination);
     }
 
     /// <summary>True for one at the end of a path that leads only as far as a shut gate. It looks for a way again when the navmesh changes, as it does when the gate opens.</summary>

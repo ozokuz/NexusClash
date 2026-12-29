@@ -20,6 +20,29 @@ internal static class GapLayouts
         return match;
     }
 
+    /// <summary>Flat ground with a wall of one row of rocks across it, 3 m thick, with a gap one cell wide from z = 0 to 1.</summary>
+    public static Match WithAOneCellGapInRock()
+    {
+        FillRecord rock = new()
+        {
+            Id = new DefinitionId("rock"),
+            Good = ShippedGoods.Ore,
+            FootprintCells = 3,
+            Light = new(30, 25),
+            Medium = new(45, 25),
+            Dense = new(60, 25),
+            UsualDensity = FillDensity.Dense,
+            SecondsToRemove = 20f,
+        };
+        Match match = TestMatches.OnFlatGround(definitions: TestMatches.Definitions().With(environments: [TestMatches.Forest with { Fills = [rock] }]));
+        foreach (float z in (float[])[-13.5f, -10.5f, -7.5f, -4.5f, -1.5f, 2.5f, 5.5f, 8.5f, 11.5f, 14.5f])
+        {
+            match.AddFill(rock.Id, new Vector3(-0.5f, 0f, z), FillDensity.Dense);
+        }
+
+        return match;
+    }
+
     /// <summary>
     /// Spawns Combat robots in a block four deep from <paramref name="front"/> (the block's front-left
     /// Unit; rows 1.2 m apart further along z, ranks 1.2 m apart back along -x).

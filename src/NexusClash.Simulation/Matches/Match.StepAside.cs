@@ -76,21 +76,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>
-    /// True when moving Unit <paramref name="unit"/> went slower than the rules' held-up share of
-    /// its speed on its move's last step. A move not yet stepped is not held up: its velocity is
-    /// still the standstill it began from.
-    /// </summary>
-    private bool IsHeldUp(UnitState unit)
-    {
-        if (!unit.Mover.HasStepped || !unit.CanWork)
-        {
-            return false;
-        }
-
-        float heldUp = PaceOf(unit) * Definitions.Rules.StepAsideHeldUpShare;
-        return SimMath.LengthSquared(unit.Mover.Velocity) < heldUp * heldUp;
-    }
+    /// <summary>True when <paramref name="unit"/> is held up on its way (<see cref="UnitMover.IsHeldUp"/>) and could walk faster.</summary>
+    private bool IsHeldUp(UnitState unit) => unit.CanWork && unit.Mover.IsHeldUp(this);
 
     /// <summary>True for a standing Unit that may step aside: it is not moving and has nothing to do (<see cref="HasNothingToDo"/>).</summary>
     private bool CanStepAside(UnitState unit) => unit.IsAlive && !unit.Mover.IsMoving && HasNothingToDo(unit);
