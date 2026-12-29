@@ -416,25 +416,9 @@ public static class PlacementPreview
     /// <summary>As the match answers: somebody of <paramref name="side"/> can get to a site on <paramref name="ground"/>, where known pieces have to go for it.</summary>
     private static PlacementRejection CheckWay(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, NavFootprint ground, SiteWays ways)
     {
-        float padding = definitions.Rules.PlacementDepositClearancePadding;
-        List<NavFootprint> inTheWay = [];
-        foreach (DepositView deposit in view.Deposits)
-        {
-            if (deposit.Fill != null && !deposit.IsDepleted && Match.IsInWayOf(ground, deposit.Position, deposit.Footprint, padding))
-            {
-                inTheWay.Add(new NavFootprint(deposit.Position, deposit.Footprint));
-            }
-        }
-
-        if (inTheWay.Count == 0)
-        {
-            return PlacementRejection.None;
-        }
-
         ways.Look(view, definitions, settings, side);
         return ways.LeadTo(
             ground,
-            inTheWay,
             view.Buildings.Where(building => building.Side == side && building.IsUnderConstruction == false && definitions.GetBuilding(building.Definition).IsHq).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
             view.Units.Where(unit => unit.Side == side && definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Position))
             ? PlacementRejection.None

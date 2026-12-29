@@ -17,23 +17,12 @@ public sealed partial class Match
     private MapTerrain? _flatGround;
 
     /// <summary><see cref="PlacementRejection.NoWayThere"/> when pieces that <paramref name="side"/> knows of have to go for a site on <paramref name="ground"/> and it knows no way to any of it.</summary>
-    private PlacementRejection CheckWay(SideId side, NavFootprint ground)
-    {
-        float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        NavFootprint[] inTheWay =
-        [
-            .. _deposits.Touching(ground.Center, (ground.Size.X * 0.5f) + padding, (ground.Size.Y * 0.5f) + padding)
-                .Where(piece => RemembersPiece(side, piece) && IsInWayOf(ground, piece.Position, piece.Footprint, padding))
-                .Select(piece => new NavFootprint(piece.Position, piece.Footprint)),
-        ];
-        return inTheWay.Length == 0 || SiteWaysOf(side).LeadTo(
-            ground,
-            inTheWay,
-            _buildings.Where(building => building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && IsHq(building)).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
-            _units.Where(unit => unit.Side == side && unit.IsAlive && Definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Position))
-            ? PlacementRejection.None
-            : PlacementRejection.NoWayThere;
-    }
+    private PlacementRejection CheckWay(SideId side, NavFootprint ground) => SiteWaysOf(side).LeadTo(
+        ground,
+        _buildings.Where(building => building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && IsHq(building)).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
+        _units.Where(unit => unit.Side == side && unit.IsAlive && Definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Position))
+        ? PlacementRejection.None
+        : PlacementRejection.NoWayThere;
 
     private SiteWays SiteWaysOf(SideId side)
     {

@@ -16,6 +16,9 @@ internal sealed class KnownGround(MapTerrain terrain)
     /// <summary>On each cell the number of the piece that covers it, counted from 1; 0 for open ground, and <see cref="Built"/> under a building.</summary>
     private readonly int[] _cover = new int[terrain.CellCount];
     private readonly List<NavFootprint> _pieces = [];
+
+    /// <summary>The numbers of the pieces that lie under another on a cell: pieces of a fill may overlap.</summary>
+    private readonly Dictionary<int, List<int>> _under = [];
     private bool[]? _open;
     private int[]? _islands;
 
@@ -25,6 +28,7 @@ internal sealed class KnownGround(MapTerrain terrain)
         (_open, _islands) = (null, null);
         Array.Clear(_cover);
         _pieces.Clear();
+        _under.Clear();
         foreach (NavFootprint piece in pieces)
         {
             _pieces.Add(piece);
@@ -99,15 +103,40 @@ internal sealed class KnownGround(MapTerrain terrain)
     public Vector3 PointAt(int corner) =>
         new(terrain.Origin.X + (corner % (terrain.CellsX + 1) * MapTerrain.CellSize), 0f, terrain.Origin.Y + (corner / (terrain.CellsX + 1) * MapTerrain.CellSize));
 
-    /// <summary>The numbers, from 1 on, of the pieces of open ground within <paramref name="reach"/> of what stands on <paramref name="place"/>: whoever stands on one can walk all over it, and to no other.</summary>
-    public IEnumerable<int> IslandsBeside(NavFootprint place, float reach)
+    /// <summary>Adds to <paramref name="found"/> the numbers of the pieces on <paramref name="ground"/> or nearer to it than <paramref name="padding"/>, each once.</summary>
+    public void FindPieces(NavFootprint ground, float padding, List<int> found)
     {
-        _islands ??= FindIslands(OpenCorners);
+        terrain.CellRange(ground.Center, (ground.Size.X * 0.5f) + padding, (ground.Size.Y * 0.5f) + padding, out int minX, out int maxX, out int minZ, out int maxZ);
+        for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(terrain.CellsZ - 1, maxZ); z++)
+        {
+            for (int x = SimMath.Max(0, minX); x <= SimMath.Min(terrain.CellsX - 1, maxX); x++)
+            {
+                int cell = terrain.Index(x, z);
+                if (PieceOn(cell) is int piece && !found.Contains(piece))
+                {
+                    found.Add(piece);
+                }
+
+                if (_under.TryGetValue(cell, out List<int>? under))
+                {
+                    found.AddRange(under.FindAll(below => !found.Contains(below)));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Adds to <paramref name="found"/> the numbers of the islands of open ground within <paramref name="reach"/> of what stands on <paramref name="place"/>, each once: whoever stands
+    /// on one can walk all over it, and to no other.
+    /// </summary>
+    public void FindIslands(NavFootprint place, float reach, List<int> found)
+    {
+        _islands ??= Islands(OpenCorners);
         foreach (int corner in GroundDistanceField.CornersNear(terrain, place.Center, place.Size, reach))
         {
-            if (_islands[corner] is > 0 and int island)
+            if (_islands[corner] is > 0 and int island && !found.Contains(island))
             {
-                yield return island;
+                found.Add(island);
             }
         }
     }
@@ -132,7 +161,7 @@ internal sealed class KnownGround(MapTerrain terrain)
     }
 
     /// <summary>A diagonal step needs both straight ones beside it, so straight steps alone find all that is joined.</summary>
-    private int[] FindIslands(bool[] open)
+    private int[] Islands(bool[] open)
     {
         int[] islands = new int[open.Length];
         int cornersX = terrain.CellsX + 1;
@@ -177,7 +206,18 @@ internal sealed class KnownGround(MapTerrain terrain)
         {
             for (int x = SimMath.Max(0, minX); x <= SimMath.Min(terrain.CellsX - 1, maxX); x++)
             {
-                _cover[terrain.Index(x, z)] = number;
+                int cell = terrain.Index(x, z);
+                if (PieceOn(cell) is int below)
+                {
+                    if (!_under.TryGetValue(cell, out List<int>? under))
+                    {
+                        _under.Add(cell, under = []);
+                    }
+
+                    under.Add(below);
+                }
+
+                _cover[cell] = number;
             }
         }
     }

@@ -24,6 +24,10 @@ public sealed class SiteWays
 
     private readonly List<NavFootprint> _pieces = [];
     private readonly List<OwnBuilding> _buildings = [];
+    private readonly List<int> _inTheWay = [];
+    private readonly List<int> _beside = [];
+    private readonly List<int> _from = [];
+    private float _padding;
     private MapTerrain? _terrain;
     private KnownGround? _ground;
     private (MatchView View, SideId Side)? _seen;
@@ -38,6 +42,7 @@ public sealed class SiteWays
     /// <param name="padding">How far a site keeps from a piece (<see cref="MatchRulesRecord.PlacementDepositClearancePadding"/>).</param>
     internal void Look(MapTerrain terrain, IEnumerable<NavFootprint>? pieces, IEnumerable<OwnBuilding> buildings, float padding)
     {
+        _padding = padding;
         bool isSame = Take(_buildings, buildings) & (pieces == null || Take(_pieces, pieces)) & ReferenceEquals(terrain, _terrain);
         if (isSame && _ground != null)
         {
@@ -82,15 +87,34 @@ public sealed class SiteWays
     }
 
     /// <summary>
-    /// True when somebody can walk to <paramref name="site"/> or to one of the pieces <paramref name="inTheWay"/> of it, from one of the <paramref name="hqs"/> of its Side or from
-    /// where one of its Units that can build stands now: those on the far side of a wood count too.
+    /// True when somebody can walk to <paramref name="site"/> or to one of the pieces that have to go for it, from one of the <paramref name="hqs"/> of its Side or from
+    /// where one of its Units that can build stands now: those on the far side of a wood count too. True as well where no piece has to go: Units find or lose that way themselves.
     /// </summary>
-    internal bool LeadTo(NavFootprint site, IEnumerable<NavFootprint> inTheWay, IEnumerable<NavFootprint> hqs, IEnumerable<Vector3> builders)
+    internal bool LeadTo(NavFootprint site, IEnumerable<NavFootprint> hqs, IEnumerable<Vector3> builders)
     {
-        HashSet<int> beside = [.. inTheWay.Prepend(site).SelectMany(ground => _ground!.IslandsBeside(ground, BesidePiece))];
-        return beside.Count > 0
-            && (hqs.Any(hq => _ground!.IslandsBeside(hq, BuildGrid.CellSize).Any(beside.Contains))
-                || builders.Any(builder => _ground!.IslandsBeside(new NavFootprint(builder, Vector2.Zero), BesideUnit).Any(beside.Contains)));
+        _inTheWay.Clear();
+        _ground!.FindPieces(site, _padding, _inTheWay);
+        if (_inTheWay.Count == 0)
+        {
+            return true;
+        }
+
+        _beside.Clear();
+        _ground.FindIslands(site, BesidePiece, _beside);
+        foreach (int piece in _inTheWay)
+        {
+            _ground.FindIslands(_pieces[piece], BesidePiece, _beside);
+        }
+
+        return _beside.Count > 0
+            && (hqs.Any(hq => IsBeside(hq, BuildGrid.CellSize)) || builders.Any(builder => IsBeside(new NavFootprint(builder, Vector2.Zero), BesideUnit)));
+    }
+
+    private bool IsBeside(NavFootprint start, float reach)
+    {
+        _from.Clear();
+        _ground!.FindIslands(start, reach, _from);
+        return _from.Exists(_beside.Contains);
     }
 
     /// <summary>The ground of a match without a Map.</summary>
