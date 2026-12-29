@@ -275,28 +275,34 @@ public sealed class GroundDistanceField
     /// <param name="isReached">Only those a way leads to.</param>
     private IEnumerable<int> CornersNear(Vector3 center, Vector2 footprint, float reach, bool isReached)
     {
-        Vector2 origin = _terrain.Origin;
+        foreach (int corner in CornersNear(_terrain, center, footprint, reach))
+        {
+            if (!isReached || _cost[corner] != Unreachable)
+            {
+                yield return corner;
+            }
+        }
+    }
+
+    /// <summary>The cell corners within <paramref name="reach"/> of the edge of a <paramref name="footprint"/> centred on <paramref name="center"/>, those on it too.</summary>
+    internal static IEnumerable<int> CornersNear(MapTerrain terrain, Vector3 center, Vector2 footprint, float reach)
+    {
+        Vector2 origin = terrain.Origin;
         Vector2 half = footprint * 0.5f;
         float range = SimMath.Max(half.X, half.Y) + reach;
         int minX = SimMath.Max(0, (int)SimMath.Floor((center.X - range - origin.X) / MapTerrain.CellSize));
-        int maxX = SimMath.Min(_terrain.CellsX, (int)SimMath.Ceiling((center.X + range - origin.X) / MapTerrain.CellSize));
+        int maxX = SimMath.Min(terrain.CellsX, (int)SimMath.Ceiling((center.X + range - origin.X) / MapTerrain.CellSize));
         int minZ = SimMath.Max(0, (int)SimMath.Floor((center.Z - range - origin.Y) / MapTerrain.CellSize));
-        int maxZ = SimMath.Min(_terrain.CellsZ, (int)SimMath.Ceiling((center.Z + range - origin.Y) / MapTerrain.CellSize));
+        int maxZ = SimMath.Min(terrain.CellsZ, (int)SimMath.Ceiling((center.Z + range - origin.Y) / MapTerrain.CellSize));
         for (int z = minZ; z <= maxZ; z++)
         {
             for (int x = minX; x <= maxX; x++)
             {
-                int corner = z * _cornersX + x;
-                if (isReached && _cost[corner] == Unreachable)
-                {
-                    continue;
-                }
-
                 float gapX = SimMath.Max(0f, SimMath.Abs(origin.X + x * MapTerrain.CellSize - center.X) - half.X);
                 float gapZ = SimMath.Max(0f, SimMath.Abs(origin.Y + z * MapTerrain.CellSize - center.Z) - half.Y);
                 if (gapX * gapX + gapZ * gapZ <= reach * reach)
                 {
-                    yield return corner;
+                    yield return (z * (terrain.CellsX + 1)) + x;
                 }
             }
         }

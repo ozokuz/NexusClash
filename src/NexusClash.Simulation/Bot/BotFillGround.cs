@@ -1,10 +1,11 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -22,8 +23,8 @@ internal sealed class BotFillGround
     private readonly BuildingState _hq;
     private readonly MapTerrain _terrain;
 
-    /// <summary>On each cell the number of the piece in <see cref="_standing"/> that covers it, counted from 1; 0 for open ground, and <see cref="Built"/> under a building.</summary>
-    private readonly int[] _cover;
+    /// <summary>Its pieces are those in <see cref="_standing"/>, in that order.</summary>
+    private readonly KnownGround _ground;
     private readonly List<DepositState> _standing = [];
     private readonly List<BuildingState> _built = [];
     private readonly HashSet<EntityId> _reachable = [];
@@ -34,37 +35,23 @@ internal sealed class BotFillGround
     private long _lookedAt = long.MinValue;
     private int? _seen;
 
-    private const int Built = -1;
-
     public BotFillGround(Match match, BuildingState hq, MapTerrain terrain)
     {
         _match = match;
         _hq = hq;
         _terrain = terrain;
-        _cover = new int[terrain.CellCount];
+        _ground = new KnownGround(terrain);
     }
 
     /// <summary>Another object whenever something has changed since, and for each HQ and each match one of its own.</summary>
     public object Version { get; private set; } = new();
 
     /// <summary>The ways that are open.</summary>
-    public GroundDistanceField Open => _open ??= GroundDistanceField.Around(_terrain, Ground(_hq.Position, _hq.Footprint), ClearCorners(tolls: null, out _));
+    public GroundDistanceField Open => _open ??= _ground.OpenFrom(new NavFootprint(_hq.Position, _hq.Footprint));
 
     /// <summary>The same where Workers cut their way: each metre of pieces costs as much as they could walk while they clear it.</summary>
-    private GroundDistanceField Cut
-    {
-        get
-        {
-            if (_cut == null)
-            {
-                int[] tolls = new int[(_terrain.CellsX + 1) * (_terrain.CellsZ + 1)];
-                bool[] clear = ClearCorners(tolls, out int largest);
-                _cut = GroundDistanceField.Around(_terrain, Ground(_hq.Position, _hq.Footprint), clear, tolls, largest);
-            }
-
-            return _cut;
-        }
-    }
+    private GroundDistanceField Cut => _cut ??= _ground.CutFrom(
+        new NavFootprint(_hq.Position, _hq.Footprint), number => _standing[number].Fill!.SecondsToRemove, _match.Definitions.BotTuning.ClearingMetersPerSecond);
 
     /// <summary>The pieces its Side knows to stand, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Standing => _standing;
@@ -123,16 +110,7 @@ internal sealed class BotFillGround
         _seen = now;
         Version = new object();
         (_open, _cut, _hasInReach) = (null, null, false);
-        Array.Clear(_cover);
-        for (int i = 0; i < _standing.Count; i++)
-        {
-            Lay(_standing[i].Position, _standing[i].Footprint, i + 1);
-        }
-
-        foreach (BuildingState building in _built)
-        {
-            Lay(building.Position, building.Footprint, Built);
-        }
+        _ground.Lay(_standing.Select(piece => new NavFootprint(piece.Position, piece.Footprint)), _built.Select(building => new NavFootprint(building.Position, building.Footprint)));
     }
 
     /// <summary>
@@ -140,31 +118,20 @@ internal sealed class BotFillGround
     /// </summary>
     public WayToCut? WayTo(Vector3 center, Vector2 footprint, float reach)
     {
-        List<DepositState> pieces = [];
-        float seconds = 0f;
         List<int> way = Cut.WayTo(center, footprint, reach);
-        foreach (int corner in way)
+        if (way.Count == 0)
         {
-            DepositState? closing = null;
-            bool isKnown = false;
-            (int a, int b, int c, int d) = Round(corner);
-            foreach (int number in (ReadOnlySpan<int>)[a, b, c, d])
-            {
-                if (number > 0)
-                {
-                    closing ??= _standing[number - 1];
-                    isKnown |= pieces.Contains(_standing[number - 1]);
-                }
-            }
-
-            if (closing != null && !isKnown && !IsOpen(a != 0, b != 0, c != 0, d != 0))
-            {
-                pieces.Add(closing);
-                seconds += closing.Fill!.SecondsToRemove;
-            }
+            return null;
         }
 
-        return way.Count == 0 ? null : new WayToCut(Cut.ApproachMeters(center, footprint, reach), seconds, pieces);
+        List<DepositState> pieces = _ground.PiecesOn(way).ConvertAll(number => _standing[number]);
+        float seconds = 0f;
+        foreach (DepositState piece in pieces)
+        {
+            seconds += piece.Fill!.SecondsToRemove;
+        }
+
+        return new WayToCut(Cut.ApproachMeters(center, footprint, reach), seconds, pieces);
     }
 
     /// <summary>
@@ -175,7 +142,7 @@ internal sealed class BotFillGround
         Vector3? last = null;
         foreach (int corner in Open.WayTo(target, footprint, reach))
         {
-            Vector3 point = PointAt(corner);
+            Vector3 point = _ground.PointAt(corner);
             if (_match.Fog.CellAt(_hq.Side, point) == VisibilityState.Unexplored)
             {
                 return last;
@@ -197,22 +164,20 @@ internal sealed class BotFillGround
         {
             for (int x = minX; x <= maxX; x++)
             {
-                if (!_terrain.IsWalkable(x, z) || _cover[_terrain.Index(x, z)] == Built)
+                if (!_terrain.IsWalkable(x, z) || _ground.IsBuilt(_terrain.Index(x, z)))
                 {
                     return false;
                 }
 
-                if (_cover[_terrain.Index(x, z)] is > 0 and int number && !found.Contains(_standing[number - 1]))
+                if (_ground.PieceOn(_terrain.Index(x, z)) is int number && !found.Contains(_standing[number]))
                 {
-                    found.Add(_standing[number - 1]);
+                    found.Add(_standing[number]);
                 }
             }
         }
 
         return true;
     }
-
-    private static GroundRect Ground(Vector3 center, Vector2 footprint) => GroundRect.Around(center, footprint);
 
     private void FindInReach()
     {
@@ -235,69 +200,6 @@ internal sealed class BotFillGround
         }
 
         _inReach.Sort(static (a, b) => a.Meters != b.Meters ? a.Meters.CompareTo(b.Meters) : a.Piece.Id.CompareTo(b.Piece.Id));
-    }
-
-    private void Lay(Vector3 center, Vector2 footprint, int number)
-    {
-        const float Slack = 0.05f;
-        _terrain.CellRange(center, (footprint.X * 0.5f) - Slack, (footprint.Y * 0.5f) - Slack, out int minX, out int maxX, out int minZ, out int maxZ);
-        for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(_terrain.CellsZ - 1, maxZ); z++)
-        {
-            for (int x = SimMath.Max(0, minX); x <= SimMath.Min(_terrain.CellsX - 1, maxX); x++)
-            {
-                _cover[_terrain.Index(x, z)] = number;
-            }
-        }
-    }
-
-    /// <summary>What covers the four cells round a corner that isn't at the edge of the grid.</summary>
-    private (int A, int B, int C, int D) Round(int corner)
-    {
-        int cell = corner - (corner / (_terrain.CellsX + 1));
-        return (_cover[cell - _terrain.CellsX - 1], _cover[cell - _terrain.CellsX], _cover[cell - 1], _cover[cell]);
-    }
-
-    /// <summary>
-    /// Whether anybody can stand on a corner, by which of the four cells round it are covered: beside a piece and past the end of one, and in a gap of one metre, but
-    /// neither on the seam of two pieces nor where two touch with their corners.
-    /// </summary>
-    private static bool IsOpen(bool a, bool b, bool c, bool d) => (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0) + (d ? 1 : 0) is var covered && (covered < 2 || (covered == 2 && a != d));
-
-    private Vector3 PointAt(int corner) =>
-        new(_terrain.Origin.X + (corner % (_terrain.CellsX + 1) * MapTerrain.CellSize), 0f, _terrain.Origin.Y + (corner / (_terrain.CellsX + 1) * MapTerrain.CellSize));
-
-    /// <summary>Which corners a Unit can stand on. With <paramref name="tolls"/> also those on pieces, and what it costs to clear them for that.</summary>
-    private bool[] ClearCorners(int[]? tolls, out int largest)
-    {
-        largest = 0;
-        float metersPerSecond = _match.Definitions.BotTuning.ClearingMetersPerSecond;
-        bool[] clear = GroundDistanceField.ClearCorners(_terrain, null);
-        int cellsX = _terrain.CellsX;
-        for (int z = 1; z < _terrain.CellsZ; z++)
-        {
-            for (int x = 1; x < cellsX; x++)
-            {
-                int corner = (z * (cellsX + 1)) + x;
-                (int a, int b, int c, int d) = Round(corner);
-                if (!clear[corner] || IsOpen(a != 0, b != 0, c != 0, d != 0))
-                {
-                    continue;
-                }
-
-                int number = SimMath.Max(SimMath.Max(a, b), SimMath.Max(c, d));
-                if (tolls == null || number <= 0 || !IsOpen(a == Built, b == Built, c == Built, d == Built))
-                {
-                    clear[corner] = false;
-                    continue;
-                }
-
-                DepositState piece = _standing[number - 1];
-                tolls[corner] = (int)SimMath.Ceiling(piece.Fill!.SecondsToRemove * metersPerSecond * GroundDistanceField.StraightCost / piece.Footprint.X);
-                largest = SimMath.Max(largest, tolls[corner]);
-            }
-        }
-
-        return clear;
     }
 }
 
