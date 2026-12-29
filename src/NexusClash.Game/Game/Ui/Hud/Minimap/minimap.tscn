@@ -29,3 +29,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("2")
 _terrainImage = NodePath("../Terrain")
+
+[node name="Rim" type="Panel" parent="Content" index="2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"MapRim"

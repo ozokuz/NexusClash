@@ -1,0 +1,11 @@
+[gd_resource type="StyleBox" script_class="UiFrame" format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiFrame.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Surface = "card_ring"
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0

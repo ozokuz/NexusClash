@@ -162,6 +162,7 @@ public sealed class MatchInSightTests
     private static bool IsSeen(StyleBox style) => style switch
     {
         StyleBoxEmpty => false,
+        UiFrame frame => frame.IsSeen,
         StyleBoxFlat flat => (flat.DrawCenter && flat.BgColor.A > 0.01f) || (flat.BorderColor.A > 0.01f && flat.GetBorderWidthMin() + flat.BorderWidthLeft + flat.BorderWidthTop > 0),
         _ => true,
     };

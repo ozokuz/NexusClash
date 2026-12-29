@@ -1,6 +1,6 @@
 # The look of the UI
 
-Status: agreed with the user on 2026-12-29, not built yet.
+Status: agreed with the user on 2026-12-29. Brass is in the UI kit (#314); the rest follows in #315 to #317.
 
 The UI comes in three looks that the player picks from in Settings: **Glass**, **Slate** and **Brass**. New players start with **Brass**. All three share the same layout, sizes, lettering and icons, so only colours, frames and textures change.
 
@@ -83,5 +83,6 @@ Both are made for this project and can be tiled or redrawn at a higher size.
 - `theme.tres`, its StyleBoxes and the names in `UiStyles` already carry nearly all of the styling, so each look can be a theme with the same type variations. Switching should work without a restart.
 - Some UI code sets colours itself, for example in `ShelfBar`, `RivalRow`, `ShareBox`, `TechnologyCard`, `GladeBar`, `UiDot` and the Minimap. Those that aren't Side colours need to follow the look.
 - The blur in Glass needs a shader that reads the screen. Measure what it costs on the crowded economy screen.
-- The mockups don't show hover, pressed, disabled or keyboard focus. Each look needs them, and focus must be easy to see.
+- The mockups don't show hover, pressed, disabled or keyboard focus. In the kit a surface is lighter under the mouse, darker with its light and dark edges swapped while pressed, and faded into the panel when disabled. A look sets how much, or gives a surface a paint of its own for a state. Keyboard focus is a near-white outline of 2 with a dark line inside it, so it never looks like "selected", which is the accent.
+- `theme.tres` holds what the looks share. A look is one `UiLook` in `src/NexusClash.Game/Game/Ui/Kit/Looks/`: its named colours, its textures and how it draws each surface. `uv run tools/capture_parity.py --shots=ui_states --size=1920x1080 --ui-scale=1.5` shows every control in each state.
 - Check every new screen in all three looks.

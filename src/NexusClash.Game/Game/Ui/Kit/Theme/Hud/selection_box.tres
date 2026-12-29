@@ -1,17 +1,11 @@
-[gd_resource type="StyleBoxFlat" format=3]
+[gd_resource type="StyleBox" script_class="UiFrame" format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiFrame.cs" id="1"]
 
 [resource]
+script = ExtResource("1")
+Surface = "selection_box"
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.36, 0.86, 0.79, 0.16)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.35686275, 0.8627451, 0.7921569, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2

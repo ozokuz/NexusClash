@@ -1,29 +1,74 @@
+using System;
+using System.Globalization;
 using Godot;
 
 namespace NexusClash.Ui.Kit;
 
 /// <summary>
-/// Read access to the authored UI Theme (Game/Ui/Kit/theme.tres, the project default theme).
-/// Colours that code needs as values, such as icon tints or tests, live in the theme's
-/// <c>Palette</c> type; nothing here defines a colour, font or StyleBox.
+/// The Theme of the UI (Game/Ui/Kit/theme.tres, the project default theme) in the look it has now. The file holds what every look shares, and two tables in its
+/// metadata, "colours" and "icons", that say which colour or icon of a <see cref="UiLook"/> each item of the Theme has; <see cref="Show"/> fills those in.
+/// Colours that code needs as values, such as icon tints, are in the theme's <c>Palette</c> type; nothing here defines a colour, font or StyleBox.
 /// </summary>
 public static class UiTheme
 {
     public const string ResourcePath = "res://Game/Ui/Kit/theme.tres";
     public const string PaletteType = "Palette";
+    private const string ColourTable = "colours";
+    private const string IconTable = "icons";
 
     private static Theme? _resource;
 
     /// <summary>The project theme, or the kit theme file when no project theme is loaded.</summary>
     public static Theme Resource => _resource ??= ThemeDB.GetProjectTheme() ?? GD.Load<Theme>(ResourcePath);
 
-    /// <summary>A named colour from the theme's Palette type, for example "amber".</summary>
+    /// <summary>A named colour from the theme's Palette type, for example "attention".</summary>
     public static Color Palette(string name) => Resource.GetColor(name, PaletteType);
 
-    public static Color TextLight => Palette("text_light");
+    public static Color TextLight => Palette("text");
     public static Color TextMuted => Palette("text_muted");
-    public static Color Amber => Palette("amber");
-    public static Color Red => Palette("red");
-    public static Color AccentTeal => Palette("accent_teal");
-    public static Color PrimaryButtonBg => Palette("primary_button_bg");
+    /// <summary>What runs out, wants attention or has a star.</summary>
+    public static Color Attention => Palette("attention");
+    /// <summary>What the Side can't pay, what falls and what went wrong.</summary>
+    public static Color Alarm => Palette("alarm");
+    /// <summary>What goes well or rises.</summary>
+    public static Color Good => Palette("good");
+    /// <summary>Text and marks on a selected row of a table.</summary>
+    public static Color OnRow => Palette("on_row");
+
+    /// <summary>Gives the whole UI the colours, icons and surfaces of <paramref name="look"/>.</summary>
+    public static void Show(UiLook look)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        UiLook.Shown = look;
+        Theme theme = Resource;
+        // Every item would tell every Control; once at the end is enough.
+        theme.SetBlockSignals(true);
+        foreach ((string name, Color colour) in look.Colours)
+        {
+            theme.SetColor(name, PaletteType, colour);
+        }
+
+        foreach ((string item, string role) in theme.GetMeta(ColourTable).AsGodotDictionary<string, string>())
+        {
+            string[] place = item.Split('/');
+            theme.SetColor(place[1], place[0], ColourOf(look, role));
+        }
+
+        foreach ((string item, string icon) in theme.GetMeta(IconTable).AsGodotDictionary<string, string>())
+        {
+            string[] place = item.Split('/');
+            theme.SetIcon(place[1], place[0], look.Icons[icon]);
+        }
+
+        theme.SetBlockSignals(false);
+        theme.EmitChanged();
+    }
+
+    /// <summary>The colour <paramref name="role"/> names; "text@0.3" is "text" at 30%.</summary>
+    private static Color ColourOf(UiLook look, string role)
+    {
+        string[] parts = role.Split('@');
+        Color colour = look.Colour(parts[0]);
+        return parts.Length > 1 ? new Color(colour, float.Parse(parts[1], CultureInfo.InvariantCulture)) : colour;
+    }
 }

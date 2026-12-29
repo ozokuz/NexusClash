@@ -19,23 +19,23 @@ namespace NexusClash.Tests.Ui.Kit;
 public sealed class ThemeAndWidgetSceneTests
 {
     private const string ThemePath = "res://Game/Ui/Kit/theme.tres";
-    private const string Exo2Path = "res://Game/Ui/Kit/Fonts/Exo2-Regular.ttf";
+    private const string TextFontPath = "res://Game/Ui/Kit/Fonts/cabin_medium.tres";
 
     [TestCase]
     [RequireGodotRuntime]
-    public void ProjectDefaultThemeIsTheKitThemeWithExo2()
+    public void ProjectDefaultThemeIsTheKitThemeWithItsFont()
     {
         AssertThat(GameProjectSettings.Get("gui/theme/custom").AsString()).IsEqual(ThemePath);
 
         Theme theme = GameProjectSettings.LoadTheme();
         AssertThat(theme.ResourcePath).IsEqual(ThemePath);
         AssertThat(theme.DefaultFontSize).IsEqual(14);
-        AssertThat(theme.DefaultFont.ResourcePath).IsEqual(Exo2Path);
+        AssertThat(theme.DefaultFont.ResourcePath).IsEqual(TextFontPath);
 
         Control control = new();
         try
         {
-            AssertThat(control.GetThemeDefaultFont().ResourcePath).IsEqual(Exo2Path);
+            AssertThat(control.GetThemeDefaultFont().ResourcePath).IsEqual(TextFontPath);
             AssertThat(control.GetThemeDefaultFontSize()).IsEqual(14);
         }
         finally
@@ -80,12 +80,11 @@ public sealed class ThemeAndWidgetSceneTests
             UiPanel panel = UiKit.Panel(canvas, "Panel", new UiPanelOptions { Variation = UiStyles.CardPanel });
             UiKit.AddTopStrip(panel, 5f, UiStyles.CardTopStripMask);
             AssertThat(panel.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_panel.tscn");
-            AssertThat(panel.CornerRadius).IsEqual(16);
 
             UiButton button = UiKit.Button(panel.Content, "Button", "Resume",
                 new UiButtonOptions { Variation = UiStyles.PrimaryButton, Hotkey = "Esc" });
             AssertThat(button.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_button.tscn");
-            AssertThat(button.BaseColor).IsEqual(Color.Color8(35, 145, 170));
+            AssertThat(button.BaseColor).IsEqual(UiLook.Shown.PaintOf("button_on").FillIn(UiFrameState.Normal, UiLook.Shown));
             AssertThat(button.Badge!.Visible).IsTrue();
             AssertThat(button.Badge.Key).IsEqual("Esc");
             UiKit.IconButton(panel.Content, "IconButton", UiIcon.Pause);
@@ -98,8 +97,8 @@ public sealed class ThemeAndWidgetSceneTests
             UiCostRow cost = UiKit.CostRow(panel.Content, "Cost");
             AssertThat(cost.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_cost_row.tscn");
             cost.SetCost(ShippedGoods.Of(20, 10), ShippedGoods.Of(5, 10));
-            AssertThat(cost.AmountColor(ShippedGoods.Wood)).IsEqual(Color.Color8(239, 90, 90));
-            AssertThat(cost.AmountColor(ShippedGoods.Ore)).IsEqual(Color.Color8(240, 247, 250));
+            AssertThat(cost.AmountColor(ShippedGoods.Wood)).IsEqual(UiTheme.Alarm);
+            AssertThat(cost.AmountColor(ShippedGoods.Ore)).IsEqual(UiTheme.TextLight);
 
             UiHotkeyBadge badge = UiKit.HotkeyBadge(panel.Content, "Shift");
             AssertThat(badge.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_hotkey_badge.tscn");
@@ -142,7 +141,7 @@ public sealed class ThemeAndWidgetSceneTests
             service.Tick(TooltipService.ShowDelaySeconds + 0.05f, new Vector2(300f, 300f));
             AssertThat(service.IsVisible).IsTrue();
             AssertThat(service.ViewPanel!.Owner.SceneFilePath).IsEqual("res://Game/Ui/Kit/tooltip.tscn");
-            AssertThat(service.WarningLabel!.GetThemeColor("font_color")).IsEqual(Color.Color8(239, 90, 90));
+            AssertThat(service.WarningLabel!.GetThemeColor("font_color")).IsEqual(UiTheme.Alarm);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(service)).IsEmpty();
         }
         finally

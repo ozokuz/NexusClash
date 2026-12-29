@@ -290,6 +290,7 @@ public static partial class ParityShotStaging
         "screen_match_setup_four",
         ParityUiStaging.EconomySetupShot,
         ParityUiStaging.EventsSetupShot,
+        .. UiStatesStaging.Shots,
         .. BusyMinuteStaging.Shots,
         .. LongBusyStaging.Shots,
         .. MapEventStaging.Shots,

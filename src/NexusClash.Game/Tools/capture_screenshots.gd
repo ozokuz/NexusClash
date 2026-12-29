@@ -13,6 +13,7 @@ extends Node
 ## --quality=low|medium|high.
 ## --shots=a,b limits either run to the named shots.
 ## --size=1920x1080 captures a parity run at another size.
+## --ui-scale=1.5 enlarges the UI too, as the game does in a window of 1920x1080.
 ## --measure=300 also draws each parity shot that many times and prints what a frame costs.
 
 const FIELD_GUIDE_DIR := "res://Game/Ui/Dialogs/FieldGuide"
@@ -22,6 +23,7 @@ const MAX_RESIZE_FRAMES := 120
 
 var _parity := false
 var _capture_size := DEFAULT_SIZE
+var _ui_scale := 1.0
 var _measured_frames := 0
 
 
@@ -49,6 +51,8 @@ func _capture_all() -> void:
 		elif arg.begins_with("--size="):
 			var sides := arg.substr("--size=".length()).split("x")
 			_capture_size = Vector2i(int(sides[0]), int(sides[1]))
+		elif arg.begins_with("--ui-scale="):
+			_ui_scale = float(arg.substr("--ui-scale=".length()))
 		elif arg.begins_with("--measure="):
 			_measured_frames = int(arg.substr("--measure=".length()))
 		elif arg.begins_with("--quality="):
@@ -200,7 +204,7 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 	await get_tree().process_frame
 
 	var shot_viewport := get_viewport()
-	var ui_scale: float = bridge.call("GetUiScale", shot_id)
+	var ui_scale: float = bridge.call("GetUiScale", shot_id) * _ui_scale
 	if ui_scale != 1.0:
 		shot_viewport = _create_scaled_viewport(ui_scale)
 	stage.reparent(self if ui_scale == 1.0 else shot_viewport)
@@ -220,6 +224,11 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 		# Shots that need laid-out UI (tooltips, cursor messages) finish staging here.
 		for _i in range(2):
 			await get_tree().process_frame
+		if shot_viewport != get_viewport():
+			# Its mouse would be over the ground in the top left corner. Over the Minimap it shows no tooltip.
+			var mouse := InputEventMouseMotion.new()
+			mouse.position = Vector2(100.0 * ui_scale, _capture_size.y - 100.0 * ui_scale)
+			shot_viewport.push_input(mouse)
 		bridge.call("SettleShot", stage, shot_id)
 
 	# Wait several frames for UI layout, shadows, fog texture upload, and SSAO to settle

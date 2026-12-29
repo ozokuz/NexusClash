@@ -1,12 +1,11 @@
-[gd_resource type="StyleBoxFlat" format=3]
+[gd_resource type="StyleBox" script_class="UiFrame" format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiFrame.cs" id="1"]
 
 [resource]
+script = ExtResource("1")
+Surface = "bar_track"
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.047058824, 0.078431375, 0.11764706, 0.9411765)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4

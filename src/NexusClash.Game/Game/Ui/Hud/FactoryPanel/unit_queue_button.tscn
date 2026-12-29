@@ -16,7 +16,7 @@ anchor_bottom = 0.0
 offset_left = -10.0
 offset_top = 5.0
 offset_right = -6.0
-offset_bottom = 39.0
+offset_bottom = 22.0
 
 [node name="Label" parent="Content" index="1"]
 visible = false

@@ -293,7 +293,7 @@ public sealed partial class TradePanel : PanelContainer
             {
                 SideId side = sides[i];
                 _partners[i].Text = SideNames.Of(side);
-                _partners[i].Label.SelfModulate = side == _partner ? Colors.White : ColourOf(side);
+                _partners[i].OwnInk = side == _partner ? null : ColourOf(side);
                 _partners[i].ThemeTypeVariation = side == _partner ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
             }
         }

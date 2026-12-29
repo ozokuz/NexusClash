@@ -157,7 +157,7 @@ public sealed class SelectionPanelTests
             AssertThat(factory.WaitingCount).IsEqual(1);
             AssertThat(factoryView.Status).IsEqual(FactoryStatus.Waiting);
             AssertThat(factoryView.ChipText).IsEqual("WAITING");
-            AssertThat(factoryView.RingColor).IsEqual(UiTheme.Amber);
+            AssertThat(factoryView.RingColor).IsEqual(UiTheme.Attention);
             AssertThat(factoryView.RingProgress).IsEqualApprox(1f, 0.01f);
             AssertThat(factoryView.NoteLabel.Text).IsEqual("Waiting for 4 Crystal and 8 Metal");
             AssertThat(factoryView.IsSlotFull(0)).IsTrue();
@@ -171,7 +171,7 @@ public sealed class SelectionPanelTests
             AssertThat(factory.HasActiveBuild).IsTrue();
             AssertThat(factoryView.Status).IsEqual(FactoryStatus.Producing);
             AssertThat(factoryView.ChipText).IsEqual("PRODUCING");
-            AssertThat(factoryView.RingColor).IsEqual(UiTheme.AccentTeal);
+            AssertThat(factoryView.RingColor).IsEqual(UiTheme.Good);
             AssertThat(factoryView.RingUnitIcon.Visible).IsTrue();
 
             // Queue 10 waiting -> last slot shows +6

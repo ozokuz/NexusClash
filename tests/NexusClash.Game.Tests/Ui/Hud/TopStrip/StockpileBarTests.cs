@@ -107,8 +107,8 @@ public sealed class StockpileBarTests
             row.SetCost(ShippedGoods.Of(20, 10), ShippedGoods.Of(5, 40));
             AssertThat(row.IsShort(ShippedGoods.Wood)).IsTrue();
             AssertThat(row.IsShort(ShippedGoods.Ore)).IsFalse();
-            AssertThat(row.AmountColor(ShippedGoods.Wood)).IsEqual(UiTheme.Red);
-            AssertThat(row.AmountColor(ShippedGoods.Ore)).IsNotEqual(UiTheme.Red);
+            AssertThat(row.AmountColor(ShippedGoods.Wood)).IsEqual(UiTheme.Alarm);
+            AssertThat(row.AmountColor(ShippedGoods.Ore)).IsNotEqual(UiTheme.Alarm);
             AssertThat(row.HasOutput).IsFalse();
 
             row.SetRecipe(ShippedGoods.Of(1, 2), [new GoodAmount(ShippedGoods.Metal, 1), new GoodAmount(ShippedGoods.Crystal, 3)]);
@@ -232,7 +232,7 @@ public sealed class StockpileBarTests
 
             AssertThat(bar.UnitCapText).IsEqual($"{cap}/{cap}");
             AssertThat(bar.IsAtUnitCap).IsTrue();
-            AssertThat(bar.UnitCapColor).IsEqual(UiTheme.Amber);
+            AssertThat(bar.UnitCapColor).IsEqual(UiTheme.Attention);
             TooltipContent capTip = bar.UnitCapTooltip();
             AssertThat(capTip.Body).Contains($"{side.LiveUnitCount} alive, {side.ReservedUnitSlots} being built");
             AssertThat(capTip.Warning).IsEqual("Unit cap reached");

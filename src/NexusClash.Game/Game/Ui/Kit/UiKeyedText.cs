@@ -51,8 +51,8 @@ public sealed partial class UiKeyedText : RichTextLabel
             return;
         }
 
-        var box = GetThemeStylebox("panel", "HotkeyBadge") as StyleBoxFlat;
-        string start = $"[table=1,center,center][cell bg=#{box?.BgColor.ToHtml()} border=#{box?.BorderColor.ToHtml()} padding=5,0,5,0][color=#{GetThemeColor("font_color", "BadgeLabel").ToHtml()}]";
+        string plate = (GetThemeStylebox("panel", "HotkeyBadge") as UiFrame)?.Colour.ToHtml() ?? string.Empty;
+        string start = $"[table=1,center,center][cell bg=#{plate} padding=5,0,5,0][color=#{GetThemeColor("font_color", "BadgeLabel").ToHtml()}]";
         string text = KeyText.Fill(Escape(_source!), _bindings, label => $"{start}{Escape(label)}[/color][/cell][/table]");
         if (Text != text)
         {

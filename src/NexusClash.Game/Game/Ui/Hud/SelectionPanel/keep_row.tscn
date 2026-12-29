@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/KeepRow.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiSlider.cs" id="slider"]
 
 [node name="KeepRow" type="HBoxContainer" node_paths=PackedStringArray("_icon", "_slider", "_label")]
 theme_override_constants/separation = 8
@@ -24,6 +25,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 step = 5.0
 tick_count = 0
+script = ExtResource("slider")
 
 [node name="Label" type="Label" parent="."]
 custom_minimum_size = Vector2(76, 0)

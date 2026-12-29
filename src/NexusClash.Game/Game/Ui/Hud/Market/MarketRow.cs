@@ -114,6 +114,8 @@ public sealed partial class MarketRow : Button
             ThemeTypeVariation = variation;
         }
 
+        ShowInk(isSelected);
+
         _graph?.ShowPrices(good.Shown.History, good.Shown.Price, good.Economy.PriceSamples);
         _shelf?.ShowShelf(good.Shown.Shelf, good.Good.NormalShelf);
         ShowStocks(good);
@@ -124,7 +126,7 @@ public sealed partial class MarketRow : Button
 
         if (_star != null)
         {
-            _star.SelfModulate = isStarred ? UiTheme.Amber : UiTheme.TextMuted with { A = UnstarredAlpha };
+            _star.SelfModulate = isStarred ? isSelected ? UiTheme.OnRow : UiTheme.Attention : (isSelected ? UiTheme.OnRow : UiTheme.TextMuted) with { A = UnstarredAlpha };
         }
 
         if (_sell != null && _buy != null)
@@ -133,6 +135,25 @@ public sealed partial class MarketRow : Button
             UiKit.SetActive(_buy, good.IsOwn);
             _sell.Interactable = good.CanTrade(-MarketTrade.Few);
             _buy.Interactable = good.CanTrade(MarketTrade.Few);
+        }
+    }
+
+    /// <summary>A selected row is light, so what stands on it is dark.</summary>
+    private void ShowInk(bool isSelected)
+    {
+        string text = (isSelected ? UiTextStyle.SmallBoldOnRow : UiTextStyle.SmallBold).Variation;
+        foreach (Label label in (IEnumerable<Label>)[_name, _price, .. _stockLabels])
+        {
+            if (label.ThemeTypeVariation != text)
+            {
+                label.ThemeTypeVariation = text;
+            }
+        }
+
+        _trend.IsOnRow = isSelected;
+        if (_graph != null && _shelf != null)
+        {
+            _graph.IsOnRow = _shelf.IsOnRow = isSelected;
         }
     }
 

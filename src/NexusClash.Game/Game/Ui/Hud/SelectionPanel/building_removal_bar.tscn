@@ -36,7 +36,7 @@ text = "Deconstruct"
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"DangerButton"
 
 [node name="Label" parent="Buttons/DemolishButton/Content" index="1"]
 theme_type_variation = &"ButtonLabelSmall"

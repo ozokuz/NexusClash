@@ -111,7 +111,7 @@ public sealed class BuildBarTests
             AssertThat(woodCard.IsAffordable).IsFalse();
             AssertThat(woodCard.CostRow.IsShort(ShippedGoods.Ore)).IsTrue();
             AssertThat(woodCard.CostRow.IsShort(ShippedGoods.Wood)).IsFalse();
-            AssertThat(woodCard.CostRow.AmountColor(ShippedGoods.Ore)).IsEqual(UiTheme.Red);
+            AssertThat(woodCard.CostRow.AmountColor(ShippedGoods.Ore)).IsEqual(UiTheme.Alarm);
             AssertThat(woodCard.Button.BaseColor).IsNotEqual(affordableBg);
             AssertThat(woodCard.Button.Interactable).IsTrue();
 
@@ -128,7 +128,7 @@ public sealed class BuildBarTests
             AssertThat(hud.PlacementHint.IsVisible).IsTrue();
             AssertThat(hud.PlacementHint.IsWaiting).IsTrue();
             AssertThat(hud.PlacementHint.ActionText).IsEqual($"waiting for {cost.Ore} Ore");
-            AssertThat(hud.PlacementHint.ActionColor).IsEqual(UiTheme.Amber);
+            AssertThat(hud.PlacementHint.ActionColor).IsEqual(UiTheme.Attention);
             AssertThat(hud.HqAlertPanel.OffsetTop).IsGreater(100f);
 
             placement.UpdatePreviewAt(spot, pointer);

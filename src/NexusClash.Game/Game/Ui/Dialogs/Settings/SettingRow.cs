@@ -128,6 +128,7 @@ public sealed partial class SettingRow : SettingsLine
                 break;
             case SwitchRow row:
                 _switch.ThemeTypeVariation = row.Switch.Value ? UiStyles.ToggleOnButton : UiStyles.ToggleButton;
+                _knob.ThemeTypeVariation = row.Switch.Value ? UiStyles.ToggleKnobOn : UiStyles.ToggleKnob;
                 _knob.Position = new Vector2(row.Switch.Value ? 24f : 4f, 4f);
                 UiKit.SetText(_value, row.Switch.Value ? "On" : "Off");
                 break;

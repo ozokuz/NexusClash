@@ -53,7 +53,7 @@ Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable
 - `tools/measure_fill_drawing.py` measures a frame of a running match on a Standard Map and the largest, with the dense fill of its world and on open ground (`--quick`: the two dense ones, in about a minute, with nothing built).
 - `tools/list_glades.py` lists what the Glades of a match hold by its seeds, with their parts and any broken rule, or with `--matches N` how often each kind of Glade comes. That is secret in a match, so it is no part of the game.
 - `tools/run_lan_loopback.py` runs two-process headless ENet verification (`--scenario movement|disconnect|result|version|factions|mineral-planet|short-economy|long-combined|storm|research|glades`).
-- `tools/capture_parity.py` captures the 1280×720 visual parity screenshot set into `build/parity/` for UI changes. `--size=1920x1080` takes larger ones, and `--measure=120` also prints the frame time, draw calls and primitives of each shot.
+- `tools/capture_parity.py` captures the 1280×720 visual parity screenshot set into `build/parity/` for UI changes. `--size=1920x1080` takes larger ones, `--ui-scale=1.5` enlarges the UI as the game does in a window of that size, and `--measure=120` also prints the frame time, draw calls and primitives of each shot.
 - `tools/setup_worktree.py` prepares a fresh worktree: it copies the main checkout's `.godot` caches, runs the Godot import and builds. T3 Code runs it on worktree creation, and the scripts that launch Godot run its import steps themselves when a worktree has no `.godot` yet.
 - `.venv/` contains a `.gdignore` file (ensured by `tools/check.py`, `tools/run_tests.py`, and `tools/generate_assets.py`) so Godot does not import the Python virtual environment.
 

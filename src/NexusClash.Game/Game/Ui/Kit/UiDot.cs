@@ -12,11 +12,13 @@ public static class UiDot
 
     private static ImageTexture? _texture;
 
+    /// <summary>The white disc it draws.</summary>
+    public static Texture2D Texture => _texture ??= Make();
+
     public static void Draw(CanvasItem on, Vector2 at, float radius, Color tint)
     {
         System.ArgumentNullException.ThrowIfNull(on);
-        _texture ??= Make();
-        on.DrawTextureRect(_texture, new Rect2(at - new Vector2(radius, radius), new Vector2(radius, radius) * 2f), false, tint);
+        on.DrawTextureRect(Texture, new Rect2(at - new Vector2(radius, radius), new Vector2(radius, radius) * 2f), false, tint);
     }
 
     private static ImageTexture Make()

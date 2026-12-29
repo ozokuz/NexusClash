@@ -24,7 +24,7 @@ public sealed partial class UiBarRow : HBoxContainer
     public Label ValueLabel => _valueText;
     public string ValueText => _valueText.Text;
     public float Fraction => _fraction;
-    public Color FillColor => _fillPanel.GetThemeStylebox("panel") is StyleBoxFlat box ? box.BgColor * _fillPanel.SelfModulate : Colors.Transparent;
+    public Color FillColor => _fillPanel.GetThemeStylebox("panel") is UiFrame frame ? frame.Colour * _fillPanel.SelfModulate : Colors.Transparent;
 
     public void SetIcon(Texture2D? texture, Color tint)
     {

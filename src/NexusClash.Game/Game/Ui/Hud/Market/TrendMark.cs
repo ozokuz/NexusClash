@@ -7,6 +7,21 @@ namespace NexusClash.Ui.Hud.Market;
 public sealed partial class TrendMark : Control
 {
     private int _trend;
+    private bool _isOnRow;
+
+    /// <summary>Whether its row is the selected one, which is as light as this else is.</summary>
+    public bool IsOnRow
+    {
+        get => _isOnRow;
+        set
+        {
+            if (value != _isOnRow)
+            {
+                _isOnRow = value;
+                QueueRedraw();
+            }
+        }
+    }
 
     /// <summary>1 for up, -1 for down, 0 for neither.</summary>
     public int Trend
@@ -33,6 +48,6 @@ public sealed partial class TrendMark : Control
         float middle = Size.Y * 0.5f;
         float tip = middle - (half * _trend);
         float foot = middle + (half * _trend);
-        DrawColoredPolygon([new Vector2(half, tip), new Vector2(Size.X, foot), new Vector2(0f, foot)], _trend > 0 ? UiTheme.AccentTeal : UiTheme.Red);
+        DrawColoredPolygon([new Vector2(half, tip), new Vector2(Size.X, foot), new Vector2(0f, foot)], _isOnRow ? UiTheme.OnRow : _trend > 0 ? UiTheme.Good : UiTheme.Alarm);
     }
 }

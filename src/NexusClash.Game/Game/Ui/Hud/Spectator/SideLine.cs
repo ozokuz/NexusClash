@@ -36,6 +36,7 @@ public sealed partial class SideLine : Button
         if (ThemeTypeVariation != look)
         {
             ThemeTypeVariation = look;
+            _name.ThemeTypeVariation = _number.ThemeTypeVariation = (isPicked ? UiTextStyle.SmallBoldOnRow : UiTextStyle.SmallBold).Variation;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace NexusClash.Tests.Ui.World;
 public sealed class CursorMessageBoxTests
 {
     private static readonly Color _flashBg = new(0.78431374f, 0.19607843f, 0.19607843f, 0.9490196f);
-    private static readonly Color _restingBg = new(0.23529412f, 0.078431375f, 0.078431375f, 0.9490196f);
+    private static Color _restingBg => UiLook.Shown.PaintOf("error").FillIn(UiFrameState.Normal, UiLook.Shown);
 
     [TestCase]
     [RequireGodotRuntime]

@@ -284,7 +284,7 @@ public sealed partial class HudPanels : Control
         _buttonRow.AddChild(button);
         if (definition.Icon is string icon)
         {
-            button.ShowIcon(UiIcons.LoadTexture($"{UiIcons.IconFolder}/{icon}.png"), IconSize, UiTheme.TextLight);
+            button.ShowIcon(UiIcons.LoadTexture($"{UiIcons.IconFolder}/{icon}.png"), IconSize);
         }
         else
         {

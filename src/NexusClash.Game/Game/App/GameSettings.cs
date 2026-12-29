@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.App;
 
@@ -55,6 +56,8 @@ public sealed partial class GameSettings : Node
     public override void _EnterTree()
     {
         ProcessMode = ProcessModeEnum.Always;
+        // The first autoload, so that everything else finds the UI in its look.
+        UiTheme.Show(UiLook.Shown);
     }
 
     /// <summary>Resolves the app-lifetime GameSettings autoload from the active SceneTree.</summary>

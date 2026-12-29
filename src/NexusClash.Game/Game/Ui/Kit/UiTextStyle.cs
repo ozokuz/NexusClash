@@ -35,6 +35,8 @@ public readonly struct UiTextStyle
     public static readonly UiTextStyle SmallMuted = new("SmallMutedLabel");
     public static readonly UiTextStyle SmallDim = new("SmallDimLabel");
     public static readonly UiTextStyle SmallBold = new("SmallBoldLabel");
+    /// <summary>On a selected row of a table.</summary>
+    public static readonly UiTextStyle SmallBoldOnRow = new("SmallBoldOnRowLabel");
     public static readonly UiTextStyle SmallBoldAmber = new("SmallBoldAmberLabel");
     public static readonly UiTextStyle SmallBoldGood = new("SmallBoldGoodLabel");
     public static readonly UiTextStyle SmallBoldBad = new("SmallBoldBadLabel");

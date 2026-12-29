@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Tests.Shared;
@@ -24,6 +25,7 @@ public sealed partial class GameThemeInstaller : Node
         AudioServer.SetBusLayout(GD.Load<AudioBusLayout>(GameProjectSettings.Get("audio/buses/default_bus_layout").AsString()));
 
         Theme gameTheme = GameProjectSettings.LoadTheme();
+        UiTheme.Show(UiLook.Shown);
         Theme defaultTheme = ThemeDB.GetDefaultTheme();
         defaultTheme.MergeWith(gameTheme);
         if (gameTheme.HasDefaultFont())

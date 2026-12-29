@@ -1,445 +1,393 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/Exo2-Regular.ttf" id="1"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/disabled.tres" id="1_pete8"]
-[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/Exo2-SemiBold.ttf" id="2"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/focus.tres" id="2_prrgx"]
-[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/Exo2-Bold.ttf" id="3"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/hover.tres" id="3_t5x8t"]
-[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/Exo2-ExtraBold.ttf" id="4"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/normal.tres" id="4_v45gi"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/pressed.tres" id="5_ha1ii"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ability_cooldown.tres" id="140_abcd1"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ability_icon_mask.tres" id="141_abim1"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/address_panel.tres" id="7_logcp"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/alert_panel.tres" id="8_1jb1y"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/backdrop.tres" id="9_pnfcs"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/banner_panel.tres" id="10_vl7n7"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_ammo.tres" id="11_0ht4j"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_green.tres" id="13_e3lbr"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_paused.tres" id="16_844yw"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_progress.tres" id="17_vq8nb"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_good.tres" id="18_72lhw"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_track.tres" id="19_8rojc"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/build_bar_panel.tres" id="21_i0fhc"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardActiveButton/disabled.tres" id="22_yfdnq"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardActiveButton/focus.tres" id="23_fmhd3"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardActiveButton/hover.tres" id="24_jcqpq"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardActiveButton/normal.tres" id="25_qywap"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardActiveButton/pressed.tres" id="26_e3w5y"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardButton/disabled.tres" id="27_ggr8b"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardButton/focus.tres" id="28_bckr7"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardButton/hover.tres" id="29_76pmt"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardButton/normal.tres" id="30_2g4v1"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardButton/pressed.tres" id="31_7l6wf"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/build_card_ring.tres" id="32_jlil2"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableActiveButton/disabled.tres" id="33_vfr4a"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableActiveButton/focus.tres" id="34_x4oha"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableActiveButton/hover.tres" id="35_whhdm"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableActiveButton/normal.tres" id="36_ul7db"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableActiveButton/pressed.tres" id="37_1go4j"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableButton/disabled.tres" id="38_fm4fr"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableButton/focus.tres" id="39_b0v2q"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableButton/hover.tres" id="40_ulhik"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableButton/normal.tres" id="41_rbo3m"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardUnaffordableButton/pressed.tres" id="42_bs0jr"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/card_panel.tres" id="43_ik07g"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/card_top_strip_mask.tres" id="44_bmhas"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/DangerButton/disabled.tres" id="45_gu33a"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/DangerButton/focus.tres" id="46_1iso7"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/DangerButton/hover.tres" id="47_ajos5"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/DangerButton/normal.tres" id="48_pwjju"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/DangerButton/pressed.tres" id="49_ew2ep"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/divider.tres" id="50_dhkbt"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/error_panel.tres" id="51_nqcjn"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/GroupTileButton/disabled.tres" id="52_kmbvm"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/GroupTileButton/focus.tres" id="53_u6s8l"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/GroupTileButton/hover.tres" id="54_oe24i"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/GroupTileButton/normal.tres" id="55_1y73u"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/GroupTileButton/pressed.tres" id="56_wdo2s"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/hotkey_badge.tres" id="58_b1njo"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/HudButton/disabled.tres" id="59_384vv"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/HudButton/focus.tres" id="60_rmcot"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/HudButton/hover.tres" id="61_jxiea"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/HudButton/normal.tres" id="62_ksf2l"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/HudButton/pressed.tres" id="63_5d3ef"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/hud_panel.tres" id="64_x66ea"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallAmberButton/disabled.tres" id="65_41nim"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallAmberButton/focus.tres" id="66_k5d4n"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallAmberButton/hover.tres" id="67_ooijr"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallAmberButton/normal.tres" id="68_dvwda"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallAmberButton/pressed.tres" id="69_ky4yw"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallButton/disabled.tres" id="70_1yo8i"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallButton/focus.tres" id="71_esxfs"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallButton/hover.tres" id="72_vr1nv"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallButton/normal.tres" id="73_jr4bs"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallButton/pressed.tres" id="74_8rtdc"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallPausedButton/disabled.tres" id="75_mvi1g"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallPausedButton/focus.tres" id="76_e4q48"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallPausedButton/hover.tres" id="77_7a6lh"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallPausedButton/normal.tres" id="78_e1qgn"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudSmallPausedButton/pressed.tres" id="79_al4e6"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_panel.tres" id="80_jxjne"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/opaque_card_panel.tres" id="81_qdatm"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/disabled.tres" id="82_ny0pc"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/focus.tres" id="83_j6648"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/hover.tres" id="84_7see8"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/normal.tres" id="85_6wpmm"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PanelButton/pressed.tres" id="86_fl8la"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_open_button.tres" id="panel_open"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_hint_button.tres" id="panel_hint"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_frame.tres" id="panel_frame"]
+[ext_resource type="FontVariation" path="res://Game/Ui/Kit/Fonts/cabin_medium.tres" id="text"]
+[ext_resource type="FontVariation" path="res://Game/Ui/Kit/Fonts/cabin_bold.tres" id="bold"]
+[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/ZillaSlab-Bold.ttf" id="title"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ability_cooldown.tres" id="ability_cooldown"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/address.tres" id="address"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/alarm.tres" id="alarm"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/attention_mark.tres" id="attention_mark"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/backdrop.tres" id="backdrop"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_good.tres" id="bar_good"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_health.tres" id="bar_health"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_magazine.tres" id="bar_magazine"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_paused.tres" id="bar_paused"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_progress.tres" id="bar_progress"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_track.tres" id="bar_track"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonDanger/disabled.tres" id="button_danger_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonDanger/hover.tres" id="button_danger_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonDanger/normal.tres" id="button_danger_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonDanger/pressed.tres" id="button_danger_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/Button/disabled.tres" id="button_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/Button/hover.tres" id="button_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/Button/normal.tres" id="button_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonOn/disabled.tres" id="button_on_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonOn/hover.tres" id="button_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonOn/normal.tres" id="button_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonOn/pressed.tres" id="button_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/Button/pressed.tres" id="button_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/disabled.tres" id="card_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/hover.tres" id="card_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/normal.tres" id="card_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardOn/disabled.tres" id="card_on_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardOn/hover.tres" id="card_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardOn/normal.tres" id="card_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardOn/pressed.tres" id="card_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/pressed.tres" id="card_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/card_ring.tres" id="card_ring"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardShort/normal.tres" id="card_short_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardShort/hover.tres" id="card_short_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardShort/pressed.tres" id="card_short_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/chip_idle.tres" id="chip_idle"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/chip_producing.tres" id="chip_producing"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/chip_waiting.tres" id="chip_waiting"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/divider.tres" id="divider"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Dropdown/disabled.tres" id="dropdown_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Dropdown/hover.tres" id="dropdown_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/dropdown_item.tres" id="dropdown_item"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/dropdown_list.tres" id="dropdown_list"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Dropdown/normal.tres" id="dropdown_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Dropdown/pressed.tres" id="dropdown_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/DropdownSmall/disabled.tres" id="dropdown_small_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/DropdownSmall/hover.tres" id="dropdown_small_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/DropdownSmall/normal.tres" id="dropdown_small_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/DropdownSmall/pressed.tres" id="dropdown_small_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/error.tres" id="error"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/field.tres" id="field"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/field_disabled.tres" id="field_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/map_rim.tres" id="map_rim"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/field_small.tres" id="field_small"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/focus.tres" id="focus"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HeaderButton/disabled.tres" id="header_button_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HeaderButton/hover.tres" id="header_button_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HeaderButton/normal.tres" id="header_button_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HeaderButton/pressed.tres" id="header_button_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButton/disabled.tres" id="hud_button_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonHint/disabled.tres" id="hud_button_hint_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonHint/hover.tres" id="hud_button_hint_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonHint/normal.tres" id="hud_button_hint_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonHint/pressed.tres" id="hud_button_hint_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButton/hover.tres" id="hud_button_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButton/normal.tres" id="hud_button_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonOn/disabled.tres" id="hud_button_on_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonOn/hover.tres" id="hud_button_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonOn/normal.tres" id="hud_button_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButtonOn/pressed.tres" id="hud_button_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/HudButton/pressed.tres" id="hud_button_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/key.tres" id="key"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ListRow/hover.tres" id="list_row_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ListRow/normal.tres" id="list_row_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row_on.tres" id="list_row_on"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/mask.tres" id="mask"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/none.tres" id="none"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice.tres" id="notice"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_loud.tres" id="notice_loud"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/panel.tres" id="panel"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_header.tres" id="panel_header"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/PanelDropdown/normal.tres" id="panel_dropdown_normal"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/PanelDropdown/hover.tres" id="panel_dropdown_hover"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/PanelDropdown/pressed.tres" id="panel_dropdown_pressed"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_attention_mark.tres" id="panel_mark"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_content.tres" id="panel_content"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_row.tres" id="notice_row"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_row_loud.tres" id="notice_row_loud"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/panel_container.tres" id="87_gdd61"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/pill_panel.tres" id="88_m7w0v"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PrimaryButton/disabled.tres" id="89_2f2n4"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PrimaryButton/focus.tres" id="90_pugv5"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PrimaryButton/hover.tres" id="91_uaosf"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PrimaryButton/normal.tres" id="92_yrymg"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/PrimaryButton/pressed.tres" id="93_5wemn"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotButton/disabled.tres" id="94_sxxsv"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotButton/focus.tres" id="95_gs7fh"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotButton/hover.tres" id="96_62fsi"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotButton/normal.tres" id="97_aw0ai"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotButton/pressed.tres" id="98_hl5nc"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotFullButton/disabled.tres" id="99_se4cq"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotFullButton/focus.tres" id="100_u438n"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotFullButton/hover.tres" id="101_ys67i"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotFullButton/normal.tres" id="102_y6v87"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/QueueSlotFullButton/pressed.tres" id="103_ew37r"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ring_seconds_badge.tres" id="104_wyya8"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentButton/disabled.tres" id="105_fskdt"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentButton/focus.tres" id="106_f8u28"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentButton/hover.tres" id="107_ybpu3"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentButton/normal.tres" id="108_6w7ne"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentButton/pressed.tres" id="109_iil5s"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentSelectedButton/disabled.tres" id="110_occ8f"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentSelectedButton/focus.tres" id="111_ftgw0"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentSelectedButton/hover.tres" id="112_wd7ig"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentSelectedButton/normal.tres" id="113_rh8kq"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SegmentSelectedButton/pressed.tres" id="114_ewi5h"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/segment_track.tres" id="115_c7bxh"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/selection_box.tres" id="116_2fdv2"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/selection_panel.tres" id="117_48mac"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/slot_remove_overlay.tres" id="118_40ol2"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/status_chip_idle.tres" id="119_dkntr"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/status_chip_producing.tres" id="120_2i28f"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/status_chip_waiting.tres" id="121_iui3l"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/stockpile_entry.tres" id="122_3vwwh"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/stockpile_entry_hover.tres" id="123_bnnye"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/title_backdrop.tres" id="124_8gptg"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleButton/disabled.tres" id="125_r56ky"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleButton/focus.tres" id="126_rgb1a"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleButton/hover.tres" id="127_2u5e6"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleButton/normal.tres" id="128_g7v42"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleButton/pressed.tres" id="129_mxdv7"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/toggle_knob.tres" id="130_tjiep"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleOnButton/disabled.tres" id="131_yr72r"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleOnButton/focus.tres" id="132_lgh2f"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleOnButton/hover.tres" id="133_01fgl"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleOnButton/normal.tres" id="134_0m4g6"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ToggleOnButton/pressed.tres" id="135_anweo"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/tooltip_panel.tres" id="136_cdh4r"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/top_strip_enemy.tres" id="137_vghgs"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/top_strip_mask.tres" id="138_al2bx"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/top_strip_player.tres" id="139_i0c27"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/top_strip_primary.tres" id="140_ebco0"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiButton/disabled.tres" id="141_c74ua"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiButton/focus.tres" id="142_b8kpg"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiButton/hover.tres" id="143_qqomk"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiButton/normal.tres" id="144_2s556"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiButton/pressed.tres" id="145_kbe06"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiLineEdit/focus.tres" id="146_iwnwi"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiLineEdit/normal.tres" id="147_7527o"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row.tres" id="lr_normal"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row_hover.tres" id="lr_hover"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row_marked.tres" id="lr_marked"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/normal.tres" id="sd_normal"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/hover.tres" id="sd_hover"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/pressed.tres" id="sd_pressed"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/disabled.tres" id="sd_disabled"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/focus.tres" id="sd_focus"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/popup_panel.tres" id="sd_popup_panel"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketRowButton/normal.tres" id="mr_normal"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketRowButton/hover.tres" id="mr_hover"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketRowButton/selected.tres" id="mr_selected"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketLineEdit/normal.tres" id="me_normal"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketLineEdit/focus.tres" id="me_focus"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ticker_panel.tres" id="tk_panel"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/popup.tres" id="popup"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Row/hover.tres" id="row_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Row/normal.tres" id="row_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/row_on.tres" id="row_on"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ScrollHandle/hover.tres" id="scroll_handle_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ScrollHandle/normal.tres" id="scroll_handle_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ScrollHandle/pressed.tres" id="scroll_handle_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/scroll_track.tres" id="scroll_track"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/seconds_badge.tres" id="seconds_badge"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/selection_box.tres" id="selection_box"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SliderFill/hover.tres" id="slider_fill_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SliderFill/normal.tres" id="slider_fill_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/slider_track.tres" id="slider_track"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Slot/disabled.tres" id="slot_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/SlotFull/disabled.tres" id="slot_full_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/SlotFull/hover.tres" id="slot_full_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/SlotFull/normal.tres" id="slot_full_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/SlotFull/pressed.tres" id="slot_full_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Slot/hover.tres" id="slot_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Slot/normal.tres" id="slot_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Slot/pressed.tres" id="slot_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/slot_remove.tres" id="slot_remove"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/StockpileEntry/hover.tres" id="stockpile_entry_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/StockpileEntry/normal.tres" id="stockpile_entry_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/switch_knob.tres" id="switch_knob"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/switch_knob_on.tres" id="switch_knob_on"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOff/disabled.tres" id="switch_off_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOff/hover.tres" id="switch_off_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOff/normal.tres" id="switch_off_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOff/pressed.tres" id="switch_off_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/disabled.tres" id="switch_on_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/hover.tres" id="switch_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/normal.tres" id="switch_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/pressed.tres" id="switch_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/disabled.tres" id="tab_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/hover.tres" id="tab_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/normal.tres" id="tab_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/disabled.tres" id="tab_on_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/hover.tres" id="tab_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/normal.tres" id="tab_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/pressed.tres" id="tab_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/pressed.tres" id="tab_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/tab_track.tres" id="tab_track"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ticker.tres" id="ticker"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/title_backdrop.tres" id="title_backdrop"]
 
 [resource]
-default_font = ExtResource("1")
+default_font = ExtResource("text")
 default_font_size = 14
-AbilityCooldown/base_type = &"Panel"
-AbilityCooldown/styles/panel = ExtResource("140_abcd1")
-AbilityIconMask/base_type = &"Panel"
-AbilityIconMask/styles/panel = ExtResource("141_abim1")
 AbilityBonusLabel/base_type = &"Label"
-AbilityBonusLabel/colors/font_color = Color(0.35686275, 0.8627451, 0.7921569, 1)
-AbilityBonusLabel/colors/font_outline_color = Color(0.03137255, 0.05490196, 0.08235294, 1)
 AbilityBonusLabel/constants/outline_size = 4
 AbilityBonusLabel/font_sizes/font_size = 13
-AbilityBonusLabel/fonts/font = ExtResource("3")
+AbilityBonusLabel/fonts/font = ExtResource("bold")
+AbilityCooldown/base_type = &"Panel"
+AbilityCooldown/styles/panel = ExtResource("ability_cooldown")
+AbilityIconMask/base_type = &"Panel"
+AbilityIconMask/styles/panel = ExtResource("mask")
 AbilitySecondsLabel/base_type = &"Label"
-AbilitySecondsLabel/colors/font_outline_color = Color(0.03137255, 0.05490196, 0.08235294, 1)
 AbilitySecondsLabel/constants/outline_size = 4
 AbilitySecondsLabel/font_sizes/font_size = 20
-AbilitySecondsLabel/fonts/font = ExtResource("3")
+AbilitySecondsLabel/fonts/font = ExtResource("bold")
 AccentButton/base_type = &"Button"
-AccentButton/styles/disabled = ExtResource("1_pete8")
-AccentButton/styles/focus = ExtResource("2_prrgx")
-AccentButton/styles/hover = ExtResource("3_t5x8t")
-AccentButton/styles/normal = ExtResource("4_v45gi")
-AccentButton/styles/pressed = ExtResource("5_ha1ii")
+AccentButton/styles/disabled = ExtResource("button_on_disabled")
+AccentButton/styles/focus = ExtResource("focus")
+AccentButton/styles/hover = ExtResource("button_on_hover")
+AccentButton/styles/normal = ExtResource("button_on_normal")
+AccentButton/styles/pressed = ExtResource("button_on_pressed")
 AddressLabel/base_type = &"Label"
-AddressLabel/colors/font_color = Color(0.35686275, 0.8627451, 0.7921569, 1)
 AddressLabel/font_sizes/font_size = 20
-AddressLabel/fonts/font = ExtResource("3")
+AddressLabel/fonts/font = ExtResource("bold")
 AddressPanel/base_type = &"PanelContainer"
-AddressPanel/styles/panel = ExtResource("7_logcp")
+AddressPanel/styles/panel = ExtResource("address")
 AlertLabel/base_type = &"Label"
-AlertLabel/colors/font_color = Color(1, 0.93333334, 0.8784314, 1)
 AlertLabel/font_sizes/font_size = 17
-AlertLabel/fonts/font = ExtResource("3")
+AlertLabel/fonts/font = ExtResource("bold")
 AlertPanel/base_type = &"PanelContainer"
-AlertPanel/styles/panel = ExtResource("8_1jb1y")
+AlertPanel/styles/panel = ExtResource("alarm")
 Backdrop/base_type = &"Panel"
-Backdrop/styles/panel = ExtResource("9_pnfcs")
+Backdrop/styles/panel = ExtResource("backdrop")
 BadgeLabel/base_type = &"Label"
-BadgeLabel/colors/font_color = Color(0.8117647, 0.8901961, 0.9490196, 1)
-BadgeLabel/font_sizes/font_size = 11
-BadgeLabel/fonts/font = ExtResource("3")
+BadgeLabel/font_sizes/font_size = 12
+BadgeLabel/fonts/font = ExtResource("bold")
 BadgeLabelLarge/base_type = &"Label"
-BadgeLabelLarge/colors/font_color = Color(0.8117647, 0.8901961, 0.9490196, 1)
 BadgeLabelLarge/font_sizes/font_size = 12
-BadgeLabelLarge/fonts/font = ExtResource("3")
+BadgeLabelLarge/fonts/font = ExtResource("bold")
 BannerLabel/base_type = &"Label"
 BannerLabel/font_sizes/font_size = 22
-BannerLabel/fonts/font = ExtResource("3")
+BannerLabel/fonts/font = ExtResource("title")
 BannerPanel/base_type = &"PanelContainer"
-BannerPanel/styles/panel = ExtResource("10_vl7n7")
-BarFillMagazine/base_type = &"Panel"
-BarFillMagazine/styles/panel = ExtResource("11_0ht4j")
-BarFillGreen/base_type = &"Panel"
-BarFillGreen/styles/panel = ExtResource("13_e3lbr")
-BarFillPaused/base_type = &"Panel"
-BarFillPaused/styles/panel = ExtResource("16_844yw")
-BarFillProgress/base_type = &"Panel"
-BarFillProgress/styles/panel = ExtResource("17_vq8nb")
+BannerPanel/styles/panel = ExtResource("panel")
 BarFillGood/base_type = &"Panel"
-BarFillGood/styles/panel = ExtResource("18_72lhw")
+BarFillGood/styles/panel = ExtResource("bar_good")
+BarFillGreen/base_type = &"Panel"
+BarFillGreen/styles/panel = ExtResource("bar_health")
+BarFillMagazine/base_type = &"Panel"
+BarFillMagazine/styles/panel = ExtResource("bar_magazine")
+BarFillPaused/base_type = &"Panel"
+BarFillPaused/styles/panel = ExtResource("bar_paused")
+BarFillProgress/base_type = &"Panel"
+BarFillProgress/styles/panel = ExtResource("bar_progress")
 BarLeadLabel/base_type = &"Label"
-BarLeadLabel/colors/font_color = Color(0.30980393, 0.81960785, 0.54509807, 1)
 BarLeadLabel/font_sizes/font_size = 11
-BarLeadLabel/fonts/font = ExtResource("3")
+BarLeadLabel/fonts/font = ExtResource("bold")
 BarTrack/base_type = &"Panel"
-BarTrack/styles/panel = ExtResource("19_8rojc")
+BarTrack/styles/panel = ExtResource("bar_track")
 BarValueLabel/base_type = &"Label"
-BarValueLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 BarValueLabel/font_sizes/font_size = 12
-BarValueLabel/fonts/font = ExtResource("2")
+BarValueLabel/fonts/font = ExtResource("bold")
 BodyErrorLabel/base_type = &"Label"
-BodyErrorLabel/colors/font_color = Color(1, 0.8509804, 0.8509804, 1)
 BodyLabel/base_type = &"Label"
 BodyMutedLabel/base_type = &"Label"
-BodyMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 BuildBarPanel/base_type = &"PanelContainer"
-BuildBarPanel/styles/panel = ExtResource("21_i0fhc")
+BuildBarPanel/styles/panel = ExtResource("panel")
 BuildCardActiveButton/base_type = &"Button"
-BuildCardActiveButton/styles/disabled = ExtResource("22_yfdnq")
-BuildCardActiveButton/styles/focus = ExtResource("23_fmhd3")
-BuildCardActiveButton/styles/hover = ExtResource("24_jcqpq")
-BuildCardActiveButton/styles/normal = ExtResource("25_qywap")
-BuildCardActiveButton/styles/pressed = ExtResource("26_e3w5y")
+BuildCardActiveButton/styles/disabled = ExtResource("card_on_disabled")
+BuildCardActiveButton/styles/focus = ExtResource("focus")
+BuildCardActiveButton/styles/hover = ExtResource("card_on_hover")
+BuildCardActiveButton/styles/normal = ExtResource("card_on_normal")
+BuildCardActiveButton/styles/pressed = ExtResource("card_on_pressed")
 BuildCardButton/base_type = &"Button"
-BuildCardButton/styles/disabled = ExtResource("27_ggr8b")
-BuildCardButton/styles/focus = ExtResource("28_bckr7")
-BuildCardButton/styles/hover = ExtResource("29_76pmt")
-BuildCardButton/styles/normal = ExtResource("30_2g4v1")
-BuildCardButton/styles/pressed = ExtResource("31_7l6wf")
+BuildCardButton/styles/disabled = ExtResource("card_disabled")
+BuildCardButton/styles/focus = ExtResource("focus")
+BuildCardButton/styles/hover = ExtResource("card_hover")
+BuildCardButton/styles/normal = ExtResource("card_normal")
+BuildCardButton/styles/pressed = ExtResource("card_pressed")
 BuildCardRing/base_type = &"Panel"
-BuildCardRing/styles/panel = ExtResource("32_jlil2")
+BuildCardRing/styles/panel = ExtResource("card_ring")
 BuildCardUnaffordableActiveButton/base_type = &"Button"
-BuildCardUnaffordableActiveButton/styles/disabled = ExtResource("33_vfr4a")
-BuildCardUnaffordableActiveButton/styles/focus = ExtResource("34_x4oha")
-BuildCardUnaffordableActiveButton/styles/hover = ExtResource("35_whhdm")
-BuildCardUnaffordableActiveButton/styles/normal = ExtResource("36_ul7db")
-BuildCardUnaffordableActiveButton/styles/pressed = ExtResource("37_1go4j")
+BuildCardUnaffordableActiveButton/styles/disabled = ExtResource("card_on_disabled")
+BuildCardUnaffordableActiveButton/styles/focus = ExtResource("focus")
+BuildCardUnaffordableActiveButton/styles/hover = ExtResource("card_on_hover")
+BuildCardUnaffordableActiveButton/styles/normal = ExtResource("card_on_normal")
+BuildCardUnaffordableActiveButton/styles/pressed = ExtResource("card_on_pressed")
 BuildCardUnaffordableButton/base_type = &"Button"
-BuildCardUnaffordableButton/styles/disabled = ExtResource("38_fm4fr")
-BuildCardUnaffordableButton/styles/focus = ExtResource("39_b0v2q")
-BuildCardUnaffordableButton/styles/hover = ExtResource("40_ulhik")
-BuildCardUnaffordableButton/styles/normal = ExtResource("41_rbo3m")
-BuildCardUnaffordableButton/styles/pressed = ExtResource("42_bs0jr")
-Button/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-Button/colors/font_disabled_color = Color(0.39215687, 0.45882353, 0.5411765, 1)
-Button/colors/font_focus_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-Button/colors/font_hover_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-Button/colors/font_pressed_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
+BuildCardUnaffordableButton/styles/disabled = ExtResource("card_disabled")
+BuildCardUnaffordableButton/styles/focus = ExtResource("focus")
+BuildCardUnaffordableButton/styles/hover = ExtResource("card_short_hover")
+BuildCardUnaffordableButton/styles/normal = ExtResource("card_short_normal")
+BuildCardUnaffordableButton/styles/pressed = ExtResource("card_short_pressed")
+Button/styles/disabled = ExtResource("button_disabled")
+Button/styles/focus = ExtResource("focus")
+Button/styles/hover = ExtResource("button_hover")
+Button/styles/normal = ExtResource("button_normal")
+Button/styles/pressed = ExtResource("button_pressed")
 ButtonCaptionAmberLabel/base_type = &"ButtonCaptionLabel"
-ButtonCaptionAmberLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 ButtonCaptionLabel/base_type = &"Label"
 ButtonCaptionLabel/font_sizes/font_size = 12
-ButtonCaptionLabel/fonts/font = ExtResource("2")
+ButtonCaptionLabel/fonts/font = ExtResource("bold")
 ButtonGlyphLabel/base_type = &"Label"
 ButtonGlyphLabel/font_sizes/font_size = 20
-ButtonGlyphLabel/fonts/font = ExtResource("3")
+ButtonGlyphLabel/fonts/font = ExtResource("bold")
 ButtonLabel/base_type = &"Label"
 ButtonLabel/font_sizes/font_size = 16
-ButtonLabel/fonts/font = ExtResource("2")
+ButtonLabel/fonts/font = ExtResource("bold")
 ButtonLabelLarge/base_type = &"Label"
 ButtonLabelLarge/font_sizes/font_size = 18
-ButtonLabelLarge/fonts/font = ExtResource("3")
+ButtonLabelLarge/fonts/font = ExtResource("bold")
 ButtonLabelSmall/base_type = &"Label"
-ButtonLabelSmall/fonts/font = ExtResource("2")
+ButtonLabelSmall/fonts/font = ExtResource("bold")
 ButtonLabelSmallMuted/base_type = &"ButtonLabelSmall"
-ButtonLabelSmallMuted/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CaptionMutedLabel/base_type = &"Label"
-CaptionMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CaptionMutedLabel/font_sizes/font_size = 12
 CardNameLabel/base_type = &"Label"
 CardNameLabel/font_sizes/font_size = 12
-CardNameLabel/fonts/font = ExtResource("2")
+CardNameLabel/fonts/font = ExtResource("bold")
 CardNameMutedLabel/base_type = &"CardNameLabel"
-CardNameMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CardPanel/base_type = &"PanelContainer"
-CardPanel/styles/panel = ExtResource("43_ik07g")
+CardPanel/styles/panel = ExtResource("panel")
 CardTopStripMask/base_type = &"Panel"
-CardTopStripMask/styles/panel = ExtResource("44_bmhas")
+CardTopStripMask/styles/panel = ExtResource("mask")
 CostAmount10Label/base_type = &"Label"
 CostAmount10Label/font_sizes/font_size = 10
-CostAmount10Label/fonts/font = ExtResource("2")
+CostAmount10Label/fonts/font = ExtResource("bold")
 CostAmount10MutedLabel/base_type = &"CostAmount10Label"
-CostAmount10MutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CostAmount10ShortLabel/base_type = &"CostAmount10Label"
-CostAmount10ShortLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
 CostAmount12Label/base_type = &"Label"
 CostAmount12Label/font_sizes/font_size = 12
-CostAmount12Label/fonts/font = ExtResource("2")
+CostAmount12Label/fonts/font = ExtResource("bold")
 CostAmount12MutedLabel/base_type = &"CostAmount12Label"
-CostAmount12MutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CostAmount12ShortLabel/base_type = &"CostAmount12Label"
-CostAmount12ShortLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
 CostAmount14Label/base_type = &"Label"
-CostAmount14Label/fonts/font = ExtResource("2")
+CostAmount14Label/fonts/font = ExtResource("bold")
 CostAmount14MutedLabel/base_type = &"CostAmount14Label"
-CostAmount14MutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CostAmount14ShortLabel/base_type = &"CostAmount14Label"
-CostAmount14ShortLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
 DangerButton/base_type = &"Button"
-DangerButton/styles/disabled = ExtResource("45_gu33a")
-DangerButton/styles/focus = ExtResource("46_1iso7")
-DangerButton/styles/hover = ExtResource("47_ajos5")
-DangerButton/styles/normal = ExtResource("48_pwjju")
-DangerButton/styles/pressed = ExtResource("49_ew2ep")
+DangerButton/styles/disabled = ExtResource("button_danger_disabled")
+DangerButton/styles/focus = ExtResource("focus")
+DangerButton/styles/hover = ExtResource("button_danger_hover")
+DangerButton/styles/normal = ExtResource("button_danger_normal")
+DangerButton/styles/pressed = ExtResource("button_danger_pressed")
 Divider/base_type = &"Panel"
-Divider/styles/panel = ExtResource("50_dhkbt")
+Divider/styles/panel = ExtResource("divider")
 ErrorMessageLabel/base_type = &"Label"
-ErrorMessageLabel/colors/font_color = Color(1, 0.8509804, 0.8509804, 1)
 ErrorPanel/base_type = &"PanelContainer"
-ErrorPanel/styles/panel = ExtResource("51_nqcjn")
+ErrorPanel/styles/panel = ExtResource("error")
 FactoryNoteAmberLabel/base_type = &"FactoryNoteLabel"
-FactoryNoteAmberLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 FactoryNoteLabel/base_type = &"Label"
-FactoryNoteLabel/colors/font_color = Color(0.39215687, 0.45882353, 0.5411765, 1)
 FactoryNoteLabel/font_sizes/font_size = 12
-FactoryRing/colors/disc = Color(0, 0, 0, 0.35)
-FactoryRing/colors/progress = Color(0.35686275, 0.8627451, 0.7921569, 1)
-FactoryRing/colors/progress_waiting = Color(0.9490196, 0.7019608, 0.23921569, 1)
-FactoryRing/colors/track = Color(1, 1, 1, 0.08)
-FactoryRing/colors/track_waiting = Color(0.9490196, 0.7019608, 0.23921569, 0.3019608)
 GroupCountLabel/base_type = &"Label"
 GroupCountLabel/font_sizes/font_size = 16
-GroupCountLabel/fonts/font = ExtResource("3")
+GroupCountLabel/fonts/font = ExtResource("bold")
 GroupTileButton/base_type = &"Button"
-GroupTileButton/styles/disabled = ExtResource("52_kmbvm")
-GroupTileButton/styles/focus = ExtResource("53_u6s8l")
-GroupTileButton/styles/hover = ExtResource("54_oe24i")
-GroupTileButton/styles/normal = ExtResource("55_1y73u")
-GroupTileButton/styles/pressed = ExtResource("56_wdo2s")
+GroupTileButton/styles/disabled = ExtResource("slot_full_disabled")
+GroupTileButton/styles/focus = ExtResource("focus")
+GroupTileButton/styles/hover = ExtResource("slot_full_hover")
+GroupTileButton/styles/normal = ExtResource("slot_full_normal")
+GroupTileButton/styles/pressed = ExtResource("slot_full_pressed")
+HSlider/constants/center_grabber = 0
+HSlider/styles/focus = ExtResource("focus")
+HSlider/styles/grabber_area = ExtResource("slider_fill_normal")
+HSlider/styles/grabber_area_highlight = ExtResource("slider_fill_hover")
+HSlider/styles/slider = ExtResource("slider_track")
 Heading2AccentLabel/base_type = &"Heading2Label"
-Heading2AccentLabel/colors/font_color = Color(0.35686275, 0.8627451, 0.7921569, 1)
 Heading2AmberLabel/base_type = &"Heading2Label"
-Heading2AmberLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 Heading2EnemyLabel/base_type = &"Heading2Label"
 Heading2EnemyLabel/colors/font_color = Color(0.91764706, 0.4392157, 0.20392157, 1)
 Heading2Label/base_type = &"Label"
 Heading2Label/font_sizes/font_size = 34
-Heading2Label/fonts/font = ExtResource("4")
+Heading2Label/fonts/font = ExtResource("title")
 Heading2PlayerLabel/base_type = &"Heading2Label"
 Heading2PlayerLabel/colors/font_color = Color(0.13725491, 0.654902, 0.75686276, 1)
 HeadingAccentLabel/base_type = &"Label"
-HeadingAccentLabel/colors/font_color = Color(0.35686275, 0.8627451, 0.7921569, 1)
 HeadingAccentLabel/font_sizes/font_size = 46
-HeadingAccentLabel/fonts/font = ExtResource("4")
+HeadingAccentLabel/fonts/font = ExtResource("title")
 HotkeyBadge/base_type = &"PanelContainer"
-HotkeyBadge/styles/panel = ExtResource("58_b1njo")
+HotkeyBadge/styles/panel = ExtResource("key")
 HudButton/base_type = &"Button"
-HudButton/styles/disabled = ExtResource("59_384vv")
-HudButton/styles/focus = ExtResource("60_rmcot")
-HudButton/styles/hover = ExtResource("61_jxiea")
-HudButton/styles/normal = ExtResource("62_ksf2l")
-HudButton/styles/pressed = ExtResource("63_5d3ef")
+HudButton/styles/disabled = ExtResource("button_disabled")
+HudButton/styles/focus = ExtResource("focus")
+HudButton/styles/hover = ExtResource("button_hover")
+HudButton/styles/normal = ExtResource("button_normal")
+HudButton/styles/pressed = ExtResource("button_pressed")
 HudDropdown/base_type = &"OptionButton"
-HudDropdown/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-HudDropdown/colors/font_disabled_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 HudDropdown/constants/icon_max_width = 18
 HudDropdown/font_sizes/font_size = 13
-HudDropdown/fonts/font = ExtResource("2")
-HudDropdown/styles/disabled = ExtResource("sd_disabled")
-HudDropdown/styles/focus = ExtResource("sd_focus")
-HudDropdown/styles/hover = ExtResource("sd_hover")
-HudDropdown/styles/normal = ExtResource("sd_normal")
-HudDropdown/styles/pressed = ExtResource("sd_pressed")
+HudDropdown/fonts/font = ExtResource("bold")
+HudDropdown/styles/disabled = ExtResource("dropdown_disabled")
+HudDropdown/styles/focus = ExtResource("focus")
+HudDropdown/styles/hover = ExtResource("dropdown_hover")
+HudDropdown/styles/normal = ExtResource("dropdown_normal")
+HudDropdown/styles/pressed = ExtResource("dropdown_pressed")
 HudPanel/base_type = &"PanelContainer"
-HudPanel/styles/panel = ExtResource("64_x66ea")
+HudPanel/styles/panel = ExtResource("panel")
 HudSmallAmberButton/base_type = &"Button"
-HudSmallAmberButton/styles/disabled = ExtResource("65_41nim")
-HudSmallAmberButton/styles/focus = ExtResource("66_k5d4n")
-HudSmallAmberButton/styles/hover = ExtResource("67_ooijr")
-HudSmallAmberButton/styles/normal = ExtResource("68_dvwda")
-HudSmallAmberButton/styles/pressed = ExtResource("69_ky4yw")
+HudSmallAmberButton/styles/disabled = ExtResource("button_on_disabled")
+HudSmallAmberButton/styles/focus = ExtResource("focus")
+HudSmallAmberButton/styles/hover = ExtResource("button_on_hover")
+HudSmallAmberButton/styles/normal = ExtResource("button_on_normal")
+HudSmallAmberButton/styles/pressed = ExtResource("button_on_pressed")
 HudSmallButton/base_type = &"Button"
-HudSmallButton/styles/disabled = ExtResource("70_1yo8i")
-HudSmallButton/styles/focus = ExtResource("71_esxfs")
-HudSmallButton/styles/hover = ExtResource("72_vr1nv")
-HudSmallButton/styles/normal = ExtResource("73_jr4bs")
-HudSmallButton/styles/pressed = ExtResource("74_8rtdc")
+HudSmallButton/styles/disabled = ExtResource("button_disabled")
+HudSmallButton/styles/focus = ExtResource("focus")
+HudSmallButton/styles/hover = ExtResource("button_hover")
+HudSmallButton/styles/normal = ExtResource("button_normal")
+HudSmallButton/styles/pressed = ExtResource("button_pressed")
 HudSmallPausedButton/base_type = &"Button"
-HudSmallPausedButton/styles/disabled = ExtResource("75_mvi1g")
-HudSmallPausedButton/styles/focus = ExtResource("76_e4q48")
-HudSmallPausedButton/styles/hover = ExtResource("77_7a6lh")
-HudSmallPausedButton/styles/normal = ExtResource("78_e1qgn")
-HudSmallPausedButton/styles/pressed = ExtResource("79_al4e6")
+HudSmallPausedButton/styles/disabled = ExtResource("button_on_disabled")
+HudSmallPausedButton/styles/focus = ExtResource("focus")
+HudSmallPausedButton/styles/hover = ExtResource("button_on_hover")
+HudSmallPausedButton/styles/normal = ExtResource("button_on_normal")
+HudSmallPausedButton/styles/pressed = ExtResource("button_on_pressed")
 KeyedTextPage/base_type = &"RichTextLabel"
-KeyedTextPage/colors/default_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
-KeyedTextPage/constants/line_separation = 3
+KeyedTextPage/constants/line_separation = 2
 KeyedTextPage/font_sizes/normal_font_size = 18
 KeyedTextSmall/base_type = &"RichTextLabel"
-KeyedTextSmall/colors/default_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 KeyedTextSmall/constants/line_separation = 3
 KeyedTextSmall/font_sizes/normal_font_size = 13
-Label/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
 LeadErrorLabel/base_type = &"LeadLabel"
-LeadErrorLabel/colors/font_color = Color(1, 0.8509804, 0.8509804, 1)
 LeadLabel/base_type = &"Label"
 LeadLabel/font_sizes/font_size = 16
 LeadMutedLabel/base_type = &"LeadLabel"
-LeadMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
+ListRow/base_type = &"PanelContainer"
+ListRow/styles/panel = ExtResource("list_row_normal")
+ListRowHover/base_type = &"PanelContainer"
+ListRowHover/styles/panel = ExtResource("list_row_hover")
+ListRowMarked/base_type = &"PanelContainer"
+ListRowMarked/styles/panel = ExtResource("list_row_on")
+LoadingPicture/colors/font_color = Color(0.86, 0.88, 0.86, 1)
+LoadingPicture/colors/ground = Color(0.055, 0.065, 0.075, 1)
+LoadingPicture/font_sizes/font_size = 28
+MapRim/base_type = &"Panel"
+MapRim/styles/panel = ExtResource("map_rim")
+MarketLineEdit/base_type = &"UiLineEdit"
+MarketLineEdit/font_sizes/font_size = 13
+MarketLineEdit/styles/focus = ExtResource("focus")
+MarketLineEdit/styles/normal = ExtResource("field_small")
+MarketRowButton/base_type = &"Button"
+MarketRowButton/styles/disabled = ExtResource("row_normal")
+MarketRowButton/styles/focus = ExtResource("focus")
+MarketRowButton/styles/hover = ExtResource("row_hover")
+MarketRowButton/styles/normal = ExtResource("row_normal")
+MarketRowButton/styles/pressed = ExtResource("row_hover")
+MarketRowSelectedButton/base_type = &"Button"
+MarketRowSelectedButton/styles/disabled = ExtResource("row_on")
+MarketRowSelectedButton/styles/focus = ExtResource("focus")
+MarketRowSelectedButton/styles/hover = ExtResource("row_on")
+MarketRowSelectedButton/styles/normal = ExtResource("row_on")
+MarketRowSelectedButton/styles/pressed = ExtResource("row_on")
 Minimap/colors/camera_outline = Color(1, 1, 1, 0.7)
-Minimap/colors/strange_place = Color(0.62, 0.86, 0.8, 1)
 Minimap/colors/closed_hq = Color(0.9490196, 0.7019608, 0.23921569, 1)
-Minimap/colors/event = Color(1, 0.85, 0.35, 1)
-Minimap/colors/event_ground = Color(0.85, 0.82, 0.7, 0.55)
 Minimap/colors/enemy = Color(0.91764706, 0.4392157, 0.20392157, 1)
 Minimap/colors/enemy_colour_blind = Color(0.87, 0.31, 0, 1)
+Minimap/colors/event = Color(1, 0.85, 0.35, 1)
+Minimap/colors/event_ground = Color(0.85, 0.82, 0.7, 0.55)
 Minimap/colors/explored_ground = Color(0.105882354, 0.14901961, 0.1882353, 1)
 Minimap/colors/explored_obstacle = Color(0.18431373, 0.23529412, 0.2784314, 1)
 Minimap/colors/explored_road = Color(0.32, 0.29, 0.23, 1)
@@ -447,272 +395,370 @@ Minimap/colors/neutral = Color(0.72, 0.7, 0.64, 1)
 Minimap/colors/outside = Color(0.015686275, 0.023529412, 0.03529412, 0.55)
 Minimap/colors/player = Color(0.13725491, 0.654902, 0.75686276, 1)
 Minimap/colors/player_colour_blind = Color(0.45, 0.95, 1, 1)
+Minimap/colors/strange_place = Color(0.62, 0.86, 0.8, 1)
 Minimap/colors/unexplored = Color(0.03529412, 0.05882353, 0.09019608, 1)
 Minimap/colors/visible_ground = Color(0.1882353, 0.25490198, 0.3019608, 1)
 Minimap/colors/visible_obstacle = Color(0.3764706, 0.44705883, 0.49019608, 1)
 Minimap/colors/visible_road = Color(0.6, 0.53, 0.4, 1)
 Minimap/colors/worse_storm = Color(0.56, 0.36, 0.78, 0.3)
 NoticePanel/base_type = &"PanelContainer"
-NoticePanel/styles/panel = ExtResource("80_jxjne")
+NoticePanel/styles/panel = ExtResource("panel")
 NoticeRow/base_type = &"PanelContainer"
-NoticeRow/styles/panel = ExtResource("notice_row")
+NoticeRow/styles/panel = ExtResource("notice")
 NoticeRowLoud/base_type = &"PanelContainer"
-NoticeRowLoud/styles/panel = ExtResource("notice_row_loud")
-ListRow/base_type = &"PanelContainer"
-ListRow/styles/panel = ExtResource("lr_normal")
-ListRowHover/base_type = &"PanelContainer"
-ListRowHover/styles/panel = ExtResource("lr_hover")
-ListRowMarked/base_type = &"PanelContainer"
-ListRowMarked/styles/panel = ExtResource("lr_marked")
-LoadingPicture/colors/font_color = Color(0.86, 0.88, 0.86, 1)
-LoadingPicture/colors/ground = Color(0.055, 0.065, 0.075, 1)
-LoadingPicture/font_sizes/font_size = 28
+NoticeRowLoud/styles/panel = ExtResource("notice_loud")
 OpaqueCardPanel/base_type = &"PanelContainer"
-OpaqueCardPanel/styles/panel = ExtResource("81_qdatm")
+OpaqueCardPanel/styles/panel = ExtResource("panel")
 PageBodyLabel/base_type = &"Label"
-PageBodyLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 PageBodyLabel/font_sizes/font_size = 18
 PageTitleLabel/base_type = &"Label"
 PageTitleLabel/font_sizes/font_size = 26
-PageTitleLabel/fonts/font = ExtResource("3")
-Palette/colors/accent_teal = Color(0.35686275, 0.8627451, 0.7921569, 1)
-Palette/colors/amber = Color(0.9490196, 0.7019608, 0.23921569, 1)
-Palette/colors/icon_arrow_dim = Color(1, 1, 1, 0.5)
-Palette/colors/icon_cargo_empty = Color(1, 1, 1, 0.35)
-Palette/colors/preview_unaffordable = Color(0.42, 0.44, 0.47, 0.9)
-Palette/colors/primary_button_bg = Color(0.13725491, 0.5686275, 0.6666667, 1)
-Palette/colors/red = Color(0.9372549, 0.3529412, 0.3529412, 1)
-Palette/colors/text_light = Color(0.9411765, 0.96862745, 0.98039216, 1)
-Palette/colors/text_muted = Color(0.6745098, 0.7411765, 0.78039217, 1)
-PanelButton/base_type = &"Button"
-PanelButton/styles/disabled = ExtResource("82_ny0pc")
-PanelButton/styles/focus = ExtResource("83_j6648")
-PanelButton/styles/hover = ExtResource("84_7see8")
-PanelButton/styles/normal = ExtResource("85_6wpmm")
-PanelButton/styles/pressed = ExtResource("86_fl8la")
+PageTitleLabel/fonts/font = ExtResource("title")
 PanelAttentionMark/base_type = &"Panel"
-PanelAttentionMark/styles/panel = ExtResource("panel_mark")
+PanelAttentionMark/styles/panel = ExtResource("attention_mark")
+PanelButton/base_type = &"Button"
+PanelButton/styles/disabled = ExtResource("hud_button_disabled")
+PanelButton/styles/focus = ExtResource("focus")
+PanelButton/styles/hover = ExtResource("hud_button_hover")
+PanelButton/styles/normal = ExtResource("hud_button_normal")
+PanelButton/styles/pressed = ExtResource("hud_button_pressed")
+PanelContainer/styles/panel = ExtResource("panel")
 PanelContent/base_type = &"PanelContainer"
-PanelContent/styles/panel = ExtResource("panel_content")
+PanelContent/styles/panel = ExtResource("none")
 PanelDropdown/base_type = &"OptionButton"
-PanelDropdown/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
 PanelDropdown/constants/arrow_margin = 5
 PanelDropdown/constants/h_separation = 5
 PanelDropdown/constants/icon_max_width = 14
 PanelDropdown/font_sizes/font_size = 13
-PanelDropdown/fonts/font = ExtResource("3")
-PanelDropdown/styles/disabled = ExtResource("panel_dropdown_normal")
-PanelDropdown/styles/focus = ExtResource("panel_dropdown_normal")
-PanelDropdown/styles/hover = ExtResource("panel_dropdown_hover")
-PanelDropdown/styles/normal = ExtResource("panel_dropdown_normal")
-PanelDropdown/styles/pressed = ExtResource("panel_dropdown_pressed")
+PanelDropdown/fonts/font = ExtResource("bold")
+PanelDropdown/styles/disabled = ExtResource("dropdown_small_disabled")
+PanelDropdown/styles/focus = ExtResource("focus")
+PanelDropdown/styles/hover = ExtResource("dropdown_small_hover")
+PanelDropdown/styles/normal = ExtResource("dropdown_small_normal")
+PanelDropdown/styles/pressed = ExtResource("dropdown_small_pressed")
 PanelFrame/base_type = &"PanelContainer"
-PanelFrame/styles/panel = ExtResource("panel_frame")
+PanelFrame/styles/panel = ExtResource("panel")
 PanelHeader/base_type = &"PanelContainer"
 PanelHeader/styles/panel = ExtResource("panel_header")
 PanelHeaderButton/base_type = &"HudSmallButton"
+PanelHeaderButton/styles/disabled = ExtResource("header_button_disabled")
+PanelHeaderButton/styles/focus = ExtResource("focus")
+PanelHeaderButton/styles/hover = ExtResource("header_button_hover")
+PanelHeaderButton/styles/normal = ExtResource("header_button_normal")
+PanelHeaderButton/styles/pressed = ExtResource("header_button_pressed")
 PanelHeaderButtonOn/base_type = &"HudSmallAmberButton"
+PanelHeaderButtonOn/styles/disabled = ExtResource("button_on_disabled")
+PanelHeaderButtonOn/styles/focus = ExtResource("focus")
+PanelHeaderButtonOn/styles/hover = ExtResource("button_on_hover")
+PanelHeaderButtonOn/styles/normal = ExtResource("button_on_normal")
+PanelHeaderButtonOn/styles/pressed = ExtResource("button_on_pressed")
 PanelHeaderLabel/base_type = &"SmallBoldLabel"
+PanelHeaderLabel/font_sizes/font_size = 16
+PanelHeaderLabel/fonts/font = ExtResource("title")
 PanelHintButton/base_type = &"PanelButton"
-PanelHintButton/styles/normal = ExtResource("panel_hint")
+PanelHintButton/styles/disabled = ExtResource("hud_button_hint_disabled")
+PanelHintButton/styles/focus = ExtResource("focus")
+PanelHintButton/styles/hover = ExtResource("hud_button_hint_hover")
+PanelHintButton/styles/normal = ExtResource("hud_button_hint_normal")
+PanelHintButton/styles/pressed = ExtResource("hud_button_hint_pressed")
 PanelOpenButton/base_type = &"PanelButton"
-PanelOpenButton/styles/normal = ExtResource("panel_open")
-PanelContainer/styles/panel = ExtResource("87_gdd61")
+PanelOpenButton/styles/disabled = ExtResource("hud_button_on_disabled")
+PanelOpenButton/styles/focus = ExtResource("focus")
+PanelOpenButton/styles/hover = ExtResource("hud_button_on_hover")
+PanelOpenButton/styles/normal = ExtResource("hud_button_on_normal")
+PanelOpenButton/styles/pressed = ExtResource("hud_button_on_pressed")
 PillPanel/base_type = &"PanelContainer"
-PillPanel/styles/panel = ExtResource("88_m7w0v")
+PillPanel/styles/panel = ExtResource("panel")
+PopupMenu/styles/hover = ExtResource("dropdown_item")
+PopupMenu/styles/panel = ExtResource("dropdown_list")
 PrimaryButton/base_type = &"Button"
-PrimaryButton/styles/disabled = ExtResource("89_2f2n4")
-PrimaryButton/styles/focus = ExtResource("90_pugv5")
-PrimaryButton/styles/hover = ExtResource("91_uaosf")
-PrimaryButton/styles/normal = ExtResource("92_yrymg")
-PrimaryButton/styles/pressed = ExtResource("93_5wemn")
+PrimaryButton/styles/disabled = ExtResource("button_on_disabled")
+PrimaryButton/styles/focus = ExtResource("focus")
+PrimaryButton/styles/hover = ExtResource("button_on_hover")
+PrimaryButton/styles/normal = ExtResource("button_on_normal")
+PrimaryButton/styles/pressed = ExtResource("button_on_pressed")
+ProgressBar/styles/background = ExtResource("bar_track")
+ProgressBar/styles/fill = ExtResource("bar_progress")
 QueueNameLabel/base_type = &"Label"
-QueueNameLabel/fonts/font = ExtResource("2")
+QueueNameLabel/fonts/font = ExtResource("bold")
 QueueSlotButton/base_type = &"Button"
-QueueSlotButton/styles/disabled = ExtResource("94_sxxsv")
-QueueSlotButton/styles/focus = ExtResource("95_gs7fh")
-QueueSlotButton/styles/hover = ExtResource("96_62fsi")
-QueueSlotButton/styles/normal = ExtResource("97_aw0ai")
-QueueSlotButton/styles/pressed = ExtResource("98_hl5nc")
+QueueSlotButton/styles/disabled = ExtResource("slot_disabled")
+QueueSlotButton/styles/focus = ExtResource("focus")
+QueueSlotButton/styles/hover = ExtResource("slot_hover")
+QueueSlotButton/styles/normal = ExtResource("slot_normal")
+QueueSlotButton/styles/pressed = ExtResource("slot_pressed")
 QueueSlotFullButton/base_type = &"Button"
-QueueSlotFullButton/styles/disabled = ExtResource("99_se4cq")
-QueueSlotFullButton/styles/focus = ExtResource("100_u438n")
-QueueSlotFullButton/styles/hover = ExtResource("101_ys67i")
-QueueSlotFullButton/styles/normal = ExtResource("102_y6v87")
-QueueSlotFullButton/styles/pressed = ExtResource("103_ew37r")
+QueueSlotFullButton/styles/disabled = ExtResource("slot_full_disabled")
+QueueSlotFullButton/styles/focus = ExtResource("focus")
+QueueSlotFullButton/styles/hover = ExtResource("slot_full_hover")
+QueueSlotFullButton/styles/normal = ExtResource("slot_full_normal")
+QueueSlotFullButton/styles/pressed = ExtResource("slot_full_pressed")
 ReleaseNotes/base_type = &"RichTextLabel"
-ReleaseNotes/colors/default_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 ReleaseNotes/font_sizes/bold_font_size = 16
 ReleaseNotes/font_sizes/normal_font_size = 16
-ReleaseNotes/fonts/bold_font = ExtResource("3")
+ReleaseNotes/fonts/bold_font = ExtResource("bold")
 RingCenterLabel/base_type = &"Label"
-RingCenterLabel/colors/font_color = Color(0.39215687, 0.45882353, 0.5411765, 1)
 RingCenterLabel/font_sizes/font_size = 11
 RingSecondsBadge/base_type = &"PanelContainer"
-RingSecondsBadge/styles/panel = ExtResource("104_wyya8")
+RingSecondsBadge/styles/panel = ExtResource("seconds_badge")
 RingSecondsLabel/base_type = &"Label"
 RingSecondsLabel/font_sizes/font_size = 11
-RingSecondsLabel/fonts/font = ExtResource("3")
+RingSecondsLabel/fonts/font = ExtResource("bold")
 SectionCaptionLabel/base_type = &"Label"
-SectionCaptionLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 SectionCaptionLabel/font_sizes/font_size = 12
-SectionCaptionLabel/fonts/font = ExtResource("3")
+SectionCaptionLabel/fonts/font = ExtResource("bold")
 SegmentButton/base_type = &"Button"
-SegmentButton/styles/disabled = ExtResource("105_fskdt")
-SegmentButton/styles/focus = ExtResource("106_f8u28")
-SegmentButton/styles/hover = ExtResource("107_ybpu3")
-SegmentButton/styles/normal = ExtResource("108_6w7ne")
-SegmentButton/styles/pressed = ExtResource("109_iil5s")
+SegmentButton/styles/disabled = ExtResource("tab_disabled")
+SegmentButton/styles/focus = ExtResource("focus")
+SegmentButton/styles/hover = ExtResource("tab_hover")
+SegmentButton/styles/normal = ExtResource("tab_normal")
+SegmentButton/styles/pressed = ExtResource("tab_pressed")
 SegmentSelectedButton/base_type = &"Button"
-SegmentSelectedButton/styles/disabled = ExtResource("110_occ8f")
-SegmentSelectedButton/styles/focus = ExtResource("111_ftgw0")
-SegmentSelectedButton/styles/hover = ExtResource("112_wd7ig")
-SegmentSelectedButton/styles/normal = ExtResource("113_rh8kq")
-SegmentSelectedButton/styles/pressed = ExtResource("114_ewi5h")
+SegmentSelectedButton/styles/disabled = ExtResource("tab_on_disabled")
+SegmentSelectedButton/styles/focus = ExtResource("focus")
+SegmentSelectedButton/styles/hover = ExtResource("tab_on_hover")
+SegmentSelectedButton/styles/normal = ExtResource("tab_on_normal")
+SegmentSelectedButton/styles/pressed = ExtResource("tab_on_pressed")
 SegmentTrack/base_type = &"PanelContainer"
-SegmentTrack/styles/panel = ExtResource("115_c7bxh")
+SegmentTrack/styles/panel = ExtResource("tab_track")
 SelectionBox/base_type = &"Panel"
-SelectionBox/styles/panel = ExtResource("116_2fdv2")
+SelectionBox/styles/panel = ExtResource("selection_box")
 SelectionPanel/base_type = &"PanelContainer"
-SelectionPanel/styles/panel = ExtResource("117_48mac")
+SelectionPanel/styles/panel = ExtResource("panel")
 SettingsDropdown/base_type = &"OptionButton"
-SettingsDropdown/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-SettingsDropdown/colors/font_disabled_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 SettingsDropdown/font_sizes/font_size = 15
-SettingsDropdown/fonts/font = ExtResource("2")
-SettingsDropdown/styles/disabled = ExtResource("sd_disabled")
-SettingsDropdown/styles/focus = ExtResource("sd_focus")
-SettingsDropdown/styles/hover = ExtResource("sd_hover")
-SettingsDropdown/styles/normal = ExtResource("sd_normal")
-SettingsDropdown/styles/pressed = ExtResource("sd_pressed")
+SettingsDropdown/fonts/font = ExtResource("bold")
+SettingsDropdown/styles/disabled = ExtResource("dropdown_disabled")
+SettingsDropdown/styles/focus = ExtResource("focus")
+SettingsDropdown/styles/hover = ExtResource("dropdown_hover")
+SettingsDropdown/styles/normal = ExtResource("dropdown_normal")
+SettingsDropdown/styles/pressed = ExtResource("dropdown_pressed")
 SettingsDropdownPopup/base_type = &"PopupMenu"
-SettingsDropdownPopup/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-SettingsDropdownPopup/fonts/font = ExtResource("1")
-SettingsDropdownPopup/styles/panel = ExtResource("sd_popup_panel")
+SettingsDropdownPopup/fonts/font = ExtResource("text")
+SettingsDropdownPopup/styles/hover = ExtResource("dropdown_item")
+SettingsDropdownPopup/styles/panel = ExtResource("dropdown_list")
 SettingsRowLabel/base_type = &"Label"
 SettingsRowLabel/font_sizes/font_size = 15
 SettingsValueLabel/base_type = &"Label"
 SettingsValueLabel/font_sizes/font_size = 15
-SettingsValueLabel/fonts/font = ExtResource("2")
+SettingsValueLabel/fonts/font = ExtResource("bold")
 SlotMoreLabel/base_type = &"Label"
 SlotMoreLabel/font_sizes/font_size = 13
-SlotMoreLabel/fonts/font = ExtResource("3")
+SlotMoreLabel/fonts/font = ExtResource("bold")
 SlotRemoveLabel/base_type = &"Label"
-SlotRemoveLabel/colors/font_color = Color(1, 0.8509804, 0.8509804, 1)
 SlotRemoveLabel/font_sizes/font_size = 22
-SlotRemoveLabel/fonts/font = ExtResource("3")
+SlotRemoveLabel/fonts/font = ExtResource("bold")
 SlotRemoveOverlay/base_type = &"Panel"
-SlotRemoveOverlay/styles/panel = ExtResource("118_40ol2")
-MarketLineEdit/base_type = &"UiLineEdit"
-MarketLineEdit/font_sizes/font_size = 13
-MarketLineEdit/styles/focus = ExtResource("me_focus")
-MarketLineEdit/styles/normal = ExtResource("me_normal")
-MarketRowButton/base_type = &"Button"
-MarketRowButton/styles/disabled = ExtResource("mr_normal")
-MarketRowButton/styles/focus = ExtResource("mr_normal")
-MarketRowButton/styles/hover = ExtResource("mr_hover")
-MarketRowButton/styles/normal = ExtResource("mr_normal")
-MarketRowButton/styles/pressed = ExtResource("mr_hover")
-MarketRowSelectedButton/base_type = &"Button"
-MarketRowSelectedButton/styles/disabled = ExtResource("mr_selected")
-MarketRowSelectedButton/styles/focus = ExtResource("mr_selected")
-MarketRowSelectedButton/styles/hover = ExtResource("mr_selected")
-MarketRowSelectedButton/styles/normal = ExtResource("mr_selected")
-MarketRowSelectedButton/styles/pressed = ExtResource("mr_selected")
+SlotRemoveOverlay/styles/panel = ExtResource("slot_remove")
 SmallBoldAmberLabel/base_type = &"SmallBoldLabel"
-SmallBoldAmberLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 SmallBoldBadLabel/base_type = &"SmallBoldLabel"
-SmallBoldBadLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
 SmallBoldGoodLabel/base_type = &"SmallBoldLabel"
-SmallBoldGoodLabel/colors/font_color = Color(0.30980393, 0.81960785, 0.54509807, 1)
 SmallBoldLabel/base_type = &"Label"
 SmallBoldLabel/font_sizes/font_size = 13
-SmallBoldLabel/fonts/font = ExtResource("3")
+SmallBoldLabel/fonts/font = ExtResource("bold")
+SmallBoldOnRowLabel/base_type = &"SmallBoldLabel"
 SmallDimLabel/base_type = &"SmallMutedLabel"
-SmallDimLabel/colors/font_color = Color(0.39215687, 0.45882353, 0.5411765, 1)
 SmallMutedLabel/base_type = &"Label"
-SmallMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 SmallMutedLabel/font_sizes/font_size = 13
 StatusChipIdle/base_type = &"PanelContainer"
-StatusChipIdle/styles/panel = ExtResource("119_dkntr")
+StatusChipIdle/styles/panel = ExtResource("chip_idle")
 StatusChipIdleLabel/base_type = &"Label"
-StatusChipIdleLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 StatusChipIdleLabel/font_sizes/font_size = 11
-StatusChipIdleLabel/fonts/font = ExtResource("3")
+StatusChipIdleLabel/fonts/font = ExtResource("bold")
 StatusChipProducing/base_type = &"PanelContainer"
-StatusChipProducing/styles/panel = ExtResource("120_2i28f")
+StatusChipProducing/styles/panel = ExtResource("chip_producing")
 StatusChipProducingLabel/base_type = &"Label"
-StatusChipProducingLabel/colors/font_color = Color(0.30980393, 0.81960785, 0.54509807, 1)
 StatusChipProducingLabel/font_sizes/font_size = 11
-StatusChipProducingLabel/fonts/font = ExtResource("3")
+StatusChipProducingLabel/fonts/font = ExtResource("bold")
 StatusChipWaiting/base_type = &"PanelContainer"
-StatusChipWaiting/styles/panel = ExtResource("121_iui3l")
+StatusChipWaiting/styles/panel = ExtResource("chip_waiting")
 StatusChipWaitingLabel/base_type = &"Label"
-StatusChipWaitingLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 StatusChipWaitingLabel/font_sizes/font_size = 11
-StatusChipWaitingLabel/fonts/font = ExtResource("3")
+StatusChipWaitingLabel/fonts/font = ExtResource("bold")
 StockpileAmountAmberLabel/base_type = &"StockpileAmountLabel"
-StockpileAmountAmberLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 StockpileAmountLabel/base_type = &"Label"
 StockpileAmountLabel/font_sizes/font_size = 17
-StockpileAmountLabel/fonts/font = ExtResource("2")
+StockpileAmountLabel/fonts/font = ExtResource("bold")
 StockpileCapLabel/base_type = &"Label"
-StockpileCapLabel/colors/font_color = Color(0.39215687, 0.45882353, 0.5411765, 1)
 StockpileCapLabel/font_sizes/font_size = 17
 StockpileEntry/base_type = &"PanelContainer"
-StockpileEntry/styles/panel = ExtResource("122_3vwwh")
+StockpileEntry/styles/panel = ExtResource("stockpile_entry_normal")
 StockpileEntryHover/base_type = &"PanelContainer"
-StockpileEntryHover/styles/panel = ExtResource("123_bnnye")
-TitleBackdrop/base_type = &"Panel"
-TitleBackdrop/styles/panel = ExtResource("124_8gptg")
-TitleLabel/base_type = &"Label"
-TitleLabel/font_sizes/font_size = 18
-TitleLabel/fonts/font = ExtResource("3")
-ToggleButton/base_type = &"Button"
-ToggleButton/styles/disabled = ExtResource("125_r56ky")
-ToggleButton/styles/focus = ExtResource("126_rgb1a")
-ToggleButton/styles/hover = ExtResource("127_2u5e6")
-ToggleButton/styles/normal = ExtResource("128_g7v42")
-ToggleButton/styles/pressed = ExtResource("129_mxdv7")
-ToggleKnob/base_type = &"Panel"
-ToggleKnob/styles/panel = ExtResource("130_tjiep")
-ToggleOnButton/base_type = &"Button"
-ToggleOnButton/styles/disabled = ExtResource("131_yr72r")
-ToggleOnButton/styles/focus = ExtResource("132_lgh2f")
-ToggleOnButton/styles/hover = ExtResource("133_01fgl")
-ToggleOnButton/styles/normal = ExtResource("134_0m4g6")
-ToggleOnButton/styles/pressed = ExtResource("135_anweo")
-TooltipPanel/base_type = &"PanelContainer"
-TooltipPanel/styles/panel = ExtResource("136_cdh4r")
-TooltipTitleLabel/base_type = &"Label"
-TooltipTitleLabel/font_sizes/font_size = 15
-TooltipTitleLabel/fonts/font = ExtResource("3")
-TooltipWarningLabel/base_type = &"Label"
-TooltipWarningLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
-TooltipWarningLabel/font_sizes/font_size = 13
-TooltipWarningLabel/fonts/font = ExtResource("2")
-TopStripEnemy/base_type = &"Panel"
-TopStripEnemy/styles/panel = ExtResource("137_vghgs")
-TopStripMask/base_type = &"Panel"
-TopStripMask/styles/panel = ExtResource("138_al2bx")
-TopStripPlayer/base_type = &"Panel"
-TopStripPlayer/styles/panel = ExtResource("139_i0c27")
-TopStripPrimary/base_type = &"Panel"
-TopStripPrimary/styles/panel = ExtResource("140_ebco0")
+StockpileEntryHover/styles/panel = ExtResource("stockpile_entry_hover")
 TickerLabel/base_type = &"SmallBoldLabel"
-TickerLabel/colors/font_color = Color(0.16470589, 0.14509805, 0.10588235, 1)
 TickerPanel/base_type = &"PanelContainer"
-TickerPanel/styles/panel = ExtResource("tk_panel")
+TickerPanel/styles/panel = ExtResource("ticker")
+TitleBackdrop/base_type = &"Panel"
+TitleBackdrop/styles/panel = ExtResource("title_backdrop")
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 19
+TitleLabel/fonts/font = ExtResource("title")
+ToggleButton/base_type = &"Button"
+ToggleButton/styles/disabled = ExtResource("switch_off_disabled")
+ToggleButton/styles/focus = ExtResource("focus")
+ToggleButton/styles/hover = ExtResource("switch_off_hover")
+ToggleButton/styles/normal = ExtResource("switch_off_normal")
+ToggleButton/styles/pressed = ExtResource("switch_off_pressed")
+ToggleKnob/base_type = &"Panel"
+ToggleKnob/styles/panel = ExtResource("switch_knob")
+ToggleKnobOn/base_type = &"Panel"
+ToggleKnobOn/styles/panel = ExtResource("switch_knob_on")
+ToggleOnButton/base_type = &"Button"
+ToggleOnButton/styles/disabled = ExtResource("switch_on_disabled")
+ToggleOnButton/styles/focus = ExtResource("focus")
+ToggleOnButton/styles/hover = ExtResource("switch_on_hover")
+ToggleOnButton/styles/normal = ExtResource("switch_on_normal")
+ToggleOnButton/styles/pressed = ExtResource("switch_on_pressed")
+TooltipPanel/base_type = &"PanelContainer"
+TooltipPanel/styles/panel = ExtResource("popup")
+TooltipTitleLabel/base_type = &"Label"
+TooltipTitleLabel/font_sizes/font_size = 16
+TooltipTitleLabel/fonts/font = ExtResource("title")
+TooltipWarningLabel/base_type = &"Label"
+TooltipWarningLabel/font_sizes/font_size = 13
+TooltipWarningLabel/fonts/font = ExtResource("bold")
+TopStripEnemy/base_type = &"Panel"
+TopStripEnemy/styles/panel = ExtResource("none")
+TopStripMask/base_type = &"Panel"
+TopStripMask/styles/panel = ExtResource("mask")
+TopStripPlayer/base_type = &"Panel"
+TopStripPlayer/styles/panel = ExtResource("none")
+TopStripPrimary/base_type = &"Panel"
+TopStripPrimary/styles/panel = ExtResource("none")
 UiButton/base_type = &"Button"
-UiButton/styles/disabled = ExtResource("141_c74ua")
-UiButton/styles/focus = ExtResource("142_b8kpg")
-UiButton/styles/hover = ExtResource("143_qqomk")
-UiButton/styles/normal = ExtResource("144_2s556")
-UiButton/styles/pressed = ExtResource("145_kbe06")
+UiButton/styles/disabled = ExtResource("button_disabled")
+UiButton/styles/focus = ExtResource("focus")
+UiButton/styles/hover = ExtResource("button_hover")
+UiButton/styles/normal = ExtResource("button_normal")
+UiButton/styles/pressed = ExtResource("button_pressed")
 UiLineEdit/base_type = &"LineEdit"
-UiLineEdit/colors/caret_color = Color(0.35686275, 0.8627451, 0.7921569, 1)
-UiLineEdit/colors/font_color = Color(0.9411765, 0.96862745, 0.98039216, 1)
-UiLineEdit/colors/font_placeholder_color = Color(0.39215687, 0.45882353, 0.5411765, 1)
 UiLineEdit/font_sizes/font_size = 16
-UiLineEdit/styles/focus = ExtResource("146_iwnwi")
-UiLineEdit/styles/normal = ExtResource("147_7527o")
+UiLineEdit/styles/focus = ExtResource("focus")
+UiLineEdit/styles/normal = ExtResource("field")
+UiLineEdit/styles/read_only = ExtResource("field_disabled")
+VScrollBar/styles/grabber = ExtResource("scroll_handle_normal")
+VScrollBar/styles/grabber_highlight = ExtResource("scroll_handle_hover")
+VScrollBar/styles/grabber_pressed = ExtResource("scroll_handle_pressed")
+VScrollBar/styles/scroll = ExtResource("scroll_track")
+VScrollBar/styles/scroll_focus = ExtResource("scroll_track")
+metadata/colours = {
+"AbilityBonusLabel/font_color": "text",
+"AbilityBonusLabel/font_outline_color": "field",
+"AbilitySecondsLabel/font_outline_color": "field",
+"AccentButton/font_color": "on_accent",
+"AddressLabel/font_color": "text",
+"AlertLabel/font_color": "text",
+"BadgeLabel/font_color": "text",
+"BadgeLabelLarge/font_color": "text",
+"BarLeadLabel/font_color": "good",
+"BarValueLabel/font_color": "text_muted",
+"BodyErrorLabel/font_color": "alarm",
+"BodyMutedLabel/font_color": "text_muted",
+"BuildCardActiveButton/font_color": "text",
+"BuildCardButton/font_color": "text",
+"BuildCardUnaffordableActiveButton/font_color": "text",
+"BuildCardUnaffordableButton/font_color": "text",
+"Button/font_color": "on_button",
+"Button/font_disabled_color": "text_dim",
+"Button/font_focus_color": "on_button",
+"Button/font_hover_color": "on_button",
+"Button/font_hover_pressed_color": "on_button",
+"Button/font_pressed_color": "on_button",
+"ButtonCaptionAmberLabel/font_color": "attention",
+"ButtonLabelSmallMuted/font_color": "text_muted",
+"CaptionMutedLabel/font_color": "text_muted",
+"CardNameMutedLabel/font_color": "text_muted",
+"CostAmount10MutedLabel/font_color": "text_muted",
+"CostAmount10ShortLabel/font_color": "alarm",
+"CostAmount12MutedLabel/font_color": "text_muted",
+"CostAmount12ShortLabel/font_color": "alarm",
+"CostAmount14MutedLabel/font_color": "text_muted",
+"CostAmount14ShortLabel/font_color": "alarm",
+"DangerButton/font_color": "text",
+"ErrorMessageLabel/font_color": "alarm",
+"FactoryNoteAmberLabel/font_color": "attention",
+"FactoryNoteLabel/font_color": "text_dim",
+"FactoryRing/disc": "field@0.35",
+"FactoryRing/progress": "good",
+"FactoryRing/progress_waiting": "attention",
+"FactoryRing/track": "text@0.08",
+"FactoryRing/track_waiting": "attention@0.3",
+"GroupTileButton/font_color": "text",
+"Heading2AccentLabel/font_color": "text",
+"Heading2AmberLabel/font_color": "attention",
+"HeadingAccentLabel/font_color": "text",
+"HudDropdown/font_color": "text",
+"HudDropdown/font_disabled_color": "text_dim",
+"HudDropdown/font_focus_color": "text",
+"HudDropdown/font_hover_color": "text",
+"HudDropdown/font_hover_pressed_color": "text",
+"HudDropdown/font_pressed_color": "text",
+"HudSmallAmberButton/font_color": "on_accent",
+"HudSmallPausedButton/font_color": "on_accent",
+"KeyedTextPage/default_color": "text_muted",
+"KeyedTextSmall/default_color": "text_muted",
+"Label/font_color": "text",
+"LeadErrorLabel/font_color": "alarm",
+"LeadMutedLabel/font_color": "text_muted",
+"MarketRowButton/font_color": "text",
+"MarketRowSelectedButton/font_color": "on_row",
+"PageBodyLabel/font_color": "text_muted",
+"PanelButton/font_color": "text",
+"PanelDropdown/font_color": "text",
+"PanelDropdown/font_disabled_color": "text_dim",
+"PanelDropdown/font_focus_color": "text",
+"PanelDropdown/font_hover_color": "text",
+"PanelDropdown/font_hover_pressed_color": "text",
+"PanelDropdown/font_pressed_color": "text",
+"PanelHeaderButton/font_color": "text_muted",
+"PanelHeaderButtonOn/font_color": "on_accent",
+"PanelHintButton/font_color": "text",
+"PanelOpenButton/font_color": "on_accent",
+"PopupMenu/font_color": "text",
+"PopupMenu/font_disabled_color": "text_dim",
+"PopupMenu/font_hover_color": "on_list_row",
+"PrimaryButton/font_color": "on_accent",
+"ProgressBar/font_color": "text",
+"QueueSlotButton/font_color": "text",
+"QueueSlotFullButton/font_color": "text",
+"ReleaseNotes/default_color": "text_muted",
+"RichTextLabel/default_color": "text",
+"RingCenterLabel/font_color": "text_dim",
+"SectionCaptionLabel/font_color": "text_muted",
+"SegmentButton/font_color": "text",
+"SegmentSelectedButton/font_color": "on_accent",
+"SettingsDropdown/font_color": "text",
+"SettingsDropdown/font_disabled_color": "text_dim",
+"SettingsDropdown/font_focus_color": "text",
+"SettingsDropdown/font_hover_color": "text",
+"SettingsDropdown/font_hover_pressed_color": "text",
+"SettingsDropdown/font_pressed_color": "text",
+"SettingsDropdownPopup/font_color": "text",
+"SettingsDropdownPopup/font_disabled_color": "text_dim",
+"SettingsDropdownPopup/font_hover_color": "on_list_row",
+"SlotRemoveLabel/font_color": "alarm",
+"SmallBoldAmberLabel/font_color": "attention",
+"SmallBoldBadLabel/font_color": "alarm",
+"SmallBoldGoodLabel/font_color": "good",
+"SmallBoldOnRowLabel/font_color": "on_row",
+"SmallDimLabel/font_color": "text_dim",
+"SmallMutedLabel/font_color": "text_muted",
+"StatusChipIdleLabel/font_color": "text_muted",
+"StatusChipProducingLabel/font_color": "good",
+"StatusChipWaitingLabel/font_color": "attention",
+"StockpileAmountAmberLabel/font_color": "attention",
+"StockpileCapLabel/font_color": "text_dim",
+"TickerLabel/font_color": "text",
+"ToggleButton/font_color": "text",
+"ToggleOnButton/font_color": "on_accent",
+"TooltipWarningLabel/font_color": "alarm",
+"UiLineEdit/caret_color": "text",
+"UiLineEdit/font_color": "text",
+"UiLineEdit/font_placeholder_color": "text_dim",
+"UiLineEdit/font_uneditable_color": "text_dim"
+}
+metadata/icons = {
+"HSlider/grabber": "slider_handle",
+"HSlider/grabber_disabled": "slider_handle_disabled",
+"HSlider/grabber_highlight": "slider_handle_hover"
+}

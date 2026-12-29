@@ -1,10 +1,10 @@
 """Capture the parity screenshot set into build/parity/ (gitignored).
 
 Usage: uv run tools/capture_parity.py [--out-dir=DIR] [--shots=a,b] [--quality=low|medium|high]
-                                    [--size=1920x1080] [--measure=FRAMES]
+                                    [--size=1920x1080] [--ui-scale=1.5] [--measure=FRAMES]
 
-Shots are captured at 1280x720, or --size, with UI scale 100% and, without --quality, default
-quality. The Godot window opens off-screen; leave the mouse alone while it runs.
+Shots are captured at 1280x720, or --size, with UI scale 100%, or --ui-scale, and, without
+--quality, default quality. The Godot window opens off-screen; leave the mouse alone while it runs.
 """
 
 from __future__ import annotations
@@ -42,6 +42,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--size", metavar="WxH", help="how large the shots are (default: 1280x720)")
     parser.add_argument(
+        "--ui-scale",
+        type=float,
+        metavar="SCALE",
+        help="how large the UI is: 1.5 is what the game shows in a window of 1920x1080",
+    )
+    parser.add_argument(
         "--measure",
         type=int,
         metavar="FRAMES",
@@ -63,6 +69,8 @@ def godot_args(args: argparse.Namespace) -> list[str]:
         passed.append(f"--quality={args.quality}")
     if args.size:
         passed.append(f"--size={args.size}")
+    if args.ui_scale:
+        passed.append(f"--ui-scale={args.ui_scale}")
     if args.measure:
         passed.append(f"--measure={args.measure}")
     return passed

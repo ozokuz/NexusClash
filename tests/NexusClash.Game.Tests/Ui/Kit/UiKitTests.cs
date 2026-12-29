@@ -15,7 +15,7 @@ namespace NexusClash.Tests.Ui.Kit;
 
 /// <summary>
 /// GdUnit4 port of Unity's UiKitVerifier: tooltip placement, delay and hiding rules,
-/// Exo 2 fonts and weights, rounded panels and buttons, self-sizing panels, and icons.
+/// fonts and weights, the states of a button, self-sizing panels, and icons.
 /// </summary>
 [TestSuite]
 public sealed class UiKitTests
@@ -54,36 +54,29 @@ public sealed class UiKitTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void Exo2FontsWeightsAndLicenseAreAvailable()
+    public void FontsWeightsAndLicencesAreAvailable()
     {
         Theme theme = UiTheme.Resource;
-        AssertThat(FontPath(theme.DefaultFont)).IsEqual("Exo2-Regular.ttf");
-        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.ButtonSmall.Variation))).IsEqual("Exo2-SemiBold.ttf");
-        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Title.Variation))).IsEqual("Exo2-Bold.ttf");
-        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Heading2.Variation))).IsEqual("Exo2-ExtraBold.ttf");
+        AssertThat(FontPath(theme.DefaultFont)).IsEqual("cabin_medium.tres");
+        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.ButtonSmall.Variation))).IsEqual("cabin_bold.tres");
+        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Title.Variation))).IsEqual("ZillaSlab-Bold.ttf");
+        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Heading2.Variation))).IsEqual("ZillaSlab-Bold.ttf");
 
-        string oflPath = GameProjectFiles.GlobalizePath("res://Game/Ui/Kit/Fonts/OFL.txt");
-        AssertThat(File.Exists(oflPath)).IsTrue();
+        foreach (string licence in new[] { "OFL-Cabin.txt", "OFL-ZillaSlab.txt" })
+        {
+            AssertThat(File.Exists(GameProjectFiles.GlobalizePath($"res://Game/Ui/Kit/Fonts/{licence}"))).IsTrue();
+        }
     }
 
     [TestCase]
     [RequireGodotRuntime]
-    public void PanelAndButtonStylingUsesRoundedStyleBoxAndHoverPressColors()
+    public void ButtonIsLighterUnderTheMouseAndDarkerWhilePressed()
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "VerifyUiKitCanvas", 0);
         try
         {
-            UiPanel panel = UiKit.Panel(canvas, "Panel");
-            AssertThat(panel.CornerRadius).IsGreaterEqual(5);
-            AssertThat(panel.HasShadow).IsFalse();
-            AssertThat(panel.Style!.ShadowSize).IsEqual(0);
-            AssertThat(panel.BackgroundColor.A).IsLess(1f);
-            AssertThat(panel.BorderColor.A).IsGreater(0f);
-
             UiButton button = UiKit.Button(canvas, "Button", "Resume", new UiButtonOptions { Hotkey = "Esc" });
-            AssertThat(button.CornerRadius).IsGreaterEqual(5);
-            AssertThat(button.BorderColor.A).IsGreater(0f);
             AssertThat(Brightness(button.HoverColor)).IsGreater(Brightness(button.BaseColor));
             AssertThat(Brightness(button.PressedColor)).IsLess(Brightness(button.BaseColor));
             AssertThat(button.Text).IsEqual("Resume");

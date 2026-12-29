@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/Flow/FlowView.cs" id="1"]
 [ext_resource type="Shader" path="res://Game/Ui/Hud/Flow/grey_world.gdshader" id="2"]
-[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/Exo2-SemiBold.ttf" id="3"]
+[ext_resource type="FontVariation" path="res://Game/Ui/Kit/Fonts/cabin_bold.tres" id="3"]
 
 [sub_resource type="ShaderMaterial" id="grey"]
 shader = ExtResource("2")

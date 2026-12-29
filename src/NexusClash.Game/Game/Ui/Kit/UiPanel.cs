@@ -4,7 +4,7 @@ using Godot;
 namespace NexusClash.Ui.Kit;
 
 /// <summary>
-/// A rounded UiKit panel authored in ui_panel.tscn (column), ui_panel_row.tscn (row) or
+/// A UiKit panel authored in ui_panel.tscn (column), ui_panel_row.tscn (row) or
 /// ui_panel_free.tscn (no layout). Its look comes from a PanelContainer theme variation; the
 /// script only sizes the panel to its content.
 /// </summary>
@@ -20,14 +20,16 @@ public sealed partial class UiPanel : PanelContainer
 
     private readonly Dictionary<Label, TextServer.AutowrapMode> _originalWrapModes = new();
 
-    public StyleBoxFlat? Style => GetThemeStylebox("panel") as StyleBoxFlat;
     public Control Content => _content;
     public Control? TopStrip => _topStrip;
     public MarginContainer? Margin => _contentMargin;
-    public Color BackgroundColor => Style != null ? Style.BgColor : Colors.Transparent;
-    public Color BorderColor => Style != null ? Style.BorderColor : Colors.Transparent;
-    public bool HasShadow => Style != null && Style.ShadowSize > 0;
-    public int CornerRadius => Style != null ? Style.CornerRadiusTopLeft : 0;
+    /// <summary>What it is filled with; a StyleBoxFlat is one that an animation shows for a moment.</summary>
+    public Color BackgroundColor => GetThemeStylebox("panel") switch
+    {
+        UiFrame frame => frame.Colour,
+        StyleBoxFlat flat => flat.BgColor,
+        _ => Colors.Transparent
+    };
     public float MaxWidth => _maxWidth;
 
     /// <summary>Sets the content-sizing limits (see <see cref="UiPanelOptions"/>).</summary>

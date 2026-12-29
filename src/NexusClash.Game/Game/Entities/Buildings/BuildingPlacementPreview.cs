@@ -25,7 +25,7 @@ public static class BuildingPlacementPreview
 
     private static readonly Color _previewValidColor = new(0.22f, 0.86f, 0.56f, 0.48f);
     private static readonly Color _previewInvalidColor = new(0.92f, 0.28f, 0.25f, 0.52f);
-    /// <summary>Amber (UiTheme.Amber): the spot is fine, the Stockpile does not cover the cost yet.</summary>
+    /// <summary>Amber: the spot is fine, the Stockpile does not cover the cost yet.</summary>
     private static readonly Color _previewWaitingColor = new(0.95f, 0.70f, 0.24f, 0.52f);
     private static readonly Color _rangeRingColor = new(0.36f, 0.86f, 0.79f, 0.35f);
     private static readonly Color _cellFreeColor = new(0.22f, 0.86f, 0.56f, 0.38f);

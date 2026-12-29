@@ -121,8 +121,9 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Goods/ Orders/ Construction/ Production/ Combat/ FogOfWar/ Bot/ Lan/ Replays/
   Player/       camera controller, input, selection and control bindings
   Ui/
-    Kit/        theme.tres and its StyleBoxes in Theme/Common, Hud and Screens,
-                Fonts, Icons, widget scenes and tooltips
+    Kit/        theme.tres (lettering, sizes, room, and which colour and surface each variation has) and its
+                UiFrames in Theme/Common, Hud and Screens; Looks/ (one UiLook for each look: the colours,
+                textures and how each surface is drawn); Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
     Hud/        Panels/ (the one system for panels that open, close and move: HudPanelTable says how to add one)
                 Notices/ (the one list for all that needs an answer or runs out: MatchNotices reads it, NoticeBoard decides what shows)

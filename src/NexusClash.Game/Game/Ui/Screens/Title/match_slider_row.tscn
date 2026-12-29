@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Screens/Title/MatchSliderRow.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiSlider.cs" id="slider"]
 
 [node name="MatchSliderRow" type="HBoxContainer" node_paths=PackedStringArray("_nameLabel", "_slider")]
 custom_minimum_size = Vector2(0, 34)
@@ -26,5 +27,6 @@ size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 step = 1.0
 rounded = true
+script = ExtResource("slider")
 
 [connection signal="value_changed" from="Slider" to="." method="OnSliderValueChanged"]

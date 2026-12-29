@@ -242,8 +242,7 @@ public static class UiKit
     }
 
     /// <summary>
-    /// Adds the two-colour strip along the panel's top edge, clipped to its rounded corners.
-    /// <paramref name="maskVariation"/> must match the panel's corner radius.
+    /// Adds the two-colour strip along the panel's top edge, clipped to the panel.
     /// </summary>
     public static UiTopStrip AddTopStrip(
         UiPanel panel,
@@ -329,7 +328,7 @@ public static class UiKit
         options ??= new UiButtonOptions { Variation = UiStyles.PanelButton, Height = size };
         UiButton button = Button(parent, name, string.Empty, options, onClick);
         button.CustomMinimumSize = new Vector2(size, size);
-        button.ShowIcon(UiIcons.Get(icon), iconSize, UiTheme.TextLight);
+        button.ShowIcon(UiIcons.Get(icon), iconSize);
         return button;
     }
 

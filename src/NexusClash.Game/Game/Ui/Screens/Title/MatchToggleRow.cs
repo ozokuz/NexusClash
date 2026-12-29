@@ -40,6 +40,7 @@ public sealed partial class MatchToggleRow : HBoxContainer
     {
         IsOn = on;
         _toggle.ThemeTypeVariation = on ? UiStyles.ToggleOnButton : UiStyles.ToggleButton;
+        _knob.ThemeTypeVariation = on ? UiStyles.ToggleKnobOn : UiStyles.ToggleKnob;
         _knob.Position = new Vector2(on ? 24f : 4f, 4f);
     }
 

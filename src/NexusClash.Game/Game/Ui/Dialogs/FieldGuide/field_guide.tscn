@@ -52,9 +52,9 @@ _fixedWidth = 1056.0
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 27
+theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 22
 
 [node name="Content" type="VBoxContainer" parent="FieldGuideScreen/Center/Card/Margin"]
 layout_mode = 2
@@ -85,7 +85,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="PageTitle" type="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy"]
 layout_mode = 2

@@ -6,7 +6,7 @@
 
 [node name="InputMode" instance=ExtResource("1")]
 custom_minimum_size = Vector2(0, 26)
-theme_type_variation = &"HudSmallButton"
+theme_type_variation = &"PanelButton"
 
 [node name="Label" parent="Content" index="1"]
 visible = false

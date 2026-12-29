@@ -16,6 +16,21 @@ public sealed partial class PriceGraph : Control
     private IReadOnlyList<Credits> _history = [];
     private Credits _now;
     private int _places = 1;
+    private bool _isOnRow;
+
+    /// <summary>Whether its row is the selected one, which is as light as this else is.</summary>
+    public bool IsOnRow
+    {
+        get => _isOnRow;
+        set
+        {
+            if (value != _isOnRow)
+            {
+                _isOnRow = value;
+                QueueRedraw();
+            }
+        }
+    }
 
     /// <summary>Shows <paramref name="history"/>, oldest first and right-aligned in <paramref name="places"/> places, then <paramref name="now"/>.</summary>
     public void ShowPrices(IReadOnlyList<Credits> history, Credits now, int places)
@@ -54,6 +69,6 @@ public sealed partial class PriceGraph : Control
             points[i] = new Vector2(x, (Size.Y * 0.5f) - ((price - middle) / range * (Size.Y - LineWidth)));
         }
 
-        DrawPolyline(points, UiTheme.TextMuted, LineWidth, antialiased: true);
+        DrawPolyline(points, _isOnRow ? UiTheme.OnRow : UiTheme.TextLight, LineWidth, antialiased: true);
     }
 }

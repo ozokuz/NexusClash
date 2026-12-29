@@ -10,9 +10,8 @@ visible = false
 
 [node name="Icon" parent="Content" index="2"]
 visible = true
-modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
-offset_left = -6.0
-offset_top = -6.0
-offset_right = 6.0
-offset_bottom = 6.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
 texture = ExtResource("pin")
