@@ -6,6 +6,8 @@ The UI comes in three looks that the player picks from in Settings: **Glass**, *
 
 The UI is the same for every Faction. A Faction emblem and a line in the Faction's colour were tried and turned down.
 
+The wiki uses the same three looks.
+
 This document covers the look only. What a screen holds, and how panels open, close, pin and minimise, is settled elsewhere.
 
 ## Pictures
@@ -44,7 +46,7 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 | Fields and dropdowns | `#191b1f` | `#4a4e57` | `#15181a` |
 | Selected list row | `#40444b` | `#e6ddc8`, text `#262a33` | `#363c40` with a brass left edge of 4 |
 | Selected table row | `#b4473c` | `#b4473c` | `#c4a96e`, text `#22211c` |
-| Key label | `#191b1f` | `#262a33` | `#15181a` |
+| Key label | `#191b1f` | `#14161b` | `#15181a` |
 | Build card darkening | black at 12% | black at 22% | black at 19% |
 | Good, rising | `#8fae78` | `#8fae78` | `#8fb48c` |
 
@@ -83,8 +85,3 @@ Both are made for this project and can be tiled or redrawn at a higher size.
 - The blur in Glass needs a shader that reads the screen. Measure what it costs on the crowded economy screen.
 - The mockups don't show hover, pressed, disabled or keyboard focus. Each look needs them, and focus must be easy to see.
 - Check every new screen in all three looks.
-
-## Still open
-
-- Key labels in Slate are close to the colour of the rock and fade a little inside panels. A darker plate, about `#14161b`, would fix it.
-- Whether the wiki uses these looks as they are.
