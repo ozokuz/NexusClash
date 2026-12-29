@@ -73,13 +73,13 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Clearing trees and rocks",
             "In some worlds trees or rocks cover much of the Map and close the way. Workers can take them away: select some, press {key:clear_ground} or the button on the selection panel, and click a tree or a rock, or drag over an area. "
             + "They start at the edge and work inwards. The count is of what you know; they go on as they discover more. Hold {key:modifier_add} to queue it.\n\n"
-            + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build.\n\n"
+            + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build. Somebody has to be able to walk to one of those trees or rocks: deep in a closed wood, clear a way first.\n\n"
             + "Each Worker keeps the first load. In Short Combat the rest is lost; in the longer modes it lies there for a few minutes, for anyone to gather.",
             "StationOrders"),
         new("Clearing with a brush",
             "While you choose what to clear, {key:clear_brush} gives you a brush, and gives you the area back. Hold the left button and paint over trees and rocks. {key:clear_brush_smaller} and {key:clear_brush_larger} change its size.\n\n"
             + "Hold {key:modifier_add} to paint a further stroke, which your Workers clear after the first.\n\n"
-            + "What your Team is about to clear stays marked until it is gone or the order ends, whoever is selected.",
+            + "What your Team is about to clear for an order, a building or a road stays marked until it is gone or that is cancelled, whoever is selected.",
             "StationOrders"),
         new("Trees that come back",
             "In Short Economy and Long Combined a felled tree of a wood leaves a stump, and in time the tree comes back. Rocks never do, and in Short Combat nothing does.\n\n"

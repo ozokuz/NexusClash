@@ -157,7 +157,9 @@ Workers of a Station take a fill back ring by ring around the Station, whichever
 
 Workers clear pieces on an Order or for a site or road that stands on them (`Match.Clearing.cs`, `Match.SiteClearing.cs`). What nobody has a hand free for lies there for **ClearedGoodsSeconds** of the Match mode, 0 for not at all. An Order goes by what the Side knows, never by what stands there, as its answer would tell. What a player is shown comes from `ClearingPreview`, which reads only their view.
 
-An Order names one piece, an area or a stroke of the brush (`Orders/ClearStroke.cs`): the size of the brush and at most 128 corners, never the pieces. `Player/BrushPath.cs` makes the corners of the way the brush went. A view lists the Clear Orders of its Team (`MatchView.ClearOrders`), queued ones too, and says only where. `ClearingOverlay` marks the pieces of its own view there.
+A site or stake on pieces is refused where nobody of its Side can walk to it or to one of the pieces in its way: from an HQ, or from where a Unit that can build stands. `Buildings/SiteWays.cs` decides that for the match, its preview and that of a LAN Guest, by the pieces and buildings the Team knows. It works the ground out again only when one of these changes. `MapGeneration/KnownGround.cs` holds the search, which Bots use too.
+
+An Order names one piece, an area or a stroke of the brush (`Orders/ClearStroke.cs`): the size of the brush and at most 128 corners, never the pieces. `Player/BrushPath.cs` makes the corners of the way the brush went. A view lists the Clear Orders of its Team (`MatchView.ClearOrders`), queued ones too, and says only where. `Buildings/GroundToClear.cs` adds the ground of its Construction sites and planned roads, and `ClearingOverlay` marks the pieces of its own view there.
 
 The Minimap shows a fill as areas in the colour of its Good, or in the **MapColour** of its **MassLook**. Deposits of a Good with **IsAreaOnMinimap** (Wood and Stone) show so too where three or more stand close; all others are dots.
 
