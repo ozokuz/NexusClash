@@ -426,9 +426,14 @@ internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, Bo
     /// <summary>True once it has given an Order in this look: nobody does everything at once.</summary>
     public bool HasActed { get; private set; }
 
+    /// <summary>Why the last Order was refused; <see cref="OrderRejection.None"/> when it wasn't.</summary>
+    public OrderRejection Refusal { get; private set; }
+
     public bool Does(MatchOrder order)
     {
-        bool isDone = world.Submit(order).Applied;
+        OrderOutcome outcome = world.Submit(order);
+        bool isDone = outcome.Applied;
+        Refusal = outcome.Rejection;
         HasActed |= isDone;
         _isCounted = false;
         return isDone;

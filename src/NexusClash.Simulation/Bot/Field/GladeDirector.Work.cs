@@ -144,6 +144,7 @@ internal sealed partial class GladeDirector
         }
     }
 
+    /// <summary>Has <paramref name="idle"/> cut a lane towards home. False when they can't; true as well when that lane is through and their Side hasn't seen it yet.</summary>
     private static bool Cut(FieldDesk desk, GladesRecord rules, GladeView glade, List<EntityId> idle)
     {
         Vector3 edge = glade.Position + (Vector3.Normalize(desk.Home - glade.Position + new Vector3(0.01f, 0f, 0f)) * (glade.Cells * 0.5f * BuildGrid.CellSize));
@@ -151,6 +152,12 @@ internal sealed partial class GladeDirector
         {
             if ((opening.Price is not GoodAmount price || desk.CanSpare(price)) && desk.Does(MatchOrder.OpenGlade(desk.Side, idle, glade.Id, edge, opening.Id)))
             {
+                return true;
+            }
+
+            if (desk.Refusal == OrderRejection.NoCoverThere)
+            {
+                // The way is cut already, and its Side sees that in a moment.
                 return true;
             }
         }
