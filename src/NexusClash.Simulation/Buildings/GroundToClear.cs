@@ -10,7 +10,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Buildings;
 
 /// <summary>
-/// The ground that the viewer's Team is about to clear, by its <see cref="MatchView"/> alone: what its Clear Orders are for, its Construction sites and its planned roads.
+/// The ground that the viewer's Team is about to clear, by its <see cref="MatchView"/> alone: what its Clear Orders are for, its Construction sites, its stakes and its planned roads.
 /// A Spectator is on no Team, so there is none for one.
 /// </summary>
 public sealed class GroundToClear
@@ -26,6 +26,8 @@ public sealed class GroundToClear
     {
         EnvironmentRecord world = definitions.WorldOf(settings);
         TeamId? team = view.SideOf(side)?.Team;
+        bool IsCleared(SideId owner, DefinitionId building) =>
+            view.SideOf(owner)?.Team == team && Match.IsClearedFor(world, definitions.GetBuilding(building), PlacementPurpose.Site);
         _orders = view.ClearOrders;
         _plans = view.Roads?.Plans ?? [];
         _planned = [.. _plans.Select(plan => plan.Cell)];
@@ -33,9 +35,17 @@ public sealed class GroundToClear
         _padding = definitions.Rules.PlacementDepositClearancePadding;
         foreach (BuildingView building in view.Buildings)
         {
-            if (building.IsUnderConstruction == true && view.SideOf(building.Side)?.Team == team && Match.IsClearedFor(world, definitions.GetBuilding(building.Definition), PlacementPurpose.Site))
+            if (building.IsUnderConstruction == true && IsCleared(building.Side, building.Definition))
             {
                 _sites.Add(new NavFootprint(building.Position, building.Footprint));
+            }
+        }
+
+        foreach (StakeView stake in view.Land?.Stakes ?? [])
+        {
+            if (stake.Building is DefinitionId planned && IsCleared(stake.Side, planned))
+            {
+                _sites.Add(new NavFootprint(stake.Position, stake.Footprint));
             }
         }
     }

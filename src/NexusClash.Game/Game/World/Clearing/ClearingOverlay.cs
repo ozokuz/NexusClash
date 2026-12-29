@@ -18,7 +18,7 @@ namespace NexusClash.World.Clearing;
 /// <summary>
 /// Shows what Workers would clear, authored in clearing_overlay.tscn: a frame round the area the player drags or a ring round the brush, and a tint on the pieces in it, on the one under the
 /// cursor, or on those that the building or road in hand would stand on. Another tint stays on whatever the player's Team is about to clear, as long as the Clear Order, the
-/// Construction site or the planned road stands (<see cref="GroundToClear"/>). Only pieces the player knows of are marked. A tint is part of how <see cref="DepositBatches"/> draws a piece, so many cost no more nodes.
+/// Construction site, the stake or the planned road stands (<see cref="GroundToClear"/>). Only pieces the player knows of are marked. A tint is part of how <see cref="DepositBatches"/> draws a piece, so many cost no more nodes.
 /// </summary>
 public sealed partial class ClearingOverlay : Node3D
 {

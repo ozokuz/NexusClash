@@ -272,7 +272,7 @@ public sealed class ClearingGroundTests
         }
     }
 
-    /// <summary>A stake can stand among trees. Once its ground is cleared nothing grows back there, while the place beside it is taken again.</summary>
+    /// <summary>A stake can stand among trees, and those under it stay marked for its Team. Once its ground is cleared nothing grows back there, while the place beside it is taken again.</summary>
     [Fact]
     public void StakedGroundStaysClear()
     {
@@ -286,6 +286,8 @@ public sealed class ClearingGroundTests
         EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(0.5f, 0f, -3f));
         Assert.True(TestLand.Stake(match, worker, TestMatches.Shed, match.GetDeposit(wood[0]).Position).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.Stakes.Count == 1, 5f));
+        Assert.Equal(wood[..2], MarkedFor(match, SideId.Orange));
+        Assert.Empty(MarkedFor(match, SideId.Cyan));
 
         Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Clear(SideId.Orange, [worker], new ClearArea(new Vector3(3.5f, 0f, 0.5f), 6f, 2f, 0))).Succeeded);
         HashSet<EntityId> fallen = [];

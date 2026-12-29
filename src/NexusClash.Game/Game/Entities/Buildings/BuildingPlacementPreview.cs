@@ -16,7 +16,8 @@ public enum PlacementPreviewState
 
 /// <summary>
 /// Builds and tints building placement ghosts (footprint box, base plate, and optional range ring)
-/// using cached transparent materials.
+/// using cached transparent materials. The box, the plate and the grid tiles show through the Deposits
+/// in front of them, as rock and trees would hide them (#318); the player sees only Deposits the Team knows.
 /// </summary>
 public static class BuildingPlacementPreview
 {
@@ -31,6 +32,12 @@ public static class BuildingPlacementPreview
     private static readonly Color _cellBlockedColor = new(0.92f, 0.28f, 0.25f, 0.45f);
     private static readonly Color _ringFreeColor = new(0.85f, 0.9f, 0.95f, 0.12f);
     private static readonly Color _ringBlockedColor = new(0.92f, 0.28f, 0.25f, 0.2f);
+
+    /// <summary>What deposit.gdshader and rock_mass.gdshader write to the stencil where a Deposit is drawn.</summary>
+    private const int DepositStencil = 1;
+
+    /// <summary>Drawn after the marks on what is to be cleared (clearing_overlay.tscn).</summary>
+    private const int ThroughDepositsPriority = 4;
 
     public static Node3D CreatePlacementPreview(DefinitionId type, Vector2 footprint, float previewRange, out MeshInstance3D[] tintRenderers)
     {
@@ -57,7 +64,7 @@ public static class BuildingPlacementPreview
 
         if (previewRange > 0.5f)
         {
-            StandardMaterial3D ringMat = GetTransparentMaterial("StationRangeRing", _rangeRingColor);
+            StandardMaterial3D ringMat = GetTransparentMaterial("StationRangeRing", _rangeRingColor, showsThroughDeposits: false);
             CreateRangeRing(root, previewRange, ringMat);
         }
 
@@ -147,7 +154,7 @@ public static class BuildingPlacementPreview
         return instance;
     }
 
-    private static StandardMaterial3D GetTransparentMaterial(string key, Color color)
+    private static StandardMaterial3D GetTransparentMaterial(string key, Color color, bool showsThroughDeposits = true)
     {
         if (_materialCache.TryGetValue(key, out StandardMaterial3D? cached) && cached != null)
         {
@@ -162,6 +169,20 @@ public static class BuildingPlacementPreview
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled
         };
+        if (showsThroughDeposits)
+        {
+            // Again where it lies behind something, and only where that is a Deposit.
+            var behind = (StandardMaterial3D)mat.Duplicate();
+            behind.ResourceName = $"{key}ThroughDeposits";
+            behind.RenderPriority = ThroughDepositsPriority;
+            behind.DepthTest = BaseMaterial3D.DepthTestEnum.Inverted;
+            behind.StencilMode = BaseMaterial3D.StencilModeEnum.Custom;
+            behind.StencilFlags = (int)BaseMaterial3D.StencilFlagsEnum.Read;
+            behind.StencilCompare = BaseMaterial3D.StencilCompareEnum.Equal;
+            behind.StencilReference = DepositStencil;
+            mat.NextPass = behind;
+        }
+
         _materialCache[key] = mat;
         return mat;
     }

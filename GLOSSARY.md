@@ -111,7 +111,7 @@ What shows beside a **Stump** shortly before its piece comes back. It is in nobo
 _Avoid_: Sapling (that is planted), young tree (that stands there already)
 
 **Clear**:
-The **Order** for **Workers** to take away pieces of a **Fill**: one, all in an area, or all that a brush painted over. They begin with what they can reach and work inwards, and go on as their **Team** discovers more there. A **Construction site** or planned **Road** on such pieces is cleared the same way before it is built; a site only goes where, as far as its Team knows, somebody can walk to one of them. What a **Team** is about to clear stays marked for that Team alone, until it is gone or the Order ends, or the site or plan is cancelled. Each Worker keeps its first load of the **Good**. The rest lies there as a **Pile** for a few minutes, or is lost in Short Combat.
+The **Order** for **Workers** to take away pieces of a **Fill**: one, all in an area, or all that a brush painted over. They begin with what they can reach and work inwards, and go on as their **Team** discovers more there. A **Construction site** or planned **Road** on such pieces is cleared the same way before it is built; a site only goes where, as far as its Team knows, somebody can walk to one of them. What a **Team** is about to clear stays marked for that Team alone, until it is gone or the Order ends, or the site, stake or plan is cancelled. Each Worker keeps its first load of the **Good**. The rest lies there as a **Pile** for a few minutes, or is lost in Short Combat.
 _Avoid_: Fell, mine, demolish (that is a building), **Assign to Station** (which takes pieces for their Good)
 
 **Match mode**:
