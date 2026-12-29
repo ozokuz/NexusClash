@@ -1,0 +1,90 @@
+# The look of the UI
+
+Status: agreed with the user on 2026-12-29, not built yet.
+
+The UI comes in three looks that the player picks from in Settings: **Glass**, **Slate** and **Brass**. New players start with **Brass**. All three share the same layout, sizes, lettering and icons, so only colours, frames and textures change.
+
+The UI is the same for every Faction. A Faction emblem and a line in the Faction's colour were tried and turned down.
+
+This document covers the look only. What a screen holds, and how panels open, close, pin and minimise, is settled elsewhere.
+
+## Pictures
+
+These are HTML mockups over real captures of the game. Each shows Glass, Slate and Brass from top to bottom.
+
+- [Crowded economy screen](images/ui-look/economy.webp)
+- [Dialog in a match](images/ui-look/dialog.webp): list, search field, filter chips, Unit panel
+- [Settings](images/ui-look/settings.webp): tabs, sliders, switches, choices, dropdown, key labels
+- [Full Market](images/ui-look/market.webp): table with a selected row
+
+## Shared by all three
+
+- **Lettering:** Zilla Slab Bold for titles, Cabin for everything else (500 for text, 700 for buttons, tabs, numbers and key labels). Both replace Exo 2 and are under the Open Font License.
+- **Sizes in the mockups** (screen 960 wide): dialog title 32, panel title 15.5, text and buttons 14, build tabs 13, costs 12.5, key labels 12. Judge them again at real window sizes.
+- **Shape:** square corners everywhere, square icons, panels 16 from the screen edge.
+- **Light from above:** a very slight gradient on panels and buttons, lighter at the top and darker at the bottom.
+- **Build bar:** one panel made like the windows, with no gap or padding between cards. Cards are only a slight darkening of the panel, split by thin lines.
+- **One accent colour** per look marks what is selected and the main button of a dialog. Nothing else uses it, except the borders in Brass.
+- **Timers, attention dots and stars:** pale yellow `#f3e7a4`, so they stand apart from the brass.
+- **Costs the Side can't pay:** `#f59b8c`.
+- **HUD icons** have no border.
+- **Side colours** (Cyan, Orange, Lime, Magenta) say who owns something. No look uses them for decoration.
+
+## Colours
+
+| Part | Glass | Slate | Brass |
+| --- | --- | --- | --- |
+| Panel | `#2b2e33`, 88% solid | `#262a33` over slate | `#25292c` over slate |
+| Border | 1, `#80868d` at 55% | bottom edge 3, `#4a4e57` | 2, brass `#b49a63` with a sheen |
+| Text | `#fbf3e2` | `#efe7d4` | `#efe9da` |
+| Muted text | `#c1bcb1` | `#b9b4a6` | `#a9aaa2` |
+| Accent (selected, main button) | `#b4473c` | `#b4473c` | `#b49a63` |
+| Text on the accent | `#fbf3e2` | `#fbf3e2` | `#15181a` |
+| Other buttons | `#40444b`, text `#efe9dc` | `#cdc4b0`, text `#262a33` | `#495053`, text `#efe9da` |
+| Fields and dropdowns | `#191b1f` | `#4a4e57` | `#15181a` |
+| Selected list row | `#40444b` | `#e6ddc8`, text `#262a33` | `#363c40` with a brass left edge of 4 |
+| Selected table row | `#b4473c` | `#b4473c` | `#c4a96e`, text `#22211c` |
+| Key label | `#191b1f` | `#262a33` | `#15181a` |
+| Build card darkening | black at 12% | black at 22% | black at 19% |
+| Good, rising | `#8fae78` | `#8fae78` | `#8fb48c` |
+
+## What makes each look
+
+**Glass** is flat and see-through.
+- The map behind a panel is blurred (radius about 9), so its text doesn't show through.
+- Thin corner marks sit inside the top left and bottom right of each panel, smaller on the build bar.
+- The selected tab has an accent underline of 2. In the build bar, where tabs are stacked, it has an accent bar of 3 on its left and a slightly lighter background instead.
+- Sliders are a thin line with a diamond handle.
+- Key numbers on the build bar have no plate.
+
+**Slate** is dark rock with brushed steel.
+- Title bars are brushed steel, `#4a4e57`. The top bar and HUD buttons are the same metal in `#262a33`. Keep the light at their top edge weak.
+- The build bar has a strip of the same steel, 12 high, along its top.
+- The selected tab is filled with the accent. Other tabs are plain muted text.
+- Buttons have a light top edge and a dark bottom edge. Slider handles are small steel blocks.
+
+**Brass** is calmer rock in a brass rim.
+- The rim runs round every panel, the top bar and the HUD buttons, and shifts between lighter and darker brass.
+- Tabs that aren't selected sit on dark plates (black at 33%) with nearly full-strength text, 2 to 3 apart.
+- Notices have a brass left edge instead of a rim.
+- Buttons and slider handles are made as in Slate.
+
+## Textures
+
+Both are made for this project and can be tiled or redrawn at a higher size.
+
+- [Slate](images/ui-look/texture-slate.webp), drawn 1000 by 700 behind panels. In Slate the panel colour covers it at 88% and black at 22% on top. In Brass it is covered at about 94%, with black at 10%.
+- [Brushed metal](images/ui-look/texture-brushed-metal.webp), drawn 512 by 128 under a gradient of the bar's colour.
+
+## Notes for building it
+
+- `theme.tres`, its StyleBoxes and the names in `UiStyles` already carry nearly all of the styling, so each look can be a theme with the same type variations. Switching should work without a restart.
+- Some UI code sets colours itself, for example in `ShelfBar`, `RivalRow`, `ShareBox`, `TechnologyCard`, `GladeBar`, `UiDot` and the Minimap. Those that aren't Side colours need to follow the look.
+- The blur in Glass needs a shader that reads the screen. Measure what it costs on the crowded economy screen.
+- The mockups don't show hover, pressed, disabled or keyboard focus. Each look needs them, and focus must be easy to see.
+- Check every new screen in all three looks.
+
+## Still open
+
+- Key labels in Slate are close to the colour of the rock and fade a little inside panels. A darker plate, about `#14161b`, would fix it.
+- Whether the wiki uses these looks as they are.
