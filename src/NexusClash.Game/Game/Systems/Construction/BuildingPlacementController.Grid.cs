@@ -46,7 +46,9 @@ public sealed partial class BuildingPlacementController
                 }
 
                 bool isFootprint = x >= placement.GridX && x < placement.GridX + cellsX && z >= placement.GridZ && z < placement.GridZ + cellsZ;
-                bool isFree = BuildingPlacementService.CheckCell(side, _activeBuildingType, x, z, match) == PlacementRejection.None;
+                // The building may reach the edge of the wood where a cell of it alone lies too deep.
+                PlacementRejection cell = BuildingPlacementService.CheckCell(side, _activeBuildingType, x, z, match);
+                bool isFree = cell == PlacementRejection.None || (cell == PlacementRejection.NoWayThere && _lastValidation.Reason != PlacementRejection.NoWayThere);
                 _overlayCells.Add(new BuildGridOverlayCell(center.ToGodot(), isFootprint, isFree));
             }
         }

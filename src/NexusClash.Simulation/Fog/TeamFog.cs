@@ -71,6 +71,9 @@ public sealed class TeamFog
     /// <summary>True when <paramref name="deposit"/> stood when the Team last saw it, also one that never held anything.</summary>
     public bool RemembersStanding(EntityId deposit) => _lastSeenYields.TryGetValue(deposit, out int seen) && seen != 0;
 
+    /// <summary>Goes up whenever <see cref="RemembersStanding"/> has another answer for some Deposit. Not state: only whether it is the same as before says anything.</summary>
+    internal long StandingVersion { get; private set; }
+
     /// <summary>True when nothing was left of <paramref name="deposit"/> when the Team last saw it.</summary>
     public bool RemembersGone(EntityId deposit) => _lastSeenYields.TryGetValue(deposit, out int seen) && seen == 0;
 
@@ -98,8 +101,10 @@ public sealed class TeamFog
     /// <summary>Remembers <paramref name="deposit"/> as it is now, for a Team that sees it.</summary>
     internal void NoteDeposit(DepositState deposit)
     {
+        bool stood = RemembersStanding(deposit.Id);
         _discoveredDeposits.Add(deposit.Id);
         _lastSeenYields[deposit.Id] = MemoryOf(deposit.RemainingYield, deposit.StandsEmpty);
+        StandingVersion += stood != RemembersStanding(deposit.Id) ? 1 : 0;
         if (deposit.Youth != DepositYouth.None)
         {
             _lastSeenYouths[deposit.Id] = (int)deposit.Youth;
@@ -115,6 +120,7 @@ public sealed class TeamFog
         WalkCells(walker);
         WalkIds(walker, _discoveredDeposits);
         WalkNumbers(walker, _lastSeenYields);
+        StandingVersion += walker.IsReading ? 1 : 0;
         if (hasYoung)
         {
             WalkNumbers(walker, _lastSeenYouths);

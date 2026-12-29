@@ -93,7 +93,7 @@ public static class BuildingPlacementService
         {
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
             check = PlacementPreview.Check(
-                view, controller.Definitions!, controller.StartSettings(), side, type, flat.ToNumerics(), rotation, purpose);
+                view, controller.Definitions!, controller.StartSettings(), side, type, flat.ToNumerics(), rotation, purpose, controller.SiteWays);
             // Whether the Units that step off have room needs the Host's navmesh: a refusal in its answer,
             // once in, decides. Whether the Side can afford it stays the view's: the answer may be older.
             if (purpose == PlacementPurpose.Site && check.UnitsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
@@ -128,7 +128,7 @@ public static class BuildingPlacementService
         }
 
         return controller.LastView is MatchView view && controller.Definitions != null
-            ? PlacementPreview.CheckCell(view, controller.Definitions, controller.StartSettings(), side, x, z, type)
+            ? PlacementPreview.CheckCell(view, controller.Definitions, controller.StartSettings(), side, x, z, type, controller.SiteWays)
             : PlacementRejection.InFogOfWar;
     }
 
@@ -310,6 +310,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsCliff => "Turn its front to the edge of a Cliff, over level ground",
         PlacementRejection.NeedsHost => "Needs a building of yours with Goods right beside it",
         PlacementRejection.NeedsRock => "Needs a rock right beside it: Cliffs and long ridges are too big to blow up",
+        PlacementRejection.NoWayThere => "No way leads there: clear one first",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

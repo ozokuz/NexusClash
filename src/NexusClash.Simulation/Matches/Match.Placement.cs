@@ -25,7 +25,7 @@ public sealed partial class Match
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
     /// anything. Checks in order: what the Side's Faction and Tier allow, building limit, the grid and the Map outline, Ramps and level
     /// ground, sight, Units, buildings, Rail-bed and Deposits the Side sees or remembers, the Map's static
-    /// obstacles, stakes and Claims, room for the Units that step off, then Goods where a site is paid for at once. Buildings may stand flush: only
+    /// obstacles, stakes and Claims, a way to a site whose ground has to be cleared, room for the Units that step off, then Goods where a site is paid for at once. Buildings may stand flush: only
     /// overlapping cells block. The Team's Idle Units on the footprint or its clearance ring don't
     /// block (#54): they are <see cref="PlacementCheck.UnitsToMove"/>, refused as blocking only when
     /// one has no free place to step off to. Every answer but that room can be worked out from the
@@ -244,6 +244,11 @@ public sealed partial class Match
         if (land != PlacementRejection.None)
         {
             return land;
+        }
+
+        if (isCleared && CheckWay(side, new NavFootprint(position, footprint)) is var way and not PlacementRejection.None)
+        {
+            return way;
         }
 
         if (purpose == PlacementPurpose.Site && !isRoof && !TryFindStepOffPlaces(side, area))

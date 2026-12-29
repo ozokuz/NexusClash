@@ -36,9 +36,10 @@ public static class PlacementPreview
     private const float FlushTolerance = 0.01f;
 
     /// <summary>Whether the view's Side could place <paramref name="definition"/> at <paramref name="placement"/>, as far as <paramref name="view"/> tells.</summary>
+    /// <param name="ways">What it knows of the ways to sites in a wood, kept by whoever asks often; null to work that out for this answer alone.</param>
     public static PlacementCheck Check(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, BuildPlacement placement,
-        PlacementPurpose purpose = PlacementPurpose.Site)
+        PlacementPurpose purpose = PlacementPurpose.Site, SiteWays? ways = null)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
@@ -68,7 +69,7 @@ public static class PlacementPreview
         }
 
         List<EntityId> moving = new();
-        PlacementRejection rejection = Reject(view, definitions, settings, side, record, grid, placement, position, moving, purpose);
+        PlacementRejection rejection = Reject(view, definitions, settings, side, record, grid, placement, position, moving, purpose, ways: ways);
         return new PlacementCheck(rejection, position, placement)
         {
             UnitsToMove = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources ? [.. moving] : [],
@@ -87,12 +88,12 @@ public static class PlacementPreview
     };
 
     /// <summary>
-    /// <see cref="Check(MatchView, MatchDefinitions, MatchStartSettings, SideId, DefinitionId, BuildPlacement, PlacementPurpose)"/>
+    /// <see cref="Check(MatchView, MatchDefinitions, MatchStartSettings, SideId, DefinitionId, BuildPlacement, PlacementPurpose, SiteWays)"/>
     /// at the placement turned by <paramref name="rotation"/> whose footprint centre is nearest <paramref name="near"/>.
     /// </summary>
     public static PlacementCheck Check(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, Vector3 near,
-        BuildRotation rotation = BuildRotation.Deg0, PlacementPurpose purpose = PlacementPurpose.Site)
+        BuildRotation rotation = BuildRotation.Deg0, PlacementPurpose purpose = PlacementPurpose.Site, SiteWays? ways = null)
     {
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
@@ -102,7 +103,7 @@ public static class PlacementPreview
         }
 
         BuildPlacement placement = BuildGrid.For(settings).Near(definitions.GetBuilding(definition), near, rotation);
-        return Check(view, definitions, settings, side, definition, placement, purpose);
+        return Check(view, definitions, settings, side, definition, placement, purpose, ways);
     }
 
     /// <summary>
@@ -110,7 +111,7 @@ public static class PlacementPreview
     /// <paramref name="side"/>'s, as far as <paramref name="view"/> tells, as the match's
     /// <see cref="Match.CheckCell"/> answers for a part of <paramref name="building"/>.
     /// </summary>
-    public static PlacementRejection CheckCell(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, int x, int z, DefinitionId? building = null)
+    public static PlacementRejection CheckCell(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, int x, int z, DefinitionId? building = null, SiteWays? ways = null)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
@@ -123,7 +124,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null, PlacementPurpose.Cell, building);
+        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null, PlacementPurpose.Cell, building, ways);
     }
 
     /// <summary>Why no <paramref name="building"/> can stand here because of the Glades in the view.</summary>
@@ -172,7 +173,7 @@ public static class PlacementPreview
     /// <summary>The placement checks; the Team's Idle Units on the footprint or its ring go into <paramref name="moving"/> when given.</summary>
     private static PlacementRejection Reject(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
-        BuildPlacement placement, Vector3 position, List<EntityId>? moving, PlacementPurpose purpose, DefinitionId? partOf = null)
+        BuildPlacement placement, Vector3 position, List<EntityId>? moving, PlacementPurpose purpose, DefinitionId? partOf = null, SiteWays? ways = null)
     {
         GeneratedMap? begun = settings.Map;
         settings = settings.Without(view.GoneRocks);
@@ -229,7 +230,7 @@ public static class PlacementPreview
             }
         }
 
-        if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(view, definitions, settings, side, definitions.GetBuilding(foot), grid, placement, position, footprint, purpose) is not PlacementRejection.None and var below)
+        if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(view, definitions, settings, side, definitions.GetBuilding(foot), grid, placement, position, footprint, purpose, ways) is not PlacementRejection.None and var below)
         {
             return below;
         }
@@ -356,6 +357,11 @@ public static class PlacementPreview
             return land;
         }
 
+        if (isCleared && CheckWay(view, definitions, settings with { Map = begun }, side, new NavFootprint(position, footprint), ways ?? new SiteWays()) is var way and not PlacementRejection.None)
+        {
+            return way;
+        }
+
         GoodAmounts goods = view.SideOf(side)?.Goods ?? default;
         if (purpose == PlacementPurpose.Stake || isMove)
         {
@@ -370,7 +376,7 @@ public static class PlacementPreview
 
     /// <summary>As the match answers: free level ground below the Cliff for the <paramref name="foot"/> of a hoist.</summary>
     private static PlacementRejection CheckFoot(
-        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord foot, BuildGrid grid, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose)
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord foot, BuildGrid grid, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose, SiteWays? ways)
     {
         MapTerrain? terrain = settings.Map?.Terrain;
         if (HoistSites.FootOf(foot, position, footprint, placement.Rotation, terrain, grid) is not BuildPlacement place)
@@ -379,7 +385,7 @@ public static class PlacementPreview
         }
 
         List<EntityId> inTheWay = [];
-        PlacementRejection rejection = Reject(view, definitions, settings, side, foot with { Buildable = true }, grid, place, terrain!.OnGround(grid.CenterOf(foot, place)), inTheWay, purpose);
+        PlacementRejection rejection = Reject(view, definitions, settings, side, foot with { Buildable = true }, grid, place, terrain!.OnGround(grid.CenterOf(foot, place)), inTheWay, purpose, ways: ways);
         return rejection == PlacementRejection.None && inTheWay.Count > 0 ? PlacementRejection.BlockedByUnit : rejection;
     }
 
@@ -405,6 +411,34 @@ public static class PlacementPreview
         }
 
         return definitions.ModeOrDefault(settings.Mode).Economy?.Heroes?.IsTooEarly(view.Tick) == true ? PlacementRejection.TooEarlyForHero : PlacementRejection.None;
+    }
+
+    /// <summary>As the match answers: somebody of <paramref name="side"/> can get to a site on <paramref name="ground"/>, where known pieces have to go for it.</summary>
+    private static PlacementRejection CheckWay(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, NavFootprint ground, SiteWays ways)
+    {
+        float padding = definitions.Rules.PlacementDepositClearancePadding;
+        List<NavFootprint> inTheWay = [];
+        foreach (DepositView deposit in view.Deposits)
+        {
+            if (deposit.Fill != null && !deposit.IsDepleted && Match.IsInWayOf(ground, deposit.Position, deposit.Footprint, padding))
+            {
+                inTheWay.Add(new NavFootprint(deposit.Position, deposit.Footprint));
+            }
+        }
+
+        if (inTheWay.Count == 0)
+        {
+            return PlacementRejection.None;
+        }
+
+        ways.Look(view, definitions, settings, side);
+        return ways.LeadTo(
+            ground,
+            inTheWay,
+            view.Buildings.Where(building => building.Side == side && building.IsUnderConstruction == false && definitions.GetBuilding(building.Definition).IsHq).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
+            view.Units.Where(unit => unit.Side == side && definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Position))
+            ? PlacementRejection.None
+            : PlacementRejection.NoWayThere;
     }
 
     private static int CountOwn(MatchView view, SideId side, DefinitionId definition, Func<BuildingView, bool>? which = null)

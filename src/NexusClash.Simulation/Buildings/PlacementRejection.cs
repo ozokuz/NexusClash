@@ -94,4 +94,7 @@ public enum PlacementRejection
 
     /// <summary>It is for a neutral people that doesn't live here. The number is that of <see cref="Orders.OrderRejection.NeedsPeople"/>.</summary>
     NeedsPeople = 830,
+
+    /// <summary>Pieces of a fill have to go for it, and as far as the Side knows nobody can get to any of them. The number is that of <see cref="Orders.OrderRejection.NoWayThere"/>.</summary>
+    NoWayThere = 847,
 }

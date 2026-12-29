@@ -1,4 +1,5 @@
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Cover;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -8,6 +9,9 @@ namespace NexusClash.Match;
 
 public sealed partial class MatchController
 {
+    /// <summary>What a LAN Guest worked out of the ways to sites in a wood, for the next look at the cursor.</summary>
+    internal SiteWays SiteWays { get; } = new();
+
     private KnownCover? _cover;
     private MatchDefinitions? _coverOf;
     private MatchView? _coverSeen;

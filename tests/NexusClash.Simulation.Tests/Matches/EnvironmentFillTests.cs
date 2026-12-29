@@ -63,6 +63,7 @@ public sealed class EnvironmentFillTests
         Match match = NewMatch();
         EntityId piece = match.AddFill(_grove.Id, new Vector3(0.3f, 0f, 0.8f), FillDensity.Dense);
         EntityId ore = match.AddDeposit(ShippedGoods.Ore, new Vector3(4f, 0f, 0f), 50);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 10f));
 
         Assert.Equal(new NavFootprint(_spot, new Vector2(3f, 3f)), match.Pathfinder.Footprints[piece]);
         Assert.Equal(new NavFootprint(new Vector3(4f, 0f, 0f), new Vector2(2f, 2f)), match.Pathfinder.Footprints[ore]);

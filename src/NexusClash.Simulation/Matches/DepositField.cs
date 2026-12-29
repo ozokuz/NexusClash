@@ -33,6 +33,7 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     private readonly HashSet<EntityId> _stumpIds = [];
     private readonly List<DepositState>?[] _stumps;
     private bool _isGrowingSorted = true;
+    private readonly HashSet<EntityId> _standingPieces = [];
 
     /// <param name="mapSize">The size of the Map in metres, X by Z.</param>
     /// <param name="growth">How Deposits grow in the match; null where none does.</param>
@@ -49,6 +50,9 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     }
 
     public int Count => _all.Count;
+
+    /// <summary>Goes up whenever a piece of a fill falls or stands again. Not state: only whether it is the same as before says anything.</summary>
+    public long StandingVersion { get; private set; }
 
     public DepositState this[int index] => _all[index];
 
@@ -74,6 +78,8 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
         System.Array.Clear(_squares);
         _stumpIds.Clear();
         System.Array.Clear(_stumps);
+        _standingPieces.Clear();
+        StandingVersion++;
         foreach (DepositChanges follower in _followers)
         {
             follower.StartOver();
@@ -204,6 +210,11 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
         {
             _growing.Add(deposit);
             _isGrowingSorted = false;
+        }
+
+        if (deposit.Fill != null && (deposit.IsDepleted ? _standingPieces.Remove(deposit.Id) : _standingPieces.Add(deposit.Id)))
+        {
+            StandingVersion++;
         }
 
         if (deposit.Fill != null && _growth != null)

@@ -972,6 +972,9 @@ public enum OrderRejection : ushort
     /// <summary>The Side knows of nothing there that Workers could clear away.</summary>
     NothingToClear = 846,
 
+    /// <summary>Workers would have to clear the ground of the site first, and as far as the Side knows nobody can get to it.</summary>
+    NoWayThere = 847,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 
