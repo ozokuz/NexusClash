@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiTintedIcon.cs" id="tinted"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiCostRow.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_entry.tscn" id="2"]
 [ext_resource type="Texture2D" uid="uid://bu7olrr15umxc" path="res://Game/Ui/Kit/Icons/arrow.png" id="3"]
@@ -14,7 +15,6 @@ _output = NodePath("Output")
 
 [node name="Icon_Arrow" type="TextureRect" parent="."]
 visible = false
-modulate = Color(0.6745098, 0.7411765, 0.78039217, 1)
 custom_minimum_size = Vector2(13, 13)
 layout_mode = 2
 size_flags_vertical = 4
@@ -22,6 +22,8 @@ mouse_filter = 2
 texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
+script = ExtResource("tinted")
+Colour = "text_muted"
 
 [node name="Output" parent="." instance=ExtResource("2")]
 visible = false

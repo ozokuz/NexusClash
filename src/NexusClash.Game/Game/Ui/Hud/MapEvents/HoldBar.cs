@@ -4,15 +4,13 @@ using NexusClash.Match;
 using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Events;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.MapEvents;
 
 /// <summary>A hold from the first crate to the last: in the colours of who brought them, with a line wherever crates begin to pay more.</summary>
 public sealed partial class HoldBar : Control
 {
-    [Export] private Color _empty = new(1f, 1f, 1f, 0.12f);
-    [Export] private Color _step = new(1f, 0.76f, 0.25f);
-
     private HoldView? _hold;
     private PayPerCrate? _pay;
 
@@ -37,7 +35,7 @@ public sealed partial class HoldBar : Control
         }
 
         float crate = Size.X / Math.Max(1, hold.Room);
-        DrawRect(new Rect2(Vector2.Zero, Size), _empty);
+        DrawRect(new Rect2(Vector2.Zero, Size), UiTheme.Palette("field"));
         int at = 0;
         foreach (CratesOf crates in hold.Crates)
         {
@@ -51,7 +49,7 @@ public sealed partial class HoldBar : Control
             end += step.Crates;
             if (end < hold.Room)
             {
-                DrawLine(new Vector2(end * crate, -2f), new Vector2(end * crate, Size.Y + 2f), _step, 2f);
+                DrawLine(new Vector2(end * crate, -2f), new Vector2(end * crate, Size.Y + 2f), UiTheme.Attention, 2f);
             }
         }
     }

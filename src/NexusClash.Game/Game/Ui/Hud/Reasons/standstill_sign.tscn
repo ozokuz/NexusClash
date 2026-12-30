@@ -8,7 +8,7 @@
 custom_minimum_size = Vector2(28, 26)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"HudAlarmButton"
 script = ExtResource("1")
 _icon = NodePath("Row/Icon")
 _mark = NodePath("Row/Mark")

@@ -78,7 +78,6 @@ public sealed class ThemeAndWidgetSceneTests
         try
         {
             UiPanel panel = UiKit.Panel(canvas, "Panel", new UiPanelOptions { Variation = UiStyles.CardPanel });
-            UiKit.AddTopStrip(panel, 5f, UiStyles.CardTopStripMask);
             AssertThat(panel.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_panel.tscn");
 
             UiButton button = UiKit.Button(panel.Content, "Button", "Resume",

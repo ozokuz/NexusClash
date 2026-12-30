@@ -3,10 +3,11 @@
 [ext_resource type="Script" path="res://Game/Ui/World/NoCrewIcon.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/human_worker.png" id="2"]
 
-[node name="NoCrewIcon" type="Node3D" node_paths=PackedStringArray("_figure")]
+[node name="NoCrewIcon" type="Node3D" node_paths=PackedStringArray("_figure", "_missing")]
 visible = false
 script = ExtResource("1")
 _figure = NodePath("Figure")
+_missing = NodePath("Missing")
 
 [node name="Figure" type="Sprite3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
@@ -23,7 +24,6 @@ offset = Vector2(56, 0)
 billboard = 1
 no_depth_test = true
 render_priority = 1
-modulate = Color(0.9254902, 0.7607843, 0.22745098, 1)
 text = "!"
 font_size = 64
 outline_size = 16

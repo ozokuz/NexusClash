@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.World;
 
@@ -12,6 +13,9 @@ namespace NexusClash.Ui.World;
 public sealed partial class NoCrewIcon : Node3D
 {
     [Export] private Sprite3D _figure = null!;
+    [Export] private Label3D _missing = null!;
+
+    public override void _Ready() => _missing.Modulate = UiTheme.Attention;
 
     /// <summary>
     /// Shows the icon while <paramref name="view"/> is a finished building that needs a crew and has none: the Unit

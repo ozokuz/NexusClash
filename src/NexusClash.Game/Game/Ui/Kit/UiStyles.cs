@@ -16,6 +16,7 @@ public static class UiStyles
     public const string DangerButton = "DangerButton";
     public const string AccentButton = "AccentButton";
     public const string HudButton = "HudButton";
+    public const string ButtonCaptionLabel = "ButtonCaptionLabel";
     public const string PanelButton = "PanelButton";
     /// <summary>The button of a panel of the HUD that is open.</summary>
     public const string PanelOpenButton = "PanelOpenButton";
@@ -23,13 +24,15 @@ public static class UiStyles
     public const string PanelHintButton = "PanelHintButton";
     public const string HudSmallButton = "HudSmallButton";
     public const string HudSmallAmberButton = "HudSmallAmberButton";
+    /// <summary>Says that something is wrong; a click leads there.</summary>
+    public const string HudAlarmButton = "HudAlarmButton";
     public const string HudSmallPausedButton = "HudSmallPausedButton";
+    public const string SettingsRowLabel = "SettingsRowLabel";
+    public const string BodyMutedLabel = "BodyMutedLabel";
     public const string SmallMutedLabel = "SmallMutedLabel";
     public const string SmallBoldAmberLabel = "SmallBoldAmberLabel";
     /// <summary>A card of the build bar; Short while the Side can't pay for it, Off while it may not build it, On while it is being placed.</summary>
     public const string BuildBarCard = "BuildBarCard";
-    public const string BuildBarCardShort = "BuildBarCardShort";
-    public const string BuildBarCardOff = "BuildBarCardOff";
     public const string BuildBarCardOn = "BuildBarCardOn";
     public const string BuildCardButton = "BuildCardButton";
     public const string BuildCardActiveButton = "BuildCardActiveButton";
@@ -77,10 +80,6 @@ public static class UiStyles
     public const string Backdrop = "Backdrop";
     public const string TitleBackdrop = "TitleBackdrop";
     public const string Divider = "Divider";
-    public const string TopStripMask = "TopStripMask";
-    public const string CardTopStripMask = "CardTopStripMask";
-    public const string TopStripPlayer = "TopStripPlayer";
-    public const string TopStripPrimary = "TopStripPrimary";
     public const string BarFillGreen = "BarFillGreen";
     /// <summary>A white fill, tinted in the Good's own bar colour.</summary>
     public const string BarFillGood = "BarFillGood";

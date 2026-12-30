@@ -5,10 +5,13 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Market;
 
-/// <summary>A Good's past prices and its price now as one line, as high as the control: the lowest at the bottom, the highest at the top.</summary>
+/// <summary>A Good's past prices and its price now as one line, the lowest at the bottom, the highest at the top.</summary>
 public sealed partial class PriceGraph : Control
 {
     private const float LineWidth = 1.5f;
+
+    /// <summary>What stays free above and below it, so that the lines of two rows never touch.</summary>
+    private const float Margin = 3f;
 
     /// <summary>The least a price must have moved, as a share of it, to fill the whole height. A calm price stays a flat line.</summary>
     private const float FullHeightShare = 0.1f;
@@ -66,7 +69,7 @@ public sealed partial class PriceGraph : Control
         {
             float price = i < _history.Count ? _history[i].Hundredths : _now.Hundredths;
             float x = Size.X * (1f - ((points.Length - 1 - i) / (float)_places));
-            points[i] = new Vector2(x, (Size.Y * 0.5f) - ((price - middle) / range * (Size.Y - LineWidth)));
+            points[i] = new Vector2(x, (Size.Y * 0.5f) - ((price - middle) / range * (Size.Y - LineWidth - (2f * Margin))));
         }
 
         DrawPolyline(points, _isOnRow ? UiTheme.OnRow : UiTheme.TextLight, LineWidth, antialiased: true);

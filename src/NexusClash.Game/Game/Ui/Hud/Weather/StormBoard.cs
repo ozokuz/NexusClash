@@ -29,8 +29,6 @@ public sealed partial class StormBoard : PanelContainer
     [Export] private Control _noPlaceRow = null!;
     [Export] private Label _noPlaceText = null!;
     [Export] private UiButton _bellButton = null!;
-    [Export] private Color _calm = Colors.White;
-    [Export] private Color _alarm = Colors.White;
 
     private MatchController? _match;
     private SideId _side;
@@ -91,7 +89,7 @@ public sealed partial class StormBoard : PanelContainer
         int covered = CoveredIn(match, view, player);
         UiKit.SetText(_outsideText, WeatherText.OutsideOf(covered, _kind));
         bool isTooFew = !shelter.Farthest.IsNone;
-        _outside.AddThemeColorOverride("font_color", shelter.Outside > covered && (isTooFew || weather.Phase == WeatherPhase.Storm) ? _alarm : _calm);
+        _outside.SelfModulate = shelter.Outside > covered && (isTooFew || weather.Phase == WeatherPhase.Storm) ? UiTheme.Alarm : Colors.White;
         UiKit.SetActive(_noPlaceRow, isTooFew);
         if (isTooFew)
         {

@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.World;
 
@@ -32,6 +33,14 @@ public sealed partial class WorldBatteryBar : Node3D
     public float Fraction { get; private set; }
 
     public bool IsWarning => Visible && _warning.Visible;
+
+    public override void _Ready()
+    {
+        UiTheme.Paint((StandardMaterial3D)_background.MaterialOverride, "world_bar_back");
+        UiTheme.Paint(_enough, "world_bar_battery");
+        UiTheme.Paint(_air, "world_bar_air");
+        UiTheme.Paint(_trouble, "world_bar_low");
+    }
 
     /// <summary>Puts a hidden bar as wide as <paramref name="width"/> under <paramref name="anchor"/>.</summary>
     public static WorldBatteryBar Create(Node3D anchor, float width)

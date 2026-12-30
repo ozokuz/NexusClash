@@ -9,12 +9,10 @@ content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.78431374, 0.19607843, 0.19607843, 0.9490196)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.9372549, 0.3529412, 0.3529412, 0.69803923)
 
 [sub_resource type="Animation" id="Animation_error_flash"]
 resource_local_to_scene = true
@@ -42,7 +40,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.2, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Color(0.78431374, 0.19607843, 0.19607843, 0.9490196), Color(0.78431374, 0.19607843, 0.19607843, 0.9490196), Color(0.25882354, 0.14705883, 0.13333334, 0.97)]
+"values": [Color(0, 0, 0, 1), Color(0, 0, 0, 1), Color(0, 0, 0, 1)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_flash"]

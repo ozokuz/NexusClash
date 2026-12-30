@@ -17,8 +17,6 @@ _outside = NodePath("Margin/Lines/Numbers/Outside/Number")
 _noPlaceRow = NodePath("Margin/Lines/NoPlace")
 _noPlaceText = NodePath("Margin/Lines/NoPlace/Text")
 _bellButton = NodePath("Margin/Lines/Head/Bell")
-_calm = Color(0.93, 0.96, 1, 1)
-_alarm = Color(0.98, 0.44, 0.36, 1)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
@@ -43,7 +41,6 @@ custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("3")
-_colour = Color(0.72, 1, 0.94, 1)
 
 [node name="Title" type="Label" parent="Margin/Lines/Head"]
 layout_mode = 2
@@ -72,12 +69,12 @@ theme_override_constants/separation = 24
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = -8
+theme_override_constants/separation = -4
 
 [node name="Number" type="Label" parent="Margin/Lines/Numbers/Inside"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"Heading2Label"
+theme_type_variation = &"BigNumberLabel"
 horizontal_alignment = 1
 
 [node name="Text" type="Label" parent="Margin/Lines/Numbers/Inside"]
@@ -91,12 +88,12 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = -8
+theme_override_constants/separation = -4
 
 [node name="Number" type="Label" parent="Margin/Lines/Numbers/Outside"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"Heading2Label"
+theme_type_variation = &"BigNumberLabel"
 horizontal_alignment = 1
 
 [node name="Text" type="Label" parent="Margin/Lines/Numbers/Outside"]

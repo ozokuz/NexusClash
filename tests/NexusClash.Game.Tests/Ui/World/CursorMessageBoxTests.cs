@@ -15,7 +15,7 @@ namespace NexusClash.Tests.Ui.World;
 [TestSuite]
 public sealed class CursorMessageBoxTests
 {
-    private static readonly Color _flashBg = new(0.78431374f, 0.19607843f, 0.19607843f, 0.9490196f);
+    private static Color _flashBg => UiTheme.Palette("error_flash");
     private static Color _restingBg => UiLook.Shown.PaintOf("error").FillIn(UiFrameState.Normal, UiLook.Shown);
 
     [TestCase]

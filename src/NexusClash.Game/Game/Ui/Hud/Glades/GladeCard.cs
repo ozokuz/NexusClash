@@ -28,6 +28,8 @@ public sealed partial class GladeCard : PanelContainer
     /// <summary>How much of the Choices is in sight at least, however little room there is.</summary>
     private const float LeastScroll = 90f;
 
+    private const float ToolPadding = 16f;
+
     [Export] private Label _title = null!;
     [Export] private Label _clock = null!;
     [Export] private Label _stones = null!;
@@ -258,6 +260,16 @@ public sealed partial class GladeCard : PanelContainer
         if (rules.NameAmount > 0)
         {
             _name.Text = $"Name ({rules.NameAmount} {match.Config.Goods.GetDisplayName(new DefinitionId(rules.NameGood))})";
+            FitToText(_name);
+        }
+    }
+
+    private static void FitToText(UiButton button)
+    {
+        float width = button.Label.GetMinimumSize().X + ToolPadding;
+        if (width > button.CustomMinimumSize.X)
+        {
+            button.CustomMinimumSize = button.CustomMinimumSize with { X = width };
         }
     }
 
@@ -272,6 +284,7 @@ public sealed partial class GladeCard : PanelContainer
             _tools.AddChild(button);
             _tools.MoveChild(button, i);
             button.Text = opening.PriceAmount > 0 ? $"{opening.DisplayName} ({opening.PriceAmount} {config.Goods.GetDisplayName(new DefinitionId(opening.PriceGood))})" : opening.DisplayName;
+            FitToText(button);
             button.Pressed += () => OnOpeningPressed(opening.Id);
             UiKit.AddTooltip(button, () => new TooltipContent { Title = opening.DisplayName, Body = $"{opening.Describe()}\n\nSends the selected Workers to the edge nearest them. A right-click on the Cover picks the place." });
             _openings.Add(button);

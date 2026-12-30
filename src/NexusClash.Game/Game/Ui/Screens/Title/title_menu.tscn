@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Screens/Title/TitleScreenController.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/join_match.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/changelog.tscn" id="6"]
@@ -46,12 +45,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" parent="TitleScreenRoot/Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
+[node name="Card" parent="TitleScreenRoot/Center" instance=ExtResource("2")]
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
 _fixedWidth = 480.0
-_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="TitleScreenRoot/Center/Card"]
 theme_override_constants/margin_left = 30
@@ -61,10 +59,6 @@ theme_override_constants/margin_bottom = 24
 
 [node name="Content" parent="TitleScreenRoot/Center/Card/Margin"]
 theme_override_constants/separation = 10
-
-[node name="TopStrip" parent="TitleScreenRoot/Center/Card" instance=ExtResource("3")]
-layout_mode = 2
-theme_type_variation = &"CardTopStripMask"
 
 [node name="Title" type="Label" parent="TitleScreenRoot/Center/Card/Margin/Content"]
 layout_mode = 2

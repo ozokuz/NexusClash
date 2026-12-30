@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Screens/Title/FactionPickerView.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker_row.tscn" id="5"]
 
@@ -24,7 +23,7 @@ _rowScene = ExtResource("5")
 _emptyText = NodePath("Card/Margin/Content/Scroll/List/Empty")
 _cancelButton = NodePath("Card/Margin/Content/Top/CancelButton")
 
-[node name="Card" parent="." node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
+[node name="Card" parent="." instance=ExtResource("2")]
 layout_mode = 1
 anchors_preset = 13
 anchor_left = 0.5
@@ -37,7 +36,6 @@ offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"OpaqueCardPanel"
-_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Card"]
 theme_override_constants/margin_left = 20
@@ -47,10 +45,6 @@ theme_override_constants/margin_bottom = 16
 
 [node name="Content" parent="Card/Margin"]
 theme_override_constants/separation = 8
-
-[node name="TopStrip" parent="Card" instance=ExtResource("3")]
-layout_mode = 2
-theme_type_variation = &"CardTopStripMask"
 
 [node name="Top" type="HBoxContainer" parent="Card/Margin/Content"]
 layout_mode = 2

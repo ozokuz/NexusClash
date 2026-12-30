@@ -35,6 +35,10 @@ public sealed partial class MarketList : Node
     /// <summary>What the panel leaves free above and below it in the window, however many rows it has.</summary>
     [Export] private float _freeHeight = 240f;
 
+    /// <summary>What it leaves free as long as its rows are still this high: room for the panel of the selected Good, between it and the build bar.</summary>
+    [Export] private float _freeHeightWithGood = 417f;
+    [Export] private float _easyRowHeight = 17f;
+
     private readonly List<MarketRow> _rows = [];
     private readonly List<Label> _heads = [];
 
@@ -173,8 +177,17 @@ public sealed partial class MarketList : Node
         }
 
         float gap = _list.GetThemeConstant("separation");
-        float room = _panel.GetViewportRect().Size.Y - _freeHeight - (_panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
-        float height = Mathf.Clamp(Mathf.Floor((room + gap) / _rows.Count) - gap, _minRowHeight, _maxRowHeight);
+        float window = _panel.GetViewportRect().Size.Y - (_panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        float room = window - _freeHeightWithGood;
+        float height = RowHeightIn(room);
+        if (height < _easyRowHeight)
+        {
+            // All its rows at once matter more.
+            room = window - _freeHeight;
+            height = Mathf.Min(RowHeightIn(room), _easyRowHeight);
+        }
+
+        height = Mathf.Clamp(height, _minRowHeight, _maxRowHeight);
         var size = new Vector2(_rows.Max(row => row.ContentSize.X), height);
         foreach (MarketRow row in _rows)
         {
@@ -182,6 +195,8 @@ public sealed partial class MarketList : Node
         }
 
         SetLeastSize(_scroll, new Vector2(0f, Mathf.Min(room, (_rows.Count * (height + gap)) - gap)));
+
+        float RowHeightIn(float space) => Mathf.Floor((space + gap) / _rows.Count) - gap;
     }
 
     private static void SetLeastSize(Control control, Vector2 size)

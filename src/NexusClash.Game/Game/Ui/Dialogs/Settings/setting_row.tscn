@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiSlider.cs" id="slider"]
 
-[node name="SettingRow" type="PanelContainer" node_paths=PackedStringArray("_indent", "_fold", "_icon", "_label", "_note", "_slider", "_choice", "_switch", "_knob", "_action", "_valueSlot", "_value", "_colours", "_reset")]
+[node name="SettingRow" type="PanelContainer" node_paths=PackedStringArray("_indent", "_fold", "_icon", "_label", "_note", "_slider", "_choice", "_switch", "_knob", "_switchText", "_action", "_valueSlot", "_value", "_colours", "_reset")]
 custom_minimum_size = Vector2(0, 52)
 size_flags_horizontal = 3
 theme_type_variation = &"ListRow"
@@ -19,6 +19,7 @@ _slider = NodePath("Row/Control/Slider")
 _choice = NodePath("Row/Control/Choice")
 _switch = NodePath("Row/Control/Switch")
 _knob = NodePath("Row/Control/Switch/Knob")
+_switchText = NodePath("Row/Control/SwitchText")
 _action = NodePath("Row/Control/Action")
 _valueSlot = NodePath("Row/Value")
 _value = NodePath("Row/Value/Text")
@@ -87,7 +88,7 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 8
 
 [node name="Slider" type="HSlider" parent="Row/Control"]
 custom_minimum_size = Vector2(0, 24)
@@ -126,6 +127,12 @@ offset_right = 22.0
 offset_bottom = 22.0
 mouse_filter = 2
 theme_type_variation = &"ToggleKnob"
+
+[node name="SwitchText" type="Label" parent="Row/Control"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
 
 [node name="Action" parent="Row/Control" instance=ExtResource("btn")]
 custom_minimum_size = Vector2(130, 32)

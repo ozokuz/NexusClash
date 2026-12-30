@@ -1,17 +1,13 @@
 using Godot;
 using NexusClash.Simulation.Weather;
 using NexusClash.World.Environments;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Weather;
 
 /// <summary>A ring that fills over a phase of the Weather cycle, with a sign in it that tells the phases apart without their colour: a sun in the Calm, and what the coming Storm brings (<see cref="StormSign"/>), with more of it once it is on.</summary>
 public sealed partial class WeatherRing : Control
 {
-    [Export] private Color _calm = Colors.White;
-    [Export] private Color _omen = Colors.White;
-    [Export] private Color _storm = Colors.White;
-    [Export] private Color _track = Colors.Black;
-
     private WeatherPhase _phase;
     private StormSign _sign;
     private float _share;
@@ -21,7 +17,7 @@ public sealed partial class WeatherRing : Control
     public StormSign Sign => _sign;
 
     /// <summary>The colour of <paramref name="phase"/>.</summary>
-    public Color ColorOf(WeatherPhase phase) => phase switch { WeatherPhase.Calm => _calm, WeatherPhase.Omen => _omen, _ => _storm };
+    public Color ColorOf(WeatherPhase phase) => phase switch { WeatherPhase.Calm => UiTheme.Palette("weather_calm"), WeatherPhase.Omen => UiTheme.Palette("weather_omen"), _ => UiTheme.Palette("weather_storm") };
 
     /// <summary>Shows <paramref name="phase"/> with <paramref name="share"/> of it over, and <paramref name="sign"/> for the Storm.</summary>
     public void Show(WeatherPhase phase, float share, StormSign sign)
@@ -38,7 +34,7 @@ public sealed partial class WeatherRing : Control
         Vector2 middle = Size * 0.5f;
         float radius = (Mathf.Min(Size.X, Size.Y) * 0.5f) - 2f;
         Color colour = ColorOf(_phase);
-        DrawArc(middle, radius, 0f, Mathf.Tau, 40, _track, 3f, true);
+        DrawArc(middle, radius, 0f, Mathf.Tau, 40, UiTheme.Palette("field"), 3f, true);
         if (_share > 0f)
         {
             DrawArc(middle, radius, -Mathf.Pi * 0.5f, (-Mathf.Pi * 0.5f) + (Mathf.Tau * Mathf.Min(_share, 1f)), 40, colour, 3f, true);

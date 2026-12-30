@@ -107,8 +107,7 @@ public sealed partial class AuctionBar : VBoxContainer
         UiKit.SetActive(_bidButton, auction != null && match.ControlledSeat != null);
         if (auction != null)
         {
-            string key = ControlBindings.Current.Label(GameActions.Bid);
-            _bidButton.Text = $"Bid {Market.CreditsText.Whole(auction.NextBid)}{(key.Length > 0 ? $"  [{key}]" : string.Empty)}";
+            _bidButton.Text = $"Bid {Market.CreditsText.Whole(auction.NextBid)}";
             _bidButton.Interactable = BidIn(match) != null && match.ControlledSeat is SideId player && view.SideOf(player)?.Books is SideBooksView books && books.SpendingRoom >= auction.NextBid;
         }
     }

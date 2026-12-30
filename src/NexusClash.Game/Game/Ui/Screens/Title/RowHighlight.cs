@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Screens.Title;
 
@@ -12,7 +13,11 @@ internal sealed class RowHighlight
     /// <summary>How long a highlight lasts.</summary>
     public const double Seconds = 1.2;
 
-    private static readonly Color _tint = new(1.35f, 1.25f, 0.8f);
+    private const float Strength = 1.4f;
+
+    /// <summary>Brighter than the row itself, in the colour of what wants attention.</summary>
+    private static Color _tint => new(UiTheme.Attention.R * Strength, UiTheme.Attention.G * Strength, UiTheme.Attention.B * Strength);
+
     private double _remaining;
 
     public bool IsActive => _remaining > 0;

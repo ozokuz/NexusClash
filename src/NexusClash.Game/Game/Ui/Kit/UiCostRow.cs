@@ -18,6 +18,7 @@ public sealed partial class UiCostRow : HBoxContainer
 {
     public const int DefaultFontSize = 12;
     public const float DefaultIconSize = 13f;
+    private const float DefaultGap = 0.55f;
 
     [Export] private PackedScene _entryScene = null!;
     [Export] private TextureRect _arrow = null!;
@@ -58,12 +59,12 @@ public sealed partial class UiCostRow : HBoxContainer
         Configure(_iconSize, _fontSize);
     }
 
-    /// <summary>Sizes the icons and picks the amount font size (10, 12 or 14).</summary>
-    public void Configure(float amountIconSize, int amountFontSize)
+    /// <summary>Sizes the icons, picks the amount font size (10, 12 or 14), and keeps the amounts <paramref name="gap"/> of an icon apart.</summary>
+    public void Configure(float amountIconSize, int amountFontSize, float gap = DefaultGap)
     {
         _iconSize = amountIconSize;
         _fontSize = amountFontSize;
-        AddThemeConstantOverride("separation", Mathf.RoundToInt(_iconSize * 0.55f));
+        AddThemeConstantOverride("separation", Mathf.RoundToInt(_iconSize * gap));
         foreach (UiCostEntry entry in _entries.Values)
         {
             entry.SetIconSize(_iconSize);

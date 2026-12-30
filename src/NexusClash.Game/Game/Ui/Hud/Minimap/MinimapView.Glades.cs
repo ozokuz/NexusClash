@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
@@ -9,8 +10,6 @@ namespace NexusClash.Ui.Hud.Minimap;
 public sealed partial class MinimapView
 {
     private const float LeastGladeRadius = 4f;
-
-    private static readonly Color _starColor = new(1f, 0.85f, 0.35f);
 
     private void DrawGlades(Vector2 size, MatchView view)
     {
@@ -29,7 +28,7 @@ public sealed partial class MinimapView
             DrawArc(place, radius, 0f, to, 20, cover.Lightened(0.35f), 2.5f, true);
             for (int i = 0; i < (int)(glade.Danger ?? 0); i++)
             {
-                DrawCircle(place + new Vector2((i - (((int)glade.Danger! - 1) * 0.5f)) * 3f, 0f), 1.2f, Colors.White);
+                DrawCircle(place + new Vector2((i - (((int)glade.Danger! - 1) * 0.5f)) * 3f, 0f), 1.2f, UiTheme.TextLight);
             }
 
             if (glade.Call != null && glade.Content is not { IsOver: true })
@@ -43,13 +42,13 @@ public sealed partial class MinimapView
             // Asleep it only looks there: the line is thin until it is up.
             Vector2 at = NormToLocal(WorldToNormalizedMapPoint(giant.Position.ToGodot()), size);
             Vector2 end = NormToLocal(WorldToNormalizedMapPoint(giant.End.ToGodot()), size);
-            DrawDashedLine(at, end, _starColor, giant.Seconds == null ? 1f : 2.5f, 5f);
-            DrawCircle(at, giant.Seconds == null ? 2.5f : 4.5f, _starColor);
+            DrawDashedLine(at, end, UiTheme.Attention, giant.Seconds == null ? 1f : 2.5f, 5f);
+            DrawCircle(at, giant.Seconds == null ? 2.5f : 4.5f, UiTheme.Attention);
         }
 
         foreach (StarView star in glades.Stars)
         {
-            DrawCircle(NormToLocal(WorldToNormalizedMapPoint(star.Position.ToGodot()), size), 4f, _starColor);
+            DrawCircle(NormToLocal(WorldToNormalizedMapPoint(star.Position.ToGodot()), size), 4f, UiTheme.Attention);
         }
     }
 }

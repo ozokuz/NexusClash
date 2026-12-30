@@ -40,7 +40,6 @@ visible = false
 
 [node name="Icon" parent="Margin/Content/Controls/PauseButton/Content" index="2"]
 visible = true
-modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
 custom_minimum_size = Vector2(12, 12)
 texture = ExtResource("4")
 

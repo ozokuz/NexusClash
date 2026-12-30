@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.App;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.World;
 
@@ -7,10 +8,6 @@ namespace NexusClash.Ui.World;
 public sealed partial class NeighbourLabel : Label3D
 {
     public const string ScenePath = "res://Game/Ui/World/neighbour_label.tscn";
-
-    [Export] private Color _plainColor = Colors.White;
-    [Export] private Color _fitsColor = Colors.White;
-    [Export] private Color _badColor = Colors.White;
 
     /// <summary>True while it is coloured for two buildings that fit.</summary>
     public bool ShowsFit { get; private set; }
@@ -33,7 +30,7 @@ public sealed partial class NeighbourLabel : Label3D
         ShowsHarm = isBad;
         GlobalPosition = position;
         Text = text;
-        Modulate = isBad ? _badColor : isGood ? _fitsColor : _plainColor;
+        Modulate = isBad ? UiTheme.Alarm : isGood ? UiTheme.Good : UiTheme.TextLight;
         Visible = true;
     }
 }

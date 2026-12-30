@@ -27,7 +27,7 @@ public sealed partial class UiCostEntry : HBoxContainer
     public void SetIconSize(float iconSize)
     {
         _icon.CustomMinimumSize = new Vector2(iconSize, iconSize);
-        AddThemeConstantOverride("separation", Mathf.Max(2, Mathf.RoundToInt(iconSize * 0.18f)));
+        AddThemeConstantOverride("separation", Mathf.Max(1, Mathf.RoundToInt(iconSize * 0.07f)));
     }
 
     public void SetAmountVariation(string variation)

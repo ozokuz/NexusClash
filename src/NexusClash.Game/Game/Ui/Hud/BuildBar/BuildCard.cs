@@ -32,9 +32,13 @@ public sealed partial class BuildCard : Node
     /// <summary>The name of the Tier it waits for.</summary>
     [Export] private Label _lock = null!;
     [Export] private float _costLineHeight = 18f;
+    /// <summary>How far the picture moves up to leave room for a second line.</summary>
+    [Export] private float _pictureLift = 7f;
     [Export] private Panel _ring = null!;
     [Export] private int _costFontSize = 14;
     [Export] private float _costIconSize = 14f;
+    /// <summary>The room between two amounts, as a share of the icon's size.</summary>
+    [Export] private float _costGap = 0.3f;
     /// <summary>A card narrower than this shows its cost smaller.</summary>
     [Export] private float _narrowWidth = 78f;
     [Export] private int _narrowCostFontSize = 12;
@@ -48,7 +52,9 @@ public sealed partial class BuildCard : Node
     private GoodAmounts? _available;
     private MatchGoods? _goods;
     private int _fontSize;
+    private float _pictureTop;
     private float _pictureEnd;
+    private float _costTop;
     private UiCostAmountState _creditsState;
 
     /// <summary>Emitted when the player clicks the card, carrying the building's definition id.</summary>
@@ -76,7 +82,9 @@ public sealed partial class BuildCard : Node
     public override void _Ready()
     {
         _fontSize = _costFontSize;
+        _pictureTop = _preview.OffsetTop;
         _pictureEnd = _preview.OffsetBottom;
+        _costTop = _costRow.OffsetTop;
     }
 
     /// <summary>Binds the card to a road tool, as <paramref name="tool"/> shows it.</summary>
@@ -109,14 +117,14 @@ public sealed partial class BuildCard : Node
         (_fontSize, float iconSize) = width < _tinyWidth ? (_tinyCostFontSize, _tinyCostIconSize)
             : width < _narrowWidth ? (_narrowCostFontSize, _narrowCostIconSize)
             : (_costFontSize, _costIconSize);
-        _costRow.Configure(iconSize, _fontSize);
-        _moreCostRow.Configure(iconSize, _fontSize);
+        _costRow.Configure(iconSize, _fontSize, _costGap);
+        _moreCostRow.Configure(iconSize, _fontSize, _costGap);
         ShowCost();
     }
 
     /// <summary>
     /// Shows the cost against the Stockpile, and whether this building is being placed. A card past
-    /// its building limit (<paramref name="withinLimit"/> false) is dark, and so is one that waits for <paramref name="neededTier"/>, whose name it shows; one that is only too dear stays clear and its price says so.
+    /// its building limit (<paramref name="withinLimit"/> false) has a dim picture, and so has one that waits for <paramref name="neededTier"/>, whose name it shows; one that is only too dear stays clear and its price says so.
     /// </summary>
     public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null, int credits = 0, string? neededTier = null)
     {
@@ -138,8 +146,8 @@ public sealed partial class BuildCard : Node
         UiKit.SetActive(_creditsCost, credits > 0);
         UiKit.SetText(_creditsCost, $"{credits} Credits");
         ShowCost();
-        _button.ThemeTypeVariation = active ? UiStyles.BuildBarCardOn : !withinLimit ? UiStyles.BuildBarCardOff : affordable ? UiStyles.BuildBarCard : UiStyles.BuildBarCardShort;
-        _preview.Modulate = !withinLimit ? UiTheme.Palette("preview_unavailable") : affordable ? Colors.White : UiTheme.Palette("preview_short");
+        _button.ThemeTypeVariation = active ? UiStyles.BuildBarCardOn : UiStyles.BuildBarCard;
+        _preview.Modulate = withinLimit ? Colors.White : UiTheme.Palette("preview_unavailable");
         _fallbackName.ThemeTypeVariation = (withinLimit ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;
         UiKit.SetActive(_ring, active);
     }
@@ -157,10 +165,12 @@ public sealed partial class BuildCard : Node
         }
 
         UiKit.SetActive(_moreCostRow, isLong);
-        float top = isLong ? _moreCostRow.OffsetTop - _costLineHeight : _moreCostRow.OffsetTop;
+        float top = isLong ? _moreCostRow.OffsetTop - _costLineHeight : _costTop;
         _costRow.OffsetTop = top;
         _costRow.OffsetBottom = top + _costLineHeight;
-        _preview.OffsetBottom = isLong ? _pictureEnd - _costLineHeight : _pictureEnd;
+        float lift = isLong ? _pictureLift : 0f;
+        _preview.OffsetTop = _pictureTop - lift;
+        _preview.OffsetBottom = _pictureEnd - lift;
         _creditsCost.ThemeTypeVariation = UiStyles.CostAmount(_fontSize, _creditsState);
     }
 

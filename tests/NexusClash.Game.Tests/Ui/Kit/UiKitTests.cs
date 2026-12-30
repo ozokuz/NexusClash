@@ -131,7 +131,6 @@ public sealed class UiKitTests
             AssertThat(service.IsVisible).IsTrue();
             AssertThat(service.TitleLabel!.Text).IsEqual("Wood Station");
             AssertThat(service.WarningLabel!.Text).IsEqual("Need 15 more Wood");
-            AssertThat(service.ViewPanel!.TopStrip).IsNotNull();
 
             service.SetBlocked(TooltipService.BlockPlacing, true);
             service.Tick(1f, pointer);
@@ -199,7 +198,6 @@ public sealed class UiKitTests
             AssertThat(tip.IsVisible).IsTrue();
             AssertThat(tip.ViewPanel!.Size.X).IsGreater(200f);
             AssertThat(tip.ViewPanel!.Size.X).IsLessEqual(TooltipService.MaxWidth);
-            AssertThat(tip.ViewPanel!.TopStrip!.ClipChildren).IsEqual(CanvasItem.ClipChildrenMode.Only);
             tip.EndHover(trigger);
         }
         finally

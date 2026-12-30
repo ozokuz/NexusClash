@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
@@ -46,7 +47,7 @@ public sealed partial class MinimapView
                 Font font = GetThemeDefaultFont();
                 Vector2 at = place + new Vector2(place.X > size.X - (3f * EventMarkSize) ? -2f * EventMarkSize : EventMarkSize, EventMarkSize * 0.5f);
                 string number = $"{current.NumberOf(i) + 1}";
-                DrawStringOutline(font, at, number, HorizontalAlignment.Left, -1f, NumberSize, 4, Colors.Black);
+                DrawStringOutline(font, at, number, HorizontalAlignment.Left, -1f, NumberSize, 4, UiTheme.Palette("outline"));
                 DrawString(font, at, number, HorizontalAlignment.Left, -1f, NumberSize, MapColor("event"));
             }
         }

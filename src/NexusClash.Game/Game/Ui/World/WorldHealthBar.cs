@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.World;
 
@@ -52,6 +53,10 @@ public sealed partial class WorldHealthBar : Node3D
 
     public override void _Ready()
     {
+        UiTheme.Paint((StandardMaterial3D)_backgroundMesh.MaterialOverride, "world_bar_back");
+        UiTheme.Paint(_fillHighMaterial, "world_bar_high");
+        UiTheme.Paint(_fillMidMaterial, "world_bar_mid");
+        UiTheme.Paint(_fillLowMaterial, "world_bar_low");
         ResolveEntity();
         Refresh();
     }

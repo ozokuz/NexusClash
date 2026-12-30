@@ -25,6 +25,7 @@ public sealed partial class SettingRow : SettingsLine
     [Export] private OptionButton _choice = null!;
     [Export] private UiButton _switch = null!;
     [Export] private Panel _knob = null!;
+    [Export] private Label _switchText = null!;
     [Export] private UiButton _action = null!;
     [Export] private Control _valueSlot = null!;
     [Export] private Label _value = null!;
@@ -41,7 +42,7 @@ public sealed partial class SettingRow : SettingsLine
     public event Action? FoldPressed;
 
     public override string LabelText => _label.Text;
-    public string ValueText => _value.Text;
+    public string ValueText => _definition is SwitchRow ? _switchText.Text : _value.Text;
     public HSlider Slider => _slider;
     public OptionButton Choice => _choice;
     public UiButton Switch => _switch;
@@ -80,6 +81,8 @@ public sealed partial class SettingRow : SettingsLine
         {
             control.Visible = control == Setter;
         }
+
+        _switchText.Visible = definition is SwitchRow;
 
         _indent.Visible = depth > 0;
         _indent.CustomMinimumSize = new Vector2(depth * IndentWidth, 0f);
@@ -130,7 +133,8 @@ public sealed partial class SettingRow : SettingsLine
                 _switch.ThemeTypeVariation = row.Switch.Value ? UiStyles.ToggleOnButton : UiStyles.ToggleButton;
                 _knob.ThemeTypeVariation = row.Switch.Value ? UiStyles.ToggleKnobOn : UiStyles.ToggleKnob;
                 _knob.Position = new Vector2(row.Switch.Value ? 24f : 4f, 4f);
-                UiKit.SetText(_value, row.Switch.Value ? "On" : "Off");
+                UiKit.SetText(_switchText, row.Switch.Value ? "On" : "Off");
+                _switchText.ThemeTypeVariation = row.Switch.Value ? UiStyles.SettingsRowLabel : UiStyles.BodyMutedLabel;
                 break;
             case ActionRow action:
                 _action.Text = action.Button;

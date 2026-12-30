@@ -34,12 +34,13 @@ mouse_filter = 2
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"HudSmallButton"
+theme_type_variation = &"PanelHeaderButton"
 
 [node name="Label" parent="Layout/Margin/Content/HeadSpace/Heads/AllSpace/All/Content" index="1"]
-offset_left = 0.0
+offset_left = 4.0
 offset_right = 0.0
-theme_type_variation = &"ButtonLabelSmall"
+theme_type_variation = &"SmallMutedLabel"
+horizontal_alignment = 0
 text = "Show all"
 
 [node name="Price" type="Label" parent="Layout/Margin/Content/HeadSpace/Heads"]

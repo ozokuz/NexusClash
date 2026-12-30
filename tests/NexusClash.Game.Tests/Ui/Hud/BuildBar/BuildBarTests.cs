@@ -103,7 +103,6 @@ public sealed class BuildBarTests
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingIds.WoodStation);
             match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
             hud.RefreshBuildMenuVisuals();
-            Color affordableBg = woodCard.Button.BaseColor;
             AssertThat(woodCard.IsAffordable).IsTrue();
 
             match.SetGoods(SideId.Cyan, ShippedGoods.Of(cost.Wood, cost.Ore - 3));
@@ -112,7 +111,6 @@ public sealed class BuildBarTests
             AssertThat(woodCard.CostRow.IsShort(ShippedGoods.Ore)).IsTrue();
             AssertThat(woodCard.CostRow.IsShort(ShippedGoods.Wood)).IsFalse();
             AssertThat(woodCard.CostRow.AmountColor(ShippedGoods.Ore)).IsEqual(UiTheme.Alarm);
-            AssertThat(woodCard.Button.BaseColor).IsNotEqual(affordableBg);
             AssertThat(woodCard.Button.Interactable).IsTrue();
 
             // Unaffordable placement: amber ghost + waiting chip + refused click + auto recovery

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiWorldLabel.cs" id="world_label"]
 [ext_resource type="Script" path="res://Game/World/Carts/CartVisual.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Carts/cart.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Carts/cart_broken.tscn" id="3"]
@@ -49,10 +50,11 @@ billboard = 1
 no_depth_test = true
 fixed_size = true
 pixel_size = 0.0008
-modulate = Color(1, 0.62, 0.2, 1)
 text = "!"
 font_size = 56
 outline_size = 18
+script = ExtResource("world_label")
+Colour = "attention"
 
 [node name="Beast" type="Node3D" parent="."]
 visible = false

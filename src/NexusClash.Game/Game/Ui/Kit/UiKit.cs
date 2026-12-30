@@ -8,8 +8,8 @@ namespace NexusClash.Ui.Kit;
 
 /// <summary>
 /// The shared Godot Control UI kit: screens assemble their UI from the authored widget scenes
-/// (ui_button.tscn, ui_panel.tscn, ui_bar_row.tscn, ui_cost_row.tscn, ui_hotkey_badge.tscn,
-/// ui_top_strip.tscn) through these factories. Every look comes from theme.tres; the factories
+/// (ui_button.tscn, ui_panel.tscn, ui_bar_row.tscn, ui_cost_row.tscn,
+/// ui_hotkey_badge.tscn) through these factories. Every look comes from theme.tres; the factories
 /// only pick theme variations and set per-instance layout.
 /// </summary>
 public static class UiKit
@@ -19,7 +19,6 @@ public static class UiKit
     public const string PanelScene = KitFolder + "/ui_panel.tscn";
     public const string RowPanelScene = KitFolder + "/ui_panel_row.tscn";
     public const string FreePanelScene = KitFolder + "/ui_panel_free.tscn";
-    public const string TopStripScene = KitFolder + "/ui_top_strip.tscn";
     public const string HotkeyBadgeScene = KitFolder + "/ui_hotkey_badge.tscn";
     public const string CostRowScene = KitFolder + "/ui_cost_row.tscn";
     public const string BarRowScene = KitFolder + "/ui_bar_row.tscn";
@@ -239,21 +238,6 @@ public static class UiKit
         panel.ConfigureSizing(options.Width, options.MaxWidth, options.MinWidth, options.MinHeight);
         parent.AddChild(panel);
         return panel;
-    }
-
-    /// <summary>
-    /// Adds the two-colour strip along the panel's top edge, clipped to the panel.
-    /// </summary>
-    public static UiTopStrip AddTopStrip(
-        UiPanel panel,
-        float height,
-        string maskVariation = UiStyles.TopStripMask,
-        string leftVariation = UiStyles.TopStripPlayer)
-    {
-        UiTopStrip strip = InstantiateUnder<UiTopStrip>(TopStripScene, panel, "TopStrip");
-        strip.Configure(height, maskVariation, leftVariation);
-        panel.SetTopStrip(strip, height);
-        return strip;
     }
 
     // ------------------------------------------------------------------

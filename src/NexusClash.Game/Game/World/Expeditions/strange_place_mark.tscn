@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiWorldLabel.cs" id="world_label"]
 [ext_resource type="Script" path="res://Game/World/Expeditions/StrangePlaceMark.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Parcels/parcel_sample.glb" id="2"]
 
@@ -33,6 +34,7 @@ visible = false
 pixel_size = 0.01
 billboard = 1
 no_depth_test = true
-modulate = Color(0.86, 0.95, 0.92, 1)
 font_size = 48
 outline_size = 14
+script = ExtResource("world_label")
+Colour = "text"

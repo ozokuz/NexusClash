@@ -36,7 +36,7 @@ public sealed partial class GladeBar : VBoxContainer
     {
         UiKit.SetText(_text, $"Sleeps, {perMille / 10} % awake");
         _bar.Value = perMille;
-        _bar.SelfModulate = new Color(1f, 0.75f, 0.3f);
+        _bar.SelfModulate = UiTheme.Attention;
     }
 
     private void Fill(int perMille, SideId side)

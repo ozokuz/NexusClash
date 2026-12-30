@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
 
 [node name="BuildTab" instance=ExtResource("1")]
-custom_minimum_size = Vector2(106, 20)
+custom_minimum_size = Vector2(98, 20)
 size_flags_vertical = 3
 theme_type_variation = &"SegmentButton"
 

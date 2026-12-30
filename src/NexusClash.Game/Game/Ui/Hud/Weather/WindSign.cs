@@ -1,12 +1,11 @@
 using Godot;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Weather;
 
 /// <summary>An arrow that points on the screen where the wind of the coming Storm blows to, however the camera is turned.</summary>
 public sealed partial class WindSign : Control
 {
-    [Export] private Color _colour = Colors.White;
-
     private float _yaw;
     private float _angle = float.NaN;
 
@@ -44,11 +43,12 @@ public sealed partial class WindSign : Control
 
     public override void _Draw()
     {
+        Color colour = UiTheme.Palette("wind");
         float radius = Mathf.Min(Size.X, Size.Y) * 0.5f;
         DrawSetTransform(Size * 0.5f, _angle);
-        DrawLine(new Vector2(-radius, 0f), new Vector2(radius * 0.5f, 0f), _colour, 2f, true);
-        DrawLine(new Vector2(-radius * 0.75f, -radius * 0.55f), new Vector2(radius * 0.05f, -radius * 0.55f), _colour, 1.4f, true);
-        DrawLine(new Vector2(-radius * 0.75f, radius * 0.55f), new Vector2(radius * 0.05f, radius * 0.55f), _colour, 1.4f, true);
-        DrawColoredPolygon([new Vector2(radius, 0f), new Vector2(radius * 0.25f, -radius * 0.5f), new Vector2(radius * 0.25f, radius * 0.5f)], _colour);
+        DrawLine(new Vector2(-radius, 0f), new Vector2(radius * 0.5f, 0f), colour, 2f, true);
+        DrawLine(new Vector2(-radius * 0.75f, -radius * 0.55f), new Vector2(radius * 0.05f, -radius * 0.55f), colour, 1.4f, true);
+        DrawLine(new Vector2(-radius * 0.75f, radius * 0.55f), new Vector2(radius * 0.05f, radius * 0.55f), colour, 1.4f, true);
+        DrawColoredPolygon([new Vector2(radius, 0f), new Vector2(radius * 0.25f, -radius * 0.5f), new Vector2(radius * 0.25f, radius * 0.5f)], colour);
     }
 }

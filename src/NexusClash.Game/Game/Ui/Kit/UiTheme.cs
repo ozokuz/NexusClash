@@ -64,6 +64,17 @@ public static class UiTheme
         theme.EmitChanged();
     }
 
+    /// <summary>Gives <paramref name="material"/>, which every copy of a bar in the world shares, the colour <paramref name="name"/> of the Palette.</summary>
+    public static void Paint(StandardMaterial3D material, string name)
+    {
+        ArgumentNullException.ThrowIfNull(material);
+        Color colour = Palette(name);
+        if (material.AlbedoColor != colour)
+        {
+            material.AlbedoColor = colour;
+        }
+    }
+
     /// <summary>The colour <paramref name="role"/> names; "text@0.3" is "text" at 30%.</summary>
     private static Color ColourOf(UiLook look, string role)
     {

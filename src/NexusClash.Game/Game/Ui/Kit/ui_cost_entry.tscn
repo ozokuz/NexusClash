@@ -4,7 +4,7 @@
 
 [node name="CostEntry" type="HBoxContainer" node_paths=PackedStringArray("_icon", "_amount")]
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 1
 script = ExtResource("1")
 _icon = NodePath("Icon")
 _amount = NodePath("Amount")

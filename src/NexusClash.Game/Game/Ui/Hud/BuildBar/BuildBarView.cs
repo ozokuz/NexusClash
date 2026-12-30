@@ -34,7 +34,8 @@ public sealed partial class BuildBarView : Node
     private const float ReservedLeft = MinimapView.ScreenMargin + MinimapView.PanelSize + 12f;
     private const float ReservedRight = 14f;
     /// <summary>The room over and under the tabs together.</summary>
-    private const float TabMargin = 8f;
+    private const float TabMargin = 6f;
+    private const float LowTabHeight = 16f;
 
     /// <summary>With more tabs than this they stand in two columns, or they would be too low to read.</summary>
     private const int MostTabsInColumn = 5;
@@ -169,6 +170,11 @@ public sealed partial class BuildBarView : Node
             (hasTwoColumns && i % 2 == 1 ? _rightTabs : _leftTabs).AddChild(tab);
             tab.CustomMinimumSize = tab.CustomMinimumSize with { Y = Mathf.Min(tab.CustomMinimumSize.Y, mostHeight) };
             tab.Text = menu.Pages[i].Title;
+            if (mostHeight < LowTabHeight)
+            {
+                tab.Label.ThemeTypeVariation = UiStyles.ButtonCaptionLabel;
+            }
+
             _tabBadges.Add(tab.Badge!);
             tab.Pressed += () => ClickTab(page);
             _tabs.Add(tab);

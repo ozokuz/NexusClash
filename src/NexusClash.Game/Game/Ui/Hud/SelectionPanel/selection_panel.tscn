@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiTintedIcon.cs" id="tinted"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="1"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/SelectionPanelView.cs" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
@@ -112,7 +113,6 @@ text = "Pause"
 horizontal_alignment = 0
 
 [node name="Icon_Pause" type="TextureRect" parent="Margin/Content/Header/ProductionPauseButton/Content" index="3"]
-modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 1
 anchor_top = 0.5
@@ -265,8 +265,9 @@ theme_override_constants/separation = 8
 layout_mode = 2
 
 [node name="Icon_Unit" parent="Margin/Content/Scroll/Sections/AutoFactory/ProgressBar/Lead" index="0"]
-modulate = Color(0.6745098, 0.7411765, 0.78039217, 1)
 texture = ExtResource("10")
+script = ExtResource("tinted")
+Colour = "text_muted"
 
 [node name="PauseToggleButton" parent="Margin/Content/Scroll/Sections/AutoFactory" instance=ExtResource("3")]
 custom_minimum_size = Vector2(0, 34)

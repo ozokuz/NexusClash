@@ -26,10 +26,6 @@ custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2")
-_calm = Color(0.93, 0.8, 0.45, 1)
-_omen = Color(0.95, 0.6, 0.24, 1)
-_storm = Color(0.55, 0.75, 1, 1)
-_track = Color(0.2, 0.27, 0.36, 1)
 
 [node name="Lines" type="VBoxContainer" parent="Margin/Content" index="1"]
 layout_mode = 2

@@ -18,6 +18,8 @@ public sealed partial class CursorMessageBox : Node
     public const string FlashAnimation = "error_flash";
     public const float FlashSeconds = 0.5f;
     public const float MaxWidth = 320f;
+    private const int BoxTrack = 0;
+    private const int FillTrack = 1;
 
     /// <summary>How long a refused click's reason stays next to the cursor.</summary>
     public const float RefusalHoldSeconds = 2f;
@@ -87,8 +89,20 @@ public sealed partial class CursorMessageBox : Node
         }
 
         _flashPlayer.Stop();
+        PaintFlash();
         _flashPlayer.Play(FlashAnimation);
         _flashPlayer.Seek(0.0, true);
+    }
+
+    /// <summary>The flash starts in the look's own colour and fades to that of the box.</summary>
+    private void PaintFlash()
+    {
+        Animation flash = _flashPlayer.GetAnimation(FlashAnimation);
+        Color colour = UiTheme.Palette("error_flash");
+        flash.TrackSetKeyValue(FillTrack, 0, colour);
+        flash.TrackSetKeyValue(FillTrack, 1, colour);
+        flash.TrackSetKeyValue(FillTrack, 2, CurrentColor);
+        ((StyleBoxFlat)flash.TrackGetKeyValue(BoxTrack, 0).AsGodotObject()).BorderColor = UiTheme.Alarm;
     }
 
     /// <summary>Flashes a refused click's reason, then hides it after <see cref="RefusalHoldSeconds"/>.</summary>

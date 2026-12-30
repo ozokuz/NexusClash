@@ -1,6 +1,6 @@
 # The look of the UI
 
-Status: agreed with the user on 2026-12-29. Brass is in the UI kit (#314); the rest follows in #315 to #317.
+Status: agreed with the user on 2026-12-29. The whole UI has Brass (#314, #315); Slate and Glass follow in #316 and #317.
 
 The UI comes in three looks that the player picks from in Settings: **Glass**, **Slate** and **Brass**. New players start with **Brass**. All three share the same layout, sizes, lettering and icons, so only colours, frames and textures change.
 
@@ -25,7 +25,9 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 - **Sizes in the mockups** (screen 960 wide): dialog title 32, panel title 15.5, text and buttons 14, build tabs 13, costs 12.5, key labels 12. Judge them again at real window sizes.
 - **Shape:** square corners everywhere, square icons, panels 16 from the screen edge.
 - **Light from above:** a very slight gradient on panels and buttons, lighter at the top and darker at the bottom.
-- **Build bar:** one panel made like the windows, with no gap or padding between cards. Cards are only a slight darkening of the panel, split by thin lines.
+- **Build bar:** one panel made like the windows, with no gap or padding between cards. Cards are only a slight darkening of the panel, split by thin lines: a dark one down the left edge of each card and a light one beside it, each 2 wide on a 1920 screen, from rim to rim and with no gradient or bevel. Pictures take 60 to 70% of a card's width, with a soft shadow. Under the mouse a card gets slightly lighter. While its building is placed it has a thin border and a faint tint in the accent colour. What can't be built has a dim picture and a grey price; what is too dear only has a red price.
+- **Digits** are all equally wide, so a clock or a price doesn't move what is beside it. `tools/build_ui_font.py` makes such a Cabin for the game.
+- **A pinned panel** has its pin in the accent colour, on no plate.
 - **One accent colour** per look marks what is selected and the main button of a dialog. Nothing else uses it, except the borders in Brass.
 - **Timers, attention dots and stars:** pale yellow `#f3e7a4`, so they stand apart from the brass.
 - **Costs the Side can't pay:** `#f59b8c`.
@@ -48,7 +50,7 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 | Selected table row | `#b4473c` | `#b4473c` | `#c4a96e`, text `#22211c` |
 | Key label | `#191b1f` | `#14161b` | `#15181a` |
 | Build card darkening | black at 12% | black at 22% | black at 19% |
-| Good, rising | `#8fae78` | `#8fae78` | `#8fb48c` |
+| Good, rising | `#8fae78` | `#8fae78` | `#a3c88c`, bars `#8fb48c` |
 
 ## What makes each look
 
@@ -66,7 +68,7 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 - Buttons have a light top edge and a dark bottom edge. Slider handles are small steel blocks.
 
 **Brass** is calmer rock in a brass rim.
-- The rim runs round every panel, the top bar and the HUD buttons, and shifts between lighter and darker brass.
+- The rim runs round every panel and the top bar, and shifts between lighter and darker brass. HUD buttons have the same border in plain brass.
 - Tabs that aren't selected sit on dark plates (black at 33%) with nearly full-strength text, 2 to 3 apart.
 - Notices have a brass left edge instead of a rim.
 - Buttons and slider handles are made as in Slate.

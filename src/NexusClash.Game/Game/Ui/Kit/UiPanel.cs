@@ -12,7 +12,6 @@ public sealed partial class UiPanel : PanelContainer
 {
     [Export] private Control _content = null!;
     [Export] private MarginContainer? _contentMargin;
-    [Export] private Control? _topStrip;
     [Export] private float _fixedWidth;
     [Export] private float _maxWidth;
     [Export] private float _minWidth;
@@ -21,7 +20,6 @@ public sealed partial class UiPanel : PanelContainer
     private readonly Dictionary<Label, TextServer.AutowrapMode> _originalWrapModes = new();
 
     public Control Content => _content;
-    public Control? TopStrip => _topStrip;
     public MarginContainer? Margin => _contentMargin;
     /// <summary>What it is filled with; a StyleBoxFlat is one that an animation shows for a moment.</summary>
     public Color BackgroundColor => GetThemeStylebox("panel") switch
@@ -39,16 +37,6 @@ public sealed partial class UiPanel : PanelContainer
         _maxWidth = maxW;
         _minWidth = minW;
         _minHeight = minH;
-    }
-
-    internal void SetTopStrip(Control strip, float height)
-    {
-        _topStrip = strip;
-        if (_contentMargin != null)
-        {
-            int top = _contentMargin.GetThemeConstant("margin_top");
-            _contentMargin.AddThemeConstantOverride("margin_top", top + Mathf.RoundToInt(height));
-        }
     }
 
     /// <summary>Recalculates size to fit content, enforcing MaxWidth / FixedWidth / MinWidth.</summary>

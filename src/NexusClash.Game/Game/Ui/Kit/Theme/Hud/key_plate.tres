@@ -4,8 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-Surface = "build_card_short"
-State = 2
+Surface = "key_plate"
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0

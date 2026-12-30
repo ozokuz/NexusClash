@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Dialogs/FieldGuide/FieldGuide.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
 
@@ -38,14 +37,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" type="PanelContainer" parent="FieldGuideScreen/Center" node_paths=PackedStringArray("_content", "_contentMargin", "_topStrip")]
+[node name="Card" type="PanelContainer" parent="FieldGuideScreen/Center" node_paths=PackedStringArray("_content", "_contentMargin")]
 custom_minimum_size = Vector2(1056, 0)
 layout_mode = 2
 theme_type_variation = &"OpaqueCardPanel"
 script = ExtResource("2")
 _content = NodePath("Margin/Content")
 _contentMargin = NodePath("Margin")
-_topStrip = NodePath("TopStrip")
 _fixedWidth = 1056.0
 
 [node name="Margin" type="MarginContainer" parent="FieldGuideScreen/Center/Card"]
@@ -150,10 +148,6 @@ text = "Esc"
 offset_left = 40.0
 offset_right = -40.0
 text = "Close"
-
-[node name="TopStrip" parent="FieldGuideScreen/Center/Card" instance=ExtResource("3")]
-layout_mode = 2
-theme_type_variation = &"CardTopStripMask"
 
 [connection signal="pressed" from="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/PreviousButton" to="." method="OnPreviousPressed"]
 [connection signal="pressed" from="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/NextButton" to="." method="OnNextPressed"]

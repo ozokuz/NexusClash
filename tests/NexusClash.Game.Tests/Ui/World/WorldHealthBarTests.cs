@@ -11,6 +11,7 @@ using NexusClash.Simulation;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Tools;
+using NexusClash.Ui.Kit;
 using NexusClash.Ui.World;
 using static GdUnit4.Assertions;
 
@@ -24,10 +25,6 @@ namespace NexusClash.Tests.Ui.World;
 [TestSuite]
 public sealed class WorldHealthBarTests
 {
-    private static readonly Color _highColor = Color.Color8(62, 214, 126, 255);
-    private static readonly Color _midColor = Color.Color8(236, 194, 58, 255);
-    private static readonly Color _lowColor = Color.Color8(232, 72, 66, 255);
-
     [TestCase]
     [RequireGodotRuntime]
     public void EntityScenesInstanceWorldHealthBarAtHealthBarAnchor()
@@ -107,18 +104,18 @@ public sealed class WorldHealthBarTests
             AssertThat(bar.IsVisible).IsTrue();
             AssertThat(barVisuals.Visible).IsTrue();
             AssertThat(barVisuals.GlobalPosition.Y).IsEqualApprox(hq.HealthBarHeight, 0.001f);
-            AssertFillColor(fill, _highColor);
+            AssertFillColor(fill, UiTheme.Palette("world_bar_high"));
 
             // Damage to 50% -> mid yellow; unselected still stays visible because damaged.
             hq.SetSelected(false);
             MatchStaging.Damage(hq, 50);
             AssertThat(bar.IsVisible).IsTrue();
-            AssertFillColor(fill, _midColor);
+            AssertFillColor(fill, UiTheme.Palette("world_bar_mid"));
             AssertThat(fill.Scale.X).IsEqualApprox(hq.HealthBarWidth * 0.5f, 0.01f);
 
             // Damage to 20% -> low red.
             MatchStaging.Damage(hq, 30);
-            AssertFillColor(fill, _lowColor);
+            AssertFillColor(fill, UiTheme.Palette("world_bar_low"));
             AssertThat(fill.Scale.X).IsEqualApprox(hq.HealthBarWidth * 0.2f, 0.01f);
 
             // Fog hides the bar; revealing restores it.

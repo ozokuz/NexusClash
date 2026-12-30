@@ -123,7 +123,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 theme_type_variation = &"BarFillGood"
 
-[node name="Needed" type="ReferenceRect" parent="."]
+[node name="Needed" type="Panel" parent="."]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -132,6 +132,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-border_color = Color(1, 0.76, 0.3, 1)
-border_width = 2.0
-editor_only = false
+theme_type_variation = &"NeededFrame"

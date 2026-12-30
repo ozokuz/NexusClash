@@ -29,14 +29,14 @@ public sealed partial class FlowView : Control
 
     [Export] private float _calmSeconds;
     [Export] private float _jamSeconds;
-    [Export] private Color _calm;
-    [Export] private Color _slow;
-    [Export] private Color _jam;
-    [Export] private Color _lineColor;
-    [Export] private Color _plate;
-    [Export] private Color _outline;
-    [Export] private Color _short;
-    [Export] private Color _empty;
+    private static Color _calm => UiTheme.TextMuted;
+    private static Color _slow => UiTheme.Attention;
+    private static Color _jam => UiTheme.Palette("world_bar_low");
+    private static Color _lineColor => UiTheme.Palette("flow_line");
+    private static Color _plate => new(UiTheme.Palette("field"), 0.88f);
+    private static Color _outline => new(UiTheme.Palette("outline"), 0.85f);
+    private static Color _short => UiTheme.Attention;
+    private static Color _empty => UiTheme.TextMuted;
     [Export] private Font _font = null!;
     [Export] private int _fontSize;
 
@@ -244,7 +244,7 @@ public sealed partial class FlowView : Control
     private void DrawLink(LinkView link, Vector2 at, Vector2 way, MatchGoods goods)
     {
         Texture2D? icon = link.Detail!.Good is DefinitionId good ? goods.GetIcon(good) : null;
-        List<(Texture2D? Icon, string Text, Vector2 Way, Color Color)> parts = [(null, NameOf(link.Kind), Vector2.Zero, link.Trouble == null ? Colors.White : _short)];
+        List<(Texture2D? Icon, string Text, Vector2 Way, Color Color)> parts = [(null, NameOf(link.Kind), Vector2.Zero, link.Trouble == null ? UiTheme.TextLight : _short)];
         if (link.Detail.ToB > 0 || link.Detail.ToA == 0)
         {
             parts.Add((icon, $"{link.Detail.ToB}", way, Colors.White));

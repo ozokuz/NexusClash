@@ -8,6 +8,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.World;
 
@@ -24,11 +25,11 @@ public sealed partial class PathMarkers : Node3D
     [Export] private HumanPlayerInput? _playerInput;
     [Export] private MatchController? _matchController;
     [Export] private MeshInstance3D _lines = null!;
-    [Export] private Color _moveColor = new(0.36f, 0.85f, 0.45f);
-    [Export] private Color _attackMoveColor = new(0.95f, 0.6f, 0.2f);
-    [Export] private Color _attackColor = new(0.92f, 0.28f, 0.26f);
-    [Export] private Color _workColor = new(0.95f, 0.85f, 0.3f);
-    [Export] private Color _rearmColor = new(0.35f, 0.65f, 0.95f);
+    private static Color _moveColor => UiTheme.Palette("order_move");
+    private static Color _attackMoveColor => UiTheme.Palette("order_attack_move");
+    private static Color _attackColor => UiTheme.Palette("order_attack");
+    private static Color _workColor => UiTheme.Palette("order_work");
+    private static Color _rearmColor => UiTheme.Palette("order_rearm");
     [Export] private float _queuedLineAlpha = 0.6f;
     [Export] private float _heightOffset = 0.15f;
     [Export] private float _markerSize = 0.35f;

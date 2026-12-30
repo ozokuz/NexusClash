@@ -21,7 +21,7 @@ visible = false
 custom_minimum_size = Vector2(330, 38)
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"HudAlarmButton"
 
 [node name="Label" parent="Row0/Content" index="1"]
 offset_left = 8.0
@@ -38,7 +38,7 @@ visible = false
 custom_minimum_size = Vector2(330, 38)
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"HudAlarmButton"
 
 [node name="Label" parent="Row1/Content" index="1"]
 offset_left = 8.0
@@ -55,7 +55,7 @@ visible = false
 custom_minimum_size = Vector2(330, 38)
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"HudAlarmButton"
 
 [node name="Label" parent="Row2/Content" index="1"]
 offset_left = 8.0
@@ -72,7 +72,7 @@ visible = false
 custom_minimum_size = Vector2(330, 38)
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"HudAlarmButton"
 
 [node name="Label" parent="Row3/Content" index="1"]
 offset_left = 8.0
@@ -89,7 +89,7 @@ visible = false
 custom_minimum_size = Vector2(330, 38)
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"HudSmallAmberButton"
+theme_type_variation = &"HudAlarmButton"
 
 [node name="Label" parent="Row4/Content" index="1"]
 offset_left = 8.0

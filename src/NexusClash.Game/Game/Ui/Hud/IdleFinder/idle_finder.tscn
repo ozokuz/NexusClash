@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiTintedIcon.cs" id="tinted"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/IdleFinder/IdleFinderView.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_count.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
@@ -52,7 +53,8 @@ mouse_filter = 2
 texture = ExtResource("4")
 expand_mode = 1
 stretch_mode = 5
-modulate = Color(1, 0.52, 0.46, 1)
+script = ExtResource("tinted")
+Colour = "alarm"
 
 [node name="Count" type="Label" parent="Wounded/Content/Row"]
 layout_mode = 2

@@ -39,6 +39,11 @@ public sealed partial class UiPaint : Resource
     [Export] public Color Light { get; set; } = Colors.Transparent;
     /// <summary>The line along the bottom.</summary>
     [Export] public Color Shade { get; set; } = Colors.Transparent;
+    /// <summary>The line down each side.</summary>
+    [Export] public Color SideLine { get; set; } = Colors.Transparent;
+    /// <summary>A dark line down its left edge, which cuts it off from what is beside it, and the light line that <see cref="CutLight"/> puts behind that.</summary>
+    [Export] public Color Cut { get; set; } = Colors.Transparent;
+    [Export] public Color CutLight { get; set; } = Colors.Transparent;
     [Export] public Color Bar { get; set; } = Colors.Transparent;
     [Export] public float BarWidth { get; set; }
     /// <summary>The colours of the rim from the top left corner to the bottom right one.</summary>
@@ -54,11 +59,16 @@ public sealed partial class UiPaint : Resource
     [Export] public int ShadowSize { get; set; }
     [Export] public float ShadowDrop { get; set; }
 
-    public bool IsSeen => Top.A > 0.01f || Bottom.A > 0.01f || BarWidth > 0f || RimWidth > 0f || OutlineWidth > 0f || Light.A > 0.01f || Shade.A > 0.01f;
+    public bool IsSeen => Top.A > 0.01f || Bottom.A > 0.01f || BarWidth > 0f || RimWidth > 0f || OutlineWidth > 0f || Light.A > 0.01f || Shade.A > 0.01f || SideLine.A > 0.01f || Cut.A > 0.01f;
 
     public Color FillIn(UiFrameState state, UiLook look) => look.InState(Top.Lerp(Bottom, 0.5f), state);
 
-    public void Draw(Rid item, Rect2 rect, UiFrameState state, UiLook look)
+    /// <param name="item">What it draws on.</param>
+    /// <param name="rect">Where.</param>
+    /// <param name="state">What the player does with it.</param>
+    /// <param name="look">The look it is part of.</param>
+    /// <param name="scale">How many pixels of the screen one of the UI is wide: its thin lines are whole pixels, so that all are equally wide.</param>
+    public void Draw(Rid item, Rect2 rect, UiFrameState state, UiLook look, float scale = 1f)
     {
         ArgumentNullException.ThrowIfNull(look);
         if (IsRound)
@@ -92,17 +102,29 @@ public sealed partial class UiPaint : Resource
             RenderingServer.CanvasItemAddTextureRect(item, rect, Texture.GetRid(), tile: true, TextureTint);
         }
 
+        float line = Mathf.Max(1f, Mathf.Floor((LineWidth * scale) + 0.5f)) / scale;
         // What is pressed in catches the light at its lower edge.
         bool isPressed = state == UiFrameState.Pressed;
-        DrawBar(item, new Rect2(rect.Position, new Vector2(rect.Size.X, LineWidth)), look.InState(isPressed ? Shade : Light, state));
-        DrawBar(item, new Rect2(rect.Position.X, rect.End.Y - LineWidth, rect.Size.X, LineWidth), look.InState(isPressed ? Light : Shade, state));
+        DrawEdges(item, rect.Grow(-OutlineWidth), look.InState(isPressed ? Shade : Light, state), look.InState(isPressed ? Light : Shade, state), line);
         DrawBorder(item, rect, OutlineWidth, look.InState(Outline, state));
-        DrawBorder(item, rect.Grow(-OutlineWidth), LineWidth, InnerLine);
+        DrawBorder(item, rect.Grow(-OutlineWidth), line, InnerLine);
         DrawBar(item, new Rect2(rect.Position, new Vector2(BarWidth, rect.Size.Y)), look.InState(Bar, state));
         if (Rim != null && RimWidth > 0f)
         {
             DrawRim(item, rect, look.InState(Colors.White, state));
         }
+    }
+
+    private void DrawEdges(Rid item, Rect2 rect, Color top, Color bottom, float width)
+    {
+        DrawBar(item, new Rect2(rect.Position, new Vector2(rect.Size.X, width)), top);
+        DrawBar(item, new Rect2(rect.Position.X, rect.End.Y - width, rect.Size.X, width), bottom);
+        var side = new Rect2(rect.Position + new Vector2(0f, width), new Vector2(width, rect.Size.Y - width));
+        DrawBar(item, side, SideLine);
+        DrawBar(item, side with { Position = new Vector2(rect.End.X - width, side.Position.Y) }, SideLine);
+        var cut = new Rect2(rect.Position, new Vector2(width, rect.Size.Y));
+        DrawBar(item, cut, Cut);
+        DrawBar(item, cut with { Position = rect.Position + new Vector2(width, 0f) }, CutLight);
     }
 
     private static void DrawBar(Rid item, Rect2 rect, Color colour)

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-Surface = "build_card_short"
+Surface = "build_card_on"
 State = 3
 content_margin_left = 0.0
 content_margin_top = 0.0
