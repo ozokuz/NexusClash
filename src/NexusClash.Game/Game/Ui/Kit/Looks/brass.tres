@@ -41,14 +41,6 @@ Surface = "map_rim"
 Rim = SubResource("rim")
 RimWidth = 2.0
 
-[sub_resource type="Resource" id="header"]
-script = ExtResource("paint")
-Surface = "header"
-
-[sub_resource type="Resource" id="none"]
-script = ExtResource("paint")
-Surface = "none"
-
 [sub_resource type="Resource" id="notice"]
 script = ExtResource("paint")
 Surface = "notice"
@@ -152,10 +144,6 @@ Top = Color(0.2471, 0.2667, 0.2784, 1)
 Bottom = Color(0.2078, 0.2275, 0.2392, 1)
 Outline = Color(0.9529, 0.9059, 0.6431, 1)
 OutlineWidth = 2.0
-
-[sub_resource type="Resource" id="header_button"]
-script = ExtResource("paint")
-Surface = "header_button"
 
 [sub_resource type="Resource" id="header_button_hover"]
 script = ExtResource("paint")
@@ -323,10 +311,6 @@ Bottom = Color(0.7059, 0.6039, 0.3882, 0.22)
 Outline = Color(0.7059, 0.6039, 0.3882, 1)
 OutlineWidth = 2.0
 
-[sub_resource type="Resource" id="card_ring"]
-script = ExtResource("paint")
-Surface = "card_ring"
-
 [sub_resource type="Resource" id="needed_frame"]
 script = ExtResource("paint")
 Surface = "needed_frame"
@@ -357,10 +341,6 @@ Bottom = Color(0.1843, 0.2078, 0.2196, 1)
 Light = Color(0.302, 0.3294, 0.3451, 1)
 Shade = Color(0.1059, 0.1216, 0.1294, 1)
 
-[sub_resource type="Resource" id="row"]
-script = ExtResource("paint")
-Surface = "row"
-
 [sub_resource type="Resource" id="row_hover"]
 script = ExtResource("paint")
 Surface = "row_hover"
@@ -372,10 +352,6 @@ script = ExtResource("paint")
 Surface = "row_on"
 Top = Color(0.7686, 0.6627, 0.4314, 1)
 Bottom = Color(0.7686, 0.6627, 0.4314, 1)
-
-[sub_resource type="Resource" id="list_row"]
-script = ExtResource("paint")
-Surface = "list_row"
 
 [sub_resource type="Resource" id="list_row_hover"]
 script = ExtResource("paint")
@@ -598,7 +574,8 @@ Icons = {
 "slider_handle_hover": ExtResource("handle_hover"),
 "slider_handle_disabled": ExtResource("handle_disabled")
 }
-Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("popup"), SubResource("map_rim"), SubResource("header"), SubResource("none"), SubResource("notice"), SubResource("notice_loud"), SubResource("error"), SubResource("alarm"), SubResource("button"), SubResource("button_on"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("header_button"), SubResource("header_button_hover"), SubResource("header_button_pressed"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("field"), SubResource("field_hover"), SubResource("field_pressed"), SubResource("switch_off"), SubResource("switch_off_hover"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("card_hover"), SubResource("card_pressed"), SubResource("card_disabled"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("card_ring"), SubResource("needed_frame"), SubResource("slot"), SubResource("slot_hover"), SubResource("slot_full"), SubResource("row"), SubResource("row_hover"), SubResource("row_on"), SubResource("list_row"), SubResource("list_row_hover"), SubResource("list_row_on"), SubResource("focus"), SubResource("key"), SubResource("key_plate"), SubResource("divider"), SubResource("mask"), SubResource("backdrop"), SubResource("title_backdrop"), SubResource("bar_track"), SubResource("bar_health"), SubResource("bar_magazine"), SubResource("bar_progress"), SubResource("bar_paused"), SubResource("bar_good"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_track"), SubResource("scroll_handle"), SubResource("attention_mark"), SubResource("selection_box"), SubResource("slot_remove"), SubResource("ability_cooldown"), SubResource("chip_idle"), SubResource("chip_producing"), SubResource("chip_waiting")])
+Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("popup"), SubResource("map_rim"), SubResource("notice"), SubResource("notice_loud"), SubResource("error"), SubResource("alarm"), SubResource("button"), SubResource("button_on"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("header_button_hover"), SubResource("header_button_pressed"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("field"), SubResource("field_hover"), SubResource("field_pressed"), SubResource("switch_off"), SubResource("switch_off_hover"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("card_hover"), SubResource("card_pressed"), SubResource("card_disabled"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("needed_frame"), SubResource("slot"), SubResource("slot_hover"), SubResource("slot_full"), SubResource("row_hover"), SubResource("row_on"), SubResource("list_row_hover"), SubResource("list_row_on"), SubResource("focus"), SubResource("key"), SubResource("key_plate"), SubResource("divider"), SubResource("mask"), SubResource("backdrop"), SubResource("title_backdrop"), SubResource("bar_track"), SubResource("bar_health"), SubResource("bar_magazine"), SubResource("bar_progress"), SubResource("bar_paused"), SubResource("bar_good"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_track"), SubResource("scroll_handle"), SubResource("attention_mark"), SubResource("selection_box"), SubResource("slot_remove"), SubResource("ability_cooldown"), SubResource("chip_idle"), SubResource("chip_producing"), SubResource("chip_waiting")])
+Bare = PackedStringArray("header", "none", "header_button", "card_ring", "row", "list_row")
 HoverLight = 0.1
 PressedShade = 0.18
 DisabledFade = 0.6

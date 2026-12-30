@@ -28,7 +28,7 @@ public sealed class UiLookTests
         foreach (string file in ResourceLoader.ListDirectory(LookFolder).Where(file => file.EndsWith(".tres", System.StringComparison.Ordinal)))
         {
             UiLook look = GD.Load<UiLook>($"{LookFolder}/{file}");
-            var surfaces = look.Paints.Select(paint => paint.Surface).ToHashSet();
+            var surfaces = look.Surfaces.ToHashSet();
             missing.AddRange(colours.Where(colour => !look.Colours.ContainsKey(colour)).Select(colour => $"{file}: colour {colour}"));
             missing.AddRange(icons.Where(icon => !look.Icons.ContainsKey(icon)).Select(icon => $"{file}: icon {icon}"));
             missing.AddRange(frames.Select(frame => frame.Surface).Distinct().Where(surface => !surfaces.Contains(surface)).Select(surface => $"{file}: surface {surface}"));

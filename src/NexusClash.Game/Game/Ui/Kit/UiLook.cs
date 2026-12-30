@@ -26,6 +26,9 @@ public sealed partial class UiLook : Resource
 
     [Export] public UiPaint[] Paints { get; set; } = [];
 
+    /// <summary>The surfaces it draws nothing on.</summary>
+    [Export] public string[] Bare { get; set; } = [];
+
     /// <summary>How much lighter a surface is under the mouse.</summary>
     [Export] public float HoverLight { get; set; } = 0.1f;
 
@@ -44,13 +47,17 @@ public sealed partial class UiLook : Resource
         internal set => _shown = value;
     }
 
+    /// <summary>Every surface it knows, bare ones too.</summary>
+    public IEnumerable<string> Surfaces => PaintsBySurface.Keys;
+
+    private Dictionary<string, UiPaint> PaintsBySurface => _paints ??= Paints.Concat(Bare.Select(surface => new UiPaint { Surface = surface })).ToDictionary(paint => paint.Surface);
+
     public Color Colour(string name) => Colours.TryGetValue(name, out Color colour) ? colour : throw new KeyNotFoundException($"The look {ResourcePath} has no colour \"{name}\".");
 
     /// <summary>How it draws <paramref name="surface"/>: in <paramref name="state"/> if it has a paint for that alone, and else as always, which <see cref="InState"/> then changes.</summary>
     public UiPaint PaintOf(string surface, UiFrameState state = UiFrameState.Normal)
     {
-        _paints ??= Paints.ToDictionary(paint => paint.Surface);
-        return (state != UiFrameState.Normal && _paints.TryGetValue($"{surface}_{state.ToString().ToLowerInvariant()}", out UiPaint? own)) || _paints.TryGetValue(surface, out own)
+        return (state != UiFrameState.Normal && PaintsBySurface.TryGetValue($"{surface}_{state.ToString().ToLowerInvariant()}", out UiPaint? own)) || PaintsBySurface.TryGetValue(surface, out own)
             ? own
             : throw new KeyNotFoundException($"The look {ResourcePath} has no surface \"{surface}\".");
     }
