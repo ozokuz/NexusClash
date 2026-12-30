@@ -194,7 +194,7 @@ public sealed class PanelDesk
     }
 
     /// <summary>
-    /// Where something of <paramref name="size"/> that belongs to <paramref name="panel"/> stands: at its side, level with its top where it can, and never over the panel. It keeps off the
+    /// Where something of <paramref name="size"/> that belongs to <paramref name="panel"/> stands: at its side, level with its top where it can, and over the panel only where nothing else fits. It keeps off the
     /// middle of the screen unless it <paramref name="mayCoverMiddle"/>, and then off everything else as far as there is room.
     /// </summary>
     public Rect2 Beside(DeskPanel panel, Vector2 size, bool mayCoverMiddle = false)
@@ -204,7 +204,14 @@ public sealed class PanelDesk
         float[] lefts = [owner.End.X + Gap, owner.Position.X - Gap - size.X, owner.Position.X];
         float[] tops = [owner.Position.Y, owner.End.Y - size.Y, .. NextTo([owner, .. taken], size, Vector2.Axis.Y)];
         var wanted = new Vector2(lefts[0], tops[0]);
-        return BestPlace(size, lefts, tops, wanted, never: [owner], rather: taken, mayCoverMiddle) ?? PanelPlace.TopLeft(wanted.X, wanted.Y).In(_window, size);
+        if (BestPlace(size, lefts, tops, wanted, never: [owner], rather: taken, mayCoverMiddle) is Rect2 free)
+        {
+            return free;
+        }
+
+        // On a screen too small for both it hides as little of the panel as it can.
+        Vector2[] corners = [wanted, new(owner.Position.X, owner.End.Y + Gap)];
+        return corners.Select(corner => PanelPlace.TopLeft(corner.X, corner.Y).In(_window, size)).MinBy(place => place.Intersection(owner).Area);
     }
 
     private void Set(DeskPanel panel, PanelState state)

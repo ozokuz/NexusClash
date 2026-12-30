@@ -34,8 +34,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallBoldAmberLabel"
 size_flags_horizontal = 3
-clip_text = true
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Share" parent="Head" instance=ExtResource("btn")]
 custom_minimum_size = Vector2(62, 22)

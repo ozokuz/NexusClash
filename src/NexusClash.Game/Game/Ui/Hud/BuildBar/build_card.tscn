@@ -95,14 +95,15 @@ visible = false
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 3.0
-offset_top = 24.0
+offset_top = 20.0
 offset_right = -3.0
-offset_bottom = 72.0
+offset_bottom = 64.0
 mouse_filter = 2
 theme_type_variation = &"ButtonCaptionAmberLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
+text_overrun_behavior = 3
 
 [node name="Ring" type="Panel" parent="." index="1"]
 visible = false

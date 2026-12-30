@@ -59,8 +59,8 @@ public sealed class UiKitTests
         Theme theme = UiTheme.Resource;
         AssertThat(FontPath(theme.DefaultFont)).IsEqual("cabin_medium.tres");
         AssertThat(FontPath(theme.GetFont("font", UiTextStyle.ButtonSmall.Variation))).IsEqual("cabin_bold.tres");
-        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Title.Variation))).IsEqual("ZillaSlab-Bold.ttf");
-        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Heading2.Variation))).IsEqual("ZillaSlab-Bold.ttf");
+        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Title.Variation))).IsEqual("zilla_bold.tres");
+        AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Heading2.Variation))).IsEqual("zilla_bold.tres");
 
         foreach (string licence in new[] { "OFL-Cabin.txt", "OFL-ZillaSlab.txt" })
         {

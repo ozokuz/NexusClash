@@ -104,6 +104,15 @@ public sealed class PanelDeskTests
 
     /// <summary>Texts wrap a frame after they are shown, so a panel is taller at first than it stays. One that grows while the player reads it only moves when it has to.</summary>
     [TestCase]
+    public void WithoutRoomWhatStandsBesideAPanelHidesAsLittleOfItAsItCan()
+    {
+        DeskPanel panel = Add("panel", PanelPlace.TopLeft(10f, 10f));
+        _desk.Open(panel);
+        _desk.Fit(new Vector2(400f, 320f), []);
+        AssertThat(_desk.Beside(panel, new Vector2(350f, 120f))).IsEqual(new Rect2(10f, 200f, 350f, 120f));
+    }
+
+    [TestCase]
     public void APanelWhoseSizeChangedFindsItsPlaceAnew()
     {
         DeskPanel pinned = Add("pinned", PanelPlace.TopLeft(14f, 64f));

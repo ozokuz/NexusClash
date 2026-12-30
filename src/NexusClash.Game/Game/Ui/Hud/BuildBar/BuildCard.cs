@@ -117,6 +117,10 @@ public sealed partial class BuildCard : Node
         (_fontSize, float iconSize) = width < _tinyWidth ? (_tinyCostFontSize, _tinyCostIconSize)
             : width < _narrowWidth ? (_narrowCostFontSize, _narrowCostIconSize)
             : (_costFontSize, _costIconSize);
+        // A long name is cut short on the narrowest cards. The tooltip has all of it.
+        bool isTiny = width < _tinyWidth;
+        _lock.AutowrapMode = isTiny ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.Word;
+        _lock.ClipText = isTiny;
         _costRow.Configure(iconSize, _fontSize, _costGap);
         _moreCostRow.Configure(iconSize, _fontSize, _costGap);
         ShowCost();

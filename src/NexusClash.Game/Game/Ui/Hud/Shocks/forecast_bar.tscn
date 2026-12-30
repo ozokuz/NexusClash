@@ -44,8 +44,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"SmallBoldLabel"
-clip_text = true
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Clock" type="Label" parent="Current"]
 layout_mode = 2
@@ -83,8 +82,7 @@ theme_override_constants/separation = -2
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallBoldLabel"
-clip_text = true
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Strength" type="HBoxContainer" parent="Forecast/Lines"]
 layout_mode = 2
@@ -101,8 +99,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
-clip_text = true
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Read" parent="Forecast" instance=ExtResource("2")]
 custom_minimum_size = Vector2(96, 26)

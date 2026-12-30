@@ -2,7 +2,7 @@
 
 [ext_resource type="FontVariation" path="res://Game/Ui/Kit/Fonts/cabin_medium.tres" id="text"]
 [ext_resource type="FontVariation" path="res://Game/Ui/Kit/Fonts/cabin_bold.tres" id="bold"]
-[ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/ZillaSlab-Bold.ttf" id="title"]
+[ext_resource type="FontVariation" path="res://Game/Ui/Kit/Fonts/zilla_bold.tres" id="title"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ability_cooldown.tres" id="ability_cooldown"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/address.tres" id="address"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/alarm.tres" id="alarm"]
