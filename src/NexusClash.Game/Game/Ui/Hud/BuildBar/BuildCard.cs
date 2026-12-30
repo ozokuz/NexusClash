@@ -15,13 +15,11 @@ namespace NexusClash.Ui.Hud.BuildBar;
 
 /// <summary>
 /// One square card of the build bar, authored in build_card.tscn: the rendered preview,
-/// the badge with the key that picks it now, the live cost row and the teal ring while placing. The script binds
+/// the badge with the key that picks it now, the live cost row and the ring while placing. The script binds
 /// the card's building to the authored nodes and reports clicks.
 /// </summary>
 public sealed partial class BuildCard : Node
 {
-    private const int NarrowCreditsFontSize = 12;
-
     [Export] private UiButton _button = null!;
     [Export] private TextureRect _preview = null!;
     [Export] private Label _fallbackName = null!;
@@ -33,14 +31,25 @@ public sealed partial class BuildCard : Node
     [Export] private Label _creditsCost = null!;
     /// <summary>The name of the Tier it waits for.</summary>
     [Export] private Label _lock = null!;
-    [Export] private float _costLineHeight = 16f;
+    [Export] private float _costLineHeight = 18f;
     [Export] private Panel _ring = null!;
-    [Export] private float _narrowCostIconSize = 8f;
-    [Export] private int _narrowCostFontSize = 10;
+    [Export] private int _costFontSize = 14;
+    [Export] private float _costIconSize = 14f;
+    /// <summary>A card narrower than this shows its cost smaller.</summary>
+    [Export] private float _narrowWidth = 78f;
+    [Export] private int _narrowCostFontSize = 12;
+    [Export] private float _narrowCostIconSize = 11f;
+    /// <summary>A card narrower than this shows its cost smaller still.</summary>
+    [Export] private float _tinyWidth = 62f;
+    [Export] private int _tinyCostFontSize = 10;
+    [Export] private float _tinyCostIconSize = 8f;
 
     private GoodAmounts _cost;
     private GoodAmounts? _available;
     private MatchGoods? _goods;
+    private int _fontSize;
+    private float _pictureEnd;
+    private UiCostAmountState _creditsState;
 
     /// <summary>Emitted when the player clicks the card, carrying the building's definition id.</summary>
     [Signal]
@@ -63,6 +72,12 @@ public sealed partial class BuildCard : Node
     /// <summary>False while the Side already has as many of this building as it may (e.g. two HQs), or it is for a higher Tier.</summary>
     public bool IsAvailable { get; private set; } = true;
     public bool IsActive { get; private set; }
+
+    public override void _Ready()
+    {
+        _fontSize = _costFontSize;
+        _pictureEnd = _preview.OffsetBottom;
+    }
 
     /// <summary>Binds the card to a road tool, as <paramref name="tool"/> shows it.</summary>
     public void Bind(DefinitionId type, RoadToolDefinition? tool, Func<TooltipContent> tooltip)
@@ -87,29 +102,21 @@ public sealed partial class BuildCard : Node
         Tooltip = UiKit.AddTooltip(_button, tooltip);
     }
 
-    /// <summary>Makes the card <paramref name="width"/> wide; a narrow one shows its cost smaller so that its cost still fits.</summary>
-    public void SetWidth(float width, bool isNarrow)
+    /// <summary>Makes the card <paramref name="width"/> wide, with its cost as large as fits.</summary>
+    public void SetWidth(float width)
     {
         _button.CustomMinimumSize = new Vector2(width, _button.CustomMinimumSize.Y);
-        float iconSize = isNarrow ? _narrowCostIconSize : UiCostRow.DefaultIconSize;
-        int fontSize = isNarrow ? _narrowCostFontSize : UiCostRow.DefaultFontSize;
-        _costRow.Configure(iconSize, fontSize);
-        _moreCostRow.Configure(iconSize, fontSize);
-        if (isNarrow)
-        {
-            _creditsCost.AddThemeFontSizeOverride("font_size", NarrowCreditsFontSize);
-        }
-        else
-        {
-            _creditsCost.RemoveThemeFontSizeOverride("font_size");
-        }
-
+        (_fontSize, float iconSize) = width < _tinyWidth ? (_tinyCostFontSize, _tinyCostIconSize)
+            : width < _narrowWidth ? (_narrowCostFontSize, _narrowCostIconSize)
+            : (_costFontSize, _costIconSize);
+        _costRow.Configure(iconSize, _fontSize);
+        _moreCostRow.Configure(iconSize, _fontSize);
         ShowCost();
     }
 
     /// <summary>
     /// Shows the cost against the Stockpile, and whether this building is being placed. A card past
-    /// its building limit (<paramref name="withinLimit"/> false) is muted like an unaffordable one, and so is one that waits for <paramref name="neededTier"/>, whose name it shows.
+    /// its building limit (<paramref name="withinLimit"/> false) is dark, and so is one that waits for <paramref name="neededTier"/>, whose name it shows; one that is only too dear stays clear and its price says so.
     /// </summary>
     public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null, int credits = 0, string? neededTier = null)
     {
@@ -119,20 +126,21 @@ public sealed partial class BuildCard : Node
         withinLimit &= neededTier == null;
         IsAvailable = withinLimit;
         IsActive = active;
-        affordable = affordable && withinLimit;
-        UiCostAmountState state = affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted;
+        UiCostAmountState state = withinLimit ? UiCostAmountState.Normal : UiCostAmountState.Muted;
         _costRow.SetTextState(state);
         _moreCostRow.SetTextState(state);
         _cost = cost;
-        _available = available;
+        // What can't be built isn't short of anything.
+        _available = withinLimit ? available : null;
         _goods = goods;
-        ShowCost();
+        bool areCreditsShort = !affordable && (available is not GoodAmounts have || have.Covers(cost));
+        _creditsState = withinLimit && areCreditsShort ? UiCostAmountState.Short : state;
         UiKit.SetActive(_creditsCost, credits > 0);
         UiKit.SetText(_creditsCost, $"{credits} Credits");
-        _creditsCost.ThemeTypeVariation = (affordable ? UiTextStyle.ButtonSmall : UiTextStyle.ButtonSmallMuted).Variation;
-        _button.ThemeTypeVariation = Variation(affordable, active);
-        _preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
-        _fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;
+        ShowCost();
+        _button.ThemeTypeVariation = active ? UiStyles.BuildBarCardOn : !withinLimit ? UiStyles.BuildBarCardOff : affordable ? UiStyles.BuildBarCard : UiStyles.BuildBarCardShort;
+        _preview.Modulate = !withinLimit ? UiTheme.Palette("preview_unavailable") : affordable ? Colors.White : UiTheme.Palette("preview_short");
+        _fallbackName.ThemeTypeVariation = (withinLimit ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;
         UiKit.SetActive(_ring, active);
     }
 
@@ -152,18 +160,10 @@ public sealed partial class BuildCard : Node
         float top = isLong ? _moreCostRow.OffsetTop - _costLineHeight : _moreCostRow.OffsetTop;
         _costRow.OffsetTop = top;
         _costRow.OffsetBottom = top + _costLineHeight;
+        _preview.OffsetBottom = isLong ? _pictureEnd - _costLineHeight : _pictureEnd;
+        _creditsCost.ThemeTypeVariation = UiStyles.CostAmount(_fontSize, _creditsState);
     }
 
     /// <summary>Connected to the card button's pressed signal in build_card.tscn.</summary>
     public void OnPressed() => EmitSignal(SignalName.Picked, Type.Value);
-
-    private static string Variation(bool affordable, bool active)
-    {
-        if (affordable)
-        {
-            return active ? UiStyles.BuildCardActiveButton : UiStyles.BuildCardButton;
-        }
-
-        return active ? UiStyles.BuildCardUnaffordableActiveButton : UiStyles.BuildCardUnaffordableButton;
-    }
 }

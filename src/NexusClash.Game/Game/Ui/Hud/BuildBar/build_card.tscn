@@ -6,8 +6,8 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/BuildBar/BuildCard.cs" id="4"]
 
 [node name="BuildCard" instance=ExtResource("1")]
-custom_minimum_size = Vector2(86, 93)
-theme_type_variation = &"BuildCardButton"
+custom_minimum_size = Vector2(92, 101)
+theme_type_variation = &"BuildBarCard"
 
 [node name="Label" parent="Content" index="1"]
 visible = false
@@ -17,10 +17,10 @@ offset_right = 0.0
 [node name="Preview" type="TextureRect" parent="Content" index="3"]
 layout_mode = 1
 anchor_right = 1.0
-offset_left = 6.0
-offset_top = 4.0
-offset_right = -6.0
-offset_bottom = 57.0
+offset_left = 2.0
+offset_top = 3.0
+offset_right = -2.0
+offset_bottom = 76.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -42,10 +42,14 @@ autowrap_mode = 3
 
 [node name="Hotkey" parent="Content" index="5" instance=ExtResource("2")]
 layout_mode = 1
+custom_minimum_size = Vector2(21, 21)
 offset_left = 5.0
-offset_top = 5.0
-offset_right = 22.0
-offset_bottom = 22.0
+offset_top = 4.0
+offset_right = 26.0
+offset_bottom = 25.0
+
+[node name="Key" parent="Content/Hotkey" index="0"]
+theme_type_variation = &"BadgeLabelLarge"
 
 [node name="CostRow" parent="Content" index="6" instance=ExtResource("3")]
 layout_mode = 1
@@ -53,7 +57,7 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -23.0
+offset_top = -25.0
 offset_bottom = -7.0
 grow_horizontal = 2
 
@@ -64,7 +68,7 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -23.0
+offset_top = -25.0
 offset_bottom = -7.0
 grow_horizontal = 2
 
@@ -74,10 +78,10 @@ layout_mode = 1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -23.0
+offset_top = -25.0
 offset_bottom = -7.0
 mouse_filter = 2
-theme_type_variation = &"ButtonLabelSmall"
+theme_type_variation = &"CostAmount14Label"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -85,10 +89,10 @@ vertical_alignment = 1
 visible = false
 layout_mode = 1
 anchor_right = 1.0
-offset_left = 2.0
-offset_top = 22.0
-offset_right = -2.0
-offset_bottom = 54.0
+offset_left = 3.0
+offset_top = 24.0
+offset_right = -3.0
+offset_bottom = 72.0
 mouse_filter = 2
 theme_type_variation = &"SmallBoldAmberLabel"
 horizontal_alignment = 1
@@ -100,10 +104,6 @@ visible = false
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -3.0
-offset_top = -3.0
-offset_right = 3.0
-offset_bottom = 3.0
 mouse_filter = 2
 theme_type_variation = &"BuildCardRing"
 
@@ -121,3 +121,5 @@ _lock = NodePath("../Content/Lock")
 _ring = NodePath("../Ring")
 
 [connection signal="pressed" from="." to="CardLogic" method="OnPressed"]
+
+[editable path="Content/Hotkey"]

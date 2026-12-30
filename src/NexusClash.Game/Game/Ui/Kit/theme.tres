@@ -26,6 +26,18 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonOn/normal.tres" id="button_on_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/ButtonOn/pressed.tres" id="button_on_pressed"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/Button/pressed.tres" id="button_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCard/normal.tres" id="build_card_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCard/hover.tres" id="build_card_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCard/pressed.tres" id="build_card_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCard/disabled.tres" id="build_card_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardShort/normal.tres" id="build_card_short_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardShort/hover.tres" id="build_card_short_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardShort/pressed.tres" id="build_card_short_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardShort/disabled.tres" id="build_card_short_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardOff/normal.tres" id="build_card_off_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardOff/hover.tres" id="build_card_off_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardOff/pressed.tres" id="build_card_off_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardOff/disabled.tres" id="build_card_off_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/disabled.tres" id="card_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/hover.tres" id="card_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/normal.tres" id="card_normal"]
@@ -35,9 +47,6 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardOn/pressed.tres" id="card_on_pressed"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Card/pressed.tres" id="card_pressed"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/card_ring.tres" id="card_ring"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardShort/normal.tres" id="card_short_normal"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardShort/hover.tres" id="card_short_hover"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/CardShort/pressed.tres" id="card_short_pressed"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/chip_idle.tres" id="chip_idle"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/chip_producing.tres" id="chip_producing"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/chip_waiting.tres" id="chip_waiting"]
@@ -167,7 +176,7 @@ BadgeLabel/base_type = &"Label"
 BadgeLabel/font_sizes/font_size = 12
 BadgeLabel/fonts/font = ExtResource("bold")
 BadgeLabelLarge/base_type = &"Label"
-BadgeLabelLarge/font_sizes/font_size = 12
+BadgeLabelLarge/font_sizes/font_size = 14
 BadgeLabelLarge/fonts/font = ExtResource("bold")
 BannerLabel/base_type = &"Label"
 BannerLabel/font_sizes/font_size = 22
@@ -195,6 +204,30 @@ BarValueLabel/fonts/font = ExtResource("bold")
 BodyErrorLabel/base_type = &"Label"
 BodyLabel/base_type = &"Label"
 BodyMutedLabel/base_type = &"Label"
+BuildBarCard/base_type = &"Button"
+BuildBarCard/styles/disabled = ExtResource("build_card_disabled")
+BuildBarCard/styles/focus = ExtResource("focus")
+BuildBarCard/styles/hover = ExtResource("build_card_hover")
+BuildBarCard/styles/normal = ExtResource("build_card_normal")
+BuildBarCard/styles/pressed = ExtResource("build_card_pressed")
+BuildBarCardOff/base_type = &"Button"
+BuildBarCardOff/styles/disabled = ExtResource("build_card_off_disabled")
+BuildBarCardOff/styles/focus = ExtResource("focus")
+BuildBarCardOff/styles/hover = ExtResource("build_card_off_hover")
+BuildBarCardOff/styles/normal = ExtResource("build_card_off_normal")
+BuildBarCardOff/styles/pressed = ExtResource("build_card_off_pressed")
+BuildBarCardOn/base_type = &"Button"
+BuildBarCardOn/styles/disabled = ExtResource("card_on_disabled")
+BuildBarCardOn/styles/focus = ExtResource("focus")
+BuildBarCardOn/styles/hover = ExtResource("card_on_hover")
+BuildBarCardOn/styles/normal = ExtResource("card_on_normal")
+BuildBarCardOn/styles/pressed = ExtResource("card_on_pressed")
+BuildBarCardShort/base_type = &"Button"
+BuildBarCardShort/styles/disabled = ExtResource("build_card_short_disabled")
+BuildBarCardShort/styles/focus = ExtResource("focus")
+BuildBarCardShort/styles/hover = ExtResource("build_card_short_hover")
+BuildBarCardShort/styles/normal = ExtResource("build_card_short_normal")
+BuildBarCardShort/styles/pressed = ExtResource("build_card_short_pressed")
 BuildBarPanel/base_type = &"PanelContainer"
 BuildBarPanel/styles/panel = ExtResource("panel")
 BuildCardActiveButton/base_type = &"Button"
@@ -211,18 +244,6 @@ BuildCardButton/styles/normal = ExtResource("card_normal")
 BuildCardButton/styles/pressed = ExtResource("card_pressed")
 BuildCardRing/base_type = &"Panel"
 BuildCardRing/styles/panel = ExtResource("card_ring")
-BuildCardUnaffordableActiveButton/base_type = &"Button"
-BuildCardUnaffordableActiveButton/styles/disabled = ExtResource("card_on_disabled")
-BuildCardUnaffordableActiveButton/styles/focus = ExtResource("focus")
-BuildCardUnaffordableActiveButton/styles/hover = ExtResource("card_on_hover")
-BuildCardUnaffordableActiveButton/styles/normal = ExtResource("card_on_normal")
-BuildCardUnaffordableActiveButton/styles/pressed = ExtResource("card_on_pressed")
-BuildCardUnaffordableButton/base_type = &"Button"
-BuildCardUnaffordableButton/styles/disabled = ExtResource("card_disabled")
-BuildCardUnaffordableButton/styles/focus = ExtResource("focus")
-BuildCardUnaffordableButton/styles/hover = ExtResource("card_short_hover")
-BuildCardUnaffordableButton/styles/normal = ExtResource("card_short_normal")
-BuildCardUnaffordableButton/styles/pressed = ExtResource("card_short_pressed")
 Button/styles/disabled = ExtResource("button_disabled")
 Button/styles/focus = ExtResource("focus")
 Button/styles/hover = ExtResource("button_hover")
@@ -446,12 +467,7 @@ PanelHeaderButton/styles/focus = ExtResource("focus")
 PanelHeaderButton/styles/hover = ExtResource("header_button_hover")
 PanelHeaderButton/styles/normal = ExtResource("header_button_normal")
 PanelHeaderButton/styles/pressed = ExtResource("header_button_pressed")
-PanelHeaderButtonOn/base_type = &"HudSmallAmberButton"
-PanelHeaderButtonOn/styles/disabled = ExtResource("button_on_disabled")
-PanelHeaderButtonOn/styles/focus = ExtResource("focus")
-PanelHeaderButtonOn/styles/hover = ExtResource("button_on_hover")
-PanelHeaderButtonOn/styles/normal = ExtResource("button_on_normal")
-PanelHeaderButtonOn/styles/pressed = ExtResource("button_on_pressed")
+PanelHeaderButtonOn/base_type = &"PanelHeaderButton"
 PanelHeaderLabel/base_type = &"SmallBoldLabel"
 PanelHeaderLabel/font_sizes/font_size = 16
 PanelHeaderLabel/fonts/font = ExtResource("title")
@@ -553,6 +569,7 @@ SlotRemoveOverlay/styles/panel = ExtResource("slot_remove")
 SmallBoldAmberLabel/base_type = &"SmallBoldLabel"
 SmallBoldBadLabel/base_type = &"SmallBoldLabel"
 SmallBoldGoodLabel/base_type = &"SmallBoldLabel"
+SmallBoldOnAccentLabel/base_type = &"SmallBoldLabel"
 SmallBoldLabel/base_type = &"Label"
 SmallBoldLabel/font_sizes/font_size = 13
 SmallBoldLabel/fonts/font = ExtResource("bold")
@@ -654,10 +671,12 @@ metadata/colours = {
 "BarValueLabel/font_color": "text_muted",
 "BodyErrorLabel/font_color": "alarm",
 "BodyMutedLabel/font_color": "text_muted",
+"BuildBarCard/font_color": "text",
+"BuildBarCardOff/font_color": "text",
+"BuildBarCardOn/font_color": "text",
+"BuildBarCardShort/font_color": "text",
 "BuildCardActiveButton/font_color": "text",
 "BuildCardButton/font_color": "text",
-"BuildCardUnaffordableActiveButton/font_color": "text",
-"BuildCardUnaffordableButton/font_color": "text",
 "Button/font_color": "on_button",
 "Button/font_disabled_color": "text_dim",
 "Button/font_focus_color": "on_button",
@@ -711,7 +730,7 @@ metadata/colours = {
 "PanelDropdown/font_hover_pressed_color": "text",
 "PanelDropdown/font_pressed_color": "text",
 "PanelHeaderButton/font_color": "text_muted",
-"PanelHeaderButtonOn/font_color": "on_accent",
+"PanelHeaderButtonOn/font_color": "accent",
 "PanelHintButton/font_color": "text",
 "PanelOpenButton/font_color": "on_accent",
 "PopupMenu/font_color": "text",
@@ -737,6 +756,7 @@ metadata/colours = {
 "SettingsDropdownPopup/font_disabled_color": "text_dim",
 "SettingsDropdownPopup/font_hover_color": "on_list_row",
 "SlotRemoveLabel/font_color": "alarm",
+"SmallBoldOnAccentLabel/font_color": "on_accent",
 "SmallBoldAmberLabel/font_color": "attention",
 "SmallBoldBadLabel/font_color": "alarm",
 "SmallBoldGoodLabel/font_color": "good",

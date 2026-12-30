@@ -1,9 +1,15 @@
 using System;
+using System.Linq;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Dialogs.Settings;
+using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -17,7 +23,10 @@ internal static class UiStatesStaging
     public const string StatesShot = "ui_states";
     public const string SettingsShot = "ui_settings_in_match";
 
-    public static readonly string[] Shots = [StatesShot, SettingsShot];
+    /// <summary>The build bar in building mode, with a card of each kind: one to pay for, some too dear, some not to be had yet, one under the mouse and one being placed.</summary>
+    public const string BuildBarShot = "hud_build_bar_states";
+
+    public static readonly string[] Shots = [StatesShot, SettingsShot, BuildBarShot];
 
     private const int LabelWidth = 110;
     private const int CellWidth = 148;
@@ -30,7 +39,23 @@ internal static class UiStatesStaging
     private static readonly (string Name, string StyleBox)[] _states =
         [("Normal", "normal"), ("Under the mouse", "hover"), ("Pressed", "pressed"), ("Disabled", "disabled"), ("Keyboard focus", "focus"), ("Selected or on", "normal")];
 
-    public static Vector3 Stage(ArenaBuildResult arena, string shotId) => arena.PlayerHq.GlobalPosition;
+    public static void ChooseMatch(string shotId)
+    {
+        if (shotId == BuildBarShot)
+        {
+            SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
+        }
+    }
+
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
+    {
+        if (shotId == BuildBarShot)
+        {
+            MatchStaging.SetGoods(arena.MatchController, SideId.Cyan, StagedGoods.Of(70, 26, 0, 0, 0));
+        }
+
+        return arena.PlayerHq.GlobalPosition;
+    }
 
     public static void Settle(NavSceneRoot navRoot, string shotId)
     {
@@ -39,6 +64,18 @@ internal static class UiStatesStaging
             var settings = SettingsPanel.Ensure(navRoot);
             settings.Open();
             settings.TabButton(SettingsTab.Audio).InvokeClick();
+            return;
+        }
+
+        if (shotId == BuildBarShot)
+        {
+            BuildBarView bar = navRoot.Hud!.BuildBar;
+            navRoot.Hud.RefreshBuildMenuVisuals();
+            navRoot.PlayerInput.ToggleBuildingMode();
+            bar.Tabs[0].InvokeClick();
+            bar.CardFor(new DefinitionId("warehouse"))!.Button.InvokeClick();
+            UiButton hovered = bar.Cards.Last(card => card.Button.Visible).Button;
+            hovered.AddThemeStyleboxOverride("normal", hovered.GetThemeStylebox("hover"));
             return;
         }
 

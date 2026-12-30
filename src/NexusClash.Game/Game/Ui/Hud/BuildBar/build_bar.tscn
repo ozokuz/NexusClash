@@ -21,32 +21,40 @@ theme_type_variation = &"BuildBarPanel"
 _fixedWidth = 764.0
 
 [node name="Margin" parent="." index="0"]
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
 
 [node name="Content" parent="Margin" index="0"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 0
 
-[node name="Tabs" type="HBoxContainer" parent="Margin/Content" index="0"]
+[node name="TabArea" type="MarginContainer" parent="Margin/Content" index="0"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 4
+
+[node name="Tabs" type="HBoxContainer" parent="Margin/Content/TabArea"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Left" type="VBoxContainer" parent="Margin/Content/TabArea/Tabs"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Right" type="VBoxContainer" parent="Margin/Content/TabArea/Tabs"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 
-[node name="Left" type="VBoxContainer" parent="Margin/Content/Tabs"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-
-[node name="Right" type="VBoxContainer" parent="Margin/Content/Tabs"]
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-
-[node name="Filler" type="Control" parent="Margin/Content/Tabs/Right"]
+[node name="Filler" type="Control" parent="Margin/Content/TabArea/Tabs/Right"]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
@@ -57,8 +65,8 @@ script = ExtResource("3")
 _panel = NodePath("..")
 _cardRow = NodePath("../Margin/Content")
 _cardScene = ExtResource("2")
-_tabArea = NodePath("../Margin/Content/Tabs")
-_leftTabs = NodePath("../Margin/Content/Tabs/Left")
-_rightTabs = NodePath("../Margin/Content/Tabs/Right")
-_rightFiller = NodePath("../Margin/Content/Tabs/Right/Filler")
+_tabArea = NodePath("../Margin/Content/TabArea")
+_leftTabs = NodePath("../Margin/Content/TabArea/Tabs/Left")
+_rightTabs = NodePath("../Margin/Content/TabArea/Tabs/Right")
+_rightFiller = NodePath("../Margin/Content/TabArea/Tabs/Right/Filler")
 _tabScene = ExtResource("4")

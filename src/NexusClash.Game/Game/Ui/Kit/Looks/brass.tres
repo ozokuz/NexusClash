@@ -257,25 +257,77 @@ Surface = "card_disabled"
 Top = Color(0, 0, 0, 0.3)
 Bottom = Color(0, 0, 0, 0.3)
 
-[sub_resource type="Resource" id="card_short"]
+[sub_resource type="Resource" id="build_card"]
 script = ExtResource("paint")
-Surface = "card_short"
-Top = Color(0, 0, 0, 0.32)
-Bottom = Color(0, 0, 0, 0.32)
-Outline = Color(0, 0, 0, 0.3)
-OutlineWidth = 1.0
+Surface = "build_card"
+Top = Color(0, 0, 0, 0.19)
+Bottom = Color(0, 0, 0, 0.19)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
 
-[sub_resource type="Resource" id="card_short_hover"]
+[sub_resource type="Resource" id="build_card_hover"]
 script = ExtResource("paint")
-Surface = "card_short_hover"
+Surface = "build_card_hover"
+Top = Color(1, 1, 1, 0.09)
+Bottom = Color(1, 1, 1, 0.09)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
+
+[sub_resource type="Resource" id="build_card_pressed"]
+script = ExtResource("paint")
+Surface = "build_card_pressed"
+Top = Color(0, 0, 0, 0.36)
+Bottom = Color(0, 0, 0, 0.36)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
+
+[sub_resource type="Resource" id="build_card_short"]
+script = ExtResource("paint")
+Surface = "build_card_short"
+Top = Color(0, 0, 0, 0.26)
+Bottom = Color(0, 0, 0, 0.26)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
+
+[sub_resource type="Resource" id="build_card_short_hover"]
+script = ExtResource("paint")
+Surface = "build_card_short_hover"
 Top = Color(1, 1, 1, 0.05)
 Bottom = Color(1, 1, 1, 0.05)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
 
-[sub_resource type="Resource" id="card_short_pressed"]
+[sub_resource type="Resource" id="build_card_short_pressed"]
 script = ExtResource("paint")
-Surface = "card_short_pressed"
+Surface = "build_card_short_pressed"
 Top = Color(0, 0, 0, 0.42)
 Bottom = Color(0, 0, 0, 0.42)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
+
+[sub_resource type="Resource" id="build_card_off"]
+script = ExtResource("paint")
+Surface = "build_card_off"
+Top = Color(0, 0, 0, 0.44)
+Bottom = Color(0, 0, 0, 0.44)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
+
+[sub_resource type="Resource" id="build_card_off_hover"]
+script = ExtResource("paint")
+Surface = "build_card_off_hover"
+Top = Color(0, 0, 0, 0.34)
+Bottom = Color(0, 0, 0, 0.34)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
+
+[sub_resource type="Resource" id="build_card_off_pressed"]
+script = ExtResource("paint")
+Surface = "build_card_off_pressed"
+Top = Color(0, 0, 0, 0.58)
+Bottom = Color(0, 0, 0, 0.58)
+Bar = Color(0, 0, 0, 0.5)
+BarWidth = 1.0
 
 [sub_resource type="Resource" id="card_on"]
 script = ExtResource("paint")
@@ -509,14 +561,15 @@ Colours = {
 "field": Color(0.08235, 0.09412, 0.102, 1),
 "icon_arrow_dim": Color(0.9373, 0.9137, 0.8549, 0.5),
 "icon_cargo_empty": Color(1, 1, 1, 0.35),
-"preview_unaffordable": Color(0.4196, 0.4392, 0.4706, 0.9)
+"preview_short": Color(0.86, 0.86, 0.86, 1),
+"preview_unavailable": Color(0.5, 0.52, 0.54, 0.75)
 }
 Icons = {
 "slider_handle": ExtResource("handle"),
 "slider_handle_hover": ExtResource("handle_hover"),
 "slider_handle_disabled": ExtResource("handle_disabled")
 }
-Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("popup"), SubResource("map_rim"), SubResource("header"), SubResource("none"), SubResource("notice"), SubResource("notice_loud"), SubResource("error"), SubResource("alarm"), SubResource("button"), SubResource("button_on"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("header_button"), SubResource("header_button_hover"), SubResource("header_button_pressed"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("field"), SubResource("field_hover"), SubResource("field_pressed"), SubResource("switch_off"), SubResource("switch_off_hover"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("card_hover"), SubResource("card_pressed"), SubResource("card_disabled"), SubResource("card_short"), SubResource("card_short_hover"), SubResource("card_short_pressed"), SubResource("card_on"), SubResource("card_ring"), SubResource("slot"), SubResource("slot_hover"), SubResource("slot_full"), SubResource("row"), SubResource("row_hover"), SubResource("row_on"), SubResource("list_row"), SubResource("list_row_hover"), SubResource("list_row_on"), SubResource("focus"), SubResource("key"), SubResource("divider"), SubResource("mask"), SubResource("backdrop"), SubResource("title_backdrop"), SubResource("bar_track"), SubResource("bar_health"), SubResource("bar_magazine"), SubResource("bar_progress"), SubResource("bar_paused"), SubResource("bar_good"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_track"), SubResource("scroll_handle"), SubResource("attention_mark"), SubResource("selection_box"), SubResource("slot_remove"), SubResource("ability_cooldown"), SubResource("chip_idle"), SubResource("chip_producing"), SubResource("chip_waiting")])
+Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("popup"), SubResource("map_rim"), SubResource("header"), SubResource("none"), SubResource("notice"), SubResource("notice_loud"), SubResource("error"), SubResource("alarm"), SubResource("button"), SubResource("button_on"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("header_button"), SubResource("header_button_hover"), SubResource("header_button_pressed"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("field"), SubResource("field_hover"), SubResource("field_pressed"), SubResource("switch_off"), SubResource("switch_off_hover"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("card_hover"), SubResource("card_pressed"), SubResource("card_disabled"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_short"), SubResource("build_card_short_hover"), SubResource("build_card_short_pressed"), SubResource("build_card_off"), SubResource("build_card_off_hover"), SubResource("build_card_off_pressed"), SubResource("card_on"), SubResource("card_ring"), SubResource("slot"), SubResource("slot_hover"), SubResource("slot_full"), SubResource("row"), SubResource("row_hover"), SubResource("row_on"), SubResource("list_row"), SubResource("list_row_hover"), SubResource("list_row_on"), SubResource("focus"), SubResource("key"), SubResource("divider"), SubResource("mask"), SubResource("backdrop"), SubResource("title_backdrop"), SubResource("bar_track"), SubResource("bar_health"), SubResource("bar_magazine"), SubResource("bar_progress"), SubResource("bar_paused"), SubResource("bar_good"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_track"), SubResource("scroll_handle"), SubResource("attention_mark"), SubResource("selection_box"), SubResource("slot_remove"), SubResource("ability_cooldown"), SubResource("chip_idle"), SubResource("chip_producing"), SubResource("chip_waiting")])
 HoverLight = 0.1
 PressedShade = 0.18
 DisabledFade = 0.6

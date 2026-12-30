@@ -65,7 +65,8 @@ public sealed partial class InputModeView : Node
             : keys.IsBuilding ? OfBuildBar(_menu(), keys.OpenPage)
             : NumbersFor(GameActions.CommandGroups[1], GameActions.CommandGroups[0], "Command groups"));
         UiKit.SetActive(_numbers, _numbers.Text.Length > 0);
-        _numbers.ThemeTypeVariation = (keys.IsBuilding ? UiTextStyle.SmallBold : UiTextStyle.SmallMuted).Variation;
+        _mode.ThemeTypeVariation = (keys.IsBuilding ? UiTextStyle.SmallBoldOnAccent : UiTextStyle.SmallBold).Variation;
+        _numbers.ThemeTypeVariation = (keys.IsBuilding ? UiTextStyle.SmallBoldOnAccent : UiTextStyle.SmallMuted).Variation;
         _button.ThemeTypeVariation = keys.IsBuilding ? UiStyles.SegmentSelectedButton : UiStyles.PanelButton;
         Fit();
     }

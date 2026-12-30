@@ -28,12 +28,13 @@ namespace NexusClash.Ui.Hud.BuildBar;
 /// </summary>
 public sealed partial class BuildBarView : Node
 {
-    public const float CardHeight = 93f;
+    public const float CardHeight = 101f;
     public const float BottomOffset = 14f;
-    public const int Padding = 6;
+    public const int Padding = 2;
     private const float ReservedLeft = MinimapView.ScreenMargin + MinimapView.PanelSize + 12f;
     private const float ReservedRight = 14f;
-    private const int NarrowSeparation = 4;
+    /// <summary>The room over and under the tabs together.</summary>
+    private const float TabMargin = 8f;
 
     /// <summary>With more tabs than this they stand in two columns, or they would be too low to read.</summary>
     private const int MostTabsInColumn = 5;
@@ -57,7 +58,6 @@ public sealed partial class BuildBarView : Node
     private int _page;
     private readonly HashSet<DefinitionId> _unwanted = [];
     private float _authoredCardWidth;
-    private int _authoredSeparation;
     private float _shownCardWidth;
     private BuildingCatalog? _shownBuildings;
     private IReadOnlyList<DefinitionId> _shownRoster = [];
@@ -99,7 +99,6 @@ public sealed partial class BuildBarView : Node
 
     public override void _Ready()
     {
-        _authoredSeparation = _cardRow.GetThemeConstant("separation");
         Refresh(null, null, null);
         UpdateHorizontalPosition();
     }
@@ -161,7 +160,7 @@ public sealed partial class BuildBarView : Node
         UiKit.SetActive(_rightTabs, hasTwoColumns);
         float gap = _leftTabs.GetThemeConstant("separation");
         int rows = hasTwoColumns ? (menu.Pages.Count + 1) / 2 : menu.Pages.Count;
-        float mostHeight = Mathf.Floor((CardHeight + gap) / rows) - gap;
+        float mostHeight = Mathf.Floor((CardHeight - TabMargin + gap) / rows) - gap;
         for (int i = 0; menu.HasPages && i < menu.Pages.Count; i++)
         {
             int page = i;
@@ -239,25 +238,20 @@ public sealed partial class BuildBarView : Node
             return;
         }
 
-        int gaps = count - 1;
-        float tabs = _menu.HasPages ? _tabArea.GetCombinedMinimumSize().X + _authoredSeparation : 0f;
-        float inner = room - (Padding * 2f) - tabs;
-        bool isNarrow = (count * _authoredCardWidth) + (gaps * _authoredSeparation) > inner;
-        int separation = isNarrow ? NarrowSeparation : _authoredSeparation;
-        float cardWidth = isNarrow ? Mathf.Floor((inner - (gaps * separation)) / count) : _authoredCardWidth;
+        float tabs = _menu.HasPages ? _tabArea.GetCombinedMinimumSize().X : 0f;
+        float cardWidth = Mathf.Min(_authoredCardWidth, Mathf.Floor((room - (Padding * 2f) - tabs) / count));
         if (cardWidth == _shownCardWidth)
         {
             return;
         }
 
         _shownCardWidth = cardWidth;
-        _cardRow.AddThemeConstantOverride("separation", separation);
         foreach (BuildCard card in _cards)
         {
-            card.SetWidth(cardWidth, isNarrow);
+            card.SetWidth(cardWidth);
         }
 
-        float width = (Padding * 2f) + tabs + (count * cardWidth) + (gaps * separation);
+        float width = (Padding * 2f) + tabs + (count * cardWidth);
         _panel.ConfigureSizing(width, 0f, 0f, 0f);
         _panel.CustomMinimumSize = new Vector2(width, _panel.CustomMinimumSize.Y);
     }
