@@ -26,10 +26,10 @@ godot --path src/NexusClash.Game
 
 The large files in Git LFS are concept art and Blender sources. The game runs without them: set `GIT_LFS_SKIP_SMUDGE=1` before cloning to leave them out.
 
-## Contribute
+## Bugs and ideas
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: ask before you start, branch from `integration/all`, and settle the terms with the owner before your first pull request.
+Bug reports and ideas are welcome as issues. Code and art from others aren't accepted for now. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Rights
 
-All rights reserved. The source is public to read and to contribute to, but this is not an open-source project. See [LICENSE.md](LICENSE.md).
+All rights reserved. The source is public to read, but this is not an open-source project. See [LICENSE.md](LICENSE.md).

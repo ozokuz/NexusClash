@@ -2,13 +2,13 @@
 
 Copyright © 2026 Ozoku (github.com/ozokuz). All rights reserved.
 
-NexusClash is not open source. You may view this repository and fork it on GitHub, as GitHub's Terms of Service allow. You may also build and run the game on your own computers to try it, or to prepare a contribution to this project.
+NexusClash is not open source. You may view this repository and fork it on GitHub, as GitHub's Terms of Service allow. You may also build and run the game on your own computers to try it.
 
 Anything else needs written permission from the owner first. That includes distributing the game or changed versions of it, selling it, and using its code, art, sound, text or name in another project.
 
 ## Contributions
 
-Contributions are accepted only under a written agreement between the contributor and the owner. See [CONTRIBUTING.md](CONTRIBUTING.md#before-your-first-pull-request).
+Code and art from others aren't accepted for now. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Work by others
 
