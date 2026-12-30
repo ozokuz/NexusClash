@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cxrxfrurwrb4a"
-path="res://.godot/imported/Cabin-Variable.ttf-d2e3599a4a72915ae4ea1ea3eadef07f.fontdata"
+uid="uid://57edmymtjv0k"
+path="res://.godot/imported/Cabin-Medium.ttf-23bf29226d4ba9dc124032a771d4b9a7.fontdata"
 
 [deps]
 
-source_file="res://Game/Ui/Kit/Fonts/Cabin-Variable.ttf"
-dest_files=["res://.godot/imported/Cabin-Variable.ttf-d2e3599a4a72915ae4ea1ea3eadef07f.fontdata"]
+source_file="res://Game/Ui/Kit/Fonts/Cabin-Medium.ttf"
+dest_files=["res://.godot/imported/Cabin-Medium.ttf-23bf29226d4ba9dc124032a771d4b9a7.fontdata"]
 
 [params]
 
