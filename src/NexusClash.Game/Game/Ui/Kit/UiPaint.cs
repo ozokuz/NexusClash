@@ -5,8 +5,8 @@ using Godot;
 namespace NexusClash.Ui.Kit;
 
 /// <summary>
-/// How a look draws one surface, from the back to the front: a shadow, a fill that is lighter at the top, a texture and a shine over it, light and dark lines at its edges, a
-/// bar at its left, and a rim or an outline round it. What isn't set isn't drawn. All of it is rectangles with textures, which the engine draws in batches.
+/// How a look draws one surface, from the back to the front: a shadow, a fill that is lighter at the top, a texture and a shine over it, a shadow that falls into it, light and dark lines at its
+/// edges, a bar at its left, a mark at its right, and a rim or an outline round it. What isn't set isn't drawn. All of it is rectangles with textures, which the engine draws in batches.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -19,11 +19,14 @@ public sealed partial class UiPaint : Resource
     private const int ShineSteps = 64;
     private const float ShineCentre = 0.36f;
     private const float ShineReach = 0.3f;
+    private const int InnerSteps = 16;
+    private const float SideOfInner = 0.55f;
 
     private static readonly Dictionary<(Color Top, Color Bottom), Texture2D> _fills = [];
     private static readonly Dictionary<int, Texture2D> _shadows = [];
 
     private static Texture2D? _shine;
+    private static (Texture2D Top, Texture2D Left, Texture2D Right)? _inner;
 
     private (Texture2D Across, Texture2D Down)? _rim;
 
@@ -32,6 +35,7 @@ public sealed partial class UiPaint : Resource
 
     [ExportGroup("Fill")]
     [Export] public Color Top { get; set; } = Colors.Transparent;
+    /// <summary>Left out, the fill is <see cref="Top"/> all over.</summary>
     [Export] public Color Bottom { get; set; } = Colors.Transparent;
     /// <summary>Tiled at its own size, over the fill.</summary>
     [Export] public Texture2D? Texture { get; set; }
@@ -48,7 +52,7 @@ public sealed partial class UiPaint : Resource
     [Export] public Color Shade { get; set; } = Colors.Transparent;
     /// <summary>The line down each side.</summary>
     [Export] public Color SideLine { get; set; } = Colors.Transparent;
-    /// <summary>A dark line down its left edge, which cuts it off from what is beside it, and the light line that <see cref="CutLight"/> puts behind that.</summary>
+    /// <summary>A dark line down its left edge, which cuts it off from what is beside it or, with a <see cref="Mark"/>, that off from the rest, and the light line that <see cref="CutLight"/> puts behind that.</summary>
     [Export] public Color Cut { get; set; } = Colors.Transparent;
     [Export] public Color CutLight { get; set; } = Colors.Transparent;
     [Export] public Color Bar { get; set; } = Colors.Transparent;
@@ -61,14 +65,25 @@ public sealed partial class UiPaint : Resource
     /// <summary>A thin line just inside the outline, which keeps it clear on a fill of its own colour.</summary>
     [Export] public Color InnerLine { get; set; } = Colors.Transparent;
 
+    [ExportGroup("Mark")]
+    /// <summary>A picture in a part of its own at the right, such as the arrow of a dropdown.</summary>
+    [Export] public Texture2D? Mark { get; set; }
+    /// <summary>How wide that part is, but never wider than it is high.</summary>
+    [Export] public float MarkRoom { get; set; }
+
     [ExportGroup("Shadow")]
     [Export] public Color Shadow { get; set; } = Colors.Transparent;
     [Export] public int ShadowSize { get; set; }
     [Export] public float ShadowDrop { get; set; }
+    /// <summary>A soft shadow from its top edge, and a smaller one from its sides, which makes it a hole. Its edges stay as they are while it is pressed.</summary>
+    [Export] public Color InnerShadow { get; set; } = Colors.Transparent;
+    [Export] public float InnerShadowSize { get; set; }
 
     public bool IsSeen => Top.A > 0.01f || Bottom.A > 0.01f || BarWidth > 0f || RimWidth > 0f || OutlineWidth > 0f || Light.A > 0.01f || Shade.A > 0.01f || SideLine.A > 0.01f || Cut.A > 0.01f;
 
-    public Color FillIn(UiFrameState state, UiLook look) => look.InState(Top.Lerp(Bottom, 0.5f), state);
+    private Color Low => Bottom == Colors.Transparent ? Top : Bottom;
+
+    public Color FillIn(UiFrameState state, UiLook look) => look.InState(Top.Lerp(Low, 0.5f), state);
 
     /// <param name="item">What it draws on.</param>
     /// <param name="rect">Where.</param>
@@ -91,7 +106,7 @@ public sealed partial class UiPaint : Resource
         }
 
         Color top = look.InState(Top, state);
-        Color bottom = look.InState(Bottom, state);
+        Color bottom = look.InState(Low, state);
         if (top.A > 0f || bottom.A > 0f)
         {
             if (top == bottom)
@@ -116,11 +131,17 @@ public sealed partial class UiPaint : Resource
 
         float line = WholePixels(LineWidth, scale);
         float outline = WholePixels(OutlineWidth, scale);
+        if (InnerShadow.A > 0f && InnerShadowSize > 0f)
+        {
+            DrawInnerShadow(item, rect);
+        }
+
         // What is pressed in catches the light at its lower edge.
-        bool isPressed = state == UiFrameState.Pressed;
+        bool isPressed = state == UiFrameState.Pressed && InnerShadow.A <= 0f;
         DrawEdges(item, rect.Grow(-outline), look.InState(isPressed ? Shade : Light, state), look.InState(isPressed ? Light : Shade, state), line);
         DrawBorder(item, rect, outline, look.InState(Outline, state));
         DrawBorder(item, rect.Grow(-outline), line, InnerLine);
+        DrawMark(item, rect, state, look);
         DrawBar(item, new Rect2(rect.Position, new Vector2(BarWidth, rect.Size.Y)), look.InState(Bar, state));
         if (Rim != null && RimWidth > 0f)
         {
@@ -140,9 +161,37 @@ public sealed partial class UiPaint : Resource
         var side = new Rect2(rect.Position + new Vector2(0f, width), new Vector2(width, rect.Size.Y - width));
         DrawBar(item, side, SideLine);
         DrawBar(item, side with { Position = new Vector2(rect.End.X - width, side.Position.Y) }, SideLine);
-        var cut = new Rect2(rect.Position, new Vector2(width, rect.Size.Y));
+        // The part of a mark lies between the lines along the top and the bottom.
+        Rect2 cut = Mark == null ? new Rect2(rect.Position, new Vector2(width, rect.Size.Y)) : new Rect2(MarkPart(rect).Position + new Vector2(0f, width), new Vector2(width, rect.Size.Y - (2f * width)));
         DrawBar(item, cut, Cut);
-        DrawBar(item, cut with { Position = rect.Position + new Vector2(width, 0f) }, CutLight);
+        DrawBar(item, cut with { Position = cut.Position + new Vector2(width, 0f) }, CutLight);
+    }
+
+    private Rect2 MarkPart(Rect2 rect)
+    {
+        float room = Mathf.Min(MarkRoom, rect.Size.Y);
+        return new Rect2(rect.End.X - room, rect.Position.Y, room, rect.Size.Y);
+    }
+
+    private void DrawMark(Rid item, Rect2 rect, UiFrameState state, UiLook look)
+    {
+        if (Mark != null)
+        {
+            Vector2 size = Mark.GetSize();
+            Color tint = state == UiFrameState.Disabled ? look.InState(Colors.White, state) : Colors.White;
+            RenderingServer.CanvasItemAddTextureRect(item, new Rect2(MarkPart(rect).GetCenter() - (size * 0.5f), size), Mark.GetRid(), modulate: tint);
+        }
+    }
+
+    private void DrawInnerShadow(Rid item, Rect2 rect)
+    {
+        (Texture2D top, Texture2D left, Texture2D right) = _inner ??= (Fading(isUpright: true, isTurned: false), Fading(isUpright: false, isTurned: false), Fading(isUpright: false, isTurned: true));
+        var side = new Vector2(InnerShadowSize * SideOfInner, rect.Size.Y);
+        RenderingServer.CanvasItemAddTextureRect(item, new Rect2(rect.Position, new Vector2(rect.Size.X, InnerShadowSize)), top.GetRid(), modulate: InnerShadow);
+        RenderingServer.CanvasItemAddTextureRect(item, new Rect2(rect.Position, side), left.GetRid(), modulate: InnerShadow);
+        RenderingServer.CanvasItemAddTextureRect(item, new Rect2(rect.End.X - side.X, rect.Position.Y, side.X, side.Y), right.GetRid(), modulate: InnerShadow);
+
+        static Texture2D Fading(bool isUpright, bool isTurned) => Strip(InnerSteps, isUpright, share => new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, isTurned ? share : 1f - share)));
     }
 
     private static void DrawBar(Rid item, Rect2 rect, Color colour)

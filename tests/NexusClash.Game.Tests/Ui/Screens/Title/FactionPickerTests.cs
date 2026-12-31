@@ -278,12 +278,12 @@ public sealed class FactionPickerTests
             AssertOnScreen(Setup.FactionField(side));
         }
 
-        // Every name can be read in full beside its Seat.
+        // Every name can be read in full beside its Seat, and beside the arrow, for which the StyleBox leaves room.
         FactionField cyan = Setup.FactionField(SideId.Cyan);
         foreach (string name in MatchConfig.AvailableFactions.Select(faction => faction.DisplayName))
         {
             float needed = cyan.GetThemeFont("font").GetStringSize(name, fontSize: cyan.GetThemeFontSize("font_size")).X
-                + cyan.GetThemeStylebox("normal").GetMinimumSize().X + cyan.Icon.GetWidth() + cyan.GetThemeConstant("h_separation");
+                + cyan.GetThemeStylebox("normal").GetMinimumSize().X;
             AssertThat(cyan.Size.X).OverrideFailureMessage($"{name} needs {needed}, but the field is {cyan.Size.X} wide.").IsGreaterEqual(needed);
         }
 

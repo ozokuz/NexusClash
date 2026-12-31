@@ -116,6 +116,7 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/StockpileEntry/hover.tres" id="stockpile_entry_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/StockpileEntry/normal.tres" id="stockpile_entry_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/switch_knob.tres" id="switch_knob"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/switch_knob_disabled.tres" id="switch_knob_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/switch_knob_on.tres" id="switch_knob_on"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOff/disabled.tres" id="switch_off_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOff/hover.tres" id="switch_off_hover"]
@@ -136,6 +137,14 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/tab_track.tres" id="tab_track"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ticker.tres" id="ticker"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/title_backdrop.tres" id="title_backdrop"]
+
+[sub_resource type="Gradient" id="nothing"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="no_arrow"]
+gradient = SubResource("nothing")
+width = 1
 
 [resource]
 default_font = ExtResource("text")
@@ -431,8 +440,9 @@ PanelButton/styles/pressed = ExtResource("hud_button_pressed")
 PanelContainer/styles/panel = ExtResource("panel")
 PanelContent/base_type = &"PanelContainer"
 PanelContent/styles/panel = ExtResource("none")
+OptionButton/icons/arrow = SubResource("no_arrow")
 PanelDropdown/base_type = &"OptionButton"
-PanelDropdown/constants/arrow_margin = 5
+PanelDropdown/constants/arrow_margin = 0
 PanelDropdown/constants/h_separation = 5
 PanelDropdown/constants/icon_max_width = 14
 PanelDropdown/font_sizes/font_size = 14
@@ -528,6 +538,9 @@ SelectionBox/base_type = &"Panel"
 SelectionBox/styles/panel = ExtResource("selection_box")
 SelectionPanel/base_type = &"PanelContainer"
 SelectionPanel/styles/panel = ExtResource("panel")
+SettingsButton/base_type = &"UiButton"
+SettingsButton/font_sizes/font_size = 15
+SettingsButton/fonts/font = ExtResource("bold")
 SettingsDropdown/base_type = &"OptionButton"
 SettingsDropdown/font_sizes/font_size = 15
 SettingsDropdown/fonts/font = ExtResource("bold")
@@ -605,6 +618,8 @@ ToggleButton/styles/normal = ExtResource("switch_off_normal")
 ToggleButton/styles/pressed = ExtResource("switch_off_pressed")
 ToggleKnob/base_type = &"Panel"
 ToggleKnob/styles/panel = ExtResource("switch_knob")
+ToggleKnobDisabled/base_type = &"Panel"
+ToggleKnobDisabled/styles/panel = ExtResource("switch_knob_disabled")
 ToggleKnobOn/base_type = &"Panel"
 ToggleKnobOn/styles/panel = ExtResource("switch_knob_on")
 ToggleOnButton/base_type = &"Button"
@@ -776,7 +791,6 @@ metadata/icons = {
 "HSlider/grabber": "slider_handle",
 "HSlider/grabber_disabled": "slider_handle_disabled",
 "HSlider/grabber_highlight": "slider_handle_hover",
-"OptionButton/arrow": "dropdown_arrow",
 "PopupMenu/radio_checked": "list_mark_on",
 "PopupMenu/radio_unchecked": "list_mark"
 }

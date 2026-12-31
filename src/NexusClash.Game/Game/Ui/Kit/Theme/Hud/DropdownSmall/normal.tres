@@ -7,5 +7,5 @@ script = ExtResource("1")
 Surface = "dropdown"
 content_margin_left = 5.0
 content_margin_top = 0.0
-content_margin_right = 4.0
+content_margin_right = 19.0
 content_margin_bottom = 0.0

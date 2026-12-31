@@ -23,7 +23,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
-theme_type_variation = &"SettingsDropdown"
-alignment = 0
+theme_type_variation = &"SettingsButton"
 
 [connection signal="pressed" from="Button" to="." method="OnPressed"]

@@ -18,9 +18,6 @@ public sealed partial class FactionField : Button
     public bool IsReadOnly => Disabled;
     public bool IsHighlighted => _highlight.IsActive;
 
-    // It looks like the dropdowns around it, so it takes their arrow as well.
-    public override void _Ready() => Icon = GetThemeIcon("arrow", "OptionButton");
-
     public override void _Process(double delta) => _highlight.Process(this, delta);
 
     /// <summary>Shows <paramref name="faction"/> as the Seat's Faction, with <paramref name="describe"/> as its tooltip.</summary>

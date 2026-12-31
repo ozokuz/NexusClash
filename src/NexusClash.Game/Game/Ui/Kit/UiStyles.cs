@@ -90,6 +90,7 @@ public static class UiStyles
     public const string SlotRemoveOverlay = "SlotRemoveOverlay";
     public const string ToggleKnob = "ToggleKnob";
     public const string ToggleKnobOn = "ToggleKnobOn";
+    public const string ToggleKnobDisabled = "ToggleKnobDisabled";
     public const string SelectionBox = "SelectionBox";
 
     // Other controls

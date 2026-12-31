@@ -168,6 +168,20 @@ public sealed class SettingsPanelTests
     }
 
     /// <summary>Changes what the row sets by its own control.</summary>
+    /// <summary>The button of a dropdown is drawn pressed in, with its arrow up, for as long as its list is open.</summary>
+    [TestCase]
+    public void ADropdownStaysPressedInWhileItsListIsOpen()
+    {
+        OptionButton choice = _panel.RowsOf(SettingsTab.Video).First(row => row.Control == row.Choice).Choice;
+        choice.GrabFocus();
+        Press(Key.Enter);
+        AssertThat(choice.GetPopup().Visible).IsTrue();
+        AssertThat(choice.GetDrawMode()).IsEqual(BaseButton.DrawMode.Pressed);
+
+        choice.GetPopup().Hide();
+        AssertThat(choice.GetDrawMode()).IsNotEqual(BaseButton.DrawMode.Pressed);
+    }
+
     private static void Use(SettingRow row)
     {
         if (row.Control == row.Slider)

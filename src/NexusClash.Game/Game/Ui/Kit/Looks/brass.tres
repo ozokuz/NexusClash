@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Looks/Brass/slider_handle_hover.svg" id="handle_hover"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Looks/Brass/slider_handle_disabled.svg" id="handle_disabled"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Looks/Brass/dropdown_arrow.svg" id="dropdown_arrow"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Looks/Brass/dropdown_arrow_open.svg" id="dropdown_arrow_open"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Looks/Brass/list_mark.svg" id="list_mark"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Looks/Brass/list_mark_on.svg" id="list_mark_on"]
 
@@ -153,19 +154,16 @@ OutlineWidth = 2.0
 script = ExtResource("paint")
 Surface = "header_button_hover"
 Top = Color(1, 1, 1, 0.12)
-Bottom = Color(1, 1, 1, 0.12)
 
 [sub_resource type="Resource" id="header_button_pressed"]
 script = ExtResource("paint")
 Surface = "header_button_pressed"
 Top = Color(0, 0, 0, 0.3)
-Bottom = Color(0, 0, 0, 0.3)
 
 [sub_resource type="Resource" id="tab"]
 script = ExtResource("paint")
 Surface = "tab"
 Top = Color(0, 0, 0, 0.33)
-Bottom = Color(0, 0, 0, 0.33)
 Outline = Color(0, 0, 0, 0.45)
 OutlineWidth = 1.0
 
@@ -173,7 +171,6 @@ OutlineWidth = 1.0
 script = ExtResource("paint")
 Surface = "tab_hover"
 Top = Color(1, 1, 1, 0.1)
-Bottom = Color(1, 1, 1, 0.1)
 Outline = Color(1, 1, 1, 0.2)
 OutlineWidth = 1.0
 
@@ -181,7 +178,6 @@ OutlineWidth = 1.0
 script = ExtResource("paint")
 Surface = "tab_pressed"
 Top = Color(0, 0, 0, 0.5)
-Bottom = Color(0, 0, 0, 0.5)
 Outline = Color(0, 0, 0, 0.45)
 OutlineWidth = 1.0
 
@@ -189,7 +185,6 @@ OutlineWidth = 1.0
 script = ExtResource("paint")
 Surface = "tab_disabled"
 Top = Color(0, 0, 0, 0.15)
-Bottom = Color(0, 0, 0, 0.15)
 Outline = Color(0, 0, 0, 0.25)
 OutlineWidth = 1.0
 
@@ -205,35 +200,58 @@ Shade = Color(0.4902, 0.4118, 0.2471, 1)
 script = ExtResource("paint")
 Surface = "field"
 Top = Color(0.08235, 0.09412, 0.102, 1)
-Bottom = Color(0.08235, 0.09412, 0.102, 1)
 Outline = Color(0.7059, 0.6039, 0.3882, 0.55)
 OutlineWidth = 1.0
 
 [sub_resource type="Resource" id="dropdown"]
 script = ExtResource("paint")
 Surface = "dropdown"
-Top = Color(0.2157, 0.2353, 0.251, 1)
-Bottom = Color(0.1725, 0.1882, 0.2039, 1)
-Texture = ExtResource("slate")
-TextureTint = Color(1, 1, 1, 0.038)
-Outline = Color(0.7059, 0.6039, 0.3882, 1)
-OutlineWidth = 1.0
+Top = Color(0.3137, 0.3412, 0.3529, 1)
+Bottom = Color(0.2627, 0.2902, 0.302, 1)
+Light = Color(0.4894, 0.509, 0.5173, 1)
+Shade = Color(0.1647, 0.1804, 0.1875, 1)
+Cut = Color(0.1647, 0.1804, 0.1875, 1)
+CutLight = Color(0.4196, 0.4431, 0.4549, 1)
+Mark = ExtResource("dropdown_arrow")
+MarkRoom = 30.0
+Shadow = Color(0, 0, 0, 0.4)
+ShadowSize = 3
+ShadowDrop = 1.0
+
+[sub_resource type="Resource" id="dropdown_pressed"]
+script = ExtResource("paint")
+Surface = "dropdown_pressed"
+Top = Color(0.2, 0.2196, 0.2314, 1)
+Bottom = Color(0.2392, 0.2627, 0.2745, 1)
+Light = Color(0.07, 0.08, 0.085, 1)
+Shade = Color(0.4894, 0.509, 0.5173, 1)
+Cut = Color(0.09, 0.1, 0.106, 1)
+CutLight = Color(0.36, 0.38, 0.39, 1)
+Mark = ExtResource("dropdown_arrow_open")
+MarkRoom = 30.0
+InnerShadow = Color(0, 0, 0, 0.5)
+InnerShadowSize = 6.0
 
 [sub_resource type="Resource" id="switch_off"]
 script = ExtResource("paint")
 Surface = "switch_off"
-Top = Color(0.08235, 0.09412, 0.102, 1)
-Bottom = Color(0.08235, 0.09412, 0.102, 1)
-Outline = Color(0.7059, 0.6039, 0.3882, 1)
-OutlineWidth = 1.0
+Top = Color(0.06275, 0.07451, 0.08235, 1)
+Light = Color(0.5608, 0.4784, 0.298, 1)
+Shade = Color(0.9098, 0.8627, 0.7529, 1)
+SideLine = Color(0.7059, 0.6039, 0.3882, 1)
+InnerShadow = Color(0, 0, 0, 0.87)
+InnerShadowSize = 7.0
 
 [sub_resource type="Resource" id="switch_on"]
 script = ExtResource("paint")
 Surface = "switch_on"
-Top = Color(0.7333, 0.6314, 0.4157, 1)
-Bottom = Color(0.6157, 0.5216, 0.3216, 1)
-Outline = Color(0.7059, 0.6039, 0.3882, 1)
-OutlineWidth = 1.0
+Top = Color(0.5529, 0.4667, 0.2902, 1)
+Bottom = Color(0.7176, 0.6157, 0.4, 1)
+Light = Color(0.5608, 0.4784, 0.298, 1)
+Shade = Color(0.9098, 0.8627, 0.7529, 1)
+SideLine = Color(0.7059, 0.6039, 0.3882, 1)
+InnerShadow = Color(0, 0, 0, 0.67)
+InnerShadowSize = 7.0
 
 [sub_resource type="Resource" id="switch_knob"]
 script = ExtResource("paint")
@@ -242,6 +260,9 @@ Top = Color(0.702, 0.6824, 0.6235, 1)
 Bottom = Color(0.5569, 0.5412, 0.4902, 1)
 Light = Color(0.9529, 0.9373, 0.8784, 1)
 Shade = Color(0.298, 0.2902, 0.2588, 1)
+Shadow = Color(0, 0, 0, 0.75)
+ShadowSize = 3
+ShadowDrop = 2.0
 
 [sub_resource type="Resource" id="switch_knob_on"]
 script = ExtResource("paint")
@@ -250,15 +271,14 @@ Top = Color(0.9373, 0.9137, 0.8549, 1)
 Bottom = Color(0.7451, 0.7255, 0.6667, 1)
 Light = Color(0.9529, 0.9373, 0.8784, 1)
 Shade = Color(0.298, 0.2902, 0.2588, 1)
-Shadow = Color(0, 0, 0, 0.6)
+Shadow = Color(0, 0, 0, 0.75)
 ShadowSize = 3
-ShadowDrop = 1.0
+ShadowDrop = 2.0
 
 [sub_resource type="Resource" id="card"]
 script = ExtResource("paint")
 Surface = "card"
 Top = Color(0, 0, 0, 0.19)
-Bottom = Color(0, 0, 0, 0.19)
 Outline = Color(0, 0, 0, 0.3)
 OutlineWidth = 1.0
 
@@ -266,25 +286,21 @@ OutlineWidth = 1.0
 script = ExtResource("paint")
 Surface = "card_hover"
 Top = Color(1, 1, 1, 0.09)
-Bottom = Color(1, 1, 1, 0.09)
 
 [sub_resource type="Resource" id="card_pressed"]
 script = ExtResource("paint")
 Surface = "card_pressed"
 Top = Color(0, 0, 0, 0.36)
-Bottom = Color(0, 0, 0, 0.36)
 
 [sub_resource type="Resource" id="card_disabled"]
 script = ExtResource("paint")
 Surface = "card_disabled"
 Top = Color(0, 0, 0, 0.3)
-Bottom = Color(0, 0, 0, 0.3)
 
 [sub_resource type="Resource" id="build_card"]
 script = ExtResource("paint")
 Surface = "build_card"
 Top = Color(0, 0, 0, 0.188)
-Bottom = Color(0, 0, 0, 0.188)
 Cut = Color(0, 0, 0, 0.45)
 CutLight = Color(1, 1, 1, 0.07)
 
@@ -292,7 +308,6 @@ CutLight = Color(1, 1, 1, 0.07)
 script = ExtResource("paint")
 Surface = "build_card_hover"
 Top = Color(1, 1, 1, 0.045)
-Bottom = Color(1, 1, 1, 0.045)
 Cut = Color(0, 0, 0, 0.45)
 CutLight = Color(1, 1, 1, 0.07)
 
@@ -300,7 +315,6 @@ CutLight = Color(1, 1, 1, 0.07)
 script = ExtResource("paint")
 Surface = "build_card_pressed"
 Top = Color(0, 0, 0, 0.32)
-Bottom = Color(0, 0, 0, 0.32)
 Cut = Color(0, 0, 0, 0.45)
 CutLight = Color(1, 1, 1, 0.07)
 
@@ -308,7 +322,6 @@ CutLight = Color(1, 1, 1, 0.07)
 script = ExtResource("paint")
 Surface = "build_card_on"
 Top = Color(0.7059, 0.6039, 0.3882, 0.11)
-Bottom = Color(0.7059, 0.6039, 0.3882, 0.11)
 Cut = Color(0, 0, 0, 0.45)
 CutLight = Color(1, 1, 1, 0.07)
 Outline = Color(0.7059, 0.6039, 0.3882, 1)
@@ -318,7 +331,6 @@ OutlineWidth = 1.3333
 script = ExtResource("paint")
 Surface = "card_on"
 Top = Color(0.7059, 0.6039, 0.3882, 0.22)
-Bottom = Color(0.7059, 0.6039, 0.3882, 0.22)
 Outline = Color(0.7059, 0.6039, 0.3882, 1)
 OutlineWidth = 2.0
 
@@ -332,7 +344,6 @@ OutlineWidth = 2.0
 script = ExtResource("paint")
 Surface = "slot"
 Top = Color(0, 0, 0, 0.22)
-Bottom = Color(0, 0, 0, 0.22)
 Outline = Color(1, 1, 1, 0.1)
 OutlineWidth = 1.0
 
@@ -340,7 +351,6 @@ OutlineWidth = 1.0
 script = ExtResource("paint")
 Surface = "slot_hover"
 Top = Color(1, 1, 1, 0.07)
-Bottom = Color(1, 1, 1, 0.07)
 Outline = Color(1, 1, 1, 0.2)
 OutlineWidth = 1.0
 
@@ -356,19 +366,16 @@ Shade = Color(0.1059, 0.1216, 0.1294, 1)
 script = ExtResource("paint")
 Surface = "row_hover"
 Top = Color(1, 1, 1, 0.09)
-Bottom = Color(1, 1, 1, 0.09)
 
 [sub_resource type="Resource" id="row_on"]
 script = ExtResource("paint")
 Surface = "row_on"
 Top = Color(0.7686, 0.6627, 0.4314, 1)
-Bottom = Color(0.7686, 0.6627, 0.4314, 1)
 
 [sub_resource type="Resource" id="list_row_hover"]
 script = ExtResource("paint")
 Surface = "list_row_hover"
 Top = Color(1, 1, 1, 0.07)
-Bottom = Color(1, 1, 1, 0.07)
 
 [sub_resource type="Resource" id="list_row_on"]
 script = ExtResource("paint")
@@ -391,43 +398,36 @@ InnerLine = Color(0, 0, 0, 0.75)
 script = ExtResource("paint")
 Surface = "key"
 Top = Color(0.08235, 0.09412, 0.102, 1)
-Bottom = Color(0.08235, 0.09412, 0.102, 1)
 
 [sub_resource type="Resource" id="key_plate"]
 script = ExtResource("paint")
 Surface = "key_plate"
 Top = Color(0.0431, 0.051, 0.0588, 0.72)
-Bottom = Color(0.0431, 0.051, 0.0588, 0.72)
 
 [sub_resource type="Resource" id="divider"]
 script = ExtResource("paint")
 Surface = "divider"
 Top = Color(0.9373, 0.9137, 0.8549, 0.14)
-Bottom = Color(0.9373, 0.9137, 0.8549, 0.14)
 
 [sub_resource type="Resource" id="mask"]
 script = ExtResource("paint")
 Surface = "mask"
 Top = Color(1, 1, 1, 1)
-Bottom = Color(1, 1, 1, 1)
 
 [sub_resource type="Resource" id="backdrop"]
 script = ExtResource("paint")
 Surface = "backdrop"
 Top = Color(0.04314, 0.05098, 0.0549, 0.55)
-Bottom = Color(0.04314, 0.05098, 0.0549, 0.55)
 
 [sub_resource type="Resource" id="title_backdrop"]
 script = ExtResource("paint")
 Surface = "title_backdrop"
 Top = Color(0.04314, 0.05098, 0.0549, 0.5)
-Bottom = Color(0.04314, 0.05098, 0.0549, 0.5)
 
 [sub_resource type="Resource" id="bar_track"]
 script = ExtResource("paint")
 Surface = "bar_track"
 Top = Color(0.08235, 0.09412, 0.102, 1)
-Bottom = Color(0.08235, 0.09412, 0.102, 1)
 
 [sub_resource type="Resource" id="bar_health"]
 script = ExtResource("paint")
@@ -451,19 +451,16 @@ Bottom = Color(0.6314, 0.6353, 0.6039, 1)
 script = ExtResource("paint")
 Surface = "bar_paused"
 Top = Color(0.4902, 0.502, 0.4824, 1)
-Bottom = Color(0.4902, 0.502, 0.4824, 1)
 
 [sub_resource type="Resource" id="bar_good"]
 script = ExtResource("paint")
 Surface = "bar_good"
 Top = Color(1, 1, 1, 1)
-Bottom = Color(1, 1, 1, 1)
 
 [sub_resource type="Resource" id="slider_track"]
 script = ExtResource("paint")
 Surface = "slider_track"
 Top = Color(0.08235, 0.09412, 0.102, 1)
-Bottom = Color(0.08235, 0.09412, 0.102, 1)
 Outline = Color(0.7059, 0.6039, 0.3882, 0.55)
 OutlineWidth = 1.0
 
@@ -478,13 +475,11 @@ Light = Color(0.7896, 0.7165, 0.562, 1)
 script = ExtResource("paint")
 Surface = "scroll_track"
 Top = Color(0, 0, 0, 0.3)
-Bottom = Color(0, 0, 0, 0.3)
 
 [sub_resource type="Resource" id="scroll_handle"]
 script = ExtResource("paint")
 Surface = "scroll_handle"
 Top = Color(0.3569, 0.3843, 0.3961, 1)
-Bottom = Color(0.3569, 0.3843, 0.3961, 1)
 
 [sub_resource type="Resource" id="attention_mark"]
 script = ExtResource("paint")
@@ -498,7 +493,6 @@ OutlineWidth = 1.0
 script = ExtResource("paint")
 Surface = "selection_box"
 Top = Color(0.9373, 0.9137, 0.8549, 0.12)
-Bottom = Color(0.9373, 0.9137, 0.8549, 0.12)
 Outline = Color(0.9373, 0.9137, 0.8549, 1)
 OutlineWidth = 2.0
 
@@ -506,31 +500,26 @@ OutlineWidth = 2.0
 script = ExtResource("paint")
 Surface = "slot_remove"
 Top = Color(0.4353, 0.1765, 0.1451, 0.88)
-Bottom = Color(0.4353, 0.1765, 0.1451, 0.88)
 
 [sub_resource type="Resource" id="ability_cooldown"]
 script = ExtResource("paint")
 Surface = "ability_cooldown"
 Top = Color(0.04314, 0.05098, 0.0549, 0.78)
-Bottom = Color(0.04314, 0.05098, 0.0549, 0.78)
 
 [sub_resource type="Resource" id="chip_idle"]
 script = ExtResource("paint")
 Surface = "chip_idle"
 Top = Color(0, 0, 0, 0.3)
-Bottom = Color(0, 0, 0, 0.3)
 
 [sub_resource type="Resource" id="chip_producing"]
 script = ExtResource("paint")
 Surface = "chip_producing"
 Top = Color(0.5608, 0.7059, 0.549, 0.2)
-Bottom = Color(0.5608, 0.7059, 0.549, 0.2)
 
 [sub_resource type="Resource" id="chip_waiting"]
 script = ExtResource("paint")
 Surface = "chip_waiting"
 Top = Color(0.9529, 0.9059, 0.6431, 0.18)
-Bottom = Color(0.9529, 0.9059, 0.6431, 0.18)
 
 [resource]
 script = ExtResource("look")
@@ -583,14 +572,13 @@ Colours = {
 "preview_unavailable": Color(0.5, 0.52, 0.54, 0.75)
 }
 Icons = {
-"dropdown_arrow": ExtResource("dropdown_arrow"),
 "list_mark": ExtResource("list_mark"),
 "list_mark_on": ExtResource("list_mark_on"),
 "slider_handle": ExtResource("handle"),
 "slider_handle_hover": ExtResource("handle_hover"),
 "slider_handle_disabled": ExtResource("handle_disabled")
 }
-Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("popup"), SubResource("map_rim"), SubResource("notice"), SubResource("notice_loud"), SubResource("error"), SubResource("alarm"), SubResource("button"), SubResource("button_on"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("header_button_hover"), SubResource("header_button_pressed"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("field"), SubResource("dropdown"), SubResource("switch_off"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("card_hover"), SubResource("card_pressed"), SubResource("card_disabled"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("needed_frame"), SubResource("slot"), SubResource("slot_hover"), SubResource("slot_full"), SubResource("row_hover"), SubResource("row_on"), SubResource("list_row_hover"), SubResource("list_row_on"), SubResource("focus"), SubResource("key"), SubResource("key_plate"), SubResource("divider"), SubResource("mask"), SubResource("backdrop"), SubResource("title_backdrop"), SubResource("bar_track"), SubResource("bar_health"), SubResource("bar_magazine"), SubResource("bar_progress"), SubResource("bar_paused"), SubResource("bar_good"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_track"), SubResource("scroll_handle"), SubResource("attention_mark"), SubResource("selection_box"), SubResource("slot_remove"), SubResource("ability_cooldown"), SubResource("chip_idle"), SubResource("chip_producing"), SubResource("chip_waiting")])
+Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("popup"), SubResource("map_rim"), SubResource("notice"), SubResource("notice_loud"), SubResource("error"), SubResource("alarm"), SubResource("button"), SubResource("button_on"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("header_button_hover"), SubResource("header_button_pressed"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("field"), SubResource("dropdown"), SubResource("dropdown_pressed"), SubResource("switch_off"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("card_hover"), SubResource("card_pressed"), SubResource("card_disabled"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("needed_frame"), SubResource("slot"), SubResource("slot_hover"), SubResource("slot_full"), SubResource("row_hover"), SubResource("row_on"), SubResource("list_row_hover"), SubResource("list_row_on"), SubResource("focus"), SubResource("key"), SubResource("key_plate"), SubResource("divider"), SubResource("mask"), SubResource("backdrop"), SubResource("title_backdrop"), SubResource("bar_track"), SubResource("bar_health"), SubResource("bar_magazine"), SubResource("bar_progress"), SubResource("bar_paused"), SubResource("bar_good"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_track"), SubResource("scroll_handle"), SubResource("attention_mark"), SubResource("selection_box"), SubResource("slot_remove"), SubResource("ability_cooldown"), SubResource("chip_idle"), SubResource("chip_producing"), SubResource("chip_waiting")])
 Bare = PackedStringArray("header", "none", "header_button", "card_ring", "row", "list_row")
 HoverLight = 0.1
 PressedShade = 0.18

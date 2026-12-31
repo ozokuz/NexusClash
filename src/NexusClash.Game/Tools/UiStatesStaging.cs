@@ -46,7 +46,7 @@ internal static class UiStatesStaging
     private const float SwitchWidth = 46f;
 
     private static readonly (string Name, string StyleBox)[] _states =
-        [("Normal", "normal"), ("Under the mouse", "hover"), ("Pressed", "pressed"), ("Disabled", "disabled"), ("Keyboard focus", "focus"), ("Selected or on", "normal")];
+        [("Normal", "normal"), ("Under the mouse", "hover"), ("Pressed", "pressed"), ("Disabled", "disabled"), ("Keyboard focus", "focus"), ("Selected, on or open", "normal")];
 
     public static void ChooseMatch(string shotId)
     {
@@ -183,7 +183,7 @@ internal static class UiStatesStaging
         {
             "Normal" => UiStyles.ListRow,
             "Under the mouse" => UiStyles.ListRowHover,
-            "Selected or on" => UiStyles.ListRowMarked,
+            "Selected, on or open" => UiStyles.ListRowMarked,
             _ => null
         };
         if (variation == null)
@@ -209,7 +209,7 @@ internal static class UiStatesStaging
         Show(toggle, styleBox);
         toggle.AddChild(new Panel
         {
-            ThemeTypeVariation = isOn ? UiStyles.ToggleKnobOn : UiStyles.ToggleKnob,
+            ThemeTypeVariation = styleBox == "disabled" ? UiStyles.ToggleKnobDisabled : isOn ? UiStyles.ToggleKnobOn : UiStyles.ToggleKnob,
             Size = new Vector2(KnobSide, KnobSide),
             Position = new Vector2(isOn ? SwitchWidth - KnobSide - KnobMargin : KnobMargin, KnobMargin)
         });
@@ -241,14 +241,10 @@ internal static class UiStatesStaging
 
     private static OptionButton? Dropdown(string styleBox, bool isSelected)
     {
-        if (isSelected)
-        {
-            return null;
-        }
-
         var dropdown = new OptionButton { ThemeTypeVariation = UiStyles.SettingsDropdown };
         dropdown.AddItem("High");
-        Show(dropdown, styleBox);
+        // Its list is open in the last column.
+        Show(dropdown, isSelected ? "pressed" : styleBox);
         return dropdown;
     }
 
@@ -285,6 +281,7 @@ internal static class UiStatesStaging
     private static void OpenListOf(OptionButton choice)
     {
         choice.ShowPopup();
+        choice.SetPressedNoSignal(true);
         PopupMenu list = choice.GetPopup();
         list.Position = (Vector2I)(choice.GlobalPosition + new Vector2(0f, choice.Size.Y));
         list.Size = new Vector2I((int)choice.Size.X, list.Size.Y);
