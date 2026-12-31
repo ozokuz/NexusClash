@@ -12,6 +12,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
 using NexusClash.Ui.Hud.Panels;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -25,6 +26,9 @@ internal static class LongBusyStaging
     public const string ShotPrefix = "hud_long_busy";
     public const string PlayerShot = "hud_long_busy";
     public const string PanelShot = "hud_long_busy_panel";
+
+    /// <summary>One of the buttons at the top left has its panel open and another is under the mouse.</summary>
+    public const string ButtonsShot = "hud_long_busy_buttons";
     public const string StormShot = "hud_long_busy_storm";
     public const string LargeShot = "hud_long_busy_150";
     public const string SpectatorShot = "hud_long_busy_spectator";
@@ -33,7 +37,7 @@ internal static class LongBusyStaging
     public const string StartShot = "hud_long_start";
     public const string CombatStartShot = "hud_combat_start";
 
-    public static readonly string[] Shots = [StartShot, PlayerShot, PanelShot, StormShot, LargeShot, SpectatorShot, SideShot, LargeSideShot, CombatStartShot];
+    public static readonly string[] Shots = [StartShot, PlayerShot, PanelShot, ButtonsShot, StormShot, LargeShot, SpectatorShot, SideShot, LargeSideShot, CombatStartShot];
 
     private static readonly DefinitionId _planks = new("planks");
     private static readonly DefinitionId _bricks = new("bricks");
@@ -106,9 +110,14 @@ internal static class LongBusyStaging
     {
         nav.StormWeather?.Advance(6f);
         nav.Hud!.Notices.Refresh();
-        if (shotId == PanelShot)
+        if (shotId is PanelShot or ButtonsShot)
         {
             nav.Hud.Panels.Open(HudPanelTable.Mood);
+            if (shotId == ButtonsShot)
+            {
+                UiButton pointedAt = nav.Hud.Panels.ButtonOf(HudPanelTable.Stock);
+                pointedAt.AddThemeStyleboxOverride("normal", pointedAt.GetThemeStylebox("hover"));
+            }
         }
         else if (shotId is SideShot or LargeSideShot)
         {

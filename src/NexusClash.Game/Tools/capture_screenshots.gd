@@ -191,6 +191,8 @@ func _create_scaled_viewport(ui_scale: float) -> SubViewport:
 	viewport.size_2d_override = Vector2i(Vector2(_capture_size) / ui_scale)
 	viewport.size_2d_override_stretch = true
 	viewport.own_world_3d = true
+	# An open list is a window of its own, which is only in the picture when it is drawn in here.
+	viewport.gui_embed_subwindows = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
 	return viewport

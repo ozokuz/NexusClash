@@ -775,5 +775,8 @@ metadata/colours = {
 metadata/icons = {
 "HSlider/grabber": "slider_handle",
 "HSlider/grabber_disabled": "slider_handle_disabled",
-"HSlider/grabber_highlight": "slider_handle_hover"
+"HSlider/grabber_highlight": "slider_handle_hover",
+"OptionButton/arrow": "dropdown_arrow",
+"PopupMenu/radio_checked": "list_mark_on",
+"PopupMenu/radio_unchecked": "list_mark"
 }

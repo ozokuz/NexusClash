@@ -45,7 +45,7 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 | Accent (selected, main button) | `#b4473c` | `#b4473c` | `#b49a63` |
 | Text on the accent | `#fbf3e2` | `#fbf3e2` | `#15181a` |
 | Other buttons | `#40444b`, text `#efe9dc` | `#cdc4b0`, text `#262a33` | `#495053`, text `#efe9da` |
-| Fields and dropdowns | `#191b1f` | `#4a4e57` | `#15181a` |
+| Fields and dropdowns | `#191b1f` | `#4a4e57` | fields `#15181a`, dropdowns `#373c40` to `#2c3034` |
 | Selected list row | `#40444b` | `#e6ddc8`, text `#262a33` | `#363c40` with a brass left edge of 4 |
 | Selected table row | `#b4473c` | `#b4473c` | `#c4a96e`, text `#22211c` |
 | Key label | `#191b1f` | `#14161b` | `#15181a` |
@@ -68,10 +68,14 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 - Buttons have a light top edge and a dark bottom edge. Slider handles are small steel blocks.
 
 **Brass** is calmer rock in a brass rim.
-- The rim runs round every panel and the top bar, and shifts between lighter and darker brass. HUD buttons have the same border in plain brass.
+- The rim runs round every panel and the top bar, and shifts between lighter and darker brass. HUD buttons have the same rim. One that is switched on is filled with brass, across which a soft light falls slantwise.
 - Tabs that aren't selected sit on dark plates (black at 33%) with nearly full-strength text, 2 to 3 apart.
 - Notices have a brass left edge instead of a rim.
+- A tab has a dark line all the way round, so that its shape is closed.
 - Buttons and slider handles are made as in Slate.
+- Dropdowns are slate a little lighter than the panel, with a thin brass edge and a brass arrow. Their open list has the rim of a panel and small brass marks. This and the next two points replace what the mockups show.
+- A switch has a thin brass edge and a metal knob with a light top edge and a dark bottom edge. Off, it is a dark well with a dull knob at the left; on, it is filled with brass and has a bright knob at the right.
+- What you type in and the track of a slider are dark wells with a fainter brass edge.
 
 ## Textures
 

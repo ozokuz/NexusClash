@@ -23,10 +23,19 @@ internal static class UiStatesStaging
     public const string StatesShot = "ui_states";
     public const string SettingsShot = "ui_settings_in_match";
 
+    /// <summary>Settings with a list open over the switches.</summary>
+    public const string OpenListShot = "ui_settings_open_list";
+
+    /// <summary>The page of Settings with the keys of every action.</summary>
+    public const string KeysShot = "ui_settings_keys";
+
     /// <summary>The build bar in building mode, with a card of each kind: one to pay for, some too dear, some not to be had yet, one under the mouse and one being placed.</summary>
     public const string BuildBarShot = "hud_build_bar_states";
 
-    public static readonly string[] Shots = [StatesShot, SettingsShot, BuildBarShot];
+    public static readonly string[] Shots = [StatesShot, SettingsShot, OpenListShot, KeysShot, BuildBarShot];
+
+    /// <summary>How far down the page of the keys the first of them come.</summary>
+    private const int FirstKeys = 420;
 
     private const int LabelWidth = 110;
     private const int CellWidth = 148;
@@ -59,11 +68,22 @@ internal static class UiStatesStaging
 
     public static void Settle(NavSceneRoot navRoot, string shotId)
     {
-        if (shotId == SettingsShot)
+        if (shotId is SettingsShot or OpenListShot or KeysShot)
         {
             var settings = SettingsPanel.Ensure(navRoot);
             settings.Open();
-            settings.TabButton(SettingsTab.Audio).InvokeClick();
+            settings.TabButton(shotId == SettingsShot ? SettingsTab.Audio : shotId == KeysShot ? SettingsTab.Controls : SettingsTab.Video).InvokeClick();
+            if (shotId == OpenListShot)
+            {
+                OptionButton choice = settings.RowsOf(SettingsTab.Video)[0].Choice;
+                // A frame later the page has its layout.
+                navRoot.GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() => OpenListOf(choice)), (uint)GodotObject.ConnectFlags.OneShot);
+            }
+            else if (shotId == KeysShot)
+            {
+                navRoot.GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() => settings.Scroll.ScrollVertical = FirstKeys), (uint)GodotObject.ConnectFlags.OneShot);
+            }
+
             return;
         }
 
@@ -260,6 +280,15 @@ internal static class UiStatesStaging
             control.AddThemeStyleboxOverride("normal", control.GetThemeStylebox(styleBox));
         }
     };
+
+    /// <summary>Godot opens a list where its button is in the window, and these pictures are taken of a viewport of their own.</summary>
+    private static void OpenListOf(OptionButton choice)
+    {
+        choice.ShowPopup();
+        PopupMenu list = choice.GetPopup();
+        list.Position = (Vector2I)(choice.GlobalPosition + new Vector2(0f, choice.Size.Y));
+        list.Size = new Vector2I((int)choice.Size.X, list.Size.Y);
+    }
 
     /// <summary>Only one control, the slider, has the keyboard, so the others are given what it would draw.</summary>
     private static void AddFocus(Control control)

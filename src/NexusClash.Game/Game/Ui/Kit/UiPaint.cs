@@ -5,7 +5,7 @@ using Godot;
 namespace NexusClash.Ui.Kit;
 
 /// <summary>
-/// How a look draws one surface, from the back to the front: a shadow, a fill that is lighter at the top, a texture over it, light and dark lines at its edges, a
+/// How a look draws one surface, from the back to the front: a shadow, a fill that is lighter at the top, a texture and a shine over it, light and dark lines at its edges, a
 /// bar at its left, and a rim or an outline round it. What isn't set isn't drawn. All of it is rectangles with textures, which the engine draws in batches.
 /// </summary>
 [Tool]
@@ -16,9 +16,14 @@ public sealed partial class UiPaint : Resource
     private const int FillSteps = 32;
     private const int RimSteps = 128;
     private const int ShadowCore = 4;
+    private const int ShineSteps = 64;
+    private const float ShineCentre = 0.36f;
+    private const float ShineReach = 0.3f;
 
     private static readonly Dictionary<(Color Top, Color Bottom), Texture2D> _fills = [];
     private static readonly Dictionary<int, Texture2D> _shadows = [];
+
+    private static Texture2D? _shine;
 
     private (Texture2D Across, Texture2D Down)? _rim;
 
@@ -31,6 +36,8 @@ public sealed partial class UiPaint : Resource
     /// <summary>Tiled at its own size, over the fill.</summary>
     [Export] public Texture2D? Texture { get; set; }
     [Export] public Color TextureTint { get; set; } = Colors.White;
+    /// <summary>A soft light that falls slantwise across it, as on polished metal.</summary>
+    [Export] public Color Shine { get; set; } = Colors.Transparent;
     /// <summary>Draws the fill as a disc with <see cref="Outline"/> round it, and nothing else.</summary>
     [Export] public bool IsRound { get; set; }
 
@@ -102,18 +109,29 @@ public sealed partial class UiPaint : Resource
             RenderingServer.CanvasItemAddTextureRect(item, rect, Texture.GetRid(), tile: true, TextureTint);
         }
 
-        float line = Mathf.Max(1f, Mathf.Floor((LineWidth * scale) + 0.5f)) / scale;
+        if (Shine.A > 0f && state != UiFrameState.Disabled)
+        {
+            RenderingServer.CanvasItemAddTextureRect(item, rect, (_shine ??= ShineAcross()).GetRid(), modulate: look.InState(Shine, state));
+        }
+
+        float line = WholePixels(LineWidth, scale);
+        float outline = WholePixels(OutlineWidth, scale);
         // What is pressed in catches the light at its lower edge.
         bool isPressed = state == UiFrameState.Pressed;
-        DrawEdges(item, rect.Grow(-OutlineWidth), look.InState(isPressed ? Shade : Light, state), look.InState(isPressed ? Light : Shade, state), line);
-        DrawBorder(item, rect, OutlineWidth, look.InState(Outline, state));
-        DrawBorder(item, rect.Grow(-OutlineWidth), line, InnerLine);
+        DrawEdges(item, rect.Grow(-outline), look.InState(isPressed ? Shade : Light, state), look.InState(isPressed ? Light : Shade, state), line);
+        DrawBorder(item, rect, outline, look.InState(Outline, state));
+        DrawBorder(item, rect.Grow(-outline), line, InnerLine);
         DrawBar(item, new Rect2(rect.Position, new Vector2(BarWidth, rect.Size.Y)), look.InState(Bar, state));
         if (Rim != null && RimWidth > 0f)
         {
-            DrawRim(item, rect, look.InState(Colors.White, state));
+            float hover = 1f + (2f * look.HoverLight);
+            Color tint = state == UiFrameState.Hover ? new Color(hover, hover, hover) : look.InState(Colors.White, state);
+            DrawRim(item, rect, WholePixels(RimWidth, scale), tint);
         }
     }
+
+    /// <summary>A line of <paramref name="width"/> UI pixels, made as wide as the nearest number of whole pixels of the screen, so that it is equally wide everywhere.</summary>
+    private static float WholePixels(float width, float scale) => width <= 0f ? 0f : Mathf.Max(1f, Mathf.Floor((width * scale) + 0.5f)) / scale;
 
     private void DrawEdges(Rid item, Rect2 rect, Color top, Color bottom, float width)
     {
@@ -158,15 +176,15 @@ public sealed partial class UiPaint : Resource
     ];
 
     /// <summary>The light falls across the rim: along each side it goes on from where the corner before it left off.</summary>
-    private void DrawRim(Rid item, Rect2 rect, Color tint)
+    private void DrawRim(Rid item, Rect2 rect, float width, Color tint)
     {
         (Texture2D across, Texture2D down) = _rim ??= (Strip(RimSteps, isUpright: false, Rim!.Sample), Strip(RimSteps, isUpright: true, Rim!.Sample));
         float round = Mathf.Max(1f, rect.Size.X + rect.Size.Y);
-        foreach (Rect2 side in Sides(rect, RimWidth))
+        foreach (Rect2 side in Sides(rect, width))
         {
             Vector2 from = side.Position - rect.Position;
             float start = (from.X + from.Y) / round * RimSteps;
-            bool isUpright = side.Size.X <= RimWidth;
+            bool isUpright = side.Size.X <= width;
             float length = (isUpright ? side.Size.Y : side.Size.X) / round * RimSteps;
             Rect2 part = isUpright ? new Rect2(0f, start, 1f, length) : new Rect2(start, 0f, length, 1f);
             RenderingServer.CanvasItemAddTextureRectRegion(item, side, (isUpright ? down : across).GetRid(), part, tint);
@@ -210,6 +228,22 @@ public sealed partial class UiPaint : Resource
         for (int i = 0; i < steps; i++)
         {
             image.SetPixel(isUpright ? 0 : i, isUpright ? i : 0, colourAt(i / (steps - 1f)));
+        }
+
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>White that is strongest along a slanted line and fades out to both sides of it.</summary>
+    private static ImageTexture ShineAcross()
+    {
+        using var image = Image.CreateEmpty(ShineSteps, ShineSteps, false, Image.Format.Rgba8);
+        for (int y = 0; y < ShineSteps; y++)
+        {
+            for (int x = 0; x < ShineSteps; x++)
+            {
+                float along = (x + (0.5f * y)) / (1.5f * (ShineSteps - 1));
+                image.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(1f, 0f, Mathf.Abs(along - ShineCentre) / ShineReach)));
+            }
         }
 
         return ImageTexture.CreateFromImage(image);
