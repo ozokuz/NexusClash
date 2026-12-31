@@ -134,7 +134,7 @@ internal sealed partial class BotEconomyDirector
             for (int s = 0; s < _constructionSitesBuffer.Count; s++)
             {
                 ConstructionSiteEntry entry = _constructionSitesBuffer[s];
-                if (entry.BuilderCount > 0 || !IsReadyToBuild(w, entry.Site))
+                if (entry.BuilderCount >= BuildersWantedAt(w, entry.Site) || !IsReadyToBuild(w, entry.Site))
                 {
                     continue;
                 }
@@ -188,6 +188,9 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
+    /// <summary>One, or two while the ground has to be cleared and each load of that carried home: one alone would be away most of the time.</summary>
+    private static int BuildersWantedAt(BotWorld w, BuildingState site) => site.WaitsForGround && w.Match.Mode.CarriesClearedGoods ? 2 : 1;
+
     private void AssignIdleWorkersToSites(BotWorld w, int maxPerSite)
     {
         for (int s = 0; s < _constructionSitesBuffer.Count && _idleWorkersBuffer.Count > 0; s++)
@@ -198,7 +201,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            while (entry.BuilderCount < maxPerSite && (entry.BuilderCount == 0 || w.Match.HasGoodsToBuild(entry.Site)) && _idleWorkersBuffer.Count > 0)
+            while (entry.BuilderCount < SimMath.Max(maxPerSite, BuildersWantedAt(w, entry.Site)) && (entry.BuilderCount == 0 || w.Match.HasGoodsToBuild(entry.Site)) && _idleWorkersBuffer.Count > 0)
             {
                 int bestIdx = -1;
                 float bestSqr = float.MaxValue;

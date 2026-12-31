@@ -16,9 +16,12 @@ namespace NexusClash.Simulation.Buildings;
 /// of a piece their Team hasn't found. More may stand there.
 /// </summary>
 /// <param name="Pieces">The known pieces that stand, as far as the viewer knows.</param>
-/// <param name="Seconds">How long one Worker takes to clear them, without the ways between.</param>
+/// <param name="Seconds">How long one Worker takes to clear them, without the ways between and those home.</param>
 public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Seconds)
 {
+    /// <summary>True where Workers bring home each load of it before they go on, which <see cref="Seconds"/> leaves out.</summary>
+    public bool IsCarriedHome { get; init; }
+
     /// <summary>What Workers have to clear first for a <paramref name="building"/> at <paramref name="placement"/>.</summary>
     public static ClearingPreview ForBuilding(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, DefinitionId building, BuildPlacement placement)
     {
@@ -79,6 +82,6 @@ public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Se
             }
         }
 
-        return new ClearingPreview(pieces, seconds);
+        return new ClearingPreview(pieces, seconds) { IsCarriedHome = definitions.ModeOrDefault(settings.Mode).CarriesClearedGoods && pieces.Exists(piece => piece.Yield > 0) };
     }
 }

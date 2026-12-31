@@ -3066,7 +3066,14 @@
     }
   ],
   "Modes": [
-    { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
+    {
+      "Id": "short_combat",
+      "Victory": "HqDestruction",
+      "Logistics": "SideStockpile",
+      "RecipeSwitchSeconds": 20,
+      "ClearedGoodsSeconds": 240,
+      "CarriesClearedGoods": true
+    },
     {
       "Id": "short_economy",
       "Victory": "Buyout",

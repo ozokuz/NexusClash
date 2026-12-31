@@ -20,6 +20,9 @@ public static class ClearingText
     public static string HowToPaint => KeyText.Fill(
         $"Hold the left button and paint over {AnyOf(name => $"{name}s")}\n{KeyText.Of(GameActions.SmallerBrush)} {KeyText.Of(GameActions.LargerBrush)} for its size, {KeyText.Of(GameActions.SwitchBrush)} for an area");
 
+    /// <summary>Said of the time where Workers bring home each load, which nobody can reckon beforehand.</summary>
+    public const string WithoutTheWays = ", plus the ways home with each load";
+
     public const string GoesOn = "Workers go on as they discover more in it";
 
     /// <summary>"14 trees", "3 trees and 1 rock".</summary>
@@ -44,5 +47,5 @@ public static class ClearingText
     private static string AnyOf(Func<string, string> worded) => string.Join(" or ", MatchConfig.PieceNames.Select(worded));
 
     private static string Time(ClearingPreview clearing, int workers) =>
-        $"{TickerText.Span(Mathf.CeilToInt(clearing.Seconds / Mathf.Max(1, workers)))} for {(workers == 1 ? "1 Worker" : $"{workers} Workers")}";
+        $"{TickerText.Span(Mathf.CeilToInt(clearing.Seconds / Mathf.Max(1, workers)))} for {(workers == 1 ? "1 Worker" : $"{workers} Workers")}{(clearing.IsCarriedHome ? WithoutTheWays : string.Empty)}";
 }

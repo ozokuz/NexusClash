@@ -76,7 +76,7 @@ public sealed class ClearInputTests
         AssertThat(known.Length).IsGreater(1).IsLess(standing);
         AssertThat(_overlay.Marked.Order().ToArray()).IsEqual(known);
         AssertThat(_overlay.Framed).IsEqual(area);
-        AssertThat(_input.ClearHint()).Contains($"{known.Length} trees you know of").Contains(ClearingText.GoesOn);
+        AssertThat(_input.ClearHint()).Contains($"{known.Length} trees you know of").Contains(ClearingText.WithoutTheWays).Contains(ClearingText.GoesOn);
 
         _input.ReleaseToClear(to, queued: false);
         _match.RunTicks(2);

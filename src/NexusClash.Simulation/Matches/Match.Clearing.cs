@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Matches;
 /// Clearing ground: Units take away pieces of a fill for the ground they stand on. A Clear Order names one piece or an area, and a Construction site or a planned
 /// road on pieces has its Workers clear them first (Match.SiteClearing.cs). Each Unit goes to the nearest piece it can walk to, so an area is cleared from its rim
 /// inwards, and prefers one nobody is at. Those at one piece share the work. A Unit keeps the Goods it has a hand free for; the rest lies there where the
-/// Match mode has Piles. Orders go by what the Side knows, so that no answer tells what the fog hides. Without a fill nothing of this ever happens.
+/// Match mode has Piles, and in some it brings home each load first (Match.ClearedLoads.cs). Orders go by what the Side knows, so that no answer tells what the fog hides. Without a fill nothing of this ever happens.
 /// </summary>
 public sealed partial class Match
 {
@@ -130,6 +130,7 @@ public sealed partial class Match
     {
         _clearErrands.Remove(unit);
         _clearing.Remove(unit);
+        _clearedLoads.Remove(unit);
     }
 
     /// <summary>To be called before the Units of a tick, and around an Order: what was found out before doesn't hold any more.</summary>
@@ -161,8 +162,9 @@ public sealed partial class Match
         }
         else
         {
-            DropClearing(unit.Id);
             unit.Mover.Stop(this);
+            BringLastLoad(unit);
+            DropClearing(unit.Id);
         }
     }
 
@@ -173,6 +175,11 @@ public sealed partial class Match
     /// <param name="nearby">Those of <paramref name="pieces"/> close to the Unit, where they are many: it takes one of them when it can.</param>
     private bool TickClearing(UnitState unit, System.Func<List<DepositState>> pieces, System.Predicate<DepositState> isMeant, System.Func<List<DepositState>>? nearby = null)
     {
+        if (IsBringingClearedLoad(unit))
+        {
+            return true;
+        }
+
         float reach = InteractionReachOf(unit);
         if (PieceClearedBy(unit.Id) is DepositState piece)
         {
@@ -180,6 +187,10 @@ public sealed partial class Match
             {
                 _clearing.Remove(unit.Id);
                 unit.Mover.Stop(this);
+            }
+            else if (!piece.IsDepleted && BringsLoadBefore(unit, piece.Good))
+            {
+                return true;
             }
             else if (IsWithinReach(unit, ClosestEdgePoint(piece.Position, piece.Footprint, unit.Position), reach))
             {
@@ -204,14 +215,25 @@ public sealed partial class Match
             return true;
         }
 
+        // With its hands full it goes from here, not from the next piece.
+        if (unit.Gathering?.CargoType is DefinitionId held && BringsLoadBefore(unit, held))
+        {
+            return true;
+        }
+
         _clearingChoices++;
         DepositState? next = null;
         Vector3 point = unit.Position;
         Vector3[]? path = null;
-        bool isClose = nearby != null && TryChoosePiece(unit, nearby(), out next, out point, out path) && (path == null || PathLength(unit.Position, path) <= ClearingNeighbourhood);
+        bool isClose = GoesBackToItsPiece(unit, isMeant, out next, out point, out path) || nearby != null && TryChoosePiece(unit, nearby(), out next, out point, out path) && (path == null || PathLength(unit.Position, path) <= ClearingNeighbourhood);
         if (isClose || TryChoosePiece(unit, pieces(), out next, out point, out path))
         {
             _clearing[unit.Id] = next!.Id;
+            if (BringsLoadBefore(unit, next.Good))
+            {
+                return true;
+            }
+
             unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
             if (path != null)
             {
@@ -445,6 +467,7 @@ public sealed partial class Match
             walker.Walk(ref id);
             return new EntityId(id);
         });
+        WalkClearedLoads(walker);
         foreach (BuildingState building in _buildings)
         {
             bool waits = building.WaitsForGround;

@@ -11,3 +11,5 @@ Offered = true
 Victory = 1
 Logistics = 1
 RecipeSwitchSeconds = 20.0
+ClearedGoodsSeconds = 240.0
+CarriesClearedGoods = true

@@ -37,7 +37,7 @@ public static partial class Observer
                 : new UnitActivity(trip.IsServed ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(trip.At));
         }
 
-        if (match.ClearErrandOf(unit.Id) != null || match.PieceClearedBy(unit.Id) != null)
+        if (!match.IsBringingClearedLoad(unit) && (match.ClearErrandOf(unit.Id) != null || match.PieceClearedBy(unit.Id) != null))
         {
             return new UnitActivity(UnitActivityKind.Clearing) { ClearedPercent = unit.Mover.IsMoving ? null : match.PieceClearedBy(unit.Id)?.ClearedPercent };
         }

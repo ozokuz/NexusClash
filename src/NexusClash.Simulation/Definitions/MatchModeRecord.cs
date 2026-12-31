@@ -83,6 +83,9 @@ public sealed record MatchModeRecord
     /// <summary>How long the Goods lie on the ground that nobody had a hand free for when a piece of a fill was cleared; 0 when they are lost.</summary>
     public float ClearedGoodsSeconds { get; init; }
 
+    /// <summary>True when Workers that clear bring each load home before they go on. Otherwise they keep their first and leave the rest lying.</summary>
+    public bool CarriesClearedGoods { get; init; }
+
     /// <summary>True when nobody can fight: no Unit or building has a weapon, nobody steals, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
     public bool IsCombatOff { get; init; }
 

@@ -41,7 +41,7 @@ public sealed partial class Match
             case GatheringPhase.Unloading: TickUnloading(unit, dt); break;
         }
 
-        switch (unit.Builder?.Phase)
+        switch (IsBringingClearedLoad(unit) ? BuilderPhase.Idle : unit.Builder?.Phase)
         {
             case BuilderPhase.MovingToConstructionSite: TickMovingToConstructionSite(unit); break;
             case BuilderPhase.Building: TickBuildingSite(unit); break;
@@ -271,6 +271,12 @@ public sealed partial class Match
     /// <summary>Its cargo is unloaded: back to its Pile, on to the Station it was sent to or to the next Deposit, or done after a one-time delivery.</summary>
     private void GoOnAfterUnloading(UnitState worker, GatheringState job)
     {
+        if (IsBringingClearedLoad(worker))
+        {
+            EndClearedLoadTrip(worker);
+            return;
+        }
+
         if (job.IsOneTimeDelivery)
         {
             ClearWork(worker);
@@ -415,6 +421,12 @@ public sealed partial class Match
 
     private void HandleStationLost(UnitState worker)
     {
+        if (IsBringingClearedLoad(worker))
+        {
+            EndClearedLoadTrip(worker);
+            return;
+        }
+
         if (worker.Gathering is { Pile.IsNone: false })
         {
             BringPileCargoHome(worker);
@@ -492,6 +504,10 @@ public sealed partial class Match
     private void HandleConstructionEnded(UnitState worker)
     {
         ReleaseConstructionSite(worker);
-        worker.Mover.Stop(this);
+        if (!IsBringingClearedLoad(worker))
+        {
+            worker.Mover.Stop(this);
+            BringLastLoad(worker);
+        }
     }
 }

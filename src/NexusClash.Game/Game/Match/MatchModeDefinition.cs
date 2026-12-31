@@ -65,6 +65,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How long the Goods of a cleared tree or rock lie on the ground that nobody had a hand free for; 0 when they are lost.</summary>
     [Export] public float ClearedGoodsSeconds { get; set; }
 
+    /// <summary>Whether Workers that clear bring each load home before they go on.</summary>
+    [Export] public bool CarriesClearedGoods { get; set; }
+
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
 
@@ -140,6 +143,7 @@ public sealed partial class MatchModeDefinition : Resource
         Offers = Offers?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
         ClearedGoodsSeconds = ClearedGoodsSeconds,
+        CarriesClearedGoods = CarriesClearedGoods,
         Workshops = Workshops?.ToRecord(),
         People = People?.ToRecord(),
         Batteries = Batteries?.ToRecord(),
