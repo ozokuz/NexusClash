@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 167;
+    public const int Current = 168;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -165,5 +165,6 @@ public static class SimulationVersion
         "165: fields of rock cover the Mineral Planet in every mode: each is one mass without gaps, closed until somebody breaks it, that hides what is behind it and gives a little Ore in Short Combat and a little Stone in the longer modes, whose Clusters of these hold two Deposits each; a Bot looks at a Deposit from every side a fill leaves open before it has ground cleared there (#277)",
         "166: a building or a stake for which trees or rocks have to go is refused where nobody of its Side can get to any of them, as far as its Team knows (#263)",
         "167: of teammates who are in each other's way, a Unit that is held up goes first before those who stand or have a longer way left, so that groups no longer jam at a gap one cell wide, and a Bot no longer leaves a Glade alone when its crew has just cut the lane it wants (#308)",
+        "168: a rock of the Mineral Planet gives 10 Ore in Short Combat, whatever share of the Map its rock covers (#315)",
     ];
 }

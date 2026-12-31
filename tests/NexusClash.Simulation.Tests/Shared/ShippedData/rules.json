@@ -10546,9 +10546,9 @@
           "Id": "rocks",
           "Good": "ore",
           "FootprintCells": 3,
-          "Light": { "SharePercent": 30, "Amount": 5 },
-          "Medium": { "SharePercent": 37, "Amount": 4 },
-          "Dense": { "SharePercent": 43, "Amount": 3 },
+          "Light": { "SharePercent": 30, "Amount": 10 },
+          "Medium": { "SharePercent": 37, "Amount": 10 },
+          "Dense": { "SharePercent": 43, "Amount": 10 },
           "UsualDensity": "Dense",
           "IsMass": true,
           "Layout": {

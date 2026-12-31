@@ -8,17 +8,17 @@
 [sub_resource type="Resource" id="light"]
 script = ExtResource("amount")
 SharePercent = 30
-Amount = 5
+Amount = 10
 
 [sub_resource type="Resource" id="medium"]
 script = ExtResource("amount")
 SharePercent = 37
-Amount = 4
+Amount = 10
 
 [sub_resource type="Resource" id="dense"]
 script = ExtResource("amount")
 SharePercent = 43
-Amount = 3
+Amount = 10
 
 [resource]
 script = ExtResource("1")
