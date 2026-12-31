@@ -12,5 +12,3 @@ theme_type_variation = &"HudSmallButton"
 offset_left = 0.0
 offset_right = 0.0
 theme_type_variation = &"ButtonLabelSmall"
-
-[editable path="."]
