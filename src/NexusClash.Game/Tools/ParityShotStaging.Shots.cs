@@ -266,6 +266,7 @@ public static partial class ParityShotStaging
         MineralPlanetStaging.PlaceShot,
         MineralPlanetStaging.VentShot,
         MineralPlanetStaging.RocksShot,
+        MineralPlanetStaging.ClearingShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,

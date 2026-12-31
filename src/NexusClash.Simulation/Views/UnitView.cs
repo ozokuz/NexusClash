@@ -335,7 +335,11 @@ public enum UnitActivityKind
 /// <see cref="Good"/> the Good of the Deposit or Pile it gathers from or the cargo it delivers;
 /// <see cref="Job"/> the Unit it Retrains into.
 /// </summary>
-public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null, DefinitionId? Job = null);
+public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null, DefinitionId? Job = null)
+{
+    /// <summary>How much of the work at the piece of a fill it clears is done, in whole percent; null while it walks to one, and for everything else it may do.</summary>
+    public int? ClearedPercent { get; init; }
+}
 
 /// <summary>One point on a Unit's route: the kind of Order and where it leads.</summary>
 public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);

@@ -180,6 +180,34 @@ public sealed class ClearingGroundTests
         Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(piece).RemainingYield == Amount, 5f));
     }
 
+    /// <summary>A rock with three to give moves for its players long before the first of them comes out. Whoever looks away isn't told how it goes on.</summary>
+    [Fact]
+    public void WhoSeesAPieceIsToldHowMuchOfTheWorkIsDone()
+    {
+        FillRecord rock = _grove with { Dense = new(60, 3), SecondsToRemove = 30f, Returns = FillReturn.Never };
+        Match match = NewMatch(fogOfWar: true, fill: rock);
+        EntityId piece = match.AddFill(rock.Id, new Vector3(-12.5f, 0f, 12.5f), FillDensity.Dense);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-12.5f, 0f, 9.5f));
+        match.Fog.Refresh();
+        Assert.True(TestOrders.For(match, MatchOrderKind.Clear, [worker], piece).Succeeded);
+        TestMatches.RunTicks(match, 6 * TickRate.TicksPerSecond);
+
+        MatchView guest = AtGuest(match, SideId.Cyan);
+        DepositView shown = Assert.Single(guest.Deposits);
+        Assert.Equal(3, shown.Yield);
+        Assert.InRange(shown.ClearedPercent, 14, 20);
+        Assert.Equal(shown.ClearedPercent, Assert.Single(guest.Units).Detail!.Activity.ClearedPercent);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetDeposit(piece).RemainingYield == 1, 20f));
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        Assert.InRange(Assert.Single(AtGuest(match, SideId.Cyan).Deposits).ClearedPercent, 80, 86);
+
+        Assert.True(TestOrders.Move(match, [worker], new Vector3(14f, 0f, -14f)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !match.Fog.IsDepositVisible(SideId.Cyan, piece), 30f));
+        shown = Assert.Single(AtGuest(match, SideId.Cyan).Deposits);
+        Assert.Equal((1, 0), (shown.Yield, shown.ClearedPercent));
+    }
+
     /// <summary>The site keeps its place and is in nobody's way until the last piece is gone. Whoever takes over goes on where the first Worker left off, and nothing grows back on its ground.</summary>
     [Fact]
     public void ABuildingInAWoodHasItsGroundClearedFirst()
@@ -413,7 +441,7 @@ public sealed class ClearingGroundTests
     private static OrderOutcome Clear(Match match, ClearArea area, params EntityId[] workers) =>
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Clear(SideId.Cyan, workers, area));
 
-    private static Match NewMatch(MatchModeRecord? mode = null, bool fogOfWar = false) => TestMatches.OnFlatGround(fogOfWar: fogOfWar, definitions: TestMatches.Definitions().With(
+    private static Match NewMatch(MatchModeRecord? mode = null, bool fogOfWar = false, FillRecord? fill = null) => TestMatches.OnFlatGround(fogOfWar: fogOfWar, definitions: TestMatches.Definitions().With(
         modes: [mode ?? TestMatches.ShortCombat],
-        environments: [TestMatches.Forest with { Fills = [_grove] }]));
+        environments: [TestMatches.Forest with { Fills = [fill ?? _grove] }]));
 }

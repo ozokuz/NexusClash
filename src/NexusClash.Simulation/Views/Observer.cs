@@ -474,6 +474,7 @@ public static partial class Observer
             IsBurning = isBurning,
             Youth = youth,
             StandsEmpty = standsEmpty,
+            ClearedPercent = isVisible ? deposit.ClearedPercent : 0,
         };
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>

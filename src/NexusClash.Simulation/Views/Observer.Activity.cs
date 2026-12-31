@@ -39,7 +39,7 @@ public static partial class Observer
 
         if (match.ClearErrandOf(unit.Id) != null || match.PieceClearedBy(unit.Id) != null)
         {
-            return new UnitActivity(UnitActivityKind.Clearing);
+            return new UnitActivity(UnitActivityKind.Clearing) { ClearedPercent = unit.Mover.IsMoving ? null : match.PieceClearedBy(unit.Id)?.ClearedPercent };
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

@@ -300,6 +300,11 @@ public static partial class MatchViewCodec
         WriteOptionalDefinition(writer, detail.Activity.Subject);
         WriteOptionalDefinition(writer, detail.Activity.Good);
         WriteOptionalDefinition(writer, detail.Activity.Job);
+        if (detail.Activity.Kind == UnitActivityKind.Clearing)
+        {
+            writer.Write((byte)(detail.Activity.ClearedPercent + 1 ?? 0));
+        }
+
         writer.Write(detail.Targets.Station);
         writer.Write(detail.Targets.Deposit);
         writer.Write(detail.Targets.ConstructionSite);
@@ -374,6 +379,11 @@ public static partial class MatchViewCodec
                 ReadOptionalDefinition(reader),
                 ReadOptionalDefinition(reader),
                 ReadOptionalDefinition(reader));
+            if (activity.Kind == UnitActivityKind.Clearing && reader.ReadByte() is > 0 and byte share)
+            {
+                activity = activity with { ClearedPercent = share - 1 };
+            }
+
             var targets = new OrderTargets(
                 reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId());
             bool isIdle = reader.ReadBool();

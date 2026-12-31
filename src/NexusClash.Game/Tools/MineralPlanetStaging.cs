@@ -2,9 +2,11 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.World;
@@ -22,6 +24,9 @@ internal static class MineralPlanetStaging
     public const string PlaceShot = ShotPrefix + "vent_placing";
     public const string VentShot = ShotPrefix + "vent";
     public const string RocksShot = ShotPrefix + "rocks";
+
+    /// <summary>A selected Worker breaks a rock, which the mouse points at.</summary>
+    public const string ClearingShot = ShotPrefix + "clearing";
 
     /// <summary>Match setup with the most Cluster controls: the Forest World in Long Combined, scrolled down to them.</summary>
     public const string LongSetupShot = "screen_match_setup_long_combined";
@@ -112,10 +117,33 @@ internal static class MineralPlanetStaging
 
                 return vent;
 
+            case ClearingShot:
+                Unit worker = match.GetUnits(SideId.Cyan).First();
+                Simulation.Matches.DepositState rock = match.Simulation!.Deposits.Where(deposit => deposit.Fill != null).MinBy(deposit => deposit.Position.ToGodot().DistanceTo(hq))!;
+                match.Submit(MatchOrder.ForUnits(MatchOrderKind.Clear, SideId.Cyan, [worker.Id], rock.Id), _ => { });
+                for (int i = 0; i < 60 && match.LastView!.Deposits.First(deposit => deposit.Id == rock.Id).ClearedPercent < 45; i++)
+                {
+                    match.RunTicks(TickRate.TicksPerSecond / 2);
+                }
+
+                arena.PlayerInput.Selection.SelectSingleUnit(worker);
+                arena.CameraController.ApplyZoomDelta(-6f);
+                return rock.Position.ToGodot();
+
             default:
                 arena.FogOfWar.ToggleFullMapReveal();
                 arena.CameraController.ApplyZoomDelta(-20f);
                 return match.Map!.Obstacles.Select(rock => rock.GroundCenter.ToGodot()).MinBy(at => at.DistanceTo(hq.Lerp(Vector3.Zero, 0.4f)));
+        }
+    }
+
+    /// <summary>Shows what the player reads under the mouse at the rock of <see cref="ClearingShot"/>.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        if (shotId == ClearingShot && nav.MatchController.LastView!.Deposits.FirstOrDefault(deposit => deposit.ClearedPercent > 0) is { } rock && nav.GetViewport().GetCamera3D() is Camera3D camera)
+        {
+            nav.Hud!.SetProcess(false);
+            nav.Hud.ShowCursorHint(nav.PlayerInput.DepositHintFor(rock), camera.UnprojectPosition(rock.Position.ToGodot() + Vector3.Up));
         }
     }
 

@@ -52,6 +52,7 @@ public static class StatusText
             UnitActivityKind.TakingCart => "Taking a Cart",
             UnitActivityKind.DrivingTakenCart => "Driving a taken Cart home",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
+            UnitActivityKind.Clearing when activity.ClearedPercent is int share => $"Clearing the ground: {share}% done",
             UnitActivityKind.Clearing => "Clearing the ground",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
             UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",

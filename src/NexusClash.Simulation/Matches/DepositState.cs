@@ -114,6 +114,25 @@ public sealed class DepositState
     internal bool HasSomethingReady => _kind == DepositKind.Steady ? _growth >= 1f : !IsDepleted;
 
     /// <summary>
+    /// How much of the work it takes to clear it, a piece of a fill, is done, in whole percent: what is gone of its Yield, and the time spent on the next of its Good. Never 100
+    /// while it stands. 0 for one that nobody has worked on, and for one that grows and has less than it can hold for that reason alone.
+    /// </summary>
+    internal int ClearedPercent
+    {
+        get
+        {
+            if (Fill == null || IsDepleted || (_kind == DepositKind.Renewable && _clearedSeconds <= 0f))
+            {
+                return 0;
+            }
+
+            int units = SimMath.Max(1, _maxYield);
+            float left = SimMath.Max(1, _remainingYield) - (_clearedSeconds * units / Fill.SecondsToRemove);
+            return SimMath.Clamp((int)SimMath.Floor(100f * (1f - (left / units))), 0, 99);
+        }
+    }
+
+    /// <summary>
     /// Takes up to <paramref name="amount"/> Yield out; returns how much came out. A Steady Deposit gives what is
     /// ready and keeps its Yield. One that <see cref="StandsEmpty"/> is gone after that, and gives nothing.
     /// </summary>

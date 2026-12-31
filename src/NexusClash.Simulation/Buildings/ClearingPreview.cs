@@ -75,7 +75,7 @@ public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Se
             if (deposit.Fill is DefinitionId id && !deposit.IsDepleted && isMeant(deposit) && world.FindFill(id) is FillRecord fill)
             {
                 pieces.Add(deposit);
-                seconds += fill.SecondsToRemove * (deposit.MaxYield > 0 ? (float)deposit.Yield / deposit.MaxYield : 1f);
+                seconds += fill.SecondsToRemove * (deposit.ClearedPercent > 0 ? 1f - (deposit.ClearedPercent / 100f) : deposit.MaxYield > 0 ? (float)deposit.Yield / deposit.MaxYield : 1f);
             }
         }
 

@@ -39,6 +39,9 @@ public sealed record DepositView(EntityId Id, DefinitionId Good, Vector3 Positio
     /// <summary>True while the viewer sees it burn. Of one out of sight nobody is told.</summary>
     public bool IsBurning { get; init; }
 
+    /// <summary>How much of the work of clearing it is done, in whole percent, for a piece of a fill that the viewer sees now. 0 for one nobody has worked on, and for one out of sight.</summary>
+    public int ClearedPercent { get; init; }
+
     /// <summary>Whether it was planted and whether it still had to grow up when the viewer last saw it.</summary>
     public DepositYouth Youth { get; init; }
 

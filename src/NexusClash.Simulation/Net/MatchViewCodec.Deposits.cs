@@ -37,7 +37,10 @@ public static partial class MatchViewCodec
 
         /// <summary>The viewer sees it burn (<see cref="DepositView.IsBurning"/>).</summary>
         Burning = 256,
-        All = (Burning * 2) - 1,
+
+        /// <summary>How much of it is cleared changed (<see cref="DepositView.ClearedPercent"/>).</summary>
+        Cleared = 512,
+        All = (Cleared * 2) - 1,
     }
 
     /// <summary>Writes what turns <paramref name="before"/> into <paramref name="after"/>, both in entity-id order.</summary>
@@ -94,14 +97,19 @@ public static partial class MatchViewCodec
             {
                 writer.Write((byte)deposit.Youth);
             }
+
+            if (what.HasFlag(DepositChange.Cleared))
+            {
+                writer.Write((byte)deposit.ClearedPercent);
+            }
         }
     }
 
     private static DepositChange ChangeOf(DepositView? known, DepositView deposit)
     {
         DepositChange what = (deposit.IsVisible ? DepositChange.IsVisible : DepositChange.None) | (deposit.StandsEmpty ? DepositChange.StandsEmpty : DepositChange.None)
-            | (deposit.IsBurning ? DepositChange.Burning : DepositChange.None);
-        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth, StandsEmpty = deposit.StandsEmpty, IsBurning = deposit.IsBurning } != deposit)
+            | (deposit.IsBurning ? DepositChange.Burning : DepositChange.None) | ((known?.ClearedPercent ?? 0) != deposit.ClearedPercent ? DepositChange.Cleared : DepositChange.None);
+        if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth, StandsEmpty = deposit.StandsEmpty, IsBurning = deposit.IsBurning, ClearedPercent = deposit.ClearedPercent } != deposit)
         {
             return what | (deposit.Fill != null ? DepositChange.Fill : DepositChange.None) | (deposit.IsForStations ? DepositChange.None : DepositChange.NotForStations) | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
         }
@@ -169,6 +177,7 @@ public static partial class MatchViewCodec
                 IsBurning = what.HasFlag(DepositChange.Burning),
                 Yield = what.HasFlag(DepositChange.Yield) ? ReadYield(reader) : known.Yield,
                 Youth = what.HasFlag(DepositChange.Youth) ? reader.ReadEnum<DepositYouth>() : known.Youth,
+                ClearedPercent = what.HasFlag(DepositChange.Cleared) ? ReadPercent(reader) : known.ClearedPercent,
             });
         }
 
@@ -182,6 +191,8 @@ public static partial class MatchViewCodec
 
     private static DepositChange ReadChange(PacketReader reader) =>
         reader.ReadCompact() is >= 0 and <= (long)DepositChange.All and long what ? (DepositChange)what : throw new InvalidDataException("That is no change of a Deposit.");
+
+    private static int ReadPercent(PacketReader reader) => reader.ReadByte() is <= 100 and byte percent ? percent : throw new InvalidDataException("That is no share of the work.");
 
     private static int ReadYield(PacketReader reader) =>
         reader.ReadCompact() is >= int.MinValue and <= int.MaxValue and long yield ? (int)yield : throw new InvalidDataException("That is no Yield.");
