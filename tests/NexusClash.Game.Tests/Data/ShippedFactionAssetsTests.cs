@@ -81,6 +81,7 @@ public sealed class ShippedFactionAssetsTests
     public void EveryGoodAndBuildingOfNoFactionHasItsModelsIconsAndTexts()
     {
         List<string> problems = [];
+        HashSet<DefinitionId> builtOver = [.. MatchConfig.LoadDefault().BuildDefinitions().Environments.SelectMany(world => world.Modes).SelectMany(mode => mode.Recipes).Select(recipe => recipe.OnDeposit).OfType<DefinitionId>()];
         foreach (DefinitionId id in GoodCatalog.All)
         {
             GoodDefinition good = GoodCatalog.GetDefinition(id)!;
@@ -89,7 +90,7 @@ public sealed class ShippedFactionAssetsTests
             if (GoodCatalog.GetDepositDefinition(id) is DepositDefinition deposit)
             {
                 Require(HasModel<DepositScene>(deposit.Scene), "a Deposit model", id);
-                Require(BuildingCatalog.Default.All.Any(building => building.StationGoodId == id), "a Resource Station", id);
+                Require(BuildingCatalog.Default.All.Any(building => building.StationGoodId == id) || builtOver.Contains(id), "a Resource Station, nor a building that works over it", id);
             }
         }
 
