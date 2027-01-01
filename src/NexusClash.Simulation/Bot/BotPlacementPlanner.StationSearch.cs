@@ -39,4 +39,7 @@ internal sealed partial class BotPlacementPlanner
 
         return w.Match.Stores != null && w.Match.Tick - _scouting.Since > ScoutSeconds * TickRate.TicksPerSecond;
     }
+
+    /// <summary>True when the search for a Deposit to build on ended long enough ago to begin again: what was hidden then may be in sight now.</summary>
+    private bool IsSiteScoutRested(BotWorld w) => w.Match.Stores != null && w.Match.Tick >= _siteScoutEnds + (StationSearchRestSeconds * TickRate.TicksPerSecond);
 }

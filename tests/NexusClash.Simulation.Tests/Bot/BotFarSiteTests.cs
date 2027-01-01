@@ -75,4 +75,20 @@ public sealed class BotFarSiteTests
         Assert.True(stage.RunUntil(() => stage.Match.Buildings.Any(building => building.Side == SideId.Cyan
             && (TestColonies.In(stage.Match, building.Id, StoreRole.OutTray)[paste] > 0 || TestColonies.In(stage.Match, building.Id, StoreRole.Depot)[paste] > 0)), 900f), "It makes no food.");
     }
+
+    /// <summary>
+    /// Scrap needs Wood there, or a vent, and no Wood grows on the Mineral Planet. A Bot that spends its opening Scrap on homes, or puts the Scrap Workshop where it stands still, never gets a fighter.
+    /// </summary>
+    [Fact]
+    public void ABotBuildsItsFactoryOnAVentWhereItCannotRunElsewhere()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(7).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
+            .WithFactions(new DefinitionId("snaggletooths"), TestFactions.Clankers).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+
+        Assert.True(stage.RunUntil(() => HasStanding("fight_pit") && match.Buildings.Any(building => building.Side == SideId.Cyan && match.ActiveRecipeOf(building)?.Id == new DefinitionId("scrap_workshop_on_vent")), 900f),
+            $"Its Fight Pit stands: {HasStanding("fight_pit")}.");
+
+        bool HasStanding(string id) => match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == new DefinitionId(id) && building.IsOperational);
+    }
 }

@@ -93,6 +93,7 @@ internal sealed partial class BotPlacementPlanner
 
         if (fogged != null && mayScout && !IsSiteScoutOver(w))
         {
+            _siteScoutEnds = IsSiteScoutRested(w) ? null : _siteScoutEnds;
             _siteScoutEnds ??= w.Match.Tick + (long)(w.Tuning.DepositScoutSeconds * TickRate.TicksPerSecond);
             _siteScoutTarget = fogged.Id;
             if (HasScoutNothingLeftToSee(w, fogged))
@@ -148,7 +149,7 @@ internal sealed partial class BotPlacementPlanner
         return false;
     }
 
-    private bool IsSiteScoutOver(BotWorld w) => w.Match.Tick >= _siteScoutEnds;
+    private bool IsSiteScoutOver(BotWorld w) => w.Match.Tick >= _siteScoutEnds && !IsSiteScoutRested(w);
 
     /// <summary>Lets the Worker that looks for a Deposit to build on go back to work.</summary>
     private void EndSiteScout()
