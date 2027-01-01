@@ -55,7 +55,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
     public void Watch(FieldDesk desk, BotCombatDirector combat)
     {
         _crew.Count(desk);
-        _force.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true });
+        desk.LetGoMissing(_force);
         if (_force.Exists(unit => combat.IsTaken(desk.Unit(unit)!)))
         {
             Release(desk, _force);

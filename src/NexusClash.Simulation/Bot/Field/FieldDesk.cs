@@ -207,6 +207,16 @@ internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, Bo
         _isCounted = false;
     }
 
+    /// <summary>Takes the dead off <paramref name="units"/>, and those that went inside, such as from a Storm. They are free for other work once they are out again.</summary>
+    public void LetGoMissing(List<EntityId> units)
+    {
+        foreach (EntityId unit in units.FindAll(unit => Unit(unit) is not { IsAlive: true }))
+        {
+            units.Remove(unit);
+            LetGo(unit);
+        }
+    }
+
     /// <summary>True for one of its own that is doing something at a Glade, an event or a people.</summary>
     public bool IsBusy(EntityId unit) => world.Match.IsAtGlade(unit) || world.Match.IsAtMapEvent(unit);
 
