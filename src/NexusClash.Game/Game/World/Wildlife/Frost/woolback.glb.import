@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ck24uvrh84ln"
-path="res://.godot/imported/woolback.glb-085e8c009fc9ac63a171aed338eecdf1.scn"
+uid="uid://mvnfejnhy78l"
+path="res://.godot/imported/woolback.glb-cc51b9fdb296d02481f249246af7cd12.scn"
 
 [deps]
 
-source_file="res://Game/World/Environments/LongFrost/woolback.glb"
-dest_files=["res://.godot/imported/woolback.glb-085e8c009fc9ac63a171aed338eecdf1.scn"]
+source_file="res://Game/World/Wildlife/Frost/woolback.glb"
+dest_files=["res://.godot/imported/woolback.glb-cc51b9fdb296d02481f249246af7cd12.scn"]
 
 [params]
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/woolback.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Wildlife/Frost/woolback.glb" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="hit"]
 radius = 0.6

@@ -101,5 +101,7 @@ internal static class ExpectedBotTuning
         FillStationHaulWeight = v.FillStationHaulWeight,
         WayCutters = v.WayCutters,
         DepositWayMaxSeconds = v.DepositWayMaxSeconds,
+        StationsBeforeFuel = v.StationsBeforeFuel,
+        FuelPerFire = v.FuelPerFire,
     };
 }

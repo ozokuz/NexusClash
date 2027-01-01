@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from model_fit import DEPOSIT_WIDTH, Model, building, hero, prop, unit
-from model_table_places import PLACES
+from model_table_places import PLACES, people
 
 __all__ = ("DEPOSIT_WIDTH", "MODELS", "Model", "building", "chosen", "hero", "prop", "unit")
 
@@ -789,10 +789,10 @@ MODELS: tuple[Model, ...] = (
             "floe",
             "hummock",
             "hole",
-            "woolback",
             "hearth",
         )
     ),
+    *people("frost", "World/Wildlife/Frost", "woolback", width=0.9, reach=0.45),
     # shared.blend: what every Faction shares, first of all the Clankers and Elarans.
     building("shared_wood_station", "Entities/Buildings/ResourceStation/wood_station", 3),
     building("shared_ore_station", "Entities/Buildings/ResourceStation/ore_station", 3),
