@@ -323,7 +323,8 @@ Alike = {
 "bar_plate": "panel",
 "build_bar": "panel",
 "unit_button": "button",
-"row_marked": "list_row_on"
+"row_marked": "list_row_on",
+"dropdown_disabled": "dropdown"
 }
 HoverLight = 0.1
 PressedShade = 0.18

@@ -228,11 +228,26 @@ CutLight = Color(0.8824, 0.8612, 0.8141, 1)
 Mark = ExtResource("arrow")
 MarkRoom = 30.0
 
+[sub_resource type="Resource" id="dropdown_disabled"]
+script = ExtResource("paint")
+Surface = "dropdown_disabled"
+Top = Color(0.8129, 0.7793, 0.7044, 1)
+Bottom = Color(0.771, 0.7371, 0.6619, 1)
+Light = Color(0.8597, 0.8345, 0.7783, 1)
+Shade = Color(0.4626, 0.4423, 0.3971, 1)
+Shadow = Color(0, 0, 0, 0.4)
+ShadowSize = 3
+ShadowDrop = 1.0
+Cut = Color(0.1868, 0.192, 0.204, 1)
+CutLight = Color(0.2668, 0.272, 0.284, 1)
+Mark = ExtResource("arrow")
+MarkRoom = 30.0
+
 [sub_resource type="Resource" id="dropdown_pressed"]
 script = ExtResource("paint")
 Surface = "dropdown_pressed"
-Top = Color(0.611, 0.5842, 0.5245, 1)
-Bottom = Color(0.6753, 0.6456, 0.5798, 1)
+Top = Color(0.7476, 0.7148, 0.6419, 1)
+Bottom = Color(0.7798, 0.7456, 0.6695, 1)
 Light = Color(0.3216, 0.3075, 0.2761, 1)
 Shade = Color(0.8824, 0.8612, 0.8141, 1)
 Cut = Color(0.3618, 0.3459, 0.3106, 1)
@@ -409,7 +424,7 @@ Icons = {
 "slider_handle_hover": ExtResource("slider_handle_hover"),
 "slider_handle_disabled": ExtResource("slider_handle_disabled")
 }
-Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("build_bar"), SubResource("popup"), SubResource("map_rim"), SubResource("header"), SubResource("bar_plate"), SubResource("notice"), SubResource("button"), SubResource("button_on"), SubResource("unit_button"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("tab_on"), SubResource("field"), SubResource("dropdown"), SubResource("dropdown_pressed"), SubResource("switch_off"), SubResource("switch_on"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("slot"), SubResource("slot_full"), SubResource("row_on"), SubResource("list_row_on"), SubResource("row_marked"), SubResource("key"), SubResource("bar_track"), SubResource("bar_health"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_handle")])
+Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("build_bar"), SubResource("popup"), SubResource("map_rim"), SubResource("header"), SubResource("bar_plate"), SubResource("notice"), SubResource("button"), SubResource("button_on"), SubResource("unit_button"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("tab_on"), SubResource("field"), SubResource("dropdown"), SubResource("dropdown_disabled"), SubResource("dropdown_pressed"), SubResource("switch_off"), SubResource("switch_on"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("slot"), SubResource("slot_full"), SubResource("row_on"), SubResource("list_row_on"), SubResource("row_marked"), SubResource("key"), SubResource("bar_track"), SubResource("bar_health"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_handle")])
 Base = ExtResource("shared")
 HoverLight = 0.1
 PressedShade = 0.18
