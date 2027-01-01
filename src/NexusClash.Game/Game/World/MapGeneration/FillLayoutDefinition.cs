@@ -38,6 +38,8 @@ public sealed partial class FillLayoutDefinition : Resource
     [Export] public int TriesPerDraw { get; set; }
     [Export] public int MostMaps { get; set; }
     [Export] public bool MindsLedges { get; set; }
+    [Export] public float LongestStraightSide { get; set; }
+    [Export] public float BayDepth { get; set; }
 
     public FillLayoutRules ToRecord() => new()
     {
@@ -72,5 +74,7 @@ public sealed partial class FillLayoutDefinition : Resource
         TriesPerDraw = TriesPerDraw,
         MostMaps = MostMaps,
         MindsLedges = MindsLedges,
+        LongestStraightSide = LongestStraightSide,
+        BayDepth = BayDepth,
     };
 }

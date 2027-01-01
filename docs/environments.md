@@ -225,6 +225,8 @@ First comes the Map as it would be without a fill, then the fill on top. `FillPl
 
 Give a new layout **MindsLedges**: then one free cell between a cliff and a piece counts as shut where these ways are compared, as it is on the navmesh. The Forest World and the Mineral Planet leave it off, as their Maps would move.
 
+**LongestStraightSide** of a layout gives a fill that is one mass an uneven outline: wherever a side runs along one line for longer than so many metres, a bay of up to **BayDepth** metres is bitten into it, or the mass bulges where the ground before it needs not stay open (`FillPlot.Outline.cs`). With 8 and 5 a side looks natural near by and from high up. Shorter sides make a comb of small teeth, which from high up is as straight as before. Over a sample of Maps about 5 % less is covered, and up to a third less where a Map has little room. At 0, as in every world so far, nothing moves.
+
 The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), for every fill that has no **Layout** of its own. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
 
 ### Groups among a fill
