@@ -21,12 +21,37 @@ public sealed class BotWreckTests
     [InlineData(14f, true, false)]
     public void ABotGoesForAWreckWhenThatPays(float meters, bool isGuarded, bool goes)
     {
+        StagedMatch stage = Stage(meters, isGuarded, TestMatches.Hq, TestMatches.Worker, TestWrecks.Wreck);
+
+        Assert.Equal(goes, Goes(stage));
+        if (goes)
+        {
+            Assert.True(stage.RunUntil(() => stage.Match.Deposits.Single(deposit => deposit.Fill?.Id == TestWrecks.Wreck.Id).IsDepleted, 120f), "Its Workers never finished.");
+        }
+    }
+
+    /// <summary>No fighter of the Gorrakai costs Metal, but their Heroes do.</summary>
+    [Fact]
+    public void ItAlsoGoesForWhatOnlyItsHeroCosts() =>
+        Assert.True(Goes(Stage(14f, isGuarded: false, ShippedGorrakai.Hq, ShippedGorrakai.Worker, TestWrecks.Wreck with { Good = ShippedGoods.Metal }, ShippedGorrakai.Id)));
+
+    private static bool Goes(StagedMatch stage) =>
+        stage.RunUntil(() => stage.Match.Units.Any(unit => stage.Match.ClearErrandOf(unit.Id) is { WithCare: true }), 20f);
+
+    private static StagedMatch Stage(float meters, bool isGuarded, DefinitionId hq, DefinitionId worker, FillRecord wreck, DefinitionId? faction = null)
+    {
         Vector3 place = _home + new Vector3(meters, 0f, 0f);
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(7).OnFlatGround(130, 30)
-            .WithChangedDefinitions(whole => whole.With(environments: [.. whole.Environments.Select(world => world with { Fills = [.. world.Fills, TestWrecks.Wreck], ComingDeposits = TestWrecks.Rules, Modes = [], Storm = null })]))
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(7).OnFlatGround(130, 30);
+        if (faction is DefinitionId own)
+        {
+            builder = builder.WithDefinitions(ShippedDefinitions.For(own, TestFactions.Clankers)).WithFactions(own, TestFactions.Clankers);
+        }
+
+        return builder
+            .WithChangedDefinitions(whole => whole.With(environments: [.. whole.Environments.Select(world => world with { Fills = [.. world.Fills, wreck], ComingDeposits = TestWrecks.Rules, Modes = [], Storm = null })]))
             .WithStep(match =>
             {
-                match.AddBuilding(SideId.Cyan, TestMatches.Hq, _home);
+                match.AddBuilding(SideId.Cyan, hq, _home);
                 match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(56f, 0f, 0f));
                 match.StageComing(0, place, 0.5f);
                 if (isGuarded)
@@ -34,15 +59,6 @@ public sealed class BotWreckTests
                     match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, place + new Vector3(0f, 0f, 6f));
                 }
             })
-            .WithUnits(SideId.Cyan, TestMatches.Worker, 6).WithoutFogOfWar().WithBot(SideId.Cyan);
-        StagedMatch stage = builder.Build();
-
-        bool went = stage.RunUntil(() => stage.Match.Units.Any(unit => stage.Match.ClearErrandOf(unit.Id) is { WithCare: true }), 20f);
-
-        Assert.Equal(goes, went);
-        if (goes)
-        {
-            Assert.True(stage.RunUntil(() => stage.Match.Deposits.Single(deposit => deposit.Fill?.Id == TestWrecks.Wreck.Id).IsDepleted, 120f), "Its Workers never finished.");
-        }
+            .WithUnits(SideId.Cyan, worker, 6).WithoutFogOfWar().WithBot(SideId.Cyan).Build();
     }
 }
