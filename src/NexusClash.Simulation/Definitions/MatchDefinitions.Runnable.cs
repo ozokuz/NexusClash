@@ -13,16 +13,17 @@ public sealed partial class MatchDefinitions
     /// is what the <paramref name="played"/> Factions make. A Trader may bring other Goods, but nobody can plan on that.
     /// In any other mode it counts what every Faction of the catalogue can make, not only those in the match: a Side buys what it can't make
     /// itself, such as the Mana for a Nexus Core. A Good that no Faction can make there isn't for sale either.
+    /// What is paid in place of another Good by <paramref name="swaps"/> is what Sides start with and what buildings cost.
     /// </summary>
-    private HashSet<DefinitionId> RunnableRecipes(MatchModeRecord mode, HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods)
+    private HashSet<DefinitionId> RunnableRecipes(MatchModeRecord mode, HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, ValueList<CostSwap> swaps)
     {
         bool hasMarket = mode.Economy != null;
         HashSet<DefinitionId> goods = [.. mapGoods, .. Goods.Where(good => hasMarket && good.IsOnMarket).Select(good => good.Id)];
-        AddGoods(goods, mode.OpeningGoods);
+        AddGoods(goods, CostSwap.In(mode.OpeningGoods, swaps));
         HashSet<DefinitionId> placeable = [.. mode.Buildings, .. BuildingsOfGlades(mode.Glades), .. (mode.Events?.Stories ?? []).SelectMany(story => story.Buildings)];
         foreach (FactionRecord faction in Factions.Where(faction => !hasMarket || played.Contains(faction.Id)))
         {
-            AddGoods(goods, faction.OpeningGoods);
+            AddGoods(goods, CostSwap.In(faction.OpeningGoods, swaps));
             AddGood(goods, faction.Wreckage?.Good);
             AddGood(goods, faction.Oaths?.Good);
             AddGood(goods, faction.UnusedGoodsBecome);
@@ -36,7 +37,7 @@ public sealed partial class MatchDefinitions
         do
         {
             before = goods.Count + runnable.Count;
-            foreach (BuildingRecord building in buildings.Where(building => HasAll(goods, building.Cost)))
+            foreach (BuildingRecord building in buildings.Where(building => HasAll(goods, CostSwap.In(building.Cost, swaps))))
             {
                 AddGood(goods, building.GathersAroundDeposits ? building.StationGood : null);
                 AddGood(goods, mode.Weather != null ? building.KnowHow?.Crop?.Good : null);

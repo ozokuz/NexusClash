@@ -79,7 +79,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>These definitions, of the whole catalogue, with the recipes of <paramref name="world"/> in place of those of the same id.</summary>
-    private MatchDefinitions WithRecipesOf(EnvironmentRecord? world)
+    internal MatchDefinitions WithRecipesOf(EnvironmentRecord? world)
     {
         if (world == null || world.Recipes.Count == 0)
         {
@@ -100,7 +100,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>These definitions with the prices <paramref name="world"/> has for Goods nobody trades elsewhere, each with a Shelf as full as a dear Good's.</summary>
-    private MatchDefinitions WithPricesOf(EnvironmentRecord? world)
+    internal MatchDefinitions WithPricesOf(EnvironmentRecord? world)
     {
         const int usualShelf = 40;
         return world == null || world.Prices.Count == 0 ? this : new MatchDefinitions(

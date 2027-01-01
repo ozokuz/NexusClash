@@ -67,7 +67,7 @@ public sealed partial class Match
 
     private CameDeposit? CameOf(EntityId deposit) => _came.Count == 0 ? null : _came.Find(came => came.Deposit == deposit);
 
-    private bool MayTakeFrom(SideId side, DepositState deposit) => TakerOf(deposit) is not SideId owner || OwnerOf(owner) == OwnerOf(side) || AreAllies(owner, side);
+    private bool MayTakeFrom(SideId side, DepositState deposit) => TakerOf(deposit) is not SideId owner || IsOutOfPlay(owner) || OwnerOf(owner) == OwnerOf(side) || AreAllies(owner, side);
 
     /// <summary>Has a Deposit of kind <paramref name="kind"/> come down at <paramref name="place"/> in <paramref name="seconds"/>: how a test or a screenshot stages one.</summary>
     public ComingDeposit StageComing(int kind, Vector3 place, float seconds, SideId? owner = null)
@@ -85,17 +85,15 @@ public sealed partial class Match
         }
 
         _came.RemoveAll(came => GetDeposit(came.Deposit).IsDepleted);
+
+        // Those of a Storm that somebody ended before its time never come.
+        _coming.RemoveAll(coming => coming.Storm > 0 && coming.Storm < _weather!.Number);
         PlanWithStorm(rules);
         PlanAtTimes(rules);
         for (int i = 0; i < _coming.Count; i++)
         {
             ComingDeposit coming = _coming[i];
-            if (coming.Storm > 0 && coming.Storm < _weather!.Number)
-            {
-                // Somebody ended its Storm before its time.
-                _coming.RemoveAt(i--);
-            }
-            else if (IsDue(coming, 0))
+            if (IsDue(coming, 0))
             {
                 _coming.RemoveAt(i--);
                 Land(rules, coming);

@@ -45,6 +45,17 @@ internal static class LotWorth
         return cost / SimMath.Max(1, land.ClaimsPerCharter) * (own.ClaimsInUse < own.Claims ? desk.Rules.SpareClaimPerMille / 1000d : 1d);
     }
 
+    /// <summary>What a Deposit of <paramref name="fill"/> is worth that comes for whoever buys it: what its Goods sell for, less the work to take it apart. What is inside nobody knows.</summary>
+    public static double OfComing(IDesk desk, DefinitionId fill)
+    {
+        if (desk.Definitions.EnvironmentOrDefault(desk.World).PlayedIn(desk.Mode.Id).FindFill(fill) is not FillRecord piece || desk.IndexOf(piece.Good) is not (>= 0 and int good))
+        {
+            return 0d;
+        }
+
+        return SimMath.Max(0d, desk.SaleOf(good, piece.At(piece.UsualDensity).Amount) - (piece.SecondsToRemove / 60d * desk.HandWorth));
+    }
+
     /// <summary>What <paramref name="patent"/> brings or saves it a minute.</summary>
     public static double PerMinute(IDesk desk, CardRecord patent)
     {

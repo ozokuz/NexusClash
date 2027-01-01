@@ -42,7 +42,7 @@ public sealed partial class MatchDefinitions
     {
         bool someoneBreathes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Air) != null);
         bool someoneFreezes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Warmth) != null);
-        Reach reach = new(this, mapGoods, RunnableRecipes(chosen with { Glades = GladesIn(chosen.Glades, world, played) }, played, mapGoods));
+        Reach reach = new(this, mapGoods, RunnableRecipes(chosen with { Glades = GladesIn(chosen.Glades, world, played) }, played, mapGoods, world?.CostSwaps ?? []));
         foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");

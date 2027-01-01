@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -23,11 +24,12 @@ public sealed partial class Match
 
     /// <summary>How often others are tried where the ways of one kind would differ too much. Then it stays away from everybody.</summary>
     private const int ComingTries = 6;
+    private const int PromisedTries = 5;
 
-    /// <summary>The longest of the ways of the Sides to one kind of a Storm is at most so many times the shortest.</summary>
+    /// <summary>The longest of the ways of the Sides to one kind of a Storm is at most so many times the shortest. What every Storm brings for sure comes even where that can't be.</summary>
     private const float MostUnevenComing = 1.4f;
 
-    /// <summary>So much free ground lies round a ring, in metres.</summary>
+    /// <summary>So much free ground lies round a ring, in metres. Only what fills the Map may be nearer: whoever can walk to the ring gets to what stands there.</summary>
     private const float FreeRoundRing = 1f;
 
     private Vector3 SnapRing(FillRecord fill, Vector3 place) => BuildGrid.SnapFootprint(place, fill.Footprint);
@@ -51,22 +53,33 @@ public sealed partial class Match
             return chosen;
         }
 
-        foreach (int kind in KindsForEachSide(rules, SimMath.Max(1, (int)SimMath.Round((float)rules.PerStorm / homes.Count)), random))
+        // What every Storm brings comes first, and isn't given up as soon.
+        List<int> kinds = KindsForEachSide(rules, SimMath.Max(1, (int)SimMath.Round((float)rules.PerStorm / homes.Count)), random);
+        int promised = rules.Kinds.Sum(each => each.ForEachSide);
+        for (int next = 0; next < kinds.Count; next++)
         {
-            for (int attempt = 0; attempt < ComingTries; attempt++)
+            int kind = kinds[next];
+            bool isPromised = next < promised;
+            (List<Vector3>? places, float uneven) = (null, float.PositiveInfinity);
+            for (int attempt = 0; attempt < (isPromised ? ComingTries * PromisedTries : ComingTries) && uneven > MostUnevenComing; attempt++)
             {
                 float way = rules.NearHq + ((rules.FarFromHq - rules.NearHq) * (float)random.NextDouble());
-                if (TryShareOut(rules, kind, way, homes, chosen, random) is List<Vector3> places)
+                if (TryShareOut(rules, kind, way, homes, chosen, random) is ({ } found, var ratio) && ratio < uneven)
                 {
-                    // Nobody always has the first of a kind.
-                    for (int i = 0; i < homes.Count; i++)
-                    {
-                        int turn = (i + storm) % homes.Count;
-                        chosen.Add((kind, homes[turn].Side, places[turn]));
-                    }
-
-                    break;
+                    (places, uneven) = (found, ratio);
                 }
+            }
+
+            if (places == null || (uneven > MostUnevenComing && !isPromised))
+            {
+                continue;
+            }
+
+            // Nobody always has the first of a kind.
+            for (int i = 0; i < homes.Count; i++)
+            {
+                int turn = (i + storm) % homes.Count;
+                chosen.Add((kind, homes[turn].Side, places[turn]));
             }
         }
 
@@ -106,8 +119,8 @@ public sealed partial class Match
         return kind;
     }
 
-    /// <summary>A place for one of <paramref name="kind"/> near each of <paramref name="homes"/>, each about <paramref name="way"/> metres to walk from it; null when some have none, or one that is much further.</summary>
-    private List<Vector3>? TryShareOut(ComingDepositsRecord rules, int kind, float way, List<(SideId Side, Vector3 Hq)> homes, List<(int Kind, SideId Side, Vector3 Place)> chosen, MatchRandom random)
+    /// <summary>A place for one of <paramref name="kind"/> near each of <paramref name="homes"/>, each about <paramref name="way"/> metres to walk from it, and how many times the longest of these ways is the shortest; null when somebody has none.</summary>
+    private (List<Vector3> Places, float Uneven)? TryShareOut(ComingDepositsRecord rules, int kind, float way, List<(SideId Side, Vector3 Hq)> homes, List<(int Kind, SideId Side, Vector3 Place)> chosen, MatchRandom random)
     {
         List<Vector3> places = [];
         List<float> ways = [];
@@ -148,7 +161,7 @@ public sealed partial class Match
             ways.Add(length);
         }
 
-        return Most(ways) <= Least(ways) * MostUnevenComing ? places : null;
+        return (places, Most(ways) / SimMath.Max(1f, Least(ways)));
     }
 
     /// <summary><paramref name="count"/> places to which every Side has about as far, with what comes there. Fewer where there are no more.</summary>
@@ -171,7 +184,7 @@ public sealed partial class Match
         }
 
         List<(int Kind, Vector3 Place)> chosen = [];
-        if (weights == 0 || hqs.Count == 0)
+        if (weights == 0 || hqs.Count == 0 || Map == null)
         {
             return chosen;
         }
@@ -205,7 +218,8 @@ public sealed partial class Match
 
         foreach (DepositState deposit in _deposits.Touching(place, half, half))
         {
-            if (!deposit.IsDepleted && PlacementPreview.FootprintsOverlap(place, half, half, deposit.Position, deposit.Footprint))
+            float room = deposit.IsInMapFill ? size.X * 0.5f : half;
+            if (!deposit.IsDepleted && PlacementPreview.FootprintsOverlap(place, room, room, deposit.Position, deposit.Footprint))
             {
                 return false;
             }

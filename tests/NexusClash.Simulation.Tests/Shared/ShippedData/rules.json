@@ -11630,7 +11630,7 @@
               "GatherSpeed": 0.35,
               "Yield": 45
             },
-            { "Good": "wood", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 4 },
+            { "Good": "wood", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             { "Good": "salt", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "DefaultClusters": 6 },
             {
@@ -11753,6 +11753,7 @@
             "Impact": { "UnitHarm": 100, "BuildingHarm": 100, "StepOffSeconds": 5 }
           },
           "Prices": { "water": 8 },
+          "CostSwaps": [{ "Good": "ore", "By": "metal" }],
           "Recipes": [
             {
               "Id": "smelter_scrap_gas_economy",
