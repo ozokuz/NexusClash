@@ -572,6 +572,13 @@ The first time a player takes a Claim, sells something, needs or raises a Charte
 
 A colony that lives from its roads. There is no Stockpile: every Good lies in one building or in somebody's hands, and it moves only when somebody carries it ([ADR 0024](adr/0024-goods-are-reserved-at-both-ends.md)). The match is won by destroying the enemy HQs. The ideas pages explain the rules at length: [Long Combined](ideas/modes/long-combined.md) and [Production chains](ideas/modes/production-chains.md). Other ways to win and Bots that run a colony aren't built. The Bots of Short Combat play it for now. They also shelter from Storms, gather food, pay Bills and answer offers, but don't get past Settlement.
 
+What those Bots do differently here, on every world:
+
+- **Supply:** a Bot looks up how to get what it lacks, from what lies on the Map through every Station and factory in between, and builds the way with the fewest buildings. That goes for its food where nothing to eat grows, its Shelter, its Construction sites and what its factories use. It keeps a stock of each Good and then stops gathering it.
+- **Places:** what haulers have to reach stands within the circle of its HQ, and homes and Shelters stand outside it. One Worker carries to a factory that has to stand further off. A Bot of a Faction that carries on roads only joins its buildings into one net of roads.
+- **Attacks:** a wave waits until it can bring an HQ down in one go or until all are ready that can be, at most three minutes, and doesn't leave when a Storm would catch it on the way. It goes straight for the fighters and defence buildings near it, and then for the HQ. When no fighter has come for three minutes, the Reserve goes too. A wave turns back before a force that is at least as strong, and for five minutes the Bot sends none that is no stronger than that force.
+- **Batteries:** a Combat unit goes with a wave only when its battery lasts for the way there and back, and charges before that. One with charge to spare wakes another that is flat.
+
 The mode's numbers are in `Game/Match/Modes/long_combined.tres` and are still being tuned.
 
 - **Pace:** Units and weapons are slower and Units tougher than in the short modes, so that an attack can be answered.
