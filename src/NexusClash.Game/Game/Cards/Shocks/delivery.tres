@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/delivery.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/BringDepositsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.9, 0.84, 0.74, 1)
+SunShare = 0.7
+AmbientShare = 0.9
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="delivery_mild_wrecks_effect"]
+script = ExtResource("5")
+Count = 2
+SoldSeconds = 30
+
+[sub_resource type="Resource" id="delivery_mild_wrecks_card"]
+script = ExtResource("3")
+Id = "delivery_mild_wrecks"
+DisplayName = "Delivery"
+Description = "{Effects.0.Count} wrecks come down. The rings show where and what, and each goes to whoever bids most for it before."
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("delivery_mild_wrecks_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="delivery_mild_wrecks"]
+script = ExtResource("2")
+Card = SubResource("delivery_mild_wrecks_card")
+
+[sub_resource type="Resource" id="delivery_mild_metal_effect"]
+script = ExtResource("6")
+PerMille = 850
+
+[sub_resource type="Resource" id="delivery_mild_metal_card"]
+script = ExtResource("3")
+Id = "delivery_mild_metal"
+DisplayName = "Delivery"
+Description = "Metal costs {Effects.0.PerMille:change} less."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("delivery_mild_metal_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="delivery_mild_metal"]
+script = ExtResource("2")
+Card = SubResource("delivery_mild_metal_card")
+Goods = PackedStringArray("metal")
+
+[sub_resource type="Resource" id="delivery_mild_rations_effect"]
+script = ExtResource("6")
+PerMille = 1200
+
+[sub_resource type="Resource" id="delivery_mild_rations_card"]
+script = ExtResource("3")
+Id = "delivery_mild_rations"
+DisplayName = "Delivery"
+Description = "Rations cost {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("delivery_mild_rations_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="delivery_mild_rations"]
+script = ExtResource("2")
+Card = SubResource("delivery_mild_rations_card")
+Goods = PackedStringArray("rations")
+
+[sub_resource type="Resource" id="delivery_hard_wrecks_effect"]
+script = ExtResource("5")
+Count = 3
+SoldSeconds = 30
+
+[sub_resource type="Resource" id="delivery_hard_wrecks_card"]
+script = ExtResource("3")
+Id = "delivery_hard_wrecks"
+DisplayName = "Delivery"
+Description = "{Effects.0.Count} wrecks come down. The rings show where and what, and each goes to whoever bids most for it before."
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("delivery_hard_wrecks_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="delivery_hard_wrecks"]
+script = ExtResource("2")
+Card = SubResource("delivery_hard_wrecks_card")
+
+[sub_resource type="Resource" id="delivery_hard_metal_effect"]
+script = ExtResource("6")
+PerMille = 700
+
+[sub_resource type="Resource" id="delivery_hard_metal_card"]
+script = ExtResource("3")
+Id = "delivery_hard_metal"
+DisplayName = "Delivery"
+Description = "Metal costs {Effects.0.PerMille:change} less."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("delivery_hard_metal_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="delivery_hard_metal"]
+script = ExtResource("2")
+Card = SubResource("delivery_hard_metal_card")
+Goods = PackedStringArray("metal")
+
+[sub_resource type="Resource" id="delivery_hard_rations_effect"]
+script = ExtResource("6")
+PerMille = 1450
+
+[sub_resource type="Resource" id="delivery_hard_rations_card"]
+script = ExtResource("3")
+Id = "delivery_hard_rations"
+DisplayName = "Delivery"
+Description = "Rations cost {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("delivery_hard_rations_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="delivery_hard_rations"]
+script = ExtResource("2")
+Card = SubResource("delivery_hard_rations_card")
+Goods = PackedStringArray("rations")
+
+[resource]
+script = ExtResource("1")
+Id = "delivery"
+DisplayName = "Delivery"
+Description = "Wrecks fall out of the sky, each to whoever bids most for it. Metal gets cheap, and Rations dear."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("delivery_mild_wrecks"), SubResource("delivery_mild_metal"), SubResource("delivery_mild_rations")]
+Hard = [SubResource("delivery_hard_wrecks"), SubResource("delivery_hard_metal"), SubResource("delivery_hard_rations")]

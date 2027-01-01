@@ -1,0 +1,90 @@
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Wrecks;
+
+/// <summary>What happens to whatever is in a ring when its Deposit comes down.</summary>
+public sealed class LandingTests
+{
+    private static readonly Vector3 _spot = new(6f, 0f, 0f);
+
+    /// <summary>They were warned: who stands there leaves by itself, and who was told to go there after that is under it.</summary>
+    [Fact]
+    public void WhoStandsInTheRingStepsOutAndWhoStaysOutIsUnharmed()
+    {
+        Match match = TestWrecks.Begin();
+        EntityId idle = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _spot);
+        EntityId beside = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _spot + new Vector3(0f, 0f, 3f));
+        match.StageComing(0, _spot, 5f);
+
+        DepositCame came = TestWrecks.RunToLanding(match);
+
+        Assert.False(came.Deposit.IsNone);
+        Assert.All([idle, beside], id => Assert.True(match.GetUnit(id) is { IsAlive: true } unit && unit.Hp == unit.MaxHp));
+        Assert.Null(match.FindGoodsError());
+    }
+
+    [Fact]
+    public void ABuildingUnderItIsFlattenedButItsCrewGetsOut()
+    {
+        Match match = TestWrecks.Begin();
+        EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, _spot);
+        EntityId[] crew = TestColonies.Crew(match, sawmill);
+        match.StageComing(0, _spot, 2f);
+
+        DepositCame came = TestWrecks.RunToLanding(match);
+
+        Assert.False(match.TryGetBuilding(sawmill, out BuildingState? standing) && standing.IsAlive);
+        Assert.False(came.Deposit.IsNone);
+        Assert.All(crew, id => Assert.True(match.TryGetUnit(id, out UnitState? unit) && unit.IsAlive));
+        Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>What a blow doesn't flatten breaks it: only what tearing it would give lies there then.</summary>
+    [Fact]
+    public void ItBreaksUpOnWhatStillStands()
+    {
+        Match match = TestWrecks.Begin(TestWrecks.Rules with { Impact = new ImpactRecord(100, 40, 3) });
+        EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, _spot);
+        int before = match.GetBuilding(depot).Hp;
+        match.StageComing(0, _spot, 2f);
+
+        DepositCame came = TestWrecks.RunToLanding(match);
+
+        Assert.True(came.Deposit.IsNone);
+        Assert.InRange(match.GetBuilding(depot).Hp, 1, before - 1);
+        Assert.Equal(TestWrecks.Held / 2, TestWildlife.OnGround(match, ShippedGoods.Crystal));
+        Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>None is ever announced there. A test can, and even then no HQ is harmed.</summary>
+    [Fact]
+    public void OverAnHqItBurnsUp()
+    {
+        Match match = TestWrecks.Begin();
+        BuildingState hq = match.GetBuilding(TestColonies.HqOf(match));
+        int before = hq.Hp;
+        match.StageComing(0, hq.Position, 1f);
+
+        Assert.True(TestWrecks.RunToLanding(match).Deposit.IsNone);
+        Assert.Equal(before, hq.Hp);
+        Assert.Equal(0, TestWildlife.OnGround(match, ShippedGoods.Crystal));
+    }
+
+    [Fact]
+    public void NobodyBuildsInARingTheyKnowOf()
+    {
+        Match match = TestWrecks.Begin();
+        Assert.True(TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, _spot + new Vector3(0f, 0f, 9f)).Succeeded);
+        match.StageComing(0, _spot, 30f);
+
+        Assert.Equal(OrderRejection.RingThere, TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, _spot + new Vector3(1f, 0f, 0f)).Rejection);
+    }
+}

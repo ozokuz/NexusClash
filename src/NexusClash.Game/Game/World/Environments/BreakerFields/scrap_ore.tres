@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_layout.tres" id="layout"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_mass.tres" id="mass"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("amount")
+SharePercent = 36
+Amount = 6
+
+[sub_resource type="Resource" id="medium"]
+script = ExtResource("amount")
+SharePercent = 43
+Amount = 6
+
+[sub_resource type="Resource" id="dense"]
+script = ExtResource("amount")
+SharePercent = 50
+Amount = 6
+
+[resource]
+script = ExtResource("1")
+Id = "scrap_ore"
+DisplayName = "Scrap heaps"
+PieceName = "heap of scrap"
+FootprintCells = 3
+IsMass = true
+MassLook = ExtResource("mass")
+Layout = ExtResource("layout")
+Good = "ore"
+Light = SubResource("light")
+Medium = SubResource("medium")
+Dense = SubResource("dense")
+UsualDensity = 1
+SecondsToRemove = 30.0
+BlocksSight = true
+SightDepth = 4.0

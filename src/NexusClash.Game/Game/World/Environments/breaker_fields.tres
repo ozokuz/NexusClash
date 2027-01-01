@@ -1,0 +1,735 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
+[ext_resource type="Script" path="res://Game/World/Environments/ComingDepositsDefinition.cs" id="coming"]
+[ext_resource type="Script" path="res://Game/World/Environments/ComingKindDefinition.cs" id="kind"]
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/TakesGoodsDefinition.cs" id="takes_goods"]
+[ext_resource type="Resource" path="res://Game/World/Environments/breaker_fields_look.tres" id="look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/delivery.tres" id="delivery"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="wind"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_ore.tres" id="scrap_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_heaps.tres" id="scrap_heaps"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/wreck_hull.tres" id="wreck_hull"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/wreck_machine.tres" id="wreck_machine"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/wreck_hold.tres" id="wreck_hold"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/wreck_tank.tres" id="wreck_tank"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/hull_deposit.tscn" id="hull"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/machine_deposit.tscn" id="machine"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/cargo_deposit.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/tank_deposit.tscn" id="tank"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/instrument_deposit.tscn" id="instrument"]
+
+[sub_resource type="Resource" id="raw_wood"]
+script = ExtResource("raw")
+Good = "wood"
+DefaultClusters = 12
+DepositsPerClusterMin = 3
+DepositsPerClusterMax = 6
+ClusterRadius = 6.6
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+DepositScene = ExtResource("cargo")
+
+[sub_resource type="Resource" id="raw_ore"]
+script = ExtResource("raw")
+Good = "ore"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 2
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_crystal"]
+script = ExtResource("raw")
+Good = "crystal"
+DefaultClusters = 6
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
+DepositScene = ExtResource("instrument")
+
+[sub_resource type="Resource" id="raw_gas"]
+script = ExtResource("raw")
+Good = "gas"
+DefaultClusters = 4
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 1
+ClusterRadius = 2.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 8
+GatherSpeed = 0.0
+SiteCells = 4
+DepositScene = ExtResource("tank")
+
+[sub_resource type="Resource" id="hulls"]
+script = ExtResource("raw")
+Good = "metal"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 2
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 20
+GatherSpeed = 0.6
+Yield = 90
+DepositScene = ExtResource("hull")
+
+[sub_resource type="Resource" id="machines"]
+script = ExtResource("raw")
+Good = "parts"
+DefaultClusters = 4
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 2
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 12
+GatherSpeed = 0.35
+Yield = 45
+DepositScene = ExtResource("machine")
+
+[sub_resource type="Resource" id="few_wood"]
+script = ExtResource("raw")
+Good = "wood"
+DefaultClusters = 4
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 16
+DepositScene = ExtResource("cargo")
+
+[sub_resource type="Resource" id="cargo_wrecks"]
+script = ExtResource("raw")
+Good = "wood"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 20
+DepositScene = ExtResource("cargo")
+
+[sub_resource type="Resource" id="many_stone"]
+script = ExtResource("raw")
+Good = "stone"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 2
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 20
+
+[sub_resource type="Resource" id="many_salt"]
+script = ExtResource("raw")
+Good = "salt"
+DefaultClusters = 6
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 2
+ClusterRadius = 5.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 16
+
+[sub_resource type="Resource" id="few_crystal"]
+script = ExtResource("raw")
+Good = "crystal"
+DefaultClusters = 4
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 2
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
+DepositScene = ExtResource("instrument")
+
+[sub_resource type="Resource" id="tanks"]
+script = ExtResource("raw")
+Good = "gas"
+DefaultClusters = 8
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 1
+ClusterRadius = 2.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 12
+SiteCells = 4
+DepositScene = ExtResource("tank")
+
+[sub_resource type="Resource" id="foul_pools"]
+script = ExtResource("raw")
+Good = "foul_water"
+DefaultClusters = 6
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 1
+ClusterRadius = 2.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 12
+GatherSpeed = 0.0
+SiteCells = 4
+
+[sub_resource type="Resource" id="smelter_scrap_gas_economy"]
+script = ExtResource("recipe")
+Id = "smelter_scrap_gas_economy"
+Factory = "smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"scrap": 3, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="smelter_scrap_gas"]
+script = ExtResource("recipe")
+Id = "smelter_scrap_gas"
+Factory = "smelter"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="smelter_scrap_vent"]
+script = ExtResource("recipe")
+Id = "smelter_scrap_vent"
+Factory = "smelter"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="metal_factory_scrap_gas_economy"]
+script = ExtResource("recipe")
+Id = "metal_factory_scrap_gas_economy"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"scrap": 3, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="metal_factory_scrap_gas"]
+script = ExtResource("recipe")
+Id = "metal_factory_scrap_gas"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="metal_factory_scrap_vent"]
+script = ExtResource("recipe")
+Id = "metal_factory_scrap_vent"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="forge_scrap_gas_economy"]
+script = ExtResource("recipe")
+Id = "forge_scrap_gas_economy"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"scrap": 3, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="forge_scrap_gas"]
+script = ExtResource("recipe")
+Id = "forge_scrap_gas"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="forge_scrap_vent"]
+script = ExtResource("recipe")
+Id = "forge_scrap_vent"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="melting_pit_scrap_gas_economy"]
+script = ExtResource("recipe")
+Id = "melting_pit_scrap_gas_economy"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"scrap": 3, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="melting_pit_scrap_gas"]
+script = ExtResource("recipe")
+Id = "melting_pit_scrap_gas"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="melting_pit_scrap_vent"]
+script = ExtResource("recipe")
+Id = "melting_pit_scrap_vent"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="smithy_scrap_gas_economy"]
+script = ExtResource("recipe")
+Id = "smithy_scrap_gas_economy"
+Factory = "smithy"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"scrap": 3, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="smithy_scrap_gas"]
+script = ExtResource("recipe")
+Id = "smithy_scrap_gas"
+Factory = "smithy"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="smithy_scrap_vent"]
+script = ExtResource("recipe")
+Id = "smithy_scrap_vent"
+Factory = "smithy"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="wax_smelter_scrap_gas_economy"]
+script = ExtResource("recipe")
+Id = "wax_smelter_scrap_gas_economy"
+Factory = "wax_smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"scrap": 3, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="wax_smelter_scrap_gas"]
+script = ExtResource("recipe")
+Id = "wax_smelter_scrap_gas"
+Factory = "wax_smelter"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="wax_smelter_scrap_vent"]
+script = ExtResource("recipe")
+Id = "wax_smelter_scrap_vent"
+Factory = "wax_smelter"
+OutputGood = "metal"
+OutputAmount = 1
+ByProducts = Dictionary[String, int]({"slag": 2})
+Inputs = Dictionary[String, int]({"scrap": 4})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="scrap_workshop_metal_economy"]
+script = ExtResource("recipe")
+Id = "scrap_workshop_metal_economy"
+Factory = "scrap_workshop"
+OutputGood = "scrap"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"metal": 1, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="scrap_workshop_metal"]
+script = ExtResource("recipe")
+Id = "scrap_workshop_metal"
+Factory = "scrap_workshop"
+OutputGood = "scrap"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"metal": 1, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="purifier_economy"]
+script = ExtResource("recipe")
+Id = "purifier_economy"
+Factory = "purifier"
+OutputGood = "water"
+OutputAmount = 4
+CycleSeconds = 6.0
+OnDeposit = "foul_water"
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="purifier"]
+script = ExtResource("recipe")
+Id = "purifier"
+Factory = "purifier"
+OutputGood = "water"
+OutputAmount = 4
+CycleSeconds = 6.0
+OnDeposit = "foul_water"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="paste_vats_economy"]
+script = ExtResource("recipe")
+Id = "paste_vats_economy"
+Factory = "paste_vats"
+OutputGood = "paste"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"salt": 1, "water": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_wood_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_wood_economy"
+Factory = "hothouse"
+OutputGood = "wood"
+OutputAmount = 8
+Inputs = Dictionary[String, int]({"water": 4})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_fibre_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_fibre_economy"
+Factory = "hothouse"
+OutputGood = "fibre"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_herbs_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_herbs_economy"
+Factory = "hothouse"
+OutputGood = "herbs"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="fizz_works_economy"]
+script = ExtResource("recipe")
+Id = "fizz_works_economy"
+Factory = "fizz_works"
+OutputGood = "fizz"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"water": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="short_hull"]
+script = ExtResource("kind")
+Fill = "wreck_hull"
+Find = Dictionary[String, int]({"crystal": 8})
+FindSeconds = 240.0
+Weight = 1
+
+[sub_resource type="Resource" id="falls_short"]
+script = ExtResource("coming")
+Kinds = Array[Resource]([SubResource("short_hull")])
+AtSeconds = PackedInt32Array(180, 330, 480)
+NoticeSeconds = 60
+ClearOfHq = 24.0
+UnitHarm = 100
+BuildingHarm = 100
+StepOffSeconds = 5
+
+[sub_resource type="Resource" id="economy_hull"]
+script = ExtResource("kind")
+Fill = "wreck_hull"
+Find = Dictionary[String, int]({"parts": 4})
+FindSeconds = 240.0
+Weight = 3
+
+[sub_resource type="Resource" id="economy_machine"]
+script = ExtResource("kind")
+Fill = "wreck_machine"
+Find = Dictionary[String, int]({"instruments": 2})
+FindSeconds = 240.0
+Weight = 2
+
+[sub_resource type="Resource" id="economy_hold"]
+script = ExtResource("kind")
+Fill = "wreck_hold"
+Find = Dictionary[String, int]({"tools": 2})
+FindSeconds = 240.0
+Weight = 2
+
+[sub_resource type="Resource" id="economy_tank"]
+script = ExtResource("kind")
+Fill = "wreck_tank"
+Find = Dictionary[String, int]({"glass": 8})
+FindSeconds = 240.0
+Weight = 1
+
+[sub_resource type="Resource" id="falls_economy"]
+script = ExtResource("coming")
+Kinds = Array[Resource]([SubResource("economy_hull"), SubResource("economy_machine"), SubResource("economy_hold"), SubResource("economy_tank")])
+ClearOfHq = 16.0
+UnitHarm = 100
+BuildingHarm = 100
+StepOffSeconds = 5
+
+[sub_resource type="Resource" id="hold_glass"]
+script = ExtResource("kind")
+Fill = "wreck_hold"
+Find = Dictionary[String, int]({"glass": 6})
+FindSeconds = 240.0
+ForEachSide = 1
+
+[sub_resource type="Resource" id="hull_plain"]
+script = ExtResource("kind")
+Fill = "wreck_hull"
+Find = Dictionary[String, int]({"parts": 4})
+FindSeconds = 240.0
+Weight = 3
+
+[sub_resource type="Resource" id="hull_ammo"]
+script = ExtResource("kind")
+Fill = "wreck_hull"
+Find = Dictionary[String, int]({"ammo": 40})
+FindSeconds = 240.0
+Weight = 2
+
+[sub_resource type="Resource" id="machine_engine"]
+script = ExtResource("kind")
+Fill = "wreck_machine"
+Find = Dictionary[String, int]({"engines": 1})
+FindSeconds = 240.0
+Weight = 2
+
+[sub_resource type="Resource" id="machine_plain"]
+script = ExtResource("kind")
+Fill = "wreck_machine"
+Find = Dictionary[String, int]({"glass": 6})
+FindSeconds = 240.0
+Weight = 1
+
+[sub_resource type="Resource" id="tank_medicine"]
+script = ExtResource("kind")
+Fill = "wreck_tank"
+Find = Dictionary[String, int]({"medicine": 4})
+FindSeconds = 240.0
+Weight = 2
+
+[sub_resource type="Resource" id="falls_long"]
+script = ExtResource("coming")
+Kinds = Array[Resource]([SubResource("hold_glass"), SubResource("hull_plain"), SubResource("hull_ammo"), SubResource("machine_engine"), SubResource("machine_plain"), SubResource("tank_medicine")])
+PerStorm = 8
+FirstPercent = 10
+LastPercent = 85
+NearHq = 22.0
+FarFromHq = 40.0
+ClearOfHq = 16.0
+UnitHarm = 100
+BuildingHarm = 100
+StepOffSeconds = 5
+
+[sub_resource type="Resource" id="omen_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.95, 0.82, 0.68, 1)
+SunShare = 0.75
+AmbientShare = 0.9
+
+[sub_resource type="Resource" id="storm_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.9, 0.7, 0.52, 1)
+SunShare = 0.55
+AmbientShare = 0.8
+Weather = ExtResource("wind")
+
+[sub_resource type="Resource" id="skyfall"]
+script = ExtResource("hazard")
+Id = "skyfall"
+DisplayName = "Skyfall"
+Description = "Wrecks fall out of the sky. A ring shows where each comes down, and what it is. Nothing falls anywhere else, and never on an HQ. What is under one is flattened, so clear the rings in time; people who stand in one step out by themselves. Then take the wrecks apart, or tear them for half."
+SparesCarts = true
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+OmenLook = SubResource("omen_look")
+StormLook = SubResource("storm_look")
+DisplayName = "Skyfall"
+FirstPercent = 100
+MostPercent = 100
+Hazards = Array[Resource]([SubResource("skyfall")])
+
+[sub_resource type="Resource" id="crab_habit"]
+script = ExtResource("takes_goods")
+Radius = 26.0
+GuardRadius = 6.0
+MostInNest = 24
+NestSeconds = 240.0
+
+[sub_resource type="Resource" id="tin_crabs"]
+script = ExtResource("wildlife")
+Unit = "tin_crab"
+Habit = SubResource("crab_habit")
+Groups = 2
+Count = 3
+Leaves = Dictionary[String, int]({"scrap": 3})
+LeavesSeconds = 120.0
+BreedsFrom = 1
+Young = 1
+Most = 4
+ClearOfHq = 18.0
+
+[sub_resource type="Resource" id="short_combat"]
+script = ExtResource("mode")
+Mode = "short_combat"
+RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal"), SubResource("raw_gas")])
+Fills = Array[Resource]([ExtResource("scrap_ore"), ExtResource("wreck_hull")])
+ComingDeposits = SubResource("falls_short")
+
+[sub_resource type="Resource" id="short_economy"]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Heaps of scrap close the way. Metal and Parts lie ready in the wrecks, but there is little Wood and no Coal, Rations come only from the Market, and what falls from the sky goes to the highest bid."
+RawResources = Array[Resource]([SubResource("hulls"), SubResource("machines"), SubResource("few_wood"), SubResource("many_stone"), SubResource("many_salt"), SubResource("few_crystal"), SubResource("tanks"), SubResource("foul_pools")])
+Fills = Array[Resource]([ExtResource("scrap_heaps"), ExtResource("wreck_hull"), ExtResource("wreck_machine"), ExtResource("wreck_hold"), ExtResource("wreck_tank")])
+ClusterSpacing = 9.0
+Recipes = Array[Resource]([SubResource("smelter_scrap_gas_economy"), SubResource("metal_factory_scrap_gas_economy"), SubResource("forge_scrap_gas_economy"), SubResource("melting_pit_scrap_gas_economy"), SubResource("smithy_scrap_gas_economy"), SubResource("wax_smelter_scrap_gas_economy"), SubResource("scrap_workshop_metal_economy"), SubResource("purifier_economy"), SubResource("paste_vats_economy"), SubResource("hothouse_wood_economy"), SubResource("hothouse_fibre_economy"), SubResource("hothouse_herbs_economy"), SubResource("fizz_works_economy")])
+ComingDeposits = SubResource("falls_economy")
+Prices = Dictionary[String, int]({
+"water": 8
+})
+OpeningShelves = Dictionary[String, int]({
+"coal": 50,
+"metal": 140,
+"ore": 60,
+"parts": 130,
+"rations": 70,
+"salt": 130,
+"scrap": 150,
+"wood": 70
+})
+
+[sub_resource type="Resource" id="long_combined"]
+script = ExtResource("mode")
+Mode = "long_combined"
+Description = "Heaps of scrap close the way. What costs Ore elsewhere costs Metal here, which lies ready in the wrecks. Wood comes out of cargo wrecks, Water from foul pools with a Purifier, and every Storm drops more of everything."
+RawResources = Array[Resource]([SubResource("hulls"), SubResource("machines"), SubResource("cargo_wrecks"), SubResource("many_stone"), SubResource("many_salt"), SubResource("few_crystal"), SubResource("tanks"), SubResource("foul_pools")])
+Fills = Array[Resource]([ExtResource("scrap_heaps"), ExtResource("wreck_hull"), ExtResource("wreck_machine"), ExtResource("wreck_hold"), ExtResource("wreck_tank")])
+ClusterSpacing = 9.0
+Wildlife = Array[Resource]([SubResource("tin_crabs")])
+CostSwaps = Dictionary[String, String]({
+"ore": "metal"
+})
+Recipes = Array[Resource]([SubResource("smelter_scrap_gas"), SubResource("smelter_scrap_vent"), SubResource("metal_factory_scrap_gas"), SubResource("metal_factory_scrap_vent"), SubResource("forge_scrap_gas"), SubResource("forge_scrap_vent"), SubResource("melting_pit_scrap_gas"), SubResource("melting_pit_scrap_vent"), SubResource("smithy_scrap_gas"), SubResource("smithy_scrap_vent"), SubResource("wax_smelter_scrap_gas"), SubResource("wax_smelter_scrap_vent"), SubResource("scrap_workshop_metal"), SubResource("purifier")])
+ComingDeposits = SubResource("falls_long")
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "breaker_fields"
+DisplayName = "Breaker Fields"
+Description = "Heaps of scrap that Workers break through. Crates in cargo wrecks give Wood, and three times a match a wreck full of Metal falls where everybody was told."
+RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal"), SubResource("raw_gas")])
+Fills = Array[Resource]([ExtResource("scrap_ore")])
+MaxElevationLevels = 3
+Modes = Array[Resource]([SubResource("short_combat"), SubResource("short_economy"), SubResource("long_combined")])
+Shocks = [ExtResource("delivery")]
+Storm = SubResource("storm")
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("look")

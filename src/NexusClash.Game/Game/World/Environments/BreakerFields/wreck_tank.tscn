@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.38, 0.49, 0.43, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box0"]
+material = SubResource("mat0")
+size = Vector3(2.6, 1.5, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.48, 0.33, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box1"]
+material = SubResource("mat1")
+size = Vector3(0.5, 1.9, 0.5)
+
+[node name="WreckTank" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Part0" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("box0")
+
+[node name="Part1" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.8, 0.95, 0)
+mesh = SubResource("box1")

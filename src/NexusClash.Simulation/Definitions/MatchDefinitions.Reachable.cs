@@ -33,7 +33,7 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
-        MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen).WithRecipesOf(world?.PlayedIn(chosen.Id)).WithBotPlansIn(world?.PlayedIn(chosen.Id));
+        MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen).WithRecipesOf(world?.PlayedIn(chosen.Id)).WithPricesOf(world?.PlayedIn(chosen.Id)).WithBotPlansIn(world?.PlayedIn(chosen.Id));
         EnvironmentRecord? here = world?.PlayedIn(chosen.Id);
         return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods, .. here?.Fills.SelectMany(fill => fill.Goods) ?? []], played.ModeOrDefault(chosen.Id), here);
     }
@@ -324,8 +324,8 @@ public sealed partial class MatchDefinitions
         /// world, which must not bring those of the others into the match.
         /// </summary>
         public UnitRecord TrimGathering(UnitRecord unit) =>
-            unit.Gathering is GatheringRecord gathering && !gathering.Goods.All(Goods.Contains)
-                ? unit with { Gathering = gathering with { Goods = [.. gathering.Goods.Where(Goods.Contains)] } }
+            unit.Gathering is GatheringRecord gathering && (gathering.Salvages.Count > 0 || !gathering.Goods.All(Goods.Contains))
+                ? unit with { Gathering = gathering with { Goods = [.. gathering.Goods.Where(Goods.Contains), .. gathering.Salvages.Where(mapGoods.Contains)], Salvages = [] } }
                 : unit;
 
         /// <summary>

@@ -49,6 +49,9 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>The ids of the Raw resources it gathers; empty when it can't gather.</summary>
     [ExportGroup("Gathering")]
     [Export] public string[] GatherGoods { get; set; } = [];
+
+    /// <summary>The ids of made Goods it gathers as well, in a world whose Deposits hold them.</summary>
+    [Export] public string[] SalvageGoods { get; set; } = [];
     [Export] public int CarryCapacity { get; set; }
     [Export] public float FillSeconds { get; set; }
     [Export] public float UnloadSeconds { get; set; }
@@ -178,6 +181,7 @@ public sealed partial class UnitDefinition : Resource
             ? new GatheringRecord
             {
                 Goods = [.. GatherGoods.Select(good => new DefinitionId(good))],
+                Salvages = [.. SalvageGoods.Select(good => new DefinitionId(good))],
                 CarryCapacity = CarryCapacity,
                 FillSeconds = FillSeconds,
                 UnloadSeconds = UnloadSeconds,

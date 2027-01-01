@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.44, 0.45, 0.46, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box0"]
+material = SubResource("mat0")
+size = Vector3(3.4, 1.3, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.29, 0.3, 0.32, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box1"]
+material = SubResource("mat1")
+size = Vector3(2, 0.9, 3.4)
+
+[node name="WreckHull" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Part0" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("box0")
+
+[node name="Part1" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.4, 0.45, 0)
+mesh = SubResource("box1")

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/RoughYieldDefinition.cs" id="rough"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/wreck_tank.tscn" id="shape"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("model")
+Model = ExtResource("shape")
+
+[sub_resource type="Resource" id="each"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 50
+
+[sub_resource type="Resource" id="torn"]
+script = ExtResource("rough")
+Good = "gas"
+PerMille = 500
+Seconds = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "wreck_tank"
+DisplayName = "Fuel tank"
+PieceName = "fuel tank"
+Models = Array[Resource]([SubResource("look")])
+FootprintCells = 3
+Good = "gas"
+Light = SubResource("each")
+Medium = SubResource("each")
+Dense = SubResource("each")
+SecondsToRemove = 120.0
+Rough = SubResource("torn")

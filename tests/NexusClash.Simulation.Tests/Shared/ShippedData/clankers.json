@@ -132,6 +132,7 @@
           "petrified_wood",
           "meat"
         ],
+        "Salvages": ["metal", "parts"],
         "CarryCapacity": 10,
         "FillSeconds": 8,
         "UnloadSeconds": 1
