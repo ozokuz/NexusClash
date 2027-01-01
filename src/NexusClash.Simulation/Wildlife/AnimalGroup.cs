@@ -21,6 +21,8 @@ public sealed class AnimalGroup
     private bool _isHeldUp;
     private bool _hides;
     private Vector3 _refuge;
+    private int _coatsOf;
+    private int _shearing;
 
     internal AnimalGroup()
     {
@@ -81,6 +83,15 @@ public sealed class AnimalGroup
         }
     }
 
+    /// <summary>Those shorn in this Weather cycle.</summary>
+    internal List<EntityId> Shorn { get; } = [];
+
+    /// <summary>The Weather cycle <see cref="Shorn"/> is of.</summary>
+    internal int CoatsOf { get => _coatsOf; set => _coatsOf = value; }
+
+    /// <summary>How many ticks of one Worker have gone into the next coat.</summary>
+    internal int Shearing { get => _shearing; set => _shearing = value; }
+
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _kind);
@@ -95,15 +106,20 @@ public sealed class AnimalGroup
         walker.Walk(ref _isHeldUp);
         walker.Walk(ref _hides);
         walker.Walk(ref _refuge);
-        Match.WalkList(walker, Animals, id =>
-        {
-            int value = id.Value;
-            walker.Walk(ref value);
-            return new EntityId(value);
-        });
+        walker.Walk(ref _coatsOf);
+        walker.Walk(ref _shearing);
+        WalkAnimals(walker, Animals);
+        WalkAnimals(walker, Shorn);
         WalkPlaces(walker, Route);
         WalkPlaces(walker, Shunned);
     }
+
+    private static void WalkAnimals(IStateWalker walker, List<EntityId> animals) => Match.WalkList(walker, animals, id =>
+    {
+        int value = id.Value;
+        walker.Walk(ref value);
+        return new EntityId(value);
+    });
 
     private static void WalkPlaces(IStateWalker walker, List<Vector3> places) => Match.WalkList(walker, places, place =>
     {

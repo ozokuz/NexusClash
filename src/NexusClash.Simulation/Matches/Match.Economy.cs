@@ -68,7 +68,7 @@ public sealed partial class Match
         return [new GoodAmount(upkeep.Good, due - instead), new GoodAmount(other, instead)];
     }
 
-    /// <summary>Opens the Market with full Shelves and gives every Side its opening Credits.</summary>
+    /// <summary>Opens the Market with its Shelves as full as they begin in this world and gives every Side its opening Credits.</summary>
     private void OpenEconomy()
     {
         if (Mode.Economy is not EconomyRecord economy)
@@ -76,7 +76,7 @@ public sealed partial class Match
             return;
         }
 
-        _market = new Market(economy, Definitions.Goods);
+        _market = new Market(economy, Definitions.Goods, Environment.OpeningShelves);
         OpenMarketLines(_market);
         _ticker = new MarketTicker(economy);
         _priceHistory = new PriceHistory(economy, _market);

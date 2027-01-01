@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
@@ -13,6 +14,7 @@ namespace NexusClash.Simulation.Tests.Wildlife;
 /// <summary>A herd walks the same long round once in every Weather cycle.</summary>
 public sealed class WalksRoundTests
 {
+    private static readonly DefinitionId _fibre = new("fibre");
     private static readonly Vector3 _home = new(0f, 0f, 20f);
     private static readonly WildlifeRecord _herd = new()
     {
@@ -70,6 +72,39 @@ public sealed class WalksRoundTests
         List<Vector3> way = WalkRound(match);
         Assert.Contains(way, at => Vector3.Distance(at, _home) > 12f);
         Assert.DoesNotContain(way, at => Vector3.Distance(at, place) < 8f);
+    }
+
+    /// <summary>One Worker beside the herd shears all of it, once in each Weather cycle; where one was killed there is no coat.</summary>
+    [Fact]
+    public void AWorkerBesideThemShearsEachOnceInACycle()
+    {
+        WildlifeRecord woolly = _herd with { Habit = new WalksRound { Stops = 4 }, Coat = new CoatRecord([new GoodAmount(_fibre, 4)], 1f, 4f), LeavesSeconds = 600f };
+        Match match = TestWildlife.Begin(TestWildlife.Shy with { Speed = 0.01f }, woolly);
+        match.StageWildlife(woolly.Unit, _home);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(-20f, 0f, 20f));
+        Assert.Equal(0, CountShorn(match, 200));
+        TestOrders.Move(match, [worker], _home);
+        Assert.Equal(4 * woolly.Count, CountShorn(match, 800));
+
+        TestWildlife.Kill(match, TestWildlife.Animals(match)[0]);
+        match.StageWeather(WeatherPhase.Calm, number: 2);
+        TestOrders.Move(match, [worker], TestWildlife.Animals(match)[0].Position);
+        Assert.Equal(4 * (woolly.Count - 1), CountShorn(match, 800));
+    }
+
+    /// <summary>How much Fibre falls to the ground in <paramref name="ticks"/>, though Workers carry it off.</summary>
+    private static int CountShorn(Match match, int ticks)
+    {
+        int shorn = 0;
+        for (int i = 0, before = TestWildlife.OnGround(match, _fibre); i < ticks; i++)
+        {
+            TestMatches.RunTicks(match, 1);
+            int now = TestWildlife.OnGround(match, _fibre);
+            shorn += System.Math.Max(0, now - before);
+            before = now;
+        }
+
+        return shorn;
     }
 
     /// <summary>Where its first animal was each second until it is home again.</summary>

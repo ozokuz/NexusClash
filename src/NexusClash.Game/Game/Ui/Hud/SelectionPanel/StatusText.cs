@@ -202,6 +202,7 @@ public static class StatusText
             (UnitConditionFlags.Flat, "Flat battery"),
             (UnitConditionFlags.Seized, "Seized: standing still"),
             (UnitConditionFlags.Posted, "Has a post: eats for two and can't Retrain"),
+            (UnitConditionFlags.Shorn, "Shorn: its coat grows back after the next Storm"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;

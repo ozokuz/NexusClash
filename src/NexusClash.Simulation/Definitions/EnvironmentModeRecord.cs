@@ -42,7 +42,13 @@ public sealed record EnvironmentModeRecord
 
     /// <summary>Recipes as they are there in that mode, each in place of the one of the same id.</summary>
     public ValueList<FactoryRecipeRecord> Recipes { get; init; } = [];
+
+    /// <summary>How full the Shelves of the Exchange are there when a match begins; those of the other Goods are as full as always.</summary>
+    public ValueList<OpeningShelf> OpeningShelves { get; init; } = [];
 }
+
+/// <summary>The Exchange begins with <paramref name="Percent"/> of the usual Shelf of <paramref name="Good"/>, in a world that has plenty of it or hardly any. So its price begins lower or higher, and drifts back with the Shelf.</summary>
+public readonly record struct OpeningShelf(DefinitionId Good, int Percent);
 
 /// <summary>In a cost, <paramref name="By"/> takes the place of as much <paramref name="Good"/>.</summary>
 public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)

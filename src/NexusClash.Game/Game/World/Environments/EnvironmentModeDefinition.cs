@@ -53,6 +53,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
     [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
 
+    /// <summary>By the id of a Good, how full its Shelf is when a match begins, in percent of the usual. The price follows: with a quarter of the Shelf a Good begins at twice its price.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> OpeningShelves { get; set; } = [];
+
     public EnvironmentModeRecord ToRecord() => new()
     {
         Mode = new DefinitionId(Mode),
@@ -66,6 +69,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],
         Recipes = [.. Recipes.Select(recipe => recipe.ToRecord())],
+        OpeningShelves = [.. OpeningShelves.Select(shelf => new OpeningShelf(new DefinitionId(shelf.Key), shelf.Value))],
         CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],
     };
 }

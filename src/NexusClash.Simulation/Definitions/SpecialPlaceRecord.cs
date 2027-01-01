@@ -28,6 +28,9 @@ public sealed record SpecialPlaceRecord
     /// <summary>The least way from it to an HQ, in metres.</summary>
     public float ClearOfHq { get; init; }
 
+    /// <summary>Within how many metres of its middle nothing of what covers the Map stands from the start, nor comes back: a hot spring melts the snow round it. 0 where the place has to find open ground.</summary>
+    public float ClearsWithin { get; init; }
+
     /// <summary>Who may wake when somebody takes it apart with care; null for nobody.</summary>
     public PlaceGuardRecord? Guard { get; init; }
 

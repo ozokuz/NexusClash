@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/World/Wildlife/Frost/woolback.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Wildlife/Frost/woolback.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+SightRange = 8.0
+InteractionReach = 1.25
+Radius = 0.45
+Id = "woolback"
+DisplayName = "Woolback"
+Description = "The herd walks the same long round, once in every Weather cycle, and through light buildings that are in the way. Workers who stand beside one shear it for Fibre, and its coat grows back after a Storm. Where one of them was killed it never comes again."
+MaxHp = 420
+Speed = 1.9
+Height = 1.7
+WeaponDamage = 24
+AttackInterval = 2.4
+AttackRange = 1.5
+Icon = ExtResource("2")
+Scene = ExtResource("3")

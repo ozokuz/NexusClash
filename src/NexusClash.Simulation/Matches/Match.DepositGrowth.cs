@@ -180,7 +180,7 @@ public sealed partial class Match
         Vector3 position = place.Center;
         Vector2 half = place.Size * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        return HasRoadOn(place) || IsPlannedForRoad(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
+        return IsKeptClearByPlace(position) || HasRoadOn(place) || IsPlannedForRoad(place) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
             || _stakes.Exists(stake => stake.Overlaps(position, half.X + padding, half.Y + padding));
     }
 

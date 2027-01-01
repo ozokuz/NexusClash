@@ -31,6 +31,9 @@ public sealed record EnvironmentRecord
     /// <summary>Recipes that are different there, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Recipes"/>).</summary>
     public ValueList<FactoryRecipeRecord> Recipes { get; init; } = [];
 
+    /// <summary>How full some Shelves of the Exchange are when a match begins, in the Match mode it is played in (<see cref="EnvironmentModeRecord.OpeningShelves"/>).</summary>
+    public ValueList<OpeningShelf> OpeningShelves { get; init; } = [];
+
     /// <summary>What is different in some Match modes; the others are played as this record says.</summary>
     public ValueList<EnvironmentModeRecord> Modes { get; init; } = [];
 
@@ -69,7 +72,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, Air = played.Air, Warmth = played.Warmth, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, Modes = [] }
         : this;
 
     /// <summary>What kind of animal <paramref name="unit"/> is here; null when it is none.</summary>

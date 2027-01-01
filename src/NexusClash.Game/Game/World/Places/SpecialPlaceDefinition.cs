@@ -33,6 +33,9 @@ public sealed partial class SpecialPlaceDefinition : Resource
     /// <summary>The least way from it to an HQ, in metres.</summary>
     [Export] public float ClearOfHq { get; set; }
 
+    /// <summary>Within how many metres of its middle it keeps the ground free of what covers the Map, as a hot spring melts snow; 0 where it has to find open ground.</summary>
+    [Export] public float ClearsWithin { get; set; }
+
     /// <summary>The id of the Unit that may wake when somebody works there with care; empty for none.</summary>
     [ExportGroup("Guard")]
     [Export] public string GuardUnit { get; set; } = string.Empty;
@@ -54,6 +57,7 @@ public sealed partial class SpecialPlaceDefinition : Resource
         RoundPieces = RoundPieces,
         PerTwoSides = PerTwoSides,
         ClearOfHq = ClearOfHq,
+        ClearsWithin = ClearsWithin,
         Guard = GuardUnit.Length > 0 ? new PlaceGuardRecord(new DefinitionId(GuardUnit), GuardChancePercent, GuardRadius, GuardReach) : null,
         Find = AuthoredGoods.ToAmounts(Find),
         FindSeconds = FindSeconds,

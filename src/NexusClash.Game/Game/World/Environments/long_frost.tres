@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
 [ext_resource type="Script" path="res://Game/World/Environments/FrozenWaterDefinition.cs" id="water"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WalksRoundDefinition.cs" id="walks_round"]
 
 [sub_resource type="StandardMaterial3D" id="water_look"]
 albedo_color = Color(0.5, 0.66, 0.76, 1)
@@ -243,6 +245,16 @@ Grounds = Dictionary[String, String]({
 "farm": "hot_ground"
 })
 Covers = [SubResource("hot_ground_kind")]
+OpeningShelves = Dictionary[String, int]({
+"coal": 150,
+"fibre": 50,
+"grain": 50,
+"herbs": 60,
+"ice": 160,
+"planks": 60,
+"stone": 140,
+"wood": 50
+})
 
 [sub_resource type="Resource" id="slag_bricks"]
 script = ExtResource("recipe")
@@ -258,6 +270,30 @@ CycleSeconds = 12.0
 Fuel = "coal"
 Modes = PackedStringArray("long_combined")
 
+[sub_resource type="Resource" id="woolback_habit"]
+script = ExtResource("walks_round")
+Stops = 8
+MostHpInWay = 200
+ShunRadius = 16.0
+Reach = 6.0
+
+[sub_resource type="Resource" id="woolbacks"]
+script = ExtResource("wildlife")
+Unit = "woolback"
+Habit = SubResource("woolback_habit")
+Groups = 1
+Count = 5
+Leaves = Dictionary[String, int]({
+"meat": 14
+})
+LeavesSeconds = 180.0
+CoatGives = Dictionary[String, int]({
+"fibre": 4
+})
+ShearSeconds = 6.0
+ShearReach = 3.0
+ClearOfHq = 22.0
+
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("mode")
 Mode = "long_combined"
@@ -272,6 +308,7 @@ Grounds = Dictionary[String, String]({
 Warmth = SubResource("warmth")
 Covers = [SubResource("warmth_kind"), SubResource("hot_ground_kind")]
 Recipes = Array[Resource]([SubResource("slag_bricks")])
+Wildlife = Array[Resource]([SubResource("woolbacks")])
 
 [sub_resource type="Resource" id="strange_empty"]
 script = ExtResource("strange")

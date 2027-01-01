@@ -13,3 +13,4 @@ RoundFill = "spring_herbs"
 RoundPieces = 4
 PerTwoSides = 3
 ClearOfHq = 24.0
+ClearsWithin = 8.0

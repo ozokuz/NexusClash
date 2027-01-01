@@ -106,6 +106,9 @@ public enum UnitConditionFlags : ulong
 
     /// <summary>It is one of the boats of a people and has Goods aboard.</summary>
     Laden = 1ul << 50,
+
+    /// <summary>It is an animal somebody has shorn, and its coat hasn't grown back.</summary>
+    Shorn = 1ul << 51,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>

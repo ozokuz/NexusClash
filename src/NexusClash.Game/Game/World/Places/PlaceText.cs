@@ -36,11 +36,13 @@ public static class PlaceText
             : string.Empty;
     }
 
-    /// <summary>"Leaves 8 Meat where it is killed"; empty for what is no animal of this match, or leaves nothing.</summary>
+    /// <summary>"Leaves 8 Meat where it is killed", and what Workers shear from it; empty for what is no animal of this match, or gives nothing.</summary>
     public static string LeftBy(DefinitionId unit, MatchConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.PlayedEnvironmentRecord.FindAnimal(unit) is { Leaves.Count: > 0 } animal ? $"Leaves {NamesOf(animal.Leaves, config)} where it is killed" : string.Empty;
+        WildlifeRecord? animal = config.PlayedEnvironmentRecord.FindAnimal(unit);
+        string left = animal is { Leaves.Count: > 0 } ? $"Leaves {NamesOf(animal.Leaves, config)} where it is killed" : string.Empty;
+        return animal?.Coat is CoatRecord coat ? $"Workers beside it shear {NamesOf(coat.Gives, config)}. {left}" : left;
     }
 
     /// <summary>One line for each animal of any world, for the Field Guide: "Forest World, wild boar: …".</summary>

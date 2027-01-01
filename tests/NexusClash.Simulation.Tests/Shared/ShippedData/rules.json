@@ -166,6 +166,16 @@
       "Weapon": { "Damage": 14, "Interval": 2.6, "Range": 1.25 },
       "InteractionReach": 1.25,
       "Height": 1.1
+    },
+    {
+      "Id": "woolback",
+      "MaxHp": 420,
+      "Speed": 1.9,
+      "SightRange": 8,
+      "Weapon": { "Damage": 24, "Interval": 2.4, "Range": 1.5 },
+      "InteractionReach": 1.25,
+      "Radius": 0.45,
+      "Height": 1.7
     }
   ],
   "Buildings": [
@@ -11156,8 +11166,19 @@
               "RoundFill": "spring_herbs",
               "RoundPieces": 4,
               "PerTwoSides": 3,
-              "ClearOfHq": 24
+              "ClearOfHq": 24,
+              "ClearsWithin": 8
             }
+          ],
+          "OpeningShelves": [
+            { "Good": "coal", "Percent": 150 },
+            { "Good": "fibre", "Percent": 50 },
+            { "Good": "grain", "Percent": 50 },
+            { "Good": "herbs", "Percent": 60 },
+            { "Good": "ice", "Percent": 160 },
+            { "Good": "planks", "Percent": 60 },
+            { "Good": "stone", "Percent": 140 },
+            { "Good": "wood", "Percent": 50 }
           ]
         },
         {
@@ -11285,6 +11306,18 @@
           },
           "Grounds": [{ "Building": "farm", "Kind": "hot_ground" }],
           "Covers": [{ "Id": "warmth" }, { "Id": "hot_ground" }],
+          "Wildlife": [
+            {
+              "Unit": "woolback",
+              "Habit": { "$type": "WalksRound", "Stops": 8, "MostHpInWay": 200, "ShunRadius": 16, "Reach": 6 },
+              "Groups": 1,
+              "Count": 5,
+              "Leaves": { "meat": 14 },
+              "LeavesSeconds": 180,
+              "Coat": { "Gives": { "fibre": 4 }, "Seconds": 6, "Reach": 3 },
+              "ClearOfHq": 22
+            }
+          ],
           "Places": [
             {
               "Id": "hot_spring",
@@ -11293,7 +11326,8 @@
               "RoundFill": "spring_herbs",
               "RoundPieces": 4,
               "PerTwoSides": 3,
-              "ClearOfHq": 24
+              "ClearOfHq": 24,
+              "ClearsWithin": 8
             }
           ],
           "Recipes": [

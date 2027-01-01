@@ -110,6 +110,7 @@ public static partial class Observer
             | When(team && !unit.Post.IsNone, UnitConditionFlags.Posted)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When(unit.Side == SideId.Neutral && match.IsLadenLighter(unit.Id), UnitConditionFlags.Laden)
+            | When(unit.Side == SideId.Neutral && match.IsShorn(unit), UnitConditionFlags.Shorn)
             | When(team && match.IsHungry(unit) && !match.IsOutOfMeals(unit), UnitConditionFlags.Hungry)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 

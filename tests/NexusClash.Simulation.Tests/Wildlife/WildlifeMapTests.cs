@@ -17,7 +17,7 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
     /// <summary>The longest of the Sides' ways to their animals may be so many times the shortest.</summary>
     private const float MostUneven = 2f;
 
-    public static TheoryData<string, MatchFormat> Worlds => [.. from world in new[] { "forest_world", "mineral_planet" } from format in Enum.GetValues<MatchFormat>() select (world, format)];
+    public static TheoryData<string, MatchFormat> Worlds => [.. from world in new[] { "forest_world", "mineral_planet", "long_frost" } from format in Enum.GetValues<MatchFormat>() select (world, format)];
 
     [Theory]
     [MemberData(nameof(Worlds))]
@@ -32,7 +32,7 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
     [Fact]
     public void ShortCombatHasNone()
     {
-        foreach (string world in new[] { "forest_world", "mineral_planet" })
+        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost" })
         {
             Assert.Empty(ShippedDefinitions.Create().EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(TestMatches.ShortCombat.Id).Wildlife);
         }
@@ -70,14 +70,15 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
                 }
             }
 
-            bool hasFood = match.AnimalGroups.Any(group => match.Environment.Wildlife[group.Kind].Habit is DefendsFood);
-            without += hasFood ? 0 : 1;
+            // In a world where some defend their food, some of those; else any.
+            bool isAboutFood = match.Environment.Wildlife.Any(animal => animal.Habit is DefendsFood);
+            without += match.AnimalGroups.Any(group => !isAboutFood || match.Environment.Wildlife[group.Kind].Habit is DefendsFood) ? 0 : 1;
             string where = string.Join("; ", match.AnimalGroups.Select(group => $"{match.Environment.Wildlife[group.Kind].Unit} {string.Join("/", hqs.Select(hq => $"{WayTo(match, hq, group.Home):0}"))}"));
             output.WriteLine($"{world} {format} seed {seed}: {where}");
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
-        Assert.True(without * 4 <= seeds, $"{without} of {seeds} Maps have none at their food.");
+        Assert.True(without * 4 <= seeds, $"{without} of {seeds} Maps have none, or none at their food.");
     }
 
     /// <summary>A match of Long Combined on a generated Map of <paramref name="world"/>, with <paramref name="whole"/> or the shipped numbers.</summary>
