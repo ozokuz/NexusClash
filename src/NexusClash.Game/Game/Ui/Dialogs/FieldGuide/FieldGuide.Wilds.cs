@@ -9,6 +9,7 @@ using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Ui.MapEvents;
+using NexusClash.World.Places;
 
 namespace NexusClash.Ui.Dialogs.FieldGuide;
 
@@ -35,6 +36,8 @@ public sealed partial class FieldGuide
             + "Relics come out of the worst Glades. Put one into a building and it works for you, and only from there. Each also has something you won't like. Anybody can come and carry it out again, or buy it if you put it on sale.\n\n"
             + "Where a Glade was, the ground stays. In Long Combined you can build something new there, if you know how.",
             "GladeBehindRocks"),
+        .. InParts("Long Combined: animals", "Animals", "Animals belong to nobody. Each kind has one habit, and none attacks a base for sport. Click one to see what it does and what it leaves. Before a Storm they look for a safe place, some time before the Omen: watch where they go.", PlaceText.AnimalsOfEveryWorld(), 3),
+        .. InParts("Long Combined: places worth moving for", "SpecialPlaces", "A few places change your plan when you find them. A Map has them about as far from every HQ. Once you have seen one, the Minimap shows a ring there for as long as something is left.", PlaceText.PlacesOfEveryWorld(), 3),
         new("Map events",
             "Now and then something happens on the Map, at a place that is as far for everybody. First you hear a Rumour: where it will be, and a line about what. Then the horn sounds. A notice at the right counts down, and a click on it opens the card, which says what to do, what you get, what happens if nobody does it, and how long there is.\n\n"
             + "You don't have to go. But look at what a rival would win.\n\n"

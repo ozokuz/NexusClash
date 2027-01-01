@@ -60,7 +60,7 @@ public sealed class Deposit : ICastTarget
 
     public GoodDefinition Definition { get; }
 
-    /// <summary>True for a piece of what fills the Environment, not a Deposit of a Cluster or one that was planted.</summary>
+    /// <summary>True for a piece of what covers the Maps of the Environment, not a Deposit of a Cluster, one of a special place or one that was planted.</summary>
     public bool IsPartOfFill { get; internal init; }
 
     /// <summary>The Deposit's entity id in the match, or none for one that no match holds.</summary>

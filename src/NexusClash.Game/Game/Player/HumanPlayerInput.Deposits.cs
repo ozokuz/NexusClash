@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
+using NexusClash.World.Places;
 
 namespace NexusClash.Player;
 
@@ -38,6 +39,7 @@ public sealed partial class HumanPlayerInput
         }
 
         string text = DepositText.Of(shown, config.Goods.GetDisplayName(shown.Good), definitions.ModeOrDefault(config.Mode).DepositGrowth, ActiveMatch.OutlookOf(shown));
+        text = PlaceText.Of(shown, config) is { Length: > 0 } place ? $"{text}\n{place}" : text;
         IReadOnlyList<BuildingView> spared = ActiveMatch.Cover?.SparedBy(shown.Id, view) ?? [];
         return spared.Count == 0 ? text : $"{text}\n{DepositText.Spares([.. spared.Select(building => NameOf(building, config))])}";
     }

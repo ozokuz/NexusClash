@@ -87,6 +87,9 @@ public sealed partial class FillDefinition : Resource
 
     public static ValueList<FillRecord> ToRecords(FillDefinition[] fills) => [.. fills.Select(fill => fill.ToRecord())];
 
+    /// <summary>True for what covers the Maps of a world, and false for what stands only at special places.</summary>
+    public bool CoversMap => Dense is { SharePercent: > 0 };
+
     public FillRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),

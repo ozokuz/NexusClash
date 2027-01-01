@@ -705,6 +705,7 @@ metadata/colours = {
 "Minimap/explored_road": "map_explored_road",
 "Minimap/neutral": "map_neutral",
 "Minimap/outside": "map_outside",
+"Minimap/special_place": "map_special_place",
 "Minimap/strange_place": "map_strange_place",
 "Minimap/unexplored": "map_unexplored",
 "Minimap/visible_ground": "map_visible_ground",
