@@ -250,7 +250,7 @@ public sealed partial class Match
     private bool TakesDeliveryOf(BuildingState building, DefinitionId? good)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return good is DefinitionId named && (_stores != null ? _stores.RoomAt(building.Id, named, gathered: true) > 0 : record.StationGood == good || record.DeliveryGood == good);
+        return good is DefinitionId named && (_stores != null ? _stores.RoomAt(building.Id, named, gathered: true) > 0 : record.StationGood == good || record.DeliveryGood == good || (record.IsHq && ComesHere(named)));
     }
 
     private bool TakesPiles(EntityId building) =>

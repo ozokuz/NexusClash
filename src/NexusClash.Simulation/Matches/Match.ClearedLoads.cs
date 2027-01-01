@@ -20,6 +20,11 @@ public sealed partial class Match
     /// <summary>The Units that clear where Goods are carried home, each with the tick from which it may look for a building again.</summary>
     private readonly SortedDictionary<EntityId, long> _clearedLoads = [];
 
+    /// <summary>True where some pieces can be taken apart with care. Whoever does brings every load home in any Match mode.</summary>
+    private bool HasCarefulWork => ComingRules != null;
+
+    private bool BringsLoadsHome(EntityId unit) => Mode.CarriesClearedGoods || WorksWithCare(unit);
+
     /// <summary>True while <paramref name="unit"/> is away from its clearing with a load.</summary>
     internal bool IsBringingClearedLoad(UnitState unit) =>
         _clearedLoads.Count > 0 && unit.Gathering is { Phase: GatheringPhase.MovingToStation or GatheringPhase.Unloading } && _clearedLoads.ContainsKey(unit.Id);
@@ -27,7 +32,7 @@ public sealed partial class Match
     /// <summary>Whether <paramref name="unit"/> has to bring something home before it can take <paramref name="good"/>. It sets out, or waits for its turn to look for the way.</summary>
     private bool BringsLoadBefore(UnitState unit, DefinitionId good)
     {
-        if (!Mode.CarriesClearedGoods)
+        if (!BringsLoadsHome(unit.Id))
         {
             return false;
         }
@@ -70,7 +75,7 @@ public sealed partial class Match
     private bool GoesBackToItsPiece(UnitState unit, System.Predicate<DepositState> isMeant, out DepositState? piece, out Vector3 point, out Vector3[]? path)
     {
         (piece, point, path) = (null, unit.Position, null);
-        return Mode.CarriesClearedGoods && PieceClearedBy(unit.Id) is DepositState own && isMeant(own) && TryChoosePiece(unit, [own], out piece, out point, out path);
+        return BringsLoadsHome(unit.Id) && PieceClearedBy(unit.Id) is DepositState own && isMeant(own) && TryChoosePiece(unit, [own], out piece, out point, out path);
     }
 
     /// <summary>The load is unloaded, or its building is gone: back to the clearing or the site, if there still is one.</summary>
@@ -102,7 +107,7 @@ public sealed partial class Match
 
     private void WalkClearedLoads(IStateWalker walker)
     {
-        if (Mode.CarriesClearedGoods)
+        if (Mode.CarriesClearedGoods || HasCarefulWork)
         {
             WalkByUnit(walker, _clearedLoads, tick =>
             {

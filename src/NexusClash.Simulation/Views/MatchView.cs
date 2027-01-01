@@ -122,6 +122,12 @@ public sealed record MatchView(
     /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
     public WeatherView? Weather { get; init; }
 
+    /// <summary>The Deposits that are about to come down, for everybody who may know: all of them, however dark it is there.</summary>
+    public ValueList<ComingDepositView> ComingDeposits { get; init; } = [];
+
+    /// <summary>The Deposits that only one Side may take from, as it bought them before they came. Everybody knows that.</summary>
+    public ValueList<BoughtDepositView> BoughtDeposits { get; init; } = [];
+
     /// <summary>
     /// What the viewer's Side trades over the fence, is offered or could offer; a Spectator gets every trade offered or running. Nobody else is
     /// told of one, not even an ally.

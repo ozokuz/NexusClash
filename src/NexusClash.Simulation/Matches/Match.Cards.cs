@@ -52,6 +52,11 @@ public sealed partial class Match
     {
         CardInPlay card = _cards[index];
         CardRecord record = CardRecordOf(card.Card);
+        if (record.EffectOf<BringDeposits>() is BringDeposits bring)
+        {
+            Bring(bring);
+        }
+
         if (record.EffectOf<AddByProduct>() is AddByProduct more)
         {
             // Room for it in the trays.

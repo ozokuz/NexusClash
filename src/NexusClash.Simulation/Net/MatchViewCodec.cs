@@ -70,6 +70,7 @@ public static partial class MatchViewCodec
         WriteWounded(writer, view.Wounded);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
+        WriteComing(writer, view);
         writer.WriteCount(view.GoneRocks.Count);
         foreach (int rock in view.GoneRocks)
         {
@@ -135,6 +136,8 @@ public static partial class MatchViewCodec
             Wounded = ReadWounded(reader),
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
+            ComingDeposits = ReadComing(reader),
+            BoughtDeposits = ReadBoughtDeposits(reader),
             GoneRocks = ReadGoneRocks(reader),
             Links = ReadLinks(reader),
             ClearOrders = ReadClearOrders(reader),

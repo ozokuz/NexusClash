@@ -51,7 +51,7 @@ public sealed partial class Match
     private OrderOutcome SubmitClear(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
-        ClearErrand errand = new(order.Target, order.Target.IsNone ? order.Area : default, LooksAgain: false);
+        ClearErrand errand = new(order.Target, order.Target.IsNone ? order.Area : default, LooksAgain: false, WithCare: order.Kind == MatchOrderKind.TakeApart);
         if (rejection == OrderRejection.None)
         {
             rejection = ValidateClear(issuer, errand);
@@ -84,7 +84,14 @@ public sealed partial class Match
 
         if (!errand.Target.IsNone)
         {
-            return _deposits.TryGet(errand.Target, out DepositState? piece) && StandsFor(side, piece) ? OrderRejection.None : OrderRejection.NothingToClear;
+            return !_deposits.TryGet(errand.Target, out DepositState? piece) || !StandsFor(side, piece) ? OrderRejection.NothingToClear
+                : errand.WithCare && piece.Fill!.Rough == null ? OrderRejection.NothingToTakeApart
+                : MayTakeFrom(side, piece) ? OrderRejection.None : OrderRejection.BoughtByAnother;
+        }
+
+        if (errand.WithCare)
+        {
+            return OrderRejection.InvalidOrder;
         }
 
         Vector2 reach = errand.Area.Reach;
@@ -165,6 +172,7 @@ public sealed partial class Match
             unit.Mover.Stop(this);
             BringLastLoad(unit);
             DropClearing(unit.Id);
+            FetchWhatItTore(unit, errand);
         }
     }
 
@@ -270,17 +278,19 @@ public sealed partial class Match
     /// <summary>One tick of work of <paramref name="unit"/> at <paramref name="piece"/>, and what comes out of that.</summary>
     private void Work(UnitState unit, DepositState piece)
     {
-        if (!piece.Clear(TickRate.TickSeconds * WorkerSpeedOf(unit)))
+        bool withCare = WorksWithCare(unit.Id);
+        if (!piece.Clear(TickRate.TickSeconds * WorkerSpeedOf(unit), withCare))
         {
             return;
         }
 
-        bool isBrokenUp = piece.Fill!.Rough != null;
+        bool isBrokenUp = piece.Fill!.Rough != null && !withCare;
         if (isBrokenUp)
         {
             // All of it is turned into the other Good at once, so it has to lie there before the piece falls.
             piece.PutLoose(SimMath.Min(1, piece.RemainingYield));
             NoteBrokenUp(piece);
+            NoteTakenFromCame(piece, withCare: false);
         }
 
         int taken = Extract(piece, 1);
@@ -306,10 +316,33 @@ public sealed partial class Match
         {
             DropLoose(piece);
         }
+
+        if (withCare)
+        {
+            NoteTakenApart(piece);
+            NoteTakenFromCame(piece, withCare: true);
+        }
+    }
+
+    /// <summary>True for a Unit that takes its piece apart with care, for all of its own Good.</summary>
+    private bool WorksWithCare(EntityId unit) => _clearErrands.TryGetValue(unit, out ClearErrand errand) && errand.WithCare;
+
+    /// <summary>After tearing a Deposit that came, <paramref name="unit"/> carries what lies there home where nobody else would.</summary>
+    private void FetchWhatItTore(UnitState unit, ClearErrand errand)
+    {
+        if (errand.WithCare || errand.Target.IsNone || ComingRules == null || unit.Queue.Count > 0 || !_deposits.TryGet(errand.Target, out DepositState? torn) || torn.Fill?.Rough is not RoughYieldRecord rough)
+        {
+            return;
+        }
+
+        if (_piles.Find(pile => !pile.IsGone && pile.Good == rough.Good && UnitMover.FlatDistance(pile.Position, torn.Position) <= torn.Footprint.X) is GroundPile pile)
+        {
+            GatherPile(unit.Id, pile.Id);
+        }
     }
 
     private bool HasHandFreeFor(UnitState unit, DefinitionId good) =>
-        unit.Gathering is GatheringState hands && Definitions.GetUnit(unit.Definition).Gathering is GatheringRecord record && record.Gathers(good)
+        unit.Gathering is GatheringState hands && Definitions.GetUnit(unit.Definition).Gathering is GatheringRecord record && (record.Gathers(good) || ComesHere(good))
         && (!hands.HasCargo || hands.CargoType == good) && hands.CargoAmount < LoadFrom(EntityId.None, record);
 
     /// <summary>What nobody took of a fallen <paramref name="piece"/> lies there in a Match mode that has Piles of it, and is lost in any other.</summary>
@@ -383,7 +416,7 @@ public sealed partial class Match
                 covered.UnionWith(RoadGround.CellsUnder(BuildGrid, FootprintOf(deposit)));
             }
 
-            if (SimMath.Abs(deposit.Position.X - place.X) <= reach.X && SimMath.Abs(deposit.Position.Z - place.Z) <= reach.Y && area.Contains(deposit.Position) && StandsFor(side, deposit))
+            if (SimMath.Abs(deposit.Position.X - place.X) <= reach.X && SimMath.Abs(deposit.Position.Z - place.Z) <= reach.Y && area.Contains(deposit.Position) && StandsFor(side, deposit) && MayTakeFrom(side, deposit))
             {
                 meant.Add(deposit);
             }
@@ -474,7 +507,7 @@ public sealed partial class Match
             return;
         }
 
-        WalkByUnit(walker, _clearErrands, errand => ClearErrand.Walk(walker, errand));
+        WalkByUnit(walker, _clearErrands, errand => ClearErrand.Walk(walker, errand, HasCarefulWork));
         WalkByUnit(walker, _clearing, piece =>
         {
             int id = piece.Value;
@@ -525,9 +558,10 @@ public sealed partial class Match
 /// <param name="Target">One piece; none for an area.</param>
 /// <param name="Area">The area, when there is no <paramref name="Target"/>.</param>
 /// <param name="LooksAgain">True once it found nothing left, before it looks a last time.</param>
-internal readonly record struct ClearErrand(EntityId Target, ClearArea Area, bool LooksAgain)
+/// <param name="WithCare">True when it takes the one piece apart instead of tearing it: slower, and nothing is lost.</param>
+internal readonly record struct ClearErrand(EntityId Target, ClearArea Area, bool LooksAgain, bool WithCare = false)
 {
-    public static ClearErrand Walk(IStateWalker walker, ClearErrand errand)
+    public static ClearErrand Walk(IStateWalker walker, ClearErrand errand, bool hasCarefulWork)
     {
         int target = errand.Target.Value;
         walker.Walk(ref target);
@@ -535,6 +569,12 @@ internal readonly record struct ClearErrand(EntityId Target, ClearArea Area, boo
         Match.WalkArea(walker, ref area);
         bool looksAgain = errand.LooksAgain;
         walker.Walk(ref looksAgain);
-        return new ClearErrand(new EntityId(target), area, looksAgain);
+        bool withCare = errand.WithCare;
+        if (hasCarefulWork)
+        {
+            walker.Walk(ref withCare);
+        }
+
+        return new ClearErrand(new EntityId(target), area, looksAgain, withCare);
     }
 }

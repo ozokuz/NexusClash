@@ -45,6 +45,23 @@ public sealed partial class MatchDefinitions
         }
     }
 
+    private static void ValidateComing(DefinitionId environment, ComingDepositsRecord? coming, ValueList<FillRecord> fills)
+    {
+        if (coming == null)
+        {
+            return;
+        }
+
+        bool makesSense = coming is { Kinds.Count: > 0, PerStorm: >= 0, FirstPercent: >= 0, LastPercent: <= 100, NearHq: >= 0f, NoticeSeconds: >= 0, ClearOfHq: >= 0f, Impact: null or { UnitHarm: >= 0, BuildingHarm: >= 0, StepOffSeconds: >= 0 } }
+            && coming.FirstPercent <= coming.LastPercent && coming.NearHq <= coming.FarFromHq
+            && coming.AtSeconds.Zip(coming.AtSeconds.Skip(1)).All(pair => pair.First < pair.Second) && coming.AtSeconds.All(at => at >= coming.NoticeSeconds)
+            && coming.Kinds.All(kind => kind is { FindSeconds: >= 0f, ForEachSide: >= 0, Weight: >= 0 } && fills.Skip(1).Any(fill => fill.Id == kind.Fill));
+        if (!makesSense)
+        {
+            throw new ArgumentException($"Environment \"{environment}\" has Deposits that come with numbers that make no sense, or of no fill that is left for them.");
+        }
+    }
+
     /// <summary>The Units that are wildlife somewhere here, without which a match has none of them.</summary>
     private void AddWildlife(Reach reach, EnvironmentRecord? world)
     {
@@ -53,6 +70,11 @@ public sealed partial class MatchDefinitions
             reach.AddUnit(animal.Unit);
             AddGoods(reach.Goods, animal.Leaves);
             AddGoods(reach.Goods, animal.Coat?.Gives ?? []);
+        }
+
+        foreach (ComingKindRecord kind in world?.ComingDeposits?.Kinds ?? [])
+        {
+            AddGoods(reach.Goods, kind.Find);
         }
 
         foreach (SpecialPlaceRecord place in world?.Places ?? [])

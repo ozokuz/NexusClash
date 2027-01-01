@@ -100,4 +100,7 @@ public enum PlacementRejection
 
     /// <summary>In this world it stands only on ground that something keeps free for it. The number is that of <see cref="Orders.OrderRejection.NeedsItsGround"/>.</summary>
     NeedsItsGround = 851,
+
+    /// <summary>Something is about to come down there. The number is that of <see cref="Orders.OrderRejection.RingThere"/>.</summary>
+    RingThere = 852,
 }

@@ -8,6 +8,9 @@ public enum LotKind
 
     /// <summary>One Claim more.</summary>
     Claim = 1,
+
+    /// <summary>A Deposit that is announced and not there yet (<see cref="BringDeposits"/>). Only a shock puts it up.</summary>
+    ComingDeposit = 2,
 }
 
 /// <summary>Something the Auction House sells <paramref name="AtSeconds"/> into the match, or as soon after as the lot before it is done.</summary>

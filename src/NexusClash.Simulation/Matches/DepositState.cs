@@ -179,11 +179,12 @@ public sealed class DepositState
     /// Somebody clears it, a piece of a fill, for <paramref name="seconds"/> of one Worker's work. True when the next of its Good comes out of it, or when it falls
     /// in case it gives nothing: then <see cref="Extract"/> is due. It doesn't grow meanwhile.
     /// </summary>
-    internal bool Clear(float seconds)
+    /// <param name="withCare">True when it is taken apart for its own Good instead of broken up (<see cref="FillRecord.Rough"/>).</param>
+    internal bool Clear(float seconds, bool withCare = false)
     {
         _isBeingCleared = true;
         _clearedSeconds += seconds;
-        float each = Fill!.SecondsToClear / SimMath.Max(1, _maxYield);
+        float each = (withCare ? Fill!.SecondsToRemove : Fill!.SecondsToClear) / SimMath.Max(1, _maxYield);
         if (_clearedSeconds < each)
         {
             return false;

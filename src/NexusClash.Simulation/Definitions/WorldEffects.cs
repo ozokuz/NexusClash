@@ -27,3 +27,9 @@ public sealed record WorkThroughShocks : CardEffect
 {
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnBuilding, owner);
 }
+
+/// <summary><paramref name="Count"/> Deposits come to the world (<see cref="EnvironmentRecord.ComingDeposits"/>). Everybody is told where, and each is sold at the Auction House before it is there: it comes <paramref name="SoldSeconds"/> after that.</summary>
+public sealed record BringDeposits(int Count, int SoldSeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Count > 0 && SoldSeconds >= 0, owner);
+}

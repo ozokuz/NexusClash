@@ -241,6 +241,8 @@ public static partial class Observer
             BrokenBeams = BrokenBeamsFor(match, side),
             GoneRocks = match.GoneRocks,
             Weather = WeatherViewOf(match, side),
+            ComingDeposits = ComingFor(match, side),
+            BoughtDeposits = match.BoughtDeposits(),
             StrangePlaces = StrangePlacesFor(match, side),
             CarriedBuildings = CarriedBuildingsFor(match, side),
             Market = MarketOf(match, seat),
