@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Economy;
@@ -31,7 +32,7 @@ public static class ShockSources
     public static bool MayHit(ShockRecord shock, BuildingView building, MatchDefinitions definitions)
     {
         ArgumentNullException.ThrowIfNull(shock);
-        return building?.IsUnderConstruction == false && GoodOf(building, definitions) is DefinitionId good && shock.MaySlow(good);
+        return building?.IsUnderConstruction == false && GoodOf(building, definitions) is DefinitionId good && (shock.MaySlow(good) || (shock.MayBurnMore && MakesSomething(building)));
     }
 
     /// <summary>True when <paramref name="shock"/> slows <paramref name="building"/> unless it is Covered, now that everybody sees how strong it is.</summary>
@@ -39,6 +40,27 @@ public static class ShockSources
     {
         ArgumentNullException.ThrowIfNull(shock);
         return building?.IsUnderConstruction == false && GoodOf(building, definitions) is DefinitionId good
-            && shock.CardsOf(isHard).Any(each => each.Card.EffectOf<SlowSources>()?.Goods.Contains(good) == true);
+            && shock.CardsOf(isHard).Any(each => each.Card.EffectOf<SlowSources>()?.Goods.Contains(good) == true || (each.Card.EffectOf<BurnMore>() != null && MakesSomething(building)));
     }
+
+    /// <summary><paramref name="recipe"/> as <paramref name="building"/> runs it now: with what a shock has it burn on top, unless the building is covered.</summary>
+    public static FactoryRecipeRecord InShock(MatchView view, MatchDefinitions definitions, MatchModeRecord mode, EntityId building, FactoryRecipeRecord recipe)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(definitions);
+        ArgumentNullException.ThrowIfNull(recipe);
+        if (view.Shocks?.Current is not ShockView current || mode?.Economy is not EconomyRecord economy || BuildingEffects.IsCovered(view, economy, building))
+        {
+            return recipe;
+        }
+
+        foreach (ShockCardRecord each in definitions.Environments.SelectMany(world => world.Shocks).Where(shock => shock.Id == current.Shock).SelectMany(shock => shock.CardsOf(current.IsHard)))
+        {
+            recipe = each.Card.EffectOf<BurnMore>() is BurnMore more ? recipe with { Inputs = more.AddTo(recipe.Inputs, recipe.Outputs) } : recipe;
+        }
+
+        return recipe;
+    }
+
+    private static bool MakesSomething(BuildingView building) => building.Detail?.AutomaticFactory != null;
 }

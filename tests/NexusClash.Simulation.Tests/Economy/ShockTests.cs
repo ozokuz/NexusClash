@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
@@ -55,6 +56,26 @@ public sealed class ShockTests
         Assert.InRange(GatheredDuringAShock(isHard: false, TestMatches.Station, new Vector3(18f, 0f, 18f)), 0.4f, 0.75f);
         Assert.InRange(GatheredDuringAShock(isHard: true, TestMatches.Station, new Vector3(18f, 0f, 18f)), 0f, 0.1f);
         Assert.InRange(GatheredDuringAShock(isHard: true, TestMatches.OreStation, new Vector3(-18f, 0f, 18f)), 0.85f, 1.15f);
+    }
+
+    /// <summary>In a shock that has every building burn something a factory needs that for each batch on top of the rest, and one without enough stands still. A covered one goes on as ever.</summary>
+    [Fact]
+    public void AShockHasWhateverMakesSomethingBurnMore()
+    {
+        Match match = TestShocks.OnFlatGround(hard: [new ShockCardRecord(new CardRecord { Id = new("test_cold"), Target = CardTargetKind.World, Seconds = TestShocks.Stay, Effects = [new BurnMore(ShippedGoods.Ore, 60)] }, [])]);
+        EntityId factory = TestShocks.Factory(match, SideId.Orange, _spot);
+        EntityId covered = TestShocks.Factory(match, SideId.Cyan, -_spot);
+        TestShocks.RunTo(match, TestShocks.FirstAt - 1);
+        Assert.Equal(OrderRejection.None, TestShocks.Cover(match, SideId.Cyan, covered));
+
+        TestShocks.RunTo(match, OverAt - 1);
+        Assert.Equal(ProductionBlock.MissingGoods, BlockOf(match, factory));
+        Assert.Equal(ProductionBlock.None, BlockOf(match, covered));
+
+        TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of(wood: 50, ore: 100));
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal(ProductionBlock.None, BlockOf(match, factory));
+        Assert.InRange(match.Goods.Available(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ore), 0, 40);
     }
 
     /// <summary>The same match with a mild and with a hard shock: until it hits, nobody who didn't pay is sent a single byte that differs, whatever they and others try.</summary>

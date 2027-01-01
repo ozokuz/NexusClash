@@ -24,11 +24,25 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>In which Storms of a round it comes, from 1; empty for in all of them.</summary>
     [Export] public int[] Turns { get; set; } = [];
 
-    /// <summary>What a minute takes off, on top of that, the living in a world where they carry air.</summary>
+    /// <summary>What a minute takes off, on top of that, the living in a world where they carry air or mind the cold.</summary>
     [Export] public int LivingHarmPerMinute { get; set; }
 
     /// <summary>How far everybody still sees in it, in percent.</summary>
     [Export(PropertyHint.Range, "1,100,1")] public int SightPercent { get; set; } = 100;
+
+    /// <summary>How much of its ground a fire still warms in it unless it burns double, in percent.</summary>
+    [Export(PropertyHint.Range, "1,100,1")] public int HearthPercent { get; set; } = 100;
+
+    /// <summary>On when Carts drive on in it, as it only harms people.</summary>
+    [Export] public bool SparesCarts { get; set; }
+
+    [ExportGroup("Wind")]
+    /// <summary>How much slower a Unit in the open walks against its wind, and faster with it, in percent; 0 for no wind at all.</summary>
+    [Export(PropertyHint.Range, "0,90,1")] public int WindWalkPercent { get; set; }
+    /// <summary>How far ranged weapons in the open still reach, in percent.</summary>
+    [Export(PropertyHint.Range, "1,100,1")] public int WindRangePercent { get; set; } = 100;
+    /// <summary>How much of a pile of loose Goods in the open blows away in a minute, in percent.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int WindLoosePercent { get; set; }
 
     [ExportGroup("Look")]
     /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
@@ -99,6 +113,9 @@ public sealed partial class HazardDefinition : Resource
         Turns = [.. Turns],
         LivingHarmPerMinute = LivingHarmPerMinute,
         SightPercent = SightPercent,
+        HearthPercent = HearthPercent,
+        SparesCarts = SparesCarts,
+        Gale = WindWalkPercent > 0 ? new GaleRecord(WindWalkPercent, WindRangePercent, WindLoosePercent) : null,
         Surge = SurgeEverySeconds > 0 ? new SurgeRecord(SurgeEverySeconds, SurgeHarm) : null,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,

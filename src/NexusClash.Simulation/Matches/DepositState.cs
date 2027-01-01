@@ -163,7 +163,7 @@ public sealed class DepositState
         if (IsDepleted && _kind == DepositKind.Renewable && growth != null)
         {
             _growth = 0f;
-            _secondsUntilReturn = growth.ReturnSeconds;
+            _secondsUntilReturn = ReturnSecondsIn(growth);
         }
 
         if (IsDepleted)
@@ -205,7 +205,8 @@ public sealed class DepositState
     }
 
     /// <summary>Lets it grow for <paramref name="seconds"/>; true while it is empty and due to come back, and for a stump already when a shoot is due and as long as one is up.</summary>
-    internal bool Tick(DepositGrowthRecord growth, float seconds)
+    /// <param name="isStormOn">True during a Storm, the only time that brings some of them back.</param>
+    internal bool Tick(DepositGrowthRecord growth, float seconds, bool isStormOn)
     {
         if (_isBeingCleared)
         {
@@ -222,10 +223,12 @@ public sealed class DepositState
                 float ready = _maxYield / growth.SteadySeconds * seconds;
                 _growth = SimMath.Min(_growth + ready, 1f + ready);
                 return false;
+            case DepositKind.Renewable when IsStump && Fill!.Returns == FillReturn.AfterStorm && !isStormOn && _youth != DepositYouth.Shoot:
+                return false;
             case DepositKind.Renewable when IsStump:
                 // Without a shoot its time stands still just before one shows.
                 bool isShoot = _youth == DepositYouth.Shoot;
-                float least = isShoot ? 0f : SimMath.Min(growth.ShootSeconds, growth.ReturnSeconds);
+                float least = isShoot ? 0f : SimMath.Min(growth.ShootSeconds, ReturnSecondsIn(growth));
                 _secondsUntilReturn = SimMath.Max(least, _secondsUntilReturn - seconds);
                 return isShoot || _secondsUntilReturn <= least;
             case DepositKind.Renewable when IsDepleted:
@@ -262,7 +265,7 @@ public sealed class DepositState
     /// <summary>Starts the time of a stump again, as somebody passed it. A shoot there is trodden down.</summary>
     internal void StartReturnAgain(DepositGrowthRecord growth)
     {
-        _secondsUntilReturn = growth.ReturnSeconds;
+        _secondsUntilReturn = ReturnSecondsIn(growth);
         Youth = DepositYouth.None;
     }
 
@@ -272,7 +275,7 @@ public sealed class DepositState
     /// <summary>Takes the shoot from a stump whose place is kept free now. It is up again as soon as that ends.</summary>
     internal void LoseShoot(DepositGrowthRecord growth)
     {
-        _secondsUntilReturn = SimMath.Min(growth.ShootSeconds, growth.ReturnSeconds);
+        _secondsUntilReturn = SimMath.Min(growth.ShootSeconds, ReturnSecondsIn(growth));
         Youth = DepositYouth.None;
     }
 
@@ -280,13 +283,16 @@ public sealed class DepositState
     /// <param name="youth">None for one that is grown from the start.</param>
     internal void Return(DepositGrowthRecord growth, DepositYouth youth = DepositYouth.None)
     {
-        // What holds nothing has no Yield to grow up by.
         StandsEmpty = _maxYield == 0;
         _clearedSeconds = 0f;
-        _youth = StandsEmpty ? DepositYouth.None : youth;
         _remainingYield = StandsEmpty ? 0 : SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
+
+        // One that comes back whole has nothing to grow up by.
+        _youth = StandsEmpty || (youth == DepositYouth.Regrown && _remainingYield == _maxYield) ? DepositYouth.None : youth;
         Field?.NoteChanged(this);
     }
+
+    private float ReturnSecondsIn(DepositGrowthRecord growth) => Fill?.ReturnSecondsIn(growth) ?? growth.ReturnSeconds;
 
     private void Grow(DepositGrowthRecord growth, float seconds)
     {

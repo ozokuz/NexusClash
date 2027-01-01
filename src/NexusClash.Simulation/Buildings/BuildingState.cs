@@ -163,6 +163,9 @@ public sealed class BuildingState
     /// <summary>For how many more ticks of breathing the last Good it made air of lasts. The match walks it only in a world without air, for a building that makes some.</summary>
     public int AirTicks { get; internal set; }
 
+    /// <summary>How cold it is, and its fire; always the same in a world without cold.</summary>
+    public WarmthState Warmth { get; } = new();
+
     /// <summary>What it keeps for the rules of a mode with power.</summary>
     public PowerState Power { get; } = new();
 

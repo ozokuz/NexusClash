@@ -83,7 +83,9 @@ internal sealed partial class BotPlacementPlanner
         DepositState? fogged = null;
         if (w.GathersInFill(good))
         {
-            return TryPlaceStationAtFill(w, stationType);
+            // Where a fill doesn't take the place of Clusters, one of those in sight comes before a search in the fill.
+            return (!w.Match.Environment.IsReplaced(good) && w.NearestAvailableDeposits(good, StationDepositsTried).Any(near => TryFindStationSpot(w, stationType, good, near, out BuildPlacement beside, out _) && w.PlaceBuilding(stationType, beside).Applied))
+                || TryPlaceStationAtFill(w, stationType);
         }
 
         foreach (DepositState targetDeposit in w.NearestAvailableDeposits(good, StationDepositsTried))
@@ -287,9 +289,14 @@ internal sealed partial class BotPlacementPlanner
 
         // Pass 1: prefer extra breathing room between buildings so navmesh lanes stay wide.
         // Pass 2: accept any valid placement if the HQ perimeter is tight.
-        for (int pass = 0; pass < 2; pass++)
+        // Where the cold is, both first as far as haulers go from the HQ, and what would freeze only on warm ground: fuel lasts longer where all stands close together.
+        int closePasses = w.Match.FeelsCold(w.Side) ? 2 : 0;
+        float closeReach = w.Match.Mode.Stores?.DepotReach ?? float.PositiveInfinity;
+        for (int pass = 0; pass < closePasses + 2; pass++)
         {
-            bool requireExtraSpacing = pass == 0;
+            bool requireExtraSpacing = pass % 2 == 0;
+            bool isClose = pass < closePasses;
+            bool requireWarmth = isClose && w.Match.WouldFreeze(w.Side, type);
             _tried.Clear();
             foreach (float radius in radii)
             {
@@ -309,6 +316,11 @@ internal sealed partial class BotPlacementPlanner
                     }
 
                     if (IsSpotThreatenedByVisibleEnemy(w, validation.Position, tuning.PlacementThreatRadius))
+                    {
+                        continue;
+                    }
+
+                    if ((isClose && BotWorld.HorizontalDistance(hqPos, validation.Position) > closeReach) || (requireWarmth && !IsWarmAt(w, validation.Position)))
                     {
                         continue;
                     }

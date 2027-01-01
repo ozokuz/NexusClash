@@ -97,7 +97,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit) || IsSupplyingFactory(w, unit) || IsEmptyingTray(w, unit) || w.Match.RoadWorkOf(unit.Id) != null)
+            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit) || IsSupplyingFactory(w, unit) || IsEmptyingTray(w, unit) || IsFeedingFire(w, unit) || w.Match.RoadWorkOf(unit.Id) != null)
             {
                 continue;
             }
@@ -120,6 +120,7 @@ internal sealed partial class BotEconomyDirector
             CountStaff(w, assigned!);
         }
 
+        FreeWorkersFromFuel(w);
         SendWorkersToHelp(w);
         CallWaitingBuildersAway(w);
         LeaveHaulersFree(w);
@@ -150,6 +151,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        SendWorkersToFires(w);
         SendWorkersToFarSites(w);
         SupplyFarFactories(w);
         EmptyFarTrays(w);
@@ -406,7 +408,7 @@ internal sealed partial class BotEconomyDirector
         int bestAmount = int.MaxValue;
         for (int i = 0; i < _stations.Count; i++)
         {
-            if (_stations[i] == null || !Gathers(w, worker, i))
+            if (_stations[i] == null || !Gathers(w, worker, i) || (_staff[i] > 0 && HasFuelEnough(w, i)))
             {
                 continue;
             }

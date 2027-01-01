@@ -148,7 +148,7 @@ public sealed partial class Match
                 return PlacementRejection.NearRamp;
             }
 
-            if (record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ))
+            if ((record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ)) || IsOnWater(position, halfX, halfZ))
             {
                 return PlacementRejection.UnbuildableGround;
             }
@@ -238,6 +238,12 @@ public sealed partial class Match
                 .Select(deposit => (Definitions.DepositHeightOf(deposit.Good, deposit.Fill), deposit.Position))))
         {
             return PlacementRejection.NeedsOpenGround;
+        }
+
+        if (KeptGround.NeededBy(record.Id, Environment) is DefinitionId ground && KeptGround.ReachOf(ground, Environment) is float around
+            && !KeptGround.IsOn(ground, position, KnownDepositsNear(side, position, around, around).Select(deposit => (Definitions.DepositCoversOf(deposit.Good, deposit.Fill), deposit.Position, deposit.Footprint))))
+        {
+            return PlacementRejection.NeedsItsGround;
         }
 
         PlacementRejection land = CheckLand(side, record, position, halfX, halfZ, purpose);

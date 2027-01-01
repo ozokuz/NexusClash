@@ -138,6 +138,8 @@ A frozen coast where the sun is only for decoration. Everything you own stands a
 - **Storm:** Cold with a Gale. Every ring of warmth shrinks to half unless you burn double. If you can't, you choose which buildings are left outside. At the same time **the middle of the sea freezes solid**, for those minutes only. Your quiet back door becomes a road for anybody brave enough to be on it. The Omen is a sky without wind and ice that sings. To prepare, stack Coal at the Hearth and put a wall on the beach.
 - **In Short Economy:** *Cold snap.* Every building uses Coal while it lasts, not just those that burn it. Coal doubles, and Gas and Sulphur follow it up. The Side that owns the Coal can name a price, and will be hated for it until the end of the match.
 - **Wildlife and natives:** woolbacks, which walk in a line and can be sheared or eaten but not both, and ice fishers who trade fish for fire.
+- **As built:** the fill of its Maps is snowdrifts, which are quick to clear and come back with each Storm, with snowy pines among them for Wood. The open sea and the road over its middle are not there yet: for now frozen water is ponds in the drifts, each a shortcut on which one walks slower. A Side starts with a burning Hearth beside its HQ and a little Coal in store. An HQ warms the ground right around it without fuel. A building outside the warmth works at half its speed and freezes shut after a minute, and the row of working buildings that warm each other has to begin at a fire, an HQ or a spring. A Station that gathers Coal never freezes, so a colony without fuel can always begin again. In the Storm each Hearth burns double or warms half as far, which its panel switches, and the Cold harms living people in the open. Carts wait for the wind, unless they have a lee. Factions whose people don't mind the cold have no Hearth and never freeze. Short Combat has the land and the ponds, and no cold.
+- **As built, in Short Economy:** in a *Cold snap* everything that is made burns one or two Coal more a batch, and Coal costs 40 % more, or twice as much in a hard one. Gas and Sulphur only follow it as far as Sides buy them instead. Prices begin where the world puts them: Ice and Coal cheap, Wood, Fibre and Grain dear.
 - **Good for:** **Rimefolk** (they huddle for a living), **Unresting** (nobody to keep warm, and the Storm leaves Remains), **Combhold** (a colony where everything touches is a warm one, though they sleep through the Storm), **Gorrakai** (an Oath to stay outside all Storm is worth a lot of Glory).
 - **Hard for:** **Windhoof** (a packed Hearth is a cold cart), **Aeonshell** (the Storm stops their income, and the Debt doesn't freeze), **Silkbound** (a wide network is a cold network), **Torrin** (frost splits stone, and they are stone).
 
@@ -372,7 +374,7 @@ Farms and colonies use the ground. The ground keeps count, in three steps that y
 
 Each world has one or two special Deposits that change your plan when you find them. They are marked on the Minimap for every Side that has seen them. All Sides have about as far to one, and a Map without such ground has none.
 
-> **In the game:** the Petrified Grove, in Long Combined on the Mineral Planet. The others come with their worlds.
+> **In the game:** in Long Combined, the Petrified Grove on the Mineral Planet and the Hot Spring on the Long Frost. The others come with their worlds.
 
 ### Gas Vent
 
@@ -413,12 +415,13 @@ Each world has one or two special Deposits that change your plan when you find t
 - **Found on:** The Long Frost, and near old channels on The Cinder Reach.
 - **Gives:** warmth for eight cells around it without fuel, and the only place in the snow for a farm.
 - **The catch:** there is room for either the farm or the Houses. It also melts the ice near it, so in a Storm, the way in is always known.
+- **As built:** it warms the ground within about eight metres, keeps the drifts away there, and nobody can use it up or build on it. A Map has three for each two Sides, so six in the larger Formats. Farms stand only on its soft ground.
 
 ## Wildlife
 
 Animals are neutral. They don't attack a base for sport, and each kind has one habit that you can learn and use. Every world has its own versions of these four. One line of data says which.
 
-> **In the game:** in Long Combined, boars and deer on the Forest World and stone grazers on the Mineral Planet. All four habits are built, and the other two wait for the worlds that need them. Short Combat and Short Economy have no animals.
+> **In the game:** in Long Combined, boars and deer on the Forest World, stone grazers on the Mineral Planet and woolbacks on the Long Frost. Woolbacks are shorn by any Worker who stands near, once in each Weather cycle. The holes in the ice are Deposits of Meat there. Ice fishers come later. All four habits are built, and the other two wait for the worlds that need them. Short Combat and Short Economy have no animals.
 
 ### The one that defends its food
 

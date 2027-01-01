@@ -12,7 +12,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.World.Growth;
 
 /// <summary>
-/// The stumps of felled trees that come back in time, authored in tree_stumps.tscn: where the viewer knows of one, and nothing was built or laid over it. One MultiMesh draws them all, and
+/// The stumps of felled trees that come back in time, authored in tree_stumps.tscn (rock and snow leave none): where the viewer knows of one, and nothing was built or laid over it. One MultiMesh draws them all, and
 /// another the shoots beside those that come back soon. They are worked out anew only when a stump, a building or a road changed.
 /// </summary>
 public sealed partial class TreeStumps : MultiMeshInstance3D
@@ -102,7 +102,7 @@ public sealed partial class TreeStumps : MultiMeshInstance3D
         HashCode seen = default;
         foreach (DepositView deposit in view.Deposits)
         {
-            if (deposit is { WillReturn: true, IsDepleted: true } && (deposit.Fill != null || definitions.GetGood(deposit.Good).GrowsUp))
+            if (deposit is { WillReturn: true, IsDepleted: true } && (deposit.Fill is DefinitionId fill ? _matchController!.Config.FindFill(fill)?.IsMass != true : definitions.GetGood(deposit.Good).GrowsUp))
             {
                 _stumps.Add(deposit);
                 seen.Add(deposit.Id);

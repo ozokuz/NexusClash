@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Cover;
 
@@ -21,6 +22,9 @@ public sealed class KnownCover
     private readonly List<DefinitionId> _kinds = [];
     private readonly StormRecord? _storm;
     private int _stormNumber;
+
+    /// <summary>How much of its ground a low fire warms in the Storm, in percent: the coming one for cover from it, and only the one that blows for where it is warm now.</summary>
+    private int HearthPercent { get; set; } = 100;
     private TeamId _team = TeamId.Neutral;
 
     /// <summary>The Deposits as they were when their cover was last worked out.</summary>
@@ -77,6 +81,15 @@ public sealed class KnownCover
         return environment.Air is AirRecord air ? new KnownCover(definitions, settings, environment, air.Kind) : null;
     }
 
+    /// <summary>Where it is warm in a match with <paramref name="settings"/>; null in a world where nothing freezes.</summary>
+    public static KnownCover? ForWarmth(MatchDefinitions definitions, MatchStartSettings settings)
+    {
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id);
+        return environment.Warmth is WarmthRecord warmth ? new KnownCover(definitions, settings, environment, warmth.Kind) : null;
+    }
+
     /// <summary>Takes in what <paramref name="view"/> shows. Cheap while no source changed.</summary>
     /// <param name="side">Whose people cover counts for; Neutral for a Spectator.</param>
     public void Update(MatchView view, SideId side)
@@ -90,6 +103,11 @@ public sealed class KnownCover
             if (building.IsUnderConstruction != true && _definitions.GetBuilding(building.Definition).Covers is { Count: > 0 } covers)
             {
                 bool isWorking = (building.Conditions & (BuildingConditionFlags.Broken | BuildingConditionFlags.ClosedForTier | BuildingConditionFlags.NoAir)) == 0;
+                if (_environment.Warmth is WarmthRecord warmth && building.Conditions.HasFlag(BuildingConditionFlags.FireLow) && HearthPercent < 100)
+                {
+                    covers = warmth.Low(covers, HearthPercent);
+                }
+
                 Map.Put(building.Id, covers, building.Position, building.Footprint, view.SideOf(building.Side)?.Team ?? TeamId.Neutral, isWorking);
             }
         }
@@ -164,13 +182,15 @@ public sealed class KnownCover
             _kinds.Clear();
             foreach (HazardRecord hazard in _storm.OfNumber(weather.Number).Hazards)
             {
-                if (hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
+                if (!hazard.OnlyPushes && hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
                 {
                     _kinds.Add(kind);
                 }
             }
         }
 
+        bool isNear = weather?.Phase == WeatherPhase.Storm || (_storm != null && weather?.Phase == WeatherPhase.Omen);
+        HearthPercent = isNear ? _environment.Storm?.OfNumber(weather!.Number).HearthPercent ?? 100 : 100;
         IsKnown = _kinds.Count > 0 && (weather?.WindYaw != null || _kinds.TrueForAll(kind => _environment.Covers.Any(each => each.Id == kind && each.Direction == CoverDirection.Fixed)));
     }
 

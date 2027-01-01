@@ -111,7 +111,7 @@ public sealed class BotWoodsTests
     private static ScenarioBuilder Stage(bool seesAll)
     {
         ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(7).OnFlatGround(Width, Depth)
-            .WithChangedDefinitions(shipped => shipped.With(environments: [.. shipped.Environments.Select(world => world with { Fills = [_trees, _rocks], Modes = [] })]))
+            .WithChangedDefinitions(shipped => shipped.With(environments: [.. shipped.Environments.Select(world => world with { Fills = [_trees, _rocks], Modes = [], Storm = null })]))
             .WithStep(match =>
             {
                 match.AddBuilding(SideId.Cyan, TestMatches.Hq, _home);

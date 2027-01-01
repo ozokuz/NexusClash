@@ -14,7 +14,7 @@ public sealed partial class MatchDefinitions
         {
             string owner = $"Wildlife \"{animal.Unit}\" of Environment \"{environment}\"";
             bool breeds = animal.BreedsFrom > 0;
-            bool makesSense = animal is { Groups: >= 0, Count: > 0, LeavesSeconds: >= 0f, BreedsFrom: >= 0, Young: >= 0, ClearOfHq: >= 0f, Sign: null or { Seconds: > 0, Within: > 0f } }
+            bool makesSense = animal is { Groups: >= 0, Count: > 0, LeavesSeconds: >= 0f, BreedsFrom: >= 0, Young: >= 0, ClearOfHq: >= 0f, Sign: null or { Seconds: > 0, Within: > 0f }, Coat: null or { Gives.Count: > 0, Seconds: > 0f, Reach: > 0f } }
                 && (!breeds || (animal.Young > 0 && animal.Most >= animal.Count));
             bool habitMakesSense = animal.Habit switch
             {
@@ -36,8 +36,8 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (SpecialPlaceRecord place in places)
         {
-            bool makesSense = place is { Pieces: > 0, PerTwoSides: >= 0, ClearOfHq: >= 0f, FindSeconds: >= 0f, Guard: null or { ChancePercent: >= 0 and <= 100, Radius: > 0f, Reach: > 0f } }
-                && fills.Skip(1).Any(fill => fill.Id == place.Fill);
+            bool makesSense = place is { Pieces: > 0, PerTwoSides: >= 0, ClearOfHq: >= 0f, ClearsWithin: >= 0f, FindSeconds: >= 0f, Guard: null or { ChancePercent: >= 0 and <= 100, Radius: > 0f, Reach: > 0f } }
+                && fills.Skip(1).Any(fill => fill.Id == place.Fill) && place.RoundPieces >= 0 && (place.RoundPieces == 0 || fills.Skip(1).Any(fill => fill.Id == place.RoundFill));
             if (!named.Add(place.Id) || !makesSense)
             {
                 throw new ArgumentException($"Environment \"{environment}\" has special place \"{place.Id}\" twice, with numbers that make no sense, or of no fill that is left for it.");
@@ -52,6 +52,7 @@ public sealed partial class MatchDefinitions
         {
             reach.AddUnit(animal.Unit);
             AddGoods(reach.Goods, animal.Leaves);
+            AddGoods(reach.Goods, animal.Coat?.Gives ?? []);
         }
 
         foreach (SpecialPlaceRecord place in world?.Places ?? [])

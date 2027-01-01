@@ -53,6 +53,7 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_omen", "4 Sides of 80 Units and 15 Carts in an Omen, before anybody rings the bell", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Omen);
         yield return Long("long_4_storm", "4 Sides of 80 Units and 15 Carts in a Storm that finds everybody outside", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Storm);
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
+        yield return Long("long_4_frost", "4 Sides of 80 Units and 15 Carts on the Long Frost", MatchFormat.FreeForAllFour, full, LargeLongMatch.LongFrost);
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
         yield return Long("long_4_glades", "4 Sides of 80 Units and 15 Carts, every Glade open and awake", MatchFormat.FreeForAllFour, full, stage: WakeGlades);
         yield return Long("long_4_tales", "4 Sides of 80 Units and 15 Carts, every Glade open and awake, three peoples, and the child of the Egg walking about with 12 Workers of each Side around it", MatchFormat.FreeForAllFour, full, stage: TellTales);
@@ -60,6 +61,7 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_event", "4 Sides of 80 Units and 15 Carts, with a Map event that sends out a herd, and 12 Workers of each Side after it", MatchFormat.FreeForAllFour, boars, stage: match => CrowdAnEvent(match, takesPart: true));
         yield return Long("long_4_event_idle", "the same event and Workers, who only stand there", MatchFormat.FreeForAllFour, boars, stage: match => CrowdAnEvent(match, takesPart: false));
         yield return Long("long_4_elarans", "4 Sides of 80 Elarans, who eat, with crews in their machines, and 15 Carts", MatchFormat.FreeForAllFour, LivingLongMatch.Size);
+        yield return Long("long_4_elarans_frost", "the same on the Long Frost, where they freeze", MatchFormat.FreeForAllFour, LivingLongMatch.Size, LargeLongMatch.LongFrost);
         foreach ((string name, DefinitionId world) in new[] { ("long_4_people", LargeLongMatch.Forest), ("long_4_people_mineral", LargeLongMatch.MineralPlanet) })
         {
             // The Omen is measured from before its bell until everybody is inside, the Storm once nearly everybody is.

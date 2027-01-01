@@ -43,6 +43,7 @@ public sealed partial class MinimapView : Control
     private int[]? _pixelFogCells;
     private bool[]? _pixelObstacles;
     private float[]? _pixelLift;
+    private bool[] _pixelWater = [];
     private bool[]? _pixelCliffs;
     private VisibilityState[]? _lastPixelVisibility;
     private VisibilityState[]? _lastVisibility;
@@ -250,6 +251,7 @@ public sealed partial class MinimapView : Control
         _pixelFogCells = new int[pixelCount];
         _pixelObstacles = new bool[pixelCount];
         _pixelLift = new float[pixelCount];
+        _pixelWater = new bool[pixelCount];
         _pixelCliffs = new bool[pixelCount];
         _lastPixelVisibility = new VisibilityState[pixelCount];
         _pixelRoads = new bool[pixelCount];
@@ -274,6 +276,7 @@ public sealed partial class MinimapView : Control
                 if (inside && terrain != null)
                 {
                     // Ramps shade smoothly between their levels; Cliff tops are drawn dark.
+                    _pixelWater[pixel] = terrain.TryWorldToCell(world.ToNumerics(), out int wx, out int wz) && terrain.IsWater(terrain.Index(wx, wz));
                     _pixelLift[pixel] = MinimapTerrainShading.Lift(terrain, world);
                     _pixelCliffs[pixel] = MinimapTerrainShading.IsCliffTop(terrain, world);
                 }
@@ -327,6 +330,7 @@ public sealed partial class MinimapView : Control
         Color exploredGround = MapColor("explored_ground");
         Color exploredObstacle = MapColor("explored_obstacle");
         Color visibleGround = MapColor("visible_ground");
+        Color water = _match?.Config.PlayedEnvironment.Water?.MapColour ?? visibleGround;
         Color visibleObstacle = MapColor("visible_obstacle");
         bool changed = false;
         for (int pixel = 0; pixel < _pixelFogCells.Length; pixel++)
@@ -354,6 +358,7 @@ public sealed partial class MinimapView : Control
             };
             if (visibility != VisibilityState.Unexplored)
             {
+                col = _pixelWater[pixel] ? water.Darkened(visibility == VisibilityState.Visible ? 0f : 0.35f) : col;
                 col = WoodOver(MinimapTerrainShading.Shade(col, _pixelLift[pixel], _pixelCliffs[pixel]), pixel, visibility);
             }
 

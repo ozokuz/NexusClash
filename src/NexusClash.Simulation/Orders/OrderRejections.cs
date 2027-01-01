@@ -107,6 +107,7 @@ public static class OrderRejections
         PlacementRejection.NeedsCliff => OrderRejection.NeedsCliff,
         PlacementRejection.NeedsHost => OrderRejection.CannotJoin,
         PlacementRejection.NeedsOpenGround => OrderRejection.NeedsOpenGround,
+        PlacementRejection.NeedsItsGround => OrderRejection.NeedsItsGround,
         _ => (OrderRejection)(70 + (int)rejection),
     };
 
@@ -132,6 +133,7 @@ public static class OrderRejections
         OrderRejection.NeedsCliff => PlacementRejection.NeedsCliff,
         OrderRejection.CannotJoin => PlacementRejection.NeedsHost,
         OrderRejection.NeedsOpenGround => PlacementRejection.NeedsOpenGround,
+        OrderRejection.NeedsItsGround => PlacementRejection.NeedsItsGround,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,
         OrderRejection.DepositNotCovered or OrderRejection.NeedsStake or OrderRejection.NoClaimFree or OrderRejection.Staked or OrderRejection.ClosesLastWay

@@ -31,7 +31,7 @@ public sealed class Market
     /// <summary>How far each Shelf is on its way to drift by one piece, towards more above 0 and towards less below, in thousandths of a piece times the ticks between two settlements.</summary>
     private readonly long[] _drift;
 
-    internal Market(EconomyRecord economy, ValueList<GoodRecord> goods)
+    internal Market(EconomyRecord economy, ValueList<GoodRecord> goods, ValueList<OpeningShelf>? opening = null)
     {
         _economy = economy;
         List<GoodRecord> traded = [];
@@ -45,6 +45,14 @@ public sealed class Market
 
         _goods = [.. traded];
         _shelves = Array.ConvertAll(_goods, good => good.NormalShelf);
+        foreach (OpeningShelf shelf in opening ?? [])
+        {
+            if (Array.FindIndex(_goods, good => good.Id == shelf.Good) is >= 0 and int index)
+            {
+                _shelves[index] = _goods[index].NormalShelf * shelf.Percent / 100;
+            }
+        }
+
         _lent = new int[_goods.Length];
         _imagined = new int[_goods.Length];
         _held = new int?[_goods.Length];

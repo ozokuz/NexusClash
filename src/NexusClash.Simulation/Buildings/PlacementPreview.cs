@@ -224,7 +224,7 @@ public static class PlacementPreview
                 return PlacementRejection.NearRamp;
             }
 
-            if (record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ))
+            if ((record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ)) || terrain.TouchesWater(position, halfX, halfZ))
             {
                 return PlacementRejection.UnbuildableGround;
             }
@@ -350,6 +350,13 @@ public static class PlacementPreview
             view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (definitions.DepositHeightOf(deposit.Good, definitions.WorldOf(settings).FindFill(deposit.Fill)), deposit.Position))))
         {
             return PlacementRejection.NeedsOpenGround;
+        }
+
+        EnvironmentRecord world = definitions.WorldOf(settings);
+        if (KeptGround.NeededBy(record.Id, world) is DefinitionId ground && !KeptGround.IsOn(ground, position, view.Deposits.Where(deposit => !deposit.IsDepleted)
+            .Select(deposit => (definitions.DepositCoversOf(deposit.Good, world.FindFill(deposit.Fill)), deposit.Position, deposit.Footprint))))
+        {
+            return PlacementRejection.NeedsItsGround;
         }
 
         PlacementRejection land = LandPreview.Check(view, definitions, settings, side, record, new NavFootprint(position, footprint), purpose);

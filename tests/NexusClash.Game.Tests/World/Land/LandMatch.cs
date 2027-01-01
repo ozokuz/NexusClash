@@ -12,9 +12,14 @@ namespace NexusClash.Tests.World.Land;
 internal static class LandMatch
 {
     /// <param name="host">What the match is in, to be cleaned up after the test.</param>
-    public static MatchController Start(out Node3D host, int seed = 4242, string world = "forest_world", string mode = "long_combined")
+    public static MatchController Start(out Node3D host, int seed = 4242, string world = "forest_world", string mode = "long_combined", string? faction = null)
     {
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = seed }, new DefinitionId(mode)) with { Environment = new DefinitionId(world) };
+        if (faction != null)
+        {
+            settings = settings with { Factions = [new DefinitionId(faction), new DefinitionId(faction)] };
+        }
+
         SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ObstacleDensity = 70 } });
         MatchController match = UiTestHelper.CreateMatchScene(out host).MatchController;
         match.SetBotEnabled(false);

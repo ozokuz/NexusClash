@@ -81,10 +81,16 @@ public sealed partial class Match
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
     internal float PaceOf(UnitState unit) => IsShorted(unit) ? 0f
-        : MoodSpeedOf(unit) * LoadFactorOf(unit) * LightPaceOf(unit) * HurtPaceOf(unit) * SurveyPaceOf(unit.Id) * (_roads is not RoadNetwork roads ? unit.Speed : unit.Speed * GroundSpeed(roads, unit.Side, roads.At(unit.Position)));
+        : MoodSpeedOf(unit) * LoadFactorOf(unit) * LightPaceOf(unit) * HurtPaceOf(unit) * SurveyPaceOf(unit.Id) * (_roads is not RoadNetwork roads ? unit.Speed * WaterSpeedAt(unit.Position) : unit.Speed * GroundSpeed(roads, unit.Side, unit.Position));
 
-    private float GroundSpeed(RoadNetwork roads, SideId side, RoadCell road) =>
-        road.IsForFeet ? roads.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
+    private float GroundSpeed(RoadNetwork roads, SideId side, Vector3 place) =>
+        roads.At(place) is { IsForFeet: true } road ? roads.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side) * WaterSpeedAt(place);
+
+    /// <summary>How fast people without a road get on at <paramref name="place"/>, as a share of their pace on firm ground: less on frozen water. Ice that breaks or freezes (#220) is asked for here, and in <see cref="IsOnWater"/>.</summary>
+    private float WaterSpeedAt(Vector3 place) => Environment.Water is FrozenWaterRecord water && Map?.Terrain.IsWaterAt(place) == true ? water.SpeedPercent / 100f : 1f;
+
+    /// <summary>True when any frozen water lies under the rectangle that reaches so far from <paramref name="center"/>. Nothing is built there.</summary>
+    private bool IsOnWater(Vector3 center, float halfX, float halfZ) => Map?.Terrain.TouchesWater(center, halfX, halfZ) == true;
 
     private float OffRoadSpeedOf(SideId side) => side == SideId.Neutral ? 1f : _offRoadSpeeds[(int)side];
 
@@ -165,7 +171,7 @@ public sealed partial class Match
             int parts = SimMath.Max(1, (int)SimMath.Ceiling(length));
             for (int i = 0; i < parts; i++)
             {
-                time += length / parts / GroundSpeed(roads, side, roads.At(Vector3.Lerp(from, to, (i + 0.5f) / parts)));
+                time += length / parts / GroundSpeed(roads, side, Vector3.Lerp(from, to, (i + 0.5f) / parts));
             }
 
             from = to;

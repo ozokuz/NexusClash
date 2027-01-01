@@ -20,6 +20,11 @@ public sealed partial class Match
 
     private OrderRejection FlyTo(UnitState unit, FlyToPoint flight, Vector3 point)
     {
+        if (GaleNow != null)
+        {
+            return OrderRejection.StormIsOn;
+        }
+
         if (!Fog.IsVisible(unit.Side, point))
         {
             return OrderRejection.TargetNotVisible;
@@ -48,6 +53,11 @@ public sealed partial class Match
 
     private OrderRejection FlyOffTo(UnitState unit, FetchFromDeposit fetch, DepositState deposit)
     {
+        if (GaleNow != null)
+        {
+            return OrderRejection.StormIsOn;
+        }
+
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Forced.End();

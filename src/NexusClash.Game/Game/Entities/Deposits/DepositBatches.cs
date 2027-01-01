@@ -142,7 +142,7 @@ public sealed partial class DepositBatches : Node3D
     /// <summary>Draws <paramref name="deposit"/> as it is now, or no longer.</summary>
     internal void Show(Deposit deposit)
     {
-        if (Mass != null && deposit.IsPartOfFill)
+        if (Mass != null && deposit.IsPartOfMass)
         {
             if (Mass.Show(deposit))
             {

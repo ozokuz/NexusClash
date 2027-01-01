@@ -25,6 +25,9 @@ public sealed partial class Match
     /// <summary>A place for something new has so much free ground to each side, in metres.</summary>
     private const float OpenGroundHalf = 3.5f;
 
+    /// <summary>And so much where no such place is left.</summary>
+    private const float TightGroundHalf = 2f;
+
     /// <summary>Deposits of one Good so near to each other count as one place to eat, in metres.</summary>
     private const float SameFoodWithin = 8f;
 
@@ -35,6 +38,12 @@ public sealed partial class Match
         {
             WildlifeRecord animal = Environment.Wildlife[kind];
             List<Vector3> homes = animal.Habit is DefendsFood food ? ShareOutFood(animal, kind, food, hqs) : FindFairHomes(animal.ClearOfHq, kind + 1, hqs, animal.Groups, [], HasRoomForAnimals);
+            if (homes.Count == 0 && animal.Habit is not DefendsFood)
+            {
+                // Rather a little crowded than nowhere.
+                homes = FindFairHomes(animal.ClearOfHq, kind + 1, hqs, animal.Groups, [], place => IsOpenGround(place, TightGroundHalf));
+            }
+
             foreach (Vector3 home in homes)
             {
                 SettleAnimals(kind, home);
@@ -249,10 +258,10 @@ public sealed partial class Match
 
     private bool HasRoomForAnimals(Vector3 place) => IsOpenGround(place, OpenGroundHalf);
 
-    /// <summary>True on level ground with room to walk round whatever stands there.</summary>
-    private bool IsOpenGround(Vector3 place, float half)
+    /// <summary>True on level ground with room to walk round whatever stands there, and what <paramref name="givesWay"/> doesn't count.</summary>
+    private bool IsOpenGround(Vector3 place, float half, System.Predicate<DepositState>? givesWay = null)
     {
-        if (Map?.Terrain.IsLevelArea(place, half, half) == false)
+        if (Map?.Terrain.IsLevelArea(place, half, half) == false || IsOnWater(place, half, half))
         {
             return false;
         }
@@ -260,7 +269,7 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits.Touching(place, half, half))
         {
             Vector3 edge = ClosestEdgePoint(deposit.Position, deposit.Footprint, place);
-            if (!deposit.IsDepleted && SimMath.Max(SimMath.Abs(edge.X - place.X), SimMath.Abs(edge.Z - place.Z)) < half)
+            if (!deposit.IsDepleted && givesWay?.Invoke(deposit) != true && SimMath.Max(SimMath.Abs(edge.X - place.X), SimMath.Abs(edge.Z - place.Z)) < half)
             {
                 return false;
             }

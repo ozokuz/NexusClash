@@ -1,0 +1,363 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Resource" path="res://Game/World/Environments/long_frost_look.tres" id="look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/cold_snap.tres" id="cold_snap"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_deposit.tscn" id="pine"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ice_deposit.tscn" id="ice"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/stone_deposit.tscn" id="stone"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/fishing_hole_deposit.tscn" id="hole"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/bare_snow.tres" id="bare_snow"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow.tres" id="snow"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow_pines.tres" id="snow_pines"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/spring_pool.tres" id="spring_pool"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/spring_herbs.tres" id="spring_herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/hot_spring.tres" id="hot_spring"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
+[ext_resource type="Script" path="res://Game/World/Environments/WarmthDefinition.cs" id="warmth"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/blowing_snow.tscn" id="wind"]
+[ext_resource type="Script" path="res://Game/World/Environments/FrozenWaterDefinition.cs" id="water"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WalksRoundDefinition.cs" id="walks_round"]
+[ext_resource type="Material" path="res://Game/World/Environments/LongFrost/pond.tres" id="pond"]
+[ext_resource type="Material" path="res://Game/World/Environments/LongFrost/warm_ground.tres" id="warm_ground"]
+
+[sub_resource type="Resource" id="water"]
+script = ExtResource("water")
+SpeedPercent = 65
+PerMille = 120
+Least = 8
+Most = 28
+NearHq = 10
+HqFrom = 12.0
+HqReach = 36.0
+Look = ExtResource("pond")
+MapColour = Color(0.33, 0.52, 0.62, 1)
+
+[sub_resource type="Resource" id="lee"]
+script = ExtResource("cover")
+Id = "lee"
+Direction = 1
+GroundReach = 6.0
+Place = "in the lee"
+SignTitle = "The wind of this Storm"
+SignText = "The Gale blows this way. Against it people walk slowly, with it fast, shots fall short and loose Goods blow away, but not in the lee of high ground, a hall or a group of pines."
+CoveredText = "In the lee of this Gale"
+UncoveredText = "Not in the lee of this Gale"
+
+[sub_resource type="Resource" id="omen_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.8, 0.78, 0.92, 1)
+SunShare = 0.6
+AmbientShare = 0.8
+
+[sub_resource type="Resource" id="storm_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.62, 0.74, 1, 1)
+SunShare = 0.42
+AmbientShare = 0.66
+Weather = ExtResource("wind")
+
+[sub_resource type="Resource" id="cold"]
+script = ExtResource("hazard")
+Id = "cold"
+DisplayName = "Cold"
+Description = "People outside the warmth slowly lose health. A Hearth burns twice as much Coal to warm all its ground; one that burns low warms half as far. Stack Coal at your Hearths before it comes."
+CoveredBy = "warmth"
+LivingHarmPerMinute = 20
+HearthPercent = 50
+SparesCarts = true
+
+[sub_resource type="Resource" id="gale"]
+script = ExtResource("hazard")
+Id = "gale"
+DisplayName = "Gale"
+Description = "People walk slowly against the wind and fast with it, shots fall short, nothing flies, and loose Goods blow away. Carts wait until it is over. High ground, halls and groups of pines give a lee."
+CoveredBy = "lee"
+WindWalkPercent = 30
+WindRangePercent = 70
+WindLoosePercent = 40
+Sound = 2
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+OmenLook = SubResource("omen_look")
+StormLook = SubResource("storm_look")
+DisplayName = "Cold with a Gale"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Hazards = Array[Resource]([SubResource("cold"), SubResource("gale")])
+
+[sub_resource type="Resource" id="warmth_kind"]
+script = ExtResource("cover")
+Id = "warmth"
+
+[sub_resource type="Resource" id="hot_ground_kind"]
+script = ExtResource("cover")
+Id = "hot_ground"
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("warmth")
+Kind = "warmth"
+ColdPercent = 50
+FreezeSeconds = 60
+ThawSeconds = 20
+TouchMetres = 1.0
+OpeningHearth = "hearth"
+HearthFromMetres = 2
+HearthToMetres = 9
+OpeningFuel = 15
+Ground = ExtResource("warm_ground")
+
+[sub_resource type="Resource" id="raw_wood"]
+script = ExtResource("raw")
+Good = "wood"
+DefaultClusters = 12
+DepositsPerClusterMin = 3
+DepositsPerClusterMax = 6
+ClusterRadius = 6.6
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+DepositScene = ExtResource("pine")
+
+[sub_resource type="Resource" id="raw_ore"]
+script = ExtResource("raw")
+Good = "ore"
+DefaultClusters = 12
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_crystal"]
+script = ExtResource("raw")
+Good = "crystal"
+DefaultClusters = 6
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
+
+[sub_resource type="Resource" id="few_wood"]
+script = ExtResource("raw")
+Good = "wood"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 16
+DepositScene = ExtResource("pine")
+
+[sub_resource type="Resource" id="many_ore"]
+script = ExtResource("raw")
+Good = "ore"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="many_crystal"]
+script = ExtResource("raw")
+Good = "crystal"
+DefaultClusters = 6
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
+
+[sub_resource type="Resource" id="many_stone"]
+script = ExtResource("raw")
+Good = "stone"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 2
+ClusterRadius = 5.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 20
+DepositScene = ExtResource("stone")
+
+[sub_resource type="Resource" id="many_coal"]
+script = ExtResource("raw")
+Good = "coal"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 20
+
+[sub_resource type="Resource" id="many_ice"]
+script = ExtResource("raw")
+Good = "ice"
+DefaultClusters = 8
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 20
+DepositScene = ExtResource("ice")
+
+[sub_resource type="Resource" id="fishing_holes"]
+script = ExtResource("raw")
+Good = "meat"
+DefaultClusters = 6
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 2
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 16
+Yield = 120
+DepositScene = ExtResource("hole")
+
+[sub_resource type="Resource" id="short_economy"]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood, and Meat instead of Berries."
+RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
+Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines"), ExtResource("spring_pool"), ExtResource("spring_herbs")])
+ClusterSpacing = 9.0
+Places = Array[Resource]([ExtResource("hot_spring")])
+Grounds = Dictionary[String, String]({
+"farm": "hot_ground"
+})
+Covers = [SubResource("hot_ground_kind")]
+OpeningShelves = Dictionary[String, int]({
+"coal": 150,
+"fibre": 50,
+"grain": 50,
+"herbs": 60,
+"ice": 160,
+"planks": 60,
+"stone": 140,
+"wood": 50
+})
+
+[sub_resource type="Resource" id="slag_bricks"]
+script = ExtResource("recipe")
+Id = "brickworks_slag_coal"
+Factory = "brickworks"
+OutputGood = "bricks"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({
+"coal": 1,
+"slag": 1
+})
+CycleSeconds = 12.0
+Fuel = "coal"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="woolback_habit"]
+script = ExtResource("walks_round")
+Stops = 8
+MostHpInWay = 200
+ShunRadius = 16.0
+Reach = 6.0
+
+[sub_resource type="Resource" id="woolbacks"]
+script = ExtResource("wildlife")
+Unit = "woolback"
+Habit = SubResource("woolback_habit")
+Groups = 1
+Count = 5
+Leaves = Dictionary[String, int]({
+"meat": 14
+})
+LeavesSeconds = 180.0
+CoatGives = Dictionary[String, int]({
+"fibre": 4
+})
+ShearSeconds = 6.0
+ShearReach = 3.0
+ClearOfHq = 22.0
+
+[sub_resource type="Resource" id="long_combined"]
+script = ExtResource("mode")
+Mode = "long_combined"
+Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood and no Clay: Ice and Coal give Water, and Slag gives Bricks."
+RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
+Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines"), ExtResource("spring_pool"), ExtResource("spring_herbs")])
+ClusterSpacing = 9.0
+Places = Array[Resource]([ExtResource("hot_spring")])
+Grounds = Dictionary[String, String]({
+"farm": "hot_ground"
+})
+Warmth = SubResource("warmth")
+Covers = [SubResource("warmth_kind"), SubResource("hot_ground_kind")]
+Recipes = Array[Resource]([SubResource("slag_bricks")])
+Wildlife = Array[Resource]([SubResource("woolbacks")])
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "long_frost"
+DisplayName = "Long Frost"
+Description = "Snowdrifts and blocks of ice close the way until somebody clears them, with pines and Ore near every HQ and Crystal on high ground."
+RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("bare_snow")])
+MaxElevationLevels = 3
+Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
+Shocks = [ExtResource("cold_snap")]
+Storm = SubResource("storm")
+Covers = [SubResource("lee")]
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("look")
+Water = SubResource("water")

@@ -188,6 +188,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>What it makes air of in a world without any; null for one that makes none.</summary>
     [Export] public AirSupplyDefinition? AirSupply { get; set; }
 
+    /// <summary>The fire it keeps in a world with cold; null for none.</summary>
+    [Export] public HearthDefinition? Hearth { get; set; }
+
     /// <summary>The id of the Good a young Deposit of which takes its place once it is finished; empty for a building that stays.</summary>
     [Export] public string PlantedGood { get; set; } = string.Empty;
     /// <summary>What that Deposit gives once it is full, as a share of one of the Map. Unused without a <see cref="PlantedGood"/>.</summary>
@@ -312,6 +315,7 @@ public sealed partial class BuildingDefinition : Resource
         Shelter = Shelter?.ToRecord(),
         Covers = CoverDefinition.ToRecords(Covers),
         AirSupply = AirSupply?.ToRecord(),
+        Hearth = Hearth?.ToRecord(),
         Plants = PlantedGood.Length > 0 ? new PlantingRecord(new DefinitionId(PlantedGood), PlantedYieldShare) : null,
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
         Charging = Charging?.ToRecord(),

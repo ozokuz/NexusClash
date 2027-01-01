@@ -12,6 +12,9 @@ public sealed partial class BuildingPlacementController
     /// <summary>For people who carry their air: that nobody can breathe where the building would stand; empty where they can, and in a world with air.</summary>
     public string AirText { get; private set; } = string.Empty;
 
+    /// <summary>For a building that freezes shut in the cold: whether the ground there is warm. Empty for any other, and in a world where nothing freezes.</summary>
+    public string WarmthText { get; private set; } = string.Empty;
+
     /// <summary>"In the lee: this Storm spares it"; empty while nobody knows the wind of the next Storm.</summary>
     public string LeeText { get; private set; } = string.Empty;
 
@@ -30,6 +33,8 @@ public sealed partial class BuildingPlacementController
         LeeText = string.Empty;
         AirText = _previewState != Entities.Buildings.PlacementPreviewState.Invalid && match is { AirCover: KnownCover air, Definitions: MatchDefinitions known }
             && known.GetBuilding(_activeBuildingType).AirSupply == null && !air.IsCovered(PlannedFootprint.Center, PlannedFootprint.Size) ? "Nobody can breathe there: people use up the air they carry" : string.Empty;
+        WarmthText = _previewState == Entities.Buildings.PlacementPreviewState.Invalid || match is not { WarmGround: KnownCover warm, Definitions: MatchDefinitions all } || !all.FreezesInTheCold(_activeBuildingType) ? string.Empty
+            : warm.IsCovered(PlannedFootprint.Center, PlannedFootprint.Size) ? "Warm there" : "Cold there: it freezes shut without a fire, unless it touches a warm building at work";
         if (_previewState == Entities.Buildings.PlacementPreviewState.Invalid || match is not { Cover: KnownCover cover, Definitions: MatchDefinitions definitions })
         {
             return;

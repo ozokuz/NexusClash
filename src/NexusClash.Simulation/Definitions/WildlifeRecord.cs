@@ -26,6 +26,9 @@ public sealed record WildlifeRecord
     /// <summary>How long that lies there.</summary>
     public float LeavesSeconds { get; init; }
 
+    /// <summary>What Workers shear from one that lives; null when it has no coat.</summary>
+    public CoatRecord? Coat { get; init; }
+
     /// <summary>With how many left a group has young after a Storm; 0 when it never has any.</summary>
     public int BreedsFrom { get; init; }
 
@@ -41,6 +44,15 @@ public sealed record WildlifeRecord
     /// <summary>The least way from where they live to an HQ, in metres.</summary>
     public float ClearOfHq { get; init; }
 }
+
+/// <summary>
+/// The coat of an animal. Workers who stand beside it shear it without an Order of their own, one animal of a group after the other, and what they get lies on the ground there. It grows back once in every Weather cycle. A dead one
+/// gives none, and nobody shears a group that fights.
+/// </summary>
+/// <param name="Gives">What one coat gives.</param>
+/// <param name="Seconds">How long one Worker takes for it; more of them are quicker.</param>
+/// <param name="Reach">How near to the animal they have to stand, in metres.</param>
+public sealed record CoatRecord(GoodAmounts Gives, float Seconds, float Reach);
 
 /// <summary>What a group of animals does by itself. Each kind is one rule, and its numbers are data.</summary>
 public abstract record AnimalHabit;

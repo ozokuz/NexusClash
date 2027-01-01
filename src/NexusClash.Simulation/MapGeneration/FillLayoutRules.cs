@@ -86,6 +86,12 @@ public sealed record FillLayoutRules
     public required int TriesPerDraw { get; init; }
     public required int MostMaps { get; init; }
 
+    /// <summary>
+    /// True when one free cell between a cliff and a piece counts as shut where the ways to the places of the Map are compared, as it is for whoever walks there. The Maps of the worlds from before
+    /// this rule would move with it, so each layout says it for itself.
+    /// </summary>
+    public bool MindsLedges { get; init; }
+
     public int FeatureSizeAt(FillDensity density) => density == FillDensity.Dense ? DenseFeatureSize : FeatureSize;
 
     /// <summary>True when a fill can be laid with these numbers.</summary>

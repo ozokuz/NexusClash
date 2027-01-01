@@ -53,4 +53,7 @@ public enum NeedKind : byte
 
     /// <summary>Air to breathe, in a world where people carry their own (<see cref="AirRecord"/>). Whoever wants it has a tank there.</summary>
     Air = 5,
+
+    /// <summary>Warmth, in a world with cold (<see cref="WarmthRecord"/>). Whoever wants it loses HP in the Cold of a Storm, and its buildings freeze shut.</summary>
+    Warmth = 6,
 }

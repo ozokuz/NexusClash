@@ -91,8 +91,10 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (FillRecord fill in fills)
         {
-            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f, Rough: null or { PerMille: >= 0, Seconds: > 0f } }
-                && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 });
+            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, ReturnSeconds: >= 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f, Rough: null or { PerMille: >= 0, Seconds: > 0f } }
+                && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 })
+                && (fill.Among is not FillGroupRecord among || (among is { PerMille: >= 0 and <= 1000, Least: > 0, NearHq: >= 0, HqReach: >= 0f } && among.Most >= among.Least
+                    && fill.Dense.SharePercent == 0 && fills[0].Id == among.Fill && fills[0].FootprintCells == fill.FootprintCells));
             if (!named.Add(fill.Id) || !makesSense)
             {
                 throw new ArgumentException($"Environment \"{environment}\" has fill \"{fill.Id}\" twice, or with numbers that make no sense.");
@@ -118,9 +120,15 @@ public sealed partial class MatchDefinitions
 
             ValidateShocks(environment);
             ValidateStorm(environment);
+            if (environment.Water is not (null or { SpeedPercent: > 0 and <= 100, PerMille: >= 0 and <= 1000, Least: > 0, NearHq: >= 0 }) || environment.Water is { } water && (water.Most < water.Least || water.HqFrom > water.HqReach))
+            {
+                throw new ArgumentException($"The frozen water of Environment \"{environment.Id}\" has a number that makes no sense.");
+            }
+
             ValidateCovers(environment);
             ValidateDeposits(environment.Id, environment.RawResources, environment.Fills);
             ValidateAir(environment);
+            ValidateWarmth(environment);
             ValidateWildlife(environment.Id, environment.Wildlife);
             ValidatePlaces(environment.Id, environment.Places, environment.Fills);
             if (environment.StrangePlaces.Any(place => place.Samples <= 0 || place.Most <= 0 || place.Spacing < 0f || environment.StrangePlaces.Count(other => other.Kind == place.Kind) > 1))
@@ -138,6 +146,11 @@ public sealed partial class MatchDefinitions
 
                 ValidateDeposits(environment.Id, own.RawResources, own.Fills);
                 ValidateWildlife(environment.Id, own.Wildlife);
+                if (own.OpeningShelves.Any(shelf => shelf.Percent is < 1 or > 1000 || own.OpeningShelves.Count(other => other.Good == shelf.Good) > 1))
+                {
+                    throw new ArgumentException($"Environment \"{environment.Id}\" names an opening Shelf twice, or with a share that makes no sense.");
+                }
+
                 ValidatePlaces(environment.Id, own.Places, own.Fills);
             }
         }

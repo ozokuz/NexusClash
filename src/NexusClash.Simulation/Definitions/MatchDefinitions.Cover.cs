@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -17,6 +18,8 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        // A kind that only some modes have is one of this world too: in the others nothing keeps that Hazard off, and no Storm comes.
+        named.UnionWith(environment.Modes.SelectMany(mode => mode.Covers).Select(kind => kind.Id));
         foreach (HazardRecord hazard in environment.Storm?.Hazards ?? [])
         {
             if (hazard.CoveredBy is DefinitionId kind && !named.Contains(kind))

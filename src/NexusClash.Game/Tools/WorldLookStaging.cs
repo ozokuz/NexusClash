@@ -38,7 +38,7 @@ internal static class WorldLookStaging
     /// <summary>How far down the camera over a whole Map looks, in radians.</summary>
     private const float HighPitch = 1.15f;
 
-    private static readonly string[] _worlds = ["forest_world", "mineral_planet"];
+    private static readonly string[] _worlds = ["forest_world", "mineral_planet", "long_frost"];
 
     /// <summary>The views of a corner of a world.</summary>
     private static readonly Dictionary<string, View> _corners = new()

@@ -23,16 +23,16 @@ public sealed partial class LandLook : Resource
     [Export] public float PatchSize { get; set; } = 7f;
 
     /// <summary>How much the colours of facets next to each other are mixed up: 0 for none.</summary>
-    [Export(PropertyHint.Range, "0,1")] public float Scatter { get; set; } = 0.35f;
+    [Export(PropertyHint.Range, "0,1")] public float Scatter { get; set; } = 0.1f;
 
     /// <summary>How much lighter or darker one facet is than another of its colour.</summary>
-    [Export(PropertyHint.Range, "0,0.5")] public float FacetContrast { get; set; } = 0.12f;
+    [Export(PropertyHint.Range, "0,0.5")] public float FacetContrast { get; set; } = 0.03f;
 
     /// <summary>How high the ground seems to roll, in metres. The light falls on it as if it did, but it is flat, so that nothing on it floats or sinks.</summary>
     [Export] public float Relief { get; set; } = 0.3f;
 
     /// <summary>How far each corner of a facet seems to stick out, in metres.</summary>
-    [Export] public float Roughness { get; set; } = 0.06f;
+    [Export] public float Roughness { get; set; } = 0.03f;
 
     /// <summary>How far from the middle of an HQ the earth is worn, in metres.</summary>
     [Export] public float WornReach { get; set; } = 6f;
@@ -47,9 +47,12 @@ public sealed partial class LandLook : Resource
     [Export] public float CratersPerThousand { get; set; }
     [Export] public Vector2 CraterRadius { get; set; } = new(0.8f, 2.6f);
 
-    /// <summary>The line on the edge of the Map, which is clear near what the player places (<see cref="Border.MapBorder"/>).</summary>
+    /// <summary>The line on the edge of the Map, which shows only while the player places something (<see cref="Border.MapBorder"/>).</summary>
     [ExportGroup("Beyond the Map")]
     [Export] public Color BorderLine { get; set; } = new(0.8f, 0.93f, 0.88f);
+
+    /// <summary>The colours of the land out there from dark to light; none for those of the <see cref="Ground"/>.</summary>
+    [Export] public Color[] Beyond { get; set; } = [];
 
     /// <summary>How far the land goes on, in metres. The camera sees about 90 at most.</summary>
     [Export] public float Width { get; set; } = 92f;

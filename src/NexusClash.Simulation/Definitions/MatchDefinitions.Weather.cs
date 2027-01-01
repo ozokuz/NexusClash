@@ -33,9 +33,10 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (HazardRecord hazard in storm.Hazards)
         {
-            if (!named.Add(hazard.Id) || hazard is not { HarmPerMinute: >= 0, LivingHarmPerMinute: >= 0, WatchPercent: >= 0 and <= 100, SightPercent: > 0 and <= 100, Surge: null or { EverySeconds: > 0, Harm: >= 0 } }
+            if (!named.Add(hazard.Id) || hazard is not { HarmPerMinute: >= 0, LivingHarmPerMinute: >= 0, WatchPercent: >= 0 and <= 100, SightPercent: > 0 and <= 100, HearthPercent: > 0 and <= 100, Surge: null or { EverySeconds: > 0, Harm: >= 0 } }
                 || hazard.Mud is not (null or { Road: not RoadKind.None, CartSpeed: > 0f and <= 1f, DrySeconds: >= 0 })
-                || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0, FireReach: >= 0f, FirePercent: >= 0 and <= 100, FireMost: >= 0, FireSeconds: >= 0f }))
+                || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0, FireReach: >= 0f, FirePercent: >= 0 and <= 100, FireMost: >= 0, FireSeconds: >= 0f })
+                || hazard.Gale is not (null or { WalkPercent: >= 0 and < 100, RangePercent: > 0 and <= 100, LoosePercent: >= 0 and <= 100 }))
             {
                 throw new ArgumentException($"{owner} has Hazard \"{hazard.Id}\" twice, or with a number that makes no sense.");
             }

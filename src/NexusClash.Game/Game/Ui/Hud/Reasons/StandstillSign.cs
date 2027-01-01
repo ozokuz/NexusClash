@@ -32,9 +32,9 @@ public sealed partial class StandstillSign : Button
 
     /// <summary>
     /// True for a building that gets a sign: whatever else would say that it stands still stays away then. One that an enemy Hero takes
-    /// apart gets none, as the icon that says so is more urgent.
+    /// apart and one that is frozen shut get none, as the icon that says so is more urgent.
     /// </summary>
-    public static bool IsFor(BuildingView building) => !building.IsRemembered && !building.Conditions.HasFlag(BuildingConditionFlags.Stripped) && building.Detail?.Standstill is { Weight: not StandstillWeight.Passing };
+    public static bool IsFor(BuildingView building) => !building.IsRemembered && (building.Conditions & (BuildingConditionFlags.Stripped | BuildingConditionFlags.Frozen)) == 0 && building.Detail?.Standstill is { Weight: not StandstillWeight.Passing };
 
     public void ShowFor(BuildingView building, Vector3 ground, MatchGoods goods)
     {

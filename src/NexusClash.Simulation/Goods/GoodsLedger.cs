@@ -70,6 +70,9 @@ internal enum GoodsFlow
 
     /// <summary>An animal took it to its nest. It lies there again as a gift.</summary>
     TakenByAnimals = 21,
+
+    /// <summary>Kept a fire burning (<see cref="Definitions.HearthRecord"/>).</summary>
+    Burned = 22,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

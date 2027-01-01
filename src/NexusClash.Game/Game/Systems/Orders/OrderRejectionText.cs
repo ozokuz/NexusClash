@@ -397,6 +397,8 @@ public static class OrderRejectionText
             OrderRejection.CannotBreakIn => "Nobody gets that with a Crowbar",
             OrderRejection.KeepsEnough => "You keep as many guardians as you can",
             OrderRejection.NeedsEmptiedGlade => "Only inside an emptied Glade of the right danger, one in each",
+            OrderRejection.NoFireThere => "There is no fire to set there",
+            OrderRejection.NeedsItsGround => "The ground is frozen here: put it round a hot spring",
             OrderRejection.NeedsGladeLesson => "Only somebody who found it in a Glade can build that",
             OrderRejection.KnownAlready => "You know that already",
             OrderRejection.ChoiceGone => "Nobody can choose that any more",

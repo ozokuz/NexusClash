@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow_layout.tres" id="layout"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow_mass.tres" id="mass"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("amount")
+SharePercent = 38
+Amount = 1
+
+[sub_resource type="Resource" id="medium"]
+script = ExtResource("amount")
+SharePercent = 45
+Amount = 1
+
+[sub_resource type="Resource" id="dense"]
+script = ExtResource("amount")
+SharePercent = 52
+Amount = 1
+
+[resource]
+script = ExtResource("1")
+Id = "snow"
+DisplayName = "Snowdrifts"
+PieceName = "drift"
+FootprintCells = 3
+IsMass = true
+MassLook = ExtResource("mass")
+Layout = ExtResource("layout")
+Good = "ice"
+Light = SubResource("light")
+Medium = SubResource("medium")
+Dense = SubResource("dense")
+UsualDensity = 1
+SecondsToRemove = 30.0
+BlocksSight = true
+Returns = 2
+ReturnSeconds = 100.0
+SightDepth = 4.0

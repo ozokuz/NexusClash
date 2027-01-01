@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_hall.tres" id="shade"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ChargingDefinition.cs" id="5"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_hall.tres" id="air"]
+[ext_resource type="Resource" path="res://Game/World/Environments/warmth_of_a_hall.tres" id="warmth"]
 
 [sub_resource type="Resource" id="charging"]
 script = ExtResource("5")
@@ -42,4 +43,4 @@ Power = SubResource("power")
 Charging = SubResource("charging")
 PreviewIcon = ExtResource("3")
 Scene = ExtResource("2")
-Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("warmth"), ExtResource("shade")]

@@ -7,8 +7,9 @@
 [sub_resource type="BoxShape3D" id="hit"]
 size = Vector3(8, 0.2, 8)
 
-[node name="EventPlace" type="Node3D" node_paths=PackedStringArray("_sign")]
+[node name="EventPlace" type="Node3D" node_paths=PackedStringArray("_ground", "_sign")]
 script = ExtResource("1")
+_ground = NodePath("Ground")
 _sign = NodePath("Sign")
 
 [node name="Ground" parent="." instance=ExtResource("2")]

@@ -16,17 +16,33 @@ public sealed partial class AirPostVisuals : Node
     [Export] private MeshInstance3D _lamp = null!;
     [Export] private Material _darkLamp = null!;
 
+    /// <summary>How its fire glows while it is kept low; null for one that has no fire.</summary>
+    [Export] private Material? _lowLamp;
+
+    /// <summary>The smoke of its fire, which rises only while it burns in full, so that a low fire is told apart without its colour.</summary>
+    [Export] private GpuParticles3D? _smoke;
+
     /// <summary>True while its lamp says that people can breathe there.</summary>
     public bool IsLit { get; private set; } = true;
+
+    /// <summary>True while its fire is kept low.</summary>
+    public bool IsLow { get; private set; }
 
     /// <param name="stores">Its trays; nothing for a viewer who doesn't see into them.</param>
     public void Show(BuildingConditionFlags conditions, ValueList<StoreView> stores)
     {
         bool hasAir = !conditions.HasFlag(BuildingConditionFlags.NoAir);
-        if (hasAir != IsLit)
+        bool isLow = hasAir && conditions.HasFlag(BuildingConditionFlags.FireLow);
+        if (hasAir != IsLit || isLow != IsLow)
         {
             IsLit = hasAir;
-            _lamp.MaterialOverride = hasAir ? null : _darkLamp;
+            IsLow = isLow;
+            _lamp.MaterialOverride = !hasAir ? _darkLamp : isLow ? _lowLamp : null;
+        }
+
+        if (_smoke != null)
+        {
+            _smoke.Emitting = hasAir && !isLow;
         }
 
         float share = hasAir ? 1f : 0f;

@@ -163,7 +163,7 @@ public sealed partial class Match
     private void AttackTaunter(UnitState unit, WeaponState weapon, UnitState taunter)
     {
         weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (TickRate.TickSeconds * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
-        bool inRange = UnitEdgeDistance(taunter, unit.Position) <= weapon.WeaponRange + RangeToleranceOf(weapon);
+        bool inRange = UnitEdgeDistance(taunter, unit.Position) <= ReachOf(unit, weapon) + RangeToleranceOf(weapon);
         if (!unit.Forced.IsActive || unit.Forced.IsFollowing)
         {
             unit.Forced.Follow(taunter.Id, inRange ? 0f : unit.Speed);

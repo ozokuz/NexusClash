@@ -82,6 +82,7 @@ public sealed partial class Match
             }
 
             AnimalGroup group = _animalGroups[i];
+            Shear(group);
             if (HideFromStorm(group))
             {
                 continue;
@@ -148,6 +149,7 @@ public sealed partial class Match
         }
 
         home.Animals.Remove(unit.Id);
+        home.Shorn.Remove(unit.Id);
         if (kind.Habit is WalksRound walk)
         {
             Shun(home, walk, unit.Position);

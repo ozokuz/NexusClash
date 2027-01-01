@@ -45,6 +45,16 @@
         "MissingPercent": 0,
         "AddsUp": false,
         "IsTakenForGranted": true
+      },
+      {
+        "Kind": "Warmth",
+        "Choices": [],
+        "Seconds": 0,
+        "GraceSeconds": 0,
+        "EarlyPercent": 0,
+        "MissingPercent": 0,
+        "AddsUp": false,
+        "IsTakenForGranted": true
       }
     ],
     "Tiers": [{ "Tier": "outpost" }, { "Tier": "settlement" }, { "Tier": "town" }, { "Tier": "capital" }],
@@ -91,7 +101,8 @@
           "salt",
           "sulphur",
           "gas",
-          "petrified_wood"
+          "petrified_wood",
+          "meat"
         ],
         "CarryCapacity": 10,
         "FillSeconds": 8,
@@ -363,6 +374,7 @@
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true },
+        { "Kind": "warmth", "Shape": "Around", "Share": 100, "Reach": 5, "IsForTeam": true },
         { "Kind": "shade", "Share": 100, "Reach": 5 }
       ]
     },

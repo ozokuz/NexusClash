@@ -43,4 +43,24 @@ public sealed partial class EnvironmentLook : Resource
 
     /// <summary>What those look like on the build bar, by the same ids.</summary>
     [Export] public Godot.Collections.Dictionary<string, Texture2D> BuildingPreviews { get; set; } = new();
+
+    /// <summary>
+    /// What lies on the roofs of all buildings but Stations; null for nothing. It is a second skin over their parts, without those in the colour of their Side, their lamps and their Goods.
+    /// roof_snow.gdshader has what <see cref="Entities.Buildings.RoofSnow"/> tells it: how much lies there, and how much of the walls is under ice.
+    /// </summary>
+    [ExportGroup("Snow and ice")]
+    [Export] public Material? RoofSnow { get; set; }
+
+    /// <summary>What grows out of the foot of a building that is frozen shut, about 1.5 m wide, with its front along +Z; null for nothing.</summary>
+    [Export] public PackedScene? FrozenFoot { get; set; }
+
+    /// <summary>What the Covers of Glades look like there, by the id of the Cover, in place of <see cref="NexusClash.Glades.GladeCoverDefinition.Look"/>.</summary>
+    [ExportGroup("Rings")]
+    [Export] public Godot.Collections.Dictionary<string, PackedScene> GladeCovers { get; set; } = new();
+
+    /// <summary>What the gates in them look like, by the same ids, in place of <see cref="NexusClash.Glades.GladeCoverDefinition.Gate"/>.</summary>
+    [Export] public Godot.Collections.Dictionary<string, PackedScene> GladeGates { get; set; } = new();
+
+    /// <summary>The circle on the ground where Map events are, in place of the paved one; null leaves that.</summary>
+    [Export] public PackedScene? EventGround { get; set; }
 }

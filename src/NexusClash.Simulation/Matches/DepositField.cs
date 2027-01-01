@@ -155,7 +155,7 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
     /// Lets those grow that can, in entity-id order, and puts those into <paramref name="due"/> that are empty and may come back now, and into <paramref name="stumps"/>
     /// the stumps that have a shoot or may get one.
     /// </summary>
-    public void Grow(float seconds, List<DepositState> due, List<DepositState> stumps)
+    public void Grow(float seconds, bool isStormOn, List<DepositState> due, List<DepositState> stumps)
     {
         if (_growth == null)
         {
@@ -172,7 +172,7 @@ internal sealed class DepositField : IReadOnlyList<DepositState>
         for (int i = 0; i < _growing.Count; i++)
         {
             DepositState deposit = _growing[i];
-            if (deposit.Tick(_growth, seconds))
+            if (deposit.Tick(_growth, seconds, isStormOn))
             {
                 (deposit.Fill != null ? stumps : due).Add(deposit);
             }

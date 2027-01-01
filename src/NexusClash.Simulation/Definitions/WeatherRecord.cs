@@ -47,6 +47,9 @@ public sealed record StormRecord
     /// <summary>After how many Storms the turns of its Hazards begin again (<see cref="HazardRecord.Turns"/>).</summary>
     public int Round { get; init; } = 1;
 
+    /// <summary>How much of its ground a fire still warms in it unless it burns double, in percent.</summary>
+    public int HearthPercent => Hazards.Count == 0 ? 100 : Hazards.Min(hazard => hazard.HearthPercent);
+
     /// <summary>Storm number <paramref name="number"/>, from 1, with only the Hazards whose turn it is.</summary>
     public StormRecord OfNumber(int number) =>
         this with { Hazards = [.. Hazards.Where(hazard => hazard.Turns.Count == 0 || hazard.Turns.Contains(((SimMath.Max(1, number) - 1) % SimMath.Max(1, Round)) + 1))] };
@@ -72,7 +75,7 @@ public sealed record HazardRecord
     /// <summary>In which Storms of a round it comes, from 1 (<see cref="StormRecord.Round"/>); empty for in all of them.</summary>
     public ValueList<int> Turns { get; init; } = [];
 
-    /// <summary>What a minute takes off, on top of that, somebody who carries air (<see cref="NeedKind.Air"/>): the living, but no machine.</summary>
+    /// <summary>What a minute takes off, on top of that, somebody who carries air (<see cref="NeedKind.Air"/>) or minds the cold (<see cref="NeedKind.Warmth"/>): the living, but no machine.</summary>
     public int LivingHarmPerMinute { get; init; }
 
     /// <summary>What a minute takes off, on top of that, somebody who wants a dry place (<see cref="NeedKind.DryPlace"/>), in percent of its full HP.</summary>
@@ -88,6 +91,18 @@ public sealed record HazardRecord
     /// <summary>How far everybody still sees in it, in percent; a lit lamp shines through.</summary>
     public int SightPercent { get; init; } = 100;
 
+    /// <summary>How much of its ground a fire (<see cref="BuildingRecord.Hearth"/>) still warms in it unless it burns double, in percent.</summary>
+    public int HearthPercent { get; init; } = 100;
+
+    /// <summary>True when Carts drive on in it: it only harms people.</summary>
+    public bool SparesCarts { get; init; }
+
+    /// <summary>What its wind does; null for no wind to speak of.</summary>
+    public GaleRecord? Gale { get; init; }
+
+    /// <summary>True for a wind that hurts nobody and strikes nothing: a place in it is as safe for people as any.</summary>
+    public bool OnlyPushes => Gale != null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && Surge == null && Strikes == null;
+
     /// <summary>What it does to power networks; null for nothing.</summary>
     public SurgeRecord? Surge { get; init; }
 
@@ -97,6 +112,12 @@ public sealed record HazardRecord
     /// <summary>What strikes out of the sky; null for nothing.</summary>
     public StrikesRecord? Strikes { get; init; }
 }
+
+/// <summary>
+/// What a wind does to whatever isn't in the cover from it: a Unit walks up to <paramref name="WalkPercent"/> percent slower against it and as much faster with it, ranged weapons reach only
+/// <paramref name="RangePercent"/> percent as far, and of each pile of loose Goods <paramref name="LoosePercent"/> percent a minute blow away. Whatever flies stays down, covered or not.
+/// </summary>
+public sealed record GaleRecord(int WalkPercent, int RangePercent, int LoosePercent);
 
 /// <summary>Every so many seconds each power network that runs burns out at its weakest point, which loses <paramref name="Harm"/> percent of its full HP in a full Storm and does no work until it has all of it again. The answer is to switch the power off.</summary>
 public sealed record SurgeRecord(int EverySeconds, int Harm);

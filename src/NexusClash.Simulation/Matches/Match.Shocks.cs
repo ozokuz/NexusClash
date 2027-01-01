@@ -192,7 +192,8 @@ public sealed partial class Match
         }
 
         // Whether it is hit when the shock is mild, hard or both is not said: that would tell how strong it is.
-        if (SourceOf(building) is not DefinitionId good || !Environment.Shocks.First(each => each.Id == shock.Shock).MaySlow(good))
+        if (SourceOf(building) is not DefinitionId good || Environment.Shocks.First(each => each.Id == shock.Shock) is not ShockRecord coming
+            || !(coming.MaySlow(good) || (coming.MayBurnMore && building.AutomaticFactory != null)))
         {
             return OrderRejection.NothingToAffect;
         }

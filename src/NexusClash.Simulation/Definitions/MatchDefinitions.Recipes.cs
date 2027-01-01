@@ -78,6 +78,26 @@ public sealed partial class MatchDefinitions
         return byFactory;
     }
 
+    /// <summary>These definitions, of the whole catalogue, with the recipes of <paramref name="world"/> in place of those of the same id.</summary>
+    private MatchDefinitions WithRecipesOf(EnvironmentRecord? world)
+    {
+        if (world == null || world.Recipes.Count == 0)
+        {
+            return this;
+        }
+
+        foreach (FactoryRecipeRecord own in world.Recipes)
+        {
+            if (!_recipesById.TryGetValue(own.Id, out FactoryRecipeRecord? usual) || usual.Factory != own.Factory)
+            {
+                throw new ArgumentException($"Environment \"{world.Id}\" changes recipe \"{own.Id}\" of \"{own.Factory}\", which doesn't exist.");
+            }
+        }
+
+        return new MatchDefinitions(
+            Rules, BotTuning, Goods, Units, Buildings, [.. Recipes.Select(recipe => world.Recipes.FirstOrDefault(own => own.Id == recipe.Id) ?? recipe)], Factions, Modes, Environments);
+    }
+
     private void ValidateRecipes()
     {
         foreach (FactoryRecipeRecord recipe in Recipes)

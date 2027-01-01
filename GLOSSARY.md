@@ -122,6 +122,18 @@ _Avoid_: Landmark, **Glade** (that is closed and hides what it holds), **Cluster
 The place a removed piece of a **Fill** left, where the piece comes back in time. Its time starts again whenever anybody on foot passes, and nothing comes back under a **Road**, a building or a stake, or where it would close the last way. Rocks leave none, and in Short Combat nothing comes back.
 _Avoid_: Empty Deposit, hole
 
+**Snowdrift**:
+A piece of the **Fill** of the Long Frost. It holds nothing, hides what is behind it like a wood, and is quick to **Clear**. Only a **Storm** brings it back.
+_Avoid_: Snow (that is only drawn), wall
+
+**Frozen water**:
+A pond or a sea under ice. One can walk over it, slower than on the ground unless a **Road** leads over it, and build nothing on it.
+_Avoid_: Ice (that is a **Good**), lake, river
+
+**Shear**:
+To take the coat of an animal and leave it alive, as with a woolback for Fibre. **Workers** who stand near do it by themselves, once in each **Weather cycle**. A dead animal gives Meat and no coat.
+_Avoid_: harvest, **Hunt**
+
 **Shoot**:
 What shows beside a **Stump** shortly before its piece comes back. It is in nobody's way.
 _Avoid_: Sapling (that is planted), young tree (that stands there already)
@@ -1508,6 +1520,30 @@ _Avoid_: Alarm, siren, **Closing Bell** (that ends a Short Economy match)
 **Lightning Rod**:
 A bare pole that takes the strikes of Lightning meant for lower things around it, and takes no harm.
 _Avoid_: Pylon, antenna, conductor
+
+**Warmth**:
+What buildings need to work on the Long Frost. An **HQ**, a burning **Hearth** and a **Hot spring** warm the ground around them, and a building at work warms those that touch it, as long as the row begins at one of these. The buildings of **Factions** that don't mind the cold never freeze.
+_Avoid_: heat, temperature
+
+**Hearth**:
+A building with a fire that burns Coal all the time and warms a ring around it. In a **Storm** of Cold it burns double, or stays low and warms half as far; the player chooses for each. Each **Side** that minds the cold starts with one.
+_Avoid_: furnace (that makes **Goods**), heater, campfire
+
+**Cold**:
+Of a building: out of the **Warmth**. It works at half its speed and freezes shut after a minute. A **Station** that gathers Coal never gets cold. Also the **Hazard** that harms living people in the open and weakens fires.
+_Avoid_: unpowered, **Frozen shut** (that comes after it)
+
+**Frozen shut**:
+A building that was in the **Cold** too long. It does no work until it has stood in the **Warmth** for a while. It takes no harm.
+_Avoid_: broken, disabled, iced
+
+**Hot spring**:
+A **Special place** of the Long Frost that nobody can use up, own or build on. It gives **Warmth** without fuel, keeps the snow away, and only the soft ground around it takes a Farm.
+_Avoid_: geyser, well
+
+**Gale**:
+A **Hazard** that is all wind: walking against it is slow and with it fast, shots fall short, and loose **Goods** blow away. A **Lee** keeps it off.
+_Avoid_: storm (that is the phase), gust
 
 **Tank**:
 The air a living **Unit** carries in a world without any, about two minutes of it. It fills inside a building and in the air around those of its **Team**. A Unit turns back in time by itself, fills it and takes its job up again, unless it was told to *Go on*. Its **Side** hears when one won't get back in time, and again when a tank is empty. Only then does the Unit lose HP, until it breathes or dies. **Robots** need none.

@@ -51,6 +51,7 @@ public sealed partial class SelectionPanelView
                 _paidArrivalBar.Clear();
                 _storeBar.Clear();
                 _haulingBar.Clear();
+                _warmthBar.Clear();
                 _linesBar.Clear();
                 _powerBar.Clear();
                 _workshopBar.Clear();
@@ -105,6 +106,7 @@ public sealed partial class SelectionPanelView
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _storeBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _haulingBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
+            _warmthBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _linesBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _powerBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _workshopBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -137,6 +139,7 @@ public sealed partial class SelectionPanelView
         _paidArrivalBar.Clear();
         _storeBar.Clear();
         _haulingBar.Clear();
+        _warmthBar.Clear();
         _linesBar.Clear();
         _powerBar.Clear();
         _workshopBar.Clear();
@@ -251,7 +254,7 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions is MatchDefinitions definitions && ModeRules is MatchModeRecord mode
-                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => SideCards.RecipeFor(view, mode, building.Side, definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode, _match.MasterTimesAt(building))))]
+                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => ShockSources.InShock(view, definitions, mode, building.Id, SideCards.RecipeFor(view, mode, building.Side, definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode, _match.MasterTimesAt(building)))))]
                 : [];
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)

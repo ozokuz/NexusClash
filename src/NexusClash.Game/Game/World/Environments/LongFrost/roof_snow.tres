@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Entities/Buildings/roof_snow.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/snow_top = Color(0.7, 0.745, 0.8, 1)
+shader_parameter/snow_side = Color(0.57, 0.63, 0.72, 1)
+shader_parameter/ice_pale = Color(0.62, 0.74, 0.8, 1)
+shader_parameter/ice_dark = Color(0.37, 0.53, 0.63, 1)

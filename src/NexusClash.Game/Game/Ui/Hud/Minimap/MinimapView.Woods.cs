@@ -53,7 +53,7 @@ public sealed partial class MinimapView
         _drawnWoods = now;
         _woods.Clear();
         var pixels = new Color[_pixelWoods.Length];
-        foreach (IGrouping<(DefinitionId Good, bool IsFill), Deposit> kind in batches.Shown.GroupBy(deposit => (deposit.Good, IsFill: deposit.IsPartOfFill)))
+        foreach (IGrouping<(DefinitionId Good, bool IsFill, bool IsMass), Deposit> kind in batches.Shown.GroupBy(deposit => (deposit.Good, IsFill: deposit.IsPartOfFill, IsMass: deposit.IsPartOfMass)))
         {
             Deposit[] all = [.. kind];
             if (!kind.Key.IsFill && !all[0].Definition.IsAreaOnMinimap)
@@ -61,7 +61,7 @@ public sealed partial class MinimapView
                 continue;
             }
 
-            Color colour = kind.Key.IsFill && batches.Mass is MassView mass ? mass.MapColour : GoodCatalog.GetMapColor(all[0].Good);
+            Color colour = kind.Key.IsMass && batches.Mass is MassView mass ? mass.MapColour : GoodCatalog.GetMapColor(all[0].Good);
             foreach (Deposit deposit in all.Where(deposit => kind.Key.IsFill || all.Count(other => other != deposit && IsNear(deposit, other)) >= WoodNeighbours))
             {
                 _woods.Add(deposit.Id);

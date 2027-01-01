@@ -2,7 +2,7 @@ using Godot;
 
 namespace NexusClash.World.Masses;
 
-/// <summary>Editor-authored: how a fill looks whose pieces join into one mass (<see cref="Environments.FillDefinition.IsMass"/>): columns of rock that stand close together, with veins of ore down their sides.</summary>
+/// <summary>Editor-authored: how a fill looks whose pieces join into one mass (<see cref="Environments.FillDefinition.IsMass"/>): columns of rock that stand close together, with veins of ore down their sides, or drifts.</summary>
 [GlobalClass]
 public sealed partial class MassLook : Resource
 {
@@ -20,6 +20,18 @@ public sealed partial class MassLook : Resource
     /// <summary>Draws the columns and the ore. It writes to the stencil as every Deposit does, so that Units shine through.</summary>
     [Export] public Material? Material { get; set; }
 
+    /// <summary>True for drifts with soft crests and uneven banks in place of columns. They have no ore.</summary>
+    [Export] public bool IsDrift { get; set; }
+
+    /// <summary>Blocks that stand along its edge here and there, such as ice: each a scene of a few meshes, with its front along +Z. They go with the piece they stand on.</summary>
+    [ExportGroup("Blocks")]
+    [Export] public PackedScene[] Blocks { get; set; } = [];
+
+    /// <summary>How much of the edge has them, and how far apart they stand at least, in metres.</summary>
+    [Export(PropertyHint.Range, "0,1")] public float BlockShare { get; set; } = 0.5f;
+    [Export] public float BlockSpacing { get; set; } = 1.6f;
+
+    [ExportGroup("Crystals")]
     /// <summary>What stands on it here and there, where it is wide enough.</summary>
     [Export] public PackedScene[] Crystals { get; set; } = [];
 

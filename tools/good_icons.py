@@ -176,7 +176,7 @@ def fibre() -> list[Shape]:
 
 def ice() -> list[Shape]:
     s: list[Shape] = []
-    cube(s, 10.0, 9.4, 17.0, hex_color("#e4f8ff"), hex_color("#9fdcf2"), hex_color("#63aed2"))
+    cube(s, 10.0, 9.4, 17.0, hex_color("#f7fafb"), hex_color("#d2dde3"), hex_color("#a3b4bf"))
     s += line(COLOR_WHITE, 1.3, 4.4, 10.0, 4.4, 12.8)
     return s
 

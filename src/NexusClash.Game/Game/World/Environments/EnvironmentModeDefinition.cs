@@ -32,17 +32,29 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>What its air is like in that mode; null where everybody breathes everywhere.</summary>
     [Export] public AirDefinition? Air { get; set; }
 
+    /// <summary>What its cold is like in that mode; null where nothing freezes.</summary>
+    [Export] public WarmthDefinition? Warmth { get; set; }
+
+    /// <summary>By the id of a building, the id of the kind of cover the ground must have for it to stand there.</summary>
+    [Export] public Godot.Collections.Dictionary<string, string> Grounds { get; set; } = [];
+
     /// <summary>The kinds of cover that count in that mode besides those of the Environment.</summary>
     [Export] public CoverKindDefinition[] Covers { get; set; } = [];
 
     /// <summary>By the id of a Good that buildings and Units cost elsewhere, the id of the one they cost here in its place.</summary>
     [Export] public Godot.Collections.Dictionary<string, string> CostSwaps { get; set; } = [];
 
+    /// <summary>Recipes as they are here in that mode, each in place of the one of the same id.</summary>
+    [Export] public Match.FactoryRecipeDefinition[] Recipes { get; set; } = [];
+
     /// <summary>The animals of its Maps in that mode, in place of the Environment's own <see cref="EnvironmentDefinition.Wildlife"/>; empty for none.</summary>
     [Export] public WildlifeDefinition[] Wildlife { get; set; } = [];
 
     /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
     [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
+
+    /// <summary>By the id of a Good, how full its Shelf is when a match begins, in percent of the usual. The price follows: with a quarter of the Shelf a Good begins at twice its price.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> OpeningShelves { get; set; } = [];
 
     public EnvironmentModeRecord ToRecord() => new()
     {
@@ -51,9 +63,13 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Fills = FillShares is { } shares ? [.. FillDefinition.ToRecords(Fills).Select(shares.ApplyTo)] : FillDefinition.ToRecords(Fills),
         ClusterSpacing = ClusterSpacing,
         Air = Air?.ToRecord(),
+        Warmth = Warmth?.ToRecord(),
+        Grounds = [.. Grounds.Select(ground => new BuildingGroundRecord(new DefinitionId(ground.Key), new DefinitionId(ground.Value)))],
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],
+        Recipes = [.. Recipes.Select(recipe => recipe.ToRecord())],
+        OpeningShelves = [.. OpeningShelves.Select(shelf => new OpeningShelf(new DefinitionId(shelf.Key), shelf.Value))],
         CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],
     };
 }

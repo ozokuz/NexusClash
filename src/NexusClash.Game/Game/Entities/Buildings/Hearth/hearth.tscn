@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/hearth.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/AirPost/AirPostVisuals.cs" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/smoke_column.tscn" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.09, 0.09, 0.1, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="embers"]
+albedo_color = Color(0.3, 0.1, 0.05, 1)
+emission_enabled = true
+emission = Color(0.34, 0.07, 0.02, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(3, 3.4, 3)
+
+[sub_resource type="SphereMesh" id="coal"]
+material = SubResource("dark")
+radius = 0.45
+height = 0.5
+radial_segments = 7
+rings = 3
+is_hemisphere = true
+
+[node name="Hearth" node_paths=PackedStringArray("_sideMaterialSlots", "_airPost") instance=ExtResource("1")]
+_footprintSize = Vector2(3, 3)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_airPost = NodePath("FireVisuals")
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Coal" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, 1.05)
+mesh = SubResource("coal")
+
+[node name="Smoke" parent="OperationalVisuals" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -1.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, 1.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, -1.7, 0.06, 0)
+
+[node name="FireVisuals" type="Node" parent="." node_paths=PackedStringArray("_stock", "_lamp", "_smoke")]
+script = ExtResource("4")
+_stock = NodePath("../OperationalVisuals/Coal")
+_lamp = NodePath("../OperationalVisuals/Model/Lamp")
+_darkLamp = SubResource("dark")
+_lowLamp = SubResource("embers")
+_smoke = NodePath("../OperationalVisuals/Smoke")

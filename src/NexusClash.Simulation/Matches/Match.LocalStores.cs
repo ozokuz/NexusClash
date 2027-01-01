@@ -74,7 +74,7 @@ public sealed partial class Match
 
         LocalStoresRecord rules = stores.Rules;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || (record.Archive != null && HasPapers) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(building).IsEmpty || ServesPosts(record) || IsCamp(record.Id));
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || (record.Archive != null && HasPapers) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || (record.Hearth != null && Environment.Warmth != null) || !RemediesKeptAt(building).IsEmpty || ServesPosts(record) || IsCamp(record.Id));
         bool isMarketPost = record.IsMarketPost && _offers != null;
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || (IsStudyBuilding(building) && HasPapers) || (record.Expedition != null && Mode.Research?.Samples != null) || record.StationGood != null || isMarketPost || record.KnowHow?.Catcher?.Good != null || record.KnowHow?.Crop != null || IsCamp(record.Id));
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && record.Shelf == null && !hasInTray && !hasOutTray)
@@ -197,6 +197,12 @@ public sealed partial class Match
             {
                 limits.Add(new GoodAmount(air.Good, air.Batch * batches));
             }
+
+            if (record.Hearth is HearthRecord hearth && Environment.Warmth != null)
+            {
+                limits.Add(new GoodAmount(hearth.Good, hearth.Batch * batches));
+            }
+
             stores.SetLimits(inTray, [.. limits]);
         }
 

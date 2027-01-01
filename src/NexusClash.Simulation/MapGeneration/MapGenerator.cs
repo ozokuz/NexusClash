@@ -121,9 +121,10 @@ public static class MapGenerator
         (GeneratedMap Map, PlaceShortage Shortage)? best = ChooseBest();
         for (int maps = 1; rules.Fill is FillRecord fill && best is { } bare; maps++)
         {
-            if (FillPlacement.TryLay(tries[bare.Map.Attempt].Draft!, fill, seed, bare.Map.Attempt, out lastFailure) is GeneratedFill laid)
+            MapDraft draft = tries[bare.Map.Attempt].Draft!;
+            if (FillPlacement.TryLay(draft, fill, seed, bare.Map.Attempt, out lastFailure) is GeneratedFill laid)
             {
-                best = (bare.Map.With(laid), bare.Shortage);
+                best = (bare.Map.With(FillGroups.Among(draft, laid, rules.FillGroups, rules.Water, seed, bare.Map.Attempt)), bare.Shortage);
                 break;
             }
 

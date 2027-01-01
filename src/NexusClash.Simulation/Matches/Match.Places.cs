@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Movement;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -51,26 +52,68 @@ public sealed partial class Match
         {
             SpecialPlaceRecord place = Environment.Places[kind];
             foreach (Vector3 center in FindFairHomes(
-                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => SpotsOf(place, spot).Count == place.Pieces, MostUnevenPlaces))
+                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => SpotsOf(place, spot).Count == place.Pieces + place.RoundPieces, MostUnevenPlaces))
             {
                 LayPlace(kind, center);
             }
+        }
+
+        // Where a place melted the snow away there may be a shorter way for some, so what was as far for everybody isn't any more.
+        if (Map is GeneratedMap map && _specialPlaces.Exists(place => Environment.Places[place.Kind].ClearsWithin > 0f))
+        {
+            ChooseLandings(map, isAnew: true);
         }
     }
 
     private SpecialPlaceState LayPlace(int kind, Vector3 center)
     {
         SpecialPlaceRecord record = Environment.Places[kind];
-        FillRecord fill = Environment.FindFill(record.Fill)!;
         SpecialPlaceState place = new(kind, center with { Y = GroundHeightAt(center) });
-        foreach (Vector3 spot in SpotsOf(record, center))
+        List<Vector3> spots = SpotsOf(record, center);
+        ClearGroundOf(record, center);
+        foreach (Vector3 spot in spots)
         {
+            FillRecord fill = Environment.FindFill(place.Parts.Count < record.Pieces ? record.Fill : record.RoundFill)!;
             place.Parts.Add(CreateFill(fill, spot with { Y = GroundHeightAt(spot) }, fill.UsualDensity).Id);
         }
 
         _specialPlaces.Add(place);
         Pathfinder.ApplyChanges();
         return place;
+    }
+
+    /// <summary>Takes what covers the Map off the ground that <paramref name="place"/> round <paramref name="center"/> keeps free.</summary>
+    private void ClearGroundOf(SpecialPlaceRecord place, Vector3 center)
+    {
+        foreach (DepositState piece in place.ClearsWithin > 0f ? _deposits.Near(center, place.ClearsWithin) : [])
+        {
+            if (!piece.IsDepleted && GivesWayTo(place, center, piece))
+            {
+                Extract(piece, piece.RemainingYield);
+                _leaving.Remove(piece.Id);
+                Pathfinder.RemoveFootprint(piece.Id);
+            }
+        }
+    }
+
+    /// <summary>True for a piece of what covers the Map that doesn't stand where <paramref name="place"/> round <paramref name="center"/> is.</summary>
+    private bool GivesWayTo(SpecialPlaceRecord place, Vector3 center, DepositState piece) =>
+        IsOfCover(piece) && UnitMover.FlatDistance(piece.Position, center) <= place.ClearsWithin;
+
+    private bool IsOfCover(DepositState piece) => piece.Fill is FillRecord fill && (fill.Id == Environment.Fills[0].Id || fill.Among != null);
+
+    /// <summary>True where a place lets nothing of what covers the Map come back.</summary>
+    private bool IsKeptClearByPlace(Vector3 position)
+    {
+        foreach (SpecialPlaceState place in _specialPlaces)
+        {
+            if (UnitMover.FlatDistance(place.Position, position) <= Environment.Places[place.Kind].ClearsWithin)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>From one piece to the next: one cell stays free between them.</summary>
@@ -84,7 +127,8 @@ public sealed partial class Match
         float half = (fill.Footprint.X * 0.5f) + (FreeCellsRoundPlace * MapTerrain.CellSize);
         float step = StepOf(fill);
         List<Vector3> spots = [];
-        if (!IsOpenGround(middle, half))
+        System.Predicate<DepositState> givesWay = piece => GivesWayTo(place, center, piece);
+        if (!IsOpenGround(middle, half, givesWay))
         {
             return spots;
         }
@@ -105,12 +149,13 @@ public sealed partial class Match
         foreach (Vector3 offset in offsets)
         {
             Vector3 spot = middle + offset;
-            if (spots.Count == place.Pieces)
+            if (spots.Count == place.Pieces + place.RoundPieces)
             {
                 break;
             }
 
-            if (spots.TrueForAll(other => SimMath.Max(SimMath.Abs(other.X - spot.X), SimMath.Abs(other.Z - spot.Z)) >= step) && IsOpenGround(spot, half) && Pathfinder.IslandAt(spot) == island)
+            if (spots.TrueForAll(other => SimMath.Max(SimMath.Abs(other.X - spot.X), SimMath.Abs(other.Z - spot.Z)) >= step) && IsOpenGround(spot, half, givesWay)
+                && (Pathfinder.IslandAt(spot) is int on && (on == island || (on == 0 && place.ClearsWithin > 0f))))
             {
                 spots.Add(spot);
             }

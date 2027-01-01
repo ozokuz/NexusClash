@@ -181,6 +181,12 @@ public sealed partial class FieldGuide : CanvasLayer
             + "The others are Dust. Only a Watchtower with its lamp lit sees far, and everybody sees it. "
             + "There is no Wood: Petrified Wood takes its place.",
             "LongAir"),
+        new("Long Combined: a world of snow",
+            "In the Long Frost people need warmth. A Hearth warms the ground round it and burns one Coal every {hearth.Hearth.Seconds} seconds. You start with one. Robots mind no cold.\n\n"
+            + "A building where somebody works has to stand in that warmth, or touch a warm one at work. In the cold it works at {Cold.Warmth.ColdPercent}% of its speed, and after {Cold.Warmth.FreezeSeconds} seconds it is frozen shut. A Station for Coal never freezes.\n\n"
+            + "In the Cold of a Storm a Hearth burns double, or warms {WithCold.Storm.Hazards.0.HearthPercent}% as far: choose in its panel.\n\n"
+            + "Workers cut lanes through the drifts, and every Storm blows some back. On frozen ponds everybody walks at {WithCold.Water.SpeedPercent}% speed. Farms stand only round a hot spring. A Worker beside a woolback shears it for Fibre.",
+            "LongFrost"),
         new("Long Combined: research",
             "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press {key:toggle_research} for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
             + "The crew makes Knowledge out of its time. When that is enough, haulers bring the Goods it costs, and you know it. What you know is never lost, but if the hall falls, all notes in it are.\n\n"
@@ -341,7 +347,7 @@ public sealed partial class FieldGuide : CanvasLayer
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
-    /// <summary>What a page may name: the mode with a colony ("Colony"), the one where nobody fights ("Market"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building and Unit by its id.</summary>
+    /// <summary>What a page may name: the mode with a colony ("Colony"), the one where nobody fights ("Market"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), one where things freeze ("WithCold", and its rules as "Cold"), and each building and Unit by its id.</summary>
     private static List<(string Name, GodotObject Source)> NumbersOf()
     {
         List<(string Name, GodotObject? Source)> named =
@@ -351,6 +357,8 @@ public sealed partial class FieldGuide : CanvasLayer
             ("Robots", MatchConfig.AvailableFactions.FirstOrDefault(faction => faction.Mood != null)),
             ("WithAir", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Storm != null && !world.Modes.Any(mode => mode.Air != null))),
             ("Air", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Air != null)),
+            ("WithCold", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Modes.Any(mode => mode.Warmth != null))),
+            ("Cold", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Warmth != null)),
             .. BuildingCatalog.Default.All.Select(building => (building.Id, (GodotObject?)building)),
             .. UnitCatalog.Default.All.Select(unit => (unit.Id, (GodotObject?)unit)),
         ];

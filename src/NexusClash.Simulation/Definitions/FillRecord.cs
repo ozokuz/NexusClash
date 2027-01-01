@@ -34,6 +34,9 @@ public sealed record FillRecord
     /// <summary>How the generator lays it, in place of <see cref="MapGenerationRules.FillLayout"/>; null for as that says.</summary>
     public FillLayoutRules? Layout { get; init; }
 
+    /// <summary>Set for one that has no ground of its own, but takes the place of some pieces of another fill, in groups; null for any other.</summary>
+    public FillGroupRecord? Among { get; init; }
+
     /// <summary>How long one Worker takes to remove a whole piece, however much it gives.</summary>
     public required float SecondsToRemove { get; init; }
 
@@ -48,6 +51,9 @@ public sealed record FillRecord
 
     /// <summary>Whether a piece comes back once it is removed.</summary>
     public FillReturn Returns { get; init; }
+
+    /// <summary>How long that takes at least, in seconds; 0 for as long as the Match mode says (<see cref="DepositGrowthRecord.ReturnSeconds"/>).</summary>
+    public float ReturnSeconds { get; init; }
 
     /// <summary>The cover each grown piece gives while it stands, in place of that of its Good.</summary>
     public ValueList<CoverRecord> Covers { get; init; } = [];
@@ -68,7 +74,7 @@ public sealed record FillRecord
     public bool IsFixed { get; init; }
 
     /// <summary>False for one that is only at special places, a few pieces at a time: those are as good as any other Deposits.</summary>
-    public bool CoversMap => Dense.SharePercent > 0;
+    public bool CoversMap => Dense.SharePercent > 0 || Among != null;
 
     /// <summary>Every Good a piece can give.</summary>
     public IEnumerable<DefinitionId> Goods => Rough == null ? [Good] : [Good, Rough.Good];
@@ -80,7 +86,10 @@ public sealed record FillRecord
     public Vector2 Footprint => new(FootprintCells * BuildGrid.CellSize);
 
     /// <summary>What becomes of a piece where Deposits grow at all (<see cref="MatchModeRecord.DepositGrowth"/>).</summary>
-    public DepositKind Kind => Returns == FillReturn.GrowsBack ? DepositKind.Renewable : DepositKind.Finite;
+    public DepositKind Kind => Returns == FillReturn.Never ? DepositKind.Finite : DepositKind.Renewable;
+
+    /// <summary>How long a removed piece takes to come back where Deposits grow as <paramref name="growth"/> says.</summary>
+    public float ReturnSecondsIn(DepositGrowthRecord growth) => ReturnSeconds > 0f ? ReturnSeconds : growth.ReturnSeconds;
 
     public FillAmountRecord At(FillDensity density) => density switch
     {
@@ -94,6 +103,15 @@ public sealed record FillRecord
 /// <param name="SharePercent">How much of the Map it covers.</param>
 /// <param name="Amount">How much of its Good a piece gives, before the Deposit yield Match setting; 0 for one that only stands in the way.</param>
 public sealed record FillAmountRecord(int SharePercent, int Amount);
+
+/// <summary>How a fill stands in groups among the pieces of another, such as pines between snowdrifts. Its pieces are as large as those.</summary>
+/// <param name="Fill">The fill among whose pieces it stands. That has to be the one that covers the Map.</param>
+/// <param name="PerMille">How many of those pieces are its own, in thousandths, with those near the HQs.</param>
+/// <param name="Least">How many pieces a group has at least.</param>
+/// <param name="Most">How many it has at most.</param>
+/// <param name="NearHq">How many pieces the one group near each HQ has, as many at every HQ; 0 for none.</param>
+/// <param name="HqReach">Within how many metres of its HQ that group begins. No other group lies within that of any HQ.</param>
+public sealed record FillGroupRecord(DefinitionId Fill, int PerMille, int Least, int Most, int NearHq, float HqReach);
 
 /// <summary>What is left of a piece that is broken up rather than worked with care: its own Good is lost.</summary>
 /// <param name="Good">What lies there then. It may be the same Good.</param>
@@ -121,4 +139,7 @@ public enum FillReturn
 
     /// <summary>It comes back young and small and grows, in a Match mode where Deposits grow. In the others its place stays open.</summary>
     GrowsBack,
+
+    /// <summary>As <see cref="GrowsBack"/>, but only a Storm brings it, such as a snowdrift: its time runs while one is on, and once a shoot is up. Where no Storm comes its place stays open.</summary>
+    AfterStorm,
 }

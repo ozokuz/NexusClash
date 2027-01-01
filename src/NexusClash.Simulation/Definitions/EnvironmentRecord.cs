@@ -28,6 +28,12 @@ public sealed record EnvironmentRecord
     /// <summary>What buildings and Units cost in place of other Goods, in the Match mode it is played in (<see cref="EnvironmentModeRecord.CostSwaps"/>).</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
 
+    /// <summary>Recipes that are different there, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Recipes"/>).</summary>
+    public ValueList<FactoryRecipeRecord> Recipes { get; init; } = [];
+
+    /// <summary>How full some Shelves of the Exchange are when a match begins, in the Match mode it is played in (<see cref="EnvironmentModeRecord.OpeningShelves"/>).</summary>
+    public ValueList<OpeningShelf> OpeningShelves { get; init; } = [];
+
     /// <summary>What is different in some Match modes; the others are played as this record says.</summary>
     public ValueList<EnvironmentModeRecord> Modes { get; init; } = [];
 
@@ -36,6 +42,12 @@ public sealed record EnvironmentRecord
 
     /// <summary>What its air is like in the Match mode it is played in (<see cref="EnvironmentModeRecord.Air"/>); null where everybody breathes everywhere.</summary>
     public AirRecord? Air { get; init; }
+
+    /// <summary>What its cold is like; null where nothing freezes.</summary>
+    public WarmthRecord? Warmth { get; init; }
+
+    /// <summary>Which buildings stand only on ground with a kind of cover.</summary>
+    public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
 
     /// <summary>Where a Field Laboratory finds samples here, in a Match mode with research (<see cref="ResearchRecord.Samples"/>); empty when nothing is strange.</summary>
     public ValueList<StrangePlaceRecord> StrangePlaces { get; init; } = [];
@@ -60,7 +72,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Air = played.Air, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, Modes = [] }
         : this;
 
     /// <summary>What kind of animal <paramref name="unit"/> is here; null when it is none.</summary>
@@ -97,6 +109,9 @@ public sealed record EnvironmentRecord
     /// <summary>The Yield of a new Deposit of <paramref name="good"/> here, before the Deposit yield Match setting, when it isn't the Good's own; else 0.</summary>
     public int OwnYieldOf(DefinitionId good) => RawResources.FirstOrDefault(raw => raw.Good == good)?.Yield ?? 0;
 
+    /// <summary>The frozen water on its Maps; null for none.</summary>
+    public FrozenWaterRecord? Water { get; init; }
+
     /// <summary>The fill <paramref name="id"/>; null for none, or when it has no such fill.</summary>
     public FillRecord? FindFill(DefinitionId? id) => id is DefinitionId named ? Fills.FirstOrDefault(fill => fill.Id == named) : null;
 
@@ -118,6 +133,8 @@ public sealed record EnvironmentRecord
         {
             RawResources = [.. RawResources.Where(raw => !IsReplaced(raw.Good))],
             Fill = Fills.FirstOrDefault(),
+            FillGroups = [.. Fills.Where(fill => fill.Among != null)],
+            Water = Water,
             FillLayout = Fills.FirstOrDefault()?.Layout ?? rules.FillLayout,
             MaxElevationLevels = MaxElevationLevels,
             ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,

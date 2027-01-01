@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+using Godot;
 using NexusClash.Glades;
 using NexusClash.MapEvents.Effects;
 using NexusClash.Simulation.Definitions;
+using NexusClash.World.Environments;
 
 namespace NexusClash.Match;
 
@@ -29,6 +31,16 @@ public sealed partial class MatchConfig
     public GladeDefinition? FindGlade(DefinitionId id) => Array.Find(GladesPlayed?.Catalogue ?? [], each => each.Id == id.Value);
 
     public GladeCoverDefinition? FindGladeCover(DefinitionId id) => Array.Find(GladesPlayed?.Covers ?? [], each => each.Id == id.Value);
+
+    /// <summary>What <paramref name="cover"/> looks like in the world of this match, and its gate if it has one.</summary>
+    public (PackedScene? Look, PackedScene? Gate) GladeCoverLookOf(GladeCoverDefinition cover)
+    {
+        ArgumentNullException.ThrowIfNull(cover);
+        EnvironmentLook? world = PlayedEnvironment.Look;
+        return (
+            world?.GladeCovers.TryGetValue(cover.Id, out PackedScene? look) == true ? look : cover.Look,
+            world?.GladeGates.TryGetValue(cover.Id, out PackedScene? gate) == true ? gate : cover.Gate);
+    }
 
     public GladeSignDefinition? FindGladeSign(DefinitionId id) => GladesPlayed?.Signs.FirstOrDefault(sign => sign.Id == id.Value);
 

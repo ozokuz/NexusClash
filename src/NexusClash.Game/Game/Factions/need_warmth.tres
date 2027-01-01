@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NeedDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/NeedDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Kind = 6
+MissingText = "{Missing} of {Want} people are in the cold"
+TierText = "warmth for everybody"
+IsTakenForGranted = true

@@ -23,11 +23,18 @@ public sealed partial class SpecialPlaceDefinition : Resource
     [Export] public string Fill { get; set; } = string.Empty;
     [Export] public int Pieces { get; set; } = 1;
 
+    /// <summary>The id of another of those fills that stands round them, and how many pieces of it; empty for nothing.</summary>
+    [Export] public string RoundFill { get; set; } = string.Empty;
+    [Export] public int RoundPieces { get; set; }
+
     /// <summary>How many of it a Map has for each two Sides.</summary>
     [Export] public int PerTwoSides { get; set; } = 1;
 
     /// <summary>The least way from it to an HQ, in metres.</summary>
     [Export] public float ClearOfHq { get; set; }
+
+    /// <summary>Within how many metres of its middle it keeps the ground free of what covers the Map, as a hot spring melts snow; 0 where it has to find open ground.</summary>
+    [Export] public float ClearsWithin { get; set; }
 
     /// <summary>The id of the Unit that may wake when somebody works there with care; empty for none.</summary>
     [ExportGroup("Guard")]
@@ -46,8 +53,11 @@ public sealed partial class SpecialPlaceDefinition : Resource
         Id = new DefinitionId(Id),
         Fill = new DefinitionId(Fill),
         Pieces = Pieces,
+        RoundFill = AuthoredGoods.ToOptionalId(RoundFill),
+        RoundPieces = RoundPieces,
         PerTwoSides = PerTwoSides,
         ClearOfHq = ClearOfHq,
+        ClearsWithin = ClearsWithin,
         Guard = GuardUnit.Length > 0 ? new PlaceGuardRecord(new DefinitionId(GuardUnit), GuardChancePercent, GuardRadius, GuardReach) : null,
         Find = AuthoredGoods.ToAmounts(Find),
         FindSeconds = FindSeconds,

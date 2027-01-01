@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Views;
 
@@ -22,7 +23,8 @@ public enum StumpKeeper
 /// <summary>What a viewer can tell of an empty place where a piece of a fill comes back.</summary>
 /// <param name="KeptBy">Why nothing comes back there.</param>
 /// <param name="SecondsAtMost">When nothing keeps it: how long until the piece is back at the latest, unless somebody passes. 0 once it may stand there, unseen.</param>
-public readonly record struct StumpOutlook(StumpKeeper KeptBy, float SecondsAtMost);
+/// <param name="WaitsForStorm">True for a piece that only a Storm brings back, while none is on: <paramref name="SecondsAtMost"/> then starts with the Storm.</param>
+public readonly record struct StumpOutlook(StumpKeeper KeptBy, float SecondsAtMost, bool WaitsForStorm = false);
 
 /// <summary>
 /// How long the stumps a viewer knows still take, worked out from its <see cref="MatchView"/>s alone. The match never tells: its own time starts again when somebody passes in the Fog of war, and
@@ -40,21 +42,20 @@ public sealed class StumpForecast
     private readonly DepositGrowthRecord _growth;
     private readonly BuildGrid _grid;
     private readonly float _clearance;
-    private readonly int _returnTicks;
-    private readonly int _shootTicks;
+    private readonly ValueList<FillRecord> _fills;
     private readonly Dictionary<EntityId, Known> _known = [];
     private readonly Dictionary<(int X, int Z), List<Known>> _near = [];
     private int _epoch;
     private Viewer? _viewer;
     private long _tick = long.MinValue;
+    private bool _isStormOn;
 
-    private StumpForecast(DepositGrowthRecord growth, BuildGrid grid, float clearance)
+    private StumpForecast(DepositGrowthRecord growth, BuildGrid grid, float clearance, ValueList<FillRecord> fills)
     {
         _growth = growth;
         _grid = grid;
         _clearance = clearance;
-        _returnTicks = (int)SimMath.Ceiling(growth.ReturnSeconds * TickRate.TicksPerSecond);
-        _shootTicks = (int)SimMath.Ceiling(SimMath.Min(growth.ShootSeconds, growth.ReturnSeconds) * TickRate.TicksPerSecond);
+        _fills = fills;
     }
 
     /// <summary>For a match that starts from <paramref name="settings"/>; null when no fill comes back in it.</summary>
@@ -63,8 +64,9 @@ public sealed class StumpForecast
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
         MatchModeRecord mode = definitions.ModeOrDefault(settings.Mode);
-        return mode.DepositGrowth is DepositGrowthRecord growth && definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(mode.Id).Fills.Any(fill => fill.Returns == FillReturn.GrowsBack)
-            ? new StumpForecast(growth, BuildGrid.For(settings), definitions.Rules.PlacementDepositClearancePadding)
+        ValueList<FillRecord> fills = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(mode.Id).Fills;
+        return mode.DepositGrowth is DepositGrowthRecord growth && fills.Any(fill => fill.Returns != FillReturn.Never)
+            ? new StumpForecast(growth, BuildGrid.For(settings), definitions.Rules.PlacementDepositClearancePadding, fills)
             : null;
     }
 
@@ -85,6 +87,7 @@ public sealed class StumpForecast
         }
 
         _tick = view.Tick;
+        _isStormOn = view.Weather is { Phase: WeatherPhase.Storm };
         foreach (DepositView deposit in view.Deposits)
         {
             if (deposit.Fill != null && deposit.Kind == DepositKind.Renewable)
@@ -118,7 +121,7 @@ public sealed class StumpForecast
         }
 
         StumpKeeper keeper = KeeperOf(deposit, view);
-        return new StumpOutlook(keeper, keeper == StumpKeeper.None ? SimMath.Max(0L, stump.BackAt - view.Tick) * TickRate.TickSeconds : 0f);
+        return new StumpOutlook(keeper, keeper == StumpKeeper.None ? SimMath.Max(0L, stump.BackAt - view.Tick) * TickRate.TickSeconds : 0f, keeper == StumpKeeper.None && IsWaiting(stump));
     }
 
     private void Look(DepositView deposit)
@@ -135,7 +138,14 @@ public sealed class StumpForecast
 
         if (!_known.TryGetValue(deposit.Id, out Known? stump))
         {
-            _known[deposit.Id] = stump = new Known(deposit.Position, deposit.Footprint) { BackAt = _tick + _returnTicks };
+            FillRecord? fill = _fills.FirstOrDefault(fill => fill.Id == deposit.Fill);
+            _known[deposit.Id] = stump = new Known(deposit.Position, deposit.Footprint)
+            {
+                ReturnTicks = TicksOf(fill?.ReturnSecondsIn(_growth) ?? _growth.ReturnSeconds),
+                ShootTicks = TicksOf(SimMath.Min(_growth.ShootSeconds, fill?.ReturnSecondsIn(_growth) ?? _growth.ReturnSeconds)),
+                NeedsStorm = fill?.Returns == FillReturn.AfterStorm,
+            };
+            stump.BackAt = _tick + stump.ReturnTicks;
             (int X, int Z) square = SquareAt(stump.Place);
             if (!_near.TryGetValue(square, out List<Known>? here))
             {
@@ -143,6 +153,11 @@ public sealed class StumpForecast
             }
 
             here.Add(stump);
+        }
+
+        if (IsWaiting(stump))
+        {
+            stump.BackAt = _tick + stump.ReturnTicks;
         }
 
         if (!deposit.IsVisible)
@@ -153,12 +168,12 @@ public sealed class StumpForecast
         bool hasShoot = deposit.Youth == DepositYouth.Shoot;
         if (hasShoot && !stump.HasShoot)
         {
-            stump.BackAt = SimMath.Min(stump.BackAt, _tick + _shootTicks);
+            stump.BackAt = SimMath.Min(stump.BackAt, _tick + stump.ShootTicks);
         }
-        else if (!hasShoot && (stump.HasShoot || stump.BackAt - _tick < _shootTicks - LateTicks))
+        else if (!hasShoot && (stump.HasShoot || stump.BackAt - _tick < stump.ShootTicks - LateTicks))
         {
             // The shoot is gone, or it should be up by now: somebody passed whom the viewer didn't see. When, it can't tell.
-            stump.BackAt = _tick + _returnTicks;
+            stump.BackAt = _tick + stump.ReturnTicks;
         }
 
         stump.HasShoot = hasShoot;
@@ -175,13 +190,17 @@ public sealed class StumpForecast
                 {
                     if (DepositField.IsPassedAt(stump.Place, stump.Footprint, place, _growth.PathMargin))
                     {
-                        stump.BackAt = _tick + _returnTicks;
+                        stump.BackAt = _tick + stump.ReturnTicks;
                         stump.HasShoot = false;
                     }
                 }
             }
         }
     }
+
+    private bool IsWaiting(Known stump) => stump.NeedsStorm && !_isStormOn && !stump.HasShoot;
+
+    private static int TicksOf(float seconds) => (int)SimMath.Ceiling(seconds * TickRate.TicksPerSecond);
 
     private StumpKeeper KeeperOf(DepositView deposit, MatchView view)
     {
@@ -210,5 +229,11 @@ public sealed class StumpForecast
         public long BackAt { get; set; }
 
         public bool HasShoot { get; set; }
+
+        public int ReturnTicks { get; init; }
+
+        public int ShootTicks { get; init; }
+
+        public bool NeedsStorm { get; init; }
     }
 }

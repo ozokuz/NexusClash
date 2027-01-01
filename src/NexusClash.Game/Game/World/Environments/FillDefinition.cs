@@ -49,6 +49,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>How the Map generator lays it; null for as it lays any other.</summary>
     [Export] public FillLayoutDefinition? Layout { get; set; }
 
+    /// <summary>Set for one that stands in groups among the pieces of another fill, with a share of 0 at every density; null for any other.</summary>
+    [Export] public FillGroupDefinition? Among { get; set; }
+
     /// <summary>How long one Worker takes to remove a whole piece.</summary>
     [Export] public float SecondsToRemove { get; set; }
 
@@ -70,6 +73,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>Whether a removed piece comes back.</summary>
     [Export] public FillReturn Returns { get; set; }
 
+    /// <summary>How many seconds that takes at least; 0 for as long as the Match mode says.</summary>
+    [Export] public float ReturnSeconds { get; set; }
+
     /// <summary>The cover each piece gives, in place of that of its Good.</summary>
     [Export] public CoverDefinition[] Covers { get; set; } = [];
 
@@ -88,7 +94,7 @@ public sealed partial class FillDefinition : Resource
     public static ValueList<FillRecord> ToRecords(FillDefinition[] fills) => [.. fills.Select(fill => fill.ToRecord())];
 
     /// <summary>True for what covers the Maps of a world, and false for what stands only at special places.</summary>
-    public bool CoversMap => Dense is { SharePercent: > 0 };
+    public bool CoversMap => Dense is { SharePercent: > 0 } || Among != null;
 
     public FillRecord ToRecord() => new()
     {
@@ -101,6 +107,7 @@ public sealed partial class FillDefinition : Resource
         UsualDensity = UsualDensity,
         IsMass = IsMass,
         Layout = Layout?.ToRecord(),
+        Among = Among?.ToRecord(),
         SecondsToRemove = SecondsToRemove,
         Rough = Rough?.ToRecord(),
         IsFixed = IsFixed,
@@ -108,6 +115,7 @@ public sealed partial class FillDefinition : Resource
         StationReach = StationReach,
         ReplacesClusters = ReplacesClusters,
         Returns = Returns,
+        ReturnSeconds = ReturnSeconds,
         Covers = CoverDefinition.ToRecords(Covers),
         Height = Height,
         BlocksSight = BlocksSight,

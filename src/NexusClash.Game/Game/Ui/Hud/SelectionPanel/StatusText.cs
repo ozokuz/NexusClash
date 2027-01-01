@@ -202,6 +202,7 @@ public static class StatusText
             (UnitConditionFlags.Flat, "Flat battery"),
             (UnitConditionFlags.Seized, "Seized: standing still"),
             (UnitConditionFlags.Posted, "Has a post: eats for two and can't Retrain"),
+            (UnitConditionFlags.Shorn, "Shorn: its coat grows back after the next Storm"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
@@ -284,6 +285,15 @@ public static class StatusText
         if (conditions.HasFlag(BuildingConditionFlags.TiredField))
         {
             parts.Add("Tired land: small harvests until it has rested");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Frozen))
+        {
+            parts.Add(conditions.HasFlag(BuildingConditionFlags.Cold) ? "Frozen shut: does no work until a fire warms it" : "Frozen shut, but it is warm now: it thaws");
+        }
+        else if (conditions.HasFlag(BuildingConditionFlags.Cold))
+        {
+            parts.Add("Cold: works slowly, and soon freezes shut");
         }
 
         return string.Join("  •  ", parts);

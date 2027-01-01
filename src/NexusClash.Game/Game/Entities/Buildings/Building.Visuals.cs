@@ -52,6 +52,9 @@ public sealed partial class Building
     /// <summary>The signs before it; null while it never had any.</summary>
     public WorkSigns? WorkSigns { get; private set; }
 
+    /// <summary>The snow on it; null in a world without any.</summary>
+    public RoofSnow? Snow { get; private set; }
+
     /// <summary>The hatch of the cellar under it; null while it never had one.</summary>
     public StormCellar.CellarVisuals? Cellar { get; private set; }
 
@@ -197,6 +200,16 @@ public sealed partial class Building
 
         bool standsStill = own != null || power.Detail?.NeedsPower == true || (power.Detail == null && Config?.FactionOf(Side).Power?.StandsStillWithout == true);
         PowerVisuals.Show(power, own is { Stores: > 0 }, standsStill, isWired: standsStill || power.Look != PowerLook.Dark || power.Detail?.Island != null);
+    }
+
+    private void ShowSnow(BuildingConditionFlags conditions)
+    {
+        if (Snow == null && _operationalVisuals != null && Config?.PlayedEnvironment.Look is { RoofSnow: not null } look)
+        {
+            Snow = new RoofSnow(this, _operationalVisuals, _sideMaterialSlots, look, isBare: IsResourceStation);
+        }
+
+        Snow?.Show(conditions, _footprintSize);
     }
 
     private void ShowUpgrade(UpgradeView? upgrade, bool isFolded)

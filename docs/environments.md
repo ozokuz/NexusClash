@@ -26,6 +26,8 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **Land** is a `LandLook`, described [below](#the-land). Without one the Map is a bare plane that ends at its edge.
    - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. With a Land the ground goes on under every Obstacle; without one it has a hole there, so the scene needs a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py`, the Forest World's by `roster_land.py`, and both are listed in `tools/model_table.py`.
    - **BuildingPreviews** is for buildings that look different here: the building's id and the picture for its card on the build bar. `Tools/render_build_previews.gd` draws them.
+   - **RoofSnow** is a material laid over every building but the Stations (`World/Environments/LongFrost/roof_snow.tres`). The colour of the Side, lamps and Goods stay bare. A cold building carries more of it, and one that is frozen shut gets **FrozenFoot** round it, a Station too.
+   - **GladeCovers** and **GladeGates** replace the rings round Glades and their gates, by the id of the Cover; **EventGround** replaces the paved circle of Map events. Each has to fill the same cells as what it replaces.
 5. Add the definition to `src/NexusClash.Game/Game/Data/environment_catalog.tres`. The first one there is played when a match names none, so keep the Forest World first.
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
@@ -39,9 +41,10 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
 
 1. Set the ground. It is drawn in flat facets, half a metre wide on the Map, and always lies exactly where Units walk. **Relief**, **Roughness** and the craters only change how the light falls on it.
    - **Ground**, **Worn** and **Cliffs** are colours from dark to light: open ground, bare earth (round an HQ, in patches and on Ramps), and Cliffs.
-   - **PatchSize** is how wide patches of one colour are. **Scatter** mixes neighbouring colours, and **FacetContrast** makes facets of one colour differ.
+   - **PatchSize** is how wide patches of one colour are. Their colours run into each other. **Scatter** mixes neighbouring ones, and **FacetContrast** makes facets of one colour differ. Keep both, and **Roughness**, low: the ground should lie quietly under all that moves on it.
+   - Where one ground ends and another begins, such as at the edge of bare earth, whole facets fade from one to the other in a few tones (`LandPalette.ToneOf`), with no stray ones. No setting changes that.
    - **WornReach** is how far from an HQ the earth is worn, **SpentReach** how far round a used-up Deposit it is bare (0 for not at all), **BareShare** how much of the open ground is bare, and **CratersPerThousand** and **CraterRadius** set the craters.
-2. Set the land beyond the Map. The ground of the Map, and what lies on it, runs on there and loses its colour within 11 m (`World/Border/BeyondMap.cs`), which needs no setting but `beyond_tint` in the **Ground** material: what the grey out there is tinted with. **BorderLine** is the colour of the line on the exact edge, which is faint until the player places something near it. **Rise**, **RiseReach**, **RidgeHeight** and **RidgeSize** shape it. It never rises steeper than the camera looks down, or higher than Fog of war covers. Keep **Width** at 92 or more: the camera sees that far. **HazeFrom** and **HazeTo** say where the land fades.
+2. Set the land beyond the Map. The ground of the Map, and what lies on it, runs on there and loses its colour within 11 m (`World/Border/BeyondMap.cs`), which needs no setting but `beyond_tint` in the **Ground** material: what the grey out there is tinted with. **BorderLine** is the colour of the line on the exact edge, which shows only while the player places something, and is clear near that. **Rise**, **RiseReach**, **RidgeHeight** and **RidgeSize** shape it. It never rises steeper than the camera looks down, or higher than Fog of war covers. **Beyond** gives the land out there colours of its own where those of **Ground** don't suit it; the two mix unevenly at the edge. Keep **Width** at 92 or more: the camera sees that far. **HazeFrom** and **HazeTo** say where the land fades.
 3. [Make the models](#models-of-the-land). Then make a scene with one child for each and set it as **Pieces**, as `ForestWorld/forest_pieces.tscn`. The game draws each kind in batches and puts the colours of its materials into the mesh, so use plain colours. What has an emission glows, most at its tip.
 4. List what lies on the Map in **Decoration** and what stands beyond it in **Scenery**, each a `LandPieceDefinition`:
    - **Piece** is the name of the child. Changing it, or **PerHundred**, moves what is placed; adding a kind moves no other.
@@ -53,7 +56,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
    - **LitAsGround** is for grass, whose blades would flicker. **CastsShadow** costs the most, so leave it off for what is small.
    - **Glow** makes what glows in it glow more or less. **LightColor**, **LightEnergy** and **LightReach** let scenery near the Map light the rocks round it, with one light for all that stand within that reach. The first light of a world costs about 0.8 ms a frame on an Intel laptop, however few there are, so only High graphics quality has them. The crystals have to look right without.
 5. List what lies together in **Groups**, each a `LandGroupDefinition`, such as a thicket or a field of scree. What is in **Decoration** lies all over the Map, so keep that sparse and put most of what there is into groups.
-   - **PerThousand** is how many there are on 1000 square metres, **Radius** how far they reach and **Stretch** how much longer than wide they are at most. The rim is always ragged.
+   - **PerThousand** is how many there are on 1000 square metres, **Radius** how far they reach and **Stretch** how much longer than wide they are at most. The rim is always uneven, and its ground fades out there.
    - **AroundGoods** puts one round each Cluster of those Goods, as undergrowth round trees. **Radius** is then how far it goes on past the Deposits.
    - **Apart** is how much open ground is left between a group and those listed before it, so list first what matters most. If the Map is full, the later ones are left out.
    - **Ground** gives the ground under it colours of its own, which is what shows most from high up.
@@ -133,7 +136,8 @@ A test of something else that needs open ground takes the worlds without any fil
    | **IsGathered** | True when Stations send Workers to it | yes | no |
    | **StationReach** | How far from their Station Workers go to it, in metres. 0 is as far as to any other Deposit (12). A piece holds little, so a Station needs more of them in reach | 18 | |
    | **ReplacesClusters** | True when it takes the place of the Clusters of its **Good**. The generator lays none, and Match setup hides their setting | yes | no |
-   | **Returns** | `Never`, or `GrowsBack` in a Match mode whose Deposits grow ([how](#how-a-fill-comes-back)) | GrowsBack | Never |
+   | **Returns** | `Never`, `GrowsBack` in a Match mode whose Deposits grow, or `AfterStorm` there ([how](#how-a-fill-comes-back)) | GrowsBack | Never |
+   | **Among** | For a fill that stands in groups among the pieces of another ([below](#groups-among-a-fill)) | | |
    | **Covers** | The cover each piece gives | lee, 4 m | |
    | **Height** | How high it reaches for Lightning. 0 draws none and doesn't burn | 5 | 0 |
    | **BlocksSight**, **SightDepth** | Whether nobody sees through a closed part, and how many metres a Unit sees into it | yes, 4 | yes, 4 |
@@ -175,6 +179,8 @@ With **IsMass** a fill has no gaps and no thin parts (`FillPlot.Mass.cs`): each 
 
 Clicks and what hides a Unit from the camera follow the columns too. The large crystals on top are only drawn, and go when a piece under them does. Keep the colours of a **MassLook** apart from the Obstacles and Cliffs of its world, and what stands on it apart from the Deposits: the crystals are far larger than a Crystal Deposit and never stand on the ground.
 
+With **IsDrift** the mass is drawn as drifts instead of columns (`DriftField`, `MassMesh.Drift.cs`): soft crests and a bank whose edge swings in and out by half a metre at most, so the cells it covers still read as blocked. It has no ore. **Blocks** are scenes that stand along the edge, such as ice, and go with the piece they stand on. Beyond the edge of the Map drifts run on as columns do.
+
 ### What it hides
 
 Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.cs`). It ends once **SightDepth** metres of it have gone through pieces. Gaps don't count, so a thin wood hides less and a felled way opens the view at once.
@@ -198,6 +204,8 @@ In a Match mode with a **DepositGrowth** (Short Economy and Long Combined), a re
 - If the piece would shut any Unit or building in, the whole time starts again. This is looked at before the shoot and before the piece. One tick searches at most once and brings back at most one piece.
 - It comes back with **ReturnShare** of its yield, and where the mode has a **GrownShare** it is young until it has grown up. A young piece closes the way and hides what is behind it, but gives no lee, doesn't burn, and Workers leave it alone unless told otherwise.
 
+A fill that returns `AfterStorm`, such as the snowdrifts of the Long Frost, only comes back with a Storm: its time runs while one is on, and goes on once the shoot is up. In a mode without Storms its places stay open. The card of its stump says that it waits for a Storm.
+
 All this goes for fills alone. Other living Deposits, planted trees among them, come back as [below](#deposits-that-grow-back).
 
 A stump's own time is secret, as it would tell of enemies who passed in the Fog of war. What the card of a stump says comes from `StumpForecast`, which works from the player's views alone: from when they saw the piece gone, or somebody pass. So it says "within", and the piece may be back sooner, but not later unless somebody passes unseen. The shoot is a `DepositYouth`, so Teams see and remember it like the rest of a Deposit.
@@ -215,7 +223,21 @@ First comes the Map as it would be without a fill, then the fill on top. `FillPl
 - HQs get about as much ground to build on, as short a way to the first piece and as many pieces in reach. Where one has more, its edge of the wood is cut back. If that isn't enough the next draw is tried, and then the next Map.
 - If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is; Match setup says nothing about it. The shares are about as much as fits on a Standard Map of their mode, and smaller Maps with as many Clusters get less.
 
+Give a new layout **MindsLedges**: then one free cell between a cliff and a piece counts as shut where these ways are compared, as it is on the navmesh. The Forest World and the Mineral Planet leave it off, as their Maps would move.
+
 The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), for every fill that has no **Layout** of its own. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
+
+### Groups among a fill
+
+A fill with **Among** covers nothing by itself. Its pieces take the places of some pieces of the fill that covers the Map, as the snowy pines do among the drifts, so they close the way where that would have. The `FillGroupDefinition` says which **Fill** that is, how many of its pieces change (**PerMille**), and how many stand together (**Least** to **Most**). **NearHq** is the size of the one group that begins within **HqReach** of each HQ, the same at every one; no other lies that near. Leave the **SharePercent** of its amounts at 0 and put it in **Fills** after the other.
+
+### Frozen water
+
+**Water** of an Environment is a `FrozenWaterDefinition`: ponds that lie where clumps of its fill would be. Nobody builds on them, and who crosses one without a road walks at **SpeedPercent**. Each pond thus opens a way and makes none longer. Keep **SpeedPercent** at 64 or more: then the straight line over a round pond is never slower than the way around, so paths don't have to avoid ponds. **PerMille**, **Least**, **Most** and **NearHq** are as for a group. None opens ground that one only gets to over a place kept free, as everybody would then walk over that place. A world that needs frozen water for a rule of its own, such as ice that breaks, asks `MapTerrain.IsWaterAt`.
+
+**Look** is the material of the ponds, drawn as one uneven patch each (`GroundPatch`, `World/Land/ground_patch.gdshader`). **MapColour** shows them on the Minimap and in the Map preview of Match setup.
+
+Groups and then ponds are laid after everything else, each from a random stream of its own, so adding one to a world moves nothing else on its Maps.
 
 ## Deposits for a Match mode
 
@@ -273,6 +295,8 @@ Both belong to an `EnvironmentModeDefinition`, so a world has them only in the M
    | `TakesGoodsDefinition` | Takes Goods that lie outside within **Radius**, where no fighter is within **GuardRadius**, to a nest of at most **MostInNest** | **NestSeconds** |
    | `WaitsForLoneDefinition` | Never moves in the Calm. Attacks who passes within **Radius** and has nobody of their Team within **TogetherRadius**, as far as **Reach**. In a Storm it may move to another place, within **MovesWithin** | **KeptOffBy**, a kind of cover such as light |
 
+An animal with a **Coat** (**CoatGives**) can be shorn: any Worker of a Side near it does so by itself, and the Goods lie there as a Pile. The coat is back with the next Weather cycle. A dead animal gives what it **Leaves** and no coat.
+
 An animal stops nobody for good. It makes way for Units and building sites, and herds go round what they can't knock down. The food nearest to each HQ is never defended.
 
 ### Places worth moving for
@@ -281,6 +305,7 @@ An animal stops nobody for good. It makes way for Units and building sites, and 
    - **Rough**: what a piece gives to those who **Clear** it instead of gathering from it, in thousandths of what it still held, and how long that takes. Its own Good is lost.
    - **IsFixed**: nobody can clear it or build on it, as with a spring. Give it **Covers** to warm or shade what is around it.
 2. Create `World/Places/<id>.tres`, a `SpecialPlaceDefinition`, and add it to **Places** of the mode. **Pieces** stand together, and a Map has **PerTwoSides** of it for each two Sides, at least **ClearOfHq** from every HQ. **Guard** is a neutral Unit that may wake when somebody begins to gather there. **Find** is what lies there when all of it was gathered and nothing was broken up.
+   With **ClearsWithin** it makes its own open ground: no fill is there from the start or comes back within that many metres, as around a hot spring in the snow. That may open ways, so the match then chooses the landings of its Traders anew.
 3. The Minimap marks it for every Side that has seen it, and the Field Guide gives it an entry. Both need only its **DisplayName**, **Description** and **Icon**.
 
 ### Check them
@@ -296,6 +321,21 @@ Regenerate the shipped numbers, then run the tests of `NexusClash.Simulation.Tes
 **Air** of an Environment, or of one of its **Modes**, is an `AirDefinition`: which kind of cover people breathe in, how long a tank lasts and fills, what is kept in hand for the way back, what running out costs, and the building each Side starts with. The buildings that give air have a `CoverDefinition` of that kind, and one with an **AirSupply** needs a Good for it. Only Factions with a need of kind Air carry a tank. Without **Air** a match has no tanks, no such building and nothing about them on the screen.
 
 A **Storm** with a **Round** has Hazards that take turns: each lists its **Turns**, and the Storm is then called after it. **SurgeEverySeconds** makes a Hazard burn out networks and gives players the main switch, **SightPercent** shortens all sight and **WatchPercent** that of a Watchtower without a lit lamp. **BuildingScenes** of its look replace the scenes of buildings that would look wrong there.
+
+## Worlds of cold
+
+**Warmth** of a **Mode** is a `WarmthDefinition` ([ADR 0051](adr/0051-warmth-spreads-from-fires-through-work.md)): which kind of cover is warm, how slow a building in the cold is, how long it takes to freeze shut and to thaw, how close buildings have to stand to touch, and the building with a fire that each Side starts with. Only Factions with a need of kind Warmth freeze. Without **Warmth** a match has no fires and nothing about them on the screen.
+
+**Ground** of it is the material of warm ground. `WarmGroundView` draws it with `GroundPatch` from what the viewer knows, so it shrinks round a low fire once the Storm is there. A fire that burns low glows darker and doesn't smoke.
+
+- **A fire** is a building with a `HearthDefinition`: one **Good** each so many seconds, for as long as it has some. Its `CoverDefinition` of the warm kind has **NeedsWork**, so it is warm only while it burns. An HQ and a hot spring give the same kind of cover without fuel.
+- **Work warms what it touches**, from building to building, but only from a source on. A Station that gathers what the fires burn never freezes, so a Side without fuel always has a way out. A world therefore needs Deposits of its fuel.
+- **HearthPercent** of a Hazard is how far fires still reach in that Storm, unless they burn double. Each fire has a switch for that.
+- A `GaleDefinition` of a Hazard is a wind: it slows who walks against it, hurries who walks with it, shortens the range of weapons and blows loose Goods away. It can come with any other Hazard. **SparesCarts** is for a Hazard that harms only people, so that Carts go on in it.
+- **Grounds** names buildings that stand only on a kind of cover, such as a Farm on the soft ground around a hot spring.
+- **OpeningShelves** sets how full the Shelves of the Exchange are at the start, in percent of the usual. So a price begins low or high and moves to its usual place with the trade.
+
+A test that takes the **Modes** out of such a world has to take out its **Storm** as well, as its Hazards name kinds of cover that only the modes have.
 
 ## Shocks
 

@@ -90,7 +90,8 @@ internal sealed class ProductionWeb
 
     private bool StandsHere(FactoryRecipeRecord recipe) => recipe.OnDeposit is not DefinitionId good || _raw.Contains(good);
 
-    private bool IsGathered(DefinitionId good) => _definitions.GetGood(good).DepositYield > 0;
+    private bool IsGathered(DefinitionId good) =>
+        _definitions.GetGood(good).DepositYield > 0 || _definitions.Environments.SelectMany(world => world.Modes).SelectMany(mode => mode.RawResources).Any(raw => raw.Good == good);
 
     /// <summary>True for a Raw resource, and for what every recipe for it lacks one for.</summary>
     private bool IsOfAnotherWorld(DefinitionId good, HashSet<DefinitionId> asked)

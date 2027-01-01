@@ -94,6 +94,7 @@ public sealed class ProductionWebTests
     [Theory]
     [InlineData("forest_world", "salt sulphur gas ice petrified_wood paste fizz")]
     [InlineData("mineral_planet", "coal berries brandy")]
+    [InlineData("long_frost", "berries brandy salt sulphur gas petrified_wood paste fizz")]
     public void EveryShippedFactionCanMakeAllOfShortEconomyButWhatTheWorldLacks(string world, string bought)
     {
         string[] own = ["scrap", "shinies", "honey"];

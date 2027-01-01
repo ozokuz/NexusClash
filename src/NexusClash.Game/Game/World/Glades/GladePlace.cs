@@ -48,13 +48,13 @@ public sealed partial class GladePlace : Node3D
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(match);
         Position = glade.Position.ToGodot();
-        GladeCoverDefinition? cover = match.Config.FindGladeCover(glade.Cover);
-        if (cover?.Look is PackedScene look)
+        (PackedScene? cells, PackedScene? gateScene) = match.Config.FindGladeCover(glade.Cover) is GladeCoverDefinition cover ? match.Config.GladeCoverLookOf(cover) : default;
+        if (cells is PackedScene look)
         {
             _cover.Begin(look);
         }
 
-        if (cover?.Gate is PackedScene gate)
+        if (gateScene is PackedScene gate)
         {
             // In the middle of the Cover, with its front towards the outside.
             GladeWay way = new(glade.Position, glade.Cells);

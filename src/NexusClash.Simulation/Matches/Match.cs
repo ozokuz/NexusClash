@@ -103,6 +103,7 @@ public sealed partial class Match
             SpawnOpeningUnits();
             SpawnStartingCarts();
             BuildOpeningPosts();
+            BuildOpeningHearths();
             SendOutFolk();
             LayPlaces();
             SettleWildlife();
@@ -357,6 +358,7 @@ public sealed partial class Match
             WalkHurt(walker);
             WalkPosts(walker);
             WalkAir(walker);
+            WalkWarmth(walker);
             WalkSurges(walker);
             WalkSupply(walker);
             WalkWeather(walker);
@@ -405,6 +407,7 @@ public sealed partial class Match
         WalkHurt(walker);
         WalkPosts(walker);
         WalkAir(walker);
+        WalkWarmth(walker);
         WalkSurges(walker);
         WalkSupply(walker);
         WalkWeather(walker);
@@ -474,10 +477,11 @@ public sealed partial class Match
 
         if (map.Fill is GeneratedFill laid)
         {
-            FillRecord fill = Environment.FindFill(laid.Fill) ?? throw new ArgumentException($"The Map has fill \"{laid.Fill}\", which Environment \"{Environment.Id}\" doesn't.");
-            foreach (Vector3 position in laid.Pieces)
+            for (int i = 0; i < laid.Pieces.Count; i++)
             {
-                CreateFill(fill, position, laid.Density);
+                DefinitionId id = laid.FillOf(i);
+                FillRecord fill = Environment.FindFill(id) ?? throw new ArgumentException($"The Map has fill \"{id}\", which Environment \"{Environment.Id}\" doesn't.");
+                CreateFill(fill, laid.Pieces[i], laid.Density);
             }
         }
     }
@@ -495,7 +499,7 @@ public sealed partial class Match
         int amount = fill.At(density).Amount;
         int yield = amount == 0 ? 0 : SimMath.Max(1, ScaledYield(amount));
         DepositState deposit = new(
-            AllocateId(), fill.Good, position, yield, Mode.DepositGrowth == null ? DepositKind.Finite : fill.Kind, fill.Footprint, fill, NumberOf(fill));
+            AllocateId(), fill.Good, position, yield, ComesBack(fill) ? fill.Kind : DepositKind.Finite, fill.Footprint, fill, NumberOf(fill));
         _deposits.Add(deposit);
         EnterNavmesh(deposit);
         return deposit;

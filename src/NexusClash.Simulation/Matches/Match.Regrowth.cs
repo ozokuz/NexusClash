@@ -11,9 +11,10 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// How the pieces of a fill come back that do (<see cref="FillReturn.GrowsBack"/>), in a Match mode whose Deposits grow: never on a path in use. The time of a stump starts again whenever
+/// How the pieces of a fill come back that do (<see cref="FillReturn"/>), in a Match mode whose Deposits grow: never on a path in use. The time of a stump starts again whenever
 /// anybody on foot passes it, of whatever Side and neutral ones too, but not who is in the air. Before the end of it a shoot shows. What keeps the place free for good,
 /// such as a road or a stake, lets no shoot up. Nor does one come up, or a piece come back, that would shut anybody in: then the whole time starts again.
+/// For those that only a Storm brings the time stands still between the Storms, until a shoot is up.
 /// </summary>
 public sealed partial class Match
 {

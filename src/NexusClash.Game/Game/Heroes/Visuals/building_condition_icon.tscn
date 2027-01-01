@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/broken.svg" id="7"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/decreed.svg" id="6"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/counterfeited.svg" id="8"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/cold.svg" id="9"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/frozen.svg" id="10"]
 
 [node name="ConditionIcon" type="Sprite3D"]
 visible = false
@@ -24,3 +26,5 @@ _strip = ExtResource("5")
 _broken = ExtResource("7")
 _neighbours = ExtResource("6")
 _spoiled = ExtResource("8")
+_cold = ExtResource("9")
+_frozen = ExtResource("10")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpecialPlaceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Places/SpecialPlaceDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Id = "hot_spring"
+DisplayName = "Hot Spring"
+Description = "Hot water out of the ground. It keeps what stands round it warm without any fuel, Herbs grow there, and a Farm stands nowhere else in the snow."
+Fill = "spring_pool"
+Pieces = 1
+RoundFill = "spring_herbs"
+RoundPieces = 4
+PerTwoSides = 3
+ClearOfHq = 24.0
+ClearsWithin = 8.0

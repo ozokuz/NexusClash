@@ -206,6 +206,7 @@ public sealed class MatchBot : IOrderSource
         _hoard.Tick(w, _combat);
         BotEconomyDirector.TickBell(w);
         BotEconomyDirector.TickMainSwitch(w);
+        BotEconomyDirector.TickFires(w);
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _field?.Tick(w, _combat);

@@ -42,10 +42,10 @@ public sealed class LandMesh
         CliffLine line = new(map.Terrain, seed);
         (_terrain, _shape) = (map.Terrain, shape);
         _tops = new LandTops(map, look, line, palette, seed);
-        _cliffs = new LandCliffs(map.Terrain, look, shape, line, palette, seed);
+        _cliffs = new LandCliffs(map.Terrain, look, shape, line, palette, _tops, seed);
         Vector2I near = new(NearMargin(shape.Margin.X), NearMargin(shape.Margin.Y));
         _fine = new Rect2I(shape.Margin - near, new Vector2I(map.Terrain.CellsX, map.Terrain.CellsZ) + (near * 2));
-        _beyond = new LandBeyond(map.Terrain, look, shape, _tops, seed);
+        _beyond = new LandBeyond(map.Terrain, look, shape, palette, _tops, seed);
     }
 
     /// <summary>A piece of the land that is drawn as one.</summary>

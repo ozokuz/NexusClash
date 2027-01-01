@@ -83,6 +83,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private LearningBar _learningBar = null!;
     [Export] private BatteryBar _batteryBar = null!;
     [Export] private AirBar _airBar = null!;
+    [Export] private WarmthBar _warmthBar = null!;
     [Export] private ReasonBar _reasonBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
@@ -134,6 +135,7 @@ public sealed partial class SelectionPanelView : Node
     public LearningBar LearningBar => _learningBar;
     public BatteryBar BatteryBar => _batteryBar;
     public AirBar AirBar => _airBar;
+    public WarmthBar WarmthBar => _warmthBar;
     public ReasonBar ReasonBar => _reasonBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 

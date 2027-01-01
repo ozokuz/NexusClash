@@ -39,13 +39,15 @@ internal sealed class MassColumns
     private readonly float[] _heights;
     private readonly int _columnsX;
     private readonly Func<int, bool> _isOpen;
+    private readonly Func<int, bool>? _isTree;
 
     /// <summary>The cell each column belongs to, and how far from the Map it stands: 0 on it.</summary>
     private readonly int[] _cells;
     private readonly float[] _distances;
 
     /// <param name="isOpen">True for a cell where no rock stands now.</param>
-    public MassColumns(MapTerrain terrain, GeneratedFill fill, Func<int, bool> isOpen)
+    /// <param name="isTree">For drifts in place of columns: true for a cell where a tree stands among them. Null for columns.</param>
+    public MassColumns(MapTerrain terrain, GeneratedFill fill, Func<int, bool> isOpen, Func<int, bool>? isTree = null)
     {
         _terrain = terrain;
         _fill = fill;
@@ -72,7 +74,23 @@ internal sealed class MassColumns
                 Highest = Mathf.Max(Highest, GroundAt(cell) + height);
             }
         }
+
+        if (isTree != null)
+        {
+            Drift = new DriftField(terrain, (x, z) => _heights[NumberOf(x, z)] <= 0f ? DriftField.Cover.Open : isTree(CellOf(x, z)) ? DriftField.Cover.Tree : DriftField.Cover.Snow);
+            _isTree = isTree;
+            LieAsDrifts(Drift);
+        }
     }
+
+    /// <summary>The drifts it consists of; null for columns.</summary>
+    public DriftField? Drift { get; }
+
+    /// <summary>True where nothing of the fill stood from the start, no tree either.</summary>
+    public bool IsOpenGround(int x, int z) => !IsIn(x, z) || _heights[NumberOf(x, z)] <= 0f;
+
+    /// <summary>True where a drift lay from the start.</summary>
+    public bool IsSnow(int x, int z) => IsIn(x, z) && _heights[NumberOf(x, z)] > 0f && _isTree?.Invoke(CellOf(x, z)) == false;
 
     /// <summary>How high the highest top is, over the zero of the Map.</summary>
     public float Highest { get; }
@@ -142,6 +160,21 @@ internal sealed class MassColumns
     public float DepthAt(int cell) => _depths[cell];
 
     private int NumberOf(int x, int z) => ((z + Beyond) * _columnsX) + x + Beyond;
+
+    /// <summary>Gives every column the height of the drift in its middle, which the cursor and lines of sight follow.</summary>
+    private void LieAsDrifts(DriftField drift)
+    {
+        for (int z = -Beyond; z < _terrain.CellsZ + Beyond; z++)
+        {
+            for (int x = -Beyond; x < _terrain.CellsX + Beyond; x++)
+            {
+                if (_heights[NumberOf(x, z)] > 0f)
+                {
+                    _heights[NumberOf(x, z)] = Mathf.Max(0.1f, drift.HeightAt((x * 2) + 1, (z * 2) + 1));
+                }
+            }
+        }
+    }
 
     private float HeightOver(int x, int z, float depth)
     {

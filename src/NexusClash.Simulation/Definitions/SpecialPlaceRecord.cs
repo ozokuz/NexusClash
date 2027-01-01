@@ -16,11 +16,20 @@ public sealed record SpecialPlaceRecord
     /// <summary>How many pieces stand there.</summary>
     public int Pieces { get; init; }
 
+    /// <summary>What stands round those: pieces of another of its fills, such as Herbs round a hot spring; null for nothing.</summary>
+    public DefinitionId? RoundFill { get; init; }
+
+    /// <summary>How many of them.</summary>
+    public int RoundPieces { get; init; }
+
     /// <summary>How many of it a Map has for each two Sides, as far as there is room. Every Side has about as far to the nearest of them.</summary>
     public int PerTwoSides { get; init; }
 
     /// <summary>The least way from it to an HQ, in metres.</summary>
     public float ClearOfHq { get; init; }
+
+    /// <summary>Within how many metres of its middle nothing of what covers the Map stands from the start, nor comes back: a hot spring melts the snow round it. 0 where the place has to find open ground.</summary>
+    public float ClearsWithin { get; init; }
 
     /// <summary>Who may wake when somebody takes it apart with care; null for nobody.</summary>
     public PlaceGuardRecord? Guard { get; init; }

@@ -7,7 +7,7 @@ using NexusClash.Systems.Construction;
 namespace NexusClash.World.Border;
 
 /// <summary>
-/// The line on the exact edge of the Map, whatever its shape. It is faint until the player places something near it, and then clear there. It lies on the ground and knows nothing
+/// The line on the exact edge of the Map, whatever its shape. It shows only while the player places something: clear near that, and faint further along. It lies on the ground and knows nothing
 /// of how that is drawn.
 /// </summary>
 public sealed partial class MapBorder : MeshInstance3D
@@ -26,7 +26,7 @@ public sealed partial class MapBorder : MeshInstance3D
     private ShaderMaterial _material = null!;
     private BuildingPlacementController? _placement;
 
-    /// <summary>Near where the line is clear now; null while it is faint everywhere.</summary>
+    /// <summary>Near where the line is clear now; null while it is hidden.</summary>
     public Vector3? ClearNear { get; private set; }
 
     public static MapBorder Create(MapTerrain terrain, Color colour)
@@ -41,6 +41,7 @@ public sealed partial class MapBorder : MeshInstance3D
             MaterialOverride = material,
             _material = material,
             CastShadow = ShadowCastingSetting.Off,
+            Visible = false,
         };
     }
 
@@ -52,7 +53,11 @@ public sealed partial class MapBorder : MeshInstance3D
         if (now != ClearNear)
         {
             ClearNear = now;
-            _material.SetShaderParameter(_placed, now is Vector3 at ? new Vector4(at.X, at.Y, at.Z, 1f) : Vector4.Zero);
+            Visible = now.HasValue;
+            if (now is Vector3 at)
+            {
+                _material.SetShaderParameter(_placed, at);
+            }
         }
     }
 

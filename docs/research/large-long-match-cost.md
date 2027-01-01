@@ -175,6 +175,20 @@ Drawing it (`tools/measure_long_match_drawing.py`, 12 s for each speed) took 5.9
 circles, marks and carried parcels of #168 the same stage took 5.8, 9.0 and 17.9, so most of what it adds to the 14.7 of version 89 comes
 from the 24 extra buildings and the pallets of #167.
 
+## The Long Frost (#217)
+
+Milliseconds per tick over 450 ticks with seed 4242, each pair measured right after the other on the same machine:
+
+| Scenario | Mean | 95 % | 99 % | Most |
+| --- | --- | --- | --- | --- |
+| `long_4` | 1.76 | 2.04 | 2.42 | 2.81 |
+| `long_4_frost` | 1.69 | 1.92 | 2.13 | 2.33 |
+| `long_4_elarans` | 1.30 | 1.45 | 2.92 | 5.86 |
+| `long_4_elarans_frost` | 1.25 | 1.47 | 1.74 | 2.00 |
+
+Warmth adds 0.004 to what weather and needs take (0.031 in place of 0.027), as it is worked out once a second. So the world costs no more
+than the Forest World. A Keyframe is as large, about 368 KiB. Nothing of its drawing was measured, as its look isn't made yet.
+
 ## What was measured
 
 `long_4` is the stage `LargeLongMatch` of the scenario catalogue: Long Combined on a raised 192 x 192 m Forest World, four Sides with 30
@@ -188,6 +202,8 @@ buildings and 80 Units each (what follows was so until #168). Of those 80, 40 wa
 | `long_4_half` | 40 Units a Side |
 | `long_4_battle` and the like | the 26 fighters meet in the middle |
 | `long_4_mineral` | the Mineral Planet |
+| `long_4_frost` | the Long Frost (from #217 on) |
+| `long_4_elarans_frost` | as `long_4_elarans`, a living Faction that minds the cold, on the Long Frost |
 | `long_4_low` | every battery is low at once (from #177 on) |
 
 `bot_ffa4` is the largest match measured until now: four Bots on 128 x 128 m, 16 Units at its end.

@@ -500,6 +500,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The envoy at the people in Target asks for the favour that Value says (<see cref="Peoples.FavourAsk"/>).</summary>
     AskFavour = 531,
+
+    /// <summary>The fire of the building in Target burns double in a Storm (Value 1), or stays low then and warms less ground (0).</summary>
+    SetHearth = 550,
 }
 
 /// <summary>

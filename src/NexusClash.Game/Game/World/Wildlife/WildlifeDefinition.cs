@@ -21,6 +21,16 @@ public sealed partial class WildlifeDefinition : Resource
     [Export] public Godot.Collections.Dictionary<string, int> Leaves { get; set; } = new();
     [Export] public float LeavesSeconds { get; set; }
 
+    /// <summary>What Workers shear from one that lives, by Good id; empty when it has no coat.</summary>
+    [ExportGroup("Coat")]
+    [Export] public Godot.Collections.Dictionary<string, int> CoatGives { get; set; } = new();
+
+    /// <summary>How long one Worker takes for a coat, in seconds.</summary>
+    [Export] public float ShearSeconds { get; set; }
+
+    /// <summary>How near they have to stand, in metres.</summary>
+    [Export] public float ShearReach { get; set; }
+
     /// <summary>With how many left a group has young after a Storm; 0 when it never has any.</summary>
     [ExportGroup("Young")]
     [Export] public int BreedsFrom { get; set; }
@@ -46,6 +56,7 @@ public sealed partial class WildlifeDefinition : Resource
         Count = Count,
         Leaves = AuthoredGoods.ToAmounts(Leaves),
         LeavesSeconds = LeavesSeconds,
+        Coat = CoatGives.Count > 0 ? new CoatRecord(AuthoredGoods.ToAmounts(CoatGives), ShearSeconds, ShearReach) : null,
         BreedsFrom = BreedsFrom,
         Young = Young,
         Most = Most,

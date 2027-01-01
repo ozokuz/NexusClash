@@ -106,6 +106,9 @@ public enum UnitConditionFlags : ulong
 
     /// <summary>It is one of the boats of a people and has Goods aboard.</summary>
     Laden = 1ul << 50,
+
+    /// <summary>It is an animal somebody has shorn, and its coat hasn't grown back.</summary>
+    Shorn = 1ul << 51,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
@@ -150,7 +153,7 @@ public enum BuildingConditionFlags : uint
     /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
     ClosedForTier = 2048,
 
-    /// <summary>It makes air to breathe and has nothing left to make it of.</summary>
+    /// <summary>It makes air to breathe or keeps a fire, and has nothing left for that.</summary>
     NoAir = 1 << 19,
 
     /// <summary>Somebody learns something in there: its lamps are lit.</summary>
@@ -161,6 +164,15 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>It is a lamp that a people wanted, and it burns.</summary>
     Shines = 1 << 27,
+
+    /// <summary>Its fire won't burn double in a Storm, and then warms less ground. Another Team sees that only while it does.</summary>
+    FireLow = 1 << 28,
+
+    /// <summary>It stands in the cold and works slower.</summary>
+    Cold = 1 << 29,
+
+    /// <summary>It is frozen shut until it has thawed.</summary>
+    Frozen = 1 << 30,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

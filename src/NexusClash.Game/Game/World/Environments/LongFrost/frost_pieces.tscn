@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/stones.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ripple.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/chips.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/reeds.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/floe.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/hummock.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/hole.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine.glb" id="8"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_slim.glb" id="9"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_small.glb" id="10"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/rocks_low.glb" id="11"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/rocks_deep.glb" id="12"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/rocks_wide.glb" id="13"]
+
+[node name="FrostPieces" type="Node3D"]
+
+[node name="Stones" parent="." instance=ExtResource("1")]
+
+[node name="Ripple" parent="." instance=ExtResource("2")]
+
+[node name="Chips" parent="." instance=ExtResource("3")]
+
+[node name="Reeds" parent="." instance=ExtResource("4")]
+
+[node name="Floe" parent="." instance=ExtResource("5")]
+
+[node name="Hummock" parent="." instance=ExtResource("6")]
+
+[node name="Hole" parent="." instance=ExtResource("7")]
+
+[node name="Pine" parent="." instance=ExtResource("8")]
+
+[node name="PineSlim" parent="." instance=ExtResource("9")]
+
+[node name="PineSmall" parent="." instance=ExtResource("10")]
+
+[node name="RocksLow" parent="." instance=ExtResource("11")]
+
+[node name="RocksDeep" parent="." instance=ExtResource("12")]
+
+[node name="RocksWide" parent="." instance=ExtResource("13")]

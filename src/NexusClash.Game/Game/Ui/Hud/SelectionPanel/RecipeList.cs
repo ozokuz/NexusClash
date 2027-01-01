@@ -39,7 +39,7 @@ public sealed partial class RecipeList : VBoxContainer
         }
 
         MatchModeRecord mode = match.Definitions.ModeOrDefault(match.Config.Mode);
-        ValueList<FactoryRecipeRecord> recipes = match.LastView is MatchView view ? [.. known.Select(recipe => SideCards.RecipeFor(view, mode, building.Side, match.Definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode, match.MasterTimesAt(building))))] : known;
+        ValueList<FactoryRecipeRecord> recipes = match.LastView is MatchView view ? [.. known.Select(recipe => ShockSources.InShock(view, match.Definitions, mode, building.Id, SideCards.RecipeFor(view, mode, building.Side, match.Definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode, match.MasterTimesAt(building)))))] : known;
         _building = building;
         _match = match;
         if (!recipes.SequenceEqual(_recipes))

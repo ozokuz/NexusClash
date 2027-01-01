@@ -22,6 +22,12 @@ public sealed record EnvironmentModeRecord
     /// <summary>What its air is like in that mode; null where everybody breathes everywhere.</summary>
     public AirRecord? Air { get; init; }
 
+    /// <summary>What its cold is like in that mode; null where nothing freezes.</summary>
+    public WarmthRecord? Warmth { get; init; }
+
+    /// <summary>Which buildings stand only on ground with a kind of cover there.</summary>
+    public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
+
     /// <summary>The kinds of cover that count in that mode, besides <see cref="EnvironmentRecord.Covers"/>.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
 
@@ -33,7 +39,16 @@ public sealed record EnvironmentModeRecord
 
     /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
+
+    /// <summary>Recipes as they are there in that mode, each in place of the one of the same id.</summary>
+    public ValueList<FactoryRecipeRecord> Recipes { get; init; } = [];
+
+    /// <summary>How full the Shelves of the Exchange are there when a match begins; those of the other Goods are as full as always.</summary>
+    public ValueList<OpeningShelf> OpeningShelves { get; init; } = [];
 }
+
+/// <summary>The Exchange begins with <paramref name="Percent"/> of the usual Shelf of <paramref name="Good"/>, in a world that has plenty of it or hardly any. So its price begins lower or higher, and drifts back with the Shelf.</summary>
+public readonly record struct OpeningShelf(DefinitionId Good, int Percent);
 
 /// <summary>In a cost, <paramref name="By"/> takes the place of as much <paramref name="Good"/>.</summary>
 public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)
@@ -48,3 +63,6 @@ public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)
     private static GoodAmount In(GoodAmount amount, ValueList<CostSwap> swaps) =>
         swaps.Where(swap => swap.Good == amount.Good).Select(swap => amount with { Good = swap.By }).FirstOrDefault(amount);
 }
+
+/// <summary>Where <paramref name="Building"/> may stand in a world: only on ground with cover of kind <paramref name="Kind"/>, such as a farm on the soft ground round a hot spring.</summary>
+public sealed record BuildingGroundRecord(DefinitionId Building, DefinitionId Kind);
