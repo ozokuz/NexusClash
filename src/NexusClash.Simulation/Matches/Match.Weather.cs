@@ -24,6 +24,9 @@ public sealed partial class Match
     /// <summary>The clock; null where no Storm ever comes.</summary>
     internal WeatherState? Weather => _weather;
 
+    /// <summary>True when Storms come in this match.</summary>
+    private bool HasStorms => Mode.Weather != null && Environment.Storm != null;
+
     /// <summary>True while a Storm is on.</summary>
     public bool IsStormOn => _weather is { Phase: WeatherPhase.Storm };
 
@@ -67,7 +70,7 @@ public sealed partial class Match
         _weather!.WorseHalves.Contain(place) ? StormStrength * (100 + _weather.WorsePercent) / 100 : StormStrength;
 
     private WeatherState? CreateWeather() =>
-        Mode.Weather is WeatherRecord cycle && Environment.Storm != null ? new WeatherState(_sides.Count, cycle.CalmSeconds * TickRate.TicksPerSecond) : null;
+        HasStorms && Mode.Weather is WeatherRecord cycle ? new WeatherState(_sides.Count, cycle.CalmSeconds * TickRate.TicksPerSecond) : null;
 
     internal SideWeather? WeatherOf(SideId side) => side == SideId.Neutral ? null : _weather?.Sides[(int)side];
 

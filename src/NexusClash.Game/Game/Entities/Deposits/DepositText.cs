@@ -39,6 +39,7 @@ public static class DepositText
         { KeptBy: StumpKeeper.Road } => "stays gone while a road is here or planned",
         { KeptBy: StumpKeeper.Stake } => "stays gone while the ground is staked out",
         { KeptBy: StumpKeeper.Building } => "stays gone while a building is here",
+        { WaitsForStorm: true } => "comes back with the next Storm if nobody passes",
         { SecondsAtMost: > 0f } when (int)Math.Ceiling(stump.SecondsAtMost) is int left => $"back within {left / 60}:{left % 60:00} if nobody passes",
         _ => "may be back by now",
     };

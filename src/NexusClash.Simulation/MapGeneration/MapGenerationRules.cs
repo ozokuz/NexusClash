@@ -114,6 +114,9 @@ public sealed record MapGenerationRules
     /// <summary>What covers Maps between everything else, that of the Environment; null for open country.</summary>
     public FillRecord? Fill { get; init; }
 
+    /// <summary>The fills that stand in groups among the pieces of <see cref="Fill"/>.</summary>
+    public ValueList<FillRecord> FillGroups { get; init; } = [];
+
     /// <summary>How a <see cref="Fill"/> is laid.</summary>
     public required FillLayoutRules FillLayout { get; init; }
 

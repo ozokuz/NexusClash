@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/fishing_hole_deposit.tscn" id="hole"]
 [ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/bare_snow.tres" id="bare_snow"]
 [ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow.tres" id="snow"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow_pines.tres" id="snow_pines"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("raw")
@@ -135,7 +136,7 @@ script = ExtResource("mode")
 Mode = "short_economy"
 Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood, and Meat instead of Berries."
 RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
-Fills = Array[Resource]([ExtResource("snow")])
+Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines")])
 ClusterSpacing = 9.0
 
 [sub_resource type="Resource" id="slag_bricks"]
@@ -157,7 +158,7 @@ script = ExtResource("mode")
 Mode = "long_combined"
 Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood and no Clay: Ice and Coal give Water, and Slag gives Bricks."
 RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
-Fills = Array[Resource]([ExtResource("snow")])
+Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines")])
 ClusterSpacing = 9.0
 Recipes = Array[Resource]([SubResource("slag_bricks")])
 

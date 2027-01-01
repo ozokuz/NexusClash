@@ -36,4 +36,6 @@ Dense = SubResource("dense")
 UsualDensity = 1
 SecondsToRemove = 30.0
 BlocksSight = true
+Returns = 2
+ReturnSeconds = 100.0
 SightDepth = 4.0

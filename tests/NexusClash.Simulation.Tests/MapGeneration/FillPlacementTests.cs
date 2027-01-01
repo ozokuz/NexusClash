@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -162,6 +163,33 @@ public sealed class FillPlacementTests
         }
 
         static Vector3 NearestPoint(IPathfinder pathfinder, Vector3 at) => pathfinder.TryFindNearestPoint(at, out Vector3 near, new Vector3(8f, 1f, 8f)) ? near : default;
+    }
+
+    /// <summary>What stands in groups among the pieces is as much near every HQ, where somebody walks up to it, and elsewhere near none.</summary>
+    [Fact]
+    public void EveryHqHasAsLargeAGroupNearItOfWhatStandsAmongThePieces()
+    {
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => c.Played.Fills.Any(fill => fill.Among != null))], c =>
+        {
+            if (c.Make(out string problem) is not GeneratedMap map)
+            {
+                return problem;
+            }
+
+            GeneratedFill laid = map.Fill!;
+            FillRecord fill = c.Played.Fills.First(fill => fill.Among != null);
+            FillGroupRecord rule = fill.Among!;
+            Vector3[] hqs = FilledMapChecks.Hqs(map);
+            Vector3[] pieces = [.. laid.Pieces.Where((_, i) => laid.FillOf(i) == fill.Id)];
+            int[] near = [.. hqs.Select(hq => pieces.Count(piece => hqs.MinBy(other => Flat(other, piece)) == hq && Flat(hq, piece) <= rule.HqReach))];
+            bool[] walked = FilledMapChecks.Walked(map, c.Rules, hqs[0]);
+            bool[] isReached = [.. hqs.Select(hq => pieces.Where(piece => Flat(hq, piece) <= rule.HqReach).Any(piece => FilledMapChecks.IsWalkedNear(map.Terrain, walked, piece, fill.Footprint.X)))];
+            bool isEnough = pieces.Length > near.Sum() && pieces.Length <= (laid.Pieces.Count * rule.PerMille / 1000) + near.Sum();
+            return near.Min() >= rule.NearHq / 2 && near.Max() - near.Min() <= 2 && isReached.All(reached => reached) && isEnough
+                ? "" : $"{c}: {string.Join(", ", near)} near the HQs, reached {string.Join(", ", isReached)}, {pieces.Length} of {laid.Pieces.Count} pieces";
+        });
+
+        AssertNone(problems);
     }
 
     private static void AssertNone(string[] problems) => Assert.True(problems.All(problem => problem.Length == 0), string.Join('\n', problems.Where(problem => problem.Length > 0)));

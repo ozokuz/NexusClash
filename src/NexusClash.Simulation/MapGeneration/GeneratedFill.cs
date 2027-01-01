@@ -12,6 +12,8 @@ public sealed class GeneratedFill
 {
     private readonly bool[] _covered;
     private readonly bool[] _closed;
+    private readonly IReadOnlyList<DefinitionId> _groups = [];
+    private readonly byte[]? _groupOf;
 
     internal GeneratedFill(FillRecord fill, FillDensity density, IReadOnlyList<Vector3> pieces, bool[] covered, bool[] closed, IReadOnlyList<FillWay> ways, int coveredPerMille)
     {
@@ -25,6 +27,15 @@ public sealed class GeneratedFill
         CoveredPerMille = coveredPerMille;
     }
 
+    private GeneratedFill(GeneratedFill whole, IReadOnlyList<DefinitionId> groups, byte[] groupOf)
+    {
+        (Fill, FootprintCells, Density, Pieces, Ways, CoveredPerMille) = (whole.Fill, whole.FootprintCells, whole.Density, whole.Pieces, whole.Ways, whole.CoveredPerMille);
+        (_covered, _closed, _groups, _groupOf) = (whole._covered, whole._closed, groups, groupOf);
+    }
+
+    /// <summary>The same with some of its pieces given to <paramref name="groups"/>: <paramref name="groupOf"/> has 0 for each piece that stays, or which of them it belongs to, counted from 1.</summary>
+    internal GeneratedFill With(IReadOnlyList<DefinitionId> groups, byte[] groupOf) => new(this, groups, groupOf);
+
     public DefinitionId Fill { get; }
     public FillDensity Density { get; }
 
@@ -33,6 +44,15 @@ public sealed class GeneratedFill
 
     /// <summary>The middle of each piece on the ground, row by row across the Map.</summary>
     public IReadOnlyList<Vector3> Pieces { get; }
+
+    /// <summary>True when some of its pieces belong to other fills that stand among them (<see cref="FillGroupRecord"/>).</summary>
+    public bool HasGroups => _groupOf != null;
+
+    /// <summary>The fill piece <paramref name="piece"/> of <see cref="Pieces"/> belongs to: <see cref="Fill"/>, or one that stands among its pieces.</summary>
+    public DefinitionId FillOf(int piece) => GroupOf(piece) is > 0 and int group ? _groups[group - 1] : Fill;
+
+    /// <summary>0 for a piece of <see cref="Fill"/> itself, or the number of the group it belongs to.</summary>
+    internal int GroupOf(int piece) => _groupOf?[piece] ?? 0;
 
     /// <summary>The ways between neighbouring HQs, two for each pair; the first of a pair is the one more people will take.</summary>
     public IReadOnlyList<FillWay> Ways { get; }

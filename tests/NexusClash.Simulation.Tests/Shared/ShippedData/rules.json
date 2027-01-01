@@ -11081,6 +11081,26 @@
                 "MostMaps": 8
               },
               "SecondsToRemove": 30,
+              "Returns": "AfterStorm",
+              "ReturnSeconds": 100,
+              "BlocksSight": true,
+              "SightDepth": 4
+            },
+            {
+              "Id": "snow_pines",
+              "Good": "wood",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 20 },
+              "Medium": { "SharePercent": 0, "Amount": 20 },
+              "Dense": { "SharePercent": 0, "Amount": 20 },
+              "UsualDensity": "Medium",
+              "Among": { "Fill": "snow", "PerMille": 90, "Least": 3, "Most": 8, "NearHq": 10, "HqReach": 30 },
+              "SecondsToRemove": 16,
+              "IsGathered": true,
+              "StationReach": 18,
+              "Returns": "GrowsBack",
+              "ReturnSeconds": 1200,
+              "Height": 5,
               "BlocksSight": true,
               "SightDepth": 4
             }
@@ -11147,6 +11167,26 @@
                 "MostMaps": 8
               },
               "SecondsToRemove": 30,
+              "Returns": "AfterStorm",
+              "ReturnSeconds": 100,
+              "BlocksSight": true,
+              "SightDepth": 4
+            },
+            {
+              "Id": "snow_pines",
+              "Good": "wood",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 20 },
+              "Medium": { "SharePercent": 0, "Amount": 20 },
+              "Dense": { "SharePercent": 0, "Amount": 20 },
+              "UsualDensity": "Medium",
+              "Among": { "Fill": "snow", "PerMille": 90, "Least": 3, "Most": 8, "NearHq": 10, "HqReach": 30 },
+              "SecondsToRemove": 16,
+              "IsGathered": true,
+              "StationReach": 18,
+              "Returns": "GrowsBack",
+              "ReturnSeconds": 1200,
+              "Height": 5,
               "BlocksSight": true,
               "SightDepth": 4
             }

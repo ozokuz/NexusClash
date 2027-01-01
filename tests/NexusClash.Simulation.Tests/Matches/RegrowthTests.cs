@@ -7,6 +7,7 @@ using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Tests.Matches;
 
@@ -77,6 +78,39 @@ public sealed class RegrowthTests
         Assert.True(match.GetDeposit(used).IsDepleted);
         Run(match, ReturnSeconds);
         Assert.False(match.GetDeposit(used).IsDepleted);
+    }
+
+    /// <summary>Its place stays open however long it is calm. A Storm has it back whole, but not where somebody walks.</summary>
+    [Fact]
+    public void ADriftComesBackWithAStormOnly()
+    {
+        FillRecord drift = _grove with { Dense = new(60, 1), Returns = FillReturn.AfterStorm, ReturnSeconds = 6f };
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord forest = shipped.EnvironmentOrDefault(TestColonies.ForestWorld);
+        Match match = TestMatches.OnFlatGround(definitions: TestMatches.Definitions().With(
+            modes: [TestMatches.ShortCombat with { DepositGrowth = _growth, Weather = shipped.ModeOrDefault(TestColonies.Mode).Weather }],
+            environments: [TestMatches.Forest with { Fills = [drift], Storm = forest.Storm, Covers = forest.Covers }]));
+        EntityId drifted = Stump(match, _spot);
+        EntityId used = Stump(match, _spot + new Vector3(0f, 0f, 9f));
+        var forecast = StumpForecast.For(match.Definitions, match.Settings)!;
+
+        match.StageWeather(WeatherPhase.Calm, 100f);
+        Run(match, ReturnSeconds * 2f);
+        MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        forecast.Update(view);
+        Assert.True(match.GetDeposit(drifted) is { IsDepleted: true, Youth: DepositYouth.None });
+        Assert.True(forecast.Of(view.Deposits.Single(deposit => deposit.Id == drifted), view)!.Value.WaitsForStorm);
+
+        match.StageWeather(WeatherPhase.Storm, 9f);
+        EntityId walker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _spot + new Vector3(0f, 0f, 9f));
+        for (int second = 0; second < 15; second++)
+        {
+            match.GetUnit(walker).Position = _spot + new Vector3(0f, 0f, 9f);
+            Run(match, 1f);
+        }
+
+        Assert.True(match.GetDeposit(drifted) is { RemainingYield: 1, Youth: DepositYouth.None });
+        Assert.True(match.GetDeposit(used).IsDepleted);
     }
 
     [Fact]

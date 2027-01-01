@@ -121,6 +121,7 @@ public sealed record EnvironmentRecord
         {
             RawResources = [.. RawResources.Where(raw => !IsReplaced(raw.Good))],
             Fill = Fills.FirstOrDefault(),
+            FillGroups = [.. Fills.Where(fill => fill.Among != null)],
             FillLayout = Fills.FirstOrDefault()?.Layout ?? rules.FillLayout,
             MaxElevationLevels = MaxElevationLevels,
             ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,

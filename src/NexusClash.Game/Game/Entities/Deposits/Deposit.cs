@@ -63,6 +63,9 @@ public sealed class Deposit : ICastTarget
     /// <summary>True for a piece of what covers the Maps of the Environment, not a Deposit of a Cluster, one of a special place or one that was planted.</summary>
     public bool IsPartOfFill { get; internal init; }
 
+    /// <summary>True for a piece that is drawn as part of one mass (<see cref="World.Masses.MassView"/>), not by itself.</summary>
+    public bool IsPartOfMass { get; internal init; }
+
     /// <summary>The Deposit's entity id in the match, or none for one that no match holds.</summary>
     public EntityId Id => _id;
 
@@ -164,8 +167,8 @@ public sealed class Deposit : ICastTarget
     public static Deposit Create(DefinitionId good, GoodDefinition definition, int totalYield, PackedScene? scene = null) =>
         Create(good, definition, DepositLook.Of(SceneOf(good, definition, scene)), totalYield);
 
-    internal static Deposit Create(DefinitionId good, GoodDefinition definition, DepositLook look, int totalYield, bool isPartOfFill = false) =>
-        new(good, definition, look, totalYield) { IsPartOfFill = isPartOfFill };
+    internal static Deposit Create(DefinitionId good, GoodDefinition definition, DepositLook look, int totalYield, bool isPartOfFill = false, bool isPartOfMass = false) =>
+        new(good, definition, look, totalYield) { IsPartOfFill = isPartOfFill, IsPartOfMass = isPartOfMass };
 
     /// <summary>What a Deposit of <paramref name="good"/> looks like: <paramref name="scene"/>, or its own.</summary>
     internal static PackedScene SceneOf(DefinitionId good, GoodDefinition definition, PackedScene? scene) =>

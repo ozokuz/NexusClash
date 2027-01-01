@@ -97,6 +97,11 @@ internal static class MapFingerprint
             {
                 Add(ref hash, piece);
             }
+
+            for (int i = 0; fill.HasGroups && i < fill.Pieces.Count; i++)
+            {
+                Add(ref hash, fill.GroupOf(i));
+            }
         }
 
         return hash.ToString("X16");

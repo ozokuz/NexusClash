@@ -43,11 +43,11 @@ public sealed class ViewFog
         (Width, Height, Origin) = SightStamp.GridFor(map?.Size ?? settings.MapSize);
         _fillRecords = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id).Fills;
         _fills = FillSight.For(Origin, Width, Height, _terrain, _fillRecords);
-        if (map?.Fill is GeneratedFill laid && FillOf(laid.Fill) is FillRecord fill)
+        for (int i = 0; i < (map?.Fill?.Pieces.Count ?? 0); i++)
         {
-            foreach (Vector3 piece in laid.Pieces)
+            if (FillOf(map!.Fill!.FillOf(i)) is FillRecord fill)
             {
-                _fills?.Set(piece, fill, stands: true);
+                _fills?.Set(map.Fill.Pieces[i], fill, stands: true);
             }
         }
 

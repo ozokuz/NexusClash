@@ -28,6 +28,9 @@ public sealed partial class Match
         return Mode.DepositGrowth == null || (kind == DepositKind.Renewable && Environment.IsLifeless(good)) ? DepositKind.Finite : kind;
     }
 
+    /// <summary>False for a piece of <paramref name="fill"/> that stays gone here: Deposits don't grow in this mode, or no Storm comes that it waits for.</summary>
+    private bool ComesBack(FillRecord fill) => Mode.DepositGrowth != null && (fill.Returns != FillReturn.AfterStorm || HasStorms);
+
     /// <summary>True where Deposits that come back are young at first (<see cref="DepositGrowthRecord.GrownShare"/>).</summary>
     internal bool DepositsGrowUp => Mode.DepositGrowth is { GrownShare: > 0f };
 
@@ -76,7 +79,7 @@ public sealed partial class Match
         PassStumps();
         _dueDeposits.Clear();
         _dueStumps.Clear();
-        _deposits.Grow(TickRate.TickSeconds, _dueDeposits, _dueStumps);
+        _deposits.Grow(TickRate.TickSeconds, IsStormOn, _dueDeposits, _dueStumps);
         TickStumps(growth);
         if (WaysStayOpen)
         {

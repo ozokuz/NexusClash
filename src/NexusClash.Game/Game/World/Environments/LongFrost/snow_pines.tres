@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillGroupDefinition.cs" id="group"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/fir_growth.tscn" id="growth"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine.glb" id="pine"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_slim.glb" id="pine_slim"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_small.glb" id="pine_small"]
+
+[sub_resource type="Resource" id="amount_wood"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 20
+
+[sub_resource type="Resource" id="among"]
+script = ExtResource("group")
+Fill = "snow"
+PerMille = 90
+Least = 3
+Most = 8
+NearHq = 10
+HqReach = 30.0
+
+[sub_resource type="Resource" id="model_pine"]
+script = ExtResource("model")
+Model = ExtResource("pine")
+Growth = ExtResource("growth")
+
+[sub_resource type="Resource" id="model_slim"]
+script = ExtResource("model")
+Model = ExtResource("pine_slim")
+Growth = ExtResource("growth")
+
+[sub_resource type="Resource" id="model_small"]
+script = ExtResource("model")
+Model = ExtResource("pine_small")
+Growth = ExtResource("growth")
+
+[resource]
+script = ExtResource("1")
+Id = "snow_pines"
+DisplayName = "Pines"
+PieceName = "pine"
+Models = Array[Resource]([SubResource("model_pine"), SubResource("model_slim"), SubResource("model_small")])
+FootprintCells = 3
+Good = "wood"
+Light = SubResource("amount_wood")
+Medium = SubResource("amount_wood")
+Dense = SubResource("amount_wood")
+UsualDensity = 1
+Among = SubResource("among")
+SecondsToRemove = 16.0
+IsGathered = true
+StationReach = 18.0
+Returns = 1
+ReturnSeconds = 1200.0
+Height = 5.0
+BlocksSight = true
+SightDepth = 4.0

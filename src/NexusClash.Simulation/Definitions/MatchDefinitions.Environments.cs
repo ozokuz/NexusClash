@@ -91,8 +91,10 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (FillRecord fill in fills)
         {
-            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f, Rough: null or { PerMille: >= 0, Seconds: > 0f } }
-                && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 });
+            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, ReturnSeconds: >= 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f, Rough: null or { PerMille: >= 0, Seconds: > 0f } }
+                && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 })
+                && (fill.Among is not FillGroupRecord among || (among is { PerMille: >= 0 and <= 1000, Least: > 0, NearHq: >= 0, HqReach: >= 0f } && among.Most >= among.Least
+                    && fill.Dense.SharePercent == 0 && fills[0].Id == among.Fill && fills[0].FootprintCells == fill.FootprintCells));
             if (!named.Add(fill.Id) || !makesSense)
             {
                 throw new ArgumentException($"Environment \"{environment}\" has fill \"{fill.Id}\" twice, or with numbers that make no sense.");
