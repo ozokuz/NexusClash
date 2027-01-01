@@ -7,6 +7,8 @@ uniform vec3 middle : source_color = vec3(0.4);
 uniform vec3 deep : source_color = vec3(0.3);
 uniform vec3 crack : source_color = vec3(0.1);
 uniform float luck : hint_range(0.0, 1.0) = 0.3;
+// How far in facets are missing by their luck.
+uniform float frayed : hint_range(0.0, 1.0) = 0.0;
 uniform float crack_width = 0.0;
 uniform float plate_size = 3.0;
 uniform float rough : hint_range(0.0, 1.0) = 1.0;
@@ -54,6 +56,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (facet.x < frayed * (facet.y - 0.35)) {
+		discard;
+	}
 	float along = clamp(facet.x + (facet.y - 0.5) * luck, 0.0, 1.0);
 	vec3 colour = along < 0.5 ? mix(rim, middle, along * 2.0) : mix(middle, deep, along * 2.0 - 1.0);
 	if (crack_width > 0.0 && facet.x > 0.12) {

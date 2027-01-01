@@ -13,6 +13,9 @@ internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape sh
     private const float Steep = 0.72f;
     private const float Steepest = 0.52f;
 
+    /// <summary>From how far beyond the Map the land has all of its own colours, where it has any (<see cref="LandLook.Beyond"/>), and no rock shows before, in metres.</summary>
+    private const float OwnFrom = 3.5f;
+
     /// <summary>Adds the facets of <paramref name="part"/> that are outside the Map, and, when they are coarse, outside <paramref name="fine"/>.</summary>
     public void AddTo(Facets facets, Rect2I part, int step, Rect2I fine)
     {
@@ -54,7 +57,10 @@ internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape sh
             (Vector3 seemingC, float bowlC) = Seeming(c);
             // Steep faces show the rock.
             float rock = palette.ToneOf(1f - Mathf.SmoothStep(Steepest, Steep, normal.Y), number);
-            Color colour = rock >= 1f ? tops.RockAt(place, number) : look.Beyond.Length > 0 ? palette.Pick(look.Beyond, place, number, 1f) : tops.ColourAt(place, null, near, number);
+            float own = look.Beyond.Length == 0 ? 0f : palette.ToneOf(Mathf.SmoothStep(0.5f, OwnFrom, distance + (LandNoise.Hills(place.X * 0.35f, place.Y * 0.35f, seed + 35) * 2.5f)), number);
+            rock *= look.Beyond.Length == 0 ? 1f : Mathf.SmoothStep(OwnFrom, OwnFrom * 2f, distance);
+            Color colour = rock >= 1f ? tops.RockAt(place, number) : own >= 1f ? palette.Pick(look.Beyond, place, number, 1f) : tops.ColourAt(place, null, near, number);
+            colour = own is > 0f and < 1f ? colour.Lerp(palette.Pick(look.Beyond, place, number, 1f), own) : colour;
             colour = rock is > 0f and < 1f ? colour.Lerp(tops.RockAt(place, number), rock) : colour;
             facets.Add(a, b, c, Facets.NormalOf(seemingA, seemingB, seemingC), colour.Shaded(1f + ((bowlA + bowlB + bowlC) * 0.34f)), shape.HazeAt(distance), BeyondMap.FadeAt(distance));
         }

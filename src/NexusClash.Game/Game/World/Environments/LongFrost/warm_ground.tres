@@ -4,7 +4,8 @@
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/rim = Color(0.4, 0.37, 0.35, 1)
-shader_parameter/middle = Color(0.39, 0.325, 0.27, 1)
-shader_parameter/deep = Color(0.42, 0.34, 0.27, 1)
-shader_parameter/luck = 0.4
+shader_parameter/rim = Color(0.4, 0.4, 0.42, 1)
+shader_parameter/middle = Color(0.36, 0.325, 0.3, 1)
+shader_parameter/deep = Color(0.35, 0.29, 0.245, 1)
+shader_parameter/luck = 0.55
+shader_parameter/frayed = 0.8

@@ -9,7 +9,8 @@ uniform vec3 ice_dark : source_color = vec3(0.36, 0.52, 0.62);
 
 // Lower than this lies a floor or a step, which people keep clear, in metres.
 uniform float lowest = 1.05;
-uniform float thickness = 0.05;
+// So thin that marks on a roof stand out of it.
+uniform float thickness = 0.012;
 
 // How much of a roof is under snow, how much ice is on the walls, and how high the building stands.
 instance uniform float snow = 0.5;

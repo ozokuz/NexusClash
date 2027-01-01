@@ -14,9 +14,9 @@ namespace NexusClash.Entities.Buildings;
 public sealed class RoofSnow
 {
     /// <summary>How much of a roof the snow covers: as a rule, in the cold, and on a building that is frozen shut.</summary>
-    private const float Usual = 0.5f;
-    private const float InTheCold = 0.72f;
-    private const float FrozenShut = 0.95f;
+    private const float Usual = 0.44f;
+    private const float InTheCold = 0.62f;
+    private const float FrozenShut = 0.85f;
 
     /// <summary>How far apart what grows out of the foot of a frozen building is, in metres, and how far from its corners it ends.</summary>
     private const float FootSpacing = 1.7f;

@@ -73,7 +73,7 @@ internal static class LongFrostStaging
     [
         ["hq", "elaran_hq", "orc_hq", "bee_hq"],
         ["robot_factory", "house", "wood_station", "barracks", "hide_tent"],
-        ["metal_factory", "ice_station", "hovel", "depot", "smelter", "hex_hive"],
+        ["metal_factory", "ice_station", "forge", "depot", "smelter", "hex_hive"],
     ];
 
     /// <summary>Has the next match scene play Long Combined there.</summary>
@@ -81,6 +81,16 @@ internal static class LongFrostStaging
     {
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { Environment = new DefinitionId("long_frost"), MapSeed = MapSeed }, LongCombinedStaging.Mode);
         settings = settings with { Factions = [new DefinitionId("elarans"), new DefinitionId("clankers")] };
+        if (shotId == RoofsShot)
+        {
+            settings = settings with
+            {
+                Format = MatchFormat.FreeForAllFour,
+                Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
+                Factions = [.. settings.Factions, new DefinitionId("gorrakai"), new DefinitionId("combhold")],
+            };
+        }
+
         SceneRoutes.EventSeed = 3;
         LongCombinedStaging.Play(settings);
     }

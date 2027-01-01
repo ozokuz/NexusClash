@@ -51,6 +51,6 @@ public sealed partial class WarmGroundView : MeshInstance3D
 
         (_drawn, _drawnVersion) = (warm, warm?.Version ?? 0);
         MaterialOverride = look;
-        Mesh = warm != null && match.Map?.Terrain is MapTerrain terrain ? GroundPatch.Of(terrain, cell => warm.ShareAt(cell) >= CoverMap.Full, _lift, Seed) : null;
+        Mesh = warm != null && match.Map?.Terrain is MapTerrain terrain ? GroundPatch.Of(terrain, cell => warm.ShareAt(cell) >= CoverMap.Full, _lift, Seed, reach: 3) : null;
     }
 }

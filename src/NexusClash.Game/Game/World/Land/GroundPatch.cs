@@ -14,13 +14,11 @@ internal static class GroundPatch
     /// <summary>How much of the cells round a corner the patch has to have for the rim to go through it.</summary>
     private const float AtRim = 0.5f;
 
-    /// <summary>How much the rim strays by luck, as such a share.</summary>
-    private const float Stray = 0.3f;
-
     /// <param name="has">Whether a cell, by its number, belongs to the patch.</param>
     /// <param name="lift">How far over the ground it lies, in metres.</param>
+    /// <param name="reach">How many cells round a corner count, on either side: the more, the rounder the patch and the wider its rim.</param>
     /// <returns>The mesh, or null when it has no cell.</returns>
-    public static ArrayMesh? Of(MapTerrain terrain, Func<int, bool> has, float lift, int seed)
+    public static ArrayMesh? Of(MapTerrain terrain, Func<int, bool> has, float lift, int seed, int reach = 2)
     {
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(has);
@@ -114,16 +112,17 @@ internal static class GroundPatch
         float ShareAt(int cornerX, int cornerZ)
         {
             float found = 0f;
-            for (int z = cornerZ - 2; z < cornerZ + 2; z++)
+            for (int z = cornerZ - reach; z < cornerZ + reach; z++)
             {
-                for (int x = cornerX - 2; x < cornerX + 2; x++)
+                for (int x = cornerX - reach; x < cornerX + reach; x++)
                 {
                     bool isNear = x >= cornerX - 1 && x <= cornerX && z >= cornerZ - 1 && z <= cornerZ;
                     found += terrain.IsInside(x, z) && cells[terrain.Index(x, z)] ? (isNear ? 3f : 1f) : 0f;
                 }
             }
 
-            return (found / 24f) + ((LandNoise.Hash(cornerX, cornerZ, seed) - 0.5f) * Stray);
+            // The four next to the corner count three times. The rim strays by about half a cell.
+            return (found / ((4f * reach * reach) + 8f)) + ((LandNoise.Hash(cornerX, cornerZ, seed) - 0.5f) * 0.6f / reach);
         }
     }
 
