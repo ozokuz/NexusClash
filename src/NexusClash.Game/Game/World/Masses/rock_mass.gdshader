@@ -3,7 +3,9 @@ shader_type spatial;
 stencil_mode write, compare_always, 1;
 
 // Columns of rock (MassMesh). The ore in them lies in seams that cross their sides at about one height, a little higher or lower from column to column.
-// COLOR is the colour of a facet (sRGB). UV.x says how thick the seams are, 0 for none, and UV.y is 1 for a lump of ore.
+// COLOR is the colour of a facet (sRGB), and its alpha how much of it is left beyond the Map. UV.x says how thick the seams are, 0 for none, and UV.y is 1 for a lump of ore.
+
+#include "res://Game/World/Border/beyond_map.gdshaderinc"
 
 uniform vec3 ore : source_color = vec3(0.945, 0.694, 0.232);
 
@@ -15,7 +17,7 @@ varying flat float shift;
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	colour = pow(COLOR.rgb, vec3(2.2));
+	colour = fade_beyond(pow(COLOR.rgb, vec3(2.2)), 1.0 - COLOR.a);
 	look = UV;
 	upright = step(NORMAL.y, 0.3) * step(UV.y, 0.5);
 	shift = COLOR.r * 63.0;

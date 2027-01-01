@@ -9,6 +9,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
+using NexusClash.World.Border;
 using NexusClash.World.Environments;
 
 namespace NexusClash.World.Land;
@@ -73,12 +74,13 @@ public sealed partial class LandDecoration : Node3D
     public IEnumerable<LandPiece> Flattened => _pieces.Where((_, i) => _covers[i] == 0 && _marks[i] > 0);
 
     /// <param name="hqSize">How large the ground of an HQ is.</param>
-    public static LandDecoration Create(GeneratedMap map, LandLook look, LandShape shape, Material? material, Vector2 hqSize)
+    /// <param name="isTaken">True where something else stands beyond the Map.</param>
+    public static LandDecoration Create(GeneratedMap map, LandLook look, LandShape shape, Material? material, Vector2 hqSize, Func<Vector2, bool> isTaken)
     {
         LandDecoration decoration = new() { Name = "LandDecoration" };
         using LandPieces pieces = new(look, material);
         decoration.PutOnMap(LandPlan.Decorate(map, look, hqSize), pieces);
-        List<LandPiece> beyond = LandPlan.Surround(map, look, shape, pieces.HeightOf);
+        List<LandPiece> beyond = LandPlan.Surround(map, look, shape, pieces.HeightOf, isTaken);
         decoration._beyond.AddRange(decoration.AddBatches(beyond, BeyondPart, pieces, (_, _) => { }));
         decoration.AddLights(beyond);
         return decoration;
@@ -190,9 +192,15 @@ public sealed partial class LandDecoration : Node3D
             LandPiece[] pieces = [.. group.Select((piece, i) => (piece, Luck: LandNoise.Hash(i, group.Key.X, group.Key.Z))).OrderBy(one => one.Luck).Select(one => one.piece)];
             // The nearer the batch's own place is to what it draws, the better it is sorted and left out.
             Vector3 middle = new((group.Key.X + 0.5f) * part, 0f, (group.Key.Z + 0.5f) * part);
-            MultiMesh batch = new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = meshes.MeshOf(group.Key.Definition), InstanceCount = pieces.Length };
+            bool isBeyond = pieces[0].Distance > 0f;
+            MultiMesh batch = new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = isBeyond, Mesh = meshes.MeshOf(group.Key.Definition), InstanceCount = pieces.Length };
             for (int i = 0; i < pieces.Length; i++)
             {
+                if (isBeyond)
+                {
+                    batch.SetInstanceCustomData(i, new Color(BeyondMap.FadeAt(pieces[i].Distance), 0f, 0f));
+                }
+
                 batch.SetInstanceTransform(i, PlaceOf(pieces[i]).Translated(-middle));
                 added(pieces[i], new Slot(batch, i, middle));
             }

@@ -11,6 +11,7 @@ internal sealed class Facets
     private readonly List<Vector3> _corners = [];
     private readonly List<Vector3> _normals = [];
     private readonly List<Color> _colours = [];
+    private readonly List<Vector2> _beyond = [];
 
     public int Count => _corners.Count / 3;
 
@@ -20,7 +21,9 @@ internal sealed class Facets
         return normal.LengthSquared() > 1e-12f ? normal.Normalized() : Vector3.Up;
     }
 
-    public void Add(Vector3 a, Vector3 b, Vector3 c, Vector3 normal, Color colour, float haze)
+    /// <param name="haze">How far it has faded to the haze.</param>
+    /// <param name="faded">How far it has lost its colour (<see cref="Border.BeyondMap"/>). Give it to all facets of a part or to none.</param>
+    public void Add(Vector3 a, Vector3 b, Vector3 c, Vector3 normal, Color colour, float haze, float? faded = null)
     {
         colour.A = 1f - haze;
         foreach (Vector3 corner in (ReadOnlySpan<Vector3>)[a, b, c])
@@ -28,6 +31,10 @@ internal sealed class Facets
             _corners.Add(corner);
             _normals.Add(normal);
             _colours.Add(colour);
+            if (faded is float share)
+            {
+                _beyond.Add(new Vector2(0f, share));
+            }
         }
     }
 
@@ -36,13 +43,25 @@ internal sealed class Facets
 
     public ArrayMesh ToMesh()
     {
+        ArrayMesh mesh = new();
+        Replace(mesh);
+        return mesh;
+    }
+
+    /// <summary>Makes these the facets of <paramref name="mesh"/>, in place of those it has.</summary>
+    public void Replace(ArrayMesh mesh)
+    {
         Godot.Collections.Array arrays = [];
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = _corners.ToArray();
         arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = _colours.ToArray();
-        ArrayMesh mesh = new();
+        if (_beyond.Count > 0)
+        {
+            arrays[(int)Mesh.ArrayType.TexUV] = _beyond.ToArray();
+        }
+
+        mesh.ClearSurfaces();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        return mesh;
     }
 }

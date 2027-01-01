@@ -59,5 +59,7 @@ public sealed partial class SpentEarth : Node
             _shown.Add(spot);
             _land.SetSpent(spot, true);
         }
+
+        _land.RedrawBeyond();
     }
 }

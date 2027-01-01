@@ -44,6 +44,9 @@ public sealed partial class MassView : Node3D
     private readonly int _partsX;
     private readonly Queue<Part> _toBuild = new();
 
+    /// <summary>For the cells that rock beyond the edge of the Map belongs to, the squares that it and the columns beside it are in.</summary>
+    private readonly Dictionary<int, HashSet<Part>> _partsBeyond = [];
+
     /// <summary>The pieces over each cell, and how many of them stand and are gone, as far as the viewer knows.</summary>
     private readonly List<Deposit>?[] _pieces;
     private readonly byte[] _standing;
@@ -61,7 +64,7 @@ public sealed partial class MassView : Node3D
     {
         _terrain = map.Terrain;
         _look = look;
-        _columns = new MassColumns(map.Terrain, map.Fill!);
+        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0);
         _mesh = new MassMesh(_columns, look);
         _pieces = new List<Deposit>?[_terrain.CellCount];
         _standing = new byte[_terrain.CellCount];
@@ -71,6 +74,11 @@ public sealed partial class MassView : Node3D
         for (int i = 0; i < _parts.Length; i++)
         {
             _parts[i] = new Part(i % _partsX * PartCells, i / _partsX * PartCells);
+        }
+
+        foreach (Part part in _parts)
+        {
+            FindPartsBeyond(part);
         }
 
         // It goes on while the game is paused, as do Orders to clear.
@@ -158,10 +166,18 @@ public sealed partial class MassView : Node3D
         return before.IsStanding;
     }
 
-    /// <summary>The piece that a ray meets first, and how far away; null when it meets none within <paramref name="reach"/>. Where two lie over a cell it is the one whose middle is nearer.</summary>
+    /// <summary>True where the rock runs on over a place beyond the edge of the Map.</summary>
+    internal bool RunsOnOver(Vector2 place)
+    {
+        (int x, int z) = _columns.At(place.X, place.Y);
+        return _columns.RunsOnAt(x, z);
+    }
+
+    /// <summary>The piece that a ray meets first, and how far away; null when it meets none within <paramref name="reach"/>. Where two lie over a cell it is the one whose middle is nearer.
+    /// Rock beyond the edge of the Map is no piece, and the ray goes through it.</summary>
     internal (Deposit Deposit, float Distance)? FirstOn(Vector3 from, Vector3 direction, float reach)
     {
-        if (Follow(from, direction, reach) is not (float distance, int cell))
+        if (Follow(from, direction, reach, withBeyond: false) is not (float distance, int cell))
         {
             return null;
         }
@@ -172,9 +188,9 @@ public sealed partial class MassView : Node3D
     }
 
     /// <summary>True when rock stands between two points.</summary>
-    internal bool IsBetween(Vector3 from, Vector3 to) => Follow(from, from.DirectionTo(to), from.DistanceTo(to)) != null;
+    internal bool IsBetween(Vector3 from, Vector3 to) => Follow(from, from.DirectionTo(to), from.DistanceTo(to), withBeyond: true) != null;
 
-    private (float Distance, int Cell)? Follow(Vector3 from, Vector3 direction, float reach)
+    private (float Distance, int Cell)? Follow(Vector3 from, Vector3 direction, float reach, bool withBeyond)
     {
         // Above the highest top there is nothing to meet, and nothing under the ground either.
         float start = from.Y > _columns.Highest ? direction.Y < 0f ? (_columns.Highest - from.Y) / direction.Y : float.PositiveInfinity : 0f;
@@ -183,7 +199,7 @@ public sealed partial class MassView : Node3D
         {
             Vector3 at = from + (direction * along);
             (int x, int z) = _columns.At(at.X, at.Z);
-            if (IsStanding(x, z) && at.Y < _columns.TopOf(x, z) && at.Y > _columns.GroundAt(_columns.CellOf(x, z)))
+            if (IsStanding(x, z) && (withBeyond || !_columns.IsBeyond(x, z)) && at.Y < _columns.TopOf(x, z) && at.Y > _columns.GroundAt(_columns.CellOf(x, z)))
             {
                 return (along, _columns.CellOf(x, z));
             }
@@ -192,7 +208,17 @@ public sealed partial class MassView : Node3D
         return null;
     }
 
-    private bool IsStanding(int x, int z) => _columns.IsIn(x, z) && _standing[_columns.CellOf(x, z)] > 0;
+    /// <summary>True where a column is drawn. Beyond the edge of the Map it stays when somebody takes out the piece it belongs to, as nobody can reach it.</summary>
+    private bool IsStanding(int x, int z)
+    {
+        if (!_columns.IsIn(x, z))
+        {
+            return false;
+        }
+
+        int cell = _columns.CellOf(x, z);
+        return _columns.IsBeyond(x, z) ? _columns.RunsOnAt(x, z) && (_standing[cell] > 0 || _broken[cell] > 0) : _standing[cell] > 0;
+    }
 
     private void Change(Deposit piece, Shown before, Shown now)
     {
@@ -209,6 +235,13 @@ public sealed partial class MassView : Node3D
             maxX = Math.Max(maxX, _terrain.XOf(cell));
             minZ = Math.Min(minZ, _terrain.ZOf(cell));
             maxZ = Math.Max(maxZ, _terrain.ZOf(cell));
+            if (isShapeChanged && _partsBeyond.TryGetValue(cell, out HashSet<Part>? beyond))
+            {
+                foreach (Part part in beyond)
+                {
+                    Await(part, isShapeChanged);
+                }
+            }
         }
 
         // The columns beside the piece get other sides, and may be in the next square.
@@ -216,13 +249,37 @@ public sealed partial class MassView : Node3D
         {
             for (int partX = PartOf(Math.Max(0, minX - 1)); partX <= PartOf(Math.Min(_terrain.CellsX - 1, maxX + 1)); partX++)
             {
-                Part part = _parts[(partZ * _partsX) + partX];
-                part.IsShapeOld |= isShapeChanged;
-                if (!part.IsWaiting)
-                {
-                    part.IsWaiting = true;
-                    _toBuild.Enqueue(part);
-                }
+                Await(_parts[(partZ * _partsX) + partX], isShapeChanged);
+            }
+        }
+    }
+
+    private void Await(Part part, bool isShapeChanged)
+    {
+        part.IsShapeOld |= isShapeChanged;
+        if (!part.IsWaiting)
+        {
+            part.IsWaiting = true;
+            _toBuild.Enqueue(part);
+        }
+    }
+
+    private void FindPartsBeyond(Part part)
+    {
+        foreach ((int x, int z) in ColumnsIn(part))
+        {
+            if (!_columns.RunsOnAt(x, z))
+            {
+                continue;
+            }
+
+            int cell = _columns.CellOf(x, z);
+            HashSet<Part> parts = _partsBeyond.TryGetValue(cell, out HashSet<Part>? known) ? known : _partsBeyond[cell] = [];
+            parts.Add(part);
+            for (int side = 0; side < _beside.Length; side++)
+            {
+                (int nextX, int nextZ) = MassColumns.Beside(x, z, side);
+                parts.Add(_parts[(PartOf(Math.Clamp(nextZ, 0, _terrain.CellsZ - 1)) * _partsX) + PartOf(Math.Clamp(nextX, 0, _terrain.CellsX - 1))]);
             }
         }
     }
@@ -280,7 +337,7 @@ public sealed partial class MassView : Node3D
         Dictionary<Material, List<(int X, int Z)>> marked = [];
         foreach ((int x, int z) in ColumnsIn(part))
         {
-            if (IsStanding(x, z) && MarkOn(_columns.CellOf(x, z)) is Material mark)
+            if (!_columns.IsBeyond(x, z) && IsStanding(x, z) && MarkOn(_columns.CellOf(x, z)) is Material mark)
             {
                 (marked.TryGetValue(mark, out List<(int, int)>? columns) ? columns : marked[mark] = []).Add((x, z));
             }

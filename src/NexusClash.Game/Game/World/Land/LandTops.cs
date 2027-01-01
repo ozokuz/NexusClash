@@ -64,6 +64,22 @@ internal sealed class LandTops
     /// <summary>Bares the earth round <paramref name="spot"/>, or lets the ground be as it was; false when it already is.</summary>
     public bool SetSpent(Vector2 spot, bool isSpent) => isSpent ? _spent.Add(spot) : _spent.Remove(spot);
 
+    /// <summary>The cells round <paramref name="spot"/> that lie beyond the edge of the Map, by their numbers on it, and that <see cref="SetSpent"/> may change.</summary>
+    public IEnumerable<Vector2I> BeyondRound(Vector2 spot)
+    {
+        Vector2 middle = spot - _terrain.Origin.ToGodot();
+        for (int z = Mathf.FloorToInt(middle.Y - _spentMargin); z < middle.Y + _spentMargin; z++)
+        {
+            for (int x = Mathf.FloorToInt(middle.X - _spentMargin); x < middle.X + _spentMargin; x++)
+            {
+                if (!_terrain.IsInside(x, z))
+                {
+                    yield return new Vector2I(x, z);
+                }
+            }
+        }
+    }
+
     /// <summary>The cells round <paramref name="spot"/> that <see cref="SetSpent"/> may change: their facets anew, and how many come before them in what <see cref="AddTo"/> added them to.</summary>
     public IEnumerable<(Vector2I Cell, int First, Facets Again)> Redraw(Vector2 spot)
     {
@@ -98,12 +114,12 @@ internal sealed class LandTops
         }
     }
 
-    private readonly record struct Crater(Vector2 Middle, float Radius);
+    public readonly record struct Crater(Vector2 Middle, float Radius);
 
     /// <summary>What there is near some ground that changes how it looks.</summary>
-    private readonly record struct Surroundings(List<Crater> Craters, LandGroup[] Groups, Vector2[] Spent);
+    public readonly record struct Surroundings(List<Crater> Craters, LandGroup[] Groups, Vector2[] Spent);
 
-    private Surroundings Near(Vector2 from, Vector2 to) => new(
+    public Surroundings Near(Vector2 from, Vector2 to) => new(
         CratersNear(from, to),
         [.. _groups.Where(group => new Rect2(from, to - from).Grow(group.Reach).HasPoint(group.Middle))],
         [.. _spent.Where(spot => new Rect2(from, to - from).Grow(_spentMargin).HasPoint(spot))]);
@@ -140,13 +156,23 @@ internal sealed class LandTops
     {
         Vector3 middle = (a.At + b.At + c.At) / 3f;
         Vector2 place = new(middle.X, middle.Z);
-        float mix = LandNoise.Hash(number.X, number.Z, _seed + 11);
-        bool isWorn = ramp == null ? IsWorn(place, mix, near.Spent) : IsTrodden(ramp, place, mix);
-        Color[] colours = isWorn ? _look.Worn : ramp == null ? GroundAt(near.Groups, place, mix) : _look.Ground;
-        Color colour = _palette.Pick(colours, place, number, isWorn ? 1.7f : 1f);
+        Color colour = ColourAt(place, ramp, near, number);
         float bowl = 1f + ((a.Bowl + b.Bowl + c.Bowl) * 0.34f);
         facets.Add(a.At, b.At, c.At, Gentle(Facets.NormalOf(a.Seeming, b.Seeming, c.Seeming)), colour.Shaded(bowl), 0f);
     }
+
+    /// <summary>The colour of a facet of the ground, also beyond the edge of the Map.</summary>
+    /// <param name="number">Which facet it is.</param>
+    public Color ColourAt(Vector2 place, MapRamp? ramp, Surroundings near, (int X, int Z) number)
+    {
+        float mix = LandNoise.Hash(number.X, number.Z, _seed + 11);
+        bool isWorn = ramp == null ? IsWorn(place, mix, near.Spent) : IsTrodden(ramp, place, mix);
+        Color[] colours = isWorn ? _look.Worn : ramp == null ? GroundAt(near.Groups, place, mix) : _look.Ground;
+        return _palette.Pick(colours, place, number, isWorn ? 1.7f : 1f);
+    }
+
+    /// <summary>The colour of a facet of bare rock.</summary>
+    public Color RockAt(Vector2 place, (int X, int Z) number) => _palette.Pick(_look.Cliffs, place, number, 1f);
 
     /// <summary><paramref name="normal"/>, but never so steep that a sliver of a facet turns black.</summary>
     private static Vector3 Gentle(Vector3 normal) => normal.Y >= Steepest ? normal : (normal + (Vector3.Up * (Steepest - normal.Y) * 2f)).Normalized();
@@ -244,7 +270,7 @@ internal sealed class LandTops
     }
 
     /// <summary>How high the craters seem to lift the ground at <paramref name="at"/>, in metres and for their own width.</summary>
-    private static (float Lift, float Bowl) CraterAt(Vector2 at, List<Crater> craters)
+    public static (float Lift, float Bowl) CraterAt(Vector2 at, List<Crater> craters)
     {
         (float lift, float bowl) = (0f, 0f);
         foreach ((Vector2 middle, float radius) in craters)

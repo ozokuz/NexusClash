@@ -77,6 +77,33 @@ public sealed class MassViewTests
         }
     }
 
+    /// <summary>Rock that runs on beyond the edge of the Map is no piece to pick, and stays when the piece it belongs to is taken out.</summary>
+    [TestCase]
+    public void RockBeyondTheEdgeCannotBePickedAndStays()
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Environment = new DefinitionId("mineral_planet"), MapSeed = 4242 });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
+        MatchController match = nav.MatchController;
+        match.SetBotEnabled(false);
+        nav.FogOfWar.ToggleFullMapReveal();
+        match.RunTicks(1);
+        var mass = (MassView)_host!.FindChild("Mass", owned: false);
+        float edge = -match.MapSize.Y * 0.5f;
+        Deposit piece = match.Deposits.First(deposit => deposit.IsPartOfFill && deposit.GlobalPosition.Z < edge + 2f && Mathf.Abs(deposit.GlobalPosition.X) < (match.MapSize.X * 0.5f) - 6f);
+        Vector3 beyond = piece.GlobalPosition with { Z = edge - 0.5f };
+        AssertThat(mass.RunsOnOver(new Vector2(beyond.X, beyond.Z))).IsTrue();
+        AssertThat(mass.FirstOn(piece.GlobalPosition + (Vector3.Up * 20f), Vector3.Down, 20f).HasValue).IsTrue();
+        AssertThat(IsRockAt(beyond)).IsTrue();
+        AssertThat(mass.FirstOn(beyond + (Vector3.Up * 20f), Vector3.Down, 20f).HasValue).IsFalse();
+
+        match.Simulation!.ExtractFromDeposit(piece.Id, piece.MaxYield);
+        match.RunTicks(1);
+        AssertThat(mass.Standing.Contains(piece)).IsFalse();
+        AssertThat(IsRockAt(beyond)).IsTrue();
+
+        bool IsRockAt(Vector3 at) => mass.IsBetween(at + (Vector3.Up * 20f), at + (Vector3.Up * 0.1f));
+    }
+
     private static bool IsOver(Deposit piece, Vector3 at)
     {
         Vector3 away = (piece.GlobalPosition - at).Abs();
