@@ -23,16 +23,16 @@ public sealed partial class LandLook : Resource
     [Export] public float PatchSize { get; set; } = 7f;
 
     /// <summary>How much the colours of facets next to each other are mixed up: 0 for none.</summary>
-    [Export(PropertyHint.Range, "0,1")] public float Scatter { get; set; } = 0.35f;
+    [Export(PropertyHint.Range, "0,1")] public float Scatter { get; set; } = 0.1f;
 
     /// <summary>How much lighter or darker one facet is than another of its colour.</summary>
-    [Export(PropertyHint.Range, "0,0.5")] public float FacetContrast { get; set; } = 0.12f;
+    [Export(PropertyHint.Range, "0,0.5")] public float FacetContrast { get; set; } = 0.03f;
 
     /// <summary>How high the ground seems to roll, in metres. The light falls on it as if it did, but it is flat, so that nothing on it floats or sinks.</summary>
     [Export] public float Relief { get; set; } = 0.3f;
 
     /// <summary>How far each corner of a facet seems to stick out, in metres.</summary>
-    [Export] public float Roughness { get; set; } = 0.06f;
+    [Export] public float Roughness { get; set; } = 0.03f;
 
     /// <summary>How far from the middle of an HQ the earth is worn, in metres.</summary>
     [Export] public float WornReach { get; set; } = 6f;
