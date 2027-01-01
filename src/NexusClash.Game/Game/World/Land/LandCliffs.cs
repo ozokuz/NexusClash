@@ -7,18 +7,21 @@ namespace NexusClash.World.Land;
 
 /// <summary>The facets down the Cliffs of the Map, and down its edge to where the land beyond begins.</summary>
 /// <param name="line">How the Cliffs wind.</param>
-internal sealed class LandCliffs(MapTerrain terrain, LandLook look, LandShape shape, CliffLine line, LandPalette palette, int seed)
+/// <param name="tops">What the ground above them is like.</param>
+internal sealed class LandCliffs(MapTerrain terrain, LandLook look, LandShape shape, CliffLine line, LandPalette palette, LandTops tops, int seed)
 {
     /// <summary>Adds the facets of the Cliffs that the cells in <paramref name="part"/> end with.</summary>
     public void AddTo(Facets facets, Rect2I part)
     {
+        Vector2 origin = terrain.Origin.ToGodot();
+        LandTops.Surroundings near = tops.Near(origin + part.Position, origin + part.End);
         for (int z = part.Position.Y; z < part.End.Y; z++)
         {
             for (int x = part.Position.X; x < part.End.X; x++)
             {
                 foreach (CliffWall wall in CliffWall.Of(terrain, x, z, FootBeyond))
                 {
-                    Add(facets, wall);
+                    Add(facets, wall, near);
                 }
             }
         }
@@ -27,7 +30,7 @@ internal sealed class LandCliffs(MapTerrain terrain, LandLook look, LandShape sh
     /// <summary>A corner of a facet: where it is, and how far out of the wall the light has it.</summary>
     private readonly record struct Corner(Vector3 At, float Lift);
 
-    private void Add(Facets facets, CliffWall wall)
+    private void Add(Facets facets, CliffWall wall, LandTops.Surroundings near)
     {
         (Vector2 a, Vector2 b) = (wall.A, wall.B);
         Vector2 along = b - a;
@@ -67,11 +70,15 @@ internal sealed class LandCliffs(MapTerrain terrain, LandLook look, LandShape sh
             Vector3 normal = Facets.NormalOf(one.At + (outwards * one.Lift), two.At + (outwards * two.Lift), three.At + (outwards * three.Lift));
             Vector3 middle = (one.At + two.At + three.At) / 3f;
             Vector2 place = new(middle.X + middle.Y, middle.Z);
-            // What grows on top hangs over here and there.
-            bool isOvergrown = isLip && LandNoise.Hash(number.X, number.Z, seed + 23) < 0.45f;
-            Color colour = isOvergrown ? palette.Pick(look.Ground, new Vector2(middle.X, middle.Z), number, 1f) : palette.Pick(look.Cliffs, place, number, 0.6f);
-            float shade = isOvergrown ? 1f : 0.86f + (up * 0.26f);
-            facets.Add(one.At, two.At, three.At, normal, colour.Shaded(shade), 0f);
+            Color colour = palette.Pick(look.Cliffs, place, number, 0.6f).Shaded(0.86f + (up * 0.26f));
+            // The ground on top hangs over here and there.
+            float hanging = isLip ? palette.ToneOf(0.45f + (LandNoise.Hills(middle.X / 2.2f, middle.Z / 2.2f, seed + 23) * 0.7f), number) : 0f;
+            if (hanging > 0f)
+            {
+                colour = colour.Lerp(tops.ColourAt(new Vector2(middle.X, middle.Z), null, near, number), hanging);
+            }
+
+            facets.Add(one.At, two.At, three.At, normal, colour, 0f);
         }
     }
 

@@ -23,9 +23,9 @@ public sealed class MapBorderTests
     [AfterTest]
     public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
 
-    /// <summary>The line follows the edge of a Map that is no rectangle, all round, and is clear only where the player places something.</summary>
+    /// <summary>The line follows the edge of a Map that is no rectangle, all round, and shows only while the player places something.</summary>
     [TestCase]
-    public void TheLineIsOnTheEdgeAndClearNearWhatIsBeingPlaced()
+    public void TheLineIsOnTheEdgeAndShowsOnlyWhileSomethingIsBeingPlaced()
     {
         // A Long match, as it has roads to place.
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("long_combined"));
@@ -43,18 +43,19 @@ public sealed class MapBorderTests
         BuildingPlacementController placement = nav.PlacementController;
         placement.SetProcess(false);
         border._Process(0.0);
-        AssertThat(border.ClearNear.HasValue).IsFalse();
+        AssertThat(border.Visible).IsFalse();
         foreach (DefinitionId kind in new[] { new DefinitionId("wood_station"), new DefinitionId("road_dirt") })
         {
             Vector3 at = nav.MatchController.GetHq(Simulation.SideId.Cyan)!.GlobalPosition + new Vector3(6f, 0f, 0f);
             placement.BeginPlacement(kind);
             placement.UpdatePreviewAt(at, Vector2.Zero);
             border._Process(0.0);
+            AssertThat(border.Visible).IsTrue();
             AssertThat(border.ClearNear!.Value.DistanceTo(at)).IsLess(2f);
 
             placement.CancelPlacement();
             border._Process(0.0);
-            AssertThat(border.ClearNear.HasValue).IsFalse();
+            AssertThat(border.Visible).IsFalse();
         }
 
         bool IsInside((Vector3 From, Vector3 To) side, float aside)
