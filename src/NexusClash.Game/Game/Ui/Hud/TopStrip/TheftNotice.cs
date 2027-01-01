@@ -17,7 +17,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells the player what was stolen from their Stockpile and at which building or Unit, or which building made a batch that was worth
-/// nothing, that somebody is robbing them right now, which Robot goes flat, or that a Watchtower sees enemies come, authored in theft_notice.tscn. A click takes the camera there.
+/// nothing, that somebody is robbing them right now, which Robot goes flat, which site no way leads to any more, or that a Watchtower sees enemies come, authored in theft_notice.tscn. A click takes the camera there.
 /// More of the same from the same one adds up while the notice shows; anything else replaces it, but no Robot anything else, and no warning a theft.
 /// </summary>
 public sealed partial class TheftNotice : Node
@@ -36,6 +36,8 @@ public sealed partial class TheftNotice : Node
     public UiButton Button => _button;
     public bool IsVisible => _button.Visible;
 
+    private bool EnemiesComeFirst => IsVisible && _shown is { IsOwnTrouble: false };
+
     public override void _Ready() => _button.Pressed += GoToTheft;
 
     public override void _ExitTree() => Bind(null);
@@ -48,6 +50,7 @@ public sealed partial class TheftNotice : Node
             _match.RobberyStartedSeen -= ShowRobbery;
             _match.BatchSpoiledSeen -= ShowSpoiled;
             _match.BatteryNews -= ShowBattery;
+            _match.SiteWayLostSeen -= ShowWayLost;
             _match.EnemySightedSeen -= ShowSighting;
             _match.EffectsCleared -= Hide;
         }
@@ -60,6 +63,7 @@ public sealed partial class TheftNotice : Node
             _match.RobberyStartedSeen += ShowRobbery;
             _match.BatchSpoiledSeen += ShowSpoiled;
             _match.BatteryNews += ShowBattery;
+            _match.SiteWayLostSeen += ShowWayLost;
             _match.EnemySightedSeen += ShowSighting;
             _match.EffectsCleared += Hide;
         }
@@ -101,7 +105,7 @@ public sealed partial class TheftNotice : Node
     /// <summary>A Robot can wait, and has a sign over it: it never takes the place of a theft.</summary>
     private void ShowBattery(TickEvent news)
     {
-        if (IsVisible && _shown is { IsOwnTrouble: false })
+        if (EnemiesComeFirst)
         {
             return;
         }
@@ -121,6 +125,14 @@ public sealed partial class TheftNotice : Node
             case NetworkBurnedOut burned:
                 Show(new Loss(burned.Side, burned.Position, burned.Building, default, 1, LossKind.BurnedOut));
                 break;
+        }
+    }
+
+    private void ShowWayLost(SiteWayLost lost)
+    {
+        if (!EnemiesComeFirst)
+        {
+            Show(new Loss(lost.Side, lost.Position, lost.Site, default, 1, LossKind.WayLost));
         }
     }
 
@@ -167,6 +179,7 @@ public sealed partial class TheftNotice : Node
             LossKind.Flat => $"Your {robbed} is flat: another can give it some charge",
             LossKind.LowAir => loss.Amount > 1 ? $"{loss.Amount} of your people: {AirText.Why(AirTrouble.JobTooFar)}" : $"Your {robbed}: {AirText.Why(AirTrouble.JobTooFar)}",
             LossKind.BurnedOut => $"The {_match.Config.PlayedEnvironment.Storm?.SurgeName} burned out your {robbed}: switch your power off until it is over",
+            LossKind.WayLost => $"No way leads to your {robbed} any more: the Workers have stopped",
             LossKind.Spoiled => $"Counterfeit: {goods} from your {robbed} came to nothing",
             _ => $"{goods} stolen from your {robbed}",
         };
@@ -195,8 +208,8 @@ public sealed partial class TheftNotice : Node
     {
         public ChargeTrouble Trouble { get; init; }
 
-        /// <summary>True for news of the player's own people or network, which never takes the place of what enemies do.</summary>
-        public bool IsOwnTrouble => Kind is LossKind.LowBattery or LossKind.Flat or LossKind.LowAir or LossKind.BurnedOut;
+        /// <summary>True for news of the player's own people, network or sites, which never takes the place of what enemies do.</summary>
+        public bool IsOwnTrouble => Kind is LossKind.LowBattery or LossKind.Flat or LossKind.LowAir or LossKind.BurnedOut or LossKind.WayLost;
     }
 
     private enum LossKind
@@ -208,6 +221,7 @@ public sealed partial class TheftNotice : Node
         Flat,
         LowAir,
         BurnedOut,
+        WayLost,
         Sighted,
     }
 }

@@ -310,7 +310,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsCliff => "Turn its front to the edge of a Cliff, over level ground",
         PlacementRejection.NeedsHost => "Needs a building of yours with Goods right beside it",
         PlacementRejection.NeedsRock => "Needs a rock right beside it: Cliffs and long ridges are too big to blow up",
-        PlacementRejection.NoWayThere => "No way leads there: clear one first",
+        PlacementRejection.NoWayThere => "No way leads there, and none can be cut",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };
