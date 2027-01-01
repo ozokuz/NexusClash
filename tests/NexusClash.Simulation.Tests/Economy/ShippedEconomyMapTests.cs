@@ -60,14 +60,18 @@ public sealed class ShippedEconomyMapTests
 
             foreach (DefinitionId good in world.PlayedIn(_mode.Id).RawResources.Select(raw => raw.Good))
             {
-                BuildingRecord station = match.Definitions.Buildings.First(building => building.StationGood == good && match.FactionOf(SideId.Cyan).CanPlace(building.Id));
+                // A Station beside the Deposit, or what works right on top of it where nobody gathers it.
+                BuildingRecord? station = match.Definitions.Buildings.FirstOrDefault(building => building.StationGood == good && CanPlace(building));
+                BuildingRecord works = station ?? match.Definitions.Buildings.First(building => CanPlace(building) && match.Definitions.RecipesOf(building.Id).Any(recipe => recipe.OnDeposit == good));
                 Assert.True(
-                    match.Deposits.Where(deposit => deposit.Good == good).Any(deposit => Around(deposit.Position)
-                        .Any(at => match.CheckStake(SideId.Cyan, station.Id, match.BuildGrid.Near(station, at)).IsValid)),
-                    $"{name}: no room for a {station.Id}.");
+                    match.Deposits.Where(deposit => deposit.Good == good).Any(deposit => (station != null ? Around(deposit.Position) : [deposit.Position])
+                        .Any(at => match.CheckStake(SideId.Cyan, works.Id, match.BuildGrid.Near(works, at)).IsValid)),
+                    $"{name}: no room for a {works.Id}.");
             }
 
             return true;
+
+            bool CanPlace(BuildingRecord building) => match.FactionOf(SideId.Cyan).CanPlace(building.Id);
         });
     }
 
@@ -81,7 +85,7 @@ public sealed class ShippedEconomyMapTests
         GeneratedMap map = MapGenerator.Generate(settings, seed, _mode.ApplyTo(world.ApplyTo(TestMapRules.Shipped())) with { Format = format }).Map!;
         return new Match(
             new MatchStartSettings(format, map.Seed) { Mode = _mode.Id, Environment = world.Id, Map = map, FogOfWar = false },
-            _shipped.ReachableBy([], world.RawResources.Select(raw => raw.Good), _mode.Id),
+            _shipped.ReachableBy([], world.RawResources.Select(raw => raw.Good), _mode.Id, world),
             new DotRecastPathfinder(map.Terrain));
     }
 }
