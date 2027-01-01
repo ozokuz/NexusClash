@@ -186,7 +186,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "A building where somebody works has to stand in that warmth, or touch a warm one at work. In the cold it works at {Cold.Warmth.ColdPercent}% of its speed, and after {Cold.Warmth.FreezeSeconds} seconds it is frozen shut. A Station for Coal never freezes.\n\n"
             + "In the Cold of a Storm a Hearth burns double, or warms {WithCold.Storm.Hazards.0.HearthPercent}% as far: choose in its panel.\n\n"
             + "Workers cut lanes through the drifts, and every Storm blows some back. On frozen ponds everybody walks at {WithCold.Water.SpeedPercent}% speed. Farms stand only round a hot spring. A Worker beside a woolback shears it for Fibre.",
-            "LongWeather"),
+            "LongFrost"),
         new("Long Combined: research",
             "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press {key:toggle_research} for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
             + "The crew makes Knowledge out of its time. When that is enough, haulers bring the Goods it costs, and you know it. What you know is never lost, but if the hall falls, all notes in it are.\n\n"

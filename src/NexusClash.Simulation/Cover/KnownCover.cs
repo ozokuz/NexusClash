@@ -23,7 +23,7 @@ public sealed class KnownCover
     private readonly StormRecord? _storm;
     private int _stormNumber;
 
-    /// <summary>How much of its ground a low fire warms in the coming Storm, in percent.</summary>
+    /// <summary>How much of its ground a low fire warms in the Storm, in percent: the coming one for cover from it, and only the one that blows for where it is warm now.</summary>
     private int HearthPercent { get; set; } = 100;
     private TeamId _team = TeamId.Neutral;
 
@@ -103,7 +103,7 @@ public sealed class KnownCover
             if (building.IsUnderConstruction != true && _definitions.GetBuilding(building.Definition).Covers is { Count: > 0 } covers)
             {
                 bool isWorking = (building.Conditions & (BuildingConditionFlags.Broken | BuildingConditionFlags.ClosedForTier | BuildingConditionFlags.NoAir)) == 0;
-                if (_environment.Warmth is WarmthRecord warmth && building.Conditions.HasFlag(BuildingConditionFlags.FireLow) && view.Weather is { Phase: WeatherPhase.Omen or WeatherPhase.Storm } && HearthPercent < 100)
+                if (_environment.Warmth is WarmthRecord warmth && building.Conditions.HasFlag(BuildingConditionFlags.FireLow) && HearthPercent < 100)
                 {
                     covers = warmth.Low(covers, HearthPercent);
                 }
@@ -180,9 +180,7 @@ public sealed class KnownCover
         {
             _stormNumber = weather.Number;
             _kinds.Clear();
-            StormRecord coming = _storm.OfNumber(weather.Number);
-            HearthPercent = coming.HearthPercent;
-            foreach (HazardRecord hazard in coming.Hazards)
+            foreach (HazardRecord hazard in _storm.OfNumber(weather.Number).Hazards)
             {
                 if (!hazard.OnlyPushes && hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
                 {
@@ -191,6 +189,8 @@ public sealed class KnownCover
             }
         }
 
+        bool isNear = weather?.Phase == WeatherPhase.Storm || (_storm != null && weather?.Phase == WeatherPhase.Omen);
+        HearthPercent = isNear ? _environment.Storm?.OfNumber(weather!.Number).HearthPercent ?? 100 : 100;
         IsKnown = _kinds.Count > 0 && (weather?.WindYaw != null || _kinds.TrueForAll(kind => _environment.Covers.Any(each => each.Id == kind && each.Direction == CoverDirection.Fixed)));
     }
 

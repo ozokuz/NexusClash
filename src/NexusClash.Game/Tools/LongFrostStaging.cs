@@ -40,6 +40,9 @@ internal static class LongFrostStaging
     public const string RockfallShot = ShotPrefix + "glade_rockfall";
     public const string CircleShot = ShotPrefix + "circle";
 
+    /// <summary>Match setup with this world, whose Map preview shows its ponds.</summary>
+    public const string SetupShot = "screen_match_setup_long_frost";
+
     public static readonly string[] Shots =
         [BaseShot, OmenShot, StormShot, HudShot, NearShot, EdgeShot, MapShot, IceShot, IceStormShot, RoofsShot, ColdShot, ColdStormShot, GladeShot, RockfallShot, CircleShot];
 
@@ -71,7 +74,7 @@ internal static class LongFrostStaging
     /// <summary>A building of each of several Factions, and a Station between them.</summary>
     private static readonly string[][] _roofs =
     [
-        ["hq", "elaran_hq", "orc_hq", "bee_hq"],
+        ["hq", "tusk_hall", "fighting_ring", "royal_yard"],
         ["robot_factory", "house", "wood_station", "barracks", "hide_tent"],
         ["metal_factory", "ice_station", "forge", "depot", "smelter", "hex_hive"],
     ];
@@ -248,25 +251,34 @@ internal static class LongFrostStaging
         float WidthOf(string building) => match.Config.GetBuildingFootprint(new DefinitionId(building)).X + 2f;
     }
 
-    /// <summary>From left to right: houses round a Hearth that burns, one that burns low in a Storm, and no fire at all, where one house is only cold yet and the other has frozen shut.</summary>
+    /// <summary>Sawmills with a crew and a house round a Hearth that burns, round one that burns low in a Storm, and with no fire at all, where one has frozen shut and the other is only cold yet.</summary>
     private static Vector3 StageCold(MatchController match)
     {
         Vector3 spot = Cleared(match, Vector3.Zero, 20f);
+        AddSawmill(13f, 4f);
         MatchStaging.AddFinished(match, SideId.Cyan, _house, spot + new Vector3(13f, 0f, -3f));
-        MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), spot + new Vector3(13f, 0f, 4f));
         foreach ((float x, bool isLow) in new[] { (-12f, false), (1f, true) })
         {
             EntityId hearth = MatchStaging.AddFinished(match, SideId.Cyan, _hearth, spot + new Vector3(x, 0f, 0f));
             MatchStaging.AddGoods(match, hearth, StoreRole.InTray, [new GoodAmount(_coal, 15)]);
             MatchStaging.AddFinished(match, SideId.Cyan, _house, spot + new Vector3(x - 1f, 0f, -5f));
-            MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), spot + new Vector3(x + 1f, 0f, 5f));
+            AddSawmill(x + 1f, 5f);
             match.Submit(MatchOrder.SetHearth(SideId.Cyan, hearth, burnsDouble: !isLow));
         }
 
-        match.RunTicks(70 * TickRate.TicksPerSecond);
-        MatchStaging.AddFinished(match, SideId.Cyan, _house, spot + new Vector3(8f, 0f, 9f));
-        match.RunTicks(3 * TickRate.TicksPerSecond);
+        match.RunTicks(72 * TickRate.TicksPerSecond);
+        MatchStaging.AddGoods(match, AddSawmill(13f, 12f), StoreRole.InTray, [new GoodAmount(new DefinitionId("wood"), 10)]);
+        match.RunTicks(8 * TickRate.TicksPerSecond);
         return spot + new Vector3(0f, 0f, 1f);
+
+        EntityId AddSawmill(float x, float z)
+        {
+            Vector3 at = spot + new Vector3(x, 0f, z);
+            EntityId mill = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), at);
+            EntityId worker = MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), at + new Vector3(0f, 0f, 3f));
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, [worker], mill));
+            return mill;
+        }
     }
 
     /// <summary>A place near <paramref name="wish"/> with no Deposit, pond, Glade or Obstacle, and without the snow that lay there.</summary>

@@ -24,8 +24,11 @@ public sealed partial class FrozenWaterDefinition : Resource
     [Export] public float HqFrom { get; set; }
     [Export] public float HqReach { get; set; }
 
-    /// <summary>What it looks like: a flat layer over the ground.</summary>
+    /// <summary>What it is drawn with, as flat patches over the ground (<see cref="Land.GroundPatch"/>).</summary>
     [Export] public Material? Look { get; set; }
+
+    /// <summary>Its colour on the Minimap and in Match setup's Map preview.</summary>
+    [Export] public Color MapColour { get; set; } = Colors.LightBlue;
 
     public FrozenWaterRecord ToRecord() => new(SpeedPercent, PerMille, Least, Most, NearHq, HqFrom, HqReach);
 }

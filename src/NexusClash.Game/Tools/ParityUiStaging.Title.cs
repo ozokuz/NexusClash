@@ -67,6 +67,11 @@ public static partial class ParityUiStaging
                 MineralPlanetStaging.OpenSetup(title, shotId);
                 PinMapSeed(title);
                 break;
+            case LongFrostStaging.SetupShot:
+                title.OpenMatchSetup();
+                title.MatchSetup.EnvironmentRow.Pick(System.Linq.Enumerable.ToList(MatchConfig.AvailableEnvironments).FindIndex(world => world.Water != null));
+                PinMapSeed(title);
+                break;
             case "screen_lan_join":
                 title.OpenJoinMatch();
                 break;
@@ -120,6 +125,9 @@ public static partial class ParityUiStaging
                 break;
             case "screen_field_guide_weather":
                 OpenFieldGuideAt(title, "Long Combined: the weather");
+                break;
+            case "screen_field_guide_snow":
+                OpenFieldGuideAt(title, "Long Combined: a world of snow");
                 break;
             case "screen_field_guide_heroes":
                 OpenFieldGuideAt(title, "Heroes");

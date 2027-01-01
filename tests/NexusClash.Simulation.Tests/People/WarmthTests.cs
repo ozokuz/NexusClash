@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Cover;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -152,6 +153,29 @@ public sealed class WarmthTests
         Assert.True(match.GetUnit(outside).IsDamaged);
         Run(match, (2 * seconds) - 7);
         Assert.Equal(staysLow ? 2 : 4, before - TestColonies.In(match, hearth, StoreRole.InTray)[_coal]);
+    }
+
+    /// <summary>What a player is shown as warm is what the fire warms: less for a low fire in a Storm, but all of it until the Storm is there.</summary>
+    [Fact]
+    public void ThePlayerSeesTheGroundOfALowFireShrinkInTheStormAndNotBefore()
+    {
+        Match match = Begin();
+        EntityId hearth = Fire(match, _farAway, coal: 10);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetHearth(SideId.Cyan, hearth, burnsDouble: false)).Succeeded);
+        KnownCover known = KnownCover.ForWarmth(match.Definitions, match.Settings)!;
+        int calm = WarmCells();
+
+        match.StageWeather(WeatherPhase.Omen, 100f);
+        Assert.Equal(calm, WarmCells());
+        match.StageWeather(WeatherPhase.Storm, 100f);
+        Assert.InRange(WarmCells(), 1, calm - 1);
+
+        int WarmCells()
+        {
+            Run(match, 1);
+            known.Update(Observer.Observe(match, Viewer.Of(SideId.Cyan)), SideId.Cyan);
+            return Enumerable.Range(0, known.Map.CellsX * known.Map.CellsZ).Count(cell => known.ShareAt(cell) > 0);
+        }
     }
 
     [Fact]

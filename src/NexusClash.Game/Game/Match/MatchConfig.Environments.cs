@@ -76,6 +76,10 @@ public sealed partial class MatchConfig
             ?? GoodCatalog.GetMapColor(fill.Good);
     }
 
+    /// <summary>The colour of the frozen ponds of a world with <paramref name="water"/> on a Map drawn small.</summary>
+    public static Color MapColourOf(FrozenWaterRecord water) =>
+        AvailableEnvironments.Select(world => world.Water).FirstOrDefault(known => known?.ToRecord() == water)?.MapColour ?? Colors.LightBlue;
+
     private static EnvironmentDefinition? Find(EnvironmentDefinition[] environments, DefinitionId id) => Array.Find(environments, environment => environment.Id == id.Value);
 
     /// <summary>The Environments of <paramref name="rules"/>; match rules that list none take the shipped ones.</summary>

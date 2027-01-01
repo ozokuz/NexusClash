@@ -324,6 +324,16 @@ public sealed partial class Building : SideEntity
             _noCrewIcon?.Hide();
             _conditionIcon?.Hide();
         }
+
+        // They hang in the same place. Nobody can work in a building that is frozen shut, and a cold one without a crew needs that first.
+        if (view.Conditions.HasFlag(BuildingConditionFlags.Frozen))
+        {
+            _noCrewIcon?.Hide();
+        }
+        else if (view.Conditions == BuildingConditionFlags.Cold && _noCrewIcon?.Visible == true)
+        {
+            _conditionIcon?.Hide();
+        }
     }
 
     /// <summary>
