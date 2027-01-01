@@ -27,6 +27,9 @@ internal sealed partial class BotEconomyDirector
 
     private long _nextSupplyLook;
 
+    /// <summary>When it looks for a site for the supply again: a search that found none finds none a moment later either.</summary>
+    private long _nextSupplySite;
+
     /// <summary>Looks again at what the Side lacks, now and then, and at what it has enough of.</summary>
     private void PlanSupply(BotWorld w)
     {
@@ -149,7 +152,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>Places the next building of the supply; true when it placed one. One at a time, and never with the last of a Good that nobody brings in yet.</summary>
     private bool TryPlaceSupply(BotWorld w)
     {
-        if (_supplySteps.Count == 0 || w.Buildings.Any(building => building is { IsAlive: true, IsUnderConstruction: true } && IsForSupply(w, building.Definition)))
+        if (_supplySteps.Count == 0 || w.Match.Tick < _nextSupplySite || w.Buildings.Any(building => building is { IsAlive: true, IsUnderConstruction: true } && IsForSupply(w, building.Definition)))
         {
             return false;
         }
@@ -167,6 +170,8 @@ internal sealed partial class BotEconomyDirector
                 _nextSupplyLook = 0;
                 return true;
             }
+
+            _nextSupplySite = w.Match.Tick + (SupplyLookSeconds * TickRate.TicksPerSecond);
         }
 
         return false;
