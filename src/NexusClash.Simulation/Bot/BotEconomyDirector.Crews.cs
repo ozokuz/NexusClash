@@ -109,7 +109,7 @@ internal sealed partial class BotEconomyDirector
         return factories;
     }
 
-    /// <summary>Lets one Worker out when a Station has nobody to gather for it and no other Station could spare anyone.</summary>
+    /// <summary>Lets one Worker out when a Station has nobody to gather for it and no other Station could spare anyone. Those who make a meal that is due stay.</summary>
     private void ReleaseOneForAnEmptyStation(BotWorld w, List<CrewedFactory> factories)
     {
         for (int i = 0; i < _stations.Count; i++)
@@ -121,7 +121,7 @@ internal sealed partial class BotEconomyDirector
 
             foreach (CrewedFactory factory in factories)
             {
-                if (w.Match.UnitsInsideOf(factory.Building.Id).Find(unit => Gathers(w, unit, i)) is UnitState gatherer)
+                if (!IsMealDue(w, factory.Good) && w.Match.UnitsInsideOf(factory.Building.Id).Find(unit => Gathers(w, unit, i)) is UnitState gatherer)
                 {
                     w.ReleaseCrew(factory.Building, [gatherer.Id]);
                     return;

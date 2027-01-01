@@ -102,7 +102,7 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>
     /// Has what lies in the Out-trays of buildings outside every circle brought to the HQ: no hauler ever goes there, so a far Station would fill up once and then stand still. An idle
-    /// Worker goes, or one of those who gather for it, who have nothing to do once it is full. Carried there on an Order, Goods may take all the room, so there is an end once the HQ has enough of them. When the HQ has none of it, anybody who gathers goes, for however little.
+    /// Worker goes, or one of those who gather for it, who have nothing to do once it is full. Carried there on an Order, Goods may take all the room, so there is an end once the HQ has enough of them. When the HQ has none of it, anybody who gathers goes, for however little, and while it has few, somebody goes for one load.
     /// </summary>
     private void EmptyFarTrays(BotWorld w)
     {
@@ -122,8 +122,11 @@ internal sealed partial class BotEconomyDirector
             foreach (DefinitionId good in stores.Goods)
             {
                 int lies = stores.FetchableAt(building.Id, good);
-                bool isOut = stores.UsableIn(hq.Id, good) == 0;
-                if (carriers >= w.Tuning.BillCarriers || lies < (carriers == 0 && isOut ? 1 : 2 * (carriers + 1) * stores.Rules.HandLoad) || stores.RoomAt(hq.Id, good) <= 0 || stores.UsableIn(hq.Id, good) >= 2 * NeededOf(w, good))
+                int load = stores.Rules.HandLoad;
+                int has = stores.UsableIn(hq.Id, good);
+                bool isOut = has == 0;
+                int worthIt = carriers > 0 || has >= 2 * load ? 2 * (carriers + 1) * load : isOut ? 1 : load;
+                if (carriers >= w.Tuning.BillCarriers || lies < worthIt || stores.RoomAt(hq.Id, good) <= 0 || has >= 2 * NeededOf(w, good))
                 {
                     continue;
                 }
