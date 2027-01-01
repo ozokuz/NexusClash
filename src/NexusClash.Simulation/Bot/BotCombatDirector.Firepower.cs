@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Bot;
 internal sealed partial class BotCombatDirector
 {
     /// <summary>How long an attack on an HQ counts: one that takes longer is lost to those who mend it.</summary>
-    private const float AssaultSeconds = 60f;
+    private const float AssaultSeconds = 30f;
 
     /// <summary>How much more than the HP of an HQ a wave brings: some shots go elsewhere, and its Workers mend it meanwhile.</summary>
     private const float SpareFirepower = 1.5f;
@@ -60,8 +60,12 @@ internal sealed partial class BotCombatDirector
         return false;
     }
 
-    /// <summary>True when the wave is to fire at <paramref name="target"/> alone: an HQ, which it picks only while no fighter and no Turret is near. Shots at Workers and buildings round it would be lacking.</summary>
-    private static bool AimsAtHq(BotWorld w, EntityId target) => w.Match.Stores != null && w.FindNearestEnemyHq()?.Id == target;
+    /// <summary>
+    /// True when the wave is to attack <paramref name="target"/> alone: a fighter or a Turret, or an HQ, which it picks only while neither is near. On an Attack-move it would stop at every
+    /// Worker and hut on the way there, until its shots are gone or a Storm comes.
+    /// </summary>
+    private static bool GoesStraightFor(BotWorld w, EntityId target) => w.Match.Stores != null
+        && (w.Unit(target) != null || (w.Building(target) is BuildingState building && (w.IsHq(building) || w.IsDefensive(building))));
 
     /// <summary>Takes those that came home to Rearm out of the wave.</summary>
     private void KeepRearmedHome(BotWorld w, Vector3 home)
