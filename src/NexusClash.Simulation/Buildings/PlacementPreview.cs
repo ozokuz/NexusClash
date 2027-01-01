@@ -251,8 +251,9 @@ public static class PlacementPreview
                 continue;
             }
 
-            // Only the Team's Units carry a Detail: an Idle one steps off, anything else blocks.
-            if (unit.Detail is not { IsIdle: true } || view.SideOf(unit.Side)?.Team != view.SideOf(side)?.Team)
+            // Only the Team's Units carry a Detail: an Idle one steps off, as an animal does for anybody, and anything else blocks.
+            bool isAnimal = unit.Side == SideId.Neutral && definitions.WorldOf(settings).FindAnimal(unit.Definition) != null;
+            if (!isAnimal && (unit.Detail is not { IsIdle: true } || view.SideOf(unit.Side)?.Team != view.SideOf(side)?.Team))
             {
                 return PlacementRejection.BlockedByUnit;
             }

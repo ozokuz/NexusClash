@@ -104,6 +104,7 @@ public sealed partial class Match
             SpawnStartingCarts();
             BuildOpeningPosts();
             SendOutFolk();
+            SettleWildlife();
         }
 
         StartCountingDeeds();

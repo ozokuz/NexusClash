@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Cards;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.MapGeneration;
+using NexusClash.World.Wildlife;
 
 namespace NexusClash.World.Environments;
 
@@ -52,6 +53,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>Where a Field Laboratory finds samples there, in a Match mode with research.</summary>
     [Export] public StrangePlaceDefinition[] StrangePlaces { get; set; } = [];
 
+    /// <summary>The animals of its Maps; empty for none. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
+    [Export] public WildlifeDefinition[] Wildlife { get; set; } = [];
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The kind of cover that helps against Storm number <paramref name="number"/> here; null when only being inside does.</summary>
@@ -81,6 +85,7 @@ public sealed partial class EnvironmentDefinition : Resource
         Storm = Storm?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         StrangePlaces = [.. StrangePlaces.Select(place => place.ToRecord())],
+        Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Modes = [.. Modes.Select(own => own.ToRecord())],
         Shocks = [.. Shocks.Select(shock => shock.ToRecord())],
     };

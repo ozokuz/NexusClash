@@ -147,7 +147,26 @@
     { "Id": "heir_hen", "MaxHp": 60, "Speed": 2.4, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.15, "Height": 0.5 },
     { "Id": "old_nurse", "MaxHp": 120, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
     { "Id": "envoy", "MaxHp": 200, "Speed": 2.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.2 },
-    { "Id": "company_agent", "MaxHp": 200, "Speed": 2.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 }
+    { "Id": "company_agent", "MaxHp": 200, "Speed": 2.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
+    {
+      "Id": "wild_boar",
+      "MaxHp": 120,
+      "Speed": 2.6,
+      "SightRange": 8,
+      "Weapon": { "Damage": 5, "Interval": 1.4, "Range": 1.25 },
+      "InteractionReach": 1.25,
+      "Height": 0.8
+    },
+    { "Id": "deer", "MaxHp": 50, "Speed": 2.8, "SightRange": 8, "InteractionReach": 1.25, "Height": 1.2 },
+    {
+      "Id": "stone_grazer",
+      "MaxHp": 320,
+      "Speed": 0.9,
+      "SightRange": 8,
+      "Weapon": { "Damage": 14, "Interval": 2.6, "Range": 1.25 },
+      "InteractionReach": 1.25,
+      "Height": 1.1
+    }
   ],
   "Buildings": [
     {
@@ -10425,7 +10444,39 @@
               "SightDepth": 4
             }
           ],
-          "ClusterSpacing": 9
+          "ClusterSpacing": 9,
+          "Wildlife": [
+            {
+              "Unit": "wild_boar",
+              "Habit": {
+                "$type": "DefendsFood",
+                "Foods": ["berries"],
+                "Radius": 5,
+                "Reach": 10,
+                "EatSeconds": 12,
+                "LeavesShare": 0.5,
+                "Smells": 14
+              },
+              "Groups": 1,
+              "Count": 4,
+              "Leaves": { "meat": 8 },
+              "LeavesSeconds": 180,
+              "BreedsFrom": 2,
+              "Young": 3,
+              "Most": 5,
+              "Sign": { "Seconds": 30, "Within": 16 },
+              "ClearOfHq": 18
+            },
+            {
+              "Unit": "deer",
+              "Habit": { "$type": "WalksRound", "Stops": 8, "ShunRadius": 16 },
+              "Groups": 1,
+              "Count": 6,
+              "Leaves": { "meat": 5 },
+              "LeavesSeconds": 180,
+              "ClearOfHq": 22
+            }
+          ]
         }
       ],
       "Storm": {
@@ -10755,6 +10806,29 @@
             "PostToMetres": 9
           },
           "Covers": [{ "Id": "air" }],
+          "Wildlife": [
+            {
+              "Unit": "stone_grazer",
+              "Habit": {
+                "$type": "DefendsFood",
+                "Foods": ["salt"],
+                "Radius": 4.5,
+                "Reach": 7,
+                "EatSeconds": 20,
+                "LeavesShare": 0.5,
+                "Smells": 12
+              },
+              "Groups": 1,
+              "Count": 2,
+              "Leaves": { "salt": 6, "stone": 10 },
+              "LeavesSeconds": 180,
+              "BreedsFrom": 1,
+              "Young": 1,
+              "Most": 3,
+              "Sign": { "Seconds": 30, "Within": 12 },
+              "ClearOfHq": 18
+            }
+          ],
           "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],

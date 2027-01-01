@@ -165,6 +165,15 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>An animal that made way stands there from now on, until its group goes elsewhere: it would only come back otherwise.</summary>
+    private void StayAside(UnitState unit, Vector3 place)
+    {
+        if (AnimalOf(unit) != null)
+        {
+            unit.Neutral!.Post = place;
+        }
+    }
+
     /// <summary>After a Storm the groups that are large enough have young.</summary>
     private void BreedAnimals()
     {

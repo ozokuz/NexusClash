@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/boar_year.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/BoarYear/boar.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+SightRange = 8.0
+InteractionReach = 1.25
+Radius = 0.25
+Id = "stone_grazer"
+DisplayName = "Stone grazer"
+Description = "It eats Salt, slowly. It attacks whoever gathers or builds there, and nobody has ever been followed far by one."
+MaxHp = 320
+Speed = 0.9
+Height = 1.1
+WeaponDamage = 14
+AttackInterval = 2.6
+AttackRange = 1.25
+Icon = ExtResource("2")
+Scene = ExtResource("3")

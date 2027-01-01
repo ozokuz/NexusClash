@@ -86,7 +86,7 @@ internal static class ShippedJson
     /// <summary>The effect of an ability or a card says which one it is.</summary>
     private static void NameEffects(JsonTypeInfo type)
     {
-        if (type.Type != typeof(AbilityEffect) && type.Type != typeof(CardEffect) && type.Type != typeof(Events.ContestRules) && type.Type != typeof(Events.EventEffect) && type.Type != typeof(NexusClash.Simulation.Glades.GladeOpening) && type.Type != typeof(NexusClash.Simulation.Glades.Relics.RelicPower)
+        if (type.Type != typeof(AbilityEffect) && type.Type != typeof(CardEffect) && type.Type != typeof(Events.ContestRules) && type.Type != typeof(Events.EventEffect) && type.Type != typeof(NexusClash.Simulation.Glades.GladeOpening) && type.Type != typeof(NexusClash.Simulation.Glades.Relics.RelicPower) && type.Type != typeof(AnimalHabit)
             && type.Type != typeof(NexusClash.Simulation.Glades.Ruins.RuinRecord)
             && type.Type != typeof(NexusClash.Simulation.Peoples.PeopleWish) && type.Type != typeof(NexusClash.Simulation.Peoples.PeopleGift) && type.Type != typeof(StoryRules))
         {
