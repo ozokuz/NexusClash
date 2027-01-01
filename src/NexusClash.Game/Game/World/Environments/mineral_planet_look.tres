@@ -46,6 +46,7 @@ albedo_color = Color(0.25, 0.23, 0.29, 1)
 [sub_resource type="ShaderMaterial" id="land_ground"]
 shader = ExtResource("land_shader")
 shader_parameter/haze = Color(0.012, 0.011, 0.022, 1)
+shader_parameter/beyond_tint = Vector3(1, 0.93, 1.22)
 
 [sub_resource type="Resource" id="land_decoration_1"]
 script = ExtResource("land_piece")
@@ -111,7 +112,7 @@ Reach = 1.4
 Tint = Color(0.8, 0.78, 0.82, 1)
 Clump = 0.6
 ClumpSize = 12.0
-Beyond = Vector2(1.0, 60.0)
+Beyond = Vector2(0.91, 60.0)
 CastsShadow = true
 
 [sub_resource type="Resource" id="land_scenery_2"]
@@ -123,7 +124,7 @@ Reach = 2.4
 Tint = Color(0.8, 0.78, 0.82, 1)
 Clump = 0.6
 ClumpSize = 12.0
-Beyond = Vector2(3.0, 60.0)
+Beyond = Vector2(1.31, 60.0)
 CastsShadow = true
 
 [sub_resource type="Resource" id="land_scenery_3"]
@@ -135,7 +136,7 @@ Reach = 2.4
 Tint = Color(0.8, 0.78, 0.82, 1)
 Clump = 0.6
 ClumpSize = 12.0
-Beyond = Vector2(3.0, 60.0)
+Beyond = Vector2(1.31, 60.0)
 CastsShadow = true
 
 [sub_resource type="Resource" id="land_scenery_4"]
@@ -169,7 +170,7 @@ Scale = Vector2(1.4, 2.8)
 Reach = 0.2
 Clump = 0.8
 ClumpSize = 7.0
-Beyond = Vector2(1.0, 20.0)
+Beyond = Vector2(0.43, 20.0)
 
 [sub_resource type="Resource" id="land_scenery_7"]
 script = ExtResource("land_piece")
@@ -180,7 +181,7 @@ Reach = 1.4
 Tint = Color(0.8, 0.78, 0.82, 1)
 Clump = 0.75
 ClumpSize = 11.0
-Beyond = Vector2(3.0, 45.0)
+Beyond = Vector2(0.91, 45.0)
 CastsShadow = true
 Glow = 2.3
 LightColor = Color(0.55, 0.25, 1, 1)
@@ -196,7 +197,7 @@ Reach = 1.4
 Tint = Color(0.8, 0.78, 0.82, 1)
 Clump = 0.75
 ClumpSize = 11.0
-Beyond = Vector2(3.0, 45.0)
+Beyond = Vector2(0.91, 45.0)
 CastsShadow = true
 Glow = 2.3
 LightColor = Color(0.55, 0.25, 1, 1)
@@ -279,12 +280,9 @@ WornReach = 7.5
 BareShare = 0.05
 CratersPerThousand = 8.0
 CraterRadius = Vector2(0.8, 3.4)
-Rim = PackedColorArray(0.169, 0.149, 0.196, 1, 0.200, 0.176, 0.231, 1, 0.235, 0.208, 0.267, 1)
-Beyond = PackedColorArray(0.161, 0.141, 0.192, 1, 0.200, 0.176, 0.235, 1, 0.239, 0.212, 0.278, 1, 0.282, 0.251, 0.325, 1)
-RimWidth = 1.6
 Width = 92.0
-Rise = 1.4
-RiseReach = 4.0
+Rise = 0.84
+RiseReach = 9.0
 RidgeHeight = 10.0
 RidgeSize = 15.0
 HazeFrom = 22.0
@@ -293,7 +291,6 @@ Pieces = ExtResource("land_pieces")
 Decoration = [SubResource("land_decoration_1"), SubResource("land_decoration_2"), SubResource("land_decoration_3"), SubResource("land_decoration_4"), SubResource("land_decoration_5")]
 Groups = [SubResource("land_group_scree"), SubResource("land_group_dust")]
 Scenery = [SubResource("land_scenery_1"), SubResource("land_scenery_2"), SubResource("land_scenery_3"), SubResource("land_scenery_4"), SubResource("land_scenery_5"), SubResource("land_scenery_6"), SubResource("land_scenery_7"), SubResource("land_scenery_8")]
-SceneryTint = Color(0.2, 0.19, 0.26, 0.4)
 
 [resource]
 script = ExtResource("1")

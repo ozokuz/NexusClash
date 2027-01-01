@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.World.Border;
 using NexusClash.World.Land;
 
 namespace NexusClash.World.Masses;
@@ -13,6 +14,9 @@ internal sealed class MassMesh
 
     /// <summary>How far into the ground a side goes.</summary>
     private const float Footing = 0.6f;
+
+    /// <summary>How far beyond the edge of the Map the seams end, in metres.</summary>
+    private const float SeamsEnd = 4f;
 
     private const float Bevel = 0.16f;
     private const float BevelHeight = 0.08f;
@@ -30,6 +34,9 @@ internal sealed class MassMesh
     private readonly List<Vector2> _looks = [];
     private readonly List<Vector3> _shade = [];
     private readonly Vector3[] _rim = new Vector3[6];
+
+    /// <summary>How much of its colour the column that is being added has (<see cref="BeyondMap"/>).</summary>
+    private float _left = 1f;
 
     public MassMesh(MassColumns columns, MassLook look)
     {
@@ -61,8 +68,11 @@ internal sealed class MassMesh
         float top = _columns.TopOf(x, z) + lift;
         float ground = _columns.GroundAt(_columns.CellOf(x, z));
         float vein = LandNoise.Smooth(at.X * 0.16f, at.Y * 0.16f, 41);
-        float seam = Mathf.Clamp((vein - 0.02f) * 2.6f, 0f, 1f);
-        bool hasLumps = withOre && vein > 0.05f && LandNoise.Hash(x, z, 9) < 0.08f;
+        float distance = _columns.DistanceOf(x, z);
+        _left = 1f - BeyondMap.FadeAt(distance);
+        // Nobody gets at the ore beyond the edge, so little of it shows there.
+        float seam = Mathf.Clamp((vein - 0.02f) * 2.6f, 0f, 1f) * Mathf.Max(0f, 1f - (distance / SeamsEnd));
+        bool hasLumps = withOre && distance <= 0f && vein > 0.05f && LandNoise.Hash(x, z, 9) < 0.08f;
         float tone = (LandNoise.Hash(x, z, 5) - 0.5f) * 0.12f;
         Vector2 tilt = new((LandNoise.Hash(x, z, 6) - 0.5f) * Tilt, (LandNoise.Hash(x, z, 7) - 0.5f) * Tilt);
         for (int i = 0; i < 6; i++)
@@ -211,7 +221,7 @@ internal sealed class MassMesh
         {
             _corners.Add(i == 0 ? a : i == 1 ? b : c);
             _normals.Add(normal);
-            _colours.Add(colour);
+            _colours.Add(colour with { A = _left });
             _looks.Add(look);
         }
     }

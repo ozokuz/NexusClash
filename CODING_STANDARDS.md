@@ -96,6 +96,7 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   World/        match world building, the drawn land, lighting and Deposit spawning
     Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
     Exchange/       the Exchange in the middle of the Map
+    Border/         the line on the edge of the Map, and how all beyond it fades
     Land/           the ground as it is drawn, what lies and grows on it, and the land beyond the Map
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
     Storm/          the weather of an Omen and a Storm, and lightning; Cover/ shows what is in the lee or has air

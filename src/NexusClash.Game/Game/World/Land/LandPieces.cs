@@ -17,13 +17,11 @@ internal sealed class LandPieces : IDisposable
 
     private readonly Node? _library;
     private readonly Material? _material;
-    private readonly LandLook _look;
     private readonly Dictionary<LandPieceDefinition, Mesh> _meshes = [];
 
     /// <param name="material">What the ground is drawn with, and all pieces too.</param>
     public LandPieces(LandLook look, Material? material)
     {
-        _look = look;
         _library = look.Pieces?.Instantiate();
         _material = material;
     }
@@ -50,7 +48,6 @@ internal sealed class LandPieces : IDisposable
         List<Vector3> normals = [];
         List<Color> colours = [];
         List<float> glows = [];
-        Color tint = Array.IndexOf(_look.Scenery, definition) >= 0 ? _look.SceneryTint : Colors.Transparent;
         foreach (MeshInstance3D part in piece.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>())
         {
             for (int surface = 0; surface < part.Mesh.GetSurfaceCount(); surface++)
@@ -62,7 +59,7 @@ internal sealed class LandPieces : IDisposable
                 int[] order = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
                 Color colour = material?.AlbedoColor ?? Colors.White;
                 float glow = material is { EmissionEnabled: true } ? GlowOf(material) * definition.Glow : 0f;
-                colour = glow > 0f ? colour : (colour * definition.Tint).Lerp(tint with { A = 1f }, tint.A);
+                colour = glow > 0f ? colour : colour * definition.Tint;
                 for (int i = 0; i < order.Length; i++)
                 {
                     float shade = 0.9f + (LandNoise.Hash(corners.Count / 3, surface, 5) * 0.18f);

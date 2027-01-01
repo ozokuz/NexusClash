@@ -60,6 +60,9 @@ public static class LandPlan
     private const float SightSlope = 1.3f;
     private const float SightSlack = 0.5f;
 
+    /// <summary>From how far beyond the edge to how far what lies on the Map goes on, in metres.</summary>
+    private static readonly Vector2 _runningOn = new(0.1f, 12f);
+
     /// <summary>What all of the land of <paramref name="map"/> is drawn from.</summary>
     public static int SeedOf(GeneratedMap map)
     {
@@ -118,26 +121,41 @@ public static class LandPlan
 
     /// <summary>What stands beyond the Map, low near its edge and higher further out.</summary>
     /// <param name="heightOf">How high a kind is at scale 1.</param>
-    public static List<LandPiece> Surround(GeneratedMap map, LandLook look, LandShape shape, Func<LandPieceDefinition, float> heightOf)
+    /// <param name="isTaken">True where something else stands out there, such as rock that runs on.</param>
+    public static List<LandPiece> Surround(GeneratedMap map, LandLook look, LandShape shape, Func<LandPieceDefinition, float> heightOf, Func<Vector2, bool> isTaken)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(look);
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(heightOf);
+        ArgumentNullException.ThrowIfNull(isTaken);
         int seed = SeedOf(map);
         List<LandPiece> placed = [];
         foreach (LandPieceDefinition definition in look.Scenery)
         {
-            MapRandom random = new(LandNoise.Salt(seed, $"beyond {definition.Piece} {definition.Beyond.X}"));
+            Scatter(definition, definition.Beyond, $"beyond {definition.Piece} {definition.Beyond.X}");
+        }
+
+        foreach (LandPieceDefinition definition in look.Decoration)
+        {
+            Scatter(definition, _runningOn, $"running on {definition.Piece}");
+        }
+
+        return placed;
+
+        void Scatter(LandPieceDefinition definition, Vector2 beyond, string salt)
+        {
+            MapRandom random = new(LandNoise.Salt(seed, salt));
             float height = heightOf(definition);
-            Vector2 size = map.Size.ToGodot() + (Vector2.One * 2f * definition.Beyond.Y);
+            Vector2 size = map.Size.ToGodot() + (Vector2.One * 2f * beyond.Y);
             int tries = Mathf.RoundToInt(size.X * size.Y * definition.PerHundred / 100f);
             for (int i = 0; i < tries; i++)
             {
                 (Vector2 place, float yaw, float scale, double luck) = Try(definition, random, size);
                 float distance = shape.DistanceAt(place);
-                if (distance < definition.Beyond.X || distance > definition.Beyond.Y || distance <= 0f
-                    || luck >= Chance(definition, place, seed, MapSpots.ShelterReach) * Mathf.Lerp(1f, 0.45f, distance / definition.Beyond.Y))
+                if (distance < beyond.X || distance > beyond.Y || distance <= 0f
+                    || luck >= Chance(definition, place, seed, MapSpots.ShelterReach) * Mathf.Lerp(1f, 0.45f, distance / beyond.Y)
+                    || isTaken(place))
                 {
                     continue;
                 }
@@ -153,8 +171,6 @@ public static class LandPlan
                 placed.Add(new LandPiece(definition, new Vector3(place.X, ground - (Mathf.Max(0.06f, height * 0.025f) * fitting), place.Y), yaw, fitting, distance));
             }
         }
-
-        return placed;
     }
 
     /// <summary>Where a piece may come to stand within <paramref name="size"/> round the middle, and how. Every try takes the same numbers, whatever comes of it.</summary>

@@ -1,11 +1,13 @@
 using Godot;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.World.Border;
 using NexusClash.World.Environments;
 
 namespace NexusClash.World.Land;
 
-/// <summary>The facets of the land beyond the edge of the Map, finer near it than further out.</summary>
-internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape shape, LandPalette palette, int seed)
+/// <summary>The facets of the land beyond the edge of the Map, finer near it than further out. The ground of the Map runs on there and loses its colour (<see cref="BeyondMap"/>).</summary>
+/// <param name="tops">What the ground of the Map is like.</param>
+internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape shape, LandTops tops, int seed)
 {
     /// <summary>How far up a facet faces at most when it shows the bare rock.</summary>
     private const float SteepSide = 0.62f;
@@ -13,6 +15,7 @@ internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape sh
     /// <summary>Adds the facets of <paramref name="part"/> that are outside the Map, and, when they are coarse, outside <paramref name="fine"/>.</summary>
     public void AddTo(Facets facets, Rect2I part, int step, Rect2I fine)
     {
+        LandTops.Surroundings near = tops.Near(shape.PlaceOf(part.Position.X, part.Position.Y), shape.PlaceOf(part.End.X, part.End.Y));
         for (int z = part.Position.Y; z < part.End.Y; z += step)
         {
             for (int x = part.Position.X; x < part.End.X; x += step)
@@ -44,12 +47,20 @@ internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape sh
         {
             Vector3 middle = (a + b + c) / 3f;
             Vector2 place = new(middle.X, middle.Z);
-            float mix = LandNoise.Hash(number.X, number.Z, seed + 31);
-            Color[] colours = distance < look.RimWidth * (1f + (LandNoise.Hills(place.X / 3.5f, place.Y / 3.5f, seed + 35) * 1.1f)) + (mix * 0.8f) - 0.4f ? look.Rim : look.Beyond;
             Vector3 normal = Facets.NormalOf(a, b, c);
+            (Vector3 seemingA, float bowlA) = Seeming(a);
+            (Vector3 seemingB, float bowlB) = Seeming(b);
+            (Vector3 seemingC, float bowlC) = Seeming(c);
             // Steep faces show the rock.
-            colours = normal.Y < SteepSide && colours == look.Beyond ? look.Cliffs : colours;
-            facets.Add(a, b, c, normal, palette.Pick(colours, place, number, 1f), shape.HazeAt(distance));
+            Color colour = normal.Y < SteepSide ? tops.RockAt(place, number) : tops.ColourAt(place, null, near, number);
+            facets.Add(a, b, c, Facets.NormalOf(seemingA, seemingB, seemingC), colour.Shaded(1f + ((bowlA + bowlB + bowlC) * 0.34f)), shape.HazeAt(distance), BeyondMap.FadeAt(distance));
+        }
+
+        // A crater on the edge goes on beyond it.
+        (Vector3 At, float Bowl) Seeming(Vector3 corner)
+        {
+            (float lift, float bowl) = LandTops.CraterAt(new Vector2(corner.X, corner.Z), near.Craters);
+            return (corner + (Vector3.Up * lift), bowl);
         }
     }
 

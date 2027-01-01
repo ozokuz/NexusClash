@@ -12,6 +12,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.World.Border;
 using NexusClash.World.Environments;
 using NexusClash.World.Land;
 using NexusClash.World.MapGeneration;
@@ -84,9 +85,11 @@ public static class ArenaBuilder
         // 4. Runtime Deposits container (filled from the Map's Clusters when the match initializes)
         DepositBatches depositsRoot = new() { Name = "Deposits" };
         arenaRoot.AddChild(depositsRoot);
+        MassView? rock = null;
         if (map.Fill is GeneratedFill fill && config.FindFill(fill.Fill)?.MassLook is MassLook mass)
         {
-            depositsRoot.LeaveFillTo(MassView.Create(map, mass));
+            rock = MassView.Create(map, mass);
+            depositsRoot.LeaveFillTo(rock);
         }
 
         // 5. Runtime Units container
@@ -139,7 +142,7 @@ public static class ArenaBuilder
         if (shape != null)
         {
             Vector2 hqSize = config.Buildings.Find(config.FactionOf(SideId.Cyan).Hq)!.FootprintSize;
-            var decoration = LandDecoration.Create(map, look.Land!, shape, look.Ground, hqSize);
+            var decoration = LandDecoration.Create(map, look.Land!, shape, look.Ground, hqSize, place => rock?.RunsOnOver(place) == true);
             arenaRoot.AddChild(decoration);
             decoration.Follow(matchController);
             if (look.Land!.SpentReach > 0f)
@@ -161,6 +164,12 @@ public static class ArenaBuilder
             EnsureSystemsRoot().AddChild(placementController);
         }
         placementController.ConfigureReferences(cameraController, matchController);
+        if (look.Land != null)
+        {
+            var border = MapBorder.Create(map.Terrain, look.Land.BorderLine);
+            arenaRoot.AddChild(border);
+            border.Follow(placementController);
+        }
 
         HumanPlayerInput playerInput = existingPlayerInput ?? new HumanPlayerInput { Name = "HumanPlayerInput" };
         if (existingPlayerInput == null)

@@ -38,7 +38,7 @@ public sealed class LandMesh
         (_terrain, _shape) = (map.Terrain, shape);
         _tops = new LandTops(map, look, line, palette, seed);
         _cliffs = new LandCliffs(map.Terrain, look, shape, line, palette, seed);
-        _beyond = new LandBeyond(map.Terrain, look, shape, palette, seed);
+        _beyond = new LandBeyond(map.Terrain, look, shape, _tops, seed);
     }
 
     /// <summary>A piece of the land that is drawn as one.</summary>

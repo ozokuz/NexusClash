@@ -53,6 +53,11 @@ public sealed partial class BuildingPlacementController : Node
     /// <summary>The ghost's root (null when not placing). For verifiers.</summary>
     public Node3D? PreviewObject => _previewObject;
 
+    /// <summary>Where the building or road in hand would go now; null while nothing is being placed or the cursor is off the Map.</summary>
+    public Vector3? PlacedAt => !_isPlacing || !_hasGroundPoint ? null
+        : _isRoadTool ? _isRoadShown ? _lastGroundPoint : null
+        : _previewObject is { Visible: true } ? _previewObject.GlobalPosition : null;
+
     /// <summary>The quarter turn the ghost is placed with; back to none for each new placement.</summary>
     public BuildRotation Rotation => _rotation;
 

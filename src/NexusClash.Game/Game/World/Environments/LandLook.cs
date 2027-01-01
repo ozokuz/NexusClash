@@ -47,14 +47,9 @@ public sealed partial class LandLook : Resource
     [Export] public float CratersPerThousand { get; set; }
     [Export] public Vector2 CraterRadius { get; set; } = new(0.8f, 2.6f);
 
-    /// <summary>The colours of the first metres beyond the Map, which show where it ends.</summary>
+    /// <summary>The line on the edge of the Map, which is clear near what the player places (<see cref="Border.MapBorder"/>).</summary>
     [ExportGroup("Beyond the Map")]
-    [Export] public Color[] Rim { get; set; } = [Colors.DimGray];
-
-    /// <summary>The colours of the land further out.</summary>
-    [Export] public Color[] Beyond { get; set; } = [Colors.Gray];
-
-    [Export] public float RimWidth { get; set; } = 1.5f;
+    [Export] public Color BorderLine { get; set; } = new(0.8f, 0.93f, 0.88f);
 
     /// <summary>How far the land goes on, in metres. The camera sees about 90 at most.</summary>
     [Export] public float Width { get; set; } = 92f;
@@ -81,12 +76,6 @@ public sealed partial class LandLook : Resource
     /// <summary>What lies and grows together on the Map, with open ground between. The first in the list find room first.</summary>
     [Export] public LandGroupDefinition[] Groups { get; set; } = [];
 
-    /// <summary>What stands beyond the Map.</summary>
+    /// <summary>What stands beyond the Map, besides the <see cref="Decoration"/>, which runs on for some metres.</summary>
     [Export] public LandPieceDefinition[] Scenery { get; set; } = [];
-
-    /// <summary>
-    /// What the colours of the <see cref="Scenery"/> are mixed with, its alpha saying how much, so that nobody takes a tree or a rock out there for one that can be gathered or cleared.
-    /// What glows keeps its own.
-    /// </summary>
-    [Export] public Color SceneryTint { get; set; } = Colors.Transparent;
 }
