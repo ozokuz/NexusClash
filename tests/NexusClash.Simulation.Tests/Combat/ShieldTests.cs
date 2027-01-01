@@ -91,7 +91,10 @@ public sealed class ShieldTests
         {
             EntityId enemyHq = match.StartingHqOf(side == SideId.Cyan ? SideId.Orange : SideId.Cyan);
             EntityId[] units = [.. match.Units.Where(unit => unit.Side == side).Select(unit => unit.Id)];
-            match.Submit(side, new MatchOrder(MatchOrderKind.AttackMove, side, units, Point: match.GetBuilding(enemyHq).Position));
+            // Two fight whom they meet; the third walks on past them, so that the enemy HQ has somebody to fire at.
+            Vector3 point = match.GetBuilding(enemyHq).Position;
+            match.Submit(side, new MatchOrder(MatchOrderKind.AttackMove, side, units[..2], Point: point));
+            match.Submit(side, new MatchOrder(MatchOrderKind.Move, side, units[2..], Point: point));
         }
 
         bool charged = false;
