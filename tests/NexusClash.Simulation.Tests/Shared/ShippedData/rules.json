@@ -174,7 +174,6 @@
       "SightRange": 8,
       "Weapon": { "Damage": 24, "Interval": 2.4, "Range": 1.5 },
       "InteractionReach": 1.25,
-      "Radius": 0.45,
       "Height": 1.7
     }
   ],

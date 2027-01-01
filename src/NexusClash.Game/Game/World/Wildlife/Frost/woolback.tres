@@ -8,7 +8,7 @@
 script = ExtResource("1")
 SightRange = 8.0
 InteractionReach = 1.25
-Radius = 0.45
+Radius = 0.25
 Id = "woolback"
 DisplayName = "Woolback"
 Description = "The herd walks the same long round, once in every Weather cycle, and through light buildings that are in the way. Workers who stand beside one shear it for Fibre, and its coat grows back after a Storm. Where one of them was killed it never comes again."

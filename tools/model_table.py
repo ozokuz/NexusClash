@@ -792,7 +792,7 @@ MODELS: tuple[Model, ...] = (
             "hearth",
         )
     ),
-    *people("frost", "World/Wildlife/Frost", "woolback", width=0.9, reach=0.45),
+    *people("frost", "World/Wildlife/Frost", "woolback"),
     # shared.blend: what every Faction shares, first of all the Clankers and Elarans.
     building("shared_wood_station", "Entities/Buildings/ResourceStation/wood_station", 3),
     building("shared_ore_station", "Entities/Buildings/ResourceStation/ore_station", 3),
