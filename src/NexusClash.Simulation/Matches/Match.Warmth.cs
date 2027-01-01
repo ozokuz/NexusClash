@@ -18,9 +18,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>What the fires of this match burn. It follows from the definitions.</summary>
-    private HashSet<DefinitionId>? _fuels;
-
     private readonly Dictionary<(DefinitionId Building, int Percent), ValueList<CoverRecord>> _lowCovers = [];
 
     /// <summary>The buildings that wait to warm those beside them, and the Stations somebody gathers for. Only of use within <see cref="TickWarmth"/>.</summary>
@@ -32,29 +29,11 @@ public sealed partial class Match
 
     /// <summary>True for a finished building that would freeze in the cold: one where somebody works, without a fire and without fuel at hand.</summary>
     internal bool CanFreeze(BuildingState building) => FeelsCold(building.Side) && building is { IsAlive: true, IsUnderConstruction: false }
-        && Definitions.GetBuilding(building.Definition) is { Hearth: null } record && !DigsFuel(record)
+        && Definitions.GetBuilding(building.Definition) is { Hearth: null } record && !Definitions.DigsFuel(record)
         && (record.StationGood != null || building.AutomaticFactory != null || building.ProductionBuilding != null || CrewOf(building) != null);
 
     /// <summary>True when a <paramref name="building"/> of <paramref name="side"/> would freeze in the cold once it stands.</summary>
-    internal bool WouldFreeze(SideId side, DefinitionId building) => FeelsCold(side) && Definitions.GetBuilding(building) is { Hearth: null } record && !DigsFuel(record)
-        && (record.StationGood != null || record.IsAutomaticFactory || record.IsProductionBuilding || record.Crew != null);
-
-    private bool DigsFuel(BuildingRecord record)
-    {
-        if (_fuels == null)
-        {
-            _fuels = [];
-            foreach (BuildingRecord building in Definitions.Buildings)
-            {
-                if (building.Hearth is HearthRecord hearth)
-                {
-                    _fuels.Add(hearth.Good);
-                }
-            }
-        }
-
-        return record.StationGood is DefinitionId good && _fuels.Contains(good);
-    }
+    internal bool WouldFreeze(SideId side, DefinitionId building) => FeelsCold(side) && Definitions.FreezesInTheCold(building);
 
     /// <summary>How fast <paramref name="building"/> works for the cold it is in, as a share of its own rate.</summary>
     private float WarmthFactorOf(BuildingState building) => Environment.Warmth is not WarmthRecord warmth ? 1f

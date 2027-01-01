@@ -81,6 +81,15 @@ public sealed class KnownCover
         return environment.Air is AirRecord air ? new KnownCover(definitions, settings, environment, air.Kind) : null;
     }
 
+    /// <summary>Where it is warm in a match with <paramref name="settings"/>; null in a world where nothing freezes.</summary>
+    public static KnownCover? ForWarmth(MatchDefinitions definitions, MatchStartSettings settings)
+    {
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id);
+        return environment.Warmth is WarmthRecord warmth ? new KnownCover(definitions, settings, environment, warmth.Kind) : null;
+    }
+
     /// <summary>Takes in what <paramref name="view"/> shows. Cheap while no source changed.</summary>
     /// <param name="side">Whose people cover counts for; Neutral for a Spectator.</param>
     public void Update(MatchView view, SideId side)

@@ -34,14 +34,16 @@ internal sealed partial class BotEconomyDirector
             return false;
         }
 
+        // The last of what a fire costs is for the fire beside the Station that gathers more of it: once that is frozen shut there would never be another.
         foreach (GoodAmount cost in fire.Cost)
         {
-            if (w.Stockpile[cost.Good] < cost.Amount && !w.HasActiveOrBuildingStationServingDeposits(cost.Good) && TryPlaceStationFor(w, cost.Good))
+            if (w.Stockpile[cost.Good] < 2 * cost.Amount && !w.HasActiveOrBuildingStationServingDeposits(cost.Good))
             {
-                return true;
+                return TryPlaceStationFor(w, cost.Good);
             }
         }
 
+        cold = [.. cold.OrderByDescending(building => w.StationGoodOf(building) is DefinitionId good && fire.Cost[good] > 0)];
         return w.MayPlace(fire.Id) && w.CanAfford(fire.Cost) && _placement.TryPlaceFire(w, fire, cold);
     }
 

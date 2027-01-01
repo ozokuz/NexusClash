@@ -288,12 +288,14 @@ internal sealed partial class BotPlacementPlanner
 
         // Pass 1: prefer extra breathing room between buildings so navmesh lanes stay wide.
         // Pass 2: accept any valid placement if the HQ perimeter is tight.
-        // What would freeze in the cold goes through both on warm ground first.
-        int warmPasses = w.Match.WouldFreeze(w.Side, type) ? 2 : 0;
-        for (int pass = 0; pass < warmPasses + 2; pass++)
+        // Where the cold is, both first as far as haulers go from the HQ, and what would freeze only on warm ground: fuel lasts longer where all stands close together.
+        int closePasses = w.Match.FeelsCold(w.Side) ? 2 : 0;
+        float closeReach = w.Match.Mode.Stores?.DepotReach ?? float.PositiveInfinity;
+        for (int pass = 0; pass < closePasses + 2; pass++)
         {
             bool requireExtraSpacing = pass % 2 == 0;
-            bool requireWarmth = pass < warmPasses;
+            bool isClose = pass < closePasses;
+            bool requireWarmth = isClose && w.Match.WouldFreeze(w.Side, type);
             _tried.Clear();
             foreach (float radius in radii)
             {
@@ -317,7 +319,7 @@ internal sealed partial class BotPlacementPlanner
                         continue;
                     }
 
-                    if (requireWarmth && !IsWarmAt(w, validation.Position))
+                    if ((isClose && BotWorld.HorizontalDistance(hqPos, validation.Position) > closeReach) || (requireWarmth && !IsWarmAt(w, validation.Position)))
                     {
                         continue;
                     }

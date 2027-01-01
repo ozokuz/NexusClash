@@ -1,11 +1,27 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>The checks of what the definitions say about the cold of a world, its fires, and the ground its buildings need.</summary>
+/// <summary>What freezes in the cold of a world, and the checks of what the definitions say about it, its fires, and the ground its buildings need.</summary>
 public sealed partial class MatchDefinitions
 {
+    /// <summary>What the fires of these buildings burn.</summary>
+    private HashSet<DefinitionId>? _fuels;
+
+    /// <summary>True for a Station that gathers what fires burn: it has warmth of its own, so a Side without any fuel can always get some.</summary>
+    public bool DigsFuel(BuildingRecord building)
+    {
+        ArgumentNullException.ThrowIfNull(building);
+        _fuels ??= [.. Buildings.Select(each => each.Hearth?.Good).OfType<DefinitionId>()];
+        return building.StationGood is DefinitionId good && _fuels.Contains(good);
+    }
+
+    /// <summary>True for a kind of building that freezes shut in the cold, where people mind it: one where somebody works, without a fire and without fuel at hand.</summary>
+    public bool FreezesInTheCold(DefinitionId building) => GetBuilding(building) is { Hearth: null } record && !DigsFuel(record)
+        && (record.StationGood != null || record.IsAutomaticFactory || record.IsProductionBuilding || record.Crew != null);
+
     private void ValidateWarmth(EnvironmentRecord environment)
     {
         foreach (EnvironmentModeRecord mode in environment.Modes)
