@@ -43,7 +43,9 @@ public sealed partial class StandstillSign : Button
         if (_shownWeight != why.Weight)
         {
             _shownWeight = why.Weight;
-            ThemeTypeVariation = why.Weight == StandstillWeight.Stuck ? UiStyles.HudAlarmButton : UiStyles.HudSmallButton;
+            bool isStuck = why.Weight == StandstillWeight.Stuck;
+            ThemeTypeVariation = isStuck ? UiStyles.HudAlarmButton : UiStyles.HudSmallButton;
+            _mark.ThemeTypeVariation = (isStuck ? UiTextStyle.SmallBold : UiTextStyle.SmallBoldOnButton).Variation;
         }
 
         if (_shown == why.Steps[0])

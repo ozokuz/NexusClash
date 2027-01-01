@@ -8,12 +8,10 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Kit;
 
-/// <summary>Every look can dress the whole UI: it has each colour, icon and surface that the shared theme names.</summary>
+/// <summary>Every look can dress the whole UI: it has each colour, icon and surface that the shared theme names, and each that another look has.</summary>
 [TestSuite]
 public sealed class UiLookTests
 {
-    private const string LookFolder = "res://Game/Ui/Kit/Looks";
-
     [TestCase]
     [RequireGodotRuntime]
     public void EveryLookHasAllThatTheThemeNames()
@@ -24,14 +22,17 @@ public sealed class UiLookTests
         UiFrame[] frames = [.. theme.GetStyleboxTypeList().SelectMany(type => theme.GetStyleboxList(type).Select(name => theme.GetStylebox(name, type))).OfType<UiFrame>()];
         AssertThat(frames.Length).IsGreater(0);
 
+        UiLook[] looks = [.. UiLook.Names.Select(UiLook.Named)];
+        string[] allColours = [.. colours.Union(looks.SelectMany(look => look.ColourNames))];
+        string[] allIcons = [.. icons.Union(looks.SelectMany(look => look.IconNames))];
+        string[] allSurfaces = [.. frames.Select(frame => frame.Surface).Union(looks.SelectMany(look => look.Surfaces))];
         List<string> missing = [];
-        foreach (string file in ResourceLoader.ListDirectory(LookFolder).Where(file => file.EndsWith(".tres", System.StringComparison.Ordinal)))
+        foreach (UiLook look in looks)
         {
-            UiLook look = GD.Load<UiLook>($"{LookFolder}/{file}");
-            var surfaces = look.Surfaces.ToHashSet();
-            missing.AddRange(colours.Where(colour => !look.Colours.ContainsKey(colour)).Select(colour => $"{file}: colour {colour}"));
-            missing.AddRange(icons.Where(icon => !look.Icons.ContainsKey(icon)).Select(icon => $"{file}: icon {icon}"));
-            missing.AddRange(frames.Select(frame => frame.Surface).Distinct().Where(surface => !surfaces.Contains(surface)).Select(surface => $"{file}: surface {surface}"));
+            string file = look.ResourcePath.GetFile();
+            missing.AddRange(allColours.Except(look.ColourNames).Select(colour => $"{file}: colour {colour}"));
+            missing.AddRange(allIcons.Except(look.IconNames).Select(icon => $"{file}: icon {icon}"));
+            missing.AddRange(allSurfaces.Except(look.Surfaces).Select(surface => $"{file}: surface {surface}"));
         }
 
         AssertThat(missing).IsEmpty();

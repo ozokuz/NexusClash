@@ -57,7 +57,8 @@ public sealed partial class GameSettings : Node
     {
         ProcessMode = ProcessModeEnum.Always;
         // The first autoload, so that everything else finds the UI in its look.
-        UiTheme.Show(UiLook.Shown);
+        EnsureLoaded();
+        ApplyLook();
     }
 
     /// <summary>Resolves the app-lifetime GameSettings autoload from the active SceneTree.</summary>

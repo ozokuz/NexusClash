@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/ability_button.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/ability_choice_button.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="SelectionPanel" instance=ExtResource("1")]
 visible = false
@@ -72,6 +73,9 @@ custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
+
+[node name="TitleBand" parent="Margin/Content/Header" instance=ExtResource("title_band")]
+_below = 2.0
 
 [node name="Title" type="Label" parent="Margin/Content/Header"]
 layout_mode = 2

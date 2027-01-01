@@ -118,7 +118,7 @@ public sealed partial class MarketRow : Button
 
         _graph?.ShowPrices(good.Shown.History, good.Shown.Price, good.Economy.PriceSamples);
         _shelf?.ShowShelf(good.Shown.Shelf, good.Good.NormalShelf);
-        ShowStocks(good);
+        ShowStocks(good, isSelected);
         if (_line != null)
         {
             UiKit.SetText(_line, good.Sides.Any(side => good.LinesOf(side) != null) ? "•" : string.Empty);
@@ -157,7 +157,7 @@ public sealed partial class MarketRow : Button
         }
     }
 
-    private void ShowStocks(MarketGood good)
+    private void ShowStocks(MarketGood good, bool isSelected)
     {
         while (_stockLabels.Count < good.Sides.Count)
         {
@@ -173,7 +173,7 @@ public sealed partial class MarketRow : Button
             {
                 SideView side = good.Sides[i];
                 UiKit.SetText(_stockLabels[i], good.StockOf(side).ToString());
-                _stockLabels[i].SelfModulate = good.IsOwn ? Colors.White : SidePaletteResource.Default.Of(side.Side).Colour;
+                _stockLabels[i].SelfModulate = good.IsOwn ? Colors.White : isSelected ? UiTheme.OnRowOf(SidePaletteResource.Default.Of(side.Side).Colour) : SidePaletteResource.Default.Of(side.Side).Colour;
             }
         }
     }

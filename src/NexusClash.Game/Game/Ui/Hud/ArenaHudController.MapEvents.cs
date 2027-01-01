@@ -56,7 +56,7 @@ public sealed partial class ArenaHudController
     /// <summary>How tall a card in a panel below the top strip can be without reaching over the bars at the bottom.</summary>
     private float CardRoom()
     {
-        float bottom = new Control[] { Ticker.Panel, _buildBar.Panel }.Where(bar => bar.IsVisibleInTree()).Select(bar => bar.GetGlobalRect().Position.Y).Append(_hudRoot.Size.Y).Min();
+        float bottom = Mathf.Min(Ticker.Panel.IsVisibleInTree() ? Ticker.Panel.GetGlobalRect().Position.Y : _hudRoot.Size.Y, _buildBar.Panel.IsVisibleInTree() ? _buildBar.Top : _hudRoot.Size.Y);
         return bottom - PanelGap - HqAlertTop - _panels[HudPanelTable.Events].FrameHeight;
     }
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="FieldGuide" type="CanvasLayer" node_paths=PackedStringArray("_screen", "_card", "_title", "_body", "_pageCount", "_screenshot", "_previous", "_next", "_closeButton")]
 process_mode = 3
@@ -66,6 +67,8 @@ theme_type_variation = &"Heading2AccentLabel"
 text = "Field Guide"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="TitleBand" parent="FieldGuideScreen/Center/Card/Margin/Content/Heading" instance=ExtResource("title_band")]
 
 [node name="PageContent" type="HBoxContainer" parent="FieldGuideScreen/Center/Card/Margin/Content"]
 layout_mode = 2

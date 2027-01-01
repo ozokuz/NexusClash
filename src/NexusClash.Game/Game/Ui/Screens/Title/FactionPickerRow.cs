@@ -87,6 +87,12 @@ public sealed partial class FactionPickerRow : PanelContainer
         RefreshStyle();
     }
 
-    private void RefreshStyle() =>
+    private void RefreshStyle()
+    {
         ThemeTypeVariation = IsMarked ? UiStyles.ListRowMarked : _hovered ? UiStyles.ListRowHover : UiStyles.ListRow;
+        _name.ThemeTypeVariation = IsMarked ? UiStyles.ListRowNameLabel : UiTextStyle.SettingsValue.Variation;
+        _people.ThemeTypeVariation = _heroes.ThemeTypeVariation = IsMarked ? UiStyles.ListRowNoteLabel : UiTextStyle.SmallMuted.Variation;
+        _current.ThemeTypeVariation = IsMarked ? UiStyles.ListRowCurrentLabel : UiTextStyle.SmallBoldAmber.Variation;
+        _rule.ThemeTypeVariation = IsMarked ? UiStyles.ListRowTextLabel : UiTextStyle.Body.Variation;
+    }
 }

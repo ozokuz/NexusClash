@@ -37,6 +37,8 @@ public readonly struct UiTextStyle
     public static readonly UiTextStyle SmallBold = new("SmallBoldLabel");
     /// <summary>On a plate in the accent colour.</summary>
     public static readonly UiTextStyle SmallBoldOnAccent = new("SmallBoldOnAccentLabel");
+    /// <summary>On a plain button.</summary>
+    public static readonly UiTextStyle SmallBoldOnButton = new("SmallBoldOnButtonLabel");
     /// <summary>On a selected row of a table.</summary>
     public static readonly UiTextStyle SmallBoldOnRow = new("SmallBoldOnRowLabel");
     public static readonly UiTextStyle SmallBoldAmber = new("SmallBoldAmberLabel");

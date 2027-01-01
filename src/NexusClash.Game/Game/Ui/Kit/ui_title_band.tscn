@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiTitleBand.cs" id="1"]
+
+[node name="TitleBand" type="Node2D"]
+show_behind_parent = true
+script = ExtResource("1")

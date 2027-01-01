@@ -1,6 +1,6 @@
 # The look of the UI
 
-Status: agreed with the user on 2026-12-29. The whole UI has Brass (#314, #315); Slate and Glass follow in #316 and #317.
+Status: agreed with the user on 2026-12-29. The whole UI has Brass (#314, #315) and Slate (#316); Glass follows in #317.
 
 The UI comes in three looks that the player picks from in Settings: **Glass**, **Slate** and **Brass**. New players start with **Brass**. All three share the same layout, sizes, lettering and icons, so only colours, frames and textures change.
 
@@ -64,8 +64,13 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 **Slate** is dark rock with brushed steel.
 - Title bars are brushed steel, `#4a4e57`. The top bar and HUD buttons are the same metal in `#262a33`. Keep the light at their top edge weak.
 - The build bar has a strip of the same steel, 12 high, along its top.
-- The selected tab is filled with the accent. Other tabs are plain muted text.
+- The selected tab is filled with the accent.
 - Buttons have a light top edge and a dark bottom edge. Slider handles are small steel blocks.
+- What the user decided about the form of controls in Brass holds here too, in Slate's materials, and replaces what the mockups show: tabs that aren't selected sit on closed dark plates, a dropdown is a bone button with its arrow in a part of its own, a switch lies in a hole with a steel edge, and HUD buttons have the dark outline and steel bottom edge of the panels.
+- Buttons with icons of Goods and Units on them, such as those that queue a Unit, are dark steel instead of bone: the colours of those icons, and the red of a cost the Side can't pay, can't be read on bone.
+- A pinned panel has its pin in a light red, `#ff9583`, as the accent can't be seen on steel.
+- Demolish and warnings have a darker red than the accent, the same as in Brass.
+- On the selected row of a table, numbers in Side colours are in the colour of the text.
 
 **Brass** is calmer rock in a brass rim.
 - The rim runs round every panel and the top bar, and shifts between lighter and darker brass. HUD buttons have the same rim. One that is switched on is filled with brass, across which a soft light falls slantwise.
@@ -90,5 +95,5 @@ Both are made for this project and can be tiled or redrawn at a higher size.
 - Some UI code sets colours itself, for example in `ShelfBar`, `RivalRow`, `ShareBox`, `TechnologyCard`, `GladeBar`, `UiDot` and the Minimap. Those that aren't Side colours need to follow the look.
 - The blur in Glass needs a shader that reads the screen. Measure what it costs on the crowded economy screen.
 - The mockups don't show hover, pressed, disabled or keyboard focus. In the kit a surface is lighter under the mouse, darker with its light and dark edges swapped while pressed, and faded into the panel when disabled. A look sets how much, or gives a surface a paint of its own for a state. Keyboard focus is a near-white outline of 2 with a dark line inside it, so it never looks like "selected", which is the accent.
-- `theme.tres` holds what the looks share. A look is one `UiLook` in `src/NexusClash.Game/Game/Ui/Kit/Looks/`: its named colours, its textures and how it draws each surface. `uv run tools/capture_parity.py --shots=ui_states --size=1920x1080 --ui-scale=1.5` shows every control in each state.
+- `theme.tres` holds what the looks share. A look is one `UiLook` in `src/NexusClash.Game/Game/Ui/Kit/Looks/`: its named colours, its textures and how it draws each surface. What looks have in common is in `Looks/Shared/shared.tres`, which each names as its `Base`; a look can also draw one surface as another (`Alike`) or not at all (`Bare`). `UiLook.Names` lists the looks Settings offers, each with a small sample drawn from its own Resource. A test fails when one look lacks a colour, icon or surface that another has. Add `--look=slate` to see another look than Brass: `uv run tools/capture_parity.py --shots=ui_states --size=1920x1080 --ui-scale=1.5` shows every control in each state.
 - Check every new screen in all three looks.

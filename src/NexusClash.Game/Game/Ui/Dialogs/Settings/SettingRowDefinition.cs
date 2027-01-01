@@ -68,6 +68,9 @@ public sealed record ChoiceRow(string Label, GameSetting? Setting, Func<IReadOnl
     }
 }
 
+/// <summary>How the whole UI looks. <see cref="LookRow"/> draws it.</summary>
+public sealed record LookRowDefinition(string Label, ChoiceSetting<string> Look) : SettingRowDefinition(Label, Look);
+
 /// <summary>A button that does something once.</summary>
 public sealed record ActionRow(string Label, string Button, Action Press) : SettingRowDefinition(Label, null);
 

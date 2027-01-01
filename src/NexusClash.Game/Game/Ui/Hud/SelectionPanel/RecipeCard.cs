@@ -49,7 +49,7 @@ public sealed partial class RecipeCard : MarginContainer
         UiKit.SetText(_note, note);
         UiKit.SetActive(_note, note.Length > 0);
         _button.Interactable = isActive || lockedBecause == null;
-        _button.ThemeTypeVariation = isActive ? UiStyles.BuildCardActiveButton : UiStyles.HudSmallButton;
+        _button.ThemeTypeVariation = isActive ? UiStyles.BuildCardActiveButton : UiStyles.UnitButton;
     }
 
     /// <summary>Connected to the button in recipe_card.tscn.</summary>

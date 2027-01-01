@@ -35,6 +35,9 @@ public static class UiTheme
     /// <summary>Text and marks on a selected row of a table.</summary>
     public static Color OnRow => Palette("on_row");
 
+    /// <summary>The colour of a Side on a selected row of a table, or what the look has instead where that can't be read.</summary>
+    public static Color OnRowOf(Color side) => side.Blend(Palette("on_row_instead"));
+
     /// <summary>Gives the whole UI the colours, icons and surfaces of <paramref name="look"/>.</summary>
     public static void Show(UiLook look)
     {
@@ -43,9 +46,9 @@ public static class UiTheme
         Theme theme = Resource;
         // Every item would tell every Control; once at the end is enough.
         theme.SetBlockSignals(true);
-        foreach ((string name, Color colour) in look.Colours)
+        foreach (string name in look.ColourNames)
         {
-            theme.SetColor(name, PaletteType, colour);
+            theme.SetColor(name, PaletteType, look.Colour(name));
         }
 
         foreach ((string item, string role) in theme.GetMeta(ColourTable).AsGodotDictionary<string, string>())
@@ -57,7 +60,7 @@ public static class UiTheme
         foreach ((string item, string icon) in theme.GetMeta(IconTable).AsGodotDictionary<string, string>())
         {
             string[] place = item.Split('/');
-            theme.SetIcon(place[1], place[0], look.Icons[icon]);
+            theme.SetIcon(place[1], place[0], look.Icon(icon));
         }
 
         theme.SetBlockSignals(false);

@@ -72,6 +72,8 @@ public sealed partial class BuildBarView : Node
     public event Action<int>? PagePicked;
 
     public UiPanel Panel => _panel;
+    /// <summary>Where it begins, with the strip that a look may lay along its top.</summary>
+    public float Top => _panel.GetGlobalRect().Position.Y - UiLook.Shown.PaintOf("build_bar").StripHeight;
 
     /// <summary>The cards of every page, by page.</summary>
     public IReadOnlyList<BuildCard> Cards => _cards;

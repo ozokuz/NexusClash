@@ -90,6 +90,13 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice.tres" id="notice"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/notice_loud.tres" id="notice_loud"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/panel.tres" id="panel"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/build_bar.tres" id="build_bar"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/bar_plate.tres" id="bar_plate"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/UnitButton/normal.tres" id="unit_button_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/UnitButton/hover.tres" id="unit_button_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/UnitButton/pressed.tres" id="unit_button_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/UnitButton/disabled.tres" id="unit_button_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/row_marked.tres" id="row_marked"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/panel_header.tres" id="panel_header"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/popup.tres" id="popup"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/Row/hover.tres" id="row_hover"]
@@ -226,7 +233,7 @@ BuildBarCardOn/styles/pressed = ExtResource("build_card_on_pressed")
 BuildBarKey/base_type = &"PanelContainer"
 BuildBarKey/styles/panel = ExtResource("key_plate")
 BuildBarPanel/base_type = &"PanelContainer"
-BuildBarPanel/styles/panel = ExtResource("panel")
+BuildBarPanel/styles/panel = ExtResource("build_bar")
 BuildCardActiveButton/base_type = &"Button"
 BuildCardActiveButton/styles/disabled = ExtResource("card_on_disabled")
 BuildCardActiveButton/styles/focus = ExtResource("focus")
@@ -386,6 +393,10 @@ ListRowHover/base_type = &"PanelContainer"
 ListRowHover/styles/panel = ExtResource("list_row_hover")
 ListRowMarked/base_type = &"PanelContainer"
 ListRowMarked/styles/panel = ExtResource("list_row_on")
+ListRowNameLabel/base_type = &"SettingsValueLabel"
+ListRowNoteLabel/base_type = &"SmallMutedLabel"
+ListRowCurrentLabel/base_type = &"SmallBoldLabel"
+ListRowTextLabel/base_type = &"BodyLabel"
 LoadingPicture/font_sizes/font_size = 28
 MapRim/base_type = &"Panel"
 MapRim/styles/panel = ExtResource("map_rim")
@@ -481,7 +492,7 @@ PanelOpenButton/styles/hover = ExtResource("hud_button_on_hover")
 PanelOpenButton/styles/normal = ExtResource("hud_button_on_normal")
 PanelOpenButton/styles/pressed = ExtResource("hud_button_on_pressed")
 PillPanel/base_type = &"PanelContainer"
-PillPanel/styles/panel = ExtResource("panel")
+PillPanel/styles/panel = ExtResource("bar_plate")
 PopupMenu/styles/hover = ExtResource("dropdown_item")
 PopupMenu/styles/panel = ExtResource("dropdown_list")
 PrimaryButton/base_type = &"Button"
@@ -553,6 +564,8 @@ SettingsDropdownPopup/base_type = &"PopupMenu"
 SettingsDropdownPopup/fonts/font = ExtResource("text")
 SettingsDropdownPopup/styles/hover = ExtResource("dropdown_item")
 SettingsDropdownPopup/styles/panel = ExtResource("dropdown_list")
+SettingsRowMarked/base_type = &"PanelContainer"
+SettingsRowMarked/styles/panel = ExtResource("row_marked")
 SettingsRowLabel/base_type = &"Label"
 SettingsRowLabel/font_sizes/font_size = 15
 SettingsValueLabel/base_type = &"Label"
@@ -573,6 +586,7 @@ SmallBoldOnAccentLabel/base_type = &"SmallBoldLabel"
 SmallBoldLabel/base_type = &"Label"
 SmallBoldLabel/font_sizes/font_size = 14
 SmallBoldLabel/fonts/font = ExtResource("bold")
+SmallBoldOnButtonLabel/base_type = &"SmallBoldLabel"
 SmallBoldOnRowLabel/base_type = &"SmallBoldLabel"
 SmallDimLabel/base_type = &"SmallMutedLabel"
 SmallMutedLabel/base_type = &"Label"
@@ -628,6 +642,11 @@ ToggleOnButton/styles/focus = ExtResource("focus")
 ToggleOnButton/styles/hover = ExtResource("switch_on_hover")
 ToggleOnButton/styles/normal = ExtResource("switch_on_normal")
 ToggleOnButton/styles/pressed = ExtResource("switch_on_pressed")
+UnitButton/base_type = &"HudButton"
+UnitButton/styles/disabled = ExtResource("unit_button_disabled")
+UnitButton/styles/hover = ExtResource("unit_button_hover")
+UnitButton/styles/normal = ExtResource("unit_button_normal")
+UnitButton/styles/pressed = ExtResource("unit_button_pressed")
 TooltipPanel/base_type = &"PanelContainer"
 TooltipPanel/styles/panel = ExtResource("popup")
 TooltipTitleLabel/base_type = &"Label"
@@ -668,6 +687,10 @@ metadata/colours = {
 "Minimap/visible_obstacle": "map_visible_obstacle",
 "Minimap/visible_road": "map_visible_road",
 "Minimap/worse_storm": "map_worse_storm@0.3",
+"ListRowNameLabel/font_color": "on_list_row",
+"ListRowNoteLabel/font_color": "on_list_row_muted",
+"ListRowTextLabel/font_color": "on_list_row",
+"ListRowCurrentLabel/font_color": "on_list_row_note",
 "LoadingPicture/font_color": "text",
 "LoadingPicture/ground": "loading_ground",
 "AbilityBonusLabel/font_color": "text",
@@ -712,16 +735,20 @@ metadata/colours = {
 "FactoryRing/track": "text@0.08",
 "FactoryRing/track_waiting": "attention@0.3",
 "GroupTileButton/font_color": "text",
-"Heading2AccentLabel/font_color": "text",
+"Heading2AccentLabel/font_color": "title",
 "Heading2AmberLabel/font_color": "attention",
-"HeadingAccentLabel/font_color": "text",
-"HudDropdown/font_color": "text",
+"HeadingAccentLabel/font_color": "title",
+"HudDropdown/font_color": "on_button",
 "HudDropdown/font_disabled_color": "text_dim",
-"HudDropdown/font_focus_color": "text",
-"HudDropdown/font_hover_color": "text",
-"HudDropdown/font_hover_pressed_color": "text",
-"HudDropdown/font_pressed_color": "text",
-"HudAlarmButton/font_color": "on_button",
+"HudDropdown/font_focus_color": "on_button",
+"HudDropdown/font_hover_color": "on_button",
+"HudDropdown/font_hover_pressed_color": "on_button",
+"HudDropdown/font_pressed_color": "on_button",
+"Heading2Label/font_color": "title",
+"HudAlarmButton/font_color": "text",
+"NoticeButton/font_color": "text",
+"PanelHeaderLabel/font_color": "title",
+"TitleLabel/font_color": "title",
 "HudSmallAmberButton/font_color": "on_accent",
 "HudSmallPausedButton/font_color": "on_accent",
 "KeyedTextPage/default_color": "text_muted",
@@ -733,19 +760,19 @@ metadata/colours = {
 "MarketRowSelectedButton/font_color": "on_row",
 "PageBodyLabel/font_color": "text_muted",
 "PanelButton/font_color": "text",
-"PanelDropdown/font_color": "text",
+"PanelDropdown/font_color": "on_button",
 "PanelDropdown/font_disabled_color": "text_dim",
-"PanelDropdown/font_focus_color": "text",
-"PanelDropdown/font_hover_color": "text",
-"PanelDropdown/font_hover_pressed_color": "text",
-"PanelDropdown/font_pressed_color": "text",
-"PanelHeaderButton/font_color": "text_muted",
-"PanelHeaderButtonOn/font_color": "accent",
+"PanelDropdown/font_focus_color": "on_button",
+"PanelDropdown/font_hover_color": "on_button",
+"PanelDropdown/font_hover_pressed_color": "on_button",
+"PanelDropdown/font_pressed_color": "on_button",
+"PanelHeaderButton/font_color": "on_header",
+"PanelHeaderButtonOn/font_color": "pinned",
 "PanelHintButton/font_color": "text",
 "PanelOpenButton/font_color": "on_accent",
 "PopupMenu/font_color": "text",
 "PopupMenu/font_disabled_color": "text_dim",
-"PopupMenu/font_hover_color": "on_list_row",
+"PopupMenu/font_hover_color": "text",
 "PrimaryButton/font_color": "on_accent",
 "ProgressBar/font_color": "text",
 "QueueSlotButton/font_color": "text",
@@ -756,17 +783,18 @@ metadata/colours = {
 "SectionCaptionLabel/font_color": "text_muted",
 "SegmentButton/font_color": "text",
 "SegmentSelectedButton/font_color": "on_accent",
-"SettingsDropdown/font_color": "text",
+"SettingsDropdown/font_color": "on_button",
 "SettingsDropdown/font_disabled_color": "text_dim",
-"SettingsDropdown/font_focus_color": "text",
-"SettingsDropdown/font_hover_color": "text",
-"SettingsDropdown/font_hover_pressed_color": "text",
-"SettingsDropdown/font_pressed_color": "text",
+"SettingsDropdown/font_focus_color": "on_button",
+"SettingsDropdown/font_hover_color": "on_button",
+"SettingsDropdown/font_hover_pressed_color": "on_button",
+"SettingsDropdown/font_pressed_color": "on_button",
 "SettingsDropdownPopup/font_color": "text",
 "SettingsDropdownPopup/font_disabled_color": "text_dim",
-"SettingsDropdownPopup/font_hover_color": "on_list_row",
+"SettingsDropdownPopup/font_hover_color": "text",
 "SlotRemoveLabel/font_color": "alarm",
 "SmallBoldOnAccentLabel/font_color": "on_accent",
+"SmallBoldOnButtonLabel/font_color": "on_button",
 "SmallBoldAmberLabel/font_color": "attention",
 "SmallBoldBadLabel/font_color": "alarm",
 "SmallBoldGoodLabel/font_color": "good",
@@ -781,6 +809,11 @@ metadata/colours = {
 "TickerLabel/font_color": "text",
 "ToggleButton/font_color": "text",
 "ToggleOnButton/font_color": "on_accent",
+"UnitButton/font_color": "text",
+"UnitButton/font_focus_color": "text",
+"UnitButton/font_hover_color": "text",
+"UnitButton/font_hover_pressed_color": "text",
+"UnitButton/font_pressed_color": "text",
 "TooltipWarningLabel/font_color": "alarm",
 "UiLineEdit/caret_color": "text",
 "UiLineEdit/font_color": "text",

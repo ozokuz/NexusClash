@@ -240,6 +240,14 @@ public sealed partial class SettingsPage : VBoxContainer
             return keys;
         }
 
+        if (entry.Definition is LookRowDefinition look)
+        {
+            LookRow looks = UiKit.InstantiateScene<LookRow>(LookRow.ScenePath);
+            AddChild(looks);
+            looks.Bind(look, _change);
+            return looks;
+        }
+
         SettingRow row = UiKit.InstantiateScene<SettingRow>(SettingRow.ScenePath);
         AddChild(row);
         row.Bind(entry.Definition, _change, entry.Depth);

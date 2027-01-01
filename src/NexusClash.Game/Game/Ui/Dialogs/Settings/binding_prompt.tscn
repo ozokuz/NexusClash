@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Dialogs/Settings/BindingPrompt.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="BindingPrompt" type="Panel" node_paths=PackedStringArray("_heading", "_detail", "_reason", "_takeButton", "_cancelButton")]
 visible = false
@@ -50,6 +51,8 @@ mouse_filter = 2
 theme_type_variation = &"Heading2Label"
 text = "Action"
 autowrap_mode = 3
+
+[node name="TitleBand" parent="Center/Card/Margin/Content/Heading" instance=ExtResource("title_band")]
 
 [node name="Detail" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2

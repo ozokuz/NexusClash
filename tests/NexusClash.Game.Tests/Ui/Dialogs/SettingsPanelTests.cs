@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Settings;
+using NexusClash.Ui.Kit;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Dialogs;
@@ -65,6 +66,30 @@ public sealed class SettingsPanelTests
             _panel.KeepPrompt.Answer(true);
             AssertThat(row.Setting.IsDefault).OverrideFailureMessage($"{row.LabelText} has no way back").IsTrue();
         }
+    }
+
+    [TestCase]
+    public void PickingALookChangesTheUiAtOnceAndKeepsTheScreenOpen()
+    {
+        _panel.TabButton(SettingsTab.Game).InvokeClick();
+        LookRow row = _panel.FindChildren("*", owned: false).OfType<LookRow>().Single();
+        LookSample other = row.Samples.First(sample => sample.LookName != _settings.Look.Default);
+
+        other.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(UiLook.Shown.ResourcePath.GetFile().GetBaseName()).IsEqual(other.LookName);
+        AssertThat(UiTheme.Resource.GetColor("font_color", "Button")).IsEqual(UiLook.Named(other.LookName).Colour("on_button"));
+        AssertThat(_panel.IsOpen).IsTrue();
+        _settings.Reload();
+        AssertThat(_settings.Look.Value).IsEqual(other.LookName);
+
+        // A look that is no longer there.
+        using (var file = FileAccess.Open(SettingsPath, FileAccess.ModeFlags.Write))
+        {
+            file.StoreString("[settings]\n\nlook=\"chrome\"\n");
+        }
+
+        _settings.Reload();
+        AssertThat(_settings.Look.Value).IsEqual(UiLook.Names[0]);
     }
 
     [TestCase]

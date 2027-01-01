@@ -16,6 +16,8 @@ public static class UiStyles
     public const string DangerButton = "DangerButton";
     public const string AccentButton = "AccentButton";
     public const string HudButton = "HudButton";
+    /// <summary>With icons of Goods and Units on it, whose colours need a dark plate.</summary>
+    public const string UnitButton = "UnitButton";
     public const string ButtonCaptionLabel = "ButtonCaptionLabel";
     public const string PanelButton = "PanelButton";
     /// <summary>The button of a panel of the HUD that is open.</summary>
@@ -73,6 +75,12 @@ public static class UiStyles
     public const string ListRow = "ListRow";
     public const string ListRowHover = "ListRowHover";
     public const string ListRowMarked = "ListRowMarked";
+    public const string ListRowNameLabel = "ListRowNameLabel";
+    public const string ListRowNoteLabel = "ListRowNoteLabel";
+    public const string ListRowTextLabel = "ListRowTextLabel";
+    public const string ListRowCurrentLabel = "ListRowCurrentLabel";
+    /// <summary>The row of the Settings screen that the keyboard is on.</summary>
+    public const string SettingsRowMarked = "SettingsRowMarked";
     public const string StockpileEntry = "StockpileEntry";
     public const string StockpileEntryHover = "StockpileEntryHover";
 

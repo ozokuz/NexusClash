@@ -14,6 +14,7 @@ extends Node
 ## --shots=a,b limits either run to the named shots.
 ## --size=1920x1080 captures a parity run at another size.
 ## --ui-scale=1.5 enlarges the UI too, as the game does in a window of 1920x1080.
+## --look=slate dresses the UI in another look than the one of a new player.
 ## --measure=300 also draws each parity shot that many times and prints what a frame costs.
 
 const FIELD_GUIDE_DIR := "res://Game/Ui/Dialogs/FieldGuide"
@@ -38,6 +39,7 @@ func _capture_all() -> void:
 	var shot_set := ""
 	var out_dir := ""
 	var quality := ""
+	var look := ""
 	var only_shots: Array[String] = []
 	for arg in args:
 		if arg.begins_with("--ref-dir="):
@@ -57,6 +59,8 @@ func _capture_all() -> void:
 			_measured_frames = int(arg.substr("--measure=".length()))
 		elif arg.begins_with("--quality="):
 			quality = arg.substr("--quality=".length())
+		elif arg.begins_with("--look="):
+			look = arg.substr("--look=".length())
 		elif arg.begins_with("--shots="):
 			for shot in arg.substr("--shots=".length()).split(",", false):
 				only_shots.append(shot.strip_edges())
@@ -75,7 +79,7 @@ func _capture_all() -> void:
 	var bridge: Node = cs_script.new()
 	add_child(bridge)
 	# Settings of its own for every run: a match that starts saves some, which would go into the player's.
-	bridge.call("PrepareCapture", ProjectSettings.globalize_path("user://capture_settings.cfg"), quality)
+	bridge.call("PrepareCapture", ProjectSettings.globalize_path("user://capture_settings.cfg"), quality, look)
 
 	var stage := Node.new()
 	stage.name = "CaptureStage"

@@ -20,5 +20,5 @@ public abstract partial class SettingsLine : PanelContainer
     public abstract void Refresh();
 
     /// <summary>Marks the row while the keyboard is on it.</summary>
-    protected void ShowMark(bool isMarked) => ThemeTypeVariation = isMarked ? UiStyles.ListRowMarked : UiStyles.ListRow;
+    protected void ShowMark(bool isMarked) => ThemeTypeVariation = isMarked ? UiStyles.SettingsRowMarked : UiStyles.ListRow;
 }

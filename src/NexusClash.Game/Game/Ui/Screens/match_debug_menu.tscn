@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Screens/MatchDebugMenu.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="DebugMenu" type="Control" node_paths=PackedStringArray("_fullMapVisibilityButton", "_spawnList", "_spawnButtons", "_goodChoice", "_newMatch", "_modeChoice", "_environmentChoice", "_status")]
 visible = false
@@ -55,6 +56,8 @@ theme_type_variation = &"Heading2AccentLabel"
 text = "Debug menu"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="TitleBand" parent="Card/Margin/Content/Heading" instance=ExtResource("title_band")]
 
 [node name="ExploreMapButton" parent="Card/Margin/Content" instance=ExtResource("4")]
 layout_mode = 2

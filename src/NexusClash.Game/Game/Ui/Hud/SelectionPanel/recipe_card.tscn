@@ -16,7 +16,7 @@ _note = NodePath("Padding/Lines/Note")
 [node name="Button" parent="." instance=ExtResource("2")]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-theme_type_variation = &"HudSmallButton"
+theme_type_variation = &"UnitButton"
 
 [node name="Padding" type="MarginContainer" parent="."]
 layout_mode = 2

@@ -29,10 +29,13 @@ internal static class UiStatesStaging
     /// <summary>The page of Settings with the keys of every action.</summary>
     public const string KeysShot = "ui_settings_keys";
 
+    /// <summary>The page of Settings with the choice of a look.</summary>
+    public const string LookShot = "ui_settings_look";
+
     /// <summary>The build bar in building mode, with a card of each kind: one to pay for, some too dear, some not to be had yet, one under the mouse and one being placed.</summary>
     public const string BuildBarShot = "hud_build_bar_states";
 
-    public static readonly string[] Shots = [StatesShot, SettingsShot, OpenListShot, KeysShot, BuildBarShot];
+    public static readonly string[] Shots = [StatesShot, SettingsShot, OpenListShot, KeysShot, LookShot, BuildBarShot];
 
     /// <summary>How far down the page of the keys the first of them come.</summary>
     private const int FirstKeys = 420;
@@ -68,11 +71,17 @@ internal static class UiStatesStaging
 
     public static void Settle(NavSceneRoot navRoot, string shotId)
     {
-        if (shotId is SettingsShot or OpenListShot or KeysShot)
+        if (shotId is SettingsShot or OpenListShot or KeysShot or LookShot)
         {
             var settings = SettingsPanel.Ensure(navRoot);
             settings.Open();
-            settings.TabButton(shotId == SettingsShot ? SettingsTab.Audio : shotId == KeysShot ? SettingsTab.Controls : SettingsTab.Video).InvokeClick();
+            settings.TabButton(shotId switch
+            {
+                SettingsShot => SettingsTab.Audio,
+                KeysShot => SettingsTab.Controls,
+                LookShot => SettingsTab.Game,
+                _ => SettingsTab.Video
+            }).InvokeClick();
             if (shotId == OpenListShot)
             {
                 OptionButton choice = settings.RowsOf(SettingsTab.Video)[0].Choice;
@@ -192,7 +201,9 @@ internal static class UiStatesStaging
         }
 
         var row = new PanelContainer { ThemeTypeVariation = variation };
-        UiKit.Label(row, "Label", "Gorrakai", UiTextStyle.SmallBold).VerticalAlignment = VerticalAlignment.Center;
+        Label name = UiKit.Label(row, "Label", "Gorrakai", UiTextStyle.SmallBold);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        name.ThemeTypeVariation = variation == UiStyles.ListRowMarked ? UiStyles.ListRowNameLabel : name.ThemeTypeVariation;
         return row;
     }
 

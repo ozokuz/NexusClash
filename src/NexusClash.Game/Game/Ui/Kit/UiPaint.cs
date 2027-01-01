@@ -14,6 +14,7 @@ public sealed partial class UiPaint : Resource
 {
     private const float LineWidth = 1f;
     private const int FillSteps = 32;
+    private const float MiddleAt = 0.42f;
     private const int RimSteps = 128;
     private const int ShadowCore = 4;
     private const int ShineSteps = 64;
@@ -22,7 +23,7 @@ public sealed partial class UiPaint : Resource
     private const int InnerSteps = 16;
     private const float SideOfInner = 0.55f;
 
-    private static readonly Dictionary<(Color Top, Color Bottom), Texture2D> _fills = [];
+    private static readonly Dictionary<(Color Top, Color Middle, Color Bottom), Texture2D> _fills = [];
     private static readonly Dictionary<int, Texture2D> _shadows = [];
 
     private static Texture2D? _shine;
@@ -37,6 +38,8 @@ public sealed partial class UiPaint : Resource
     [Export] public Color Top { get; set; } = Colors.Transparent;
     /// <summary>Left out, the fill is <see cref="Top"/> all over.</summary>
     [Export] public Color Bottom { get; set; } = Colors.Transparent;
+    /// <summary>The fill a little above half way down, where it stops getting darker as fast; left out, it gets darker evenly.</summary>
+    [Export] public Color Middle { get; set; } = Colors.Transparent;
     /// <summary>Tiled at its own size, over the fill.</summary>
     [Export] public Texture2D? Texture { get; set; }
     [Export] public Color TextureTint { get; set; } = Colors.White;
@@ -55,6 +58,9 @@ public sealed partial class UiPaint : Resource
     /// <summary>A dark line down its left edge, which cuts it off from what is beside it or, with a <see cref="Mark"/>, that off from the rest, and the light line that <see cref="CutLight"/> puts behind that.</summary>
     [Export] public Color Cut { get; set; } = Colors.Transparent;
     [Export] public Color CutLight { get; set; } = Colors.Transparent;
+    /// <summary>A thicker edge along the bottom, inside the outline.</summary>
+    [Export] public Color Foot { get; set; } = Colors.Transparent;
+    [Export] public float FootWidth { get; set; }
     [Export] public Color Bar { get; set; } = Colors.Transparent;
     [Export] public float BarWidth { get; set; }
     /// <summary>The colours of the rim from the top left corner to the bottom right one.</summary>
@@ -64,6 +70,11 @@ public sealed partial class UiPaint : Resource
     [Export] public float OutlineWidth { get; set; }
     /// <summary>A thin line just inside the outline, which keeps it clear on a fill of its own colour.</summary>
     [Export] public Color InnerLine { get; set; } = Colors.Transparent;
+
+    [ExportGroup("Strip")]
+    /// <summary>A strip of another make that lies along its top, outside it, so that it takes no room from what the surface holds.</summary>
+    [Export] public UiPaint? Strip { get; set; }
+    [Export] public float StripHeight { get; set; }
 
     [ExportGroup("Mark")]
     /// <summary>A picture in a part of its own at the right, such as the arrow of a dropdown.</summary>
@@ -79,7 +90,7 @@ public sealed partial class UiPaint : Resource
     [Export] public Color InnerShadow { get; set; } = Colors.Transparent;
     [Export] public float InnerShadowSize { get; set; }
 
-    public bool IsSeen => Top.A > 0.01f || Bottom.A > 0.01f || BarWidth > 0f || RimWidth > 0f || OutlineWidth > 0f || Light.A > 0.01f || Shade.A > 0.01f || SideLine.A > 0.01f || Cut.A > 0.01f;
+    public bool IsSeen => Top.A > 0.01f || Bottom.A > 0.01f || BarWidth > 0f || RimWidth > 0f || OutlineWidth > 0f || FootWidth > 0f || Light.A > 0.01f || Shade.A > 0.01f || SideLine.A > 0.01f || Cut.A > 0.01f;
 
     private Color Low => Bottom == Colors.Transparent ? Top : Bottom;
 
@@ -115,7 +126,8 @@ public sealed partial class UiPaint : Resource
             }
             else
             {
-                RenderingServer.CanvasItemAddTextureRect(item, rect, FillFrom(top, bottom).GetRid());
+                Color middle = Middle == Colors.Transparent ? top.Lerp(bottom, MiddleAt) : look.InState(Middle, state);
+                RenderingServer.CanvasItemAddTextureRect(item, rect, FillFrom(top, middle, bottom).GetRid());
             }
         }
 
@@ -139,6 +151,8 @@ public sealed partial class UiPaint : Resource
         // What is pressed in catches the light at its lower edge.
         bool isPressed = state == UiFrameState.Pressed && InnerShadow.A <= 0f;
         DrawEdges(item, rect.Grow(-outline), look.InState(isPressed ? Shade : Light, state), look.InState(isPressed ? Light : Shade, state), line);
+        float foot = WholePixels(FootWidth, scale);
+        DrawBar(item, new Rect2(rect.Position.X, rect.End.Y - foot, rect.Size.X, foot), look.InState(Foot, state));
         DrawBorder(item, rect, outline, look.InState(Outline, state));
         DrawBorder(item, rect.Grow(-outline), line, InnerLine);
         DrawMark(item, rect, state, look);
@@ -149,6 +163,8 @@ public sealed partial class UiPaint : Resource
             Color tint = state == UiFrameState.Hover ? new Color(hover, hover, hover) : look.InState(Colors.White, state);
             DrawRim(item, rect, WholePixels(RimWidth, scale), tint);
         }
+
+        Strip?.Draw(item, new Rect2(rect.Position - new Vector2(0f, StripHeight), new Vector2(rect.Size.X, StripHeight)), UiFrameState.Normal, look, scale);
     }
 
     /// <summary>A line of <paramref name="width"/> UI pixels, made as wide as the nearest number of whole pixels of the screen, so that it is equally wide everywhere.</summary>
@@ -185,13 +201,13 @@ public sealed partial class UiPaint : Resource
 
     private void DrawInnerShadow(Rid item, Rect2 rect)
     {
-        (Texture2D top, Texture2D left, Texture2D right) = _inner ??= (Fading(isUpright: true, isTurned: false), Fading(isUpright: false, isTurned: false), Fading(isUpright: false, isTurned: true));
+        (Texture2D top, Texture2D left, Texture2D right) = _inner ??= (Side(isUpright: true, isTurned: false), Side(isUpright: false, isTurned: false), Side(isUpright: false, isTurned: true));
         var side = new Vector2(InnerShadowSize * SideOfInner, rect.Size.Y);
         RenderingServer.CanvasItemAddTextureRect(item, new Rect2(rect.Position, new Vector2(rect.Size.X, InnerShadowSize)), top.GetRid(), modulate: InnerShadow);
         RenderingServer.CanvasItemAddTextureRect(item, new Rect2(rect.Position, side), left.GetRid(), modulate: InnerShadow);
         RenderingServer.CanvasItemAddTextureRect(item, new Rect2(rect.End.X - side.X, rect.Position.Y, side.X, side.Y), right.GetRid(), modulate: InnerShadow);
 
-        static Texture2D Fading(bool isUpright, bool isTurned) => Strip(InnerSteps, isUpright, share => new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, isTurned ? share : 1f - share)));
+        static Texture2D Side(bool isUpright, bool isTurned) => Fading(InnerSteps, isUpright, share => new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, isTurned ? share : 1f - share)));
     }
 
     private static void DrawBar(Rid item, Rect2 rect, Color colour)
@@ -227,7 +243,7 @@ public sealed partial class UiPaint : Resource
     /// <summary>The light falls across the rim: along each side it goes on from where the corner before it left off.</summary>
     private void DrawRim(Rid item, Rect2 rect, float width, Color tint)
     {
-        (Texture2D across, Texture2D down) = _rim ??= (Strip(RimSteps, isUpright: false, Rim!.Sample), Strip(RimSteps, isUpright: true, Rim!.Sample));
+        (Texture2D across, Texture2D down) = _rim ??= (Fading(RimSteps, isUpright: false, Rim!.Sample), Fading(RimSteps, isUpright: true, Rim!.Sample));
         float round = Mathf.Max(1f, rect.Size.X + rect.Size.Y);
         foreach (Rect2 side in Sides(rect, width))
         {
@@ -261,17 +277,17 @@ public sealed partial class UiPaint : Resource
         }
     }
 
-    private static Texture2D FillFrom(Color top, Color bottom)
+    private static Texture2D FillFrom(Color top, Color middle, Color bottom)
     {
-        if (!_fills.TryGetValue((top, bottom), out Texture2D? fill))
+        if (!_fills.TryGetValue((top, middle, bottom), out Texture2D? fill))
         {
-            fill = _fills[(top, bottom)] = Strip(FillSteps, isUpright: true, share => top.Lerp(bottom, share));
+            fill = _fills[(top, middle, bottom)] = Fading(FillSteps, isUpright: true, share => share < MiddleAt ? top.Lerp(middle, share / MiddleAt) : middle.Lerp(bottom, (share - MiddleAt) / (1f - MiddleAt)));
         }
 
         return fill;
     }
 
-    private static ImageTexture Strip(int steps, bool isUpright, Func<float, Color> colourAt)
+    private static ImageTexture Fading(int steps, bool isUpright, Func<float, Color> colourAt)
     {
         using var image = Image.CreateEmpty(isUpright ? 1 : steps, isUpright ? steps : 1, false, Image.Format.Rgba8);
         for (int i = 0; i < steps; i++)

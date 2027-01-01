@@ -190,7 +190,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         _pauseButton.Label.ThemeTypeVariation = (paused ? UiTextStyle.ButtonCaptionAmber : UiTextStyle.ButtonCaption).Variation;
         _pauseButton.ThemeTypeVariation = paused ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
         _pauseIcon.Texture = UiIcons.Get(paused ? UiIcon.Play : UiIcon.Pause);
-        _pauseIcon.Modulate = _pauseButton.Label.GetThemeColor("font_color");
+        _pauseIcon.Modulate = _pauseButton.GetThemeColor("font_color");
     }
 
     private void RefreshRing()

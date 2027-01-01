@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_section_header.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_entry_row.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="ControlsOverlay" type="CanvasLayer" node_paths=PackedStringArray("_screenRoot", "_card", "_scroll", "_columns", "_leftColumn", "_rightColumn", "_closeButton")]
 process_mode = 3
@@ -76,6 +77,8 @@ theme_type_variation = &"Heading2Label"
 text = "Controls"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="TitleBand" parent="ControlsScreen/Center/Card/Margin/Content/Heading" instance=ExtResource("title_band")]
 
 [node name="Lead" type="Label" parent="ControlsScreen/Center/Card/Margin/Content"]
 layout_mode = 2

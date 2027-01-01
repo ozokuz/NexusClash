@@ -12,7 +12,10 @@ namespace NexusClash.Ui.Kit;
 [GlobalClass]
 public sealed partial class UiLook : Resource
 {
-    public const string BrassPath = "res://Game/Ui/Kit/Looks/brass.tres";
+    private const string Folder = "res://Game/Ui/Kit/Looks";
+
+    /// <summary>The looks the player can pick from, a new player's first. Each is the file of that name.</summary>
+    public static readonly string[] Names = ["brass", "slate"];
 
     private static UiLook? _shown;
 
@@ -25,6 +28,12 @@ public sealed partial class UiLook : Resource
     [Export] public Godot.Collections.Dictionary<string, Texture2D> Icons { get; set; } = new();
 
     [Export] public UiPaint[] Paints { get; set; } = [];
+
+    /// <summary>What it has in common with the other looks: each colour, icon and surface it has none of its own for comes from here.</summary>
+    [Export] public UiLook? Base { get; set; }
+
+    /// <summary>Surfaces it draws exactly as another, and as which.</summary>
+    [Export] public Godot.Collections.Dictionary<string, string> Alike { get; set; } = new();
 
     /// <summary>The surfaces it draws nothing on.</summary>
     [Export] public string[] Bare { get; set; } = [];
@@ -43,16 +52,26 @@ public sealed partial class UiLook : Resource
     /// <summary>The look the UI has now. <see cref="UiTheme.Show"/> changes it.</summary>
     public static UiLook Shown
     {
-        get => _shown ??= GD.Load<UiLook>(BrassPath);
+        get => _shown ??= Named(Names[0]);
         internal set => _shown = value;
     }
+
+    public static UiLook Named(string name) => GD.Load<UiLook>($"{Folder}/{name}.tres");
 
     /// <summary>Every surface it knows, bare ones too.</summary>
     public IEnumerable<string> Surfaces => PaintsBySurface.Keys;
 
-    private Dictionary<string, UiPaint> PaintsBySurface => _paints ??= Paints.Concat(Bare.Select(surface => new UiPaint { Surface = surface })).ToDictionary(paint => paint.Surface);
+    private Dictionary<string, UiPaint> PaintsBySurface => _paints ??= AllPaints();
 
-    public Color Colour(string name) => Colours.TryGetValue(name, out Color colour) ? colour : throw new KeyNotFoundException($"The look {ResourcePath} has no colour \"{name}\".");
+    /// <summary>The names of all its colours.</summary>
+    public IEnumerable<string> ColourNames => Colours.Keys.Union(Base?.ColourNames ?? []);
+
+    /// <summary>The names of all its icons.</summary>
+    public IEnumerable<string> IconNames => Icons.Keys.Union(Base?.IconNames ?? []);
+
+    public Texture2D Icon(string name) => Icons.TryGetValue(name, out Texture2D? icon) ? icon : Base?.Icon(name) ?? throw new KeyNotFoundException($"The look {ResourcePath} has no icon \"{name}\".");
+
+    public Color Colour(string name) => Colours.TryGetValue(name, out Color colour) ? colour : Base?.Colour(name) ?? throw new KeyNotFoundException($"The look {ResourcePath} has no colour \"{name}\".");
 
     /// <summary>How it draws <paramref name="surface"/>: in <paramref name="state"/> if it has a paint for that alone, and else as always, which <see cref="InState"/> then changes.</summary>
     public UiPaint PaintOf(string surface, UiFrameState state = UiFrameState.Normal)
@@ -60,6 +79,22 @@ public sealed partial class UiLook : Resource
         return (state != UiFrameState.Normal && PaintsBySurface.TryGetValue($"{surface}_{state.ToString().ToLowerInvariant()}", out UiPaint? own)) || PaintsBySurface.TryGetValue(surface, out own)
             ? own
             : throw new KeyNotFoundException($"The look {ResourcePath} has no surface \"{surface}\".");
+    }
+
+    private Dictionary<string, UiPaint> AllPaints()
+    {
+        Dictionary<string, UiPaint> paints = Base == null ? [] : new(Base.PaintsBySurface);
+        foreach (UiPaint paint in Paints.Concat(Bare.Select(surface => new UiPaint { Surface = surface })))
+        {
+            paints[paint.Surface] = paint;
+        }
+
+        foreach ((string surface, string other) in Alike)
+        {
+            paints[surface] = paints[other];
+        }
+
+        return paints;
     }
 
     public Color InState(Color colour, UiFrameState state) => state switch

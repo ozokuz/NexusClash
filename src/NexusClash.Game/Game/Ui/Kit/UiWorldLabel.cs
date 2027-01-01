@@ -8,7 +8,15 @@ public sealed partial class UiWorldLabel : Label3D
     /// <summary>The name of a colour of the theme's Palette.</summary>
     [Export] public string Colour { get; set; } = "text";
 
-    public override void _Ready()
+    public override void _EnterTree()
+    {
+        UiTheme.Resource.Changed += ShowColours;
+        ShowColours();
+    }
+
+    public override void _ExitTree() => UiTheme.Resource.Changed -= ShowColours;
+
+    private void ShowColours()
     {
         Modulate = UiTheme.Palette(Colour);
         OutlineModulate = UiTheme.Palette("outline");

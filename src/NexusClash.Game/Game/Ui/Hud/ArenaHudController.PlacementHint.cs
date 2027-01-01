@@ -23,7 +23,7 @@ public sealed partial class ArenaHudController
         float down = _placementController is { IsPlacing: true } ? PlacePlacementHint(PlacementHintChip.TopOffset) + HintGap - PlacementHintChip.TopOffset : 0f;
         _hqAlertPanel.OffsetTop = HqAlertTop + down;
         _theftNotice.PlaceUnderAlert(down);
-        _newsNotice.PlaceUnderAlerts(down, _notices.GetGlobalRect().Grow(HintGap), _buildBar.Panel.GetGlobalRect().Position.Y - HintGap);
+        _newsNotice.PlaceUnderAlerts(down, _notices.GetGlobalRect().Grow(HintGap), _buildBar.Top - HintGap);
         _buyoutNotice.PlaceUnderAlerts(down);
     }
 

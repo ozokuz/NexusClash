@@ -45,6 +45,7 @@ public static partial class SettingsRows
 
     private static SettingRowDefinition[] Game(GameSettings settings) =>
     [
+        new LookRowDefinition("Look", settings.Look) { Note = "Colours and frames of everything but the Map." },
         new SliderRow("UI scale", settings.UiScale) { WaitsForRelease = true },
         ChoiceRow.Of("Side colours", settings.SideColours, colours => colours == SideColours.Standard ? "Standard" : "Colour-blind") with
         {

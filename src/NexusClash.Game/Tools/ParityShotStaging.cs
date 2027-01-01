@@ -46,7 +46,7 @@ public static partial class ParityShotStaging
 
     public static bool IsParityShot(string shotId) => System.Array.IndexOf(Shots, shotId) >= 0;
 
-    public static void PrepareCapture(string settingsPath, string quality)
+    public static void PrepareCapture(string settingsPath, string quality, string look = "")
     {
         // A fresh settings file means defaults (UI scale 100%, default quality); the only
         // override is windowed mode so the capture stays at the fixed resolution.
@@ -61,6 +61,7 @@ public static partial class ParityShotStaging
         if (settings != null)
         {
             settings.WindowMode.Value = GameWindowMode.Windowed;
+            settings.Look.Value = look;
         }
 
         foreach (string hint in FirstMatchHints.All)

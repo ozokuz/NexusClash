@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Screens/Pause/ConfirmDialog.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="ConfirmScreen" type="Panel" node_paths=PackedStringArray("_card", "_heading", "_detail", "_cancelButton", "_actionButton")]
 visible = false
@@ -51,6 +52,8 @@ theme_type_variation = &"Heading2Label"
 text = "Restart match?"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="TitleBand" parent="Center/Card/Margin/Content/Heading" instance=ExtResource("title_band")]
 
 [node name="Detail" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2

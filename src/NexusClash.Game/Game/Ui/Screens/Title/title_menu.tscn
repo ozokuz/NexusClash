@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/changelog.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_setup.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Replays/replays.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
 [node name="TitleCanvas" type="CanvasLayer" node_paths=PackedStringArray("_createMatchButton", "_joinMatchButton", "_replaysButton", "_settingsButton", "_controlsButton", "_fieldGuideButton", "_changelogButton", "_quitButton", "_card", "_footer", "_notice", "_joinMatch", "_matchSetup", "_changelog", "_replays")]
 process_mode = 3
@@ -67,6 +68,8 @@ theme_type_variation = &"HeadingAccentLabel"
 text = "NexusClash"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="TitleBand" parent="TitleScreenRoot/Center/Card/Margin/Content/Title" instance=ExtResource("title_band")]
 
 [node name="Subtitle" type="Label" parent="TitleScreenRoot/Center/Card/Margin/Content"]
 layout_mode = 2

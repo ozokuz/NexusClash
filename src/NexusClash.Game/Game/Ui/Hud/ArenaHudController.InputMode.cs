@@ -23,6 +23,7 @@ public sealed partial class ArenaHudController
             panel.VisibilityChanged += PlaceInputMode;
         }
 
+        _inputMode.Button.ThemeChanged += PlaceInputMode;
         PlaceInputMode();
     }
 
@@ -60,9 +61,8 @@ public sealed partial class ArenaHudController
     private void PlaceInputMode()
     {
         UiKit.SetActive(_inputMode.Button, _buildBar.Panel.Visible);
-        Rect2 bar = _buildBar.Panel.GetGlobalRect();
-        float below = Ticker.Panel.Visible ? Mathf.Min(bar.Position.Y, Ticker.Panel.GetGlobalRect().Position.Y) : bar.Position.Y;
-        _inputMode.PlaceOn(below, bar.Position.X);
+        float below = Ticker.Panel.Visible ? Mathf.Min(_buildBar.Top, Ticker.Panel.GetGlobalRect().Position.Y) : _buildBar.Top;
+        _inputMode.PlaceOn(below, _buildBar.Panel.GetGlobalRect().Position.X);
         _passingNotice.Lift = (Ticker.Panel.Visible ? Ticker.Panel.Size.Y + PanelGap : 0f)
             + (_inputMode.Button.Visible ? _inputMode.Button.CustomMinimumSize.Y + InputModeView.Gap : 0f);
     }
