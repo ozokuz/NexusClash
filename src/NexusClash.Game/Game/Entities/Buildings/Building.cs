@@ -352,6 +352,7 @@ public sealed partial class Building : SideEntity
 
         ShowGoods(view);
         ShowPower(view.Power);
+        ShowSnow(view.Conditions);
         _turretBehavior?.SyncView();
         if (view.Detail is BuildingDetail detail)
         {

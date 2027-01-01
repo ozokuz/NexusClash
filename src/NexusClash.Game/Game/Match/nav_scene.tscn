@@ -42,6 +42,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Storm/tree_fires.tscn" id="tree_fires"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/lee_overlay.tscn" id="lee"]
 [ext_resource type="Script" path="res://Game/World/FrozenWaterView.cs" id="frozen_water"]
+[ext_resource type="Script" path="res://Game/World/Cover/WarmGroundView.cs" id="warm_ground"]
 [ext_resource type="PackedScene" path="res://Game/World/Clearing/clearing_overlay.tscn" id="clearing"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/air_overlay.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://Game/World/Growth/tree_stumps.tscn" id="stumps"]
@@ -195,6 +196,12 @@ _matchController = NodePath("../MatchController")
 unique_name_in_owner = true
 cast_shadow = 0
 script = ExtResource("frozen_water")
+_matchController = NodePath("../MatchController")
+
+[node name="WarmGround" type="MeshInstance3D" parent="MatchSystems" node_paths=PackedStringArray("_matchController")]
+unique_name_in_owner = true
+cast_shadow = 0
+script = ExtResource("warm_ground")
 _matchController = NodePath("../MatchController")
 
 [node name="LeeOverlay" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placement", "_playerInput") instance=ExtResource("lee")]

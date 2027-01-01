@@ -120,6 +120,8 @@ def snowy_fir(seed, h, width, tiers):
         z = h * (0.24 + t * 0.7)
         skirt(rnd, z, r, tall, 0.12 if i < tiers - 1 else 0.0, NEEDLES)
         skirt(rnd, z + tall * 0.2, r * 0.8, tall * 0.84, 0.1 if i < tiers - 1 else 0.0, ("snowtop", "snowtop", "snowmid"), n=7)
+    # It stands in the snow that it kept off the ground round it.
+    skirt(rnd, 0.16, width * 0.95, 0.4, 0.3, ("snowtop", "snowmid"), n=9)
 
 
 @model(None)
@@ -308,3 +310,6 @@ def frost_hearth():
     cone("frostrock", (0, 0, 2.9), 0.4, 0.33, 1.8, n=8)
     cone("side_color", (0, 0, 2.95), 0.47, 0.47, 0.18, n=8)
     cone("lamp", (0, 0, 3.8), 0.24, 0.24, 0.08, n=8)
+
+
+import frost_places  # noqa: E402, F401  It builds with the parts above.

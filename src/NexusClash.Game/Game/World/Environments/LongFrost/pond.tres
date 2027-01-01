@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/World/Land/ground_patch.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/rim = Color(0.56, 0.68, 0.75, 1)
+shader_parameter/middle = Color(0.36, 0.53, 0.63, 1)
+shader_parameter/deep = Color(0.24, 0.42, 0.53, 1)
+shader_parameter/crack = Color(0.13, 0.27, 0.37, 1)
+shader_parameter/luck = 0.34
+shader_parameter/crack_width = 0.035
+shader_parameter/plate_size = 3.2
+shader_parameter/rough = 0.75
+shader_parameter/shine = 0.25

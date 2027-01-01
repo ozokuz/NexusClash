@@ -71,14 +71,14 @@ internal sealed class MapSpots
         bool IsLevel(int x, int z) => terrain.IsInside(x, z) && !terrain.IsRamp(terrain.Index(x, z));
     }
 
-    /// <summary>True when all it covers is walkable ground at one height.</summary>
+    /// <summary>True when all it covers is walkable ground at one height, and no ice.</summary>
     private bool IsOpen(Vector2 place, float reach)
     {
         float? height = null;
         for (int i = 0; i < 5; i++)
         {
             Vector2 at = place + (i switch { 1 => new Vector2(reach, 0f), 2 => new Vector2(-reach, 0f), 3 => new Vector2(0f, reach), 4 => new Vector2(0f, -reach), _ => Vector2.Zero });
-            if (!_terrain.TryWorldToCell(new System.Numerics.Vector3(at.X, 0f, at.Y), out int x, out int z) || !_terrain.IsWalkable(x, z) || _terrain.IsRamp(_terrain.Index(x, z)))
+            if (!_terrain.TryWorldToCell(new System.Numerics.Vector3(at.X, 0f, at.Y), out int x, out int z) || !_terrain.IsWalkable(x, z) || _terrain.IsRamp(_terrain.Index(x, z)) || _terrain.IsWater(_terrain.Index(x, z)))
             {
                 return false;
             }

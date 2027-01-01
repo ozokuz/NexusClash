@@ -54,7 +54,7 @@ internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape sh
             (Vector3 seemingC, float bowlC) = Seeming(c);
             // Steep faces show the rock.
             float rock = palette.ToneOf(1f - Mathf.SmoothStep(Steepest, Steep, normal.Y), number);
-            Color colour = rock >= 1f ? tops.RockAt(place, number) : tops.ColourAt(place, null, near, number);
+            Color colour = rock >= 1f ? tops.RockAt(place, number) : look.Beyond.Length > 0 ? palette.Pick(look.Beyond, place, number, 1f) : tops.ColourAt(place, null, near, number);
             colour = rock is > 0f and < 1f ? colour.Lerp(tops.RockAt(place, number), rock) : colour;
             facets.Add(a, b, c, Facets.NormalOf(seemingA, seemingB, seemingC), colour.Shaded(1f + ((bowlA + bowlB + bowlC) * 0.34f)), shape.HazeAt(distance), BeyondMap.FadeAt(distance));
         }

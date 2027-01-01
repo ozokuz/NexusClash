@@ -32,6 +32,9 @@ public sealed partial class WarmthDefinition : Resource
     /// <summary>How much more fuel lies in the HQ of such a Side at the start.</summary>
     [Export] public int OpeningFuel { get; set; }
 
+    /// <summary>What warm ground looks like to a Side that minds the cold; null draws nothing (<see cref="Cover.WarmGroundView"/>).</summary>
+    [Export] public Material? Ground { get; set; }
+
     public WarmthRecord ToRecord() => new()
     {
         Kind = new DefinitionId(Kind),

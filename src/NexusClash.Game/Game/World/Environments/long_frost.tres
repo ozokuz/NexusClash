@@ -22,14 +22,12 @@
 [ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
 [ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/blowing_snow.tscn" id="wind"]
 [ext_resource type="Script" path="res://Game/World/Environments/FrozenWaterDefinition.cs" id="water"]
 [ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
 [ext_resource type="Script" path="res://Game/World/Wildlife/WalksRoundDefinition.cs" id="walks_round"]
-
-[sub_resource type="StandardMaterial3D" id="water_look"]
-albedo_color = Color(0.5, 0.66, 0.76, 1)
-roughness = 0.25
+[ext_resource type="Material" path="res://Game/World/Environments/LongFrost/pond.tres" id="pond"]
+[ext_resource type="Material" path="res://Game/World/Environments/LongFrost/warm_ground.tres" id="warm_ground"]
 
 [sub_resource type="Resource" id="water"]
 script = ExtResource("water")
@@ -40,7 +38,7 @@ Most = 28
 NearHq = 10
 HqFrom = 12.0
 HqReach = 36.0
-Look = SubResource("water_look")
+Look = ExtResource("pond")
 
 [sub_resource type="Resource" id="lee"]
 script = ExtResource("cover")
@@ -55,15 +53,15 @@ UncoveredText = "Not in the lee of this Gale"
 
 [sub_resource type="Resource" id="omen_look"]
 script = ExtResource("shock_look")
-SunColor = Color(0.98, 0.72, 0.6, 1)
-SunShare = 0.5
+SunColor = Color(0.8, 0.78, 0.92, 1)
+SunShare = 0.6
 AmbientShare = 0.8
 
 [sub_resource type="Resource" id="storm_look"]
 script = ExtResource("shock_look")
-SunColor = Color(0.56, 0.64, 0.86, 1)
-SunShare = 0.3
-AmbientShare = 0.62
+SunColor = Color(0.62, 0.74, 1, 1)
+SunShare = 0.42
+AmbientShare = 0.66
 Weather = ExtResource("wind")
 
 [sub_resource type="Resource" id="cold"]
@@ -116,6 +114,7 @@ OpeningHearth = "hearth"
 HearthFromMetres = 2
 HearthToMetres = 9
 OpeningFuel = 15
+Ground = ExtResource("warm_ground")
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("raw")

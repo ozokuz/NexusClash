@@ -51,6 +51,9 @@ public sealed partial class LandLook : Resource
     [ExportGroup("Beyond the Map")]
     [Export] public Color BorderLine { get; set; } = new(0.8f, 0.93f, 0.88f);
 
+    /// <summary>The colours of the land out there from dark to light; none for those of the <see cref="Ground"/>.</summary>
+    [Export] public Color[] Beyond { get; set; } = [];
+
     /// <summary>How far the land goes on, in metres. The camera sees about 90 at most.</summary>
     [Export] public float Width { get; set; } = 92f;
 
