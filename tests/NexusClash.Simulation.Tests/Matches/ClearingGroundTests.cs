@@ -403,7 +403,7 @@ public sealed class ClearingGroundTests
         Match match = TestColonies.BeginWith(
             definitions => definitions.With(
                 modes: [.. definitions.Modes.Select(mode => mode with { DepositGrowth = _growth })],
-                environments: [.. definitions.Environments.Select(world => world with { Fills = [_grove], Modes = [] })]),
+                environments: [.. definitions.Environments.Select(world => world with { Fills = [_grove], Modes = [], Storm = null })]),
             new DefinitionId(faction));
         match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, [new(TestColonies.Stone, 100), new(TestColonies.Planks, 100)]);
         Vector3 hq = match.GetBuilding(TestColonies.HqOf(match)).Position;

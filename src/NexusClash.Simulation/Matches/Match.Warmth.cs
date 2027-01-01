@@ -35,6 +35,10 @@ public sealed partial class Match
         && Definitions.GetBuilding(building.Definition) is { Hearth: null } record && !DigsFuel(record)
         && (record.StationGood != null || building.AutomaticFactory != null || building.ProductionBuilding != null || CrewOf(building) != null);
 
+    /// <summary>True when a <paramref name="building"/> of <paramref name="side"/> would freeze in the cold once it stands.</summary>
+    internal bool WouldFreeze(SideId side, DefinitionId building) => FeelsCold(side) && Definitions.GetBuilding(building) is { Hearth: null } record && !DigsFuel(record)
+        && (record.StationGood != null || record.IsAutomaticFactory || record.IsProductionBuilding || record.Crew != null);
+
     private bool DigsFuel(BuildingRecord record)
     {
         if (_fuels == null)

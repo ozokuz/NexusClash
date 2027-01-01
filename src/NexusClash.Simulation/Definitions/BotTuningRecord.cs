@@ -191,6 +191,12 @@ public sealed record BotTuningRecord
     /// <summary>How long before a Storm the Bot builds a Shelter before all else, in seconds.</summary>
     public float StormShelterSeconds { get; init; }
 
+    /// <summary>In a world where cold buildings freeze, how many Stations stand before the Bot builds the one for what its fires burn.</summary>
+    public int StationsBeforeFuel { get; init; }
+
+    /// <summary>How much fuel it wants to have for each fire before it builds one more, or lets them burn double in a Storm.</summary>
+    public int FuelPerFire { get; init; }
+
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; init; }
 

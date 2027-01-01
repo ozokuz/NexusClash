@@ -11559,6 +11559,8 @@
     "EatersPerGatherer": 5,
     "StormBellSeconds": 60,
     "StormShelterSeconds": 240,
+    "StationsBeforeFuel": 2,
+    "FuelPerFire": 12,
     "OfferStockFactor": 2,
     "HelpWorkers": 4,
     "WorkersPerHelper": 3,

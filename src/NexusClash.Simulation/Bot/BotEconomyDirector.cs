@@ -49,6 +49,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        if (TryKeepWarm(w))
+        {
+            return;
+        }
+
         if (HasSitesEnough(w))
         {
             return;

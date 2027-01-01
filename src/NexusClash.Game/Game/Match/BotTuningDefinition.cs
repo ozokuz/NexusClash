@@ -208,6 +208,12 @@ public sealed class BotTuningValues
     /// <summary>How long before a Storm the Bot builds a Shelter before all else, in seconds.</summary>
     public float StormShelterSeconds { get; set; }
 
+    /// <summary>In a world where cold buildings freeze, how many Stations stand before the Bot builds the one for what its fires burn.</summary>
+    public int StationsBeforeFuel { get; set; }
+
+    /// <summary>How much fuel it wants to have for each fire before it builds one more, or lets them burn double in a Storm.</summary>
+    public int FuelPerFire { get; set; }
+
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; set; }
 
@@ -340,6 +346,8 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int EatersPerGatherer { get; set; }
     [Export] public float StormBellSeconds { get; set; }
     [Export] public float StormShelterSeconds { get; set; }
+    [Export] public int StationsBeforeFuel { get; set; }
+    [Export] public int FuelPerFire { get; set; }
     [Export] public int OfferStockFactor { get; set; }
     [Export] public int HelpWorkers { get; set; }
     [Export] public int WorkersPerHelper { get; set; }
@@ -458,6 +466,8 @@ public sealed partial class BotTuningDefinition : Resource
             EatersPerGatherer = EatersPerGatherer,
             StormBellSeconds = StormBellSeconds,
             StormShelterSeconds = StormShelterSeconds,
+            StationsBeforeFuel = StationsBeforeFuel,
+            FuelPerFire = FuelPerFire,
             OfferStockFactor = OfferStockFactor,
             HelpWorkers = HelpWorkers,
             WorkersPerHelper = WorkersPerHelper,
@@ -556,6 +566,8 @@ public sealed partial class BotTuningDefinition : Resource
         EatersPerGatherer = EatersPerGatherer,
         StormBellSeconds = StormBellSeconds,
         StormShelterSeconds = StormShelterSeconds,
+        StationsBeforeFuel = StationsBeforeFuel,
+        FuelPerFire = FuelPerFire,
         OfferStockFactor = OfferStockFactor,
         HelpWorkers = HelpWorkers,
         WorkersPerHelper = WorkersPerHelper,

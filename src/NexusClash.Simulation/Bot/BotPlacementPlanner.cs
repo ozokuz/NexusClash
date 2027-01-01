@@ -83,7 +83,9 @@ internal sealed partial class BotPlacementPlanner
         DepositState? fogged = null;
         if (w.GathersInFill(good))
         {
-            return TryPlaceStationAtFill(w, stationType);
+            // Where a fill doesn't take the place of Clusters, one of those in sight comes before a search in the fill.
+            return (!w.Match.Environment.IsReplaced(good) && w.NearestAvailableDeposits(good, StationDepositsTried).Any(near => TryFindStationSpot(w, stationType, good, near, out BuildPlacement beside, out _) && w.PlaceBuilding(stationType, beside).Applied))
+                || TryPlaceStationAtFill(w, stationType);
         }
 
         foreach (DepositState targetDeposit in w.NearestAvailableDeposits(good, StationDepositsTried))
@@ -286,9 +288,12 @@ internal sealed partial class BotPlacementPlanner
 
         // Pass 1: prefer extra breathing room between buildings so navmesh lanes stay wide.
         // Pass 2: accept any valid placement if the HQ perimeter is tight.
-        for (int pass = 0; pass < 2; pass++)
+        // What would freeze in the cold goes through both on warm ground first.
+        int warmPasses = w.Match.WouldFreeze(w.Side, type) ? 2 : 0;
+        for (int pass = 0; pass < warmPasses + 2; pass++)
         {
-            bool requireExtraSpacing = pass == 0;
+            bool requireExtraSpacing = pass % 2 == 0;
+            bool requireWarmth = pass < warmPasses;
             _tried.Clear();
             foreach (float radius in radii)
             {
@@ -308,6 +313,11 @@ internal sealed partial class BotPlacementPlanner
                     }
 
                     if (IsSpotThreatenedByVisibleEnemy(w, validation.Position, tuning.PlacementThreatRadius))
+                    {
+                        continue;
+                    }
+
+                    if (requireWarmth && !IsWarmAt(w, validation.Position))
                     {
                         continue;
                     }
