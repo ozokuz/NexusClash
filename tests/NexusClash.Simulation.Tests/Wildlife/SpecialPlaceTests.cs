@@ -74,14 +74,30 @@ public sealed class SpecialPlaceTests
     [Fact]
     public void OneThatIsFixedCantBeClearedNorBuiltOn()
     {
-        FillRecord spring = TestPlaces.Trunk with { IsFixed = true, IsGathered = false, Rough = null, Light = new(0, 0), Medium = new(0, 0), Dense = new(0, 0) };
-        Match match = TestPlaces.Begin(spring, TestPlaces.Place with { Pieces = 1 });
+        CoverKindRecord warmth = new() { Id = new DefinitionId("test_warmth") };
+        FillRecord spring = TestPlaces.Trunk with
+        {
+            IsFixed = true,
+            IsGathered = false,
+            Rough = null,
+            Light = new(0, 0),
+            Medium = new(0, 0),
+            Dense = new(0, 0),
+            Covers = [new CoverRecord { Kind = warmth.Id, Shape = CoverShape.Around, Share = 100, Reach = 8f }],
+        };
+        Match match = TestColonies.BeginWith(whole =>
+        {
+            MatchDefinitions springs = TestPlaces.With(whole, spring, TestPlaces.Place with { Pieces = 1 });
+            return springs.With(environments: [.. springs.Environments.Select(world => world with { Covers = [.. world.Covers, warmth] })]);
+        });
         SpecialPlaceState place = match.StagePlace(TestPlaces.Place.Id, _spot);
         EntityId worker = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _spot + new Vector3(-4f, 0f, 0f));
 
         Assert.Equal(OrderRejection.NothingToClear, TestOrders.For(match, MatchOrderKind.Clear, [worker], place.Pieces[0]).Rejection);
         Assert.False(TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, _spot).Succeeded);
         Assert.True(TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, _spot + new Vector3(0f, 0f, 9f)).Succeeded);
+        Assert.True(match.IsCovered(warmth.Id, _spot + new Vector3(6f, 0f, 0f), SideId.Cyan));
+        Assert.False(match.IsCovered(warmth.Id, _spot + new Vector3(12f, 0f, 0f), SideId.Cyan));
     }
 
     /// <summary>Whether it was touched or torn goes into a Keyframe, and its chance comes from the Event seed.</summary>
