@@ -102,7 +102,8 @@ public sealed class GroundDistanceField
 
             if (!isSeeded && terrain.TryWorldToCell(source.Center, out int x, out int z))
             {
-                field.Seed(terrain.Index(x, z), open);
+                // All starts cost the same, as the open list needs.
+                field.Seed(terrain.Index(x, z), open, isFree: true);
             }
         }
 
@@ -345,7 +346,8 @@ public sealed class GroundDistanceField
     /// Seeds the corners of <paramref name="sourceCell"/>, or of the nearest cell by ground with a
     /// clear corner when the source has none.
     /// </summary>
-    private void Seed(int sourceCell, CostBuckets open)
+    /// <param name="isFree">The way from the source to there costs nothing.</param>
+    private void Seed(int sourceCell, CostBuckets open, bool isFree = false)
     {
         if (!_terrain.IsWalkable(sourceCell))
         {
@@ -353,7 +355,7 @@ public sealed class GroundDistanceField
         }
 
         // Nearly always there is room right there.
-        if (SeedCorners(sourceCell, CornerToCentreCost, open))
+        if (SeedCorners(sourceCell, isFree ? 0 : CornerToCentreCost, open))
         {
             return;
         }
@@ -370,7 +372,7 @@ public sealed class GroundDistanceField
                 continue;
             }
 
-            if (SeedCorners(cell, current + CornerToCentreCost, open))
+            if (SeedCorners(cell, isFree ? 0 : current + CornerToCentreCost, open))
             {
                 return;
             }
