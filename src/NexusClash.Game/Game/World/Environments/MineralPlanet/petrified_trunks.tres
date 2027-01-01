@@ -5,9 +5,9 @@
 [ext_resource type="Script" path="res://Game/World/Environments/RoughYieldDefinition.cs" id="rough"]
 [ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_tree.tres" id="shade"]
 [ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
-[ext_resource type="PackedScene" path="res://Game/World/Places/PetrifiedGrove/grove_standing.glb" id="standing"]
-[ext_resource type="PackedScene" path="res://Game/World/Places/PetrifiedGrove/grove_broken.glb" id="broken"]
-[ext_resource type="PackedScene" path="res://Game/World/Places/PetrifiedGrove/grove_fallen.glb" id="fallen"]
+[ext_resource type="PackedScene" path="res://Game/World/Places/PetrifiedGrove/grove_standing.tscn" id="standing"]
+[ext_resource type="PackedScene" path="res://Game/World/Places/PetrifiedGrove/grove_broken.tscn" id="broken"]
+[ext_resource type="PackedScene" path="res://Game/World/Places/PetrifiedGrove/grove_fallen.tscn" id="fallen"]
 
 [sub_resource type="Resource" id="standing_model"]
 script = ExtResource("model")
