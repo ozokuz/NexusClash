@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -17,7 +18,17 @@ internal sealed partial class BotEconomyDirector
     /// <summary>How long it leaves the roads between its buildings alone once it found none to lay: each look is a search for a way per building.</summary>
     private const int NetworkRestSeconds = 30;
 
+    /// <summary>How long one walks to where a road is to go before the Bot asks again who can.</summary>
+    private const int RoadWalkSeconds = 40;
+
+    /// <summary>How many clear the ground for planned roads at once.</summary>
+    private const int RoadHands = 3;
+
     private long _nextNetworkLook;
+
+    /// <summary>The Worker that walks along a planned way, so that the rest of its road can be laid, and until when.</summary>
+    private EntityId _roadWalker;
+    private long _roadWalkEnds;
 
     /// <summary>
     /// Lays the next road that is missing: to the first Construction site, or else to the first building, that no road joins to the HQ, and then between what only the HQ would join.
@@ -32,7 +43,7 @@ internal sealed partial class BotEconomyDirector
         LayPlannedRoads(w, roads);
         foreach (BuildingState building in w.Buildings.OrderByDescending(each => each.IsUnderConstruction))
         {
-            if (building is { IsAlive: true, IsDeconstructing: false } && w.Match.LacksRoad(w.Side, hq.Id, building.Id) && TryJoinByRoad(w, hq, building))
+            if (building is { IsAlive: true, IsDeconstructing: false } && w.Match.LacksRoad(w.Side, hq.Id, building.Id) && (TryJoinByRoad(w, hq, building) || WalkAlongWay(w, hq, building)))
             {
                 return;
             }
@@ -46,20 +57,75 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    /// <summary>Sends somebody to a road that is planned but not laid, because something grows there that has to be cleared first.</summary>
+    /// <summary>Sends somebody to a road that is planned but not laid, because something grows there that has to be cleared first; more of those who have nothing to do, as one alone takes minutes.</summary>
     private void LayPlannedRoads(BotWorld w, RoadNetwork roads)
     {
-        if (roads.PlansOf(w.Side).Count == 0 || w.Units.Any(unit => w.Match.RoadWorkOf(unit.Id) != null))
+        int missing = roads.PlansOf(w.Side).Count == 0 ? 0 : SimMath.Min(RoadHands, roads.PlansOf(w.Side).Count) - w.Units.Count(unit => w.Match.RoadWorkOf(unit.Id) != null);
+        if (missing <= 0)
         {
             return;
         }
 
-        UnitState? worker = _idleWorkersBuffer.Find(unit => unit is { IsAlive: true, Builder: not null }) ?? _gatheringWorkersBuffer.Find(unit => unit is { IsAlive: true, Builder: not null, Gathering.HasCargo: false });
-        int cell = roads.PlansOf(w.Side).Keys.Min();
-        if (worker != null && w.Match.BuildGrid.TryCellAt(roads.CenterOf(cell), out int x, out int z))
+        List<EntityId> workers = [.. _idleWorkersBuffer.Where(unit => unit is { IsAlive: true, Builder: not null } && unit.Id != _roadWalker).Take(missing).Select(unit => unit.Id)];
+        if (workers.Count == 0 && missing == SimMath.Min(RoadHands, roads.PlansOf(w.Side).Count) && _gatheringWorkersBuffer.Find(unit => unit is { IsAlive: true, Builder: not null, Gathering.HasCargo: false }) is UnitState gatherer)
         {
-            w.Submit(MatchOrder.WorkOnRoads(w.Side, [worker.Id], (x, z)));
+            workers.Add(gatherer.Id);
         }
+
+        int cell = roads.PlansOf(w.Side).Keys.Min();
+        if (workers.Count > 0 && w.Match.BuildGrid.TryCellAt(roads.CenterOf(cell), out int x, out int z))
+        {
+            w.Submit(MatchOrder.WorkOnRoads(w.Side, workers, (x, z)));
+        }
+    }
+
+    /// <summary>True for the Worker that walks along the way of a road now.</summary>
+    private bool IsWalkingForRoad(BotWorld w, UnitState unit) => unit.Id == _roadWalker && w.Match.Tick < _roadWalkEnds && unit.Mover.IsMoving;
+
+    /// <summary>
+    /// Sends the nearest free Worker to where the way between two buildings is out of sight: a road can be laid only on ground that somebody sees, and those who walk to the other end may
+    /// take another way. True when one goes or is on its way.
+    /// </summary>
+    private bool WalkAlongWay(BotWorld w, BuildingState one, BuildingState other)
+    {
+        if (w.Unit(_roadWalker) is { IsAlive: true } walker && IsWalkingForRoad(w, walker))
+        {
+            return true;
+        }
+
+        IReadOnlyList<(int X, int Z)> way = w.Match.RoadWayBetween(w.Side, one, other);
+        if (FirstWithoutRoadOutOfSight(w, w.Match.Roads!, way) is not Vector3 place)
+        {
+            return false;
+        }
+
+        UnitState? nearest = _idleWorkersBuffer.Concat(_gatheringWorkersBuffer).Where(unit => unit is { IsAlive: true, Gathering.HasCargo: false }).MinBy(unit => BotWorld.HorizontalSqrDistance(unit.Position, place));
+        if (nearest == null || !w.Move(nearest.Id, place, BuildGrid.CellSize).Applied)
+        {
+            return false;
+        }
+
+        (_roadWalker, _roadWalkEnds) = (nearest.Id, w.Match.Tick + (RoadWalkSeconds * TickRate.TicksPerSecond));
+        return true;
+    }
+
+    private static Vector3? FirstWithoutRoadOutOfSight(BotWorld w, RoadNetwork roads, IReadOnlyList<(int X, int Z)> way)
+    {
+        for (int i = 1; i < way.Count; i++)
+        {
+            ((int fromX, int fromZ), (int toX, int toZ)) = (way[i - 1], way[i]);
+            int steps = SimMath.Max(SimMath.Abs(toX - fromX), SimMath.Abs(toZ - fromZ));
+            for (int step = 0; step <= steps; step++)
+            {
+                int cell = roads.IndexOf(fromX + ((toX - fromX) * step / SimMath.Max(1, steps)), fromZ + ((toZ - fromZ) * step / SimMath.Max(1, steps)));
+                if (roads.At(cell).Code == 0 && !roads.PlansOf(w.Side).ContainsKey(cell) && !w.Match.Fog.IsVisible(w.Side, roads.CenterOf(cell)))
+                {
+                    return roads.CenterOf(cell);
+                }
+            }
+        }
+
+        return null;
     }
 
     private static bool IsRoadLook(BotWorld w) => w.Match.Tick / TickRate.TicksPerSecond % RoadLookSeconds == 0;

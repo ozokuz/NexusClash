@@ -70,7 +70,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (w.IsAbroad(unit.Id) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id) || _placement.IsLookout(w, unit.Id))
+            if (w.IsAbroad(unit.Id) || IsWalkingForRoad(w, unit) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id) || _placement.IsLookout(w, unit.Id))
             {
                 continue;
             }
