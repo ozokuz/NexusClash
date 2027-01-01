@@ -57,7 +57,7 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 **Glass** is flat and see-through.
 - The map behind a panel is blurred (radius about 9), so its text doesn't show through.
 - Thin corner marks sit inside the top left and bottom right of each panel, smaller on the build bar.
-- The selected tab has an accent underline of 2. In the build bar, where tabs are stacked, it has an accent bar of 3 on its left and a slightly lighter background instead.
+- The selected tab has an accent underline of 2. In the build bar, where tabs are stacked, it has an accent bar of 3 on its left instead. Both have a ground of white at 15% over the panel, clearly lighter than a tab under the mouse. With keyboard focus the underline or bar moves inside the focus frame, so that it stays visible.
 - Sliders are a thin line with a diamond handle.
 - Key numbers on the build bar have no plate.
 - Nothing has a bevel, a groove or a shadow. A button is a flat plate with a thin line round it. Pressed it gets darker, under the mouse lighter.

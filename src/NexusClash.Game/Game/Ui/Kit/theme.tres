@@ -133,6 +133,7 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/hover.tres" id="switch_on_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/normal.tres" id="switch_on_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/pressed.tres" id="switch_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/focus.tres" id="build_tab_on_focus"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/normal.tres" id="build_tab_on_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/hover.tres" id="build_tab_on_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/pressed.tres" id="build_tab_on_pressed"]
@@ -146,6 +147,7 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/normal.tres" id="tab_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/disabled.tres" id="tab_on_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/hover.tres" id="tab_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/focus.tres" id="tab_on_focus"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/normal.tres" id="tab_on_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/TabOn/pressed.tres" id="tab_on_pressed"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/pressed.tres" id="tab_pressed"]
@@ -549,17 +551,19 @@ SegmentButton/styles/normal = ExtResource("tab_normal")
 SegmentButton/styles/pressed = ExtResource("tab_pressed")
 SegmentSelectedButton/base_type = &"Button"
 SegmentSelectedButton/styles/disabled = ExtResource("tab_on_disabled")
-SegmentSelectedButton/styles/focus = ExtResource("focus")
+SegmentSelectedButton/styles/focus = ExtResource("tab_on_focus")
 SegmentSelectedButton/styles/hover = ExtResource("tab_on_hover")
 SegmentSelectedButton/styles/normal = ExtResource("tab_on_normal")
 SegmentSelectedButton/styles/pressed = ExtResource("tab_on_pressed")
 BuildTabSelectedButton/base_type = &"SegmentSelectedButton"
 BuildTabSelectedButton/styles/disabled = ExtResource("build_tab_on_disabled")
+BuildTabSelectedButton/styles/focus = ExtResource("build_tab_on_focus")
 BuildTabSelectedButton/styles/hover = ExtResource("build_tab_on_hover")
 BuildTabSelectedButton/styles/normal = ExtResource("build_tab_on_normal")
 BuildTabSelectedButton/styles/pressed = ExtResource("build_tab_on_pressed")
 ChoiceSelectedButton/base_type = &"SegmentSelectedButton"
 ChoiceSelectedButton/styles/disabled = ExtResource("choice_on_disabled")
+ChoiceSelectedButton/styles/focus = ExtResource("focus")
 ChoiceSelectedButton/styles/hover = ExtResource("choice_on_hover")
 ChoiceSelectedButton/styles/normal = ExtResource("choice_on_normal")
 ChoiceSelectedButton/styles/pressed = ExtResource("choice_on_pressed")

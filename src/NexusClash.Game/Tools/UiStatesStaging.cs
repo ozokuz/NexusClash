@@ -144,7 +144,8 @@ internal static class UiStatesStaging
         Buttons(grid, "Danger", "Demolish", UiStyles.DangerButton, null);
         Buttons(grid, "HUD button", "Panel", UiStyles.PanelButton, UiStyles.PanelOpenButton);
         Buttons(grid, "Tab", "Industry", UiStyles.SegmentButton, UiStyles.SegmentSelectedButton);
-        Buttons(grid, "Tab in the build bar", "Industry", UiStyles.SegmentButton, UiStyles.BuildTabSelectedButton);
+        Buttons(grid, "Selected tab", "Industry", UiStyles.SegmentSelectedButton, null);
+        Buttons(grid, "In the build bar", "Industry", UiStyles.BuildTabSelectedButton, null);
         Buttons(grid, "Build card", "Card", UiStyles.BuildCardButton, UiStyles.BuildCardActiveButton);
         Buttons(grid, "Table row", "Planks", UiStyles.MarketRowButton, UiStyles.MarketRowSelectedButton);
         Row(grid, "List row", state => ListRow(state.Name));

@@ -431,6 +431,8 @@ Alike = {
 "build_tab_on": "tab_on",
 "choice_on": "tab_on",
 "choice_on_hover": "tab_on",
+"tab_on_focus": "focus",
+"build_tab_on_focus": "focus",
 "button_on_hover": "button_on",
 "hud_button_on_hover": "hud_button_on"
 }

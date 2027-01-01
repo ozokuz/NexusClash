@@ -67,6 +67,8 @@ public sealed partial class UiPaint : Resource
     [Export] public float FootWidth { get; set; }
     [Export] public Color Bar { get; set; } = Colors.Transparent;
     [Export] public float BarWidth { get; set; }
+    /// <summary>How far inside the edge <see cref="Foot"/> and <see cref="Bar"/> lie, such as within a frame.</summary>
+    [Export] public float AccentInset { get; set; }
     /// <summary>The colours of the rim from the top left corner to the bottom right one.</summary>
     [Export] public Gradient? Rim { get; set; }
     [Export] public float RimWidth { get; set; }
@@ -170,12 +172,13 @@ public sealed partial class UiPaint : Resource
         bool isPressed = state == UiFrameState.Pressed && InnerShadow.A <= 0f;
         DrawEdges(item, rect.Grow(-outline), look.InState(isPressed ? Shade : Light, state), look.InState(isPressed ? Light : Shade, state), line);
         float foot = WholePixels(FootWidth, scale);
-        DrawBar(item, new Rect2(rect.Position.X, rect.End.Y - foot, rect.Size.X, foot), look.InState(Foot, state));
+        Rect2 inner = rect.Grow(-WholePixels(AccentInset, scale));
+        DrawBar(item, new Rect2(inner.Position.X, inner.End.Y - foot, inner.Size.X, foot), look.InState(Foot, state));
         DrawBorder(item, rect, outline, look.InState(Outline, state));
         DrawBorder(item, rect.Grow(-outline), line, InnerLine);
         DrawCorners(item, rect.Grow(-CornerInset), line);
         DrawMark(item, rect, state, look);
-        DrawBar(item, new Rect2(rect.Position, new Vector2(BarWidth, rect.Size.Y)), look.InState(Bar, state));
+        DrawBar(item, new Rect2(inner.Position, new Vector2(BarWidth, inner.Size.Y)), look.InState(Bar, state));
         if (Rim != null && RimWidth > 0f)
         {
             float hover = 1f + (2f * look.HoverLight);

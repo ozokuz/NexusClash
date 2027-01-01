@@ -170,7 +170,7 @@ OutlineWidth = 1.0
 [sub_resource type="Resource" id="tab_on"]
 script = ExtResource("paint")
 Surface = "tab_on"
-Top = Color(1, 1, 1, 0.08)
+Top = Color(1, 1, 1, 0.15)
 Light = Color(0.502, 0.5255, 0.5529, 0.45)
 SideLine = Color(0.502, 0.5255, 0.5529, 0.45)
 Foot = Color(0.7059, 0.2784, 0.2353, 1)
@@ -179,10 +179,30 @@ FootWidth = 2.0
 [sub_resource type="Resource" id="build_tab_on"]
 script = ExtResource("paint")
 Surface = "build_tab_on"
-Top = Color(1, 1, 1, 0.08)
+Top = Color(1, 1, 1, 0.15)
 Light = Color(0.502, 0.5255, 0.5529, 0.45)
 SideLine = Color(0.502, 0.5255, 0.5529, 0.45)
 Shade = Color(0.502, 0.5255, 0.5529, 0.45)
+Bar = Color(0.7059, 0.2784, 0.2353, 1)
+BarWidth = 3.0
+
+[sub_resource type="Resource" id="tab_on_focus"]
+script = ExtResource("paint")
+Surface = "tab_on_focus"
+Outline = Color(1, 0.9843, 0.9137, 1)
+OutlineWidth = 2.0
+InnerLine = Color(0, 0, 0, 0.75)
+AccentInset = 3.0
+Foot = Color(0.7059, 0.2784, 0.2353, 1)
+FootWidth = 2.0
+
+[sub_resource type="Resource" id="build_tab_on_focus"]
+script = ExtResource("paint")
+Surface = "build_tab_on_focus"
+Outline = Color(1, 0.9843, 0.9137, 1)
+OutlineWidth = 2.0
+InnerLine = Color(0, 0, 0, 0.75)
+AccentInset = 3.0
 Bar = Color(0.7059, 0.2784, 0.2353, 1)
 BarWidth = 3.0
 
@@ -394,7 +414,7 @@ Icons = {
 "slider_handle_hover": ExtResource("slider_handle_hover"),
 "slider_handle_disabled": ExtResource("slider_handle_disabled")
 }
-Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("build_bar"), SubResource("popup"), SubResource("map_rim"), SubResource("bar_plate"), SubResource("notice"), SubResource("button"), SubResource("button_on"), SubResource("button_on_hover"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_on_hover"), SubResource("hud_button_hint"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("build_tab_on"), SubResource("field"), SubResource("dropdown"), SubResource("dropdown_pressed"), SubResource("dropdown_disabled"), SubResource("switch_off"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("slot"), SubResource("slot_full"), SubResource("row_on"), SubResource("list_row_on"), SubResource("key"), SubResource("bar_track"), SubResource("bar_health"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_handle")])
+Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("build_bar"), SubResource("popup"), SubResource("map_rim"), SubResource("bar_plate"), SubResource("notice"), SubResource("button"), SubResource("button_on"), SubResource("button_on_hover"), SubResource("button_danger"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_on_hover"), SubResource("hud_button_hint"), SubResource("tab"), SubResource("tab_hover"), SubResource("tab_pressed"), SubResource("tab_disabled"), SubResource("tab_on"), SubResource("build_tab_on"), SubResource("tab_on_focus"), SubResource("build_tab_on_focus"), SubResource("field"), SubResource("dropdown"), SubResource("dropdown_pressed"), SubResource("dropdown_disabled"), SubResource("switch_off"), SubResource("switch_on"), SubResource("switch_knob"), SubResource("switch_knob_on"), SubResource("card"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("slot"), SubResource("slot_full"), SubResource("row_on"), SubResource("list_row_on"), SubResource("key"), SubResource("bar_track"), SubResource("bar_health"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_handle")])
 Bare = PackedStringArray("header", "key_plate")
 Base = ExtResource("shared")
 Alike = {
