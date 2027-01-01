@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Navigation;
@@ -18,10 +19,10 @@ internal sealed class KnownGround(MapTerrain terrain)
     /// Whether anybody can stand on a corner, by which of the four cells round it are covered, each a bit: beside a piece and past the end of one, and in a gap of one metre, but
     /// neither on the seam of two pieces nor where two touch with their corners.
     /// </summary>
-    private static readonly bool[] _isOpen = [.. Enumerable.Range(0, 16).Select(round => BitOperations.PopCount((uint)round) is var covered && (covered < 2 || (covered == 2 && round is not 0b1001 and not 0b0110)))];
+    private static readonly ImmutableArray<bool> _isOpen = [.. Enumerable.Range(0, 16).Select(round => BitOperations.PopCount((uint)round) is var covered && (covered < 2 || (covered == 2 && round is not 0b1001 and not 0b0110)))];
 
     /// <summary>The cells on one side of a corner, each a bit. Where nothing stands on one of the four sides the corner is open, whatever stands on the other.</summary>
-    private static readonly int[] _sides = [0b0011, 0b0101, 0b1010, 0b1100];
+    private static readonly ImmutableArray<int> _sides = [0b0011, 0b0101, 0b1010, 0b1100];
 
     /// <summary>On each cell the number of the piece that covers it, counted from 1; 0 for open ground, and <see cref="Built"/> under a building.</summary>
     private readonly int[] _cover = new int[terrain.CellCount];
