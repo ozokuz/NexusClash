@@ -1,6 +1,6 @@
 """Measure what the game needs to draw a match among many Deposits, with and without a dense fill.
 
-Usage: uv run tools/measure_fill_drawing.py [--world=forest_world|mineral_planet]
+Usage: uv run tools/measure_fill_drawing.py [--world=forest_world|mineral_planet|long_frost]
                                             [--map=standard|largest] [--fill=none|dense]
                                             [--quality=low|medium|high]
                                             [--size=1920x1080] [--no-build] [--quick]
@@ -10,8 +10,8 @@ world with its dense fill, and on open ground. Bots play and an army of each Sid
 marches; the frame is measured from three heights, without vsync. The game is built optimised, as
 an export is.
 
---quick measures only the dense fill of the Forest World on both Maps, for less time each, builds
-nothing and gives up after 90 s, whatever happens.
+--quick measures only the dense fill of one world (the Forest World unless --world says) on both
+Maps, for less time each, builds nothing and gives up after 90 s, whatever happens.
 
 The game keeps its settings, data and caches in the folder XDG_DATA_HOME names, unless that is the
 user's own, and else in build/measure/. It never touches the user's.
@@ -29,7 +29,7 @@ from pathlib import Path
 from godot_env import GAME_PROJECT, find_godot
 from setup_worktree import ROOT, ensure_imported
 
-WORLDS = ("forest_world", "mineral_planet")
+WORLDS = ("forest_world", "mineral_planet", "long_frost")
 MAPS = ("standard", "largest")
 FILLS = ("none", "dense")
 QUICK_LIMIT = 90.0
