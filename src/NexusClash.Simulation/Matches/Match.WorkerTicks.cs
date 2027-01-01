@@ -163,6 +163,7 @@ public sealed partial class Match
                 break;
             }
 
+            NoteTakenApart(deposit);
             job.CargoType = good;
             job.CargoAmount += extracted;
             NoteGathered(good, extracted);

@@ -15,6 +15,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 using NexusClash.World.Clearing;
+using NexusClash.World.Places;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -310,7 +311,8 @@ public sealed partial class SelectionPanelView
         if (detail == null)
         {
             AddDetailsLine(unit.Goal == null ? string.Empty : (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition)?.Description ?? string.Empty);
-            AddDetailsLine(StatusText.Goal(unit.Goal));
+            // What an animal is about to do is in its habit, which its description tells, not in what it does this moment.
+            AddDetailsLine(_match?.Config is { } played && PlaceText.LeftBy(unit.Definition, played) is { Length: > 0 } left ? left : StatusText.Goal(unit.Goal));
             AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
             return;
         }

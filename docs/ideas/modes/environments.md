@@ -370,7 +370,9 @@ Farms and colonies use the ground. The ground keeps count, in three steps that y
 
 ## Places worth moving for
 
-Each world has one or two special Deposits that change your plan when you find them. They are marked on the Minimap for every Side that has seen them.
+Each world has one or two special Deposits that change your plan when you find them. They are marked on the Minimap for every Side that has seen them. All Sides have about as far to one, and a Map without such ground has none.
+
+> **In the game:** the Petrified Grove, in Long Combined on the Mineral Planet. The others come with their worlds.
 
 ### Gas Vent
 
@@ -378,7 +380,7 @@ Each world has one or two special Deposits that change your plan when you find t
 
 - **Found on:** Mineral Planet and The Cinder Reach.
 - **Gives:** steady Gas for as long as the pump stands. It burns wherever Coal does.
-- **The catch:** a vent can be pumped at full power, and then it sometimes throws its pump into the sky. You choose the setting. The neighbours hear which one.
+- **The catch:** a vent can be pumped at full power, and then it sometimes throws its pump into the sky. You choose the setting. The neighbours hear which one. (Not in the game yet: a vent only gives steady Gas.)
 
 ### Petrified Grove
 
@@ -386,7 +388,7 @@ Each world has one or two special Deposits that change your plan when you find t
 
 - **Found on:** Mineral Planet and The Restless Dunes.
 - **Gives:** Petrified Wood, cut into Planks more slowly than Wood, and with a quarter lost.
-- **The catch:** every trunk has a little Crystal at its heart. Split it for the Crystal and the Planks are ruined. Early on you need Planks. Everyone splits them anyway.
+- **The catch:** every trunk has a little Crystal at its heart. Split it for the Crystal and the Planks are ruined. Early on you need Planks. Everyone splits them anyway. Workers of a Station take a trunk down with care, and Workers who clear it split it.
 
 ### Keel Crystal
 
@@ -402,7 +404,7 @@ Each world has one or two special Deposits that change your plan when you find t
 
 - **Found on:** The Breaker Fields, and rarely in the Dunes.
 - **Gives:** Metal and Parts, and one large find such as an Engine.
-- **The catch:** one window is lit. Taking it apart with care costs a minute, and sometimes wakes a guard that then defends the wreck against you. Tearing it open wakes nobody, and gives half.
+- **The catch:** one window is lit. Taking it apart with care costs a minute, and sometimes wakes a guard that then defends the wreck against you. Tearing it open wakes nobody, and gives half, without the find.
 
 ### Hot Spring
 
@@ -416,14 +418,16 @@ Each world has one or two special Deposits that change your plan when you find t
 
 Animals are neutral. They don't attack a base for sport, and each kind has one habit that you can learn and use. Every world has its own versions of these four. One line of data says which.
 
+> **In the game:** in Long Combined, boars and deer on the Forest World and stone grazers on the Mineral Planet. All four habits are built, and the other two wait for the worlds that need them. Short Combat and Short Economy have no animals.
+
 ### The one that defends its food
 
 ![A wild boar with its bristles up](art/environments/wild_boar.webp)
 
 Boars on the Forest World. Stone grazers on the Mineral Planet.
 
-- **Habit:** lives at one Deposit and eats from it. It attacks whoever works there, and doesn't follow them far.
-- **You can:** hunt it for Meat, build a fence and share, or lead it away with food you put down. If you lead it to a rival's Berries, that is nobody's fault.
+- **Habit:** lives at one Deposit and eats from it. It attacks whoever gathers or builds there, and doesn't follow them far. Clearing a way past it is no offence. The food nearest to your HQ is always free.
+- **You can:** hunt it for Meat, build a fence and share, or lead it away with food that lies on the ground nearby. If you lead it to a rival's Berries, that is nobody's fault.
 - **The catch:** hunt the whole group and there is no more Meat here. Leave two, and there are five after the next Storm.
 
 ### The one that walks
@@ -432,7 +436,7 @@ Boars on the Forest World. Stone grazers on the Mineral Planet.
 
 Woolbacks on the Frost. Deer in the forest, cloud whales in the sky.
 
-- **Habit:** a herd walks the same long round, once per Weather cycle. It goes through buildings that are in the way, politely, but through.
+- **Habit:** a herd walks the same long round, once per Weather cycle. A herd with horns goes through light buildings that are in the way, politely, but through, and walks round anything stronger and every HQ. Deer walk round everything.
 - **You can:** build on their path and lose a wall, or beside it and shear them for Fibre each time. A Side that moves its fences can move the herd.
 - **The catch:** a dead woolback is a lot of Meat, once. The herd then chooses another way, and it never passes you again.
 
@@ -442,7 +446,7 @@ Woolbacks on the Frost. Deer in the forest, cloud whales in the sky.
 
 Tin crabs in the Fields. Goats, cleaner birds and rats of all kinds elsewhere.
 
-- **Habit:** goes to Goods that lie outside: Carts that wait, Goods at Construction sites, full buildings without a guard. It carries one piece at a time home to a nest.
+- **Habit:** goes to Goods that lie outside: Carts that wait, Goods at Construction sites, full buildings without a guard. It takes nothing with a fighter nearby. It carries one piece at a time home to a nest.
 - **You can:** keep your Goods under a roof, or find the nest. What was stolen from everybody is in there.
 - **The catch:** the nest is only worth raiding when it is full. So you wait, and lose things, and know that a rival is waiting as well.
 

@@ -18,6 +18,10 @@
 [ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
 [ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/ore_rocks.tres" id="ore_rocks"]
 [ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/stone_rocks.tres" id="stone_rocks"]
+[ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/petrified_trunks.tres" id="petrified_trunks"]
+[ext_resource type="Resource" path="res://Game/World/Places/petrified_grove.tres" id="petrified_grove"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -280,13 +284,42 @@ MostPercent = 150
 Round = 3
 Hazards = Array[Resource]([SubResource("flare"), SubResource("dust")])
 
+[sub_resource type="Resource" id="grazer_habit"]
+script = ExtResource("defends_food")
+Foods = Array[String](["salt"])
+Radius = 4.5
+Reach = 7.0
+EatSeconds = 20.0
+LeavesShare = 0.5
+Smells = 12.0
+
+[sub_resource type="Resource" id="stone_grazers"]
+script = ExtResource("wildlife")
+Unit = "stone_grazer"
+Habit = SubResource("grazer_habit")
+Groups = 1
+Count = 2
+Leaves = Dictionary[String, int]({
+"salt": 6,
+"stone": 10
+})
+LeavesSeconds = 180.0
+BreedsFrom = 1
+Young = 1
+Most = 3
+SignSeconds = 30
+SignWithin = 12.0
+ClearOfHq = 18.0
+
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
 Mode = "long_combined"
 Description = "Fields of rock that Workers break through, without air, Wood, Water or Coal: the living carry their air, buildings cost Petrified Wood, which also gives Planks, Ice gives Water, and Gas and Sulphur burn in every furnace."
 RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("colony_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
-Fills = Array[Resource]([ExtResource("stone_rocks")])
+Fills = Array[Resource]([ExtResource("stone_rocks"), ExtResource("petrified_trunks")])
 ClusterSpacing = 9.0
+Wildlife = Array[Resource]([SubResource("stone_grazers")])
+Places = Array[Resource]([ExtResource("petrified_grove")])
 Air = SubResource("air")
 Covers = [SubResource("air_kind")]
 CostSwaps = Dictionary[String, String]({

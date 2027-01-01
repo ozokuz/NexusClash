@@ -69,6 +69,7 @@ public sealed partial class Match
             }
 
             DropCarried(unit);
+            LoseAnimal(unit);
             DropClearing(unit.Id);
             _sightings.Remove(unit.Id);
             _roads?.EndJob(unit.Id);

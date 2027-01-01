@@ -35,7 +35,7 @@ public sealed class NeutralState
     public NeutralGoal Goal => _goal;
 
     /// <summary>Where it stands, wanders round, guards or goes back to; a route's and a carrier's is their first point.</summary>
-    public Vector3 Post => _post;
+    public Vector3 Post { get => _post; internal set => _post = value; }
 
     /// <summary>Has it follow <paramref name="goal"/> from now on, beginning where it is.</summary>
     internal void Follow(NeutralGoal goal, Vector3 from)

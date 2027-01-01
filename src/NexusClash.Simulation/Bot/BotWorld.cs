@@ -9,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Wildlife;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -37,6 +38,9 @@ internal sealed partial class BotWorld
 
     /// <summary>Those that something else than the usual work of a base has the say over: a crew at a Glade, a post at a Map event, a crowd at a show.</summary>
     public IReadOnlySet<EntityId> Abroad { get; init; } = _emptyAbroad;
+
+    /// <summary>The groups of animals it has seen that keep others from a Deposit.</summary>
+    public IReadOnlyCollection<AnimalGroup> Guards { get; init; } = [];
 
     private static readonly System.Collections.Frozen.FrozenSet<EntityId> _emptyAbroad = System.Collections.Frozen.FrozenSet<EntityId>.Empty;
 

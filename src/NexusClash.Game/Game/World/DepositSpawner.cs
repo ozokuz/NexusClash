@@ -63,7 +63,7 @@ public static class DepositSpawner
     private static Deposit Create(MatchConfig config, GeneratedMap? map, EntityId id, DefinitionId good, DefinitionId? fill, System.Numerics.Vector3 position, int maxYield)
     {
         (GoodDefinition definition, DepositLook look) = config.DepositLookOf(good, fill);
-        var deposit = Deposit.Create(good, definition, look, maxYield, isPartOfFill: fill != null);
+        var deposit = Deposit.Create(good, definition, look, maxYield, isPartOfFill: fill is { } piece && config.FindFill(piece)?.CoversMap == true);
         (float yaw, float scale) = AppearanceOf(map, id);
         deposit.SetAppearance(yaw, scale);
         deposit.GlobalPosition = position.ToGodot();

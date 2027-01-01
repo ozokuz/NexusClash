@@ -2,6 +2,8 @@ using System.Linq;
 using Godot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.MapGeneration;
+using NexusClash.World.Places;
+using NexusClash.World.Wildlife;
 
 namespace NexusClash.World.Environments;
 
@@ -36,6 +38,12 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>By the id of a Good that buildings and Units cost elsewhere, the id of the one they cost here in its place.</summary>
     [Export] public Godot.Collections.Dictionary<string, string> CostSwaps { get; set; } = [];
 
+    /// <summary>The animals of its Maps in that mode, in place of the Environment's own <see cref="EnvironmentDefinition.Wildlife"/>; empty for none.</summary>
+    [Export] public WildlifeDefinition[] Wildlife { get; set; } = [];
+
+    /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
+    [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
+
     public EnvironmentModeRecord ToRecord() => new()
     {
         Mode = new DefinitionId(Mode),
@@ -44,6 +52,8 @@ public sealed partial class EnvironmentModeDefinition : Resource
         ClusterSpacing = ClusterSpacing,
         Air = Air?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
+        Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
+        Places = [.. Places.Select(place => place.ToRecord())],
         CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],
     };
 }

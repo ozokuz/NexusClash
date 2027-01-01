@@ -69,6 +69,12 @@ public sealed class DepositState
     /// </summary>
     public DefinitionId? PlaceGood => Fill == null ? _good : null;
 
+    /// <summary>True for a piece of a fill that somebody can clear away.</summary>
+    public bool CanBeCleared => Fill is { IsFixed: false };
+
+    /// <summary>True for a piece of what covers the Map, where Deposits stand close and shut each other in.</summary>
+    internal bool IsInMapFill => Fill is { CoversMap: true };
+
     /// <summary>What it holds when it is full; 0 for a piece of a fill that gives nothing.</summary>
     public int MaxYield => _maxYield;
     public int RemainingYield => _remainingYield;
@@ -127,7 +133,7 @@ public sealed class DepositState
             }
 
             int units = SimMath.Max(1, _maxYield);
-            float left = SimMath.Max(1, _remainingYield) - (_clearedSeconds * units / Fill.SecondsToRemove);
+            float left = SimMath.Max(1, _remainingYield) - (_clearedSeconds * units / Fill.SecondsToClear);
             return SimMath.Clamp((int)SimMath.Floor(100f * (1f - (left / units))), 0, 99);
         }
     }
@@ -177,7 +183,7 @@ public sealed class DepositState
     {
         _isBeingCleared = true;
         _clearedSeconds += seconds;
-        float each = Fill!.SecondsToRemove / SimMath.Max(1, _maxYield);
+        float each = Fill!.SecondsToClear / SimMath.Max(1, _maxYield);
         if (_clearedSeconds < each)
         {
             return false;

@@ -102,6 +102,22 @@ _Avoid_: Combhold (when meaning one Bee), insect, wasp
 What covers a large part of a **Map** and closes the way until somebody removes it, such as a forest or a field of rocks. The **Environment** says what its fill is, for each **Match mode**. Each piece is a **Deposit** and larger than those of a **Cluster**, but holds little or nothing. Whether **Stations** send **Workers** to it and whether it comes back depends on the fill, not on its **Good**. Where it hides what is behind it, one sees only a few metres in, unless from higher ground or from the air. Two **Units** on level ground that see equally far see each other through it or neither does, and whoever fires out of it shows for a moment to the **Side** it fires at. The **Host** picks how dense it is; where that much doesn't fit, the Map takes what fits. The Forest World is covered by its trees, the Mineral Planet by its rock, whose pieces join into one mass without gaps.
 _Avoid_: Terrain, scenery (that is only drawn), **Obstacle** (nobody can remove one), **Thicket** (that closes a **Glade**)
 
+**Wildlife**:
+The animals of an **Environment**: neutral **Units** in groups that live on its **Map** from the beginning. Which there are, how many and what they leave depends on the Environment and the **Match mode**. They belong to nobody and attack no base for sport.
+_Avoid_: Creeps, monsters, **Neutral** (that is anything that belongs to nobody)
+
+**Animal habit**:
+The one thing a kind of **Wildlife** does by itself, which players can learn and use. There are four: it defends its food, walks the same round, takes **Goods** that lie outside, or waits for those who pass alone.
+_Avoid_: **Habit** (that is a **Comfort** people got used to), behaviour
+
+**Nest**:
+Where **Wildlife** that takes **Goods** brings them. They lie there as **Piles** for whoever comes.
+_Avoid_: Lair, **Stockpile**
+
+**Special place**:
+A few pieces of a **Fill** on open ground that are worth moving for, such as a Petrified Grove. All **Sides** have about as far to one. **Workers** of a **Station** take it apart with care; those who **Clear** it are quicker and get something else or less. Every Side that has seen one has it marked on the Minimap.
+_Avoid_: Landmark, **Glade** (that is closed and hides what it holds), **Cluster**
+
 **Stump**:
 The place a removed piece of a **Fill** left, where the piece comes back in time. Its time starts again whenever anybody on foot passes, and nothing comes back under a **Road**, a building or a stake, or where it would close the last way. Rocks leave none, and in Short Combat nothing comes back.
 _Avoid_: Empty Deposit, hole

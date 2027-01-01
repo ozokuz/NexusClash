@@ -53,7 +53,7 @@ internal sealed class BotFillGround
     private GroundDistanceField Cut => _cut ??= _ground.CutFrom(
         [new NavFootprint(_hq.Position, _hq.Footprint)], SecondsFor, _match.Definitions.Rules.ClearingMetersPerSecond);
 
-    private float SecondsFor(int number) => _standing[number].Fill!.SecondsToRemove;
+    private float SecondsFor(int number) => _standing[number].Fill!.SecondsToClear;
 
     /// <summary>The pieces its Side knows to stand, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Standing => _standing;
@@ -130,7 +130,7 @@ internal sealed class BotFillGround
         float seconds = 0f;
         foreach (DepositState piece in pieces)
         {
-            seconds += piece.Fill!.SecondsToRemove;
+            seconds += piece.Fill!.SecondsToClear;
         }
 
         return new WayToCut(Cut.ApproachMeters(center, footprint, reach), seconds, pieces);

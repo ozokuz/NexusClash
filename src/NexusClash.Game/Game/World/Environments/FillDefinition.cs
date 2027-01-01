@@ -52,6 +52,12 @@ public sealed partial class FillDefinition : Resource
     /// <summary>How long one Worker takes to remove a whole piece.</summary>
     [Export] public float SecondsToRemove { get; set; }
 
+    /// <summary>What a piece gives to those who clear it instead of gathering from it; null for the same.</summary>
+    [Export] public RoughYieldDefinition? Rough { get; set; }
+
+    /// <summary>True when nobody can clear it: it is in the way for good.</summary>
+    [Export] public bool IsFixed { get; set; }
+
     /// <summary>True when Stations send Workers to it.</summary>
     [Export] public bool IsGathered { get; set; }
 
@@ -81,6 +87,9 @@ public sealed partial class FillDefinition : Resource
 
     public static ValueList<FillRecord> ToRecords(FillDefinition[] fills) => [.. fills.Select(fill => fill.ToRecord())];
 
+    /// <summary>True for what covers the Maps of a world, and false for what stands only at special places.</summary>
+    public bool CoversMap => Dense is { SharePercent: > 0 };
+
     public FillRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
@@ -93,6 +102,8 @@ public sealed partial class FillDefinition : Resource
         IsMass = IsMass,
         Layout = Layout?.ToRecord(),
         SecondsToRemove = SecondsToRemove,
+        Rough = Rough?.ToRecord(),
+        IsFixed = IsFixed,
         IsGathered = IsGathered,
         StationReach = StationReach,
         ReplacesClusters = ReplacesClusters,

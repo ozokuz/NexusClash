@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
 [ext_resource type="Resource" path="res://Game/World/Environments/ForestWorld/trees.tres" id="trees"]
 [ext_resource type="Script" path="res://Game/World/Environments/FillSharesDefinition.cs" id="fill_shares"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WalksRoundDefinition.cs" id="walks_round"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -169,6 +172,49 @@ LightPercent = 45
 MediumPercent = 50
 DensePercent = 55
 
+[sub_resource type="Resource" id="boar_habit"]
+script = ExtResource("defends_food")
+Foods = Array[String](["berries"])
+Radius = 5.0
+Reach = 10.0
+EatSeconds = 12.0
+LeavesShare = 0.5
+Smells = 14.0
+
+[sub_resource type="Resource" id="boars"]
+script = ExtResource("wildlife")
+Unit = "wild_boar"
+Habit = SubResource("boar_habit")
+Groups = 1
+Count = 4
+Leaves = Dictionary[String, int]({
+"meat": 8
+})
+LeavesSeconds = 180.0
+BreedsFrom = 2
+Young = 3
+Most = 5
+SignSeconds = 30
+SignWithin = 16.0
+ClearOfHq = 18.0
+
+[sub_resource type="Resource" id="deer_habit"]
+script = ExtResource("walks_round")
+Stops = 8
+ShunRadius = 16.0
+
+[sub_resource type="Resource" id="deer"]
+script = ExtResource("wildlife")
+Unit = "deer"
+Habit = SubResource("deer_habit")
+Groups = 1
+Count = 6
+Leaves = Dictionary[String, int]({
+"meat": 5
+})
+LeavesSeconds = 180.0
+ClearOfHq = 22.0
+
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
 Mode = "long_combined"
@@ -177,6 +223,7 @@ RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"
 Fills = [ExtResource("trees")]
 FillShares = SubResource("woods_in_long_combined")
 ClusterSpacing = 9.0
+Wildlife = Array[Resource]([SubResource("boars"), SubResource("deer")])
 
 [sub_resource type="Resource" id="lee"]
 script = ExtResource("cover")

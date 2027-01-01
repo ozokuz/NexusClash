@@ -153,7 +153,7 @@ internal static class JobBook
                 continue;
             }
 
-            if (deposit.Fill != null)
+            if (deposit.IsInMapFill)
             {
                 if (!deposit.IsLeftAlone && !deposit.IsDepleted)
                 {

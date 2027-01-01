@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Wildlife;
 
 namespace NexusClash.Simulation.Bot.Field;
 
 /// <summary>
-/// Where a Bot goes beyond its base in a mode without a Market (<see cref="MatchModeRecord.FieldBot"/>): Glades, Map events and neutral peoples. What it remembers is no match state, as with every Bot. It looks round once a second
+/// Where a Bot goes beyond its base in a mode without a Market (<see cref="MatchModeRecord.FieldBot"/>): Glades, Map events, neutral peoples and animals. What it remembers is no match state, as with every Bot. It looks round once a second
 /// at the same view its player would have, and after each Order it needs a while before the next, longer on an easier level.
 /// </summary>
 internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, MatchRandom random)
@@ -16,6 +17,7 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
     private readonly PeopleDirector _peoples = new(random);
     private readonly RelicDirector _relics = new();
     private readonly RuinDirector _ruins = new(random);
+    private readonly HuntDirector _hunts = new();
     private readonly HashSet<EntityId> _abroad = [];
     private double _nextLookAt;
     private double _readyAt;
@@ -25,6 +27,9 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
 
     /// <summary>The rival that has to be stopped before it wins by Renown; null while none is about to.</summary>
     public SideId? Foremost { get; private set; }
+
+    /// <summary>The animals it knows of that keep others from a Deposit (<see cref="BotWorld.Guards"/>).</summary>
+    public IReadOnlyCollection<AnimalGroup> Guards => _hunts.Known;
 
     public void Tick(BotWorld w, BotCombatDirector combat)
     {
@@ -44,6 +49,7 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
         _events.Watch(desk);
         _peoples.Watch(desk);
         _ruins.Watch(desk);
+        _hunts.Watch(desk, combat);
         if (now < _readyAt || desk.HasActed)
         {
             return;
@@ -68,6 +74,11 @@ internal sealed class FieldMind(FieldBotRecord rules, BotCharacterRecord level, 
         if (!desk.HasActed)
         {
             _ruins.Tick(desk);
+        }
+
+        if (!desk.HasActed)
+        {
+            _hunts.Tick(desk, combat);
         }
 
         if (desk.HasActed)

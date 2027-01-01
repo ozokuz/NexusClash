@@ -43,7 +43,7 @@ public sealed partial class Match
         float seconds = 0f;
         foreach (DepositState piece in PiecesInWayOf(ground))
         {
-            seconds += StandsFor(side, piece) ? piece.Fill!.SecondsToRemove : 0f;
+            seconds += StandsFor(side, piece) ? piece.Fill!.SecondsToClear : 0f;
         }
 
         return seconds;
@@ -64,7 +64,7 @@ public sealed partial class Match
     private List<DepositState> PiecesOn(NavFootprint ground, float padding = Flush) => !HasFills ? [] :
     [
         .. _deposits.Touching(ground.Center, (ground.Size.X * 0.5f) + padding, (ground.Size.Y * 0.5f) + padding)
-            .Where(deposit => deposit.Fill != null && !deposit.IsDepleted && IsInWayOf(ground, deposit.Position, deposit.Footprint, padding)),
+            .Where(deposit => deposit.CanBeCleared && !deposit.IsDepleted && IsInWayOf(ground, deposit.Position, deposit.Footprint, padding)),
     ];
 
     /// <summary>Puts a new or cleared <paramref name="building"/> in everybody's way, or has it wait while pieces stand on its ground.</summary>

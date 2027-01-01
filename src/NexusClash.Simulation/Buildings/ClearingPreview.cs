@@ -82,13 +82,13 @@ public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Se
 
         foreach (DepositView deposit in view.Deposits)
         {
-            if (deposit.Fill is DefinitionId id && !deposit.IsDepleted && isMeant(deposit) && world.FindFill(id) is FillRecord fill)
+            if (deposit is { CanBeCleared: true, Fill: DefinitionId id } && !deposit.IsDepleted && isMeant(deposit) && world.FindFill(id) is FillRecord fill)
             {
                 pieces.Add(deposit);
-                seconds += fill.SecondsToRemove * (deposit.ClearedPercent > 0 ? 1f - (deposit.ClearedPercent / 100f) : deposit.MaxYield > 0 ? (float)deposit.Yield / deposit.MaxYield : 1f);
+                seconds += fill.SecondsToClear * (deposit.ClearedPercent > 0 ? 1f - (deposit.ClearedPercent / 100f) : deposit.MaxYield > 0 ? (float)deposit.Yield / deposit.MaxYield : 1f);
             }
         }
 
-        return new ClearingPreview(pieces, seconds) { IsCarriedHome = definitions.ModeOrDefault(settings.Mode).CarriesClearedGoods && pieces.Exists(piece => piece.Yield > 0) };
+        return new ClearingPreview(pieces, seconds) { IsCarriedHome = definitions.ModeOrDefault(settings.Mode).CarriesClearedGoods && pieces.Exists(piece => piece.Yield > 0 && world.FindFill(piece.Fill)?.Rough == null) };
     }
 }

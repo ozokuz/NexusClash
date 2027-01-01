@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpecialPlaceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Places/SpecialPlaceDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Id = "petrified_grove"
+DisplayName = "Petrified Grove"
+Description = "Every trunk has a little Crystal at its heart. Workers of a Station take the trunks down with care, for Petrified Wood. Workers who clear them split them: that is quicker and leaves the Crystal, but the wood is ruined."
+Fill = "petrified_trunks"
+Pieces = 5
+PerTwoSides = 1
+ClearOfHq = 24.0

@@ -61,7 +61,7 @@ public sealed class EventGroundTests
             GeneratedMap map = MapGenerator.Generate(c.Map, c.Seed, mode.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format }).Map!;
             Match match = new(
                 new MatchStartSettings(format, map.Seed) { Mode = mode.Id, Environment = world.Id, Map = map, FogOfWar = false },
-                _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id),
+                _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id, world),
                 new DotRecastPathfinder(map.Terrain));
             string name = $"{c.Preset}, seed {c.Seed}";
             Assert.True(match.GroundsForEvents.Count > match.Peoples.Count, $"{worldId}, {format}, {name} has no ground.");

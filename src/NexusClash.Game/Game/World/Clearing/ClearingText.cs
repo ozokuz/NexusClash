@@ -6,6 +6,7 @@ using NexusClash.Player;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.World.Places;
 
 namespace NexusClash.World.Clearing;
 
@@ -32,7 +33,7 @@ public static class ClearingText
 
     /// <summary>"Left-click to clear 1 tree: 0:08 for 3 Workers".</summary>
     public static string OfPiece(ClearingPreview clearing, MatchConfig config, int workers) =>
-        $"Left-click to clear {Pieces(clearing, config)}: {Time(clearing, workers)}";
+        $"Left-click to clear {Pieces(clearing, config)}: {Time(clearing, workers)}{(PlaceText.OfClearing(clearing.Pieces[0], config) is { Length: > 0 } rough ? $"\n{rough}" : string.Empty)}";
 
     /// <summary>What an area or a stroke says. More may fall than it counts, so it says that too.</summary>
     public static string OfArea(ClearingPreview clearing, MatchConfig config, int workers) => clearing.Pieces.Count == 0

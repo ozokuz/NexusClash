@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
@@ -8,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Wildlife;
 
 namespace NexusClash.Simulation.Bot.Field;
 
@@ -122,6 +124,48 @@ internal sealed partial class FieldDesk
         foreach (UnitState unit in world.Units)
         {
             if (unit.IsAlive && world.Match.Stores?.AskOf(unit.Id)?.From == building)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The groups of animals on the Map, of which it may ask only about those it sees or has seen.</summary>
+    public IReadOnlyList<AnimalGroup> Animals => world.Match.AnimalGroups;
+
+    /// <summary>What they are and do.</summary>
+    public WildlifeRecord RecordOf(AnimalGroup group) => world.Match.Environment.Wildlife[group.Kind];
+
+    /// <summary>True when they keep others from a Deposit.</summary>
+    public bool IsGuard(AnimalGroup group) => world.Match.GuardRadiusOf(group) != null;
+
+    /// <summary>The nearest of them to <paramref name="from"/> that it sees; none when it sees none.</summary>
+    public EntityId NearestSeen(AnimalGroup group, Vector3 from)
+    {
+        EntityId nearest = EntityId.None;
+        float best = float.MaxValue;
+        foreach (EntityId member in group.Members)
+        {
+            if (PlaceOf(member) is Vector3 place && BotWorld.HorizontalSqrDistance(place, from) is float sqr && sqr < best)
+            {
+                (nearest, best) = (member, sqr);
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>What the Deposit they live at is worth to it; 0 for one that none of its Stations gathers.</summary>
+    public double WorthOfFood(AnimalGroup group) =>
+        world.Match.TryGetDeposit(group.Food, out DepositState food) && food.PlaceGood is DefinitionId good && GathersFromStation(good) ? WorthOf(new GoodAmount(good, food.RemainingYield)) : 0d;
+
+    private bool GathersFromStation(DefinitionId good)
+    {
+        foreach (DefinitionId building in world.Match.FactionOf(Side).Buildings)
+        {
+            if (Definitions.GetBuilding(building).StationGood == good)
             {
                 return true;
             }

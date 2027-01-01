@@ -34,7 +34,7 @@ public sealed partial class MatchDefinitions
         MatchModeRecord chosen = ModeOrDefault(mode);
         MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen).WithBotPlansIn(world?.PlayedIn(chosen.Id));
         EnvironmentRecord? here = world?.PlayedIn(chosen.Id);
-        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods, .. here?.Fills.Select(fill => fill.Good) ?? []], played.ModeOrDefault(chosen.Id), here);
+        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods, .. here?.Fills.SelectMany(fill => fill.Goods) ?? []], played.ModeOrDefault(chosen.Id), here);
     }
 
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen, EnvironmentRecord? world)
@@ -177,6 +177,8 @@ public sealed partial class MatchDefinitions
         {
             reach.AddUnit(unit);
         }
+
+        AddWildlife(reach, world);
 
         // What is paid there instead, even where the Map has no Deposit of it: a Side starts with some.
         foreach (CostSwap swap in world?.CostSwaps ?? [])

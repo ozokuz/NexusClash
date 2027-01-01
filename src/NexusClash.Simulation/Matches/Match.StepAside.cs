@@ -67,6 +67,7 @@ public sealed partial class Match
             if (IsInTeammatesWay(unit) && TryFindStepAsidePlace(unit, _stepAsideClaims, null, null, out Vector3 place, out Vector3[] path))
             {
                 unit.Mover.StepAside(this, place, path, Definitions.Rules.StepAsideStoppingDistance);
+                StayAside(unit, place);
                 _stepAsideClaims.Add(place);
             }
             else if (stuckSteppingAside)
@@ -141,9 +142,9 @@ public sealed partial class Match
         return !(unit.IsDamaged && IsWithinHealRange(unit));
     }
 
-    /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team. Everybody makes way for a creature out of a Glade too.</summary>
+    /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team. Everybody makes way for a creature out of a Glade too, and an animal for everybody.</summary>
     private bool IsMovingTeammate(UnitState unit, UnitState other) =>
-        other != unit && other.IsAlive && other.Mover.IsMoving && (AreAllies(unit.Side, other.Side) || IsCreature(other));
+        other != unit && other.IsAlive && other.Mover.IsMoving && (AreAllies(unit.Side, other.Side) || IsCreature(other) || AnimalOf(unit) != null);
 
     /// <summary>
     /// True when a held-up moving teammate touches <paramref name="unit"/>, or presses towards it

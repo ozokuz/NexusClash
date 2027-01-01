@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/boar_year.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/BoarYear/boar.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+SightRange = 8.0
+InteractionReach = 1.25
+Radius = 0.25
+Id = "wild_boar"
+DisplayName = "Wild boar"
+Description = "It lives at its Berries and eats from them. It attacks whoever gathers or builds there, and doesn't follow them far."
+MaxHp = 120
+Speed = 2.6
+Height = 0.8
+WeaponDamage = 5
+AttackInterval = 1.4
+AttackRange = 1.25
+Icon = ExtResource("2")
+Scene = ExtResource("3")

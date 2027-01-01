@@ -66,7 +66,7 @@ public sealed class GroundToClear
     public bool Holds(DepositView piece)
     {
         ArgumentNullException.ThrowIfNull(piece);
-        return piece.Fill != null
+        return piece.CanBeCleared
             && (_ways.Contains(piece.Id)
                 || _orders.Any(order => order.IsFor(piece))
                 || _sites.Exists(site => Match.IsInWayOf(site, piece.Position, piece.Footprint, _padding))

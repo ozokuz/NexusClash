@@ -47,7 +47,7 @@ public sealed class WatchtowerTests
             Factions = [ShippedElarans.Id, ShippedElarans.Id],
             FogOfWar = true,
         };
-        Match match = new(settings, ShippedDefinitions.Create().ReachableBy([ShippedElarans.Id], [], TestColonies.Mode), TestMaps.Pathfinder(map.Terrain));
+        Match match = new(settings, OpenCountry.Definitions.ReachableBy([ShippedElarans.Id], [], TestColonies.Mode, OpenCountry.Definitions.Environments.Single(world => world.Id == TestColonies.ForestWorld)), TestMaps.Pathfinder(map.Terrain));
         Vector3 low = map.Terrain.OnGround(new Vector3(-6f, 0f, 12f));
         Vector3 high = map.Terrain.OnGround(new Vector3(4f, 0f, 12f));
         Assert.True(high.Y > low.Y);

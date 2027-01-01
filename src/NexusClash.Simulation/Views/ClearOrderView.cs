@@ -12,5 +12,5 @@ namespace NexusClash.Simulation.Views;
 public sealed record ClearOrderView(EntityId Target, ClearArea Area)
 {
     /// <summary>True for a piece of a fill that is meant.</summary>
-    public bool IsFor(DepositView piece) => piece.Fill != null && (Target.IsNone ? Area.Contains(piece.Position) : piece.Id == Target);
+    public bool IsFor(DepositView piece) => piece.CanBeCleared && (Target.IsNone ? Area.Contains(piece.Position) : piece.Id == Target);
 }

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Matches;
 /// Placement sends each one standing on the footprint or its clearance ring to a free place clear
 /// of both, by stepping aside's rules (#53), and refuses when one has nowhere to go. Afterwards an
 /// Idle Unit of the site's Team found standing on the footprint is sent off again each tick; one
-/// with an Order carries it out first. Workers make no progress while any Unit stands on it.
+/// with an Order carries it out first. Animals make way for any Side, whatever they do. Workers make no progress while any Unit stands on it.
 /// </summary>
 public sealed partial class Match
 {
@@ -36,7 +36,7 @@ public sealed partial class Match
                 continue;
             }
 
-            if (!AreAllies(side, unit.Side) || !IsUnitIdle(unit.Id))
+            if (AnimalOf(unit) == null && (!AreAllies(side, unit.Side) || !IsUnitIdle(unit.Id)))
             {
                 return false;
             }
@@ -78,6 +78,7 @@ public sealed partial class Match
         foreach (StepOff stepOff in _stepOffs)
         {
             stepOff.Unit.Mover.StepAside(this, stepOff.Place, stepOff.Path, stopping);
+            StayAside(stepOff.Unit, stepOff.Place);
         }
 
         _stepOffs.Clear();
@@ -100,11 +101,12 @@ public sealed partial class Match
             var area = SiteArea.Of(site, Definitions.Rules.PlacementUnitClearancePadding);
             foreach (UnitState unit in _units)
             {
-                if (unit.IsAlive && AreAllies(site.Side, unit.Side) && IsOnFootprint(unit, area)
-                    && IsUnitIdle(unit.Id)
+                if (unit.IsAlive && (AreAllies(site.Side, unit.Side) || AnimalOf(unit) != null) && IsOnFootprint(unit, area)
+                    && (IsUnitIdle(unit.Id) || AnimalOf(unit) != null)
                     && TryFindStepAsidePlace(unit, _stepAsideClaims, area, null, out Vector3 place, out Vector3[] path))
                 {
                     unit.Mover.StepAside(this, place, path, Definitions.Rules.StepAsideStoppingDistance);
+                    StayAside(unit, place);
                     _stepAsideClaims.Add(place);
                 }
             }

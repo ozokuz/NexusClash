@@ -284,6 +284,43 @@ public sealed class SiteWayTests
         }
     }
 
+    /// <summary>Animals make way for whoever cuts one, in a pocket on it as well as round a Worker who is walled in with them. Those that defend food beside it don't mind: nobody gathers or builds there.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AnimalsStopNobodyWhoCutsAWay(bool defends, bool walledIn)
+    {
+        WildlifeRecord animal = new()
+        {
+            Unit = TestWildlife.Strong.Id,
+            Habit = defends ? new DefendsFood { Foods = [ShippedGoods.Wood], Radius = 5f, Reach = 9f, EatSeconds = 100f, LeavesShare = 0.9f } : new WaitsForLone { Radius = 0.1f, Reach = 0.1f, TogetherRadius = 1f },
+            Count = 4,
+        };
+        Match match = NewMatch(animal: animal);
+        Wood(match);
+        Vector3 pocket = new(defends ? 5.5f : -0.5f, 0f, -9.5f);
+        match.StageCleared(pocket, Vector2.One);
+        if (defends)
+        {
+            match.AddDeposit(ShippedGoods.Wood, pocket, 100);
+        }
+
+        match.StageWildlife(animal.Unit, pocket);
+        EntityId worker = Worker(match, walledIn ? pocket + new Vector3(0f, 0f, -1f) : new Vector3(0f, 0f, -15f));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        BuildingState site = Place(match, _deep);
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], site.Id).Succeeded);
+        if (defends)
+        {
+            Assert.Contains(site.Way, id => Vector3.Distance(match.GetDeposit(id).Position, pocket) < 5f);
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () => !site.IsUnderConstruction, 150f), "The animals hold it up.");
+        Assert.Equal(match.GetUnit(worker).MaxHp, match.GetUnit(worker).Hp);
+        Assert.Equal(4, TestWildlife.Animals(match).Length);
+    }
+
     private static PlacementRejection AnswerAt(Match match, Vector3 at, PlacementPurpose purpose = PlacementPurpose.Site)
     {
         BuildPlacement place = PlacementAt(match, at);
@@ -335,7 +372,8 @@ public sealed class SiteWayTests
     private static EntityId[] Wood(Match match) =>
         [.. from z in Enumerable.Range(0, 9) from x in Enumerable.Range(0, 9) select match.AddFill(_grove.Id, new Vector3(-12.5f + (3f * x), 0f, -12.5f + (3f * z)), FillDensity.Dense)];
 
-    private static Match NewMatch(bool fogOfWar = false, FillRecord? fill = null) => TestMatches.OnFlatGround(fogOfWar: fogOfWar, definitions: TestMatches.Definitions().With(
+    private static Match NewMatch(bool fogOfWar = false, FillRecord? fill = null, WildlifeRecord? animal = null) => TestMatches.OnFlatGround(fogOfWar: fogOfWar, definitions: TestMatches.Definitions().With(
+        units: animal == null ? null : [.. TestMatches.Definitions().Units, TestWildlife.Strong],
         modes: [TestMatches.ShortCombat],
-        environments: [TestMatches.Forest with { Fills = [fill ?? _grove] }]));
+        environments: [TestMatches.Forest with { Fills = [fill ?? _grove], Wildlife = animal == null ? [] : [animal] }]));
 }

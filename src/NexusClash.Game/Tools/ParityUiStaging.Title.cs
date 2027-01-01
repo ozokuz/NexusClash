@@ -82,6 +82,12 @@ public static partial class ParityUiStaging
             case "screen_field_guide_worlds":
                 OpenFieldGuideAt(title, "Match modes");
                 break;
+            case "screen_field_guide_animals":
+                OpenFieldGuideAt(title, "Long Combined: animals");
+                break;
+            case "screen_field_guide_special_places":
+                OpenFieldGuideAt(title, "Long Combined: places");
+                break;
             case "screen_field_guide_longer_modes":
                 OpenFieldGuideAt(title, "What the longer modes");
                 break;

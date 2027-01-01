@@ -9,19 +9,20 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Wildlife;
 
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>Read-only queries the Bot's directors share.</summary>
 internal sealed partial class BotWorld
 {
-    /// <summary>Live Deposits a Station for <paramref name="good"/> gathers at from <paramref name="center"/>.</summary>
-    public int CountDepositsInRange(Vector3 center, DefinitionId good)
+    /// <summary>Live Deposits a Station for <paramref name="good"/> gathers at from <paramref name="center"/>, or only those that no animals keep from it.</summary>
+    public int CountDepositsInRange(Vector3 center, DefinitionId good, bool unguarded = false)
     {
         int count = 0;
         foreach (DepositState deposit in Match.DepositsRoundStation(center))
         {
-            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit))
+            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit) && (!unguarded || !IsGuarded(deposit)))
             {
                 count++;
             }
@@ -40,7 +41,7 @@ internal sealed partial class BotWorld
 
         foreach (DepositState deposit in Match.DepositsRoundStation(center))
         {
-            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit) && (deposit.Fill == null || ground.IsInReach(deposit.Id)))
+            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && Match.IsInStationReach(center, deposit) && (!deposit.IsInMapFill || ground.IsInReach(deposit.Id)))
             {
                 return true;
             }
@@ -50,7 +51,7 @@ internal sealed partial class BotWorld
     }
 
     /// <summary>True when Stations for <paramref name="good"/> send their Workers to a fill of this world.</summary>
-    public bool GathersInFill(DefinitionId good) => Match.Environment.Fills.Any(fill => fill.IsGathered && Roster.GathersAt(good, fill.Good));
+    public bool GathersInFill(DefinitionId good) => Match.Environment.Fills.Any(fill => fill is { IsGathered: true, CoversMap: true } && Roster.GathersAt(good, fill.Good));
 
     public bool HasActiveOrBuildingStationServingDeposits(DefinitionId good)
     {
@@ -110,7 +111,7 @@ internal sealed partial class BotWorld
         return nearest.Count > 0 ? nearest[0] : null;
     }
 
-    /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ. Of a fill only the pieces it knows are among them.</summary>
+    /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ, those that animals keep from it last. Of a fill only the pieces it knows are among them.</summary>
     public List<DepositState> NearestAvailableDeposits(DefinitionId good, int max)
     {
         List<(float Meters, DepositState Deposit)> found = new();
@@ -121,7 +122,7 @@ internal sealed partial class BotWorld
 
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.Fill != null || d.IsLeftAlone || !Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
+            if (d.IsInMapFill || d.IsLeftAlone || !Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
             {
                 continue;
             }
@@ -150,7 +151,7 @@ internal sealed partial class BotWorld
 
         // Stable: equally near Deposits keep the order the match lists them in.
         List<DepositState> nearest = new(SimMath.Min(max, found.Count));
-        foreach ((float _, DepositState deposit) in found.OrderBy(entry => entry.Meters))
+        foreach ((float _, DepositState deposit) in found.OrderBy(entry => IsGuarded(entry.Deposit)).ThenBy(entry => entry.Meters))
         {
             if (nearest.Count >= max)
             {
@@ -161,6 +162,20 @@ internal sealed partial class BotWorld
         }
 
         return nearest;
+    }
+
+    /// <summary>True for a Deposit where animals it has seen attack whoever works.</summary>
+    public bool IsGuarded(DepositState deposit)
+    {
+        foreach (AnimalGroup group in Guards)
+        {
+            if (Match.GuardRadiusOf(group) is float radius && HorizontalSqrDistance(deposit.Position, group.Home) <= radius * radius)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

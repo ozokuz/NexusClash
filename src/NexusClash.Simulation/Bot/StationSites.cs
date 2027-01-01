@@ -94,7 +94,7 @@ internal static class StationSites
 
                 float way = mayClear || !terrain.TryWorldToCell(center, out int cellX, out int cellZ) ? ground.Open.ApproachMeters(center, footprint, workerReach) : ground.Open.MetersAt(terrain.Index(cellX, cellZ));
                 float seconds = 0f;
-                below.ForEach(piece => seconds += piece.Fill!.SecondsToRemove);
+                below.ForEach(piece => seconds += piece.Fill!.SecondsToClear);
                 float price = (way * haul) + (seconds * match.Definitions.Rules.ClearingMetersPerSecond);
                 if (way <= reach && tuning.FillStationMeters - price >= Floor() && Worth(match, terrain, center, supply, below, near) is > 0d and double worth)
                 {

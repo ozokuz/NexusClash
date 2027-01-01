@@ -4,6 +4,8 @@ using Godot;
 using NexusClash.Cards;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.MapGeneration;
+using NexusClash.World.Places;
+using NexusClash.World.Wildlife;
 
 namespace NexusClash.World.Environments;
 
@@ -52,6 +54,12 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>Where a Field Laboratory finds samples there, in a Match mode with research.</summary>
     [Export] public StrangePlaceDefinition[] StrangePlaces { get; set; } = [];
 
+    /// <summary>The animals of its Maps; empty for none. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
+    [Export] public WildlifeDefinition[] Wildlife { get; set; } = [];
+
+    /// <summary>The places worth moving for on its Maps; empty for none. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
+    [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The kind of cover that helps against Storm number <paramref name="number"/> here; null when only being inside does.</summary>
@@ -62,6 +70,9 @@ public sealed partial class EnvironmentDefinition : Resource
 
     /// <summary>What covers its Maps in <paramref name="mode"/>.</summary>
     public FillDefinition[] FillsIn(DefinitionId mode) => FindMode(mode)?.Fills ?? Fills;
+
+    /// <summary>The places worth moving for on its Maps in <paramref name="mode"/>.</summary>
+    public SpecialPlaceDefinition[] PlacesIn(DefinitionId mode) => FindMode(mode)?.Places ?? Places;
 
     /// <summary>What playing there is like in <paramref name="mode"/>.</summary>
     public string DescriptionIn(DefinitionId mode) => FindMode(mode) is { Description.Length: > 0 } own ? own.Description : Description;
@@ -81,6 +92,8 @@ public sealed partial class EnvironmentDefinition : Resource
         Storm = Storm?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         StrangePlaces = [.. StrangePlaces.Select(place => place.ToRecord())],
+        Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
+        Places = [.. Places.Select(place => place.ToRecord())],
         Modes = [.. Modes.Select(own => own.ToRecord())],
         Shocks = [.. Shocks.Select(shock => shock.ToRecord())],
     };

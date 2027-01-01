@@ -194,7 +194,7 @@ public sealed partial class Match
 
         bool isCleared = IsClearedFor(Environment, partOf is DefinitionId part ? Definitions.GetBuilding(part) : record, purpose);
         PlacementRejection onDeposit = isRoof ? PlacementRejection.None
-            : CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, deposit => !(isCleared && deposit.Fill != null) && KnowsDeposit(side, deposit.Id));
+            : CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, deposit => !(isCleared && deposit.CanBeCleared) && KnowsDeposit(side, deposit.Id));
         if (onDeposit != PlacementRejection.None)
         {
             return onDeposit;
@@ -361,7 +361,7 @@ public sealed partial class Match
 
         bool isCleared = IsClearedFor(Environment, record, purpose);
         if (OverlapsBuilding(position, halfX, halfZ, _ => true)
-            || CheckDeposits(record.Id, null, position, footprint, 0f, deposit => !(isCleared && deposit.Fill != null)) != PlacementRejection.None)
+            || CheckDeposits(record.Id, null, position, footprint, 0f, deposit => !(isCleared && deposit.CanBeCleared)) != PlacementRejection.None)
         {
             return PlacementRejection.InFogOfWar;
         }

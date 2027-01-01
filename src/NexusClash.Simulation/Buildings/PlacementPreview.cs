@@ -251,8 +251,9 @@ public static class PlacementPreview
                 continue;
             }
 
-            // Only the Team's Units carry a Detail: an Idle one steps off, anything else blocks.
-            if (unit.Detail is not { IsIdle: true } || view.SideOf(unit.Side)?.Team != view.SideOf(side)?.Team)
+            // Only the Team's Units carry a Detail: an Idle one steps off, as an animal does for anybody, and anything else blocks.
+            bool isAnimal = unit.Side == SideId.Neutral && definitions.WorldOf(settings).FindAnimal(unit.Definition) != null;
+            if (!isAnimal && (unit.Detail is not { IsIdle: true } || view.SideOf(unit.Side)?.Team != view.SideOf(side)?.Team))
             {
                 return PlacementRejection.BlockedByUnit;
             }
@@ -294,7 +295,7 @@ public static class PlacementPreview
         bool isCleared = Match.IsClearedFor(definitions.WorldOf(settings), partOf is DefinitionId part ? definitions.GetBuilding(part) : record, purpose);
         foreach (DepositView deposit in isRoof ? [] : view.Deposits)
         {
-            if (!deposit.IsDepleted && !(isCleared && deposit.Fill != null)
+            if (!deposit.IsDepleted && !(isCleared && deposit.CanBeCleared)
                 && DepositSites.Check(
                     definitions, partOf ?? record.Id, partOf != null, new NavFootprint(position, footprint), deposit.PlaceGood, new NavFootprint(deposit.Position, deposit.Footprint), rules.PlacementDepositClearancePadding)
                     is var onDeposit and not PlacementRejection.None)

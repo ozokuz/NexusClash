@@ -245,6 +245,48 @@ A Good's **DepositKind** says what becomes of its Deposits: finite, renewable or
 
 In a mode whose DepositGrowth has a **GrownShare**, a Good with **GrowsUp** comes back young. Until a Deposit has that share of its Yield it gives no cover, Lightning passes it over and Workers leave it alone unless told otherwise. A building with a **PlantedGood** is a planting: once finished it makes way for such a young Deposit, and it is only offered where the Map has that Good.
 
+## Animals and places worth moving for
+
+Both belong to an `EnvironmentModeDefinition`, so a world has them only in the Match modes that name them. Today that is Long Combined. A match lays them itself once its Map is there ([ADR 0050](adr/0050-a-match-lays-its-animals-and-special-places.md)): they move nothing on a Map, and the same Map seed gives the same ones.
+
+### Animals
+
+1. Make the Unit in `World/Wildlife/<world>/`, a `UnitDefinition` with its scene and icon, and list it in `Data/unit_catalog.tres`. `deer` has no weapon, `stone_grazer` has one. Its description is what the Field Guide says about its habit.
+2. Add a `WildlifeDefinition` to **Wildlife** of the mode, as `forest_world.tres` does:
+
+   | Field | Meaning |
+   |---|---|
+   | **Unit** | The id of the Unit. No two kinds of a world share one |
+   | **Habit** | One of the four below, with its numbers |
+   | **Groups**, **Count** | How many groups, and how many are in each. Those that defend food have so many groups for each Side, the others on the whole Map |
+   | **Leaves**, **LeavesSeconds** | What one leaves where it is killed, and for how long |
+   | **BreedsFrom**, **Young**, **Most** | With how many left a group has young after a Storm, how many, and the most it grows to. 0 is never |
+   | **SignSeconds**, **SignWithin** | How long before the Omen the group leaves open ground, and how far it looks for a safe place. 0 when it knows nothing |
+   | **ClearOfHq** | The least way from where it lives to an HQ, in metres |
+
+3. Pick the habit. `WildlifeRecord.cs` has each rule in full.
+
+   | Habit | What it does | Numbers |
+   |---|---|---|
+   | `DefendsFoodDefinition` | Lives at one Deposit of **Foods** or at a Pile of it, eats down to **LeavesShare**, and attacks who works within **Radius**, as far as **Reach**. Food put down within **Smells** leads it away | **EatSeconds** for one |
+   | `WalksRoundDefinition` | Walks the same round of **Stops** once in each Weather cycle. With a weapon it knocks down buildings of at most **MostHpInWay** and walks round tougher ones, without one it walks round all. It never comes within **ShunRadius** of where one was killed | **Reach** |
+   | `TakesGoodsDefinition` | Takes Goods that lie outside within **Radius**, where no fighter is within **GuardRadius**, to a nest of at most **MostInNest** | **NestSeconds** |
+   | `WaitsForLoneDefinition` | Never moves in the Calm. Attacks who passes within **Radius** and has nobody of their Team within **TogetherRadius**, as far as **Reach**. In a Storm it may move to another place, within **MovesWithin** | **KeptOffBy**, a kind of cover such as light |
+
+An animal stops nobody for good. It makes way for Units and building sites, and herds go round what they can't knock down. The food nearest to each HQ is never defended.
+
+### Places worth moving for
+
+1. Make a `FillDefinition` for its pieces, as in [What fills the land](#what-fills-the-land), and add it to **Fills** after the one that covers the Map. Leave **SharePercent** at 0: then it stands only at such places. Two fields are for these:
+   - **Rough**: what a piece gives to those who **Clear** it instead of gathering from it, in thousandths of what it still held, and how long that takes. Its own Good is lost.
+   - **IsFixed**: nobody can clear it or build on it, as with a spring. Give it **Covers** to warm or shade what is around it.
+2. Create `World/Places/<id>.tres`, a `SpecialPlaceDefinition`, and add it to **Places** of the mode. **Pieces** stand together, and a Map has **PerTwoSides** of it for each two Sides, at least **ClearOfHq** from every HQ. **Guard** is a neutral Unit that may wake when somebody begins to gather there. **Find** is what lies there when all of it was gathered and nothing was broken up.
+3. The Minimap marks it for every Side that has seen it, and the Field Guide gives it an entry. Both need only its **DisplayName**, **Description** and **Icon**.
+
+### Check them
+
+Regenerate the shipped numbers, then run the tests of `NexusClash.Simulation.Tests.Wildlife`. `WildlifeMapTests` and `PlaceMapTests` lay them on many Maps of each world and Format, and check that they are there, are shared out fairly and close no way. A place that finds too little open ground is left out, so a large **ClearOfHq** or many **Pieces** show as missing places on small Maps.
+
 ## Cover by area
 
 **Covers** of an Environment lists the kinds of cover it has, such as the lee of the Forest World ([ADR 0030](adr/0030-cover-is-worked-out-from-its-sources.md)). What gives some is data too: a `CoverDefinition` such as `lee_of_a_tree.tres` in **Covers** of a Good or a building, with its **Share** of the 100 percent a place needs, its **Reach** and its **Spread** to both sides. A Hazard names the kind that keeps it off in **CoveredBy**. A new kind needs code only where a rule asks for it.

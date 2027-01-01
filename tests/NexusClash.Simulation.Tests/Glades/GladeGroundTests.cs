@@ -77,7 +77,7 @@ public sealed class GladeGroundTests
 
             Match match = new(
                 new MatchStartSettings(format, map.Seed) { Mode = mode.Id, Environment = world.Id, Map = map, FogOfWar = false, EventSeed = c.Seed },
-                _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id),
+                _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id, world),
                 new DotRecastPathfinder(map.Terrain));
 
             Assert.All(match.Glades, glade => Assert.False(glade.IsOpen));

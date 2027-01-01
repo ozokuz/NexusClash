@@ -125,8 +125,8 @@ public sealed class SiteWays
         Look(
             new Known(
                 terrain,
-                view.Deposits.Where(deposit => deposit.Fill != null && !deposit.IsDepleted)
-                    .Select(deposit => new Piece(deposit.Id, new NavFootprint(deposit.Position, deposit.Footprint), world.FindFill(deposit.Fill)?.SecondsToRemove ?? 0f)),
+                view.Deposits.Where(deposit => deposit.CanBeCleared && !deposit.IsDepleted)
+                    .Select(deposit => new Piece(deposit.Id, new NavFootprint(deposit.Position, deposit.Footprint), world.FindFill(deposit.Fill)?.SecondsToClear ?? 0f)),
                 solid.Where(IsOfTeam).Select(building => new OwnBuilding(new NavFootprint(building.Position, building.Footprint), building.IsUnderConstruction == true)),
                 BarriersIn(view, definitions.ModeOrDefault(settings.Mode).Glades),
                 solid.Where(building => !IsOfTeam(building)).Select(building => new NavFootprint(building.Position, building.Footprint)),

@@ -27,12 +27,14 @@ internal sealed class OpenCountry : IDisposable
     {
         var open = (EnvironmentDefinition)world.Duplicate();
         open.Fills = [];
+        open.Places = [];
         open.Modes =
         [
             .. world.Modes.Select(mode =>
             {
                 var changed = (EnvironmentModeDefinition)mode.Duplicate();
                 changed.Fills = [];
+                changed.Places = [];
                 return changed;
             }),
         ];

@@ -91,7 +91,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (FillRecord fill in fills)
         {
-            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f }
+            bool makesSense = fill is { FootprintCells: > 0, SecondsToRemove: > 0f, Height: >= 0f, SightDepth: >= 0f, StationReach: >= 0f, Rough: null or { PerMille: >= 0, Seconds: > 0f } }
                 && Enum.GetValues<FillDensity>().All(density => fill.At(density) is { SharePercent: >= 0 and <= 100, Amount: >= 0 });
             if (!named.Add(fill.Id) || !makesSense)
             {
@@ -121,6 +121,8 @@ public sealed partial class MatchDefinitions
             ValidateCovers(environment);
             ValidateDeposits(environment.Id, environment.RawResources, environment.Fills);
             ValidateAir(environment);
+            ValidateWildlife(environment.Id, environment.Wildlife);
+            ValidatePlaces(environment.Id, environment.Places, environment.Fills);
             if (environment.StrangePlaces.Any(place => place.Samples <= 0 || place.Most <= 0 || place.Spacing < 0f || environment.StrangePlaces.Count(other => other.Kind == place.Kind) > 1))
             {
                 throw new ArgumentException($"Environment \"{environment.Id}\" has a kind of strange place without samples, or twice.");
@@ -135,6 +137,8 @@ public sealed partial class MatchDefinitions
                 }
 
                 ValidateDeposits(environment.Id, own.RawResources, own.Fills);
+                ValidateWildlife(environment.Id, own.Wildlife);
+                ValidatePlaces(environment.Id, own.Places, own.Fills);
             }
         }
     }

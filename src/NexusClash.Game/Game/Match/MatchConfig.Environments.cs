@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
+using NexusClash.World.Places;
 
 namespace NexusClash.Match;
 
@@ -56,8 +57,14 @@ public sealed partial class MatchConfig
     /// <summary>The fill <paramref name="id"/> of this match's Environment; null when it has no such one.</summary>
     public FillDefinition? FindFill(DefinitionId id) => Array.Find(PlayedEnvironment.FillsIn(PlayedMode), known => known.Id == id.Value);
 
-    /// <summary>What a piece of a fill is called in any of the worlds, such as "tree" and "rock", in the order of the worlds.</summary>
-    public static IEnumerable<string> PieceNames => AllFills.Select(fill => fill.PieceName).Distinct();
+    /// <summary>The special places of this match's Maps.</summary>
+    public SpecialPlaceDefinition[] PlayedPlaces => PlayedEnvironment.PlacesIn(PlayedMode);
+
+    /// <summary>The special place whose pieces are of <paramref name="fill"/>; null for what covers the Map.</summary>
+    public SpecialPlaceDefinition? FindPlaceOf(DefinitionId fill) => Array.Find(PlayedPlaces, place => place.Fill == fill.Value);
+
+    /// <summary>What a piece of what covers the Maps is called in any of the worlds, such as "tree" and "rock", in the order of the worlds.</summary>
+    public static IEnumerable<string> PieceNames => AllFills.Where(fill => fill.CoversMap).Select(fill => fill.PieceName).Distinct();
 
     private static IEnumerable<FillDefinition> AllFills => AvailableEnvironments.SelectMany(world => world.Fills.Concat(world.Modes.SelectMany(mode => mode.Fills)));
 

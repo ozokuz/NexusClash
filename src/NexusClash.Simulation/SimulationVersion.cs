@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 171;
+    public const int Current = 172;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -169,5 +169,6 @@ public static class SimulationVersion
         "169: in Short Combat Workers that clear trees or rocks bring each load to a building that takes it and come back, and what nobody can bring anywhere lies there as a Pile for 240 s instead of being lost; a Bot sends two builders to a site that has to be cleared that way (#315)",
         "170: the navmesh is cut out along every building, tree and rock exactly, where it reached up to 0.25 m into one in ten of them, so nobody walks against one and stands there for good (#324)",
         "171: a building can be placed deep in trees or rocks, and its Workers cut the cheapest way there through what their Side knows, which the site remembers; only where none can be cut is it refused, and Bots build there too when nothing nearer is free; a way that is cut no longer leaves two pieces standing corner to corner on it; and a Worker who is walled off on the way to a piece looks for another (#311)",
+        "172: wild boars, deer and stone grazers live on the Maps of Long Combined, each by one habit, and a grove of petrified trunks stands there on the Mineral Planet, which gives most to who takes it apart with care; a Bot builds where no animal keeps it away and hunts with fighters to spare (#216)",
     ];
 }

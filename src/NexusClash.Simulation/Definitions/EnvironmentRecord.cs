@@ -40,6 +40,12 @@ public sealed record EnvironmentRecord
     /// <summary>Where a Field Laboratory finds samples here, in a Match mode with research (<see cref="ResearchRecord.Samples"/>); empty when nothing is strange.</summary>
     public ValueList<StrangePlaceRecord> StrangePlaces { get; init; } = [];
 
+    /// <summary>The animals that live in it, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Wildlife"/>); empty where there are none.</summary>
+    public ValueList<WildlifeRecord> Wildlife { get; init; } = [];
+
+    /// <summary>The places worth moving for on its Maps, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Places"/>); empty where there are none.</summary>
+    public ValueList<SpecialPlaceRecord> Places { get; init; } = [];
+
     /// <summary>The kinds of cover that count in it; empty in a world where nothing does.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
 
@@ -54,8 +60,22 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Air = played.Air, Covers = [.. Covers, .. played.Covers], Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Air = played.Air, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, Modes = [] }
         : this;
+
+    /// <summary>What kind of animal <paramref name="unit"/> is here; null when it is none.</summary>
+    public WildlifeRecord? FindAnimal(DefinitionId unit)
+    {
+        foreach (WildlifeRecord animal in Wildlife)
+        {
+            if (animal.Unit == unit)
+            {
+                return animal;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>How fast Workers gather <paramref name="good"/> from its Deposits here, as a share of their usual speed; 0 when they can't.</summary>
     public float GatherSpeedOf(DefinitionId good)
