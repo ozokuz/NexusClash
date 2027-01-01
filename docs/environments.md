@@ -26,6 +26,8 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **Land** is a `LandLook`, described [below](#the-land). Without one the Map is a bare plane that ends at its edge.
    - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. With a Land the ground goes on under every Obstacle; without one it has a hole there, so the scene needs a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py`, the Forest World's by `roster_land.py`, and both are listed in `tools/model_table.py`.
    - **BuildingPreviews** is for buildings that look different here: the building's id and the picture for its card on the build bar. `Tools/render_build_previews.gd` draws them.
+   - **RoofSnow** is a material laid over every building but the Stations (`World/Environments/LongFrost/roof_snow.tres`). The colour of the Side, lamps and Goods stay bare. A cold building carries more of it, and one that is frozen shut gets **FrozenFoot** round it, a Station too.
+   - **GladeCovers** and **GladeGates** replace the rings round Glades and their gates, by the id of the Cover; **EventGround** replaces the paved circle of Map events. Each has to fill the same cells as what it replaces.
 5. Add the definition to `src/NexusClash.Game/Game/Data/environment_catalog.tres`. The first one there is played when a match names none, so keep the Forest World first.
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
@@ -177,6 +179,8 @@ With **IsMass** a fill has no gaps and no thin parts (`FillPlot.Mass.cs`): each 
 
 Clicks and what hides a Unit from the camera follow the columns too. The large crystals on top are only drawn, and go when a piece under them does. Keep the colours of a **MassLook** apart from the Obstacles and Cliffs of its world, and what stands on it apart from the Deposits: the crystals are far larger than a Crystal Deposit and never stand on the ground.
 
+With **IsDrift** the mass is drawn as drifts instead of columns (`DriftField`, `MassMesh.Drift.cs`): soft crests and a bank whose edge swings in and out by half a metre at most, so the cells it covers still read as blocked. It has no ore. **Blocks** are scenes that stand along the edge, such as ice, and go with the piece they stand on. Beyond the edge of the Map drifts run on as columns do.
+
 ### What it hides
 
 Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.cs`). It ends once **SightDepth** metres of it have gone through pieces. Gaps don't count, so a thin wood hides less and a felled way opens the view at once.
@@ -230,6 +234,8 @@ A fill with **Among** covers nothing by itself. Its pieces take the places of so
 ### Frozen water
 
 **Water** of an Environment is a `FrozenWaterDefinition`: ponds that lie where clumps of its fill would be. Nobody builds on them, and who crosses one without a road walks at **SpeedPercent**. Each pond thus opens a way and makes none longer. Keep **SpeedPercent** at 64 or more: then the straight line over a round pond is never slower than the way around, so paths don't have to avoid ponds. **PerMille**, **Least**, **Most** and **NearHq** are as for a group. None opens ground that one only gets to over a place kept free, as everybody would then walk over that place. A world that needs frozen water for a rule of its own, such as ice that breaks, asks `MapTerrain.IsWaterAt`.
+
+**Look** is the material of the ponds, drawn as one uneven patch each (`GroundPatch`, `World/Land/ground_patch.gdshader`). **MapColour** shows them on the Minimap and in the Map preview of Match setup.
 
 Groups and then ponds are laid after everything else, each from a random stream of its own, so adding one to a world moves nothing else on its Maps.
 
@@ -319,6 +325,8 @@ A **Storm** with a **Round** has Hazards that take turns: each lists its **Turns
 ## Worlds of cold
 
 **Warmth** of a **Mode** is a `WarmthDefinition` ([ADR 0051](adr/0051-warmth-spreads-from-fires-through-work.md)): which kind of cover is warm, how slow a building in the cold is, how long it takes to freeze shut and to thaw, how close buildings have to stand to touch, and the building with a fire that each Side starts with. Only Factions with a need of kind Warmth freeze. Without **Warmth** a match has no fires and nothing about them on the screen.
+
+**Ground** of it is the material of warm ground. `WarmGroundView` draws it with `GroundPatch` from what the viewer knows, so it shrinks round a low fire once the Storm is there. A fire that burns low glows darker and doesn't smoke.
 
 - **A fire** is a building with a `HearthDefinition`: one **Good** each so many seconds, for as long as it has some. Its `CoverDefinition` of the warm kind has **NeedsWork**, so it is warm only while it burns. An HQ and a hot spring give the same kind of cover without fuel.
 - **Work warms what it touches**, from building to building, but only from a source on. A Station that gathers what the fires burn never freezes, so a Side without fuel always has a way out. A world therefore needs Deposits of its fuel.
