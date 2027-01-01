@@ -19,11 +19,14 @@ internal sealed partial class BotEconomyDirector
     /// <summary>How many Workers the HQ wants to haul; 0 where nobody does.</summary>
     private static int HaulersWanted(BotWorld w) => w.Hq is BuildingState hq ? w.Match.Stores?.At(hq.Id)?.Haulers ?? 0 : 0;
 
-    /// <summary>Takes as many of the idle Workers as the HQ wants haulers off the list of those that get another job: nothing is built or made without them.</summary>
+    /// <summary>
+    /// Takes as many of the idle Workers as the HQ wants haulers off the list of those that get another job: nothing is built or made without them. Never more than half
+    /// of its Workers, as a colony that lost many has nothing to haul either when nobody gathers or cooks.
+    /// </summary>
     private void LeaveHaulersFree(BotWorld w)
     {
         _haulersBuffer.Clear();
-        int free = HaulersWanted(w);
+        int free = SimMath.Min(HaulersWanted(w), (w.Units.Count(unit => unit is { IsAlive: true, Gathering: not null }) + 1) / 2);
         // Those who haul already go on: a trip that ends half way brings nothing.
         for (int turn = 0; turn < 2; turn++)
         {

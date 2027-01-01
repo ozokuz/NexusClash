@@ -136,7 +136,7 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     private UnitState? PickWorkerForCrew(BotWorld w, CrewedFactory factory)
     {
-        if (HasEmptyStation(w))
+        if (HasEmptyStation(w) && !IsMealDue(w, factory.Good))
         {
             return null;
         }
@@ -181,6 +181,10 @@ internal sealed partial class BotEconomyDirector
             _staff[station]--;
         }
     }
+
+    /// <summary>True when its people can eat <paramref name="good"/> and there is little to eat: that crew waits for no Station.</summary>
+    private static bool IsMealDue(BotWorld w, DefinitionId good) =>
+        IsShortOfFood(w) && w.Match.FactionOf(w.Side).NeedFor(NeedKind.Food) is NeedRecord need && need.Choices.Any(choice => choice.Good == good);
 
     /// <summary>True when a Station has nobody to gather for it.</summary>
     private bool HasEmptyStation(BotWorld w) => CountEmptyStations(w) > 0;

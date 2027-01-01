@@ -78,6 +78,11 @@ internal sealed partial class BotEconomyDirector
                     AddSupply(w, chains, input.Good, w.Tuning.SupplyStock);
                 }
             }
+
+            if (IsOpeningComplete && !IsShortOfFood(w) && w.CountLiveUnits(unit => unit.Gathering != null) > w.Match.Mode.OpeningWorkers)
+            {
+                AddBill(w, chains);
+            }
         }
 
         foreach (DefinitionId good in w.Match.Stores.Goods)

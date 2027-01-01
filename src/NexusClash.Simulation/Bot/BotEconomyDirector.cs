@@ -26,9 +26,9 @@ internal sealed partial class BotEconomyDirector
 
     public void TickEconomyAndConstruction(BotWorld w, bool hasFullReserve)
     {
+        PlanSupply(w);
         IsOpeningComplete = false;
         _isSavingForHero = false;
-        PlanSupply(w);
         StartUpgradeWhenPayable(w);
         if (HeapDue(w) is BuildingRecord heap && _placement.TryPlaceNearHq(w, heap.Id, w.Hq))
         {
