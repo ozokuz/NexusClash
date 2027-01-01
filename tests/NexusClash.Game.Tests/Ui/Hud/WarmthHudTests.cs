@@ -1,7 +1,9 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Buildings.AirPost;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -10,6 +12,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Reasons;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World.Cover;
 using static GdUnit4.Assertions;
@@ -47,9 +50,27 @@ public sealed class WarmthHudTests
         bar.BurnButton.InvokeClick();
         _match.RunTicks(1);
         AssertThat(_match.LastView!.TryGetBuilding(hearth, out BuildingView low) && low.Conditions.HasFlag(BuildingConditionFlags.FireLow)).IsTrue();
+        AssertThat(Fire().IsLit && Fire().IsLow).IsTrue();
         Select(hearth).BurnButton.InvokeClick();
         _match.RunTicks(1);
         AssertThat(_match.LastView!.TryGetBuilding(hearth, out BuildingView full) && full.Conditions.HasFlag(BuildingConditionFlags.FireLow)).IsFalse();
+        AssertThat(Fire().IsLow).IsFalse();
+
+        AirPostVisuals Fire() => _match.TryGetBuilding(hearth, out Building? building) ? building!.GetNode<AirPostVisuals>("FireVisuals") : throw new System.InvalidOperationException("There is no Hearth.");
+    }
+
+    /// <summary>It has no crew either, but nobody could work in it: one sign, for what has to be done first.</summary>
+    [TestCase]
+    public void ABuildingThatIsFrozenShutShowsThatAlone()
+    {
+        Begin("long_frost");
+        EntityId sawmill = MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Vector3.Zero);
+        int seconds = _match.Simulation!.Environment.Warmth!.FreezeSeconds + 2;
+        _match.RunTicks(seconds * TickRate.TicksPerSecond);
+        AssertThat(_match.TryGetBuilding(sawmill, out Building? building)).IsTrue();
+        AssertThat(building!.Snow!.IsFrozen && building.ConditionIcon!.Visible).IsTrue();
+        AssertThat(building.NoCrewIcon!.Visible).IsFalse();
+        AssertThat(StandstillSign.IsFor(_match.LastView!.Buildings.First(one => one.Id == sawmill))).IsFalse();
     }
 
     [TestCase]
