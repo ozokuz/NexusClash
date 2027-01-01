@@ -62,7 +62,7 @@ internal sealed partial class BotEconomyDirector
 
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            if (!w.MayPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building))
+            if (!w.MayPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building) || _placement.IsStationSearchResting(w, building))
             {
                 continue;
             }

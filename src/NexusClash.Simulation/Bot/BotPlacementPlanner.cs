@@ -114,7 +114,7 @@ internal sealed partial class BotPlacementPlanner
             fogged = begun;
         }
 
-        if (fogged != null && !HasScoutNothingLeftToSee(w, fogged))
+        if (fogged != null && !IsScoutLate(w, fogged) && !HasScoutNothingLeftToSee(w, fogged))
         {
             DispatchStationScout(w, fogged, w.Hq.Position);
             return false;
@@ -132,6 +132,7 @@ internal sealed partial class BotPlacementPlanner
         if (fogged != null)
         {
             _scoutedRound.Add(fogged.Id);
+            _scouting = default;
             ClearStationScout();
         }
         else
@@ -139,6 +140,7 @@ internal sealed partial class BotPlacementPlanner
             // Whatever has changed since is worth another look.
             _scoutedRound.Clear();
             _scoutedFrom.Clear();
+            RestStationSearch(w, stationType);
         }
 
         return false;
