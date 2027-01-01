@@ -283,9 +283,18 @@ public sealed partial class UnitMover
 
         Vector3 next = AimPoint();
         Vector2 toNext = new(next.X - position.X, next.Z - position.Z);
-        _agent.PreferredVelocity = SimMath.LengthSquared(toNext) > 0.0001f
-            ? FlatVectors.Scale(FlatVectors.Normalized(toNext), pace)
-            : Vector2.Zero;
+        if (SimMath.LengthSquared(toNext) > 0.0001f)
+        {
+            Vector2 direction = FlatVectors.Normalized(toNext);
+            pace *= match.WindFactorOf(_owner.Side, position, direction);
+            _agent.MaxSpeed = pace;
+            _agent.PreferredVelocity = FlatVectors.Scale(direction, pace);
+        }
+        else
+        {
+            _agent.PreferredVelocity = Vector2.Zero;
+        }
+
         _agent.IsMoving = true;
         if (!_isSteppingAside)
         {

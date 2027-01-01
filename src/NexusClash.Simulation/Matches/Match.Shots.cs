@@ -56,7 +56,7 @@ public sealed partial class Match
         }
 
         BuildingRecord record = Definitions.GetBuilding(turret.Definition);
-        float range = SimMath.Max(0.5f, record.WeaponRange);
+        float range = SimMath.Max(0.5f, record.WeaponRange * ShotFactorAt(turret.Position, turret.Side));
         int damage = SimMath.Max(1, record.WeaponDamage);
         float interval = SimMath.Max(0.05f, record.ShotInterval);
 

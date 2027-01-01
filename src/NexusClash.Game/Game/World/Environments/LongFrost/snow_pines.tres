@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine.glb" id="pine"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_slim.glb" id="pine_slim"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_small.glb" id="pine_small"]
+[ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_tree.tres" id="lee"]
 
 [sub_resource type="Resource" id="amount_wood"]
 script = ExtResource("amount")
@@ -59,3 +60,4 @@ ReturnSeconds = 1200.0
 Height = 5.0
 BlocksSight = true
 SightDepth = 4.0
+Covers = Array[Resource]([ExtResource("lee")])

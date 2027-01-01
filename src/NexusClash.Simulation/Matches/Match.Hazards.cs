@@ -38,7 +38,7 @@ public sealed partial class Match
         MudOf(StormNow) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
 
     /// <summary>True for a Cart that has to stand still: one that isn't under cover from all of a Storm that is on, or is stuck on a Track (<see cref="IsBogged"/>).</summary>
-    internal bool WaitsOutStorm(CartState cart) => IsBogged(cart) || (IsStormOn && !IsSafeFromStorm(cart.Position, cart.Side));
+    internal bool WaitsOutStorm(CartState cart) => IsBogged(cart) || (IsStormOn && !IsSafeFromStorm(cart.Position, cart.Side, forCart: true));
 
     private void TickHazards(WeatherState weather)
     {

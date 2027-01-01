@@ -233,7 +233,7 @@ public sealed partial class Match
             return;
         }
 
-        if (NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit)) is UnitState enemy)
+        if (NearestVisibleEnemyUnit(unit.Side, unit.Position, ReachOf(unit, combat), fightersOnly: true, OpponentOf(unit)) is UnitState enemy)
         {
             FaceUnit(unit.Id, enemy.Position);
             FireShot(unit, combat, enemy.Id);

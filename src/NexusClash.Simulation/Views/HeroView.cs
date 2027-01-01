@@ -162,7 +162,7 @@ public enum BuildingConditionFlags : uint
     /// <summary>It is a lamp that a people wanted, and it burns.</summary>
     Shines = 1 << 27,
 
-    /// <summary>A Storm has its fire warm less ground, as it doesn't burn double.</summary>
+    /// <summary>Its fire won't burn double in a Storm, and then warms less ground. Another Team sees that only while it does.</summary>
     FireLow = 1 << 28,
 
     /// <summary>It stands in the cold and works slower.</summary>

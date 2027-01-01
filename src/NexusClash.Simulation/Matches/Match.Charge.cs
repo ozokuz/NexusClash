@@ -246,14 +246,14 @@ public sealed partial class Match
     {
         float sampleRadius = unit.Mover.SampleRadius + (SimMath.Max(shape.Footprint.X, shape.Footprint.Y) * 0.5f);
         bool reachesMiddle = unit.Mover.TryValidateDestination(this, shape.Center, out Vector3 middle, out Vector3[]? toMiddle, sampleRadius);
-        if ((reachesMiddle || shape.IsBox) && TryFindAttackPoint(unit, shape, combat.WeaponRange, out point, out path, maxAngles: 1))
+        if ((reachesMiddle || shape.IsBox) && TryFindAttackPoint(unit, shape, SureReachOf(combat), out point, out path, maxAngles: 1))
         {
             return true;
         }
 
         point = middle;
         path = toMiddle;
-        return path is not null && shape.DistanceToEdge(middle) <= combat.WeaponRange;
+        return path is not null && shape.DistanceToEdge(middle) <= SureReachOf(combat);
     }
 
     /// <summary>The visible enemies within <paramref name="range"/> the Unit would fight, best first.</summary>
@@ -336,7 +336,7 @@ public sealed partial class Match
     }
 
     private bool IsInWeaponRange(UnitState unit, WeaponState combat, TargetShape shape) =>
-        shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
+        shape.DistanceToEdge(unit.Position) <= ReachOf(unit, combat) + RangeToleranceOf(combat);
 
     private readonly record struct ChargeCandidate(EntityId Id, int Priority, float Distance);
 }

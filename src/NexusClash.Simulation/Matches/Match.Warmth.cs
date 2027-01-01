@@ -62,16 +62,7 @@ public sealed partial class Match
     internal bool IsFireOut(BuildingState building) => Environment.Warmth != null && building.IsStanding && Definitions.GetBuilding(building.Definition).Hearth != null && building.Warmth.FireTicks <= 0;
 
     /// <summary>How much of its ground a fire still warms in the Storm that is on, in percent, unless it burns double; 100 without one.</summary>
-    private int HearthPercentNow()
-    {
-        int percent = 100;
-        foreach (HazardRecord hazard in IsStormOn ? StormNow.Hazards : [])
-        {
-            percent = SimMath.Min(percent, hazard.HearthPercent);
-        }
-
-        return percent;
-    }
+    private int HearthPercentNow() => IsStormOn ? StormNow.HearthPercent : 100;
 
     /// <summary>True while the Storm has the fire of <paramref name="building"/> warm less ground than it does else.</summary>
     internal bool IsFireLow(BuildingState building) => building.Warmth.StaysLow && Definitions.GetBuilding(building.Definition).Hearth != null && HearthPercentNow() < 100;
@@ -87,8 +78,7 @@ public sealed partial class Match
         int percent = HearthPercentNow();
         if (!_lowCovers.TryGetValue((record.Id, percent), out ValueList<CoverRecord>? low))
         {
-            float share = percent / 100f;
-            _lowCovers[(record.Id, percent)] = low = [.. record.Covers.Select(cover => cover.Kind == warmth.Kind ? cover with { Reach = cover.Reach * share } : cover)];
+            _lowCovers[(record.Id, percent)] = low = warmth.Low(record.Covers, percent);
         }
 
         return low;

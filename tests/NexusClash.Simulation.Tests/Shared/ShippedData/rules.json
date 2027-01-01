@@ -11113,6 +11113,7 @@
               "StationReach": 18,
               "Returns": "GrowsBack",
               "ReturnSeconds": 1200,
+              "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }],
               "Height": 5,
               "BlocksSight": true,
               "SightDepth": 4
@@ -11238,6 +11239,7 @@
               "StationReach": 18,
               "Returns": "GrowsBack",
               "ReturnSeconds": 1200,
+              "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }],
               "Height": 5,
               "BlocksSight": true,
               "SightDepth": 4
@@ -11307,12 +11309,22 @@
           ]
         }
       ],
+      "Storm": {
+        "FirstPercent": 50,
+        "StepPercent": 10,
+        "MostPercent": 150,
+        "Hazards": [
+          { "Id": "cold", "CoveredBy": "warmth", "LivingHarmPerMinute": 20, "HearthPercent": 50, "SparesCarts": true },
+          { "Id": "gale", "CoveredBy": "lee", "Gale": { "WalkPercent": 30, "RangePercent": 70, "LoosePercent": 40 } }
+        ]
+      },
       "StrangePlaces": [
         { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
         { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
         { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
         { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
       ],
+      "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
       "Shocks": [
         {

@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.People;
@@ -123,6 +124,34 @@ public sealed class WarmthTests
         Assert.Equal(PlacementRejection.None, Hint(match, beside));
         Assert.True(TestMatches.Place(match, SideId.Cyan, _farm, beside).Succeeded);
         Assert.True(TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, away).Succeeded);
+    }
+
+    /// <summary>The Cold of a Storm asks each fire for twice the Coal. One that its Side lets burn low needs no more than else, and leaves half its ring out in the Cold, with whoever stands there.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InAStormAFireBurnsTwiceAsMuchOrWarmsHalfAsFar(bool staysLow)
+    {
+        Match match = Begin();
+        EntityId hearth = Fire(match, _farAway, coal: 10);
+        EntityId near = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _farAway + new Vector3(0f, 0f, 4f));
+        EntityId far = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _farAway + new Vector3(0f, 0f, 8f));
+        EntityId outside = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _farAway + new Vector3(0f, 0f, 16f));
+        if (staysLow)
+        {
+            Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetHearth(SideId.Cyan, hearth, burnsDouble: false)).Succeeded);
+        }
+
+        match.StageWeather(WeatherPhase.Storm, 100f);
+        Run(match, 1);
+        int before = TestColonies.In(match, hearth, StoreRole.InTray)[_coal];
+        int seconds = match.Definitions.GetBuilding(_hearth).Hearth!.Seconds;
+        Run(match, 7);
+        Assert.False(match.GetUnit(near).IsDamaged);
+        Assert.Equal(staysLow, match.GetUnit(far).IsDamaged);
+        Assert.True(match.GetUnit(outside).IsDamaged);
+        Run(match, (2 * seconds) - 7);
+        Assert.Equal(staysLow ? 2 : 4, before - TestColonies.In(match, hearth, StoreRole.InTray)[_coal]);
     }
 
     [Fact]

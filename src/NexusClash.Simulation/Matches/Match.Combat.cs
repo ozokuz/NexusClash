@@ -91,7 +91,7 @@ public sealed partial class Match
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
         return unit.IsAlive && MayPickTarget(unit, combat) && combat.CanStrike
-            && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit)) != null;
+            && NearestVisibleEnemyUnit(unit.Side, unit.Position, ReachOf(unit, combat), fightersOnly: true, OpponentOf(unit)) != null;
     }
 
     private float RangeToleranceOf(WeaponState combat) => combat.IsRanged ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
@@ -141,8 +141,8 @@ public sealed partial class Match
 
         Vector3 point = unit.Position;
         Vector3[]? path = null;
-        bool inRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
-        if (!inRange && !TryFindAttackPoint(unit, shape, combat.WeaponRange, out point, out path))
+        bool inRange = shape.DistanceToEdge(unit.Position) <= ReachOf(unit, combat) + RangeToleranceOf(combat);
+        if (!inRange && !TryFindAttackPoint(unit, shape, SureReachOf(combat), out point, out path))
         {
             return CombatOrderRejection.TargetUnreachable;
         }
@@ -214,7 +214,7 @@ public sealed partial class Match
         }
 
         // An Idle Unit whose weapon picks targets fires at enemies in range that would do the same.
-        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit));
+        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, ReachOf(unit, combat), fightersOnly: true, OpponentOf(unit));
         if (target == null)
         {
             if (combat.Charge is ChargeState charge)
@@ -275,7 +275,7 @@ public sealed partial class Match
             return;
         }
 
-        bool isInRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
+        bool isInRange = shape.DistanceToEdge(unit.Position) <= ReachOf(unit, combat) + RangeToleranceOf(combat);
         if (!Fog.CanTarget(unit.Side, target) || IsAtPeace(target) || !MayHarm(unit.Id, null, _unitsById.GetValueOrDefault(target)) || (isInRange && IsInPort(unit.Position)))
         {
             combat.Target = CombatTarget.None;
@@ -321,7 +321,7 @@ public sealed partial class Match
         if (!unit.Mover.IsMoving || unit.RepathCooldown <= 0f)
         {
             unit.RepathCooldown = AttackRepathSecondsOf(combat);
-            if (TryFindAttackPoint(unit, shape, combat.WeaponRange, out Vector3 point, out Vector3[]? path))
+            if (TryFindAttackPoint(unit, shape, SureReachOf(combat), out Vector3 point, out Vector3[]? path))
             {
                 unit.Mover.TryMoveToValidated(this, point, path, AttackStoppingDistanceOf(combat));
             }
@@ -341,7 +341,7 @@ public sealed partial class Match
             return;
         }
 
-        EntityId target = FindAttackMoveTarget(unit, combat.WeaponRange + RangeToleranceOf(combat), out Vector3 targetCenter);
+        EntityId target = FindAttackMoveTarget(unit, ReachOf(unit, combat) + RangeToleranceOf(combat), out Vector3 targetCenter);
         if (!target.IsNone)
         {
             EngageOnAttackMove(unit, combat, target, targetCenter);

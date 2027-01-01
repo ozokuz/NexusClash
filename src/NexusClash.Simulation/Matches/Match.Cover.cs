@@ -112,7 +112,8 @@ public sealed partial class Match
         kind is DefinitionId known && _cover?.IsCovered(known, building.Position, building.Footprint, TeamOf(building.Side)) == true;
 
     /// <summary>True where something keeps every Hazard of the Storm off the open ground, so that Carts go on there.</summary>
-    internal bool IsSafeFromStorm(Vector3 place, SideId side)
+    /// <param name="forCart">True to leave out what harms only people, false to leave out a wind that hurts nobody.</param>
+    internal bool IsSafeFromStorm(Vector3 place, SideId side, bool forCart = false)
     {
         if (IsStormTurned(place) || IsInOwnLight(place, side) || IsInShelteredTown(place, side) || IsAtShelterOf(side, place))
         {
@@ -121,7 +122,7 @@ public sealed partial class Match
 
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
-            if (!IsCovered(hazard.CoveredBy, place, side))
+            if (!(forCart ? hazard.SparesCarts : hazard.OnlyPushes) && !IsCovered(hazard.CoveredBy, place, side))
             {
                 return false;
             }

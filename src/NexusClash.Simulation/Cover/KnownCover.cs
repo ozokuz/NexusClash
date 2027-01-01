@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Cover;
 
@@ -21,6 +22,9 @@ public sealed class KnownCover
     private readonly List<DefinitionId> _kinds = [];
     private readonly StormRecord? _storm;
     private int _stormNumber;
+
+    /// <summary>How much of its ground a low fire warms in the coming Storm, in percent.</summary>
+    private int HearthPercent { get; set; } = 100;
     private TeamId _team = TeamId.Neutral;
 
     /// <summary>The Deposits as they were when their cover was last worked out.</summary>
@@ -90,6 +94,11 @@ public sealed class KnownCover
             if (building.IsUnderConstruction != true && _definitions.GetBuilding(building.Definition).Covers is { Count: > 0 } covers)
             {
                 bool isWorking = (building.Conditions & (BuildingConditionFlags.Broken | BuildingConditionFlags.ClosedForTier | BuildingConditionFlags.NoAir)) == 0;
+                if (_environment.Warmth is WarmthRecord warmth && building.Conditions.HasFlag(BuildingConditionFlags.FireLow) && view.Weather is { Phase: WeatherPhase.Omen or WeatherPhase.Storm } && HearthPercent < 100)
+                {
+                    covers = warmth.Low(covers, HearthPercent);
+                }
+
                 Map.Put(building.Id, covers, building.Position, building.Footprint, view.SideOf(building.Side)?.Team ?? TeamId.Neutral, isWorking);
             }
         }
@@ -162,9 +171,11 @@ public sealed class KnownCover
         {
             _stormNumber = weather.Number;
             _kinds.Clear();
-            foreach (HazardRecord hazard in _storm.OfNumber(weather.Number).Hazards)
+            StormRecord coming = _storm.OfNumber(weather.Number);
+            HearthPercent = coming.HearthPercent;
+            foreach (HazardRecord hazard in coming.Hazards)
             {
-                if (hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
+                if (!hazard.OnlyPushes && hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
                 {
                     _kinds.Add(kind);
                 }

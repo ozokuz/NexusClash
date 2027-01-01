@@ -19,6 +19,65 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/hot_spring.tres" id="hot_spring"]
 [ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
 [ext_resource type="Script" path="res://Game/World/Environments/WarmthDefinition.cs" id="warmth"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
+
+[sub_resource type="Resource" id="lee"]
+script = ExtResource("cover")
+Id = "lee"
+Direction = 1
+GroundReach = 6.0
+Place = "in the lee"
+SignTitle = "The wind of this Storm"
+SignText = "The Gale blows this way. Against it people walk slowly, with it fast, shots fall short and loose Goods blow away, but not in the lee of high ground, a hall or a group of pines."
+CoveredText = "In the lee of this Gale"
+UncoveredText = "Not in the lee of this Gale"
+
+[sub_resource type="Resource" id="omen_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.98, 0.72, 0.6, 1)
+SunShare = 0.5
+AmbientShare = 0.8
+
+[sub_resource type="Resource" id="storm_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.56, 0.64, 0.86, 1)
+SunShare = 0.3
+AmbientShare = 0.62
+Weather = ExtResource("wind")
+
+[sub_resource type="Resource" id="cold"]
+script = ExtResource("hazard")
+Id = "cold"
+DisplayName = "Cold"
+Description = "People outside the warmth slowly lose health. A Hearth burns twice as much Coal to warm all its ground; one that burns low warms half as far. Stack Coal at your Hearths before it comes."
+CoveredBy = "warmth"
+LivingHarmPerMinute = 20
+HearthPercent = 50
+SparesCarts = true
+
+[sub_resource type="Resource" id="gale"]
+script = ExtResource("hazard")
+Id = "gale"
+DisplayName = "Gale"
+Description = "People walk slowly against the wind and fast with it, shots fall short, nothing flies, and loose Goods blow away. Carts wait until it is over. High ground, halls and groups of pines give a lee."
+CoveredBy = "lee"
+WindWalkPercent = 30
+WindRangePercent = 70
+WindLoosePercent = 40
+Sound = 2
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+OmenLook = SubResource("omen_look")
+StormLook = SubResource("storm_look")
+DisplayName = "Cold with a Gale"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Hazards = Array[Resource]([SubResource("cold"), SubResource("gale")])
 
 [sub_resource type="Resource" id="warmth_kind"]
 script = ExtResource("cover")
@@ -244,5 +303,7 @@ Fills = Array[Resource]([ExtResource("bare_snow")])
 MaxElevationLevels = 3
 Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
 Shocks = [ExtResource("cold_snap")]
+Storm = SubResource("storm")
+Covers = [SubResource("lee")]
 StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("look")

@@ -133,7 +133,7 @@ public static partial class Observer
         | (match.IsLearningAt(building) && match.IsManned(building) ? BuildingConditionFlags.Studies : 0)
         | (match.IsHeldUp(building) ? BuildingConditionFlags.HeldUp : 0)
         | (match.IsLampBurning(building) ? BuildingConditionFlags.Shines : 0)
-        | (match.IsFireLow(building) ? BuildingConditionFlags.FireLow : 0)
+        | (building.Warmth.StaysLow && (viewer is not SideId own || match.AreAllies(own, building.Side) || match.IsFireLow(building)) ? BuildingConditionFlags.FireLow : 0)
         | (building.Warmth.IsCold ? BuildingConditionFlags.Cold : 0)
         | (building.Warmth.IsFrozen ? BuildingConditionFlags.Frozen : 0);
 

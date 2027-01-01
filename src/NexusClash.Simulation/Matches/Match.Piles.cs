@@ -134,6 +134,7 @@ public sealed partial class Match
     private void TickPiles()
     {
         RollPiles();
+        BlowLooseGoodsAway();
         foreach (GroundPile pile in _piles)
         {
             pile.Tick(TickRate.TickSeconds);

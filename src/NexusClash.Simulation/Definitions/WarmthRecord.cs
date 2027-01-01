@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -28,6 +30,10 @@ public sealed record WarmthRecord
 
     /// <summary>How much more fuel lies in the HQ of such a Side at the start.</summary>
     public int OpeningFuel { get; init; }
+
+    /// <summary><paramref name="covers"/> as a fire gives them that burns low: its warmth reaches only <paramref name="percent"/> percent as far.</summary>
+    public ValueList<CoverRecord> Low(ValueList<CoverRecord> covers, int percent) =>
+        [.. covers.Select(cover => cover.Kind == Kind ? cover with { Reach = cover.Reach * percent / 100f } : cover)];
 }
 
 /// <summary>
