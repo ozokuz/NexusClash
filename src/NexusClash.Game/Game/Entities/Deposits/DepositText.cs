@@ -22,7 +22,7 @@ public static class DepositText
             _ when deposit.StandsEmpty => $"{good}, gives nothing",
             _ when deposit.IsYoung && !deposit.IsDepleted => $"{(deposit.Youth == DepositYouth.Planted ? "Planted" : "Young")} {good.ToLowerInvariant()} {deposit.Yield}/{deposit.MaxYield}, too small to give a lee",
             DepositKind.Steady => $"{good}, never runs out",
-            _ when stump is StumpOutlook outlook => $"{good}, {(deposit.Youth == DepositYouth.Shoot ? "a new shoot" : "a stump")}: {Of(outlook)}",
+            _ when stump is StumpOutlook outlook => $"{good}, {(outlook.WaitsForStorm ? "cleared" : deposit.Youth == DepositYouth.Shoot ? "a new shoot" : "a stump")}: {Of(outlook)}",
             DepositKind.Renewable when deposit.WillReturn => $"{good}, emptied: grows back in time",
             DepositKind.Renewable when growth != null && deposit.Yield < deposit.MaxYield * growth.HealthyShare => $"{good} {deposit.Yield}/{deposit.MaxYield}, growing slowly",
             _ when deposit.IsGrowing => $"{good} {deposit.Yield}/{deposit.MaxYield}, growing",

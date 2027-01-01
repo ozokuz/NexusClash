@@ -7,7 +7,7 @@ using NexusClash.World.Land;
 namespace NexusClash.World.Masses;
 
 /// <summary>Builds the mesh of some columns of a mass: a bevelled, slightly tilted top, the sides that show, and lumps of ore in some of them.</summary>
-internal sealed class MassMesh
+internal sealed partial class MassMesh
 {
     /// <summary>How far below the top of a lower neighbour a side goes on, as that top is tilted.</summary>
     private const float Overlap = 0.4f;
@@ -28,6 +28,7 @@ internal sealed class MassMesh
 
     private readonly MassColumns _columns;
     private readonly MassLook _look;
+    private readonly Func<int, int, bool> _isStanding;
     private readonly List<Vector3> _corners = [];
     private readonly List<Vector3> _normals = [];
     private readonly List<Color> _colours = [];
@@ -38,10 +39,12 @@ internal sealed class MassMesh
     /// <summary>How much of its colour the column that is being added has (<see cref="BeyondMap"/>).</summary>
     private float _left = 1f;
 
-    public MassMesh(MassColumns columns, MassLook look)
+    /// <param name="isStanding">True for a column that is drawn now.</param>
+    public MassMesh(MassColumns columns, MassLook look, Func<int, int, bool> isStanding)
     {
         _columns = columns;
         _look = look;
+        _isStanding = isStanding;
     }
 
     public int Facets => _corners.Count / 3;
@@ -64,12 +67,18 @@ internal sealed class MassMesh
     /// <param name="withOre">False to leave the lumps out.</param>
     public void Add(int x, int z, ReadOnlySpan<Neighbour> beside, float lift = 0f, bool withOre = true)
     {
+        if (_columns.Drift is DriftField drift)
+        {
+            AddDrift(drift, x, z, beside, lift);
+            return;
+        }
+
         Vector2 at = _columns.MiddleOf(x, z);
         float top = _columns.TopOf(x, z) + lift;
         float ground = _columns.GroundAt(_columns.CellOf(x, z));
         float vein = LandNoise.Smooth(at.X * 0.16f, at.Y * 0.16f, 41);
         float distance = _columns.DistanceOf(x, z);
-        _left = 1f - BeyondMap.FadeAt(distance);
+        _left = 1f - BeyondFade(x, z);
         // Nobody gets at the ore beyond the edge, so little of it shows there.
         float seam = Mathf.Clamp((vein - 0.02f) * 2.6f, 0f, 1f) * Mathf.Max(0f, 1f - (distance / SeamsEnd));
         bool hasLumps = withOre && distance <= 0f && vein > 0.05f && LandNoise.Hash(x, z, 9) < 0.08f;
@@ -180,6 +189,8 @@ internal sealed class MassMesh
         _shade.Clear();
         return mesh;
     }
+
+    private float BeyondFade(int x, int z) => BeyondMap.FadeAt(_columns.DistanceOf(x, z));
 
     private void AddShade(Vector3 a, Vector3 b, Vector3 c)
     {

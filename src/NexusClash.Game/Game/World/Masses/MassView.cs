@@ -64,8 +64,8 @@ public sealed partial class MassView : Node3D
     {
         _terrain = map.Terrain;
         _look = look;
-        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0);
-        _mesh = new MassMesh(_columns, look);
+        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0, look.IsDrift ? CellsOfOthers(map).Contains : null);
+        _mesh = new MassMesh(_columns, look, IsStanding);
         _pieces = new List<Deposit>?[_terrain.CellCount];
         _standing = new byte[_terrain.CellCount];
         _broken = new byte[_terrain.CellCount];
@@ -84,6 +84,7 @@ public sealed partial class MassView : Node3D
         // It goes on while the game is paused, as do Orders to clear.
         ProcessMode = ProcessModeEnum.Always;
         PlaceCrystals(map.Fill!);
+        PlaceBlocks();
     }
 
     /// <summary>Its colour on the Minimap.</summary>
@@ -329,6 +330,8 @@ public sealed partial class MassView : Node3D
         {
             crystal.Visible = cells.All(cell => _standing[cell] > 0);
         }
+
+        ShowBlocks(part);
     }
 
     /// <summary>Draws a skin of its material over the columns of every piece that is marked, a mesh for each material.</summary>
@@ -503,6 +506,12 @@ public sealed partial class MassView : Node3D
 
         /// <summary>The crystals on it, each with the cells it stands on.</summary>
         public List<(Node3D Drawn, int[] Cells)> Crystals { get; } = [];
+
+        /// <summary>The blocks on it, each with the column it stands on.</summary>
+        public List<Block> Blocks { get; } = [];
+
+        /// <summary>What draws them, one for each mesh of each kind.</summary>
+        public Dictionary<(int Kind, int Mesh), MultiMesh> BlockMeshes { get; } = [];
 
         public bool IsWaiting { get; set; }
 
