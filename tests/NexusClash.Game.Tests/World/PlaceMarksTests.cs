@@ -21,7 +21,7 @@ public sealed class PlaceMarksTests
     [RequireGodotRuntime]
     public void EachPlaceWithSomethingLeftHasOneMarkInItsMiddle()
     {
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Environment = new DefinitionId("mineral_planet");
         config.Mode = new DefinitionId("long_combined");
         string fill = config.PlayedPlaces.Single().Fill;
