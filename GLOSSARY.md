@@ -115,7 +115,7 @@ The **Order** for **Workers** to take away pieces of a **Fill**: one, all in an 
 _Avoid_: Fell, mine, demolish (that is a building), **Assign to Station** (which takes pieces for their Good)
 
 **Way**:
-The known pieces of a **Fill** that the **Workers** of a **Construction site** clear to get to it, where nobody of its **Team** can walk there. It is the cheapest by what the Team knows, counting the walk and the clearing, and belongs to the site: it is marked and counted before the building is placed, stays when the Workers leave, and goes when the site is cancelled. Sites may share pieces. It is found again when a piece nobody knew of closes it or a better one opens. It never leads through a **Glade**'s edge, a closed **Ramp** or another **Side**'s building. Where there is none, the building can't be placed there; where the last is lost, the Workers stop and their Team is told.
+The known pieces of a **Fill** that the **Workers** of a **Construction site** clear to get to it, where nobody of its **Team** can walk there. It is the cheapest by what the Team knows, counting the walk and the clearing, from an **HQ** or, where the Workers who are selected can't get to its start, from where they stand. It belongs to the site: it is marked and counted before the building is placed, stays when the Workers leave, and goes when the site is cancelled. Sites may share pieces. It is found again when a piece nobody knew of closes it or a better one opens. It never leads through a **Glade**'s edge, a closed **Ramp** or another **Side**'s building. Where there is none, the building can't be placed there; where the last is lost, the Workers stop and their Team is told.
 _Avoid_: Tunnel, path (that is how a Unit walks), **Road**
 
 **Match mode**:

@@ -24,15 +24,16 @@ public sealed record ClearingPreview(IReadOnlyList<DepositView> Pieces, float Se
 
     /// <summary>What Workers of <paramref name="side"/> have to clear first for a <paramref name="building"/> at <paramref name="placement"/>: what stands on its ground, and on the way they cut to it.</summary>
     /// <param name="ways">What the viewer knows of the ways, kept by whoever asks often.</param>
+    /// <param name="chosen">The Units that are to be sent there: where they can't get to the way from the HQ, it shows the one they would cut. None for anybody.</param>
     public static ClearingPreview ForBuilding(
-        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId building, BuildPlacement placement, SiteWays ways)
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId building, BuildPlacement placement, SiteWays ways, IReadOnlyList<EntityId>? chosen = null)
     {
         ArgumentNullException.ThrowIfNull(definitions);
         ArgumentNullException.ThrowIfNull(ways);
         BuildingRecord record = definitions.GetBuilding(building);
         NavFootprint ground = new(BuildGrid.For(settings).CenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation));
         bool isCleared = Match.IsClearedFor(definitions.WorldOf(settings), record, PlacementPurpose.Site);
-        return ForGround(view, definitions, settings, record, ground, isCleared ? ways.WayTo(view, definitions, settings, side, ground) ?? [] : []);
+        return ForGround(view, definitions, settings, record, ground, isCleared ? ways.WayTo(view, definitions, settings, side, ground, chosen) ?? [] : []);
     }
 
     /// <summary>What still stands in the way of the Construction <paramref name="site"/>, on its ground and on the way to it.</summary>

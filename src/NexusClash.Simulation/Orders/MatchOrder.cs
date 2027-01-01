@@ -142,8 +142,9 @@ public sealed partial record MatchOrder(
     }
 
     /// <summary>A Construction site of building definition <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
-    public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement) =>
-        new(MatchOrderKind.PlaceBuilding, side, Array.Empty<EntityId>(), Definition: building, Placement: placement);
+    /// <param name="workers">Who is to be sent there, for the way that is cut to it to begin where they can get to. They stay at what they do until a Build Order.</param>
+    public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement, IReadOnlyList<EntityId>? workers = null) =>
+        new(MatchOrderKind.PlaceBuilding, side, workers ?? Array.Empty<EntityId>(), Definition: building, Placement: placement);
 
     /// <summary>The nearest of <paramref name="units"/> that can build stakes <paramref name="placement"/> for building definition <paramref name="building"/>.</summary>
     public static MatchOrder SetStake(SideId side, IReadOnlyList<EntityId> units, DefinitionId building, BuildPlacement placement) =>

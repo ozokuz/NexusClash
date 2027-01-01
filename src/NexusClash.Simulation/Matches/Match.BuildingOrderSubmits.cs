@@ -21,7 +21,7 @@ public sealed partial class Match
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder);
         }
 
-        PlacementRejection placement = PlaceSite(issuer, definition, order.Placement, out EntityId created);
+        PlacementRejection placement = PlaceSite(issuer, definition, order.Placement, out EntityId created, order.Units);
         return placement == PlacementRejection.None
             ? new OrderOutcome(tag, order.Kind, OrderRejection.None, created, Accepted: 1)
             : OrderOutcome.Refuse(tag, order.Kind, OrderRejections.From(placement));

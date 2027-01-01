@@ -44,11 +44,17 @@ public sealed partial class Match
 
     /// <summary>What has to fall before somebody of <paramref name="side"/> gets to a site on <paramref name="ground"/>; null when no way can be cut.</summary>
     /// <param name="sent">Who goes there; null for anybody.</param>
-    private ValueList<EntityId>? WayTo(SideId side, NavFootprint ground, IEnumerable<UnitState>? sent = null) => SiteWaysOf(side).WayTo(
-        ground,
-        _buildings.Where(building => building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && IsHq(building)).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
-        (sent ?? _units.Where(unit => unit.Side == side && unit.IsAlive && Definitions.GetUnit(unit.Definition).CanBuild)).Select(unit => unit.Position),
-        sent != null);
+    private ValueList<EntityId>? WayTo(SideId side, NavFootprint ground, IEnumerable<UnitState>? sent = null) =>
+        SiteWaysOf(side).WayTo(ground, HqsOf(side), (sent ?? BuildersOf(side)).Select(unit => unit.Position), sent != null);
+
+    /// <summary>The same for a new site, from where those of <paramref name="chosen"/> who build can get to (<see cref="SiteWays.WayFor"/>).</summary>
+    private ValueList<EntityId>? WayFor(SideId side, NavFootprint ground, IReadOnlyList<EntityId> chosen) => SiteWaysOf(side).WayFor(
+        ground, HqsOf(side), BuildersOf(side).Select(unit => unit.Position), [.. BuildersOf(side).Where(unit => chosen.Contains(unit.Id)).Select(unit => unit.Position)]);
+
+    private IEnumerable<NavFootprint> HqsOf(SideId side) =>
+        _buildings.Where(building => building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && IsHq(building)).Select(hq => new NavFootprint(hq.Position, hq.Footprint));
+
+    private IEnumerable<UnitState> BuildersOf(SideId side) => _units.Where(unit => unit.Side == side && unit.IsAlive && Definitions.GetUnit(unit.Definition).CanBuild);
 
     private SiteWays SiteWaysOf(SideId side)
     {

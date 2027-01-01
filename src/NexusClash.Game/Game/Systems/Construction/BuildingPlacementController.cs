@@ -426,7 +426,7 @@ public sealed partial class BuildingPlacementController : Node
             DefinitionId type = _activeBuildingType;
             Vector3 position = _lastValidation.PlacementPosition;
             BuildPlacement placement = _lastValidation.Placement;
-            match.Submit(MatchOrders.PlaceBuilding(side, type, placement), outcome =>
+            match.Submit(MatchOrders.PlaceBuilding(side, type, placement, ChosenWorkers(match)), outcome =>
                 ApplyPlacementOutcome(BuildingPlacementService.ResultOf(match, side, type, outcome, position, placement), keepPlacing));
             return true;
         }
@@ -438,7 +438,8 @@ public sealed partial class BuildingPlacementController : Node
             _lastValidation.PlacementPosition,
             out PlacementValidationResult result,
             match,
-            _rotation))
+            _rotation,
+            match == null ? null : ChosenWorkers(match)))
         {
             NexusClashAudio.PlayCue(this, AudioCue.Build);
             if (keepPlacing)

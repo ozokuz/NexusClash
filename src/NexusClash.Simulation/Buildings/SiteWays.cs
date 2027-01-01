@@ -34,9 +34,11 @@ public sealed class SiteWays
     private readonly List<int> _beside = [];
     private readonly List<int> _from = [];
 
-    /// <summary>The costs of cutting from the HQs, and from where somebody stands who can't get to them. Each holds until the ground or its start is another.</summary>
+    /// <summary>The costs of cutting from the HQs, and from where somebody stands who can't get to them. Each holds until the ground or its start is another, so those who are sent have their own.</summary>
     private readonly CutWays _fromHqs = new();
     private readonly CutWays _fromUnits = new();
+    private readonly CutWays _fromHqsOfSent = new();
+    private readonly CutWays _fromSent = new();
     private float _padding;
     private float _metersPerSecond;
     private MapTerrain? _terrain;
@@ -97,7 +99,7 @@ public sealed class SiteWays
         _ground.Lay(_pieces.Select(piece => piece.Ground), buildings[false].Concat(_barriers), spared: buildings[true].Concat(_others));
     }
 
-    private void ForgetCuts() => (_fromHqs.Field, _fromUnits.Field) = (null, null);
+    private void ForgetCuts() => (_fromHqs.Field, _fromUnits.Field, _fromHqsOfSent.Field, _fromSent.Field) = (null, null, null, null);
 
     /// <summary>The same from what <paramref name="side"/> sees in <paramref name="view"/>. Asked again with the same view, it looks at nothing.</summary>
     /// <param name="settings">With the Map the match began on.</param>
@@ -133,14 +135,24 @@ public sealed class SiteWays
     }
 
     /// <summary>The way to a site on <paramref name="ground"/>, for anybody of <paramref name="side"/>, from what it sees in <paramref name="view"/>.</summary>
-    internal ValueList<EntityId>? WayTo(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, NavFootprint ground)
+    /// <param name="chosen">The Units that are to be sent there (<see cref="WayFor"/>); none for anybody.</param>
+    internal ValueList<EntityId>? WayTo(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, NavFootprint ground, IReadOnlyList<EntityId>? chosen = null)
     {
         Look(view, definitions, settings, side);
-        return WayTo(
+        IEnumerable<UnitView> builders = view.Units.Where(unit => unit.Side == side && definitions.GetUnit(unit.Definition).CanBuild);
+        return WayFor(
             ground,
             view.Buildings.Where(building => building.Side == side && building.IsUnderConstruction == false && definitions.GetBuilding(building.Definition).IsHq).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
-            view.Units.Where(unit => unit.Side == side && definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Position));
+            builders.Select(unit => unit.Position),
+            chosen is { Count: > 0 } ? [.. builders.Where(unit => chosen.Contains(unit.Id)).Select(unit => unit.Position)] : []);
     }
+
+    /// <summary>
+    /// The way to a new site: where those the player has <paramref name="chosen"/> can get to its start it is the same as for anybody, and otherwise it begins where they are, as they would cut it
+    /// once they are sent. When they can't cut any, or nobody is chosen, it is that of all <paramref name="builders"/>.
+    /// </summary>
+    internal ValueList<EntityId>? WayFor(NavFootprint site, IEnumerable<NavFootprint> hqs, IEnumerable<Vector3> builders, IReadOnlyList<Vector3> chosen) =>
+        (chosen.Count > 0 ? WayTo(site, hqs, chosen, sent: true) : null) ?? WayTo(site, hqs, builders);
 
     private static IEnumerable<NavFootprint> BarriersIn(MatchView view, GladesRecord? rules)
     {
@@ -205,14 +217,15 @@ public sealed class SiteWays
             return [];
         }
 
+        CutWays fromHqs = _fromHqs;
         if (sent)
         {
             _beside.Clear();
             units.ForEach(unit => _ground.FindIslands(unit, BesideUnit, _beside));
-            homes.RemoveAll(hq => !IsBeside(hq, BuildGrid.CellSize));
+            fromHqs = homes.RemoveAll(hq => !IsBeside(hq, BuildGrid.CellSize)) > 0 ? _fromHqsOfSent : _fromHqs;
         }
 
-        return Cut(_fromHqs, homes, places) ?? Cut(_fromUnits, units, places);
+        return Cut(fromHqs, homes, places) ?? Cut(sent ? _fromSent : _fromUnits, units, places);
     }
 
     private ValueList<EntityId>? Cut(CutWays ways, List<NavFootprint> starts, List<NavFootprint> places)

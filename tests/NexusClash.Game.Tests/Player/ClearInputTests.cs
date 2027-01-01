@@ -213,6 +213,28 @@ public sealed class ClearInputTests
         AssertThat(_refusals).IsEmpty();
     }
 
+    /// <summary>A click names the selected Workers with the building, for the way to it to begin where they can get to. Who else is selected doesn't count.</summary>
+    [TestCase]
+    public void PlacingABuildingNamesTheSelectedWorkers()
+    {
+        Unit worker = _match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild);
+        Vector3 hq = _match.PlayerHq!.GlobalPosition;
+        MatchStaging.SpawnUnit(_match, SideId.Cyan, UnitIds.CombatRobot, worker.GlobalPosition);
+        _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        _match.RunTicks(1);
+        _input.Selection.SelectSingleUnit(worker);
+        _input.Selection.AddUnits([_match.GetUnits(SideId.Cyan).First(unit => !unit.Definition!.CanBuild)]);
+        List<MatchOrder> given = [];
+        _match.OrderRecorded += applied => given.Add(applied.Order);
+
+        BuildingPlacementController placement = _nav.PlacementController;
+        placement.BeginPlacement(BuildingIds.OreStation);
+        AssertThat(View.Deposits.Where(deposit => deposit is { Fill: not null, IsVisible: true }).OrderBy(deposit => deposit.Position.ToGodot().DistanceTo(hq))
+            .Any(piece => placement.TryConfirmPlacementAt(piece.Position.ToGodot(), Vector2.Zero))).IsTrue();
+        _match.RunTicks(2);
+        AssertThat(given.Single(order => order.Kind == MatchOrderKind.PlaceBuilding).Units.ToArray()).IsEqual(new[] { worker.Id });
+    }
+
     /// <summary>Buildings all round a site in a wood leave its Workers no way, and the player reads that they stopped.</summary>
     [TestCase]
     public void ThePlayerIsToldWhenNoWayLeadsToASiteAnyMore()

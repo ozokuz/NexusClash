@@ -144,8 +144,9 @@ public static class BuildingPlacementService
         Vector3 worldPosition,
         out PlacementValidationResult validation,
         MatchController? match = null,
-        BuildRotation rotation = BuildRotation.Deg0) =>
-        TryPlaceBuilding(side, side, type, worldPosition, out validation, match, rotation: rotation);
+        BuildRotation rotation = BuildRotation.Deg0,
+        IReadOnlyList<EntityId>? workers = null) =>
+        TryPlaceBuilding(side, side, type, worldPosition, out validation, match, rotation: rotation, workers: workers);
 
     /// <summary>Checks and queues a place-building order from <paramref name="issuer"/> (a LAN Guest's Side, as the Host authenticated it).</summary>
     public static bool TryPlaceBuilding(
@@ -156,7 +157,8 @@ public static class BuildingPlacementService
         out PlacementValidationResult validation,
         MatchController? match = null,
         Action<OrderOutcome>? answered = null,
-        BuildRotation rotation = BuildRotation.Deg0)
+        BuildRotation rotation = BuildRotation.Deg0,
+        IReadOnlyList<EntityId>? workers = null)
     {
         MatchController? controller = match ?? MatchController.FindFor(null);
         Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
@@ -172,7 +174,7 @@ public static class BuildingPlacementService
             return false;
         }
 
-        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, validation.Placement), answered ?? (outcome =>
+        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, validation.Placement, workers), answered ?? (outcome =>
             controller.ReportRefusal(OrderRejectionText.Format(outcome))));
         return true;
     }

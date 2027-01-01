@@ -64,7 +64,7 @@ public sealed class SiteWayTests
         });
     }
 
-    /// <summary>A piece nobody has seen is in no count and no mark, though it stands on the way. Once the Worker finds it the way is found again, and whatever falls was marked first.</summary>
+    /// <summary>A piece nobody has seen is in no count and no mark, though it stands on the way. Once the Worker finds it the way is found again, and whatever falls was marked first, and counted at the site.</summary>
     [Fact]
     public void AWayIsFoundAgainAtAPieceNobodyHadSeen()
     {
@@ -87,6 +87,11 @@ public sealed class SiteWayTests
         Assert.True(TestMatches.RunUntil(match, () =>
         {
             marked.UnionWith(MarkedFor(match, SideId.Cyan));
+            if (site.IsUnderConstruction && match.Tick % TickRate.TicksPerSecond == 0)
+            {
+                Assert.Equal(MarkedFor(match, SideId.Cyan), Offered(match, _deep, isSite: true));
+            }
+
             return !site.IsUnderConstruction;
         }, 240f));
         EntityId[] fallen = [.. Fallen(match, [.. wood, onGround]).Except(cleared)];
@@ -140,6 +145,34 @@ public sealed class SiteWayTests
         int onGround = Offered(match, _deep, isSite: true).Length;
         Assert.True(TestMatches.RunUntil(match, () => !site.IsUnderConstruction, 90f));
         Assert.Equal(before + 1 + onGround, Fallen(match, wood).Length);
+    }
+
+    /// <summary>The way begins at the HQ for whoever can get to its start. Selected Workers who can't are shown their own before the building is placed, and that one is marked and cut.</summary>
+    [Fact]
+    public void ThePreviewShowsTheWayOfTheWorkersWhoAreChosen()
+    {
+        Match match = NewMatch();
+        EntityId[] wood = Wood(match);
+        Vector3 corner = new(-11.5f, 0f, -11.5f);
+        match.StageCleared(corner, new Vector2(8f, 8f));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, corner);
+        Vector3 pocket = new(-0.5f, 0f, 8.5f);
+        match.StageCleared(pocket, Vector2.One);
+        EntityId front = Worker(match, new Vector3(0f, 0f, -15f));
+        EntityId behind = Worker(match, pocket);
+        EntityId[] cleared = Fallen(match, wood);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        EntityId[] fromHq = Offered(match, _deep);
+        Assert.Equal(fromHq, Offered(match, _deep, chosen: [front, behind]));
+        EntityId[] offered = Offered(match, _deep, chosen: [behind]);
+        Assert.NotEqual(fromHq, offered);
+
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, TestMatches.OreStation, PlacementAt(match, _deep), [behind])).Succeeded);
+        BuildingState site = match.Buildings[^1];
+        Assert.Equal(offered, MarkedFor(match, SideId.Cyan));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [behind], site.Id).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !site.IsUnderConstruction, 150f));
+        Assert.Equal(offered, Fallen(match, wood).Except(cleared));
     }
 
     /// <summary>No way goes through buildings, so behind a closed ring of them nothing can be placed. When the ring closes later the Workers stop, and only their Side is told.</summary>
@@ -269,7 +302,7 @@ public sealed class SiteWayTests
     }
 
     /// <summary>What the preview counts for an Ore Station, in entity-id order; the same at the Host and at a Guest.</summary>
-    private static EntityId[] Offered(Match match, Vector3 at, bool isSite = false)
+    private static EntityId[] Offered(Match match, Vector3 at, bool isSite = false, EntityId[]? chosen = null)
     {
         EntityId[][] offers = [.. new[] { Observer.Observe(match, Viewer.Of(SideId.Cyan)), AtGuest(match, SideId.Cyan) }.Select(view => Pieces(view).Select(piece => piece.Id).Order().ToArray())];
         Assert.Equal(offers[0], offers[1]);
@@ -277,7 +310,7 @@ public sealed class SiteWayTests
 
         IReadOnlyList<DepositView> Pieces(MatchView view) => (isSite
             ? ClearingPreview.ForSite(view, match.Definitions, match.Settings, view.Buildings.Single(building => building.IsUnderConstruction == true))
-            : ClearingPreview.ForBuilding(view, match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, PlacementAt(match, at), new SiteWays())).Pieces;
+            : ClearingPreview.ForBuilding(view, match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, PlacementAt(match, at), new SiteWays(), chosen)).Pieces;
     }
 
     private static EntityId[] MarkedFor(Match match, SideId side)

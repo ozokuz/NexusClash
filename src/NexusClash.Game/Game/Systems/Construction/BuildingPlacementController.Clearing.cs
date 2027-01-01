@@ -1,6 +1,8 @@
+using System.Linq;
 using NexusClash.Match;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.World.Clearing;
 
@@ -29,9 +31,14 @@ public sealed partial class BuildingPlacementController
         if (_clearedFor != spot)
         {
             _clearedFor = spot;
-            Clearing = ClearingPreview.ForBuilding(view, definitions, match.StartSettings(), match.LocalSide, _activeBuildingType, _lastValidation.Placement, match.SiteWays);
+            Clearing = ClearingPreview.ForBuilding(view, definitions, match.StartSettings(), match.LocalSide, _activeBuildingType, _lastValidation.Placement, match.SiteWays, ChosenWorkers(match));
         }
     }
+
+    /// <summary>The selected Units of the player that build: they are the ones who will be sent, so the way to a site begins where they can get to.</summary>
+    private EntityId[] ChosenWorkers(MatchController match) => Selection is { SelectedUnitIds: { Count: > 0 } selected } && match is { LastView: MatchView view, Definitions: MatchDefinitions definitions }
+        ? [.. view.Units.Where(unit => unit.Side == match.LocalSide && selected.Contains(unit.Id) && definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Id)]
+        : [];
 
     private void ForgetClearing()
     {
