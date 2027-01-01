@@ -38,6 +38,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>By the id of a Good that buildings and Units cost elsewhere, the id of the one they cost here in its place.</summary>
     [Export] public Godot.Collections.Dictionary<string, string> CostSwaps { get; set; } = [];
 
+    /// <summary>Recipes as they are here in that mode, each in place of the one of the same id.</summary>
+    [Export] public Match.FactoryRecipeDefinition[] Recipes { get; set; } = [];
+
     /// <summary>The animals of its Maps in that mode, in place of the Environment's own <see cref="EnvironmentDefinition.Wildlife"/>; empty for none.</summary>
     [Export] public WildlifeDefinition[] Wildlife { get; set; } = [];
 
@@ -54,6 +57,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],
+        Recipes = [.. Recipes.Select(recipe => recipe.ToRecord())],
         CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],
     };
 }

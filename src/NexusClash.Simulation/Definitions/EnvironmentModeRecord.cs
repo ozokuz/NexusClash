@@ -33,6 +33,9 @@ public sealed record EnvironmentModeRecord
 
     /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
+
+    /// <summary>Recipes as they are there in that mode, each in place of the one of the same id.</summary>
+    public ValueList<FactoryRecipeRecord> Recipes { get; init; } = [];
 }
 
 /// <summary>In a cost, <paramref name="By"/> takes the place of as much <paramref name="Good"/>.</summary>

@@ -2,24 +2,14 @@
 
 [ext_resource type="Script" path="res://Game/World/Masses/MassLook.cs" id="1"]
 [ext_resource type="Shader" path="res://Game/World/Masses/rock_mass.gdshader" id="shader"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/block_tall.glb" id="block_tall"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/block_wide.glb" id="block_wide"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/block_slab.glb" id="block_slab"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/block_low.glb" id="block_low"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine.glb" id="pine"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_slim.glb" id="pine_slim"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/pine_small.glb" id="pine_small"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 shader = ExtResource("shader")
 
 [resource]
 script = ExtResource("1")
-IsSnow = true
 Side = Color(0.285, 0.40, 0.525, 1)
 Top = Color(0.635, 0.685, 0.745, 1)
 Fresh = Color(0.54, 0.62, 0.71, 1)
 MapColour = Color(0.78, 0.85, 0.93, 1)
 Material = SubResource("material")
-Blocks = Array[PackedScene]([ExtResource("block_tall"), ExtResource("block_wide"), ExtResource("block_slab"), ExtResource("block_low")])
-Pines = Array[PackedScene]([ExtResource("pine"), ExtResource("pine_slim"), ExtResource("pine_small")])

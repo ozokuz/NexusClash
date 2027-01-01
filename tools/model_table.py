@@ -770,6 +770,14 @@ MODELS: tuple[Model, ...] = (
     building("research_envoy_flag", "Entities/Signs/envoy_flag", 2),
     building("research_marque_hook", "Entities/Signs/marque_hook", 1),
     prop("research_parcel_gift", "Entities/Parcels/parcel_gift", widest=0.36),
+    # frost.blend: the land of the Long Frost, its pines, Deposits and animals.
+    *(
+        prop(f"frost_{piece}", f"World/Environments/LongFrost/{piece}", widest=9.0)
+        for piece in (
+            "pine", "pine_slim", "pine_small", "ice", "stone", "rocks_low", "rocks_deep", "rocks_wide", "stones",
+            "ripple", "chips", "reeds", "floe", "hummock", "hole", "woolback", "hearth",
+        )
+    ),
     # shared.blend: what every Faction shares, first of all the Clankers and Elarans.
     building("shared_wood_station", "Entities/Buildings/ResourceStation/wood_station", 3),
     building("shared_ore_station", "Entities/Buildings/ResourceStation/ore_station", 3),

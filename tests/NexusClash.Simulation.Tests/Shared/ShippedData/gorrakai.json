@@ -79,7 +79,22 @@
       "Speed": 3.5,
       "SightRange": 10,
       "Gathering": {
-        "Goods": ["wood", "ore", "stone", "clay", "coal", "berries", "herbs", "water", "ice", "salt", "sulphur", "gas", "petrified_wood"],
+        "Goods": [
+          "wood",
+          "ore",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood",
+          "meat"
+        ],
         "CarryCapacity": 10,
         "FillSeconds": 8,
         "UnloadSeconds": 1

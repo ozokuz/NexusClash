@@ -1901,6 +1901,17 @@
       "WidthCells": 4,
       "DepthCells": 1,
       "Thorns": { "Damage": 6, "Reach": 3 }
+    },
+    {
+      "Id": "meat_station",
+      "Buildable": true,
+      "Cost": { "wood": 15, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "meat"
     }
   ],
   "Recipes": [
@@ -2241,6 +2252,15 @@
       "Inputs": { "ice": 4, "gas": 1 },
       "CycleSeconds": 6,
       "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "ice_melter_coal",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -2699,7 +2719,7 @@
       "Outputs": { "rations": 3 },
       "Inputs": { "meat": 2 },
       "CycleSeconds": 6,
-      "Modes": ["long_combined"]
+      "Modes": ["short_economy", "long_combined"]
     },
     {
       "Id": "cookhouse_grain",
@@ -3129,7 +3149,8 @@
         "salt_station",
         "sulphur_station",
         "gas_station",
-        "petrified_wood_station"
+        "petrified_wood_station",
+        "meat_station"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6732,6 +6753,7 @@
         "sulphur_station",
         "gas_station",
         "petrified_wood_station",
+        "meat_station",
         "sawmill",
         "stone_saw",
         "gas_rig",
@@ -10939,6 +10961,258 @@
                 "Seconds": 30
               },
               "Goods": ["metal"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "long_frost",
+      "RawResources": [
+        { "Good": "wood", "Deposits": { "Min": 3, "Max": 6 }, "ClusterRadius": 6.6, "FormsStarterClusters": true, "DefaultClusters": 12 },
+        { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
+        { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true }
+      ],
+      "Fills": [
+        {
+          "Id": "bare_snow",
+          "Good": "wood",
+          "FootprintCells": 3,
+          "Light": { "SharePercent": 38, "Amount": 0 },
+          "Medium": { "SharePercent": 45, "Amount": 0 },
+          "Dense": { "SharePercent": 52, "Amount": 0 },
+          "UsualDensity": "Medium",
+          "IsMass": true,
+          "Layout": {
+            "HqClearing": 12,
+            "HqClearingSpread": 3,
+            "DepositClearing": 2.5,
+            "StationClearing": 0.5,
+            "PlaceClearing": 0,
+            "RampClearing": 2,
+            "WayWidthMin": 4,
+            "WayWidthMax": 5,
+            "WayApart": 10,
+            "MostDetourPercent": 150,
+            "PathWidth": 3,
+            "SmallMeadow": 4,
+            "LargeMeadow": 7,
+            "CellsPerMeadow": 30000,
+            "FeatureSize": 11,
+            "DenseFeatureSize": 13,
+            "ThinPercent": 0,
+            "LeastPocketCells": 200,
+            "EdgeInset": 0,
+            "FirstWood": 8,
+            "FirstWoodBonusPercent": 60,
+            "FirstWoodPieces": 20,
+            "FirstWoodTolerance": 0.15,
+            "EdgeBelt": 4,
+            "EdgeBonusPercent": 40,
+            "LeastMassPieces": 8,
+            "NarrowestGap": 3,
+            "Draws": 3,
+            "TriesPerDraw": 5,
+            "MostMaps": 8
+          },
+          "SecondsToRemove": 12,
+          "BlocksSight": true,
+          "SightDepth": 4
+        }
+      ],
+      "Modes": [
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            { "Good": "wood", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 6,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "DefaultClusters": 8 },
+            { "Good": "coal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 8 },
+            { "Good": "meat", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "Yield": 120 }
+          ],
+          "Fills": [
+            {
+              "Id": "snow",
+              "Good": "ice",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 38, "Amount": 1 },
+              "Medium": { "SharePercent": 45, "Amount": 1 },
+              "Dense": { "SharePercent": 52, "Amount": 1 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 11,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            }
+          ],
+          "ClusterSpacing": 9
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            { "Good": "wood", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 6,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "DefaultClusters": 8 },
+            { "Good": "coal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 8 },
+            { "Good": "meat", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "Yield": 120 }
+          ],
+          "Fills": [
+            {
+              "Id": "snow",
+              "Good": "ice",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 38, "Amount": 1 },
+              "Medium": { "SharePercent": 45, "Amount": 1 },
+              "Dense": { "SharePercent": 52, "Amount": 1 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 11,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            }
+          ],
+          "ClusterSpacing": 9,
+          "Recipes": [
+            {
+              "Id": "brickworks_slag_coal",
+              "Factory": "brickworks",
+              "Outputs": { "bricks": 2 },
+              "Inputs": { "coal": 1, "slag": 1 },
+              "CycleSeconds": 12,
+              "Fuel": "coal",
+              "Modes": ["long_combined"]
+            }
+          ]
+        }
+      ],
+      "StrangePlaces": [
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
+      ],
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "cold_snap",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "cold_snap_mild_burn",
+                "Target": "World",
+                "Effects": [{ "$type": "BurnMore", "Good": "coal", "Amount": 1 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "cold_snap_mild_coal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1400, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["coal"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "cold_snap_hard_burn",
+                "Target": "World",
+                "Effects": [{ "$type": "BurnMore", "Good": "coal", "Amount": 2 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "cold_snap_hard_coal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 2000, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["coal"]
             }
           ]
         }

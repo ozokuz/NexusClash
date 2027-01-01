@@ -91,7 +91,8 @@
           "salt",
           "sulphur",
           "gas",
-          "petrified_wood"
+          "petrified_wood",
+          "meat"
         ],
         "CarryCapacity": 10,
         "FillSeconds": 8,
