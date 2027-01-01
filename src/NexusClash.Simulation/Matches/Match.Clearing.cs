@@ -204,7 +204,7 @@ public sealed partial class Match
                 Work(unit, piece);
                 return true;
             }
-            else if (unit.Mover.IsMoving)
+            else if (unit.Mover.IsMoving && !unit.Mover.IsCutOff(this))
             {
                 return true;
             }
