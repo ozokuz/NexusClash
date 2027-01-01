@@ -12403,6 +12403,8 @@
     "FillStationMeters": 80,
     "FillStationHaulWeight": 3,
     "WayCutters": 3,
+    "WreckWorkers": 3,
+    "WreckGoodsPerMinute": 5,
     "DepositWayMaxSeconds": 240
   },
   "StandardMap": {

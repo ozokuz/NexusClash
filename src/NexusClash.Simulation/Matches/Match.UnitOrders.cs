@@ -246,7 +246,7 @@ public sealed partial class Match
             UnitOrderKind.AssignWorker when job.Gathering != null && TryGetStationGood(order.Target, out DefinitionId good)
                 && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo => QueueRejection.None,
-            UnitOrderKind.Clear => job.CanBuild || job.Gathering != null ? QueueRejection.None : QueueRejection.CannotBuild,
+            UnitOrderKind.Clear or UnitOrderKind.TakeApart => job.CanBuild || job.Gathering != null ? QueueRejection.None : QueueRejection.CannotBuild,
             UnitOrderKind.Build => job.CanBuild ? QueueRejection.None : QueueRejection.CannotBuild,
             UnitOrderKind.Rearm when job.Weapon != null && (job.Weapon.Magazine != null || job.Pack != null) && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
                 && !CanRearmAt(job, state.Side, station) => QueueRejection.NotAMunitionsFactory,
@@ -347,8 +347,8 @@ public sealed partial class Match
                 return StartCrew(unit, order.Target) == OrderRejection.None;
             case UnitOrderKind.WorkOnRoads:
                 return _roads is Roads.RoadNetwork roads && BuildGrid.TryCellAt(order.Point, out int x, out int z) && SendToRoads(roads, unit.Side, [unit], roads.IndexOf(x, z));
-            case UnitOrderKind.Clear:
-                ClearErrand clear = new(order.Target, order.Area, LooksAgain: false);
+            case UnitOrderKind.Clear or UnitOrderKind.TakeApart:
+                ClearErrand clear = new(order.Target, order.Area, LooksAgain: false, WithCare: order.Kind == UnitOrderKind.TakeApart);
                 return ValidateClear(unit.Side, clear) == OrderRejection.None && StartClearing(unit, clear, []) == OrderRejection.None;
             case UnitOrderKind.DeliverToEvent:
                 return TakerOf(order.Target) is { } taker && order.Definition is DefinitionId brought && SendWithGoods(unit, taker, brought) == OrderRejection.None;

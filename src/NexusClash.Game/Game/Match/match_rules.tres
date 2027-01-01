@@ -285,6 +285,8 @@ FillStationGoods = 400.0
 FillStationMeters = 80.0
 FillStationHaulWeight = 3.0
 WayCutters = 3
+WreckWorkers = 3
+WreckGoodsPerMinute = 5.0
 DepositWayMaxSeconds = 240.0
 
 [sub_resource type="Resource" id="fill_layout"]

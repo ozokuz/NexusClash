@@ -51,7 +51,7 @@ internal sealed class WayCutter
         int busy = 0;
         foreach (UnitState worker in workers)
         {
-            busy += match.HasClearErrand(worker.Id) ? 1 : 0;
+            busy += match.ClearErrandOf(worker.Id) is { WithCare: false } ? 1 : 0;
             if (worker.IsAlive && !match.HasClearErrand(worker.Id) && mayGo(worker))
             {
                 free.Add(worker);

@@ -85,7 +85,7 @@ public sealed partial class Match
         if (!errand.Target.IsNone)
         {
             return !_deposits.TryGet(errand.Target, out DepositState? piece) || !StandsFor(side, piece) ? OrderRejection.NothingToClear
-                : errand.WithCare && piece.Fill!.Rough == null ? OrderRejection.NothingToTakeApart
+                : errand.WithCare && !CanBeTakenApart(Environment, piece.Fill!) ? OrderRejection.NothingToTakeApart
                 : MayTakeFrom(side, piece) ? OrderRejection.None : OrderRejection.BoughtByAnother;
         }
 
@@ -172,7 +172,7 @@ public sealed partial class Match
             unit.Mover.Stop(this);
             BringLastLoad(unit);
             DropClearing(unit.Id);
-            FetchWhatItTore(unit, errand);
+            FetchWhatLiesThere(unit, errand);
         }
     }
 
@@ -324,18 +324,21 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True for a piece that can be taken apart with care for all of its own Good, or torn for a part of another: what comes to a world while a match runs is such.</summary>
+    internal static bool CanBeTakenApart(EnvironmentRecord world, FillRecord fill) => world.ComingDeposits != null && fill.Rough != null;
+
     /// <summary>True for a Unit that takes its piece apart with care, for all of its own Good.</summary>
     private bool WorksWithCare(EntityId unit) => _clearErrands.TryGetValue(unit, out ClearErrand errand) && errand.WithCare;
 
-    /// <summary>After tearing a Deposit that came, <paramref name="unit"/> carries what lies there home where nobody else would.</summary>
-    private void FetchWhatItTore(UnitState unit, ClearErrand errand)
+    /// <summary>After it tore or took apart a Deposit that came, <paramref name="unit"/> carries what lies there home where nobody else would.</summary>
+    private void FetchWhatLiesThere(UnitState unit, ClearErrand errand)
     {
-        if (errand.WithCare || errand.Target.IsNone || ComingRules == null || unit.Queue.Count > 0 || !_deposits.TryGet(errand.Target, out DepositState? torn) || torn.Fill?.Rough is not RoughYieldRecord rough)
+        if (errand.Target.IsNone || ComingRules == null || unit.Queue.Count > 0 || !_deposits.TryGet(errand.Target, out DepositState? piece) || piece.Fill is not { Rough: RoughYieldRecord rough } fill)
         {
             return;
         }
 
-        if (_piles.Find(pile => !pile.IsGone && pile.Good == rough.Good && UnitMover.FlatDistance(pile.Position, torn.Position) <= torn.Footprint.X) is GroundPile pile)
+        if (_piles.Find(pile => !pile.IsGone && (errand.WithCare ? IsFoundIn(fill, pile.Good) : pile.Good == rough.Good) && UnitMover.FlatDistance(pile.Position, piece.Position) <= piece.Footprint.X) is GroundPile pile)
         {
             GatherPile(unit.Id, pile.Id);
         }

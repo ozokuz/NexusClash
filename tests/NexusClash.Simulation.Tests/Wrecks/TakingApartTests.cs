@@ -20,12 +20,14 @@ public sealed class TakingApartTests
         DepositState wreck = TestWrecks.Land(match, _spot);
         EntityId[] workers = TestWrecks.WorkersBeside(match, _spot);
         int before = Owned(match, ShippedGoods.Ore);
+        int mana = Owned(match, ShippedGoods.Mana);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.TakeApart, workers, wreck.Id).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => wreck.IsDepleted, 120f), "They didn't finish.");
 
         Assert.Equal(TestWrecks.Found, TestWildlife.OnGround(match, ShippedGoods.Mana));
         Assert.True(TestMatches.RunUntil(match, () => Owned(match, ShippedGoods.Ore) == before + TestWrecks.Held, 60f), "They didn't bring it home.");
+        Assert.True(TestMatches.RunUntil(match, () => Owned(match, ShippedGoods.Mana) == mana + TestWrecks.Found, 60f), $"They left what was inside: {Owned(match, ShippedGoods.Mana)} of {mana}, {TestWildlife.OnGround(match, ShippedGoods.Mana)} lie there.");
         Assert.Equal(0, TestWildlife.OnGround(match, ShippedGoods.Crystal));
         Assert.Null(match.FindGoodsError());
     }

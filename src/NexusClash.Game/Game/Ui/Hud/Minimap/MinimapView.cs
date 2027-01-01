@@ -464,6 +464,7 @@ public sealed partial class MinimapView : Control
         DrawGlades(size, view);
         DrawStrangePlaces(size, view);
         DrawSpecialPlaces(size, view);
+        DrawComing(size, view);
         DrawPing(size);
         bool watchesOneFogView = WatchesOneFogView(view);
         foreach (DepositView deposit in view.Deposits)

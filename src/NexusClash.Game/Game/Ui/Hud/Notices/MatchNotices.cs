@@ -50,7 +50,7 @@ public sealed partial class MatchNotices(Func<EntityId, bool> isListed)
         return
         [
             .. Buyouts(match, view, reader), .. Auctions(match, view, reader), .. Contracts(match, view, reader), .. Forecasts(view, reader), .. Schemes(match, view), .. Stall(view),
-            .. Events(view, reader), .. Glades(match, view, reader), .. Offers(match, view, reader),
+            .. Events(view, reader), .. Falls(match, view, reader), .. Glades(match, view, reader), .. Offers(match, view, reader),
             .. Weather(match, view, reader), .. Air(match, view), .. Standstills(match, view), .. Votes(match, view, reader), .. Walkouts(match, view, reader), .. WaitingDeals(match, view, reader),
         ];
     }

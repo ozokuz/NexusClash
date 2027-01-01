@@ -5,6 +5,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.World.Places;
 
@@ -34,6 +35,17 @@ public static class ClearingText
     /// <summary>"Left-click to clear 1 tree: 0:08 for 3 Workers".</summary>
     public static string OfPiece(ClearingPreview clearing, MatchConfig config, int workers) =>
         $"Left-click to clear {Pieces(clearing, config)}: {Time(clearing, workers)}{(PlaceText.OfClearing(clearing.Pieces[0], config) is { Length: > 0 } rough ? $"\n{rough}" : string.Empty)}";
+
+    /// <summary>"Left-click to take 1 hull apart for all of its 30 Metal and what is inside: 1:00 for 2 Workers, plus the ways home with each load\nHold Alt to tear it", or the other way round.</summary>
+    public static string OfWreck(ClearingPreview clearing, MatchConfig config, int workers, bool takesApart)
+    {
+        DepositView wreck = clearing.Pieces[0];
+        string alt = KeyText.Of(GameActions.OtherOrderModifier);
+        string time = Time(clearing, workers);
+        return takesApart
+            ? KeyText.Fill($"Left-click to take {Pieces(clearing, config)} apart for all of its {wreck.Yield} {config.Goods.GetDisplayName(wreck.Good)} and what is inside: {time}\nHold {alt} to tear it: that is quick, and much is lost")
+            : KeyText.Fill($"Left-click to tear {Pieces(clearing, config)}: {time}\n{PlaceText.OfClearing(wreck, config)}, and what is inside is lost\nLet go of {alt} to take it apart");
+    }
 
     /// <summary>What an area or a stroke says. More may fall than it counts, so it says that too.</summary>
     public static string OfArea(ClearingPreview clearing, MatchConfig config, int workers) => clearing.Pieces.Count == 0

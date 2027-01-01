@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosions.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
+[ext_resource type="PackedScene" path="res://Game/World/Arrivals/coming_deposit_rings.tscn" id="coming_rings"]
 [ext_resource type="PackedScene" path="res://Game/World/Borders/borders.tscn" id="borders"]
 [ext_resource type="PackedScene" path="res://Game/World/Statecraft/ears.tscn" id="ears"]
 [ext_resource type="PackedScene" path="res://Game/World/Statecraft/ports.tscn" id="ports"]
@@ -117,6 +118,9 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="ClaimStakes" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("stakes")]
+_matchController = NodePath("../MatchController")
+
+[node name="ComingDepositRings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("coming_rings")]
 _matchController = NodePath("../MatchController")
 
 [node name="Roads" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("roads")]

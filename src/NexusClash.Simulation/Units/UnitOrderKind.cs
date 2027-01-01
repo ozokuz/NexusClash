@@ -48,4 +48,7 @@ public enum UnitOrderKind : byte
 
     /// <summary>Goes on to a settlement as an envoy, with a gift of Spot of the Good. Nobody queues it: a Unit that is called away remembers it.</summary>
     SendEnvoy = 247,
+
+    /// <summary>Takes one Deposit that came apart with care. The Order for it has a number of its own (<see cref="Orders.MatchOrderKind.TakeApart"/>).</summary>
+    TakeApart = 255,
 }

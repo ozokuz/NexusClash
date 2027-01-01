@@ -99,7 +99,7 @@ public sealed partial class Match
     /// </summary>
     private void BringLastLoad(UnitState unit)
     {
-        if (_clearedLoads.Remove(unit.Id) && unit.Gathering is { HasCargo: true } hands && unit.Queue.Entries is not [{ Kind: UnitOrderKind.Clear or UnitOrderKind.Build }, ..])
+        if (_clearedLoads.Remove(unit.Id) && unit.Gathering is { HasCargo: true } hands && unit.Queue.Entries is not [{ Kind: UnitOrderKind.Clear or UnitOrderKind.TakeApart or UnitOrderKind.Build }, ..])
         {
             TryBringLoad(unit, hands);
         }

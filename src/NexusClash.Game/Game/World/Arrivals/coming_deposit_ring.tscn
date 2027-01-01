@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Arrivals/ComingDepositRing.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiWorldLabel.cs" id="world_label"]
+
+[sub_resource type="StandardMaterial3D" id="edge_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.62, 0.28, 0.85)
+
+[sub_resource type="BoxMesh" id="along_x"]
+material = SubResource("edge_material")
+size = Vector3(1, 0.12, 0.16)
+
+[sub_resource type="BoxMesh" id="along_z"]
+material = SubResource("edge_material")
+size = Vector3(0.16, 0.12, 1)
+
+[node name="ComingDepositRing" type="Node3D" node_paths=PackedStringArray("_edges", "_shape", "_label")]
+script = ExtResource("1")
+_edges = [NodePath("North"), NodePath("South"), NodePath("West"), NodePath("East")]
+_shape = NodePath("Shape")
+_label = NodePath("Label")
+
+[node name="North" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("along_x")
+
+[node name="South" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("along_x")
+
+[node name="West" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("along_z")
+
+[node name="East" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("along_z")
+
+[node name="Shape" type="Node3D" parent="."]
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+pixel_size = 0.012
+billboard = 1
+no_depth_test = true
+font_size = 64
+outline_size = 18
+script = ExtResource("world_label")
+Colour = "attention"

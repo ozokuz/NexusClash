@@ -56,6 +56,7 @@ internal sealed class BusinessMind
         }
 
         CutWays(world);
+        TakeWrecks(world);
         _work.Tick(world, _trade.Upkeep);
         _trade.Prepare(world, _work.Now);
         _growth.Reserve(world);
@@ -87,6 +88,19 @@ internal sealed class BusinessMind
 
         bool IsNeeded(DefinitionId good) => home.Faction.Buildings.Any(id => world.Match.Definitions.GetBuilding(id) is { } building
             && ((building.StationGood == good && !building.GathersAroundDeposits) || world.Match.Definitions.RecipesOf(id).Any(recipe => recipe.OnDeposit == good)));
+    }
+
+    /// <summary>Has Workers take apart wrecks, where what those sell for is more than the same hands make elsewhere.</summary>
+    private void TakeWrecks(BusinessWorld world)
+    {
+        OwnBase home = world.Home;
+        if (home.Hq != null)
+        {
+            WreckTaker.Tick(world.Match, home.Hq, home.Workers, worker => worker.Inside.IsNone && worker.CanWork && !_work.IsOnErrand(world, worker) && !worker.Gathering!.HasCargo, WorthOf,
+                SimMath.Max(_work.LastHand, world.Rules.MoveGain), home.FromHq, world.Rules.Reach, _ => false, world.Does);
+        }
+
+        double WorthOf(DefinitionId good) => world.Outlook.IndexOf(good) is >= 0 and int index && home.StockOf(index) < home.Room ? world.Outlook.PriceAt(index, 0d) : 0d;
     }
 
     /// <summary>Those who deal with Schemes, Tells, shocks, Patents, Map events and Glades, all of whom see only an <see cref="IDesk"/>.</summary>

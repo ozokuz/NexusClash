@@ -98,10 +98,11 @@ public sealed partial class AuctionBar : VBoxContainer
         _icon.Texture = card?.Icon ?? ((auction?.Kind ?? next?.Kind) == LotKind.Claim ? _claimIcon : null);
         UiKit.SetText(_lotText, auction != null ? AuctionText.Current(auction, match.ControlledSeat) : AuctionText.Next(house.Upcoming));
         UiKit.SetText(_timeText, auction != null ? $"{Mathf.CeilToInt(auction.SecondsLeft)} s" : next is UpcomingLotView lot ? AuctionText.In(lot.SecondsToOpen) : string.Empty);
+        bool isWreck = (auction?.Kind ?? next?.Kind) == LotKind.ComingDeposit;
         _tooltip = new TooltipContent
         {
             Title = card?.DisplayName ?? "Auction House",
-            Body = $"{(card == null ? string.Empty : $"{card.Describe()}\n")}Everybody bids in the open. Rivals of the winner share {rules.LosersPerMille / 10}% of what it pays, the rest leaves the match. What you bid is spoken for while you lead.",
+            Body = $"{(card != null ? $"{card.Describe()}\n" : isWreck ? "Only the buyer and its allies may take from it once it is down. What nobody buys is everybody's.\n" : string.Empty)}Everybody bids in the open. Rivals of the winner share {rules.LosersPerMille / 10}% of what it pays, the rest leaves the match. What you bid is spoken for while you lead.",
         };
 
         UiKit.SetActive(_bidButton, auction != null && match.ControlledSeat != null);

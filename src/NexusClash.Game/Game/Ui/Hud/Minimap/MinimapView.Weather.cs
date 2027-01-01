@@ -4,6 +4,7 @@ using NexusClash.App;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Ui.Kit;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
@@ -16,6 +17,8 @@ public sealed partial class MinimapView
     private const float PingRadius = 11f;
 
     private const float PingArrow = 20f;
+
+    private const float ComingHalf = 4f;
 
     private static readonly MapHalves[] _halves = [MapHalves.North, MapHalves.South, MapHalves.East, MapHalves.West];
 
@@ -42,6 +45,16 @@ public sealed partial class MinimapView
             Rect2 part = MinimapHalves.PartOf(half, UpHeadingDegrees);
             Vector2 from = NormToLocal(part.Position, size);
             DrawRect(new Rect2(from, NormToLocal(part.End, size) - from).Abs(), MapColor("worse_storm"));
+        }
+    }
+
+    /// <summary>A square where each Deposit will come down that everybody was told of.</summary>
+    private void DrawComing(Vector2 size, MatchView view)
+    {
+        foreach (ComingDepositView coming in view.ComingDeposits)
+        {
+            Vector2 place = NormToLocal(WorldToNormalizedMapPoint(coming.Place.ToGodot()), size);
+            DrawRect(new Rect2(place - new Vector2(ComingHalf, ComingHalf), new Vector2(ComingHalf, ComingHalf) * 2f), MapColor("closed_hq"), filled: false, width: 2f);
         }
     }
 

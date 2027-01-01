@@ -67,7 +67,19 @@ public sealed partial class Match
 
     private CameDeposit? CameOf(EntityId deposit) => _came.Count == 0 ? null : _came.Find(came => came.Deposit == deposit);
 
-    private bool MayTakeFrom(SideId side, DepositState deposit) => TakerOf(deposit) is not SideId owner || IsOutOfPlay(owner) || OwnerOf(owner) == OwnerOf(side) || AreAllies(owner, side);
+    internal bool MayTakeFrom(SideId side, DepositState deposit) => TakerOf(deposit) is not SideId owner || IsOutOfPlay(owner) || OwnerOf(owner) == OwnerOf(side) || AreAllies(owner, side);
+
+    /// <summary>The Deposits that came, still stand as far as <paramref name="side"/> knows, can be taken apart and are not somebody else's.</summary>
+    internal IEnumerable<DepositState> CameFor(SideId side)
+    {
+        foreach (CameDeposit came in _came)
+        {
+            if (_deposits.TryGet(came.Deposit, out DepositState? deposit) && deposit.Fill is FillRecord fill && CanBeTakenApart(Environment, fill) && StandsFor(side, deposit) && MayTakeFrom(side, deposit))
+            {
+                yield return deposit;
+            }
+        }
+    }
 
     /// <summary>Has a Deposit of kind <paramref name="kind"/> come down at <paramref name="place"/> in <paramref name="seconds"/>: how a test or a screenshot stages one.</summary>
     public ComingDeposit StageComing(int kind, Vector3 place, float seconds, SideId? owner = null)
@@ -312,7 +324,7 @@ public sealed partial class Match
     }
 
     /// <summary>True for a Good that Deposits which come give or hold, as far as a match without stores has to ask: every Worker carries it, and an HQ takes it when no Station does.</summary>
-    private bool ComesHere(DefinitionId good)
+    internal bool ComesHere(DefinitionId good)
     {
         foreach (ComingKindRecord kind in ComingRules?.Kinds ?? [])
         {
@@ -326,8 +338,21 @@ public sealed partial class Match
         return false;
     }
 
+    private bool IsFoundIn(FillRecord fill, DefinitionId good)
+    {
+        foreach (ComingKindRecord kind in ComingRules!.Kinds)
+        {
+            if (kind.Fill == fill.Id && kind.Find[good] > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>What <paramref name="good"/> out of such a Deposit is for <paramref name="side"/>: a Faction that lives off wrecks and has no use for it makes its own Good of it.</summary>
-    private DefinitionId OnceHome(SideId side, DefinitionId good)
+    internal DefinitionId OnceHome(SideId side, DefinitionId good)
     {
         FactionRecord faction = FactionOf(side);
         return _stores == null && ComesHere(good) && (faction.Wreckage?.Good ?? faction.UnusedGoodsBecome) is DefinitionId instead && !Definitions.GoodsUsedBy(faction).Contains(good) ? instead : good;

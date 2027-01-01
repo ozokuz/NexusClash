@@ -66,6 +66,9 @@ public sealed partial class MatchConfig
     /// <summary>What a piece of what covers the Maps is called in any of the worlds, such as "tree" and "rock", in the order of the worlds.</summary>
     public static IEnumerable<string> PieceNames => AllFills.Where(fill => fill.CoversMap).Select(fill => fill.PieceName).Distinct();
 
+    /// <summary>What the fill <paramref name="id"/> of any world is called; its id when none has it.</summary>
+    public static string GetFillDisplayName(DefinitionId id) => AllFills.FirstOrDefault(fill => fill.Id == id.Value)?.DisplayName ?? id.Value;
+
     private static IEnumerable<FillDefinition> AllFills => AvailableEnvironments.SelectMany(world => world.Fills.Concat(world.Modes.SelectMany(mode => mode.Fills)));
 
     /// <summary>The colour of <paramref name="fill"/> on a Map drawn small: that of its look as one mass, or else of its Good.</summary>

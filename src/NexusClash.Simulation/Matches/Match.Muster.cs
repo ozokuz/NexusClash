@@ -101,7 +101,7 @@ public sealed partial class Match
 
         if (ClearErrandOf(unit.Id) is ClearErrand clear)
         {
-            return new QueuedOrder(UnitOrderKind.Clear, unit.Position, clear.Target, stopping) { Area = clear.Area };
+            return new QueuedOrder(clear.WithCare ? UnitOrderKind.TakeApart : UnitOrderKind.Clear, unit.Position, clear.Target, stopping) { Area = clear.Area };
         }
 
         if (DeliveryOf(unit.Id) is { } errand)

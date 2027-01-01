@@ -253,6 +253,12 @@ public sealed class BotTuningValues
     /// <summary>How many Workers the Bot sends to cut a way through a fill at most.</summary>
     public int WayCutters { get; set; }
 
+    /// <summary>How many Workers the Bot has take apart Deposits that came, such as wrecks, at most.</summary>
+    public int WreckWorkers { get; set; }
+
+    /// <summary>How many Goods a Worker has to bring home from one in a minute, with all its ways, for a Bot that fights to send it.</summary>
+    public float WreckGoodsPerMinute { get; set; }
+
     /// <summary>How long one Worker may take for a way to a Deposit that is closed in for the Bot to cut it, in seconds. To an enemy it cuts any way.</summary>
     public float DepositWayMaxSeconds { get; set; }
 
@@ -380,6 +386,12 @@ public sealed partial class BotTuningDefinition : Resource
     /// <summary>How many Workers the Bot sends to cut a way through a fill at most.</summary>
     [Export] public int WayCutters { get; set; }
 
+    /// <summary>How many Workers the Bot has take apart Deposits that came, such as wrecks, at most.</summary>
+    [Export] public int WreckWorkers { get; set; }
+
+    /// <summary>How many Goods a Worker has to bring home from one in a minute, with all its ways, for a Bot that fights to send it.</summary>
+    [Export] public float WreckGoodsPerMinute { get; set; }
+
     /// <summary>How long one Worker may take for a way to a Deposit that is closed in for the Bot to cut it, in seconds. To an enemy it cuts any way.</summary>
     [Export] public float DepositWayMaxSeconds { get; set; }
 
@@ -481,6 +493,8 @@ public sealed partial class BotTuningDefinition : Resource
             FillStationMeters = FillStationMeters,
             FillStationHaulWeight = FillStationHaulWeight,
             WayCutters = WayCutters,
+            WreckWorkers = WreckWorkers,
+            WreckGoodsPerMinute = WreckGoodsPerMinute,
             DepositWayMaxSeconds = DepositWayMaxSeconds,
         };
     }
@@ -581,6 +595,8 @@ public sealed partial class BotTuningDefinition : Resource
         FillStationMeters = FillStationMeters,
         FillStationHaulWeight = FillStationHaulWeight,
         WayCutters = WayCutters,
+        WreckWorkers = WreckWorkers,
+        WreckGoodsPerMinute = WreckGoodsPerMinute,
         DepositWayMaxSeconds = DepositWayMaxSeconds,
     };
 }

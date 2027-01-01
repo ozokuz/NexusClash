@@ -32,7 +32,7 @@ public static partial class Observer
 
             foreach (QueuedOrder queued in unit.Queue.Entries)
             {
-                if (queued.Kind == UnitOrderKind.Clear)
+                if (queued.Kind is UnitOrderKind.Clear or UnitOrderKind.TakeApart)
                 {
                     Add(new ClearOrderView(queued.Target, queued.Area));
                 }
