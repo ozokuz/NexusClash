@@ -40,6 +40,7 @@ internal sealed partial class FillPlot
         }
 
         CoverBy(lie, wanted, fillsAll: true);
+        MakeUneven();
         Thin(lie);
     }
 

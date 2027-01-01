@@ -12,7 +12,8 @@ internal static class FilledMaps
     public static readonly MatchDefinitions Definitions = ShippedDefinitions.Create();
 
     /// <param name="Mode">Null for the first Match mode.</param>
-    public sealed record Case(EnvironmentRecord World, DefinitionId Mode, string Preset, MapSettings Map, MatchFormat Format, int Seed)
+    /// <param name="IsUneven">True where the mass of the world is laid with an uneven outline, whether its own layout asks for one or not.</param>
+    public sealed record Case(EnvironmentRecord World, DefinitionId Mode, string Preset, MapSettings Map, MatchFormat Format, int Seed, bool IsUneven = false)
     {
         public EnvironmentRecord Played => World.PlayedIn(Mode);
 
@@ -29,8 +30,29 @@ internal static class FilledMaps
             return result.Map;
         }
 
-        public override string ToString() => $"{World.Id}, {Mode}, {Preset} {Map.Width}x{Map.Depth} {Map.FillDensity}, {Format}, seed {Seed}";
+        public override string ToString() => $"{World.Id}, {Mode}, {Preset} {Map.Width}x{Map.Depth} {Map.FillDensity}, {Format}, seed {Seed}{(IsUneven ? ", uneven" : "")}";
     }
+
+    /// <summary>The cases of <see cref="Sample"/> whose fill is one mass, in every Format, laid with an uneven outline.</summary>
+    public static Case[] Uneven(int rounds)
+    {
+        MatchFormat[] formats = Enum.GetValues<MatchFormat>();
+        Case[] masses = [.. Sample(rounds).Where(c => c.Played.Fills[0].IsMass)];
+        return [.. masses.Select((c, i) =>
+        {
+            MatchFormat format = formats[i % formats.Length];
+            bool isSmall = MatchFormats.SideCount(format) == 4 && Math.Min(c.Map.Width, c.Map.EffectiveDepth) < 104;
+            return c with { World = WithUnevenMass(c.World), Map = isSmall ? c.Map with { Width = 112, Depth = 112 } : c.Map, Format = format, IsUneven = true };
+        })];
+    }
+
+    private static EnvironmentRecord WithUnevenMass(EnvironmentRecord world) => world with
+    {
+        Fills = [.. world.Fills.Select(Uneven)],
+        Modes = [.. world.Modes.Select(mode => mode with { Fills = [.. mode.Fills.Select(Uneven)] })],
+    };
+
+    private static FillRecord Uneven(FillRecord fill) => fill.IsMass && fill.Layout is { } layout ? fill with { Layout = layout with { LongestStraightSide = 8f, BayDepth = 5f } } : fill;
 
     /// <summary>Every world, Match mode and Map preset in turn with ever another Format, density, size and seed, so that a few cases hold some of everything.</summary>
     /// <param name="rounds">How often each world, mode and preset comes.</param>

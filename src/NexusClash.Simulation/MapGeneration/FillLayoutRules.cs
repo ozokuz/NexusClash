@@ -92,11 +92,20 @@ public sealed record FillLayoutRules
     /// </summary>
     public bool MindsLedges { get; init; }
 
+    /// <summary>
+    /// How far a side of a fill that is one mass may run along one straight line; 0 to leave the sides as clearings, ways and the country cut them. Bays are bitten into each that runs on for longer, or the mass
+    /// bulges there, but never onto ground the layout keeps open. Maps move with it, and a little less of them is covered.
+    /// </summary>
+    public float LongestStraightSide { get; init; }
+
+    /// <summary>How deep a bay goes and how far a bulge reaches at most, where <see cref="LongestStraightSide"/> asks for them.</summary>
+    public float BayDepth { get; init; }
+
     public int FeatureSizeAt(FillDensity density) => density == FillDensity.Dense ? DenseFeatureSize : FeatureSize;
 
     /// <summary>True when a fill can be laid with these numbers.</summary>
     public bool IsSound => HqClearing > 0f && HqClearingSpread >= 0f && HqClearingSpread < HqClearing && DepositClearing > 0f && StationClearing >= 0f && PlaceClearing >= 0f && RampClearing >= 0f
         && WayWidthMin >= 2f && WayWidthMax >= WayWidthMin && WayApart >= WayWidthMax && MostDetourPercent >= 100 && PathWidth >= 2f && SmallMeadow > 0f && LargeMeadow >= SmallMeadow
         && CellsPerMeadow > 0 && FeatureSize > 0 && DenseFeatureSize > 0 && ThinPercent is >= 0 and <= 100 && LeastPocketCells >= 0 && EdgeInset >= 0 && FirstWood >= 0f && FirstWoodPieces >= 0 && FirstWoodTolerance is >= 0f and < 1f
-        && FirstWoodBonusPercent >= 0 && EdgeBelt >= 0 && EdgeBonusPercent >= 0 && LeastMassPieces >= 0 && NarrowestGap > 0 && Draws > 0 && TriesPerDraw > 0 && MostMaps > 0;
+        && FirstWoodBonusPercent >= 0 && EdgeBelt >= 0 && EdgeBonusPercent >= 0 && LeastMassPieces >= 0 && NarrowestGap > 0 && Draws > 0 && (LongestStraightSide == 0f || (LongestStraightSide >= 6f && BayDepth >= 3f)) && TriesPerDraw > 0 && MostMaps > 0;
 }

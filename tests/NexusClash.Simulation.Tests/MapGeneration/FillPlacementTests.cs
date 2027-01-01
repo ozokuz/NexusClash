@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
@@ -21,7 +22,7 @@ public sealed class FillPlacementTests
     [Fact]
     public void NobodyWalksThroughAClosedPartOnTheNavmesh()
     {
-        string[] problems = ParallelWork.Run(FilledMaps.Sample(_rounds), c =>
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds), .. FilledMaps.Uneven(_rounds)], c =>
         {
             if (c.Make(out string problem) is not GeneratedMap map)
             {
@@ -58,7 +59,7 @@ public sealed class FillPlacementTests
     [Fact]
     public void TwoSeparateWaysJoinTheHqsAndEverythingElseIsReachedWithoutRemovingAnything()
     {
-        string[] problems = ParallelWork.Run(FilledMaps.Sample(_rounds), c =>
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds), .. FilledMaps.Uneven(_rounds)], c =>
         {
             if (c.Make(out string problem) is not GeneratedMap map)
             {
@@ -102,11 +103,34 @@ public sealed class FillPlacementTests
         AssertNone(problems);
     }
 
+    /// <summary>The bays may take some of the mass, but most of it stays: with none of it no side would be straight either.</summary>
+    [Fact]
+    public void NoSideOfAMassWithAnUnevenOutlineRunsStraightForLong()
+    {
+        int covered = 0;
+        int even = 0;
+        string[] problems = ParallelWork.Run(FilledMaps.Uneven(_rounds), c =>
+        {
+            if (c.Make(out string problem) is not GeneratedMap map)
+            {
+                return problem;
+            }
+
+            Interlocked.Add(ref covered, map.Fill!.CoveredPerMille);
+            Interlocked.Add(ref even, (c with { World = FilledMaps.Definitions.Environments.First(world => world.Id == c.World.Id), IsUneven = false }).Make(out _)?.Fill!.CoveredPerMille ?? 0);
+            (float metres, Vector3 at) = FilledMapChecks.LongestStraightSide(map);
+            return metres <= c.Rules.FillLayout.LongestStraightSide ? "" : $"{c}: {metres:F1} m straight from {at}";
+        });
+
+        AssertNone(problems);
+        Assert.InRange(covered, even * 0.7f, even);
+    }
+
     /// <summary>Counted here from the pieces on the finished Map: the nearest one of each HQ in a straight line, and the most within reach of a spot that the HQ's Starter Clusters could have.</summary>
     [Fact]
     public void EveryHqHasAboutAsMuchRoomAndAsManyPiecesInReach()
     {
-        FilledMaps.Case[] cases = [.. FilledMaps.Sample(_rounds).Where(c => c.Played.Fills[0].IsGathered)];
+        FilledMaps.Case[] cases = [.. FilledMaps.Sample(_rounds).Where(c => c.Played.Fills[0].IsGathered), .. FilledMaps.Uneven(_rounds)];
         string[] problems = ParallelWork.Run(cases, c =>
         {
             if (c.Make(out string problem) is not GeneratedMap map)
@@ -116,7 +140,7 @@ public sealed class FillPlacementTests
 
             float[] nearest = [.. FilledMapChecks.Hqs(map).Select(hq => map.Fill!.Pieces.Min(piece => Flat(piece, hq)))];
             int[] free = [.. FilledMapChecks.Hqs(map).Select(hq => FilledMapChecks.FreeCells(map, hq, c.Rules.BuildableAreaRadius))];
-            bool isFair = nearest.Max() - nearest.Min() <= c.Rules.NearestGoodTolerance && free.Min() >= free.Max() * 0.7f;
+            bool isFair = (!c.Played.Fills[0].IsGathered || nearest.Max() - nearest.Min() <= c.Rules.NearestGoodTolerance) && free.Min() >= free.Max() * 0.7f;
             return isFair ? "" : $"{c}: first pieces at {string.Join(", ", nearest)} m, free cells {string.Join(", ", free)}";
         });
 
