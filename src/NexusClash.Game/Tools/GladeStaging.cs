@@ -112,7 +112,8 @@ internal static class GladeStaging
             return StageContent(arena, new DefinitionId(staged.Content), new DefinitionId(staged.Cover), staged.HasCamp, staged.Choice);
         }
 
-        GladeView glade = NearestTo(match, SideId.Cyan);
+        // What is in the nearest Glade goes by the Map, and these shots need one with a gift, a home and something to strip.
+        GladeView glade = shotId is ClosedShot or RockfallShot ? NearestTo(match, SideId.Cyan) : AddNearCyan(match, new DefinitionId("warm_stove"), new DefinitionId("thicket"));
         EntityId[] workers = SpawnAtEdge(match, SideId.Cyan, glade, 4);
         if (shotId is ClosedShot or RockfallShot)
         {
@@ -168,11 +169,16 @@ internal static class GladeStaging
         return spot;
     }
 
+    /// <summary>How far from the middle of a staged Glade nothing grows, in metres: past where its Workers stand and the room they need to pass each other.</summary>
+    private const float ClearAroundGlade = 14f;
+
     /// <summary>One more Glade, between the HQ of Cyan and the middle of the Map.</summary>
     public static GladeView AddNearCyan(MatchController match, DefinitionId content, DefinitionId cover)
     {
         Vector3 hq = match.GetHq(SideId.Cyan)!.GlobalPosition;
         Vector3 spot = hq + ((-hq with { Y = 0f }).Normalized() * 27f);
+        // The trees and rocks of a Map keep clear of its own Glades, but not of one more.
+        MatchStaging.ClearGround(match, spot, ClearAroundGlade);
         EntityId id = match.Simulation!.AddGlade(new System.Numerics.Vector3(Mathf.Round(spot.X), hq.Y, Mathf.Round(spot.Z)), content, cover);
         match.RunTicks(1);
         return match.LastView!.Glades!.Find(id)!;

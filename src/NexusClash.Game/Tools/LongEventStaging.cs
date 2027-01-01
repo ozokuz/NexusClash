@@ -85,8 +85,8 @@ internal static partial class LongEventStaging
 
     private const string RoadEater = "road_eater";
 
-    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two; any for a step of a story, which is never first.</summary>
-    public static int SeedFor(string mapEvent, DefinitionId environment)
+    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match in <paramref name="format"/>; any for a step of a story, which is never first.</summary>
+    public static int SeedFor(string mapEvent, DefinitionId environment, MatchFormat format = MatchFormat.OneVsOne)
     {
         MapEventsRecord events = Events;
         if (IsOfStory(new DefinitionId(mapEvent)))
@@ -94,7 +94,7 @@ internal static partial class LongEventStaging
             return 1;
         }
 
-        return Enumerable.Range(1, 5000).First(seed => events.Shuffled(environment, MatchFormat.OneVsOne, seed)[0].Id.Value == mapEvent);
+        return Enumerable.Range(1, 5000).First(seed => events.Shuffled(environment, format, seed)[0].Id.Value == mapEvent);
     }
 
     private static MapEventsRecord Events => MatchConfig.FindMode(LongCombinedStaging.Mode)!.Events!.ToRecord();
@@ -107,10 +107,17 @@ internal static partial class LongEventStaging
     public static void Choose(string mapEvent)
     {
         MatchSettings settings = LongCombinedStaging.SettingsFor(onMineralPlanet: mapEvent == "singing_seam");
-        SceneRoutes.EventSeed = SeedFor(mapEvent, settings.Environment);
+        if (mapEvent == RoadEater)
+        {
+            // It takes two Teams to send it away, so it never comes to a match of two.
+            const MatchFormat format = MatchFormat.FreeForAllThree;
+            settings = settings with { Format = format, Seats = MatchSeats.DefaultFor(format) };
+        }
+
+        SceneRoutes.EventSeed = SeedFor(mapEvent, settings.Environment, settings.Format);
         // Both have the Hero of the shot in the ring.
         DefinitionId elarans = new("elarans");
-        LongCombinedStaging.Play(settings with { Factions = [elarans, elarans] });
+        LongCombinedStaging.Play(settings with { Factions = [.. MatchFormats.Sides(settings.Format).Select(_ => elarans)] });
     }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)

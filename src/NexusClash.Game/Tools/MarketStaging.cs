@@ -333,7 +333,8 @@ internal static class MarketStaging
                     Good = good.Value, DefaultClusters = 2, MaxClusters = 2, DepositsPerClusterMin = 1, DepositsPerClusterMax = 2, ClusterRadius = 4f,
                 }),
         ];
-        rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world] };
+        // The others stay, as modes name them.
+        rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world, .. rules.EnvironmentCatalog.Environments.Skip(1)] };
         return rules;
     }
 }
