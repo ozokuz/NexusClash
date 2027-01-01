@@ -774,8 +774,23 @@ MODELS: tuple[Model, ...] = (
     *(
         prop(f"frost_{piece}", f"World/Environments/LongFrost/{piece}", widest=9.0)
         for piece in (
-            "pine", "pine_slim", "pine_small", "ice", "stone", "rocks_low", "rocks_deep", "rocks_wide", "stones",
-            "ripple", "chips", "reeds", "floe", "hummock", "hole", "woolback", "hearth",
+            "pine",
+            "pine_slim",
+            "pine_small",
+            "ice",
+            "stone",
+            "rocks_low",
+            "rocks_deep",
+            "rocks_wide",
+            "stones",
+            "ripple",
+            "chips",
+            "reeds",
+            "floe",
+            "hummock",
+            "hole",
+            "woolback",
+            "hearth",
         )
     ),
     # shared.blend: what every Faction shares, first of all the Clankers and Elarans.

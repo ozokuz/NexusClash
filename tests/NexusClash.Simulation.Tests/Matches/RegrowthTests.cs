@@ -92,7 +92,7 @@ public sealed class RegrowthTests
             environments: [TestMatches.Forest with { Fills = [drift], Storm = forest.Storm, Covers = forest.Covers }]));
         EntityId drifted = Stump(match, _spot);
         EntityId used = Stump(match, _spot + new Vector3(0f, 0f, 9f));
-        var forecast = StumpForecast.For(match.Definitions, match.Settings)!;
+        StumpForecast forecast = StumpForecast.For(match.Definitions, match.Settings)!;
 
         match.StageWeather(WeatherPhase.Calm, 100f);
         Run(match, ReturnSeconds * 2f);

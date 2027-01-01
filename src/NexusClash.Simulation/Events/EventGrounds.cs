@@ -31,10 +31,12 @@ internal static class EventGrounds
     /// <param name="homes">The HQs of each Team.</param>
     /// <param name="blocked">What stands on the Map, which the places keep clear of.</param>
     /// <param name="kept">A place the Map kept free for the first of them; null when it kept none. With it there are enough, so none less fair than usual is added.</param>
+    /// <param name="alsoOn">The ground as it is at another time, such as before anything stands on the places kept free: it has to be as fair then. Null when <paramref name="ground"/> is all that counts.</param>
     public static List<Vector3> Choose(
-        EventGroundsRecord rules, WalkingGround ground, BuildGrid grid, MapTerrain? terrain, float rampClearance, IReadOnlyList<NavFootprint[]> homes, NavFootprint[] blocked, Vector3? kept = null)
+        EventGroundsRecord rules, WalkingGround ground, BuildGrid grid, MapTerrain? terrain, float rampClearance, IReadOnlyList<NavFootprint[]> homes, NavFootprint[] blocked, Vector3? kept = null, WalkingGround? alsoOn = null)
     {
-        int[][][] ways = [.. homes.Select(team => team.Select(home => ground.DistancesFrom([home])).ToArray())];
+        int[][][] ways = WaysFrom(homes, ground);
+        int[][][]? alsoWays = alsoOn == null ? null : WaysFrom(homes, alsoOn);
         Vector2 footprint = new(rules.Cells * BuildGrid.CellSize);
         float reach = (footprint.X * 0.5f) + (rules.ClearCells * BuildGrid.CellSize);
         List<(Vector3 Spot, int Unfair)> open = [];
@@ -47,7 +49,8 @@ internal static class EventGrounds
             {
                 Vector3 spot = grid.SnapFootprint(new Vector3(grid.Origin.X + (x * BuildGrid.CellSize), 0f, grid.Origin.Y + (z * BuildGrid.CellSize)), footprint);
                 if (IsInside(grid, spot, reach) && OpenGround.IsOpen(terrain, spot, reach, rampClearance, blocked)
-                    && Unfairness(ground, ways, new NavFootprint(spot, footprint)) is int unfair && unfair <= most)
+                    && Unfairness(ground, ways, new NavFootprint(spot, footprint)) is int unfair && unfair <= most
+                    && (alsoWays == null || Unfairness(alsoOn!, alsoWays, new NavFootprint(spot, footprint)) <= most))
                 {
                     open.Add((terrain?.OnGround(spot) ?? spot, unfair));
                 }
@@ -64,6 +67,8 @@ internal static class EventGrounds
 
         return chosen;
     }
+
+    private static int[][][] WaysFrom(IReadOnlyList<NavFootprint[]> homes, WalkingGround ground) => [.. homes.Select(team => team.Select(home => ground.DistancesFrom([home])).ToArray())];
 
     /// <summary>Up to as many of the <paramref name="fair"/> places as <paramref name="rules"/> asks for, as far apart as they can be.</summary>
     private static List<Vector3> Spread(EventGroundsRecord rules, List<(Vector3 Spot, int Unfair)> fair, Vector3? kept)

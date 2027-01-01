@@ -34,11 +34,38 @@ public sealed class FrozenWaterTests
             int[] near = [.. hqs.Select(hq => wet.Count(cell => map.Terrain.CellCenter(cell) is var at && hqs.MinBy(other => Flat(other, at)) == hq && Flat(hq, at) <= water.HqReach))];
             int piece = map.Fill!.FootprintCells * map.Fill.FootprintCells;
             // Ponds are as large at every HQ, but some of one may lie out of its reach.
-            return isSame && onlyOpens && 2 * (near.Max() - near.Min()) < water.NearHq * piece
-                ? "" : $"{c}: same {isSame}, opens {onlyOpens}, {wet.Length} cells, {string.Join(", ", near)} near the HQs";
+
+            // What one only gets to over a place kept free stays shut: else everybody would walk over that place, until something stands there.
+            bool[] before = ReachedRound(dry);
+            bool[] after = ReachedRound(map);
+            bool keepsShut = Enumerable.Range(0, before.Length).All(cell => before[cell] || !after[cell] || dry.Fill!.Covers(cell));
+            return isSame && onlyOpens && keepsShut && 2 * (near.Max() - near.Min()) < water.NearHq * piece
+                ? "" : $"{c}: same {isSame}, opens {onlyOpens}, keeps shut {keepsShut}, {wet.Length} cells, {string.Join(", ", near)} near the HQs";
         });
 
         Assert.True(problems.All(problem => problem.Length == 0), string.Join('\n', problems.Where(problem => problem.Length > 0)));
+    }
+
+    /// <summary>The open cells somebody gets to from an HQ without walking over a place the Map keeps free.</summary>
+    private static bool[] ReachedRound(GeneratedMap map)
+    {
+        MapTerrain terrain = map.Terrain;
+        bool[] reached = new bool[terrain.CellCount];
+        Stack<int> open = new(FilledMapChecks.Hqs(map).Select(hq => terrain.TryWorldToCell(hq, out int x, out int z) ? terrain.Index(x, z) : 0));
+        while (open.TryPop(out int cell))
+        {
+            foreach ((int x, int z) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(step => (terrain.XOf(cell) + step.Item1, terrain.ZOf(cell) + step.Item2)))
+            {
+                if (terrain.IsWalkable(x, z) && terrain.Index(x, z) is int beside && !reached[beside] && !map.Fill!.Covers(beside) && terrain.CanStep(cell, beside)
+                    && !map.Reserved.Any(place => place.Overlaps(terrain.CellCenter(beside), 0.1f, 0.1f)))
+                {
+                    reached[beside] = true;
+                    open.Push(beside);
+                }
+            }
+        }
+
+        return reached;
     }
 
     /// <summary>Two walk as far side by side, one of them over a pond. A road across it takes the slowness away, and nothing else is built there.</summary>
@@ -75,7 +102,7 @@ public sealed class FrozenWaterTests
     /// <summary>Robots, whose roads are there at once, on flat ground with a pond from (-10, 6) to (10, 18), or without.</summary>
     private static Match Begin(bool isIcy)
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        var terrain = MapTerrain.CreateFlat(64, 64);
         for (int cell = 0; isIcy && cell < terrain.CellCount; cell++)
         {
             if (terrain.CellCenter(cell) is { X: > -10f and < 10f, Z: > 6f and < 18f })

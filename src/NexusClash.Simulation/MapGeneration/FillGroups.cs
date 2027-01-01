@@ -56,7 +56,8 @@ internal static class FillGroups
     {
         FillGroupRecord rule = new(laid.Fill, water.PerMille, water.Least, water.Most, water.NearHq, water.HqReach);
         float width = laid.FootprintCells * MapTerrain.CellSize;
-        plot.KeepOff([.. laid.Pieces.Select(piece => LiesBesideSomething(draft, piece, width * (0.5f + ClearWidths)))]);
+        bool[] isShut = ShutPockets(draft, laid);
+        plot.KeepOff([.. laid.Pieces.Select(piece => LiesBesideSomething(draft, piece, width * (0.5f + ClearWidths)) || BordersOn(draft.Terrain, isShut, piece, width * 0.5f))]);
         int left = (int)((long)laid.Pieces.Count * rule.PerMille / 1000);
         left -= plot.GrowNearHqs(rule, Water, water.HqFrom);
         plot.GrowElsewhere(rule, Water, left, random);
@@ -70,6 +71,70 @@ internal static class FillGroups
         }
 
         return laid.Without(isGone, draft.Terrain);
+    }
+
+    /// <summary>The open ground that one only gets to over a place kept free. A pond that opened it would lead everybody over that place, and shut them out once something stands there.</summary>
+    private static bool[] ShutPockets(MapDraft draft, GeneratedFill laid)
+    {
+        MapTerrain terrain = draft.Terrain;
+        bool[] isShut = [.. Enumerable.Range(0, terrain.CellCount).Select(cell => terrain.IsWalkable(cell) && !laid.Covers(cell))];
+        foreach (ReservedPlace place in draft.Reserved)
+        {
+            terrain.CellRange(place.Position, place.Size.X * 0.5f, place.Size.Y * 0.5f, out int minX, out int maxX, out int minZ, out int maxZ);
+            for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(terrain.CellsZ - 1, maxZ); z++)
+            {
+                for (int x = SimMath.Max(0, minX); x <= SimMath.Min(terrain.CellsX - 1, maxX); x++)
+                {
+                    isShut[terrain.Index(x, z)] = false;
+                }
+            }
+        }
+
+        Stack<int> open = new();
+        foreach (SideId side in draft.Sides)
+        {
+            Reach(draft.HqCell(side));
+        }
+
+        while (open.TryPop(out int cell))
+        {
+            int x = cell % terrain.CellsX;
+            int z = cell / terrain.CellsX;
+            foreach ((int besideX, int besideZ) in new[] { (x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1) })
+            {
+                if (besideX >= 0 && besideZ >= 0 && besideX < terrain.CellsX && besideZ < terrain.CellsZ && terrain.Index(besideX, besideZ) is int beside && isShut[beside] && terrain.CanStep(cell, beside))
+                {
+                    Reach(beside);
+                }
+            }
+        }
+
+        return isShut;
+
+        void Reach(int cell)
+        {
+            isShut[cell] = false;
+            open.Push(cell);
+        }
+    }
+
+    /// <summary>True when a marked cell lies under or right beside the piece that reaches <paramref name="half"/> to each side.</summary>
+    private static bool BordersOn(MapTerrain terrain, bool[] isMarked, Vector3 piece, float half)
+    {
+        float reach = half + (MapTerrain.CellSize * 0.5f);
+        terrain.CellRange(piece, reach, reach, out int minX, out int maxX, out int minZ, out int maxZ);
+        for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(terrain.CellsZ - 1, maxZ); z++)
+        {
+            for (int x = SimMath.Max(0, minX); x <= SimMath.Min(terrain.CellsX - 1, maxX); x++)
+            {
+                if (isMarked[terrain.Index(x, z)])
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static bool LiesBesideSomething(MapDraft draft, Vector3 piece, float reach) =>
@@ -93,7 +158,8 @@ internal static class FillGroups
             _gap = laid.FootprintCells * MapTerrain.CellSize * GapWidths;
             Kinds = new byte[_pieces.Count];
             _beside = Neighbours(laid.FootprintCells * MapTerrain.CellSize * NeighbourWidths);
-            _isAtEdge = [.. _pieces.Select(piece => IsAtEdge(draft.Terrain, laid, piece))];
+            bool[] isOpen = [.. Enumerable.Range(0, draft.Terrain.CellCount).Select(cell => draft.Terrain.IsWalkable(cell) && !laid.Covers(cell))];
+            _isAtEdge = [.. _pieces.Select(piece => BordersOn(draft.Terrain, isOpen, piece, laid.FootprintCells * MapTerrain.CellSize * 0.5f))];
         }
 
         /// <summary>For each piece 0, or which of the groups has it, counted from 1.</summary>
@@ -240,25 +306,6 @@ internal static class FillGroups
             }
 
             return beside;
-        }
-
-        /// <summary>True when ground that nothing covers and somebody can walk on lies right beside the piece.</summary>
-        private static bool IsAtEdge(MapTerrain terrain, GeneratedFill laid, Vector3 piece)
-        {
-            float half = (laid.FootprintCells * MapTerrain.CellSize * 0.5f) + (MapTerrain.CellSize * 0.5f);
-            terrain.CellRange(piece, half, half, out int minX, out int maxX, out int minZ, out int maxZ);
-            for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(terrain.CellsZ - 1, maxZ); z++)
-            {
-                for (int x = SimMath.Max(0, minX); x <= SimMath.Min(terrain.CellsX - 1, maxX); x++)
-                {
-                    if (terrain.IsWalkable(x, z) && !laid.Covers(terrain.Index(x, z)))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
         }
 
         private static float Flat(Vector3 a, Vector3 b) => SimMath.Length(new Vector2(a.X - b.X, a.Z - b.Z));

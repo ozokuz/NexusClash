@@ -62,19 +62,22 @@ public sealed partial class Match
     }
 
     /// <summary>Chooses the landings on <paramref name="map"/>, once everything else stands there.</summary>
-    private void ChooseLandings(GeneratedMap map)
+    /// <param name="isAnew">True when what closed a way made room since. They are then as fair while nothing stands on the places kept free as once something does.</param>
+    private void ChooseLandings(GeneratedMap map, bool isAnew = false)
     {
+        _landings.Clear();
         if (TraderRules is not TradersRecord rules)
         {
             return;
         }
 
-        NavFootprint[] blocked = [.. AllSolids(), .. EventGroundFootprints(), .. GladeGrounds(), .. map.Obstacles.Select(obstacle => new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)))];
+        NavFootprint[] solids = [.. AllSolids(), .. map.Obstacles.Select(obstacle => new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)))];
+        NavFootprint[] blocked = [.. solids, .. EventGroundFootprints(), .. GladeGrounds()];
         NavFootprint[][] homes = [.. _buildings.Where(IsHq).GroupBy(hq => MatchFormats.TeamOf(Settings.Format, hq.Side)).Select(team => team.Select(hq => hq.NavFootprint).ToArray())];
         Vector2 footprint = new(rules.Landings.Cells * BuildGrid.CellSize);
         Vector3? kept = EventRules?.LandingRoom is PlaceSetRules room ? map.Reserved.FirstOrDefault(place => place.Use == room.Use)?.Position : null;
         foreach (Vector3 spot in EventGrounds.Choose(
-            rules.Landings, new WalkingGround(GroundCorners, blocked), BuildGrid, map.Terrain, Settings.RampBuildClearance, homes, blocked, kept))
+            rules.Landings, new WalkingGround(GroundCorners, blocked), BuildGrid, map.Terrain, Settings.RampBuildClearance, homes, blocked, kept, isAnew ? new WalkingGround(GroundCorners, solids) : null))
         {
             _landings.Add(new Landing(spot, footprint));
         }
