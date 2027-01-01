@@ -6,7 +6,7 @@ using NexusClash.World.Clearing;
 
 namespace NexusClash.Systems.Construction;
 
-/// <summary>What Workers have to clear away before the building or road in hand can stand there. Read from the view, so it counts only what the Team knows of, on a LAN Guest as well.</summary>
+/// <summary>What Workers have to clear away before the building or road in hand can stand there, with the way they cut to a building. Read from the view, so it counts only what the Team knows of, on a LAN Guest as well.</summary>
 public sealed partial class BuildingPlacementController
 {
     private (BuildPlacement Placement, DefinitionId Type, long Tick)? _clearedFor;
@@ -29,7 +29,7 @@ public sealed partial class BuildingPlacementController
         if (_clearedFor != spot)
         {
             _clearedFor = spot;
-            Clearing = ClearingPreview.ForBuilding(view, definitions, match.StartSettings(), _activeBuildingType, _lastValidation.Placement);
+            Clearing = ClearingPreview.ForBuilding(view, definitions, match.StartSettings(), match.LocalSide, _activeBuildingType, _lastValidation.Placement, match.SiteWays);
         }
     }
 

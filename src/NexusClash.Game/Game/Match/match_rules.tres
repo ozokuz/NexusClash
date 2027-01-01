@@ -282,7 +282,6 @@ SitesAtOnce = 3
 FillStationGoods = 400.0
 FillStationMeters = 80.0
 FillStationHaulWeight = 3.0
-ClearingMetersPerSecond = 3.0
 WayCutters = 3
 DepositWayMaxSeconds = 240.0
 
@@ -496,6 +495,7 @@ PlacementUnitClearancePadding = 0.12
 PlacementDepositClearancePadding = 0.2
 PlacementObstacleClearancePadding = 0.1
 ClearingMetersPerWorker = 6.0
+ClearingMetersPerSecond = 3.0
 ClearingLookAgainSeconds = 1.0
 RecoveryDelaySeconds = 5.0
 BuildingRegenFractionPerSecond = 0.025

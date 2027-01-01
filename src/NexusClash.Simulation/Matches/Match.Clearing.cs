@@ -473,6 +473,14 @@ public sealed partial class Match
             bool waits = building.WaitsForGround;
             walker.Walk(ref waits);
             building.WaitsForGround = waits;
+            List<EntityId> way = [.. building.Way];
+            WalkList(walker, way, piece =>
+            {
+                int id = piece.Value;
+                walker.Walk(ref id);
+                return new EntityId(id);
+            });
+            building.Way = [.. way];
         }
 
         ForgetClearingChoices();

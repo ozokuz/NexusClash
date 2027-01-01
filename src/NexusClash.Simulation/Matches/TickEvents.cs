@@ -40,6 +40,10 @@ public sealed record EntityDamaged(long Tick, SideId Side, Vector3 Position, Ent
 public sealed record EntityDestroyed(long Tick, SideId Side, Vector3 Position, EntityId Entity)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The Workers of Construction site <paramref name="Site"/> stopped: as far as their Side knows, no way leads through the trees or rocks to it any more, and none can be cut.</summary>
+public sealed record SiteWayLost(long Tick, SideId Side, Vector3 Position, EntityId Site)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Combat unit <paramref name="Unit"/> stopped its Order and waits for a new one, for <paramref name="Reason"/>.</summary>
 public sealed record CombatStopped(long Tick, SideId Side, Vector3 Position, EntityId Unit, CombatStop Reason)
     : TickEvent(Tick, Side, Position);

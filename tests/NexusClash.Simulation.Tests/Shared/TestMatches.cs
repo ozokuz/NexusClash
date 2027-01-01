@@ -69,6 +69,7 @@ internal static class TestMatches
             PlacementDepositClearancePadding = 0.3f,
             PlacementObstacleClearancePadding = 0.2f,
             ClearingMetersPerWorker = 6f,
+            ClearingMetersPerSecond = 3f,
             ClearingLookAgainSeconds = 1f,
             RecoveryDelaySeconds = 5f,
             BuildingRegenFractionPerSecond = 0.02f,

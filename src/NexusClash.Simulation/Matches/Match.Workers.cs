@@ -117,7 +117,8 @@ public sealed partial class Match
         bool inReach = !building.WaitsForGround && IsInBuildReach(worker, building);
         if (building.WaitsForGround)
         {
-            if (!TryChoosePiece(worker, PiecesInWayOf(building.NavFootprint), out _, out _, out _))
+            // Whoever comes first may begin from another side than the way does.
+            if (!TryChoosePiece(worker, PiecesToClearFor(building), out _, out _, out _) && !(building.Builders.Count == 0 && TryTakeWayFrom(worker, building)))
             {
                 return WorkerOrderRejection.ConstructionSiteUnreachable;
             }

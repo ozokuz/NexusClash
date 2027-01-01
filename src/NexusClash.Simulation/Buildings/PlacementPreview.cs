@@ -357,7 +357,7 @@ public static class PlacementPreview
             return land;
         }
 
-        if (isCleared && CheckWay(view, definitions, settings with { Map = begun }, side, new NavFootprint(position, footprint), ways ?? new SiteWays()) is var way and not PlacementRejection.None)
+        if (isCleared && CheckWay(view, definitions, settings with { Map = begun }, side, new NavFootprint(position, footprint), purpose, ways ?? new SiteWays()) is var way and not PlacementRejection.None)
         {
             return way;
         }
@@ -413,17 +413,9 @@ public static class PlacementPreview
         return definitions.ModeOrDefault(settings.Mode).Economy?.Heroes?.IsTooEarly(view.Tick) == true ? PlacementRejection.TooEarlyForHero : PlacementRejection.None;
     }
 
-    /// <summary>As the match answers: somebody of <paramref name="side"/> can get to a site on <paramref name="ground"/>, where known pieces have to go for it.</summary>
-    private static PlacementRejection CheckWay(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, NavFootprint ground, SiteWays ways)
-    {
-        ways.Look(view, definitions, settings, side);
-        return ways.LeadTo(
-            ground,
-            view.Buildings.Where(building => building.Side == side && building.IsUnderConstruction == false && definitions.GetBuilding(building.Definition).IsHq).Select(hq => new NavFootprint(hq.Position, hq.Footprint)),
-            view.Units.Where(unit => unit.Side == side && definitions.GetUnit(unit.Definition).CanBuild).Select(unit => unit.Position))
-            ? PlacementRejection.None
-            : PlacementRejection.NoWayThere;
-    }
+    /// <summary>As the match answers: somebody of <paramref name="side"/> can get to a site on <paramref name="ground"/>, or cut a way there, where known pieces have to go for it.</summary>
+    private static PlacementRejection CheckWay(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, NavFootprint ground, PlacementPurpose purpose, SiteWays ways) =>
+        ways.WayTo(view, definitions, settings, side, ground) is { } way && (way.Count == 0 || purpose != PlacementPurpose.Stake) ? PlacementRejection.None : PlacementRejection.NoWayThere;
 
     private static int CountOwn(MatchView view, SideId side, DefinitionId definition, Func<BuildingView, bool>? which = null)
     {

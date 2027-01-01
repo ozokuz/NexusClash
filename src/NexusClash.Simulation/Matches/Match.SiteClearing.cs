@@ -78,11 +78,12 @@ public sealed partial class Match
         building.WaitsForGround = building.IsUnderConstruction && PiecesInWayOf(building.NavFootprint).Count > 0;
         if (!building.WaitsForGround)
         {
+            building.Way = [];
             Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         }
     }
 
-    /// <summary>One tick of a Worker of a <paramref name="site"/> that waits for its ground. Without a way to any piece it gives up, as at a site it can't reach.</summary>
+    /// <summary>One tick of a Worker of a <paramref name="site"/> that waits for its ground. When it can't get to any piece it looks for another way, and gives up without one, as at a site it can't reach.</summary>
     private void TickSiteClearing(UnitState worker, BuildingState site)
     {
         NavFootprint ground = site.NavFootprint;
@@ -94,10 +95,17 @@ public sealed partial class Match
 
         worker.Builder!.Phase = BuilderPhase.MovingToConstructionSite;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (!TickClearing(worker, () => PiecesInWayOf(ground), piece => !piece.IsDepleted && IsInWayOf(ground, piece.Position, piece.Footprint, padding))
-            && PiecesInWayOf(ground).Count > 0)
+        if (TickClearing(
+                worker, () => PiecesToClearFor(site), piece => (!piece.IsDepleted && IsInWayOf(ground, piece.Position, piece.Footprint, padding)) || (site.Way.Contains(piece.Id) && StandsFor(site.Side, piece)))
+            || PiecesInWayOf(ground).Count == 0 || TryTakeWayFrom(worker, site))
         {
-            HandleConstructionEnded(worker);
+            return;
+        }
+
+        HandleConstructionEnded(worker);
+        if (site.Builders.Count == 0)
+        {
+            NoteWayLost(site);
         }
     }
 

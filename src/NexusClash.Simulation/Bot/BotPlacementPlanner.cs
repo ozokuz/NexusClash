@@ -215,7 +215,7 @@ internal sealed partial class BotPlacementPlanner
 
             // Where nothing is used up, one Deposit serves as well as several, and so it does where pieces have to go first: what counts there is that it stands soon.
             served = anyDepositDoes || mayClear ? 1 : served;
-            hqMeters += mayClear ? w.Match.SecondsToClear(w.Side, stationType, validation.Placement) * w.Tuning.ClearingMetersPerSecond : 0f;
+            hqMeters += mayClear ? w.Match.SecondsToClear(w.Side, stationType, validation.Placement) * w.Match.Definitions.Rules.ClearingMetersPerSecond : 0f;
             float cost = rule == null ? hqMeters : (hqMeters * w.Tuning.NeighbourWalkPenalty) - NeighbourGainAt(w, rule, stationType, validation.Position);
             if ((!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && cost < bestCost))
                 && (!looksForGaps || !ClosesAnyoneIn(w, stationType, validation.Placement, validation.Position)))

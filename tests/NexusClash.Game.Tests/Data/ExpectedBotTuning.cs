@@ -99,7 +99,6 @@ internal static class ExpectedBotTuning
         FillStationGoods = v.FillStationGoods,
         FillStationMeters = v.FillStationMeters,
         FillStationHaulWeight = v.FillStationHaulWeight,
-        ClearingMetersPerSecond = v.ClearingMetersPerSecond,
         WayCutters = v.WayCutters,
         DepositWayMaxSeconds = v.DepositWayMaxSeconds,
     };

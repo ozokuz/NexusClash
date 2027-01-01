@@ -98,6 +98,7 @@ public sealed partial class Match
         site.KnowHow.IsCopy = ResearchOf(side)?.Patterns is StandardPatterns patterns && BuildBill.IsCopy(record, patterns, CountForPattern(side, definition));
         NoteBuiltIn(side, site.Id, HasSiteBills ? [] : bill);
         BuildOverStakes(site);
+        site.Way = site.WaitsForGround ? WayTo(side, site.NavFootprint) ?? [] : [];
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
