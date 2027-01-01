@@ -142,6 +142,16 @@ internal sealed partial class BotCombatDirector
             return preferred;
         }
 
+        if (HqToFinish(w, enemyHq) is BuildingState falling)
+        {
+            return (falling.Id, falling.Position);
+        }
+
+        if (ThreatToGoOnWith(w) is (EntityId, Vector3) same)
+        {
+            return same;
+        }
+
         (EntityId, Vector3)? bestThreat = null;
         float bestThreatDistSqr = float.MaxValue;
         foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
@@ -174,6 +184,7 @@ internal sealed partial class BotCombatDirector
             }
         }
 
+        _threat = bestThreat?.Item1 ?? EntityId.None;
         if (bestThreat != null)
         {
             return bestThreat;

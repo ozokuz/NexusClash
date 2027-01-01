@@ -342,7 +342,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || StaysHome(w, r) || BotWorld.IsRearming(combat) || !w.IsFullyLoaded(r.Id) || !IsChargedForWave(w, r, w.RequiredHq))
+            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || StaysHome(w, r) || BotWorld.IsRearming(combat) || !IsLoadedForWave(w, r) || !IsChargedForWave(w, r, w.RequiredHq))
             {
                 continue;
             }

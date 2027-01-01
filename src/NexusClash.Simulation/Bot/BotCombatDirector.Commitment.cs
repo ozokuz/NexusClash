@@ -69,7 +69,7 @@ internal sealed partial class BotCombatDirector
             met += w.IsDefensive(building) && IsNearAnyAttacker(w, building.Position, w.Tuning.LocalThreatRadius) ? FightersPerTower * UnitRecord.WholePlace : 0;
         }
 
-        if (met < StrengthOf(w, _attackGroup))
+        if (met < StrengthOf(w, _attackGroup) || HqToFinish(w, w.FindNearestEnemyHq()) != null)
         {
             return false;
         }

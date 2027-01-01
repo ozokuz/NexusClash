@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
@@ -19,7 +20,13 @@ internal sealed partial class BotCombatDirector
     /// <summary>How much more than the HP of an HQ a wave brings: some shots go elsewhere, and its Workers mend it meanwhile.</summary>
     private const float SpareFirepower = 1.5f;
 
+    /// <summary>An HQ that the wave brings down in so short a time comes before those who defend it.</summary>
+    private const float FinishSeconds = 10f;
+
     private long _waveReadySince = -1;
+
+    /// <summary>The fighter or Turret the wave fights now.</summary>
+    private EntityId _threat;
 
     /// <summary>True while a wave that could go waits for more fighters; it never waits longer than a small wave does.</summary>
     private bool WaitsToGoAsOne(BotWorld w, bool isReady)
@@ -60,12 +67,47 @@ internal sealed partial class BotCombatDirector
         return false;
     }
 
+    /// <summary>True for one that has all its shots, or at least half where Goods lie in stores and there is nothing to fill the rest with: a colony short of one Good would else never attack.</summary>
+    private static bool IsLoadedForWave(BotWorld w, UnitState unit) => w.IsFullyLoaded(unit.Id)
+        || (w.Match.Stores != null && unit.Weapon is WeaponState weapon && 2 * weapon.Ammo >= weapon.MagazineCapacity && w.MagazineGoodOf(unit) is DefinitionId good && w.Stockpile[good] <= 0);
+
     /// <summary>
     /// True when the wave is to attack <paramref name="target"/> alone: a fighter or a Turret, or an HQ, which it picks only while neither is near. On an Attack-move it would stop at every
     /// Worker and hut on the way there, until its shots are gone or a Storm comes.
     /// </summary>
     private static bool GoesStraightFor(BotWorld w, EntityId target) => w.Match.Stores != null
         && (w.Unit(target) != null || (w.Building(target) is BuildingState building && (w.IsHq(building) || w.IsDefensive(building))));
+
+    /// <summary>The enemy HQ when those of the wave who are near it bring it down before its defenders can stop them; null otherwise.</summary>
+    private BuildingState? HqToFinish(BotWorld w, BuildingState? enemyHq)
+    {
+        if (w.Match.Stores == null || enemyHq == null || !w.Match.Fog.CanTarget(w.Side, enemyHq.Id))
+        {
+            return null;
+        }
+
+        float firepower = 0f;
+        foreach (EntityId id in _attackGroup)
+        {
+            firepower += w.Unit(id) is { IsAlive: true, Weapon: WeaponState weapon } unit && BotWorld.HorizontalDistance(unit.Position, enemyHq.Position) <= w.Tuning.LocalThreatRadius
+                ? FirepowerOf(w, weapon, unit, FinishSeconds)
+                : 0f;
+        }
+
+        return firepower >= enemyHq.Hp ? enemyHq : null;
+    }
+
+    /// <summary>The one the wave fights already, while it is in sight and near. Of two that are about as near it would else turn from one to the other and hit neither.</summary>
+    private (EntityId, Vector3)? ThreatToGoOnWith(BotWorld w)
+    {
+        if (w.Match.Stores == null || _threat.IsNone)
+        {
+            return null;
+        }
+
+        Vector3? place = _visibleEnemyUnitsBuffer.Find(enemy => enemy.Id == _threat && enemy.PicksTargets)?.Position ?? _visibleEnemyBuildingsBuffer.Find(building => building.Id == _threat)?.Position;
+        return place is Vector3 near && IsNearAnyAttacker(w, near, w.Tuning.LocalThreatRadius) ? (_threat, near) : null;
+    }
 
     /// <summary>Takes those that came home to Rearm out of the wave.</summary>
     private void KeepRearmedHome(BotWorld w, Vector3 home)
@@ -91,10 +133,10 @@ internal sealed partial class BotCombatDirector
     private static bool IsLeftOfWave(BotWorld w, WeaponState weapon, Vector3 home) =>
         w.Match.Stores != null && weapon.Order == CombatOrder.AttackMoving && BotWorld.HorizontalDistance(weapon.AttackMovePoint, home) > w.Tuning.HqDefenseRadius;
 
-    /// <summary>The damage <paramref name="weapon"/> does in an attack on an HQ with the shots it has.</summary>
-    private static float FirepowerOf(BotWorld w, WeaponState weapon, UnitState unit)
+    /// <summary>The damage <paramref name="weapon"/> does to an HQ in <paramref name="seconds"/> with the shots it has.</summary>
+    private static float FirepowerOf(BotWorld w, WeaponState weapon, UnitState unit, float seconds = AssaultSeconds)
     {
-        float shots = AssaultSeconds / SimMath.Max(0.1f, w.Match.Definitions.GetUnit(unit.Definition).Weapon!.Interval);
+        float shots = seconds / SimMath.Max(0.1f, w.Match.Definitions.GetUnit(unit.Definition).Weapon!.Interval);
         return weapon.DamagePerShot * (weapon.MagazineCapacity > 0 ? SimMath.Min(shots, weapon.Ammo) : shots);
     }
 }
