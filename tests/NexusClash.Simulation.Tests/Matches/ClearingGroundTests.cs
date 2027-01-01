@@ -297,7 +297,7 @@ public sealed class ClearingGroundTests
         Wood(match, columns: 3, rows: 3, new Vector3(-2.5f, 0f, 0.5f));
         EntityId[] workers = [.. Enumerable.Range(0, 2).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(3f * i, 0f, -5f)))];
         BuildPlacement place = match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.OreStation), new Vector3(1f, 0f, 1f));
-        ClearingPreview offer = ClearingPreview.ForBuilding(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, place, new SiteWays());
+        var offer = ClearingPreview.ForBuilding(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, place, new SiteWays());
         EntityId[] inTheWay = [.. offer.Pieces.Select(piece => piece.Id)];
         Assert.InRange(inTheWay.Length, 2, 6);
         Assert.Equal(inTheWay.Length * SecondsEach, offer.Seconds, 0.01f);
