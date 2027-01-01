@@ -29,12 +29,12 @@ GLOW.update({"heartcrystal": "a274ff"})
 @pinned(0.0)
 def deer():
     """1.25 high to its antlers and 1.1 long. Few triangles, for they come as a herd."""
-    ball("pelt", (0, 0.1, 0.72), (0.17, 0.4, 0.19), sub=1)
-    ball("peltlight", (0, 0.12, 0.62), (0.13, 0.33, 0.12), sub=1)
+    ball("pelt", (0, 0.1, 0.72), (0.25, 0.4, 0.21), sub=1)
+    ball("peltlight", (0, 0.12, 0.62), (0.19, 0.33, 0.14), sub=1)
     limb("pelt", (0, -0.2, 0.76), (0, -0.4, 1.02), 0.11, 0.07, n=6)
     limb("pelt", (0, -0.36, 1.04), (0, -0.62, 0.95), 0.085, 0.045, n=6)
     ball("hoof", (0, -0.62, 0.95), 0.035, sub=1)
-    ball("peltlight", (0, 0.5, 0.78), (0.05, 0.05, 0.09), sub=1)
+    ball("peltlight", (0, 0.43, 0.78), (0.05, 0.05, 0.09), sub=1)
     for s in (-1, 1):
         cone("peltdark", (0.1 * s, -0.36, 1.11), 0.035, 0, 0.13, rot=(0, 1.0 * s, 0), n=4)
         limb("antler", (0.04 * s, -0.37, 1.09), (0.15 * s, -0.3, 1.26), 0.016, 0.012, n=4)

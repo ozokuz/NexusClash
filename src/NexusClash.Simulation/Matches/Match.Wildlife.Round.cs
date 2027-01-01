@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
@@ -25,7 +26,7 @@ public sealed partial class Match
     private const float HerdPatience = 3f;
 
     /// <summary>How far out a herd looks for the next place on its round, as shares of the way to the edge of the Map, the best first.</summary>
-    private static readonly float[] _roundShares = [0.7f, 0.55f, 0.85f, 0.4f, 0.25f];
+    private static readonly ImmutableArray<float> _roundShares = [0.7f, 0.55f, 0.85f, 0.4f, 0.25f];
 
     private void WalkRound(AnimalGroup group, WalksRound habit)
     {

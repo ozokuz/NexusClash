@@ -122,7 +122,7 @@ public sealed partial class Match
     {
         int[] best = [];
         float least = MostUnevenShares;
-        var tried = new int[sides];
+        int[] tried = new int[sides];
         Try(0, float.MaxValue, 0f);
         return best;
 
@@ -237,7 +237,7 @@ public sealed partial class Match
 
         static float[] Nearer(float[] nearest, float[] ways)
         {
-            var nearer = new float[nearest.Length];
+            float[] nearer = new float[nearest.Length];
             for (int side = 0; side < nearer.Length; side++)
             {
                 nearer[side] = SimMath.Min(nearest[side], ways[side]);
@@ -272,7 +272,7 @@ public sealed partial class Match
     /// <summary>How long the way is from each HQ to beside <paramref name="place"/>; infinite where there is none.</summary>
     private float[] WaysTo(Vector3 place, List<Vector3> hqs)
     {
-        var ways = new float[hqs.Count];
+        float[] ways = new float[hqs.Count];
         for (int i = 0; i < ways.Length; i++)
         {
             NavPath path = Pathfinder.FindPath(hqs[i], place);
