@@ -23,6 +23,22 @@
 [ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
+[ext_resource type="Script" path="res://Game/World/Environments/FrozenWaterDefinition.cs" id="water"]
+
+[sub_resource type="StandardMaterial3D" id="water_look"]
+albedo_color = Color(0.5, 0.66, 0.76, 1)
+roughness = 0.25
+
+[sub_resource type="Resource" id="water"]
+script = ExtResource("water")
+SpeedPercent = 65
+PerMille = 120
+Least = 8
+Most = 28
+NearHq = 10
+HqFrom = 12.0
+HqReach = 36.0
+Look = SubResource("water_look")
 
 [sub_resource type="Resource" id="lee"]
 script = ExtResource("cover")
@@ -307,3 +323,4 @@ Storm = SubResource("storm")
 Covers = [SubResource("lee")]
 StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("look")
+Water = SubResource("water")

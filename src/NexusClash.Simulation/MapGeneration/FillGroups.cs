@@ -12,6 +12,13 @@ namespace NexusClash.Simulation.MapGeneration;
 internal static class FillGroups
 {
     private const int Salt = 0x47726F76;
+    private const int WaterSalt = 0x49636521;
+
+    /// <summary>The mark of the pieces that make room for frozen water.</summary>
+    private const byte Water = byte.MaxValue;
+
+    /// <summary>How many widths of a piece stay between a pond and a Cluster or a place kept free, so that none opens a way into one.</summary>
+    private const float ClearWidths = 2f;
 
     /// <summary>How far apart the middles of two neighbours are at most, in widths of a piece.</summary>
     private const float NeighbourWidths = 1.5f;
@@ -22,10 +29,10 @@ internal static class FillGroups
     /// <summary>How often a place for a group is drawn, for each that is wanted.</summary>
     private const int DrawsPerGroup = 8;
 
-    public static GeneratedFill Among(MapDraft draft, GeneratedFill laid, IReadOnlyList<FillRecord> groups, int seed, int attempt)
+    public static GeneratedFill Among(MapDraft draft, GeneratedFill laid, IReadOnlyList<FillRecord> groups, FrozenWaterRecord? water, int seed, int attempt)
     {
         FillRecord[] mine = [.. groups.Where(fill => fill.Among?.Fill == laid.Fill)];
-        if (mine.Length == 0 || laid.Pieces.Count == 0)
+        if ((mine.Length == 0 && water == null) || laid.Pieces.Count == 0)
         {
             return laid;
         }
@@ -40,8 +47,34 @@ internal static class FillGroups
             plot.GrowElsewhere(rule, (byte)(i + 1), left, random);
         }
 
-        return laid.With([.. mine.Select(fill => fill.Id)], plot.Kinds);
+        GeneratedFill grouped = mine.Length == 0 ? laid : laid.With([.. mine.Select(fill => fill.Id)], [.. plot.Kinds.Select(kind => kind)]);
+        return water == null ? grouped : Freeze(draft, grouped, plot, water, new MapRandom(MapRandom.DeriveAttemptSeed(seed ^ WaterSalt, attempt)));
     }
+
+    /// <summary>Lays ponds where clumps of pieces stood. They only open ground, so every way stays as short as it was, and some get shorter.</summary>
+    private static GeneratedFill Freeze(MapDraft draft, GeneratedFill laid, Plot plot, FrozenWaterRecord water, MapRandom random)
+    {
+        FillGroupRecord rule = new(laid.Fill, water.PerMille, water.Least, water.Most, water.NearHq, water.HqReach);
+        float width = laid.FootprintCells * MapTerrain.CellSize;
+        plot.KeepOff([.. laid.Pieces.Select(piece => LiesBesideSomething(draft, piece, width * (0.5f + ClearWidths)))]);
+        int left = (int)((long)laid.Pieces.Count * rule.PerMille / 1000);
+        left -= plot.GrowNearHqs(rule, Water, water.HqFrom);
+        plot.GrowElsewhere(rule, Water, left, random);
+        bool[] isGone = [.. plot.Kinds.Select(kind => kind == Water)];
+        for (int piece = 0; piece < isGone.Length; piece++)
+        {
+            foreach (int cell in isGone[piece] ? laid.CellsUnder(piece, draft.Terrain) : [])
+            {
+                draft.Terrain.SetWater(cell);
+            }
+        }
+
+        return laid.Without(isGone, draft.Terrain);
+    }
+
+    private static bool LiesBesideSomething(MapDraft draft, Vector3 piece, float reach) =>
+        draft.Reserved.Any(place => SimMath.Max(SimMath.Abs(place.Position.X - piece.X) - (place.Size.X * 0.5f), SimMath.Abs(place.Position.Z - piece.Z) - (place.Size.Y * 0.5f)) < reach)
+        || draft.Clusters.Any(cluster => cluster.Deposits.Any(deposit => SimMath.Length(new Vector2(deposit.X - piece.X, deposit.Z - piece.Z)) < reach + 1f));
 
     /// <summary>The pieces of the fill, which of them lie beside each other, and what each has become.</summary>
     private sealed class Plot
@@ -51,6 +84,7 @@ internal static class FillGroups
         private readonly List<int>[] _beside;
         private readonly bool[] _isAtEdge;
         private readonly float _gap;
+        private bool[]? _isKeptOff;
 
         public Plot(MapDraft draft, GeneratedFill laid)
         {
@@ -65,15 +99,20 @@ internal static class FillGroups
         /// <summary>For each piece 0, or which of the groups has it, counted from 1.</summary>
         public byte[] Kinds { get; }
 
+        /// <summary>Leaves the pieces marked in <paramref name="pieces"/> as they are from now on.</summary>
+        public void KeepOff(bool[] pieces) => _isKeptOff = pieces;
+
+        private bool IsUnused(int piece) => Kinds[piece] == 0 && _isKeptOff?[piece] != true;
+
         /// <summary>Has one group grow near every HQ, as large at each, from the nearest piece that somebody can walk up to. Returns how many pieces they have together.</summary>
-        public int GrowNearHqs(FillGroupRecord rule, byte kind)
+        public int GrowNearHqs(FillGroupRecord rule, byte kind, float from = 0f)
         {
             if (rule.NearHq == 0)
             {
                 return 0;
             }
 
-            List<int>[] grown = [.. _hqs.Select((hq, i) => Nearest(hq, i, rule) is int start ? Group(start, rule.NearHq, piece => HqNearest(piece) == i) : [])];
+            List<int>[] grown = [.. _hqs.Select((hq, i) => Nearest(hq, i, rule, from) is int start ? Group(start, rule.NearHq, piece => HqNearest(piece) == i && IsUnused(piece)) : [])];
             int each = grown.Min(group => group.Count);
             foreach (int piece in grown.SelectMany(group => group.Take(each)))
             {
@@ -106,7 +145,7 @@ internal static class FillGroups
                 left -= group.Count;
             }
 
-            bool IsFree(int piece) => Kinds[piece] == 0 && DistanceToHq(piece) > rule.HqReach && !HasGroupNear(piece);
+            bool IsFree(int piece) => IsUnused(piece) && DistanceToHq(piece) > rule.HqReach && !HasGroupNear(piece);
         }
 
         /// <summary>Up to <paramref name="size"/> pieces that hang together, those nearest to <paramref name="start"/> first.</summary>
@@ -131,12 +170,12 @@ internal static class FillGroups
             return group;
         }
 
-        private int? Nearest(Vector3 hq, int number, FillGroupRecord rule)
+        private int? Nearest(Vector3 hq, int number, FillGroupRecord rule, float from)
         {
             int? best = null;
             for (int piece = 0; piece < _pieces.Count; piece++)
             {
-                if (_isAtEdge[piece] && Kinds[piece] == 0 && HqNearest(piece) == number && Flat(_pieces[piece], hq) is float distance && distance <= rule.HqReach
+                if (_isAtEdge[piece] && IsUnused(piece) && HqNearest(piece) == number && Flat(_pieces[piece], hq) is float distance && distance >= from && distance <= rule.HqReach
                     && (best is not int known || distance < Flat(_pieces[known], hq)))
                 {
                     best = piece;

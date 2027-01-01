@@ -11370,7 +11370,8 @@
             }
           ]
         }
-      ]
+      ],
+      "Water": { "SpeedPercent": 65, "PerMille": 120, "Least": 8, "Most": 28, "NearHq": 10, "HqFrom": 12, "HqReach": 36 }
     }
   ],
   "Rules": {

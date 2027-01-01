@@ -60,6 +60,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>The places worth moving for on its Maps; empty for none. A Match mode among the <see cref="Modes"/> has its own instead.</summary>
     [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
 
+    /// <summary>The frozen water on its Maps; null for none.</summary>
+    [Export] public FrozenWaterDefinition? Water { get; set; }
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The kind of cover that helps against Storm number <paramref name="number"/> here; null when only being inside does.</summary>
@@ -89,6 +92,7 @@ public sealed partial class EnvironmentDefinition : Resource
         Fills = FillDefinition.ToRecords(Fills),
         MaxElevationLevels = MaxElevationLevels,
         ClusterSpacing = ClusterSpacing,
+        Water = Water?.ToRecord(),
         Storm = Storm?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         StrangePlaces = [.. StrangePlaces.Select(place => place.ToRecord())],

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 
@@ -10,8 +11,8 @@ public sealed record FillWay(SideId From, SideId To, IReadOnlyList<Vector3> Poin
 /// <summary>What covers a finished Map (<see cref="FillRecord"/>): the pieces, where they stand so close that nobody gets through, and the ways between them.</summary>
 public sealed class GeneratedFill
 {
-    private readonly bool[] _covered;
-    private readonly bool[] _closed;
+    private bool[] _covered;
+    private bool[] _closed;
     private readonly IReadOnlyList<DefinitionId> _groups = [];
     private readonly byte[]? _groupOf;
 
@@ -27,7 +28,7 @@ public sealed class GeneratedFill
         CoveredPerMille = coveredPerMille;
     }
 
-    private GeneratedFill(GeneratedFill whole, IReadOnlyList<DefinitionId> groups, byte[] groupOf)
+    private GeneratedFill(GeneratedFill whole, IReadOnlyList<DefinitionId> groups, byte[]? groupOf)
     {
         (Fill, FootprintCells, Density, Pieces, Ways, CoveredPerMille) = (whole.Fill, whole.FootprintCells, whole.Density, whole.Pieces, whole.Ways, whole.CoveredPerMille);
         (_covered, _closed, _groups, _groupOf) = (whole._covered, whole._closed, groups, groupOf);
@@ -36,6 +37,50 @@ public sealed class GeneratedFill
     /// <summary>The same with some of its pieces given to <paramref name="groups"/>: <paramref name="groupOf"/> has 0 for each piece that stays, or which of them it belongs to, counted from 1.</summary>
     internal GeneratedFill With(IReadOnlyList<DefinitionId> groups, byte[] groupOf) => new(this, groups, groupOf);
 
+    /// <summary>The same without the pieces for which <paramref name="isGone"/> is true, and with open ground where they stood.</summary>
+    internal GeneratedFill Without(bool[] isGone, MapTerrain terrain)
+    {
+        bool[] covered = (bool[])_covered.Clone();
+        bool[] closed = (bool[])_closed.Clone();
+        int opened = 0;
+        for (int piece = 0; piece < Pieces.Count; piece++)
+        {
+            foreach (int cell in isGone[piece] ? CellsUnder(piece, terrain) : [])
+            {
+                opened += covered[cell] ? 1 : 0;
+                covered[cell] = closed[cell] = false;
+            }
+        }
+
+        int inside = 0;
+        for (int cell = 0; cell < terrain.CellCount; cell++)
+        {
+            inside += terrain.IsInside(cell) ? 1 : 0;
+        }
+
+        return new GeneratedFill(this, _groups, _groupOf == null ? null : [.. _groupOf.Where((_, piece) => !isGone[piece])])
+        {
+            Pieces = [.. Pieces.Where((_, piece) => !isGone[piece])],
+            _covered = covered,
+            _closed = closed,
+            CoveredPerMille = SimMath.Max(0, CoveredPerMille - (opened * 1000 / SimMath.Max(1, inside))),
+        };
+    }
+
+    /// <summary>The cells piece <paramref name="piece"/> of <see cref="Pieces"/> stands on.</summary>
+    internal IEnumerable<int> CellsUnder(int piece, MapTerrain terrain)
+    {
+        float half = FootprintCells * MapTerrain.CellSize * 0.5f;
+        terrain.CellRange(Pieces[piece], half, half, out int minX, out int maxX, out int minZ, out int maxZ);
+        for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(terrain.CellsZ - 1, maxZ); z++)
+        {
+            for (int x = SimMath.Max(0, minX); x <= SimMath.Min(terrain.CellsX - 1, maxX); x++)
+            {
+                yield return terrain.Index(x, z);
+            }
+        }
+    }
+
     public DefinitionId Fill { get; }
     public FillDensity Density { get; }
 
@@ -43,7 +88,7 @@ public sealed class GeneratedFill
     public int FootprintCells { get; }
 
     /// <summary>The middle of each piece on the ground, row by row across the Map.</summary>
-    public IReadOnlyList<Vector3> Pieces { get; }
+    public IReadOnlyList<Vector3> Pieces { get; private init; }
 
     /// <summary>True when some of its pieces belong to other fills that stand among them (<see cref="FillGroupRecord"/>).</summary>
     public bool HasGroups => _groupOf != null;
@@ -58,7 +103,7 @@ public sealed class GeneratedFill
     public IReadOnlyList<FillWay> Ways { get; }
 
     /// <summary>How much of the Map it covers, in thousandths. That is less than asked for (<see cref="FillAmountRecord.SharePercent"/>) where the rest has to stay open.</summary>
-    public int CoveredPerMille { get; }
+    public int CoveredPerMille { get; private init; }
 
     /// <summary>True when cell <paramref name="index"/> of the terrain lies in it, under a piece or between them.</summary>
     public bool Covers(int index) => _covered[index];

@@ -120,6 +120,11 @@ public sealed partial class MatchDefinitions
 
             ValidateShocks(environment);
             ValidateStorm(environment);
+            if (environment.Water is not (null or { SpeedPercent: > 0 and <= 100, PerMille: >= 0 and <= 1000, Least: > 0, NearHq: >= 0 }) || environment.Water is { } water && (water.Most < water.Least || water.HqFrom > water.HqReach))
+            {
+                throw new ArgumentException($"The frozen water of Environment \"{environment.Id}\" has a number that makes no sense.");
+            }
+
             ValidateCovers(environment);
             ValidateDeposits(environment.Id, environment.RawResources, environment.Fills);
             ValidateAir(environment);

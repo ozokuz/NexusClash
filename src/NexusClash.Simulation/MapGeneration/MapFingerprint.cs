@@ -37,7 +37,7 @@ internal static class MapFingerprint
         Add(ref hash, terrain.CellsZ);
         for (int i = 0; i < terrain.CellCount; i++)
         {
-            Add(ref hash, (terrain.IsInside(i) ? 1 : 0) | (terrain.IsBlocked(i) ? 2 : 0) | (terrain.LevelAt(i) << 2));
+            Add(ref hash, (terrain.IsInside(i) ? 1 : 0) | (terrain.IsBlocked(i) ? 2 : 0) | (terrain.LevelAt(i) << 2) | (terrain.IsWater(i) ? 1 << 10 : 0));
         }
 
         Add(ref hash, terrain.Ramps.Count);

@@ -106,6 +106,9 @@ public sealed record EnvironmentRecord
     /// <summary>The Yield of a new Deposit of <paramref name="good"/> here, before the Deposit yield Match setting, when it isn't the Good's own; else 0.</summary>
     public int OwnYieldOf(DefinitionId good) => RawResources.FirstOrDefault(raw => raw.Good == good)?.Yield ?? 0;
 
+    /// <summary>The frozen water on its Maps; null for none.</summary>
+    public FrozenWaterRecord? Water { get; init; }
+
     /// <summary>The fill <paramref name="id"/>; null for none, or when it has no such fill.</summary>
     public FillRecord? FindFill(DefinitionId? id) => id is DefinitionId named ? Fills.FirstOrDefault(fill => fill.Id == named) : null;
 
@@ -128,6 +131,7 @@ public sealed record EnvironmentRecord
             RawResources = [.. RawResources.Where(raw => !IsReplaced(raw.Good))],
             Fill = Fills.FirstOrDefault(),
             FillGroups = [.. Fills.Where(fill => fill.Among != null)],
+            Water = Water,
             FillLayout = Fills.FirstOrDefault()?.Layout ?? rules.FillLayout,
             MaxElevationLevels = MaxElevationLevels,
             ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,

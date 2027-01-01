@@ -124,7 +124,7 @@ public static class MapGenerator
             MapDraft draft = tries[bare.Map.Attempt].Draft!;
             if (FillPlacement.TryLay(draft, fill, seed, bare.Map.Attempt, out lastFailure) is GeneratedFill laid)
             {
-                best = (bare.Map.With(FillGroups.Among(draft, laid, rules.FillGroups, seed, bare.Map.Attempt)), bare.Shortage);
+                best = (bare.Map.With(FillGroups.Among(draft, laid, rules.FillGroups, rules.Water, seed, bare.Map.Attempt)), bare.Shortage);
                 break;
             }
 

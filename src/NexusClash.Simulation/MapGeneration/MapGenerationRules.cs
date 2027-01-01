@@ -117,6 +117,9 @@ public sealed record MapGenerationRules
     /// <summary>The fills that stand in groups among the pieces of <see cref="Fill"/>.</summary>
     public ValueList<FillRecord> FillGroups { get; init; } = [];
 
+    /// <summary>The frozen water that lies where some of its pieces would be; null for none.</summary>
+    public FrozenWaterRecord? Water { get; init; }
+
     /// <summary>How a <see cref="Fill"/> is laid.</summary>
     public required FillLayoutRules FillLayout { get; init; }
 

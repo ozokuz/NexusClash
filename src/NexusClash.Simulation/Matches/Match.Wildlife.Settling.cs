@@ -252,7 +252,7 @@ public sealed partial class Match
     /// <summary>True on level ground with room to walk round whatever stands there.</summary>
     private bool IsOpenGround(Vector3 place, float half)
     {
-        if (Map?.Terrain.IsLevelArea(place, half, half) == false)
+        if (Map?.Terrain.IsLevelArea(place, half, half) == false || IsOnWater(place, half, half))
         {
             return false;
         }

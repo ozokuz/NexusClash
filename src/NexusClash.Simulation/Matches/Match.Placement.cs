@@ -148,7 +148,7 @@ public sealed partial class Match
                 return PlacementRejection.NearRamp;
             }
 
-            if (record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ))
+            if ((record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ)) || IsOnWater(position, halfX, halfZ))
             {
                 return PlacementRejection.UnbuildableGround;
             }
