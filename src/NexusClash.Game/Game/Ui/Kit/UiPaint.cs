@@ -45,6 +45,10 @@ public sealed partial class UiPaint : Resource
     [Export] public Color TextureTint { get; set; } = Colors.White;
     /// <summary>A soft light that falls slantwise across it, as on polished metal.</summary>
     [Export] public Color Shine { get; set; } = Colors.Transparent;
+    /// <summary>What lies behind it shows through its fill, blurred (<see cref="UiGlass"/>).</summary>
+    [Export] public bool IsGlass { get; set; }
+    /// <summary>How thick it is, across the middle of its place; left out, it fills that.</summary>
+    [Export] public float Thickness { get; set; }
     /// <summary>Draws the fill as a disc with <see cref="Outline"/> round it, and nothing else.</summary>
     [Export] public bool IsRound { get; set; }
 
@@ -70,6 +74,14 @@ public sealed partial class UiPaint : Resource
     [Export] public float OutlineWidth { get; set; }
     /// <summary>A thin line just inside the outline, which keeps it clear on a fill of its own colour.</summary>
     [Export] public Color InnerLine { get; set; } = Colors.Transparent;
+
+    [ExportGroup("Corners")]
+    /// <summary>A thin mark inside its top left corner and one inside its bottom right one.</summary>
+    [Export] public Color Corner { get; set; } = Colors.Transparent;
+    /// <summary>How long each of their lines is.</summary>
+    [Export] public float CornerLength { get; set; }
+    /// <summary>How far inside they are.</summary>
+    [Export] public float CornerInset { get; set; }
 
     [ExportGroup("Strip")]
     /// <summary>A strip of another make that lies along its top, outside it, so that it takes no room from what the surface holds.</summary>
@@ -109,6 +121,12 @@ public sealed partial class UiPaint : Resource
             DrawDisc(item, rect, Outline);
             DrawDisc(item, rect.Grow(-OutlineWidth), Top);
             return;
+        }
+
+        if (Thickness > 0f)
+        {
+            float thick = WholePixels(Thickness, scale);
+            rect = new Rect2(rect.Position.X, rect.GetCenter().Y - (thick * 0.5f), rect.Size.X, thick);
         }
 
         if (ShadowSize > 0 && Shadow.A > 0f)
@@ -155,6 +173,7 @@ public sealed partial class UiPaint : Resource
         DrawBar(item, new Rect2(rect.Position.X, rect.End.Y - foot, rect.Size.X, foot), look.InState(Foot, state));
         DrawBorder(item, rect, outline, look.InState(Outline, state));
         DrawBorder(item, rect.Grow(-outline), line, InnerLine);
+        DrawCorners(item, rect.Grow(-CornerInset), line);
         DrawMark(item, rect, state, look);
         DrawBar(item, new Rect2(rect.Position, new Vector2(BarWidth, rect.Size.Y)), look.InState(Bar, state));
         if (Rim != null && RimWidth > 0f)
@@ -181,6 +200,18 @@ public sealed partial class UiPaint : Resource
         Rect2 cut = Mark == null ? new Rect2(rect.Position, new Vector2(width, rect.Size.Y)) : new Rect2(MarkPart(rect).Position + new Vector2(0f, width), new Vector2(width, rect.Size.Y - (2f * width)));
         DrawBar(item, cut, Cut);
         DrawBar(item, cut with { Position = cut.Position + new Vector2(width, 0f) }, CutLight);
+    }
+
+    private void DrawCorners(Rid item, Rect2 rect, float width)
+    {
+        if (Corner.A > 0f && CornerLength > 0f)
+        {
+            Vector2 end = rect.End - new Vector2(width, width);
+            DrawBar(item, new Rect2(rect.Position, new Vector2(CornerLength, width)), Corner);
+            DrawBar(item, new Rect2(rect.Position + new Vector2(0f, width), new Vector2(width, CornerLength - width)), Corner);
+            DrawBar(item, new Rect2(rect.End.X - CornerLength, end.Y, CornerLength, width), Corner);
+            DrawBar(item, new Rect2(end.X, rect.End.Y - CornerLength, width, CornerLength - width), Corner);
+        }
     }
 
     private Rect2 MarkPart(Rect2 rect)

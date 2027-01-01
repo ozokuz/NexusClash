@@ -23,7 +23,16 @@ public sealed partial class UiFrame : StyleBox
 
     private UiPaint Paint => UiLook.Shown.PaintOf(Surface, State);
 
-    public override void _Draw(Rid toCanvasItem, Rect2 rect) => Paint.Draw(toCanvasItem, rect, State, UiLook.Shown, ScreenScale);
+    public override void _Draw(Rid toCanvasItem, Rect2 rect)
+    {
+        UiPaint paint = Paint;
+        if (paint.IsGlass && GetCurrentItemDrawn() is { } host)
+        {
+            UiGlass.PutBehind(host, rect);
+        }
+
+        paint.Draw(toCanvasItem, rect, State, UiLook.Shown, ScreenScale);
+    }
 
     private float ScreenScale => GetCurrentItemDrawn() is { } item && item.GetViewportTransform().Scale.X is > 0f and float scale ? scale : 1f;
 }

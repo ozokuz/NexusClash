@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
 using static GdUnit4.Assertions;
@@ -36,5 +38,49 @@ public sealed class UiLookTests
         }
 
         AssertThat(missing).IsEmpty();
+    }
+
+    /// <summary>A ground that stays behind would cost every other look the copy of the screen that only Glass needs.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task OnlyGlassPutsABlurredGroundBehindAPanel()
+    {
+        UiLook before = UiLook.Shown;
+        ISceneRunner runner = ISceneRunner.Load(AutoFree(new PanelContainer { Theme = UiTheme.Resource, CustomMinimumSize = new Vector2(200f, 100f) })!);
+        try
+        {
+            UiTheme.Show(UiLook.Named("glass"));
+            await runner.SimulateFrames(2);
+            AssertThat(UiGlass.Count).IsGreater(0);
+
+            UiTheme.Show(UiLook.Named("brass"));
+            await runner.SimulateFrames(2);
+            AssertThat(UiGlass.Count).IsEqual(0);
+        }
+        finally
+        {
+            UiTheme.Show(before);
+        }
+    }
+
+    /// <summary>Glass lets the Map through, so the darker Sides' names need more light there; Brass keeps the colours as they are.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TextInTheColourOfASideIsLightEnoughForTheLook()
+    {
+        UiLook before = UiLook.Shown;
+        Color[] sides = [.. SidePaletteResource.Default.Sides.SelectMany(side => new[] { side.StandardColour, side.ColourBlindColour })];
+        try
+        {
+            UiLook.Shown = UiLook.Named("glass");
+            AssertThat(sides.Where(side => UiTheme.SideInk(side).SrgbToLinear().Luminance < UiLook.Shown.SideInkLight - 0.01f)).IsEmpty();
+
+            UiLook.Shown = UiLook.Named("brass");
+            AssertThat(sides.Where(side => UiTheme.SideInk(side) != side)).IsEmpty();
+        }
+        finally
+        {
+            UiLook.Shown = before;
+        }
     }
 }

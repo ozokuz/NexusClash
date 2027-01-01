@@ -67,7 +67,7 @@ public sealed partial class InputModeView : Node
         UiKit.SetActive(_numbers, _numbers.Text.Length > 0);
         _mode.ThemeTypeVariation = (keys.IsBuilding ? UiTextStyle.SmallBoldOnAccent : UiTextStyle.SmallBold).Variation;
         _numbers.ThemeTypeVariation = (keys.IsBuilding ? UiTextStyle.SmallBoldOnAccent : UiTextStyle.SmallMuted).Variation;
-        _button.ThemeTypeVariation = keys.IsBuilding ? UiStyles.SegmentSelectedButton : UiStyles.PanelButton;
+        _button.ThemeTypeVariation = keys.IsBuilding ? UiStyles.ChoiceSelectedButton : UiStyles.PanelButton;
         Fit();
     }
 

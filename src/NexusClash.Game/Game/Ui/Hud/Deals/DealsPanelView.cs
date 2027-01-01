@@ -133,7 +133,7 @@ public sealed partial class DealsPanelView : Node
             int stock = side.Goods?[loan.Good] ?? 0;
             RowAt(_urgentRows, _urgent, first + count).ShowDeal(
                 isOwn ? "Loan" : $"{SideNames.Of(side.Side)}'s loan",
-                isOwn ? Colors.White : SidePaletteResource.Default.Of(side.Side).Colour,
+                isOwn ? Colors.White : UiTheme.SideInk(SidePaletteResource.Default.Of(side.Side).Colour),
                 IconOf(match, loan.Good),
                 DealsText.Loan(loan, match.Config.Goods, stock),
                 $"deposit {Market.CreditsText.Whole(loan.Deposit)}",
@@ -162,7 +162,7 @@ public sealed partial class DealsPanelView : Node
                 : canSign ? () => Give(side => MatchOrder.SignContract(side, contract.Id)) : null;
             RowAt(_contractRows, _board, i).ShowDeal(
                 contract.Side is SideId signed ? isOwn ? "You" : SideNames.Of(signed) : string.Empty,
-                contract.Side is SideId by ? SidePaletteResource.Default.Of(by).Colour : Colors.White,
+                contract.Side is SideId by ? UiTheme.SideInk(SidePaletteResource.Default.Of(by).Colour) : Colors.White,
                 IconOf(match, contract.Good),
                 DealsText.Contract(contract, match.Config.Goods, stock),
                 DealsText.Pay(contract),

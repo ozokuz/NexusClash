@@ -15,7 +15,7 @@ public sealed partial class UiLook : Resource
     private const string Folder = "res://Game/Ui/Kit/Looks";
 
     /// <summary>The looks the player can pick from, a new player's first. Each is the file of that name.</summary>
-    public static readonly string[] Names = ["brass", "slate"];
+    public static readonly string[] Names = ["brass", "slate", "glass"];
 
     private static UiLook? _shown;
 
@@ -46,6 +46,9 @@ public sealed partial class UiLook : Resource
 
     /// <summary>How far one that can't be used fades into <see cref="Faded"/>.</summary>
     [Export] public float DisabledFade { get; set; } = 0.55f;
+
+    /// <summary>The least light, from 0 to 1, that text in the colour of a Side has (<see cref="UiTheme.SideInk"/>).</summary>
+    [Export] public float SideInkLight { get; set; }
 
     [Export] public Color Faded { get; set; } = Colors.Black;
 

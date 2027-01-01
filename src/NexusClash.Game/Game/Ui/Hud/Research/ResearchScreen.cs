@@ -359,7 +359,7 @@ public sealed partial class ResearchScreen : PanelContainer
             {
                 bool isShown = sides[i] == _side;
                 _tabs[i].Text = sides[i] == _match!.ControlledSide ? "You" : SideNames.Of(sides[i]);
-                _tabs[i].OwnInk = isShown ? null : SidePaletteResource.Default.Of(sides[i]).Colour;
+                _tabs[i].OwnInk = isShown ? null : UiTheme.SideInk(SidePaletteResource.Default.Of(sides[i]).Colour);
                 _tabs[i].ThemeTypeVariation = isShown ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
             }
         }

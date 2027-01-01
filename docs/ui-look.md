@@ -1,6 +1,6 @@
 # The look of the UI
 
-Status: agreed with the user on 2026-12-29. The whole UI has Brass (#314, #315) and Slate (#316); Glass follows in #317.
+Status: agreed with the user on 2026-12-29. The whole UI has all three looks: Brass (#314, #315), Slate (#316) and Glass (#317).
 
 The UI comes in three looks that the player picks from in Settings: **Glass**, **Slate** and **Brass**. New players start with **Brass**. All three share the same layout, sizes, lettering and icons, so only colours, frames and textures change.
 
@@ -60,6 +60,14 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 - The selected tab has an accent underline of 2. In the build bar, where tabs are stacked, it has an accent bar of 3 on its left and a slightly lighter background instead.
 - Sliders are a thin line with a diamond handle.
 - Key numbers on the build bar have no plate.
+- Nothing has a bevel, a groove or a shadow. A button is a flat plate with a thin line round it. Pressed it gets darker, under the mouse lighter.
+- What the user decided about the form of controls in Brass and Slate holds here too, and replaces what the mockups show: tabs that aren't selected have a thin line all the way round, a dropdown is a button with its arrow behind a thin line, pressed in and with the arrow up while the list is open, a switch lies in a small dark hole with a thin edge, HUD buttons have the border of the panels, and a HUD button that is on is filled with the accent.
+- Of a few choices beside each other, such as the speeds of a replay, the chosen one is filled with the accent: an underline is for tabs only.
+- Cards on the build bar have the dark and the light line between them, as in the other looks, where the mockup has one line.
+- Corner marks are 20 long and 4 from the edge on every panel, 11 and 2 on the build bar. Those of the mockup's dialogs are a little larger.
+- Open lists and tooltips are solid: each would need a copy of the screen of its own for its blur.
+- All text has at least 4.5:1, measured in pictures of the game over its brightest ground in both worlds; only text on what can't be used has less. So notes such as "/24" are `#a5a29b`, and text in the colour of a Side is a little lighter than that colour (`UiLook.SideInkLight`). Text that lies on the Map itself, such as "IDLE", has a dark outline. Under the mouse a red button gets a light edge, as a lighter red would be too light for its text.
+- A pinned panel has its pin in a light red, `#ff9583`, and Demolish and warnings are a darker red than the accent, `#7f3d33`, both as in Slate.
 
 **Slate** is dark rock with brushed steel.
 - Title bars are brushed steel, `#4a4e57`. The top bar and HUD buttons are the same metal in `#262a33`. Keep the light at their top edge weak.
@@ -68,6 +76,7 @@ These are HTML mockups over real captures of the game. Each shows Glass, Slate a
 - Buttons have a light top edge and a dark bottom edge. Slider handles are small steel blocks.
 - What the user decided about the form of controls in Brass holds here too, in Slate's materials, and replaces what the mockups show: tabs that aren't selected sit on closed dark plates, a dropdown is a bone button with its arrow in a part of its own, a switch lies in a hole with a steel edge, and HUD buttons have the dark outline and steel bottom edge of the panels.
 - Buttons with icons of Goods and Units on them, such as those that queue a Unit, are dark steel instead of bone: the colours of those icons, and the red of a cost the Side can't pay, can't be read on bone.
+- All text has at least 4.5:1, measured in pictures of the game over its brightest ground in both worlds; only text on what can't be used has less. So notes such as "/24" are `#a5a29b`, and text in the colour of a Side is a little lighter than that colour (`UiLook.SideInkLight`). Text that lies on the Map itself, such as "IDLE", has a dark outline. Under the mouse a red button gets a light edge, as a lighter red would be too light for its text.
 - A pinned panel has its pin in a light red, `#ff9583`, as the accent can't be seen on steel.
 - Demolish and warnings have a darker red than the accent, the same as in Brass.
 - On the selected row of a table, numbers in Side colours are in the colour of the text.
@@ -93,7 +102,7 @@ Both are made for this project and can be tiled or redrawn at a higher size.
 
 - `theme.tres`, its StyleBoxes and the names in `UiStyles` already carry nearly all of the styling, so each look can be a theme with the same type variations. Switching should work without a restart.
 - Some UI code sets colours itself, for example in `ShelfBar`, `RivalRow`, `ShareBox`, `TechnologyCard`, `GladeBar`, `UiDot` and the Minimap. Those that aren't Side colours need to follow the look.
-- The blur in Glass needs a shader that reads the screen. Measure what it costs on the crowded economy screen.
+- The blur in Glass reads the screen (`UiGlass`, `glass.gdshader`). All panels of a layer share one copy of it, so a layer costs the same with one panel as with twenty, and the other looks make no copy. A panel over another one of its layer shows the map behind both, blurred, and not the lower panel. On titan's Intel graphics at 1920x1080 it adds 0.6 ms to a frame of the crowded economy screen, and 0.8 ms to Settings in a match, where two layers have glass; Slate and Brass cost the same. `tools/capture_parity.py --shots=hud_busy_minute_panel --size=1920x1080 --ui-scale=1.5 --measure=80 --measure-looks=brass,glass` measures looks against each other by turns in one run.
 - The mockups don't show hover, pressed, disabled or keyboard focus. In the kit a surface is lighter under the mouse, darker with its light and dark edges swapped while pressed, and faded into the panel when disabled. A look sets how much, or gives a surface a paint of its own for a state. Keyboard focus is a near-white outline of 2 with a dark line inside it, so it never looks like "selected", which is the accent.
 - `theme.tres` holds what the looks share. A look is one `UiLook` in `src/NexusClash.Game/Game/Ui/Kit/Looks/`: its named colours, its textures and how it draws each surface. What looks have in common is in `Looks/Shared/shared.tres`, which each names as its `Base`; a look can also draw one surface as another (`Alike`) or not at all (`Bare`). `UiLook.Names` lists the looks Settings offers, each with a small sample drawn from its own Resource. A test fails when one look lacks a colour, icon or surface that another has. Add `--look=slate` to see another look than Brass: `uv run tools/capture_parity.py --shots=ui_states --size=1920x1080 --ui-scale=1.5` shows every control in each state.
 - Check every new screen in all three looks.

@@ -15,8 +15,10 @@ extends Node
 ## --size=1920x1080 captures a parity run at another size.
 ## --ui-scale=1.5 enlarges the UI too, as the game does in a window of 1920x1080.
 ## --look=slate dresses the UI in another look than the one of a new player.
+## --measure-looks=brass,glass measures those looks in turns, several times over, and prints how much more the later ones cost than the first. With --measure.
 ## --measure=300 also draws each parity shot that many times and prints what a frame costs.
 
+const LOOK_ROUNDS := 8
 const FIELD_GUIDE_DIR := "res://Game/Ui/Dialogs/FieldGuide"
 const PARITY_DEFAULT_OUT_DIR := "res://build/parity"
 const DEFAULT_SIZE := Vector2i(1280, 720)
@@ -26,6 +28,7 @@ var _parity := false
 var _capture_size := DEFAULT_SIZE
 var _ui_scale := 1.0
 var _measured_frames := 0
+var _measured_looks: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -57,6 +60,8 @@ func _capture_all() -> void:
 			_ui_scale = float(arg.substr("--ui-scale=".length()))
 		elif arg.begins_with("--measure="):
 			_measured_frames = int(arg.substr("--measure=".length()))
+		elif arg.begins_with("--measure-looks="):
+			_measured_looks = arg.substr("--measure-looks=".length()).split(",", false)
 		elif arg.begins_with("--quality="):
 			quality = arg.substr("--quality=".length())
 		elif arg.begins_with("--look="):
@@ -258,7 +263,10 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 
 	print("[NexusClash] Captured %s -> %s (%dx%d)" % [shot_id, out_path, img.get_width(), img.get_height()])
 	if _measured_frames > 0:
-		await _measure(shot_id)
+		if _measured_looks.is_empty():
+			await _measure(shot_id)
+		else:
+			await _measure_looks(bridge, shot_id)
 	return true
 
 
@@ -286,3 +294,43 @@ func _measure(shot_id: String) -> void:
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
+
+
+# Shows the looks in turns, so that whatever else changes meanwhile, such as how warm the graphics card is, touches them alike.
+func _measure_looks(bridge: Node, shot_id: String) -> void:
+	var viewport := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	var costs: Array[Dictionary] = []
+	for _look in _measured_looks:
+		costs.append({"gpu": [], "cpu": [], "frame": []})
+	for _round in range(LOOK_ROUNDS):
+		for i in range(_measured_looks.size()):
+			bridge.call("ShowLook", _measured_looks[i])
+			for _i in range(20):
+				await get_tree().process_frame
+			var gpu := 0.0
+			var cpu := 0.0
+			var start := Time.get_ticks_usec()
+			for _i in range(_measured_frames):
+				await get_tree().process_frame
+				gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+				cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu()
+			costs[i].gpu.append(gpu / _measured_frames)
+			costs[i].cpu.append(cpu / _measured_frames)
+			costs[i].frame.append((Time.get_ticks_usec() - start) / 1000.0 / _measured_frames)
+	for i in range(_measured_looks.size()):
+		var line := "[NexusClash] Cost %s %s:" % [shot_id, _measured_looks[i]]
+		for kind: String in ["gpu", "frame", "cpu"]:
+			line += " %s %.2f ms" % [kind, _mean(costs[i][kind])]
+			if i > 0:
+				var more: Array = []
+				for turn in range(LOOK_ROUNDS):
+					more.append(costs[i][kind][turn] - costs[0][kind][turn])
+				var mean := _mean(more)
+				var spread := sqrt(_mean(more.map(func(one: float) -> float: return (one - mean) * (one - mean))) / (LOOK_ROUNDS - 1))
+				line += " (%+.2f +- %.2f)" % [mean, spread]
+		print(line)
+
+
+func _mean(values: Array) -> float:
+	return values.reduce(func(sum: float, one: float) -> float: return sum + one, 0.0) / values.size()

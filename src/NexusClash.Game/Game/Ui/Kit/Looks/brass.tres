@@ -287,6 +287,7 @@ Colours = {
 "text": Color(0.9373, 0.9137, 0.8549, 1),
 "text_muted": Color(0.6627, 0.6667, 0.6353, 1),
 "text_dim": Color(0.4667, 0.4824, 0.4706, 1),
+"text_note": Color(0.4667, 0.4824, 0.4706, 1),
 "on_button": Color(0.9373, 0.9137, 0.8549, 1),
 "on_accent": Color(0.08235, 0.09412, 0.102, 1),
 "on_row": Color(0.1333, 0.1294, 0.1098, 1),
@@ -324,7 +325,12 @@ Alike = {
 "build_bar": "panel",
 "unit_button": "button",
 "row_marked": "list_row_on",
-"dropdown_disabled": "dropdown"
+"dropdown_disabled": "dropdown",
+"build_tab_on": "tab_on",
+"choice_on": "tab_on",
+"choice_on_hover": "tab_on",
+"button_on_hover": "button_on",
+"hud_button_on_hover": "hud_button_on"
 }
 HoverLight = 0.1
 PressedShade = 0.18

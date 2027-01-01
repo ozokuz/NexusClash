@@ -62,7 +62,7 @@ public sealed partial class RivalRow : VBoxContainer
         }
 
         UiKit.SetText(_name, $"{SideNames.Of(side.Side)}{(isOwn ? " (you)" : character.Length > 0 ? $", {character}" : string.Empty)}");
-        _name.SelfModulate = SidePaletteResource.Default.Of(side.Side).Colour;
+        _name.SelfModulate = UiTheme.SideInk(SidePaletteResource.Default.Of(side.Side).Colour);
         UiKit.SetText(_worth, CreditsText.Whole(worth.Worth));
         UiKit.SetText(_share, side.Shares is SideSharesView shares ? CreditsText.Whole(shares.Prices.Open) : "-");
         bool inDebt = worth.Debt > default(Credits);

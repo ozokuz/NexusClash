@@ -400,6 +400,7 @@ Colours = {
 "on_header": Color(0.9843, 0.9529, 0.8863, 1),
 "text_muted": Color(0.7255, 0.7059, 0.651, 1),
 "text_dim": Color(0.5451, 0.5333, 0.502, 1),
+"text_note": Color(0.5451, 0.5333, 0.502, 1),
 "on_button": Color(0.149, 0.1647, 0.2, 1),
 "on_accent": Color(0.9843, 0.9529, 0.8863, 1),
 "on_row": Color(0.9843, 0.9529, 0.8863, 1),
@@ -426,6 +427,13 @@ Icons = {
 }
 Paints = Array[ExtResource("paint")]([SubResource("panel"), SubResource("build_bar"), SubResource("popup"), SubResource("map_rim"), SubResource("header"), SubResource("bar_plate"), SubResource("notice"), SubResource("button"), SubResource("button_on"), SubResource("unit_button"), SubResource("hud_button"), SubResource("hud_button_on"), SubResource("hud_button_hint"), SubResource("tab_on"), SubResource("field"), SubResource("dropdown"), SubResource("dropdown_disabled"), SubResource("dropdown_pressed"), SubResource("switch_off"), SubResource("switch_on"), SubResource("build_card"), SubResource("build_card_hover"), SubResource("build_card_pressed"), SubResource("build_card_on"), SubResource("card_on"), SubResource("slot"), SubResource("slot_full"), SubResource("row_on"), SubResource("list_row_on"), SubResource("row_marked"), SubResource("key"), SubResource("bar_track"), SubResource("bar_health"), SubResource("slider_track"), SubResource("slider_fill"), SubResource("scroll_handle")])
 Base = ExtResource("shared")
+Alike = {
+"build_tab_on": "tab_on",
+"choice_on": "tab_on",
+"choice_on_hover": "tab_on",
+"button_on_hover": "button_on",
+"hud_button_on_hover": "hud_button_on"
+}
 HoverLight = 0.1
 PressedShade = 0.18
 DisabledFade = 0.8

@@ -18,7 +18,7 @@ theme_override_constants/separation = 6
 [node name="Caption" type="Label" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"SectionCaptionLabel"
+theme_type_variation = &"MapCaptionLabel"
 text = "IDLE"
 vertical_alignment = 1
 

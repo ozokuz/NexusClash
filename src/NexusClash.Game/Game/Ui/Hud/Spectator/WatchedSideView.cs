@@ -79,7 +79,7 @@ public sealed partial class WatchedSideView : Node
         }
 
         _shown = _match.LastView;
-        _panel.SetTitle(SideNames.Of(Side), SidePaletteResource.Default.Of(Side).Colour);
+        _panel.SetTitle(SideNames.Of(Side), UiTheme.SideInk(SidePaletteResource.Default.Of(Side).Colour));
         int count = _shown?.Buildings.Count(building => building.Side == Side && !building.IsRemembered) ?? 0;
         UiKit.SetText(_buildings, count == 1 ? "1 building" : $"{count} buildings");
         _stockpile.Refresh();

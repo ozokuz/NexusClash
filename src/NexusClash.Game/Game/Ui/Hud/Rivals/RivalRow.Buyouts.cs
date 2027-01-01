@@ -87,7 +87,7 @@ public sealed partial class RivalRow
 
         for (int i = 0; i < _playAsButtons.Count; i++)
         {
-            _playAsButtons[i].ThemeTypeVariation = sides[i] == playing ? "SegmentSelectedButton" : "SegmentButton";
+            _playAsButtons[i].ThemeTypeVariation = sides[i] == playing ? UiStyles.ChoiceSelectedButton : UiStyles.SegmentButton;
         }
     }
 

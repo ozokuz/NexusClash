@@ -173,7 +173,7 @@ public sealed partial class MarketRow : Button
             {
                 SideView side = good.Sides[i];
                 UiKit.SetText(_stockLabels[i], good.StockOf(side).ToString());
-                _stockLabels[i].SelfModulate = good.IsOwn ? Colors.White : isSelected ? UiTheme.OnRowOf(SidePaletteResource.Default.Of(side.Side).Colour) : SidePaletteResource.Default.Of(side.Side).Colour;
+                _stockLabels[i].SelfModulate = good.IsOwn ? Colors.White : isSelected ? UiTheme.OnRowOf(SidePaletteResource.Default.Of(side.Side).Colour) : UiTheme.SideInk(SidePaletteResource.Default.Of(side.Side).Colour);
             }
         }
     }

@@ -294,7 +294,7 @@ public sealed partial class TradePanel : PanelContainer
                 SideId side = sides[i];
                 _partners[i].Text = SideNames.Of(side);
                 _partners[i].OwnInk = side == _partner ? null : ColourOf(side);
-                _partners[i].ThemeTypeVariation = side == _partner ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
+                _partners[i].ThemeTypeVariation = side == _partner ? UiStyles.ChoiceSelectedButton : UiStyles.SegmentButton;
             }
         }
     }
@@ -351,7 +351,7 @@ public sealed partial class TradePanel : PanelContainer
         return _rows[index];
     }
 
-    private static Color ColourOf(SideId side) => SidePaletteResource.Default.Of(side).Colour;
+    private static Color ColourOf(SideId side) => UiTheme.SideInk(SidePaletteResource.Default.Of(side).Colour);
 
     private void Give(MatchOrder order) => HudOrders.Give(this, _match, order);
 }

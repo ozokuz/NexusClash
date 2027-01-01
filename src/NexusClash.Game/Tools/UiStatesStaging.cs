@@ -139,11 +139,12 @@ internal static class UiStatesStaging
             UiKit.Label(grid, "State", name, UiTextStyle.SmallMuted);
         }
 
-        Buttons(grid, "Button", "Deliver", UiStyles.Button, null);
+        Buttons(grid, "Button", "Deliver", UiStyles.Button, UiStyles.ChoiceSelectedButton);
         Buttons(grid, "Main button", "Play", UiStyles.PrimaryButton, null);
         Buttons(grid, "Danger", "Demolish", UiStyles.DangerButton, null);
         Buttons(grid, "HUD button", "Panel", UiStyles.PanelButton, UiStyles.PanelOpenButton);
         Buttons(grid, "Tab", "Industry", UiStyles.SegmentButton, UiStyles.SegmentSelectedButton);
+        Buttons(grid, "Tab in the build bar", "Industry", UiStyles.SegmentButton, UiStyles.BuildTabSelectedButton);
         Buttons(grid, "Build card", "Card", UiStyles.BuildCardButton, UiStyles.BuildCardActiveButton);
         Buttons(grid, "Table row", "Planks", UiStyles.MarketRowButton, UiStyles.MarketRowSelectedButton);
         Row(grid, "List row", state => ListRow(state.Name));

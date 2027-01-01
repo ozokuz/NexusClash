@@ -78,7 +78,7 @@ public sealed class PlaybackBarTests
 
         AssertThat(nav.MatchController.PlaybackSpeed).IsEqual(8f);
         AssertThat(bar.SelectedSpeed).IsEqual(8f);
-        AssertThat(bar.SpeedButtons[4].ThemeTypeVariation.ToString()).IsEqual(UiStyles.SegmentSelectedButton);
+        AssertThat(bar.SpeedButtons[4].ThemeTypeVariation.ToString()).IsEqual(UiStyles.ChoiceSelectedButton);
         AssertThat(bar.SpeedButtons[1].ThemeTypeVariation.ToString()).IsEqual(UiStyles.SegmentButton);
     }
 

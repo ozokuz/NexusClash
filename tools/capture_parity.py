@@ -2,7 +2,7 @@
 
 Usage: uv run tools/capture_parity.py [--out-dir=DIR] [--shots=a,b] [--quality=low|medium|high]
                                     [--size=1920x1080] [--ui-scale=1.5] [--look=slate]
-                                    [--measure=FRAMES]
+                                    [--measure=FRAMES] [--measure-looks=brass,glass]
 
 Shots are captured at 1280x720, or --size, with UI scale 100%, or --ui-scale, and, without
 --quality, default quality. The Godot window opens off-screen; leave the mouse alone while it runs.
@@ -55,6 +55,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="FRAMES",
         help="also draw each shot this often without vsync and print what a frame costs",
     )
+    parser.add_argument(
+        "--measure-looks",
+        metavar="A,B",
+        help="with --measure: compare these looks with the first, by turns in one run",
+    )
     return parser.parse_args(argv)
 
 
@@ -77,6 +82,8 @@ def godot_args(args: argparse.Namespace) -> list[str]:
         passed.append(f"--look={args.look}")
     if args.measure:
         passed.append(f"--measure={args.measure}")
+    if args.measure_looks:
+        passed.append(f"--measure-looks={args.measure_looks}")
     return passed
 
 

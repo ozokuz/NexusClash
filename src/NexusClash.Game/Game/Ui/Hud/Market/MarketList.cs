@@ -141,7 +141,7 @@ public sealed partial class MarketList : Node
             if (i < sides.Count)
             {
                 UiKit.SetText(_heads[i], isOwn ? "You" : SideNames.Of(sides[i].Side)[..3]);
-                _heads[i].SelfModulate = isOwn ? Colors.White : SidePaletteResource.Default.Of(sides[i].Side).Colour;
+                _heads[i].SelfModulate = isOwn ? Colors.White : UiTheme.SideInk(SidePaletteResource.Default.Of(sides[i].Side).Colour);
             }
         }
     }

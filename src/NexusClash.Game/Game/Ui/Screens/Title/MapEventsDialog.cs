@@ -123,7 +123,7 @@ public sealed partial class MapEventsDialog : Panel
             bool comes = !settings.LeavesOut(kind);
             _kindButtons[i].Visible = rules.Catalogue.Any(each => each.Kind == kind && each.Fits(environment, format));
             _kindButtons[i].Text = MapEventText.KindName(kind);
-            _kindButtons[i].ThemeTypeVariation = comes ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
+            _kindButtons[i].ThemeTypeVariation = comes ? UiStyles.ChoiceSelectedButton : UiStyles.SegmentButton;
             UiKit.AddTooltip(_kindButtons[i], MatchSettingsDescriptions.EventKind(kind, comes));
         }
     }

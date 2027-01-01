@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Dialogs/Settings/LookSample.cs" id="1"]
 
 [node name="LookSample" type="Button" node_paths=PackedStringArray("_name")]
-custom_minimum_size = Vector2(132, 88)
+custom_minimum_size = Vector2(118, 88)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BuildCardButton"
 script = ExtResource("1")

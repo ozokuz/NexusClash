@@ -43,6 +43,10 @@ public static class UiStyles
     public const string GroupTileButton = "GroupTileButton";
     public const string SegmentButton = "SegmentButton";
     public const string SegmentSelectedButton = "SegmentSelectedButton";
+    /// <summary>The selected tab where they are stacked, as in the build bar.</summary>
+    public const string BuildTabSelectedButton = "BuildTabSelectedButton";
+    /// <summary>What is chosen or switched on beside others, where that isn't a page.</summary>
+    public const string ChoiceSelectedButton = "ChoiceSelectedButton";
     public const string ToggleButton = "ToggleButton";
     public const string ToggleOnButton = "ToggleOnButton";
     public const string MarketRowButton = "MarketRowButton";

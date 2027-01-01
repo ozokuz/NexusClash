@@ -133,6 +133,14 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/hover.tres" id="switch_on_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/normal.tres" id="switch_on_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SwitchOn/pressed.tres" id="switch_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/normal.tres" id="build_tab_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/hover.tres" id="build_tab_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/pressed.tres" id="build_tab_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/BuildTabOn/disabled.tres" id="build_tab_on_disabled"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ChoiceOn/normal.tres" id="choice_on_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ChoiceOn/hover.tres" id="choice_on_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ChoiceOn/pressed.tres" id="choice_on_pressed"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/ChoiceOn/disabled.tres" id="choice_on_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/disabled.tres" id="tab_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/hover.tres" id="tab_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/Tab/normal.tres" id="tab_normal"]
@@ -325,12 +333,10 @@ HSlider/styles/slider = ExtResource("slider_track")
 Heading2AccentLabel/base_type = &"Heading2Label"
 Heading2AmberLabel/base_type = &"Heading2Label"
 Heading2EnemyLabel/base_type = &"Heading2Label"
-Heading2EnemyLabel/colors/font_color = Color(0.91764706, 0.4392157, 0.20392157, 1)
 Heading2Label/base_type = &"Label"
 Heading2Label/font_sizes/font_size = 34
 Heading2Label/fonts/font = ExtResource("title")
 Heading2PlayerLabel/base_type = &"Heading2Label"
-Heading2PlayerLabel/colors/font_color = Color(0.13725491, 0.654902, 0.75686276, 1)
 HeadingAccentLabel/base_type = &"Label"
 HeadingAccentLabel/font_sizes/font_size = 46
 HeadingAccentLabel/fonts/font = ExtResource("title")
@@ -528,6 +534,10 @@ RingSecondsBadge/styles/panel = ExtResource("seconds_badge")
 RingSecondsLabel/base_type = &"Label"
 RingSecondsLabel/font_sizes/font_size = 11
 RingSecondsLabel/fonts/font = ExtResource("bold")
+MapCaptionLabel/base_type = &"SectionCaptionLabel"
+MapCaptionLabel/constants/outline_size = 5
+MapNoteLabel/base_type = &"SmallBoldLabel"
+MapNoteLabel/constants/outline_size = 5
 SectionCaptionLabel/base_type = &"Label"
 SectionCaptionLabel/font_sizes/font_size = 13
 SectionCaptionLabel/fonts/font = ExtResource("bold")
@@ -543,6 +553,16 @@ SegmentSelectedButton/styles/focus = ExtResource("focus")
 SegmentSelectedButton/styles/hover = ExtResource("tab_on_hover")
 SegmentSelectedButton/styles/normal = ExtResource("tab_on_normal")
 SegmentSelectedButton/styles/pressed = ExtResource("tab_on_pressed")
+BuildTabSelectedButton/base_type = &"SegmentSelectedButton"
+BuildTabSelectedButton/styles/disabled = ExtResource("build_tab_on_disabled")
+BuildTabSelectedButton/styles/hover = ExtResource("build_tab_on_hover")
+BuildTabSelectedButton/styles/normal = ExtResource("build_tab_on_normal")
+BuildTabSelectedButton/styles/pressed = ExtResource("build_tab_on_pressed")
+ChoiceSelectedButton/base_type = &"SegmentSelectedButton"
+ChoiceSelectedButton/styles/disabled = ExtResource("choice_on_disabled")
+ChoiceSelectedButton/styles/hover = ExtResource("choice_on_hover")
+ChoiceSelectedButton/styles/normal = ExtResource("choice_on_normal")
+ChoiceSelectedButton/styles/pressed = ExtResource("choice_on_pressed")
 SegmentTrack/base_type = &"PanelContainer"
 SegmentTrack/styles/panel = ExtResource("tab_track")
 SelectionBox/base_type = &"Panel"
@@ -728,7 +748,7 @@ metadata/colours = {
 "DangerButton/font_color": "text",
 "ErrorMessageLabel/font_color": "alarm",
 "FactoryNoteAmberLabel/font_color": "attention",
-"FactoryNoteLabel/font_color": "text_dim",
+"FactoryNoteLabel/font_color": "text_note",
 "FactoryRing/disc": "field@0.35",
 "FactoryRing/progress": "good",
 "FactoryRing/progress_waiting": "attention",
@@ -779,7 +799,12 @@ metadata/colours = {
 "QueueSlotFullButton/font_color": "text",
 "ReleaseNotes/default_color": "text_muted",
 "RichTextLabel/default_color": "text",
-"RingCenterLabel/font_color": "text_dim",
+"RingCenterLabel/font_color": "text_note",
+"Heading2EnemyLabel/font_color": "seat_second",
+"Heading2PlayerLabel/font_color": "seat_first",
+"MapCaptionLabel/font_color": "text_muted",
+"MapCaptionLabel/font_outline_color": "on_map_edge",
+"MapNoteLabel/font_outline_color": "on_map_edge",
 "SectionCaptionLabel/font_color": "text_muted",
 "SegmentButton/font_color": "text",
 "SegmentSelectedButton/font_color": "on_accent",
@@ -799,13 +824,13 @@ metadata/colours = {
 "SmallBoldBadLabel/font_color": "alarm",
 "SmallBoldGoodLabel/font_color": "good",
 "SmallBoldOnRowLabel/font_color": "on_row",
-"SmallDimLabel/font_color": "text_dim",
+"SmallDimLabel/font_color": "text_note",
 "SmallMutedLabel/font_color": "text_muted",
 "StatusChipIdleLabel/font_color": "text_muted",
 "StatusChipProducingLabel/font_color": "good",
 "StatusChipWaitingLabel/font_color": "attention",
 "StockpileAmountAmberLabel/font_color": "attention",
-"StockpileCapLabel/font_color": "text_dim",
+"StockpileCapLabel/font_color": "text_note",
 "TickerLabel/font_color": "text",
 "ToggleButton/font_color": "text",
 "ToggleOnButton/font_color": "on_accent",

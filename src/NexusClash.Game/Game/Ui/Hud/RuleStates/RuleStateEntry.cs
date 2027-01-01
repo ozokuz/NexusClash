@@ -53,7 +53,7 @@ public sealed partial class RuleStateEntry : VBoxContainer
         if (!isOwn)
         {
             UiKit.SetText(_sideLabel, SideNames.Of(side));
-            _sideLabel.SelfModulate = SidePaletteResource.Default.Of(side).Colour;
+            _sideLabel.SelfModulate = UiTheme.SideInk(SidePaletteResource.Default.Of(side).Colour);
         }
 
         UiKit.SetText(_title, TitleOf(state, status, subject));

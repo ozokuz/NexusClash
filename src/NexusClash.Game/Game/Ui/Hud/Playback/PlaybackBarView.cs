@@ -215,7 +215,7 @@ public sealed partial class PlaybackBarView : Node
         for (int i = 0; i < _speedButtons.Count; i++)
         {
             bool selected = speeds[i] == _match.PlaybackSpeed;
-            _speedButtons[i].ThemeTypeVariation = selected ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
+            _speedButtons[i].ThemeTypeVariation = selected ? UiStyles.ChoiceSelectedButton : UiStyles.SegmentButton;
             _speedButtons[i].Label.ThemeTypeVariation = (selected ? UiTextStyle.ButtonSmall : UiTextStyle.ButtonSmallMuted).Variation;
         }
     }

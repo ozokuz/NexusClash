@@ -38,11 +38,28 @@ public static class UiTheme
     /// <summary>The colour of a Side on a selected row of a table, or what the look has instead where that can't be read.</summary>
     public static Color OnRowOf(Color side) => side.Blend(Palette("on_row_instead"));
 
+    /// <summary>The colour of a Side as text: itself, or as much lighter as the look needs to keep it readable.</summary>
+    public static Color SideInk(Color side)
+    {
+        Color light = side.SrgbToLinear();
+        float least = UiLook.Shown.SideInkLight;
+        if (light.Luminance >= least)
+        {
+            return side;
+        }
+
+        // Brighter in its own hue as far as that goes, and only then towards white.
+        light *= Math.Min(least / light.Luminance, 1f / Math.Max(light.R, Math.Max(light.G, light.B)));
+        light = light.Lerp(Colors.White, Math.Max(0f, (least - light.Luminance) / (1f - light.Luminance)));
+        return new Color(light.LinearToSrgb(), side.A);
+    }
+
     /// <summary>Gives the whole UI the colours, icons and surfaces of <paramref name="look"/>.</summary>
     public static void Show(UiLook look)
     {
         ArgumentNullException.ThrowIfNull(look);
         UiLook.Shown = look;
+        UiGlass.Clear();
         Theme theme = Resource;
         // Every item would tell every Control; once at the end is enough.
         theme.SetBlockSignals(true);

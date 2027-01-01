@@ -119,7 +119,7 @@ public sealed partial class BuildBarView : Node
 
         for (int i = 0; i < _tabs.Count; i++)
         {
-            _tabs[i].ThemeTypeVariation = i == _page ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
+            _tabs[i].ThemeTypeVariation = i == _page ? UiStyles.BuildTabSelectedButton : UiStyles.SegmentButton;
         }
 
         _shownCardWidth = 0f;

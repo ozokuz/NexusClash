@@ -79,6 +79,7 @@ public sealed partial class ScreenshotStagingBridge : Node
     }
 
     /// <summary>Pins the settings shots are captured with, in a file of their own: defaults, windowed.</summary>
+    public void ShowLook(string look) => NexusClash.App.GameSettings.From(null)!.Look.Value = look;
     public void PrepareCapture(string settingsPath, string quality, string look) => ParityShotStaging.PrepareCapture(settingsPath, quality, look);
 
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
