@@ -150,7 +150,7 @@ public enum BuildingConditionFlags : uint
     /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
     ClosedForTier = 2048,
 
-    /// <summary>It makes air to breathe and has nothing left to make it of.</summary>
+    /// <summary>It makes air to breathe or keeps a fire, and has nothing left for that.</summary>
     NoAir = 1 << 19,
 
     /// <summary>Somebody learns something in there: its lamps are lit.</summary>
@@ -161,6 +161,15 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>It is a lamp that a people wanted, and it burns.</summary>
     Shines = 1 << 27,
+
+    /// <summary>A Storm has its fire warm less ground, as it doesn't burn double.</summary>
+    FireLow = 1 << 28,
+
+    /// <summary>It stands in the cold and works slower.</summary>
+    Cold = 1 << 29,
+
+    /// <summary>It is frozen shut until it has thawed.</summary>
+    Frozen = 1 << 30,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

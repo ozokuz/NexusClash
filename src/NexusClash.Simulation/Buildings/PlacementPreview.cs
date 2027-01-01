@@ -352,6 +352,13 @@ public static class PlacementPreview
             return PlacementRejection.NeedsOpenGround;
         }
 
+        EnvironmentRecord world = definitions.WorldOf(settings);
+        if (KeptGround.NeededBy(record.Id, world) is DefinitionId ground && !KeptGround.IsOn(ground, position, view.Deposits.Where(deposit => !deposit.IsDepleted)
+            .Select(deposit => (definitions.DepositCoversOf(deposit.Good, world.FindFill(deposit.Fill)), deposit.Position, deposit.Footprint))))
+        {
+            return PlacementRejection.NeedsItsGround;
+        }
+
         PlacementRejection land = LandPreview.Check(view, definitions, settings, side, record, new NavFootprint(position, footprint), purpose);
         if (land != PlacementRejection.None)
         {

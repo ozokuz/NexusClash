@@ -24,11 +24,14 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>In which Storms of a round it comes, from 1; empty for in all of them.</summary>
     [Export] public int[] Turns { get; set; } = [];
 
-    /// <summary>What a minute takes off, on top of that, the living in a world where they carry air.</summary>
+    /// <summary>What a minute takes off, on top of that, the living in a world where they carry air or mind the cold.</summary>
     [Export] public int LivingHarmPerMinute { get; set; }
 
     /// <summary>How far everybody still sees in it, in percent.</summary>
     [Export(PropertyHint.Range, "1,100,1")] public int SightPercent { get; set; } = 100;
+
+    /// <summary>How much of its ground a fire still warms in it unless it burns double, in percent.</summary>
+    [Export(PropertyHint.Range, "1,100,1")] public int HearthPercent { get; set; } = 100;
 
     [ExportGroup("Look")]
     /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
@@ -99,6 +102,7 @@ public sealed partial class HazardDefinition : Resource
         Turns = [.. Turns],
         LivingHarmPerMinute = LivingHarmPerMinute,
         SightPercent = SightPercent,
+        HearthPercent = HearthPercent,
         Surge = SurgeEverySeconds > 0 ? new SurgeRecord(SurgeEverySeconds, SurgeHarm) : null,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,

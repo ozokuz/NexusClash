@@ -1043,4 +1043,10 @@ public enum OrderRejection : ushort
 
     /// <summary>Only an answer in a Glade teaches how to build it.</summary>
     NeedsGladeLesson = 793,
+
+    /// <summary>The building has no fire, or nobody needs one in this world.</summary>
+    NoFireThere = 850,
+
+    /// <summary>In this world it stands only on ground that something keeps free for it, such as the warm ground round a hot spring.</summary>
+    NeedsItsGround = 851,
 }

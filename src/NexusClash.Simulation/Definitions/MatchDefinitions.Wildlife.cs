@@ -37,7 +37,7 @@ public sealed partial class MatchDefinitions
         foreach (SpecialPlaceRecord place in places)
         {
             bool makesSense = place is { Pieces: > 0, PerTwoSides: >= 0, ClearOfHq: >= 0f, FindSeconds: >= 0f, Guard: null or { ChancePercent: >= 0 and <= 100, Radius: > 0f, Reach: > 0f } }
-                && fills.Skip(1).Any(fill => fill.Id == place.Fill);
+                && fills.Skip(1).Any(fill => fill.Id == place.Fill) && place.RoundPieces >= 0 && (place.RoundPieces == 0 || fills.Skip(1).Any(fill => fill.Id == place.RoundFill));
             if (!named.Add(place.Id) || !makesSense)
             {
                 throw new ArgumentException($"Environment \"{environment}\" has special place \"{place.Id}\" twice, with numbers that make no sense, or of no fill that is left for it.");

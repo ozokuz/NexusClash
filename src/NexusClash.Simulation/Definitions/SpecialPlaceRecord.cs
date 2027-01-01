@@ -16,6 +16,12 @@ public sealed record SpecialPlaceRecord
     /// <summary>How many pieces stand there.</summary>
     public int Pieces { get; init; }
 
+    /// <summary>What stands round those: pieces of another of its fills, such as Herbs round a hot spring; null for nothing.</summary>
+    public DefinitionId? RoundFill { get; init; }
+
+    /// <summary>How many of them.</summary>
+    public int RoundPieces { get; init; }
+
     /// <summary>How many of it a Map has for each two Sides, as far as there is room. Every Side has about as far to the nearest of them.</summary>
     public int PerTwoSides { get; init; }
 

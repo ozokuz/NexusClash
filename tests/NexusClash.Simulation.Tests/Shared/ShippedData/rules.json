@@ -1912,6 +1912,18 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "StationGood": "meat"
+    },
+    {
+      "Id": "hearth",
+      "Buildable": true,
+      "Cost": { "stone": 15, "ore": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 260,
+      "SightRange": 7,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Hearth": { "Good": "coal", "Seconds": 20, "Batch": 5 },
+      "Covers": [{ "Kind": "warmth", "Shape": "Around", "Share": 100, "Reach": 8, "NeedsWork": true, "IsForTeam": true }]
     }
   ],
   "Recipes": [
@@ -6796,6 +6808,7 @@
         "watchtower",
         "road_gate",
         "air_post",
+        "hearth",
         "market_post",
         "camp",
         "trapper_house",
@@ -11103,9 +11116,48 @@
               "Height": 5,
               "BlocksSight": true,
               "SightDepth": 4
+            },
+            {
+              "Id": "spring_pool",
+              "Good": "water",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 0 },
+              "Medium": { "SharePercent": 0, "Amount": 0 },
+              "Dense": { "SharePercent": 0, "Amount": 0 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 1,
+              "Covers": [
+                { "Kind": "warmth", "Shape": "Around", "Share": 100, "Reach": 8 },
+                { "Kind": "hot_ground", "Shape": "Around", "Share": 100, "Reach": 8 }
+              ],
+              "IsFixed": true
+            },
+            {
+              "Id": "spring_herbs",
+              "Good": "herbs",
+              "FootprintCells": 1,
+              "Light": { "SharePercent": 0, "Amount": 60 },
+              "Medium": { "SharePercent": 0, "Amount": 60 },
+              "Dense": { "SharePercent": 0, "Amount": 60 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 20,
+              "IsGathered": true
             }
           ],
-          "ClusterSpacing": 9
+          "ClusterSpacing": 9,
+          "Grounds": [{ "Building": "farm", "Kind": "hot_ground" }],
+          "Covers": [{ "Id": "hot_ground" }],
+          "Places": [
+            {
+              "Id": "hot_spring",
+              "Fill": "spring_pool",
+              "Pieces": 1,
+              "RoundFill": "spring_herbs",
+              "RoundPieces": 4,
+              "PerTwoSides": 3,
+              "ClearOfHq": 24
+            }
+          ]
         },
         {
           "Mode": "long_combined",
@@ -11189,9 +11241,59 @@
               "Height": 5,
               "BlocksSight": true,
               "SightDepth": 4
+            },
+            {
+              "Id": "spring_pool",
+              "Good": "water",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 0 },
+              "Medium": { "SharePercent": 0, "Amount": 0 },
+              "Dense": { "SharePercent": 0, "Amount": 0 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 1,
+              "Covers": [
+                { "Kind": "warmth", "Shape": "Around", "Share": 100, "Reach": 8 },
+                { "Kind": "hot_ground", "Shape": "Around", "Share": 100, "Reach": 8 }
+              ],
+              "IsFixed": true
+            },
+            {
+              "Id": "spring_herbs",
+              "Good": "herbs",
+              "FootprintCells": 1,
+              "Light": { "SharePercent": 0, "Amount": 60 },
+              "Medium": { "SharePercent": 0, "Amount": 60 },
+              "Dense": { "SharePercent": 0, "Amount": 60 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 20,
+              "IsGathered": true
             }
           ],
           "ClusterSpacing": 9,
+          "Warmth": {
+            "Kind": "warmth",
+            "ColdPercent": 50,
+            "FreezeSeconds": 60,
+            "ThawSeconds": 20,
+            "TouchMetres": 1,
+            "OpeningHearth": "hearth",
+            "HearthFromMetres": 2,
+            "HearthToMetres": 9,
+            "OpeningFuel": 15
+          },
+          "Grounds": [{ "Building": "farm", "Kind": "hot_ground" }],
+          "Covers": [{ "Id": "warmth" }, { "Id": "hot_ground" }],
+          "Places": [
+            {
+              "Id": "hot_spring",
+              "Fill": "spring_pool",
+              "Pieces": 1,
+              "RoundFill": "spring_herbs",
+              "RoundPieces": 4,
+              "PerTwoSides": 3,
+              "ClearOfHq": 24
+            }
+          ],
           "Recipes": [
             {
               "Id": "brickworks_slag_coal",

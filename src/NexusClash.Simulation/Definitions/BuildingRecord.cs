@@ -121,6 +121,9 @@ public sealed record BuildingRecord
     /// <summary>What it makes air of in a world without any (<see cref="AirRecord"/>); null for one that makes none.</summary>
     public AirSupplyRecord? AirSupply { get; init; }
 
+    /// <summary>The fire it keeps in a world with cold (<see cref="WarmthRecord"/>); null for one that has none.</summary>
+    public HearthRecord? Hearth { get; init; }
+
     /// <summary>True for a Market Post, where a Side trades Goods with others where the Match mode has offers (<see cref="OffersRecord"/>).</summary>
     public bool IsMarketPost { get; init; }
 

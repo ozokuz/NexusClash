@@ -21,6 +21,7 @@ public sealed partial class Match
         NeedKind.DryPlace => _weather != null && IsEverWet(Environment.Storm!) ? CountDryPlaces(side) : null,
         NeedKind.Care => CountCare(side, need),
         NeedKind.Air => Environment.Air != null ? CountAir(side) : null,
+        NeedKind.Warmth => Environment.Warmth != null ? CountWarm(side) : null,
         _ => null,
     };
 

@@ -72,7 +72,7 @@ public sealed record HazardRecord
     /// <summary>In which Storms of a round it comes, from 1 (<see cref="StormRecord.Round"/>); empty for in all of them.</summary>
     public ValueList<int> Turns { get; init; } = [];
 
-    /// <summary>What a minute takes off, on top of that, somebody who carries air (<see cref="NeedKind.Air"/>): the living, but no machine.</summary>
+    /// <summary>What a minute takes off, on top of that, somebody who carries air (<see cref="NeedKind.Air"/>) or minds the cold (<see cref="NeedKind.Warmth"/>): the living, but no machine.</summary>
     public int LivingHarmPerMinute { get; init; }
 
     /// <summary>What a minute takes off, on top of that, somebody who wants a dry place (<see cref="NeedKind.DryPlace"/>), in percent of its full HP.</summary>
@@ -87,6 +87,9 @@ public sealed record HazardRecord
 
     /// <summary>How far everybody still sees in it, in percent; a lit lamp shines through.</summary>
     public int SightPercent { get; init; } = 100;
+
+    /// <summary>How much of its ground a fire (<see cref="BuildingRecord.Hearth"/>) still warms in it unless it burns double, in percent.</summary>
+    public int HearthPercent { get; init; } = 100;
 
     /// <summary>What it does to power networks; null for nothing.</summary>
     public SurgeRecord? Surge { get; init; }

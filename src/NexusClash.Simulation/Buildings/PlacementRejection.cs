@@ -97,4 +97,7 @@ public enum PlacementRejection
 
     /// <summary>Pieces of a fill have to go for it, and as far as the Side knows nobody can get to any of them. The number is that of <see cref="Orders.OrderRejection.NoWayThere"/>.</summary>
     NoWayThere = 847,
+
+    /// <summary>In this world it stands only on ground that something keeps free for it. The number is that of <see cref="Orders.OrderRejection.NeedsItsGround"/>.</summary>
+    NeedsItsGround = 851,
 }

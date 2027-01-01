@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hearth/hearth.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/warmth_of_a_hearth.tres" id="warmth"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/HearthDefinition.cs" id="hearth"]
+
+[sub_resource type="Resource" id="fire"]
+script = ExtResource("hearth")
+Good = "coal"
+Seconds = 20
+Batch = 5
+
+[resource]
+script = ExtResource("1")
+Id = "hearth"
+DisplayName = "Hearth"
+Description = "A great fire that warms the ground around it. It burns one Coal every {Hearth.Seconds} seconds, day and night, and twice that in a Storm unless you let it burn low."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 15, "ore": 5})
+ConstructionSeconds = 12.0
+MaxHp = 260
+SightRange = 7.0
+FootprintCells = Vector2i(3, 3)
+BuildGroup = 6
+Hearth = SubResource("fire")
+Scene = ExtResource("3")
+Covers = [ExtResource("warmth")]

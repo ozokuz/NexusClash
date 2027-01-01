@@ -22,6 +22,12 @@ public sealed record EnvironmentModeRecord
     /// <summary>What its air is like in that mode; null where everybody breathes everywhere.</summary>
     public AirRecord? Air { get; init; }
 
+    /// <summary>What its cold is like in that mode; null where nothing freezes.</summary>
+    public WarmthRecord? Warmth { get; init; }
+
+    /// <summary>Which buildings stand only on ground with a kind of cover there.</summary>
+    public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
+
     /// <summary>The kinds of cover that count in that mode, besides <see cref="EnvironmentRecord.Covers"/>.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
 
@@ -51,3 +57,6 @@ public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)
     private static GoodAmount In(GoodAmount amount, ValueList<CostSwap> swaps) =>
         swaps.Where(swap => swap.Good == amount.Good).Select(swap => amount with { Good = swap.By }).FirstOrDefault(amount);
 }
+
+/// <summary>Where <paramref name="Building"/> may stand in a world: only on ground with cover of kind <paramref name="Kind"/>, such as a farm on the soft ground round a hot spring.</summary>
+public sealed record BuildingGroundRecord(DefinitionId Building, DefinitionId Kind);

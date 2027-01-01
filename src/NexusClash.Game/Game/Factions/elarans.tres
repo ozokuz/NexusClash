@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/elarans.png" id="guide_picture"]
 [ext_resource type="Resource" path="res://Game/Factions/need_air.tres" id="need_air"]
+[ext_resource type="Resource" path="res://Game/Factions/need_warmth.tres" id="need_warmth"]
 
 [sub_resource type="Resource" id="scarce_wood"]
 script = ExtResource("4")
@@ -65,5 +66,5 @@ UnitCap = 32
 UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 2
-Needs = [ExtResource("need_air")]
+Needs = [ExtResource("need_air"), ExtResource("need_warmth")]
 BotPlan = SubResource("bot_plan")

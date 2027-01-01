@@ -41,6 +41,7 @@ public sealed partial class MatchDefinitions
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen, EnvironmentRecord? world)
     {
         bool someoneBreathes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Air) != null);
+        bool someoneFreezes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Warmth) != null);
         Reach reach = new(this, mapGoods, RunnableRecipes(chosen with { Glades = GladesIn(chosen.Glades, world, played) }, played, mapGoods));
         foreach (DefinitionId good in reach.MapGoods)
         {
@@ -77,7 +78,7 @@ public sealed partial class MatchDefinitions
             || (GetBuilding(id).IsForLearning && chosen.Research == null)
             || ((GetBuilding(id).KnowHow?.Engine != null || GetBuilding(id).KnowHow?.Roof != null) && (chosen.Weather == null || chosen.Power == null))
             || (GetBuilding(id).KnowHow?.Crop != null && (chosen.Weather == null || chosen.Stores == null))
-            || IsUselessIn(world, GetBuilding(id), someoneBreathes)
+            || IsUselessIn(world, GetBuilding(id), someoneBreathes, someoneFreezes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
@@ -231,7 +232,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew).Select(reach.TrimPowders).Select(reach.TrimTests)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers).Select(WithTechnologies)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null, isCold: world?.Warmth != null)).Select(WithTiers).Select(WithTechnologies)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }

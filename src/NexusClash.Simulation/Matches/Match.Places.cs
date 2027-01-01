@@ -51,7 +51,7 @@ public sealed partial class Match
         {
             SpecialPlaceRecord place = Environment.Places[kind];
             foreach (Vector3 center in FindFairHomes(
-                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => SpotsOf(place, spot).Count == place.Pieces, MostUnevenPlaces))
+                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => SpotsOf(place, spot).Count == place.Pieces + place.RoundPieces, MostUnevenPlaces))
             {
                 LayPlace(kind, center);
             }
@@ -61,10 +61,10 @@ public sealed partial class Match
     private SpecialPlaceState LayPlace(int kind, Vector3 center)
     {
         SpecialPlaceRecord record = Environment.Places[kind];
-        FillRecord fill = Environment.FindFill(record.Fill)!;
         SpecialPlaceState place = new(kind, center with { Y = GroundHeightAt(center) });
         foreach (Vector3 spot in SpotsOf(record, center))
         {
+            FillRecord fill = Environment.FindFill(place.Parts.Count < record.Pieces ? record.Fill : record.RoundFill)!;
             place.Parts.Add(CreateFill(fill, spot with { Y = GroundHeightAt(spot) }, fill.UsualDensity).Id);
         }
 
@@ -105,7 +105,7 @@ public sealed partial class Match
         foreach (Vector3 offset in offsets)
         {
             Vector3 spot = middle + offset;
-            if (spots.Count == place.Pieces)
+            if (spots.Count == place.Pieces + place.RoundPieces)
             {
                 break;
             }

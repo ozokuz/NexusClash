@@ -105,7 +105,7 @@ public sealed partial class Match
         int strength = StormStrengthAt(unit.Position);
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
-            int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (unit.Air != null ? hazard.LivingHarmPerMinute : 0);
+            int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (unit.Air != null || FeelsCold(unit.Side) ? hazard.LivingHarmPerMinute : 0);
             harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * strength : 0;
         }
 
@@ -118,7 +118,7 @@ public sealed partial class Match
         FactionRecord faction = FactionOf(side);
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
-            if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && faction.NeedFor(NeedKind.Air) != null))
+            if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && (faction.NeedFor(NeedKind.Air) ?? faction.NeedFor(NeedKind.Warmth)) != null))
             {
                 return true;
             }

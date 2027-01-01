@@ -359,6 +359,7 @@
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true },
+        { "Kind": "warmth", "Shape": "Around", "Share": 100, "Reach": 5, "IsForTeam": true },
         { "Kind": "shade", "Share": 100, "Reach": 5 }
       ],
       "Charging": { "Pads": 2, "Seconds": 40 }

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
 [ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_hall.tres" id="shade"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_hall.tres" id="air"]
+[ext_resource type="Resource" path="res://Game/World/Environments/warmth_of_a_hall.tres" id="warmth"]
 
 [resource]
 script = ExtResource("1")
@@ -25,4 +26,4 @@ ArrivingUnit = "human_worker"
 ArrivalSeconds = 50.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("warmth"), ExtResource("shade")]

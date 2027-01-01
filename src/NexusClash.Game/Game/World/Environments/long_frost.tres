@@ -14,6 +14,31 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/bare_snow.tres" id="bare_snow"]
 [ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow.tres" id="snow"]
 [ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/snow_pines.tres" id="snow_pines"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/spring_pool.tres" id="spring_pool"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/spring_herbs.tres" id="spring_herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/hot_spring.tres" id="hot_spring"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
+[ext_resource type="Script" path="res://Game/World/Environments/WarmthDefinition.cs" id="warmth"]
+
+[sub_resource type="Resource" id="warmth_kind"]
+script = ExtResource("cover")
+Id = "warmth"
+
+[sub_resource type="Resource" id="hot_ground_kind"]
+script = ExtResource("cover")
+Id = "hot_ground"
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("warmth")
+Kind = "warmth"
+ColdPercent = 50
+FreezeSeconds = 60
+ThawSeconds = 20
+TouchMetres = 1.0
+OpeningHearth = "hearth"
+HearthFromMetres = 2
+HearthToMetres = 9
+OpeningFuel = 15
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("raw")
@@ -136,8 +161,13 @@ script = ExtResource("mode")
 Mode = "short_economy"
 Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood, and Meat instead of Berries."
 RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
-Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines")])
+Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines"), ExtResource("spring_pool"), ExtResource("spring_herbs")])
 ClusterSpacing = 9.0
+Places = Array[Resource]([ExtResource("hot_spring")])
+Grounds = Dictionary[String, String]({
+"farm": "hot_ground"
+})
+Covers = [SubResource("hot_ground_kind")]
 
 [sub_resource type="Resource" id="slag_bricks"]
 script = ExtResource("recipe")
@@ -158,8 +188,14 @@ script = ExtResource("mode")
 Mode = "long_combined"
 Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood and no Clay: Ice and Coal give Water, and Slag gives Bricks."
 RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
-Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines")])
+Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines"), ExtResource("spring_pool"), ExtResource("spring_herbs")])
 ClusterSpacing = 9.0
+Places = Array[Resource]([ExtResource("hot_spring")])
+Grounds = Dictionary[String, String]({
+"farm": "hot_ground"
+})
+Warmth = SubResource("warmth")
+Covers = [SubResource("warmth_kind"), SubResource("hot_ground_kind")]
 Recipes = Array[Resource]([SubResource("slag_bricks")])
 
 [sub_resource type="Resource" id="strange_empty"]

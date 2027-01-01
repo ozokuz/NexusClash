@@ -412,6 +412,9 @@ public sealed partial record MatchOrder(
     /// <summary><paramref name="side"/> switches all its power on or off.</summary>
     public static MatchOrder SwitchPower(SideId side, bool on) => new(MatchOrderKind.SwitchPower, side, Array.Empty<EntityId>(), Value: on ? 1 : 0);
 
+    /// <summary>The fire of <paramref name="hearth"/> burns double in a Storm, or stays low then.</summary>
+    public static MatchOrder SetHearth(SideId side, EntityId hearth, bool burnsDouble) => new(MatchOrderKind.SetHearth, side, Array.Empty<EntityId>(), hearth, Value: burnsDouble ? 1 : 0);
+
     /// <summary><paramref name="side"/> makes an offer to another.</summary>
     public static MatchOrder MakeOffer(SideId side, OfferTerms offer) => new(MatchOrderKind.MakeOffer, side, Array.Empty<EntityId>()) { Offer = offer };
 

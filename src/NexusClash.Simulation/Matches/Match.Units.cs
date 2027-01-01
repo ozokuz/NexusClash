@@ -204,6 +204,7 @@ public sealed partial class Match
             TickMeals();
             TickCare();
             TickAirSupplies();
+            TickWarmth();
             TickMood();
             _profiler?.EndSection(SimulationProfileSection.WeatherAndNeeds);
             _profiler?.BeginSection(SimulationProfileSection.Research);

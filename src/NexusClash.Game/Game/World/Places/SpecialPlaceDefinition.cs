@@ -23,6 +23,10 @@ public sealed partial class SpecialPlaceDefinition : Resource
     [Export] public string Fill { get; set; } = string.Empty;
     [Export] public int Pieces { get; set; } = 1;
 
+    /// <summary>The id of another of those fills that stands round them, and how many pieces of it; empty for nothing.</summary>
+    [Export] public string RoundFill { get; set; } = string.Empty;
+    [Export] public int RoundPieces { get; set; }
+
     /// <summary>How many of it a Map has for each two Sides.</summary>
     [Export] public int PerTwoSides { get; set; } = 1;
 
@@ -46,6 +50,8 @@ public sealed partial class SpecialPlaceDefinition : Resource
         Id = new DefinitionId(Id),
         Fill = new DefinitionId(Fill),
         Pieces = Pieces,
+        RoundFill = AuthoredGoods.ToOptionalId(RoundFill),
+        RoundPieces = RoundPieces,
         PerTwoSides = PerTwoSides,
         ClearOfHq = ClearOfHq,
         Guard = GuardUnit.Length > 0 ? new PlaceGuardRecord(new DefinitionId(GuardUnit), GuardChancePercent, GuardRadius, GuardReach) : null,

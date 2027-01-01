@@ -103,6 +103,7 @@ public sealed partial class Match
             SpawnOpeningUnits();
             SpawnStartingCarts();
             BuildOpeningPosts();
+            BuildOpeningHearths();
             SendOutFolk();
             LayPlaces();
             SettleWildlife();
@@ -357,6 +358,7 @@ public sealed partial class Match
             WalkHurt(walker);
             WalkPosts(walker);
             WalkAir(walker);
+            WalkWarmth(walker);
             WalkSurges(walker);
             WalkSupply(walker);
             WalkWeather(walker);
@@ -405,6 +407,7 @@ public sealed partial class Match
         WalkHurt(walker);
         WalkPosts(walker);
         WalkAir(walker);
+        WalkWarmth(walker);
         WalkSurges(walker);
         WalkSupply(walker);
         WalkWeather(walker);

@@ -32,6 +32,12 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>What its air is like in that mode; null where everybody breathes everywhere.</summary>
     [Export] public AirDefinition? Air { get; set; }
 
+    /// <summary>What its cold is like in that mode; null where nothing freezes.</summary>
+    [Export] public WarmthDefinition? Warmth { get; set; }
+
+    /// <summary>By the id of a building, the id of the kind of cover the ground must have for it to stand there.</summary>
+    [Export] public Godot.Collections.Dictionary<string, string> Grounds { get; set; } = [];
+
     /// <summary>The kinds of cover that count in that mode besides those of the Environment.</summary>
     [Export] public CoverKindDefinition[] Covers { get; set; } = [];
 
@@ -54,6 +60,8 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Fills = FillShares is { } shares ? [.. FillDefinition.ToRecords(Fills).Select(shares.ApplyTo)] : FillDefinition.ToRecords(Fills),
         ClusterSpacing = ClusterSpacing,
         Air = Air?.ToRecord(),
+        Warmth = Warmth?.ToRecord(),
+        Grounds = [.. Grounds.Select(ground => new BuildingGroundRecord(new DefinitionId(ground.Key), new DefinitionId(ground.Value)))],
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],

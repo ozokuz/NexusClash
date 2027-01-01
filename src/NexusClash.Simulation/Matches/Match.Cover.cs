@@ -60,7 +60,7 @@ public sealed partial class Match
             BuildingRecord record = Definitions.GetBuilding(building.Definition);
             if (record.Covers.Count > 0 && building.IsAlive && !building.IsUnderConstruction)
             {
-                _cover.Put(building.Id, record.Covers, building.Position, building.Footprint, TeamOf(building.Side), GivesCoverByWork(building));
+                _cover.Put(building.Id, CoversOf(building, record), building.Position, building.Footprint, TeamOf(building.Side), GivesCoverByWork(building));
             }
         }
 
@@ -95,7 +95,7 @@ public sealed partial class Match
     private bool GivesCoverByWork(BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return IsManned(building) && (record.AirSupply == null || HasAirToGive(building)) && (record.KnowHow?.Roof is not RoofRecord roof || (IsWhole(building, roof) && HasFullPower(building)));
+        return IsManned(building) && (record.AirSupply == null || HasAirToGive(building)) && (record.Hearth == null || building.Warmth.FireTicks > 0) && (record.KnowHow?.Roof is not RoofRecord roof || (IsWhole(building, roof) && HasFullPower(building)));
     }
 
     /// <summary>False once the glass of a roof is broken.</summary>

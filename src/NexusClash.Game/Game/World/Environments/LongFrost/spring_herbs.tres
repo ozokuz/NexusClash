@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/herbs_deposit.glb" id="herbs"]
+
+[sub_resource type="Resource" id="each"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 60
+
+[sub_resource type="Resource" id="herbs_model"]
+script = ExtResource("model")
+Model = ExtResource("herbs")
+
+[resource]
+script = ExtResource("1")
+Id = "spring_herbs"
+DisplayName = "Herbs at a hot spring"
+PieceName = "patch of Herbs"
+Models = Array[Resource]([SubResource("herbs_model")])
+FootprintCells = 1
+Good = "herbs"
+Light = SubResource("each")
+Medium = SubResource("each")
+Dense = SubResource("each")
+SecondsToRemove = 20.0
+IsGathered = true

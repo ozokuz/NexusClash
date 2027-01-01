@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/hot_spring.tscn" id="pool"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/warmth_of_a_spring.tres" id="warmth"]
+[ext_resource type="Resource" path="res://Game/World/Environments/LongFrost/ground_of_a_spring.tres" id="ground"]
+
+[sub_resource type="Resource" id="each"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 0
+
+[sub_resource type="Resource" id="pool_model"]
+script = ExtResource("model")
+Model = ExtResource("pool")
+
+[resource]
+script = ExtResource("1")
+Id = "spring_pool"
+DisplayName = "Hot Spring"
+PieceName = "hot spring"
+Models = Array[Resource]([SubResource("pool_model")])
+FootprintCells = 3
+Good = "water"
+Light = SubResource("each")
+Medium = SubResource("each")
+Dense = SubResource("each")
+SecondsToRemove = 1.0
+IsFixed = true
+Covers = Array[Resource]([ExtResource("warmth"), ExtResource("ground")])
