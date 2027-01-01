@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -14,6 +15,11 @@ namespace NexusClash.Simulation.Bot;
 /// </summary>
 internal sealed partial class BotCombatDirector
 {
+    /// <summary>How long a flat robot is left alone once somebody was sent to it: whoever can't get there would be sent again every tick.</summary>
+    private const int WakeRestSeconds = 20;
+
+    private readonly Dictionary<EntityId, long> _nextWake = [];
+
     /// <summary>How many times the straight way home a battery has to last: no way is straight, and fights and bad ground cost time.</summary>
     private const float WaysHomeLeft = 2.5f;
 
@@ -74,7 +80,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (UnitState flat in w.Match.Units)
         {
-            if (flat.Side != w.Side || !flat.IsAlive || !flat.IsFlat || flat.Battery is not BatteryState { Carrier.IsNone: true } || w.Units.Any(unit => w.Match.RobotErrandOf(unit.Id)?.Robot == flat.Id))
+            if (flat.Side != w.Side || !flat.IsAlive || !flat.IsFlat || w.Match.Tick < _nextWake.GetValueOrDefault(flat.Id) || flat.Battery is not BatteryState { Carrier.IsNone: true } || w.Units.Any(unit => w.Match.RobotErrandOf(unit.Id)?.Robot == flat.Id))
             {
                 continue;
             }
@@ -93,6 +99,7 @@ internal sealed partial class BotCombatDirector
 
             if (nearest != null)
             {
+                _nextWake[flat.Id] = w.Match.Tick + (WakeRestSeconds * TickRate.TicksPerSecond);
                 w.ForUnit(MatchOrderKind.GiveCharge, nearest.Id, flat.Id);
             }
         }
