@@ -39,6 +39,9 @@ internal sealed partial class BotWorld
     /// <summary>Those that something else than the usual work of a base has the say over: a crew at a Glade, a post at a Map event, a crowd at a show.</summary>
     public IReadOnlySet<EntityId> Abroad { get; init; } = _emptyAbroad;
 
+    /// <summary>Those who do what they are told though the bell rings.</summary>
+    public IReadOnlyCollection<EntityId> StayOut { get; set; } = [];
+
     /// <summary>The groups of animals it has seen that keep others from a Deposit.</summary>
     public IReadOnlyCollection<AnimalGroup> Guards { get; init; } = [];
 
@@ -167,7 +170,7 @@ internal sealed partial class BotWorld
         if (order.Units.Count > 0 && Match.IsBellOn(Side))
         {
             // An Order would call people out of their Shelter, into the Storm.
-            EntityId[] free = [.. order.Units.Where(id => !Match.IsSheltering(id))];
+            EntityId[] free = [.. order.Units.Where(id => StayOut.Contains(id) || !Match.IsSheltering(id))];
             if (free.Length == 0)
             {
                 return OrderOutcome.Refuse(default, order.Kind, OrderRejection.BellIsOn, order.Units.Count);

@@ -171,7 +171,7 @@ internal sealed partial class BotCombatDirector
             TryLaunchAttackGroup(w, hqRallyPoint, matchElapsedSeconds, deltaTime);
         }
 
-        if (_attackGroup.Count > 0 && !TurnsBack(w, hqRallyPoint))
+        if (_attackGroup.Count > 0 && !TurnsBack(w, hqRallyPoint) && !GoesHomeBeforeStorm(w, hqRallyPoint))
         {
             DriveAttackGroup(w);
         }

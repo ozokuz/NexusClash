@@ -86,15 +86,21 @@ internal sealed partial class BotCombatDirector
             return null;
         }
 
+        return FirepowerBeside(w, enemyHq, FinishSeconds) >= enemyHq.Hp ? enemyHq : null;
+    }
+
+    /// <summary>The damage those of the wave who are near <paramref name="enemyHq"/> do to it in <paramref name="seconds"/>.</summary>
+    private float FirepowerBeside(BotWorld w, BuildingState enemyHq, float seconds)
+    {
         float firepower = 0f;
         foreach (EntityId id in _attackGroup)
         {
             firepower += w.Unit(id) is { IsAlive: true, Weapon: WeaponState weapon } unit && BotWorld.HorizontalDistance(unit.Position, enemyHq.Position) <= w.Tuning.LocalThreatRadius
-                ? FirepowerOf(w, weapon, unit, FinishSeconds)
+                ? FirepowerOf(w, weapon, unit, seconds)
                 : 0f;
         }
 
-        return firepower >= enemyHq.Hp ? enemyHq : null;
+        return firepower;
     }
 
     /// <summary>The one the wave fights already, while it is in sight and near. Of two that are about as near it would else turn from one to the other and hit neither.</summary>

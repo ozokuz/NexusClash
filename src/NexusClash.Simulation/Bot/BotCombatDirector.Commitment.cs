@@ -76,32 +76,12 @@ internal sealed partial class BotCombatDirector
 
         _metStrength = met;
         _reckonsUntil = w.Match.Tick + (long)(w.Tuning.MetStrengthSeconds * TickRate.TicksPerSecond);
-        w.Move(_attackGroup, home, 1.5f);
-        _attackGroup.Clear();
-        IsAwaitingRegroup = true;
+        SendWaveHome(w, home);
         return true;
     }
 
     /// <summary>True when those who are ready are no stronger than what made the last wave turn back.</summary>
     private bool WouldTurnBack(BotWorld w) => w.Match.Stores != null && !IsLastPush && _metStrength > 0 && StrengthOf(w, _readyAttackersBuffer) <= _metStrength;
-
-    /// <summary>True when a Storm would catch a wave before it is there and back.</summary>
-    private bool WouldMeetStorm(BotWorld w)
-    {
-        if (w.Match.Stores == null || w.Match.SecondsToStorm is not float seconds || w.FindNearestEnemyHq() is not BuildingState enemyHq)
-        {
-            return false;
-        }
-
-        float slowest = 0f;
-        foreach (EntityId id in _readyAttackersBuffer)
-        {
-            UnitState unit = w.Unit(id)!;
-            slowest = SimMath.Max(slowest, BotWorld.HorizontalDistance(unit.Position, enemyHq.Position) / SimMath.Max(0.1f, w.Match.PaceOf(unit)));
-        }
-
-        return seconds < 2f * slowest;
-    }
 
     private static int StrengthOf(BotWorld w, List<EntityId> fighters)
     {

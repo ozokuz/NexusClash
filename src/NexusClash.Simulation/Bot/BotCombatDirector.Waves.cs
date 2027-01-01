@@ -85,6 +85,18 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
+            // One that dies of its strike would waste it on the first Worker on the way.
+            if (w.Match.Stores != null && StrikesOnce(w, attacker))
+            {
+                if ((!attacker.Mover.IsMoving || BotWorld.HorizontalDistance(attacker.Mover.Destination, destination) > tuning.WaveRetargetDistance)
+                    && !w.Move(id, destination, tuning.WaveStoppingDistance).Applied)
+                {
+                    _groupMoveBuffer.Add(id);
+                }
+
+                continue;
+            }
+
             bool nearDestination = BotWorld.HorizontalSqrDistance(attacker.Position, destination) <= retargetSqr;
             if (combat.Order == CombatOrder.Idle && nearDestination)
             {

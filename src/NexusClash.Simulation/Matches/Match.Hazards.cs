@@ -113,7 +113,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Storm of now harms the people of <paramref name="side"/> who are in the open. One that doesn't says nothing about whether they had a place.</summary>
-    private bool CanStormHarm(SideId side)
+    internal bool CanStormHarm(SideId side)
     {
         FactionRecord faction = FactionOf(side);
         foreach (HazardRecord hazard in StormNow.Hazards)

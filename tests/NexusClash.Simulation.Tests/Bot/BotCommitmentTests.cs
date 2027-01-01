@@ -1,11 +1,14 @@
+using System;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Bot;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Bot;
@@ -20,9 +23,25 @@ public sealed class BotCommitmentTests
     public void ItEndsTheMatchWithThemWhenNobodyDefendsTheEnemyHq()
     {
         (Match match, MatchRunner runner) = Begin(fighters: 3, defenders: 0);
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: 900f); // A Storm would only send them home in between.
 
         Assert.True(FieldBotStage.Until(runner, () => match.Outcome.IsOver, 600f), "The enemy HQ still stands.");
         Assert.True(match.GetBuilding(TestColonies.HqOf(match)).IsAlive);
+    }
+
+    /// <summary>Their one strike is for the HQ, however many Workers they meet before.</summary>
+    [Fact]
+    public void ThoseThatDieOfTheirStrikePassByAWorkerOnTheWay()
+    {
+        (Match match, MatchRunner runner) = Begin(fighters: 8, defenders: 0, ShippedCombhold.Id, unit => unit is { Weapon.KillsUser: true });
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: 900f);
+        BuildingState enemyHq = match.GetBuilding(match.StartingHqOf(SideId.Orange));
+        UnitState worker = match.GetUnit(match.SpawnUnit(SideId.Orange, match.Definitions.Units.First(unit => unit.Gathering != null).Id, enemyHq.Position + new Vector3(-16f, 0f, 0f)));
+
+        FieldBotStage.Until(runner, () => enemyHq.Hp < enemyHq.MaxHp || FightersOf(match).Length == 0, 400f);
+
+        Assert.True(enemyHq.Hp < enemyHq.MaxHp, "None struck the HQ.");
+        Assert.True(worker.IsAlive);
     }
 
     [Fact]
@@ -60,11 +79,11 @@ public sealed class BotCommitmentTests
 
     private static UnitState[] FightersOf(Match match) => [.. match.Units.Where(unit => unit is { Side: SideId.Cyan, IsAlive: true, Weapon: not null, Gathering: null, Hero: null })];
 
-    private static (Match Match, MatchRunner Runner) Begin(int fighters, int defenders)
+    private static (Match Match, MatchRunner Runner) Begin(int fighters, int defenders, DefinitionId? faction = null, Func<UnitRecord, bool>? fights = null)
     {
-        Match match = TestColonies.Begin();
+        Match match = TestColonies.Begin(faction);
         EntityId enemyHq = match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(22f, 0f, 0f));
-        DefinitionId fighter = match.Definitions.Units.First(unit => unit is { Weapon.Magazine: not null, Gathering: null, Hero: null }).Id;
+        DefinitionId fighter = match.Definitions.Units.First(fights ?? (unit => unit is { Weapon.Magazine: not null, Gathering: null, Hero: null })).Id;
         Spawn(SideId.Cyan, fighters, match.GetBuilding(TestColonies.HqOf(match)).Position + new Vector3(6f, 0f, 6f));
         Spawn(SideId.Orange, defenders, match.GetBuilding(enemyHq).Position + new Vector3(-7f, 0f, 0f));
         return (match, new MatchRunner(match, [new MatchBot(SideId.Cyan)], record: false));
