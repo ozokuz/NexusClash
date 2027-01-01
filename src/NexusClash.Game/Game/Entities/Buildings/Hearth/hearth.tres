@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hearth.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hearth/hearth.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/World/Environments/warmth_of_a_hearth.tres" id="warmth"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/HearthDefinition.cs" id="hearth"]
@@ -24,5 +25,6 @@ SightRange = 7.0
 FootprintCells = Vector2i(3, 3)
 BuildGroup = 6
 Hearth = SubResource("fire")
+PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
 Covers = [ExtResource("warmth")]
