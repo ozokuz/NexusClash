@@ -68,7 +68,11 @@ internal sealed partial class BotEconomyDirector
                 return;
             }
 
-            PlaceOpeningBuilding(w, building);
+            if (!WaitsForStation(w, w.Match.Definitions.GetBuilding(building)))
+            {
+                PlaceOpeningBuilding(w, building);
+            }
+
             return;
         }
 
@@ -138,6 +142,15 @@ internal sealed partial class BotEconomyDirector
         w.Match.Definitions.GetBuilding(building).StationGood is DefinitionId good
             ? w.HasActiveOrBuildingStationServingDeposits(good)
             : w.CountBuildings(building) > 0;
+
+    /// <summary>
+    /// True when <paramref name="next"/> could use up a Good whose own Station is still a Construction site. Where Goods lie in stores that one could then never be finished, and
+    /// nothing after it either. With as much left over as it takes, besides what other sites still get, there is no need to wait.
+    /// </summary>
+    private static bool WaitsForStation(BotWorld w, BuildingRecord next) =>
+        w.Match.Stores is LocalStores stores && next.Cost.Any(cost => next.StationGood != cost.Good && !BringsIn(w, cost.Good)
+            && w.Buildings.Any(building => building is { IsAlive: true, IsUnderConstruction: true } && w.StationGoodOf(building) == cost.Good)
+            && w.Stockpile[cost.Good] - w.Buildings.Sum(building => stores.SiteLacks(building.Id, cost.Good)) < 2 * cost.Amount);
 
     private void PlaceOpeningBuilding(BotWorld w, DefinitionId building)
     {

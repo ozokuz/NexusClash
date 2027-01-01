@@ -213,6 +213,7 @@ public sealed class MatchBot : IOrderSource
         _economy.TickClosedWays(w, _cutter);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
+        _economy.TickRoads(w);
         BotEconomyDirector.TickMood(w);
         BotEconomyDirector.TickCare(w);
         BotEconomyDirector.TickOffers(w);

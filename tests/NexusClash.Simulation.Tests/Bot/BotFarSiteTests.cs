@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -42,5 +43,21 @@ public sealed class BotFarSiteTests
 
             throw new InvalidOperationException($"There is no room for a {building}.");
         }
+    }
+
+    /// <summary>
+    /// Clankers carry Goods on roads only, and here the Ore lies where no hauler goes: without a road to each site, with the last Ore in the wrong building, or with nobody to fetch
+    /// what the far Station gathers, the first buildings stay sites for good.
+    /// </summary>
+    [Fact]
+    public void ABotThatCarriesOnRoadsOnlyFinishesItsFirstBuildings()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(6).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
+            .WithFactions(TestFactions.Clankers, ShippedElarans.Id).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+        DefinitionId[] opening = [.. match.FactionOf(SideId.Cyan).BotPlan.Opening.Where(id => match.Definitions.GetBuilding(id).StationGood == null)];
+
+        Assert.True(stage.RunUntil(() => opening.All(id => match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == id && building.IsOperational)), 480f),
+            $"Still not finished: {string.Join(", ", match.Buildings.Where(building => building.Side == SideId.Cyan && building.IsUnderConstruction).Select(building => building.Definition))}.");
     }
 }

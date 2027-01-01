@@ -67,13 +67,14 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        // What haulers can supply gets built first: the more stands near the HQ, the fewer hands are missed there. Only hunger doesn't wait for that.
+        // What haulers can supply gets built first: the more stands near the HQ, the fewer hands are missed there. Only hunger and a Station, which brings in what all others need,
+        // don't wait for that.
         bool isNearFirst = _constructionSitesBuffer.Exists(entry => stores.HaulersCanSupply(entry.Site.Id));
         bool isHungry = IsShortOfFood(w);
         foreach (BuildingState site in _constructionSitesBuffer.Select(entry => entry.Site))
         {
             bool isMeals = isHungry && IsForFood(w, site);
-            if ((isNearFirst && !isMeals) || !stores.SiteWaitsForHands(site.Id) || w.Units.Count(unit => stores.AskOf(unit.Id)?.To == site.Id) is var carriers && carriers >= w.Tuning.BillCarriers)
+            if ((isNearFirst && !isMeals && w.StationGoodOf(site) == null) || !stores.SiteWaitsForHands(site.Id) || w.Units.Count(unit => stores.AskOf(unit.Id)?.To == site.Id) is var carriers && carriers >= w.Tuning.BillCarriers)
             {
                 continue;
             }
@@ -92,6 +93,48 @@ internal sealed partial class BotEconomyDirector
                 _idleWorkersBuffer.Remove(carrier);
                 _gatheringWorkersBuffer.Remove(carrier);
                 _haulersBuffer.Remove(carrier);
+            }
+        }
+    }
+
+    /// <summary>True while <paramref name="unit"/> empties the Out-tray of a far building, which it goes on with until nothing is left there.</summary>
+    private static bool IsEmptyingTray(BotWorld w, UnitState unit) => w.Match.Stores?.AskOf(unit.Id) is { From.IsNone: false } ask && ask.To == w.Hq?.Id;
+
+    /// <summary>
+    /// Has what lies in the Out-trays of buildings outside every circle brought to the HQ: no hauler ever goes there, so a far Station would fill up once and then stand still. An idle
+    /// Worker goes, or one of those who gather for it; they have nothing to do once it is full.
+    /// </summary>
+    private void EmptyFarTrays(BotWorld w)
+    {
+        if (w.Match.Stores is not LocalStores stores || w.Hq is not BuildingState hq)
+        {
+            return;
+        }
+
+        foreach (BuildingState building in w.Buildings)
+        {
+            if (!building.IsOperational || stores.At(building.Id)?.OutTray == null || stores.CircleOf(building.Id) != null)
+            {
+                continue;
+            }
+
+            int carriers = w.Units.Count(unit => stores.AskOf(unit.Id) is CarryAsk ask && ask.From == building.Id);
+            foreach (DefinitionId good in stores.Goods)
+            {
+                int lies = stores.FetchableAt(building.Id, good);
+                if (carriers >= w.Tuning.BillCarriers || lies < 2 * (carriers + 1) * stores.Rules.HandLoad || stores.RoomAt(hq.Id, good) <= 0)
+                {
+                    continue;
+                }
+
+                UnitState? carrier = _idleWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false })
+                    ?? _gatheringWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false } job && job.Station == building.Id);
+                if (carrier != null && w.Submit(MatchOrder.Carry(w.Side, [carrier.Id], hq.Id, building.Id, good)).Applied)
+                {
+                    _idleWorkersBuffer.Remove(carrier);
+                    _gatheringWorkersBuffer.Remove(carrier);
+                    carriers++;
+                }
             }
         }
     }

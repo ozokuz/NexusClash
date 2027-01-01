@@ -141,6 +141,79 @@ public sealed class RoadGround
     /// <summary>True when nothing stands on <paramref name="cell"/> and Units can walk there.</summary>
     public bool IsFree(int cell) => !_covered[cell] && (_terrain == null || _terrain.IsWalkable(cell));
 
+    /// <summary>
+    /// The cells of a road for feet that joins one of <paramref name="from"/> to one of <paramref name="to"/>, each beside the one before, with as few new cells as can be:
+    /// what lies there already costs nothing. Empty when none leads there over ground the Side knows. It goes round Rail-bed rather than across.
+    /// </summary>
+    public List<int> WayBetween(IEnumerable<int> from, IEnumerable<int> to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        HashSet<int> ends = [.. to.Where(IsForFeet)];
+        int[] before = new int[_codes.Length];
+        int[] cost = new int[_codes.Length];
+        Array.Fill(cost, int.MaxValue);
+        PriorityQueue<int, (int Cost, int Order)> open = new();
+        int order = 0;
+        foreach (int cell in from.Where(IsForFeet))
+        {
+            Reach(cell, cell, _codes[cell] == 0 ? 1 : 0);
+        }
+
+        while (ends.Count > 0 && open.TryDequeue(out int cell, out (int Cost, int Order) at))
+        {
+            if (at.Cost > cost[cell])
+            {
+                continue;
+            }
+
+            if (ends.Contains(cell))
+            {
+                List<int> way = [cell];
+                while (before[way[^1]] != way[^1])
+                {
+                    way.Add(before[way[^1]]);
+                }
+
+                way.Reverse();
+                return way;
+            }
+
+            // Straight on first, so that a way has few corners.
+            RoadSides ahead = before[cell] == cell ? RoadSides.None : SideTo(before[cell], cell);
+            Go(cell, ahead);
+            foreach (RoadSides side in (RoadSides[])[RoadSides.North, RoadSides.East, RoadSides.South, RoadSides.West])
+            {
+                if (side != ahead)
+                {
+                    Go(cell, side);
+                }
+            }
+        }
+
+        return [];
+
+        void Go(int cell, RoadSides side)
+        {
+            int next = _cells.Next(cell, side);
+            if (next >= 0 && IsForFeet(next))
+            {
+                Reach(next, cell, cost[cell] + (_codes[next] == 0 ? 1 : 0));
+            }
+        }
+
+        void Reach(int cell, int last, int price)
+        {
+            if (price < cost[cell])
+            {
+                cost[cell] = price;
+                before[cell] = last;
+                open.Enqueue(cell, (price, order++));
+            }
+        }
+    }
+
+    private bool IsForFeet(int cell) => _isKnown(cell) && IsFree(cell) && (_codes[cell] == 0 || new RoadCell(_codes[cell]).IsForFeet);
+
     private DraftCell DraftOf(RoadKind kind, int cell, RoadSides from, RoadSides to)
     {
         RoadCell here = new(_codes[cell]);
