@@ -3,7 +3,9 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
@@ -174,10 +176,86 @@ public sealed class SiteWayTests
         Assert.True(site.IsUnderConstruction);
     }
 
-    private static PlacementRejection AnswerAt(Match match, Vector3 at)
+    /// <summary>A piece that fell out of sight still stands for the Team: neither its preview nor the answer tells that the way is open. A stake needs an open way, as somebody walks there to set it.</summary>
+    [Fact]
+    public void WhatFallsOutOfSightStaysOnTheWayUntilSomebodyLooks()
     {
-        PlacementRejection answer = match.CheckPlacement(SideId.Cyan, TestMatches.OreStation, at).Rejection;
-        Assert.Equal(answer, PlacementPreview.Check(AtGuest(match, SideId.Cyan), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, at).Rejection);
+        Match match = NewMatch(fogOfWar: true, _grove with { SightDepth = 2f });
+        EntityId[] wood = Wood(match);
+        match.StageCleared(Vector3.Zero, new Vector2(7f, 7f));
+        match.AddFill(_grove.Id, new Vector3(0.5f, 0f, 0.5f), FillDensity.Dense);
+        Worker(match, new Vector3(0f, 0f, -15f));
+        EntityId[] scouts = [.. from x in new[] { -5f, 0f, 5f } from z in new[] { -5f, 0f, 5f } where x != 0f || z != 0f select match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(x, 0f, z))];
+        TestMatches.RunTicks(match, 1);
+        EntityId[] offered = Offered(match, _deep);
+        EntityId last = Assert.Single(offered, wood.Contains);
+        Assert.Equal(PlacementRejection.NoWayThere, AnswerAt(match, _deep, PlacementPurpose.Stake));
+
+        foreach (EntityId scout in scouts)
+        {
+            TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, scout));
+        }
+
+        TestMatches.RunTicks(match, 1);
+        Vector3 gap = match.GetDeposit(last).Position;
+        match.StageCleared(gap, Vector2.One);
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal(offered, Offered(match, _deep));
+    }
+
+    /// <summary>On the Maps players get, with their Glades, Cliffs and deposits, whatever a way says is enough: once its pieces are gone Units do walk there, without going through a Glade.</summary>
+    [Theory]
+    [InlineData("forest_world")]
+    [InlineData("mineral_planet")]
+    public void OnARealMapAWayReallyOpens(string environment)
+    {
+        MatchDefinitions shipped = FilledMaps.Definitions;
+        EnvironmentRecord world = shipped.EnvironmentOrDefault(new DefinitionId(environment));
+        EnvironmentRecord played = world.PlayedIn(TestColonies.Mode);
+        MatchDefinitions definitions = shipped.ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, world);
+        GeneratedMap map = TestMaps.Generate(world.Fit(TestMapSettings.Standard(MapShape.Square, 128, 128) with { FillDensity = FillDensity.Dense }, TestColonies.Mode), 4242, definitions.ModeOrDefault(TestColonies.Mode).ApplyTo(played.ApplyTo(TestMapRules.Shipped()))).Map!;
+        Match match = new(
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = TestColonies.Mode, Environment = world.Id, Factions = [ShippedElarans.Id, ShippedElarans.Id], Map = map, FogOfWar = false },
+            definitions,
+            TestMaps.Pathfinder(map.Terrain));
+        Assert.NotEmpty(match.Glades);
+        EntityId walker = match.Units.First(unit => unit.Side == SideId.Cyan && definitions.GetUnit(unit.Definition).CanBuild).Id;
+        BuildingRecord station = definitions.Buildings.First(building => building.Id.Value.EndsWith("_station", System.StringComparison.Ordinal));
+        TestMatches.RunTicks(match, 1);
+        MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        SiteWays known = new();
+        List<(NavFootprint Ground, EntityId[] Pieces)> sites = [];
+        foreach (DepositState piece in match.Deposits.Where(deposit => deposit.Fill != null))
+        {
+            BuildPlacement place = match.BuildGrid.Near(station, piece.Position);
+            NavFootprint ground = new(match.BuildGrid.CenterOf(station, place), BuildGrid.FootprintOf(station, place.Rotation));
+            if (known.WayTo(view, definitions, match.Settings, SideId.Cyan, ground) is { Count: > 0 })
+            {
+                sites.Add((ground, [.. ClearingPreview.ForBuilding(view, definitions, match.Settings, SideId.Cyan, station.Id, place, known).Pieces.Select(each => each.Id)]));
+            }
+        }
+
+        // Far apart, so that one doesn't open the way to the next.
+        Assert.True(sites.Count >= 6, $"{sites.Count} deep sites");
+        for (int i = 0; i < 6; i++)
+        {
+            (NavFootprint ground, EntityId[] pieces) = sites[i * (sites.Count - 1) / 5];
+            Assert.False(match.TryValidateDestination(walker, ground.Center, out _, out _, 0.5f));
+            foreach (EntityId piece in pieces)
+            {
+                match.ExtractFromDeposit(piece, int.MaxValue);
+            }
+
+            TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+            Assert.True(match.TryValidateDestination(walker, ground.Center, out _, out _, 0.5f), $"No way to {ground.Center}");
+        }
+    }
+
+    private static PlacementRejection AnswerAt(Match match, Vector3 at, PlacementPurpose purpose = PlacementPurpose.Site)
+    {
+        BuildPlacement place = PlacementAt(match, at);
+        PlacementRejection answer = match.CheckPlacement(SideId.Cyan, TestMatches.OreStation, place, purpose).Rejection;
+        Assert.Equal(answer, PlacementPreview.Check(AtGuest(match, SideId.Cyan), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, place, purpose).Rejection);
         return answer;
     }
 
