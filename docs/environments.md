@@ -218,6 +218,8 @@ First comes the Map as it would be without a fill, then the fill on top. `FillPl
 - HQs get about as much ground to build on, as short a way to the first piece and as many pieces in reach. Where one has more, its edge of the wood is cut back. If that isn't enough the next draw is tried, and then the next Map.
 - If the share doesn't fit, the Map takes what fits. `GeneratedFill.CoveredPerMille` says how much that is; Match setup says nothing about it. The shares are about as much as fits on a Standard Map of their mode, and smaller Maps with as many Clusters get less.
 
+Give a new layout **MindsLedges**: then one free cell between a cliff and a piece counts as shut where these ways are compared, as it is on the navmesh. The Forest World and the Mineral Planet leave it off, as their Maps would move.
+
 The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), for every fill that has no **Layout** of its own. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
 
 ### Groups among a fill

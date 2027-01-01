@@ -34,3 +34,4 @@ NarrowestGap = 3
 Draws = 3
 TriesPerDraw = 5
 MostMaps = 8
+MindsLedges = true

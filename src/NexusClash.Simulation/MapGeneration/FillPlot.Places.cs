@@ -8,6 +8,9 @@ namespace NexusClash.Simulation.MapGeneration;
 /// <summary>Keeps the places of a Map as fair as they were before anything grew (<see cref="PlaceSetRules.UnfairPerMille"/>): a wood in the way of one Side alone would make its way far longer.</summary>
 internal sealed partial class FillPlot
 {
+    /// <summary>The cells on a ledge, once somebody asked (<see cref="FillLayoutRules.MindsLedges"/>).</summary>
+    private bool[]? _isOnLedge;
+
     /// <summary>Opens the straight way to each place that what grows now has made too far for somebody, for the next <see cref="Cover"/>. False when there was nothing to do.</summary>
     public bool OpenLongWays()
     {
@@ -53,6 +56,16 @@ internal sealed partial class FillPlot
             }
         }
 
+        if (_layout.MindsLedges)
+        {
+            bool[] isSolid = [.. free.Select((isFree, cell) => !isFree && _terrain.IsWalkable(cell))];
+            _isOnLedge ??= [.. Enumerable.Range(0, free.Length).Select(IsOnLedge)];
+            for (int cell = 0; cell < free.Length; cell++)
+            {
+                free[cell] &= !_isOnLedge[cell] || !Around(cell).Any(near => isSolid[near]);
+            }
+        }
+
         long[] costs = new long[free.Length];
         Array.Fill(costs, long.MaxValue);
         costs[start] = 0;
@@ -94,6 +107,24 @@ internal sealed partial class FillPlot
         }
 
         return costs;
+    }
+
+    /// <summary>True for a cell beside one on another level that no step leads to.</summary>
+    private bool IsOnLedge(int cell) => _terrain.IsWalkable(cell)
+        && Around(cell).Any(near => _terrain.IsWalkable(near) && !_terrain.CanStep(cell, near) && !Beside(cell).Any(between => _terrain.CanStep(cell, between) && _terrain.CanStep(between, near)));
+
+    /// <summary>The up to eight cells round <paramref name="cell"/>.</summary>
+    private IEnumerable<int> Around(int cell)
+    {
+        (int x, int z) = (_terrain.XOf(cell), _terrain.ZOf(cell));
+        for (int near = 0; near < 9; near++)
+        {
+            (int nearX, int nearZ) = (x + (near % 3) - 1, z + (near / 3) - 1);
+            if (near != 4 && nearX >= 0 && nearZ >= 0 && nearX < _cellsX && nearZ < _cellsZ)
+            {
+                yield return _terrain.Index(nearX, nearZ);
+            }
+        }
     }
 
     private IEnumerable<int> CellsIn(GroundRect rect)

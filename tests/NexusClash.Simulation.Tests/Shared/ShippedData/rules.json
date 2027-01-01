@@ -11036,7 +11036,8 @@
             "NarrowestGap": 3,
             "Draws": 3,
             "TriesPerDraw": 5,
-            "MostMaps": 8
+            "MostMaps": 8,
+            "MindsLedges": true
           },
           "SecondsToRemove": 12,
           "BlocksSight": true,
@@ -11101,7 +11102,8 @@
                 "NarrowestGap": 3,
                 "Draws": 3,
                 "TriesPerDraw": 5,
-                "MostMaps": 8
+                "MostMaps": 8,
+                "MindsLedges": true
               },
               "SecondsToRemove": 30,
               "Returns": "AfterStorm",
@@ -11238,7 +11240,8 @@
                 "NarrowestGap": 3,
                 "Draws": 3,
                 "TriesPerDraw": 5,
-                "MostMaps": 8
+                "MostMaps": 8,
+                "MindsLedges": true
               },
               "SecondsToRemove": 30,
               "Returns": "AfterStorm",
