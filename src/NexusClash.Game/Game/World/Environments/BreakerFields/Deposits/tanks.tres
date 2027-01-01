@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RawResourceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/tank_deposit.tscn" id="tank"]
+
+[resource]
+script = ExtResource("raw")
+Good = "gas"
+DefaultClusters = 8
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 1
+ClusterRadius = 2.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 12
+SiteCells = 4
+DepositScene = ExtResource("tank")

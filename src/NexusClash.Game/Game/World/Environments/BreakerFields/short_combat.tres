@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Script" path="res://Game/World/Environments/ComingDepositsDefinition.cs" id="coming"]
+[ext_resource type="Script" path="res://Game/World/Environments/ComingKindDefinition.cs" id="kind"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_ore.tres" id="scrap_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/wreck_hull.tres" id="wreck_hull"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_crystal.tres" id="raw_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_gas.tres" id="raw_gas"]
+
+[sub_resource type="Resource" id="short_hull"]
+script = ExtResource("kind")
+Fill = "wreck_hull"
+Find = Dictionary[String, int]({"crystal": 8})
+FindSeconds = 240.0
+Weight = 1
+
+[sub_resource type="Resource" id="falls_short"]
+script = ExtResource("coming")
+Kinds = Array[Resource]([SubResource("short_hull")])
+AtSeconds = PackedInt32Array(180, 330, 480)
+NoticeSeconds = 60
+ClearOfHq = 24.0
+UnitHarm = 100
+BuildingHarm = 100
+StepOffSeconds = 5
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_combat"
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal"), ExtResource("raw_gas")])
+Fills = Array[Resource]([ExtResource("scrap_ore"), ExtResource("wreck_hull")])
+ComingDeposits = SubResource("falls_short")
