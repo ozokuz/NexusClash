@@ -259,6 +259,9 @@ public sealed class BotTuningValues
     /// <summary>How many Goods a Worker has to bring home from one in a minute, with all its ways, for a Bot that fights to send it.</summary>
     public float WreckGoodsPerMinute { get; set; }
 
+    /// <summary>How far from its HQ it sends Workers to one at most, in metres on foot.</summary>
+    public float WreckMaxDistance { get; set; }
+
     /// <summary>How long one Worker may take for a way to a Deposit that is closed in for the Bot to cut it, in seconds. To an enemy it cuts any way.</summary>
     public float DepositWayMaxSeconds { get; set; }
 
@@ -392,6 +395,9 @@ public sealed partial class BotTuningDefinition : Resource
     /// <summary>How many Goods a Worker has to bring home from one in a minute, with all its ways, for a Bot that fights to send it.</summary>
     [Export] public float WreckGoodsPerMinute { get; set; }
 
+    /// <summary>How far from its HQ it sends Workers to one at most, in metres on foot.</summary>
+    [Export] public float WreckMaxDistance { get; set; }
+
     /// <summary>How long one Worker may take for a way to a Deposit that is closed in for the Bot to cut it, in seconds. To an enemy it cuts any way.</summary>
     [Export] public float DepositWayMaxSeconds { get; set; }
 
@@ -495,6 +501,7 @@ public sealed partial class BotTuningDefinition : Resource
             WayCutters = WayCutters,
             WreckWorkers = WreckWorkers,
             WreckGoodsPerMinute = WreckGoodsPerMinute,
+            WreckMaxDistance = WreckMaxDistance,
             DepositWayMaxSeconds = DepositWayMaxSeconds,
         };
     }
@@ -597,6 +604,7 @@ public sealed partial class BotTuningDefinition : Resource
         WayCutters = WayCutters,
         WreckWorkers = WreckWorkers,
         WreckGoodsPerMinute = WreckGoodsPerMinute,
+        WreckMaxDistance = WreckMaxDistance,
         DepositWayMaxSeconds = DepositWayMaxSeconds,
     };
 }

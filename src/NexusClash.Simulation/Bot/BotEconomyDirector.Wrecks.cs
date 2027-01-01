@@ -25,7 +25,7 @@ internal sealed partial class BotEconomyDirector
         List<UnitState> workers = [.. w.Units.Where(unit => unit is { IsAlive: true, Gathering: not null, Builder: not null, Hero: null })];
         WreckTaker.Tick(w.Match, hq, workers,
             worker => worker is { CanWork: true, Hurt: null } && worker.Builder!.ConstructionSite.IsNone && !worker.Gathering!.HasCargo && !w.IsAbroad(worker.Id) && !IsGoingInside(w, worker) && !_placement.IsActiveStationScout(w, worker.Id),
-            good => used.Contains(good) && !HasPlenty(w.Roster, good, w.Stockpile) ? 1d : 0d, w.Tuning.WreckGoodsPerMinute, wreck => w.ApproachFromHq(hq, wreck.Position, wreck.Footprint), w.Tuning.PileMaxDistance, IsDangerous,
+            good => used.Contains(good) && !HasPlenty(w.Roster, good, w.Stockpile) ? 1d : 0d, w.Tuning.WreckGoodsPerMinute, wreck => w.ApproachFromHq(hq, wreck.Position, wreck.Footprint), w.Tuning.WreckMaxDistance, IsDangerous,
             order => w.Submit(order).Applied);
 
         bool IsDangerous(Vector3 place) => enemies.Exists(enemy => enemy.PicksTargets && BotWorld.HorizontalSqrDistance(enemy.Position, place) <= radius * radius);

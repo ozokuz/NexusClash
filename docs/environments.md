@@ -337,6 +337,25 @@ A **Storm** with a **Round** has Hazards that take turns: each lists its **Turns
 
 A test that takes the **Modes** out of such a world has to take out its **Storm** as well, as its Hazards name kinds of cover that only the modes have.
 
+## Deposits that come
+
+**ComingDeposits** of a **Mode** is a `ComingDepositsDefinition` ([ADR 0052](adr/0052-deposits-that-come-are-announced-places.md)): Deposits that come down at announced places while the match runs. Each is a piece of one of the mode's **Fills**, which needs no **Share** and never covers the Map. The Breaker Fields use all of it.
+
+- **Kinds**: each `ComingKindDefinition` names its **Fill**. **Find** is what lies there once somebody took it apart to the last. **ForEachSide** is how many every Storm brings each Side whatever else comes, and **Weight** is how often it is drawn for the rest. Two kinds may share a Fill and differ in what is inside: nobody can tell them apart before.
+- **When**: **PerStorm** with each Storm, between **FirstPercent** and **LastPercent** of its time. **AtSeconds** at fixed times in a mode without Storms, told **NoticeSeconds** before. And whenever a shock has a `BringDepositsDefinition`, which sells each to the highest bidder before it comes, **SoldSeconds** apart.
+- **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
+- **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
+
+The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
+
+Three more fields help a world where the usual chain is broken:
+
+- **CostSwaps** of a **Mode** puts one Good for another in every cost, as Metal for Ore.
+- **Recipes** of a **Mode** may have ids of their own, for what only this world can make.
+- **Prices** of a **Mode** gives a Good a price on the Exchange that has none elsewhere, such as Water.
+
+Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
+
 ## Shocks
 
 An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.

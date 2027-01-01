@@ -12,22 +12,22 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>What Bots do about wrecks that fall.</summary>
 public sealed class BotWreckTests
 {
-    private static readonly Vector3 _home = new(-32f, 0f, 0f);
+    private static readonly Vector3 _home = new(-52f, 0f, 0f);
 
     /// <summary>One near its HQ is taken apart and brought home. One too far away, and one where enemies stand, is left alone.</summary>
     [Theory]
     [InlineData(14f, false, true)]
-    [InlineData(52f, false, false)]
+    [InlineData(95f, false, false)]
     [InlineData(14f, true, false)]
     public void ABotGoesForAWreckWhenThatPays(float meters, bool isGuarded, bool goes)
     {
         Vector3 place = _home + new Vector3(meters, 0f, 0f);
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(7).OnFlatGround(90, 30)
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(7).OnFlatGround(130, 30)
             .WithChangedDefinitions(whole => whole.With(environments: [.. whole.Environments.Select(world => world with { Fills = [.. world.Fills, TestWrecks.Wreck], ComingDeposits = TestWrecks.Rules, Modes = [], Storm = null })]))
             .WithStep(match =>
             {
                 match.AddBuilding(SideId.Cyan, TestMatches.Hq, _home);
-                match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(36f, 0f, 0f));
+                match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(56f, 0f, 0f));
                 match.StageComing(0, place, 0.5f);
                 if (isGuarded)
                 {

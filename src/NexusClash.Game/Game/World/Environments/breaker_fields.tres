@@ -90,6 +90,19 @@ GatherSpeed = 0.6
 Yield = 90
 DepositScene = ExtResource("hull")
 
+[sub_resource type="Resource" id="near_hulls"]
+script = ExtResource("raw")
+Good = "metal"
+DefaultClusters = 8
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 2
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 20
+Yield = 90
+DepositScene = ExtResource("hull")
+
 [sub_resource type="Resource" id="machines"]
 script = ExtResource("raw")
 Good = "parts"
@@ -669,7 +682,6 @@ OpeningShelves = Dictionary[String, int]({
 "parts": 130,
 "rations": 70,
 "salt": 130,
-"scrap": 150,
 "wood": 70
 })
 
@@ -677,7 +689,7 @@ OpeningShelves = Dictionary[String, int]({
 script = ExtResource("mode")
 Mode = "long_combined"
 Description = "Heaps of scrap close the way. What costs Ore elsewhere costs Metal here, which lies ready in the wrecks. Wood comes out of cargo wrecks, Water from foul pools with a Purifier, and every Storm drops more of everything."
-RawResources = Array[Resource]([SubResource("hulls"), SubResource("machines"), SubResource("cargo_wrecks"), SubResource("many_stone"), SubResource("many_salt"), SubResource("few_crystal"), SubResource("tanks"), SubResource("foul_pools")])
+RawResources = Array[Resource]([SubResource("near_hulls"), SubResource("machines"), SubResource("cargo_wrecks"), SubResource("many_stone"), SubResource("many_salt"), SubResource("few_crystal"), SubResource("tanks"), SubResource("foul_pools")])
 Fills = Array[Resource]([ExtResource("scrap_heaps"), ExtResource("wreck_hull"), ExtResource("wreck_machine"), ExtResource("wreck_hold"), ExtResource("wreck_tank")])
 ClusterSpacing = 9.0
 Wildlife = Array[Resource]([SubResource("tin_crabs")])

@@ -242,6 +242,9 @@ public sealed record BotTuningRecord
     /// <summary>How many Goods a Worker has to bring home from one in a minute, with all its ways, for a Bot that fights to send it.</summary>
     public float WreckGoodsPerMinute { get; init; }
 
+    /// <summary>How far from its HQ it sends Workers to one at most, in metres on foot.</summary>
+    public float WreckMaxDistance { get; init; }
+
     /// <summary>How long one Worker may take for a way to a Deposit that is closed in for the Bot to cut it, in seconds. To an enemy it cuts any way.</summary>
     public float DepositWayMaxSeconds { get; init; }
 }

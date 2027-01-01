@@ -1497,6 +1497,18 @@ _Avoid_: Disaster, wave, **Shock**
 One thing a **Storm** does to what isn't covered from it, such as Rain or Lightning, with what helps against it. An **Environment** lists those of its Storms, and each works the same in every world.
 _Avoid_: Effect, danger, disaster
 
+**Ring**:
+The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. Nobody may build in it, and **Units** walk out of it before the fall.
+_Avoid_: Target, marker, landing zone
+
+**Wreck**:
+A **Deposit** of the Breaker Fields that fell from the sky while the match ran. It lies where its **Ring** was, belongs to nobody, and is used up for good. **Workers** **Tear** it or **Take it apart**.
+_Avoid_: Scrap pile, debris, salvage
+
+**Tear** and **Take apart**:
+The two ways to use a **Wreck**. Tearing gives half of its **Goods** at once and loses the rest. Taking it apart needs about a minute, gives everything, and whatever was asleep inside.
+_Avoid_: Loot, harvest, **Clear** (that is the **Fill**)
+
 **Covered ground**:
 Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, which falls behind whatever gives a **Lee** elsewhere, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
 _Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone

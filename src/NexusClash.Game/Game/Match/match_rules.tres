@@ -287,6 +287,7 @@ FillStationHaulWeight = 3.0
 WayCutters = 3
 WreckWorkers = 3
 WreckGoodsPerMinute = 5.0
+WreckMaxDistance = 90.0
 DepositWayMaxSeconds = 240.0
 
 [sub_resource type="Resource" id="fill_layout"]

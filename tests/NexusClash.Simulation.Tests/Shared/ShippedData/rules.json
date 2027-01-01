@@ -1939,7 +1939,7 @@
     {
       "Id": "metal_salvage_station",
       "Buildable": true,
-      "Cost": { "ore": 25 },
+      "Cost": { "ore": 10 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -1950,7 +1950,7 @@
     {
       "Id": "parts_salvage_station",
       "Buildable": true,
-      "Cost": { "ore": 25 },
+      "Cost": { "ore": 10 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -11867,7 +11867,6 @@
             { "Good": "parts", "Percent": 130 },
             { "Good": "rations", "Percent": 70 },
             { "Good": "salt", "Percent": 130 },
-            { "Good": "scrap", "Percent": 150 },
             { "Good": "wood", "Percent": 70 }
           ]
         },
@@ -11880,7 +11879,6 @@
               "ClusterRadius": 5,
               "FormsStarterClusters": true,
               "DefaultClusters": 8,
-              "GatherSpeed": 0.6,
               "Yield": 90
             },
             {
@@ -12405,6 +12403,7 @@
     "WayCutters": 3,
     "WreckWorkers": 3,
     "WreckGoodsPerMinute": 5,
+    "WreckMaxDistance": 90,
     "DepositWayMaxSeconds": 240
   },
   "StandardMap": {
