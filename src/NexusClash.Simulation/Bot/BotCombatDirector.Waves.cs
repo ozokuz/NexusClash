@@ -41,7 +41,7 @@ internal sealed partial class BotCombatDirector
         }
 
         NoteWave((target, destination, ComputeActiveGroupCentroid(w)));
-        bool goesStraight = target == _oathTarget;
+        bool goesStraight = target == _oathTarget || AimsAtHq(w, target);
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
         _groupMoveBuffer.Clear();
         _emptyMagazineBuffer.Clear();
@@ -78,7 +78,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            // For an Oath only this target counts: it passes by the others near it.
+            // For an Oath only this target counts, and where ammunition is scarce an HQ nobody defends: it passes by the others near it.
             if (goesStraight && BotWorld.HorizontalDistance(attacker.Position, destination) <= tuning.LocalThreatRadius)
             {
                 w.ForUnit(MatchOrderKind.Attack, id, target);

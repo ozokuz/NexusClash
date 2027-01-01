@@ -41,7 +41,7 @@ internal sealed class HuntDirector
         }
 
         _force.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true });
-        if (!_known.Contains(prey) || combat.IsHqRecallActive || desk.IsStormNear || _force.Count < desk.RecordOf(prey).Count)
+        if (!_known.Contains(prey) || _force.Exists(unit => !combat.IsInAttackGroup(unit) && combat.IsTaken(desk.Unit(unit)!)) || combat.IsHqRecallActive || desk.IsStormNear || _force.Count < desk.RecordOf(prey).Count)
         {
             End(desk);
             return;
@@ -66,7 +66,7 @@ internal sealed class HuntDirector
         }
 
         // A wave that is still in town hunts first: one is ready so seldom that else nobody ever would.
-        List<UnitState> fighters = desk.Fighters(unit => combat.IsInAttackGroup(unit) && BotWorld.HorizontalDistance(desk.Unit(unit)!.Position, desk.Home) > desk.Rules.TownMeters);
+        List<UnitState> fighters = desk.Fighters(unit => combat.IsInAttackGroup(unit.Id) ? BotWorld.HorizontalDistance(unit.Position, desk.Home) > desk.Rules.TownMeters : combat.IsTaken(unit));
         AnimalGroup? best = null;
         double nearest = desk.Rules.ReachMeters;
         foreach (AnimalGroup group in desk.Animals)
