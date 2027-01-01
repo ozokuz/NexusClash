@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -50,6 +51,9 @@ public sealed record ShockRecord
         return false;
     }
 
+    /// <summary>True when everything that makes something burns more in it, mild or hard.</summary>
+    public bool MayBurnMore => AllCards().Any(card => card.Card.EffectOf<BurnMore>() != null);
+
     /// <summary>Every Good it names, in either strength.</summary>
     public IEnumerable<DefinitionId> GoodsNamed()
     {
@@ -63,6 +67,11 @@ public sealed record ShockRecord
             foreach (DefinitionId good in card.Card.EffectOf<SlowSources>()?.Goods ?? [])
             {
                 yield return good;
+            }
+
+            if (card.Card.EffectOf<BurnMore>() is BurnMore more)
+            {
+                yield return more.Good;
             }
         }
     }

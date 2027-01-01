@@ -87,11 +87,11 @@ public sealed partial class Match
         return perMille;
     }
 
-    /// <summary>What a batch of <paramref name="recipe"/> needs at <paramref name="building"/>: its inputs without those a card of its Side waives.</summary>
-    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe) => InputsOf(building.Side, recipe);
+    /// <summary>What a batch of <paramref name="recipe"/> needs at <paramref name="building"/>: its inputs without those a card of its Side waives, and with what a shock has it burn, unless it is covered.</summary>
+    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe) => InputsOf(building.Side, recipe, CardOn<WorkThroughShocks>(building) != null);
 
-    /// <summary>What a batch of <paramref name="recipe"/> needs in any building of <paramref name="side"/>.</summary>
-    internal GoodAmounts InputsOf(SideId side, FactoryRecipeRecord recipe)
+    /// <summary>What a batch of <paramref name="recipe"/> needs in any building of <paramref name="side"/>, or in one that is covered from shocks.</summary>
+    internal GoodAmounts InputsOf(SideId side, FactoryRecipeRecord recipe, bool isCovered = false)
     {
         GoodAmounts inputs = recipe.Inputs;
         foreach (CardInPlay card in _cards)
@@ -102,6 +102,11 @@ public sealed partial class Match
         foreach (CardEffect effect in LearnedBy(side))
         {
             inputs = effect is WaiveInputs waive ? waive.LeftOf(recipe, inputs) : inputs;
+        }
+
+        foreach (CardInPlay card in _cards)
+        {
+            inputs = !isCovered && card.Target == default && card.WorksAt(_tick) && CardRecordOf(card.Card).EffectOf<BurnMore>() is BurnMore more ? more.AddTo(inputs, recipe.Outputs) : inputs;
         }
 
         return inputs;

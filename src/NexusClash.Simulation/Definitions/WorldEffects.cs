@@ -1,3 +1,6 @@
+using System.Linq;
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -7,6 +10,16 @@ namespace NexusClash.Simulation.Definitions;
 public sealed record SlowSources(ValueList<DefinitionId> Goods, int PerMille) : CardEffect
 {
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Goods.Count > 0 && PerMille is >= 0 and < 1000, owner);
+}
+
+/// <summary>Every building that makes something burns <paramref name="Amount"/> of <paramref name="Good"/> for each batch on top of what it needs anyway, whoever has it. Without that it makes nothing.</summary>
+public sealed record BurnMore(DefinitionId Good, int Amount) : CardEffect
+{
+    /// <summary>What a batch of a recipe with these <paramref name="inputs"/> and <paramref name="outputs"/> needs with it.</summary>
+    public GoodAmounts AddTo(GoodAmounts inputs, GoodAmounts outputs) => outputs.IsEmpty ? inputs : inputs[Good] == 0 ? [.. inputs, new GoodAmount(Good, Amount)]
+        : [.. inputs.Select(input => input.Good == Good ? input with { Amount = input.Amount + Amount } : input)];
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Amount > 0, owner);
 }
 
 /// <summary>The building works on at its usual speed whatever a card on the whole world would do to it.</summary>

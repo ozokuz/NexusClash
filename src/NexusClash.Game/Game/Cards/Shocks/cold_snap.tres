@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/cold_snap.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/BurnMoreDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.66, 0.78, 1, 1)
+SunShare = 0.5
+AmbientShare = 0.85
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="cold_snap_mild_burn_effect"]
+script = ExtResource("5")
+Good = "coal"
+
+[sub_resource type="Resource" id="cold_snap_mild_burn_card"]
+script = ExtResource("3")
+Id = "cold_snap_mild_burn"
+DisplayName = "Cold snap"
+Description = "Everything that is made burns {Effects.0.Amount} Coal more a batch."
+StatusText = "Burns Coal against the cold"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("cold_snap_mild_burn_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="cold_snap_mild_burn"]
+script = ExtResource("2")
+Card = SubResource("cold_snap_mild_burn_card")
+
+
+[sub_resource type="Resource" id="cold_snap_mild_coal_effect"]
+script = ExtResource("6")
+PerMille = 1400
+
+[sub_resource type="Resource" id="cold_snap_mild_coal_card"]
+script = ExtResource("3")
+Id = "cold_snap_mild_coal"
+DisplayName = "Cold snap"
+Description = "Coal costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("cold_snap_mild_coal_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="cold_snap_mild_coal"]
+script = ExtResource("2")
+Card = SubResource("cold_snap_mild_coal_card")
+Goods = PackedStringArray("coal")
+
+
+[sub_resource type="Resource" id="cold_snap_hard_burn_effect"]
+script = ExtResource("5")
+Good = "coal"
+Amount = 2
+
+[sub_resource type="Resource" id="cold_snap_hard_burn_card"]
+script = ExtResource("3")
+Id = "cold_snap_hard_burn"
+DisplayName = "Cold snap"
+Description = "Everything that is made burns {Effects.0.Amount} Coal more a batch."
+StatusText = "Burns Coal against the cold"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("cold_snap_hard_burn_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="cold_snap_hard_burn"]
+script = ExtResource("2")
+Card = SubResource("cold_snap_hard_burn_card")
+
+
+[sub_resource type="Resource" id="cold_snap_hard_coal_effect"]
+script = ExtResource("6")
+PerMille = 2000
+
+[sub_resource type="Resource" id="cold_snap_hard_coal_card"]
+script = ExtResource("3")
+Id = "cold_snap_hard_coal"
+DisplayName = "Cold snap"
+Description = "Coal costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("cold_snap_hard_coal_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="cold_snap_hard_coal"]
+script = ExtResource("2")
+Card = SubResource("cold_snap_hard_coal_card")
+Goods = PackedStringArray("coal")
+
+
+[resource]
+script = ExtResource("1")
+Id = "cold_snap"
+DisplayName = "Cold snap"
+Description = "Every building that makes something burns Coal as well, and Coal gets dear."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("cold_snap_mild_burn"), SubResource("cold_snap_mild_coal")]
+Hard = [SubResource("cold_snap_hard_burn"), SubResource("cold_snap_hard_coal")]
