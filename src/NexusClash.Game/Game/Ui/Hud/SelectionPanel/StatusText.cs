@@ -287,6 +287,15 @@ public static class StatusText
             parts.Add("Tired land: small harvests until it has rested");
         }
 
+        if (conditions.HasFlag(BuildingConditionFlags.Frozen))
+        {
+            parts.Add(conditions.HasFlag(BuildingConditionFlags.Cold) ? "Frozen shut: does no work until a fire warms it" : "Frozen shut, but it is warm now: it thaws");
+        }
+        else if (conditions.HasFlag(BuildingConditionFlags.Cold))
+        {
+            parts.Add("Cold: works slowly, and soon freezes shut");
+        }
+
         return string.Join("  •  ", parts);
     }
 

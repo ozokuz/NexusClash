@@ -17,7 +17,7 @@ namespace NexusClash.World.Cover;
 /// <summary>
 /// Shows what lies in the lee of the coming Storm, authored in lee_overlay.tscn: the open covered ground from the Omen on, what the building in hand would cover, and an outline on the
 /// trees that keep the Storm off a building, while the player places one or has Workers selected who could fell them. A second one, air_overlay.tscn, shows in the same way where people
-/// can breathe. All of it comes from the local viewer's view.
+/// can breathe, or where it is warm. All of it comes from the local viewer's view.
 /// </summary>
 public sealed partial class LeeOverlay : Node3D
 {
@@ -32,7 +32,7 @@ public sealed partial class LeeOverlay : Node3D
     [Export] private CoverGround _shared = null!;
     [Export] private Material? _outline;
 
-    /// <summary>On for the overlay of the air to breathe, which shows only while the player places something; off for that of the cover from the coming Storm.</summary>
+    /// <summary>On for the overlay of the air to breathe or of the warm ground, which shows only while the player places something; off for that of the cover from the coming Storm.</summary>
     [Export] private bool _isOfAir;
 
     /// <summary>How strongly the covered ground shows while the Storm is on and nobody places anything.</summary>
@@ -80,7 +80,7 @@ public sealed partial class LeeOverlay : Node3D
         }
     }
 
-    private KnownCover? CoverShown => _isOfAir ? _matchController?.AirCover : _matchController?.Cover;
+    private KnownCover? CoverShown => _isOfAir ? _matchController?.AirCover ?? _matchController?.WarmGround : _matchController?.Cover;
 
     private bool IsPlacing => _placement is { IsPlacing: true, IsDrawingRoad: false };
 

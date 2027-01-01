@@ -51,6 +51,7 @@ public sealed partial class SelectionPanelView
                 _paidArrivalBar.Clear();
                 _storeBar.Clear();
                 _haulingBar.Clear();
+                _warmthBar.Clear();
                 _linesBar.Clear();
                 _powerBar.Clear();
                 _workshopBar.Clear();
@@ -105,6 +106,7 @@ public sealed partial class SelectionPanelView
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _storeBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _haulingBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
+            _warmthBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _linesBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _powerBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _workshopBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -137,6 +139,7 @@ public sealed partial class SelectionPanelView
         _paidArrivalBar.Clear();
         _storeBar.Clear();
         _haulingBar.Clear();
+        _warmthBar.Clear();
         _linesBar.Clear();
         _powerBar.Clear();
         _workshopBar.Clear();
