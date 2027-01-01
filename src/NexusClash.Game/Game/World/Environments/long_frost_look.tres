@@ -46,6 +46,7 @@ albedo_color = Color(0.25, 0.23, 0.29, 1)
 [sub_resource type="ShaderMaterial" id="land_ground"]
 shader = ExtResource("land_shader")
 shader_parameter/haze = Color(0.075, 0.11, 0.165, 1)
+shader_parameter/beyond_tint = Vector3(0.9, 1, 1.15)
 
 [sub_resource type="Resource" id="d2"]
 script = ExtResource("land_piece")
@@ -212,9 +213,6 @@ SpentReach = 2.1
 WornReach = 7.5
 BareShare = 0.14
 CratersPerThousand = 0.0
-Rim = PackedColorArray(0.212, 0.247, 0.306, 1, 0.251, 0.290, 0.353, 1, 0.290, 0.333, 0.400, 1)
-Beyond = PackedColorArray(0.278, 0.322, 0.392, 1, 0.325, 0.373, 0.447, 1, 0.373, 0.420, 0.498, 1, 0.420, 0.467, 0.545, 1)
-RimWidth = 1.6
 Width = 92.0
 Rise = 1.6
 RiseReach = 4.0
@@ -226,7 +224,6 @@ Pieces = ExtResource("land_pieces")
 Decoration = [SubResource("d2"), SubResource("d3"), SubResource("d4")]
 Groups = [SubResource("g1"), SubResource("g2")]
 Scenery = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")]
-SceneryTint = Color(0.2, 0.28, 0.4, 0.42)
 
 [resource]
 script = ExtResource("1")

@@ -2277,15 +2277,6 @@
       "Modes": ["long_combined"]
     },
     {
-      "Id": "ice_melter_coal",
-      "Factory": "ice_melter",
-      "Outputs": { "water": 4 },
-      "Inputs": { "ice": 4, "coal": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "coal",
-      "Modes": ["long_combined"]
-    },
-    {
       "Id": "gas_rig",
       "Factory": "gas_rig",
       "Outputs": { "gas": 4 },
@@ -2347,15 +2338,6 @@
       "CycleSeconds": 6,
       "BlastRadius": 3,
       "BlastDamage": 80,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "ice_melter_power",
-      "Factory": "ice_melter",
-      "Outputs": { "water": 4 },
-      "Inputs": { "ice": 4 },
-      "CycleSeconds": 6,
-      "NeedsPower": true,
       "Modes": ["long_combined"]
     },
     {
@@ -2921,6 +2903,24 @@
       "Modes": ["long_combined"]
     },
     { "Id": "old_orchard", "Factory": "old_orchard", "Outputs": { "berries": 4 }, "CycleSeconds": 12, "Modes": ["long_combined"] },
+    {
+      "Id": "ice_melter_coal",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "ice_melter_power",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4 },
+      "CycleSeconds": 6,
+      "NeedsPower": true,
+      "Modes": ["long_combined"]
+    },
     {
       "Id": "deep_pit_ore",
       "Factory": "deep_pit",
