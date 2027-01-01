@@ -25,13 +25,13 @@ internal sealed class LandTops
     private readonly int[] _firstFacet;
     private readonly HashSet<Vector2> _spent = [];
 
-    /// <summary>How far from a used up Deposit a facet may still change: the rim of the bare earth is ragged.</summary>
+    /// <summary>How far from a used up Deposit a facet may still change: the bare earth fades unevenly.</summary>
     private readonly float _spentMargin;
 
     public LandTops(GeneratedMap map, LandLook look, CliffLine cliffs, LandPalette palette, int seed)
     {
         (_terrain, _look, _cliffs, _palette, _seed) = (map.Terrain, look, cliffs, palette, seed);
-        _spentMargin = look.SpentReach * 1.4f;
+        _spentMargin = look.SpentReach * 1.6f;
         _worn =
         [
             .. Enumerable.Range(0, map.HqCount).Select(i => (MapSpots.Flat(map.GetHqPosition((SideId)i)), look.WornReach)),
@@ -121,7 +121,7 @@ internal sealed class LandTops
 
     public Surroundings Near(Vector2 from, Vector2 to) => new(
         CratersNear(from, to),
-        [.. _groups.Where(group => new Rect2(from, to - from).Grow(group.Reach).HasPoint(group.Middle))],
+        [.. _groups.Where(group => new Rect2(from, to - from).Grow(group.Reach * 1.3f).HasPoint(group.Middle))],
         [.. _spent.Where(spot => new Rect2(from, to - from).Grow(_spentMargin).HasPoint(spot))]);
 
     private void AddCell(Facets facets, int x, int z, Surroundings near)
@@ -165,10 +165,19 @@ internal sealed class LandTops
     /// <param name="number">Which facet it is.</param>
     public Color ColourAt(Vector2 place, MapRamp? ramp, Surroundings near, (int X, int Z) number)
     {
-        float mix = LandNoise.Hash(number.X, number.Z, _seed + 11);
-        bool isWorn = ramp == null ? IsWorn(place, mix, near.Spent) : IsTrodden(ramp, place, mix);
-        Color[] colours = isWorn ? _look.Worn : ramp == null ? GroundAt(near.Groups, place, mix) : _look.Ground;
-        return _palette.Pick(colours, place, number, isWorn ? 1.7f : 1f);
+        Color colour = _palette.Pick(_look.Ground, place, number, 1f);
+        if (ramp == null)
+        {
+            // The ground of those listed first lies on top.
+            for (int i = near.Groups.Length - 1; i >= 0; i--)
+            {
+                float grown = _palette.ToneOf(1f - Mathf.SmoothStep(0.45f, 1.1f, near.Groups[i].DepthAt(place)), number);
+                colour = grown > 0f ? colour.Lerp(_palette.Pick(near.Groups[i].Definition.Ground, place, number, 1f), grown) : colour;
+            }
+        }
+
+        float worn = _palette.ToneOf(ramp == null ? WornAt(place, near.Spent) : TroddenAt(ramp, place), number);
+        return worn > 0f ? colour.Lerp(_palette.Pick(_look.Worn, place, number, 1.7f), worn) : colour;
     }
 
     /// <summary>The colour of a facet of bare rock.</summary>
@@ -231,42 +240,40 @@ internal sealed class LandTops
         return true;
     }
 
-    /// <summary>The colours of the ground of the group at <paramref name="place"/>, or else of open ground.</summary>
-    private Color[] GroundAt(LandGroup[] groups, Vector2 place, float mix)
-    {
-        foreach (LandGroup group in groups)
-        {
-            if (group.Middle.DistanceTo(place) < group.Reach && mix > Mathf.SmoothStep(0.6f, 1f, group.DepthAt(place)))
-            {
-                return group.Definition.Ground;
-            }
-        }
-
-        return _look.Ground;
-    }
-
-    /// <summary>True where a Ramp is bare: most of it, but for what grows in from its sides.</summary>
-    private bool IsTrodden(MapRamp ramp, Vector2 place, float mix)
+    /// <summary>How bare a Ramp is at <paramref name="place"/>: most of it, but for what grows in from its sides.</summary>
+    private float TroddenAt(MapRamp ramp, Vector2 place)
     {
         Vector2 from = place - new Vector2(_terrain.Origin.X, _terrain.Origin.Y) - new Vector2(ramp.MinX + (ramp.SizeX * 0.5f), ramp.MinZ + (ramp.SizeZ * 0.5f));
         float aside = Mathf.Abs(ramp.UphillStep.X != 0 ? from.Y : from.X) / (ramp.Width * 0.5f);
-        return mix > Mathf.SmoothStep(0.55f, 1.05f, aside + (LandNoise.Hills(place.X / 1.6f, place.Y / 1.6f, _seed + 14) * 0.3f));
+        return 1f - Mathf.SmoothStep(0.45f, 1.15f, aside + (LandNoise.Hills(place.X / 1.6f, place.Y / 1.6f, _seed + 14) * 0.3f));
     }
 
-    private bool IsWorn(Vector2 place, float mix, Vector2[] spent)
+    /// <summary>How bare the earth is at <paramref name="place"/>, from 0 to 1, fading over some facets.</summary>
+    private float WornAt(Vector2 place, Vector2[] spent)
     {
-        float ragged = LandNoise.Hills(place.X / 2.6f, place.Y / 2.6f, _seed + 12) * 1.9f;
-        if (_worn.Any(worn => IsWornRound(worn.Middle, worn.Reach)) || spent.Any(spot => IsWornRound(spot, _look.SpentReach)))
+        float worn = 0f;
+        if (_look.BareShare > 0f)
         {
-            return true;
+            // The higher the share, the lower the hills that count as bare.
+            float middle = 1.06f - (_look.BareShare * 2f);
+            worn = Mathf.Clamp(Mathf.Remap(LandNoise.Hills(place.X / 6.5f, place.Y / 6.5f, _seed + 13), middle - 0.3f, middle + 0.3f, 0f, 1f), 0f, 1f);
         }
 
-        // The higher the share, the lower the hills that count as bare.
-        float bare = Mathf.Remap(LandNoise.Hills(place.X / 6.5f, place.Y / 6.5f, _seed + 13), 1f - (_look.BareShare * 2f), 1.12f - (_look.BareShare * 2f), 0f, 1f);
-        return mix < bare;
+        float ragged = LandNoise.Hills(place.X / 2.6f, place.Y / 2.6f, _seed + 12) * 1.9f;
+        foreach ((Vector2 middle, float reach) in _worn)
+        {
+            worn = Mathf.Max(worn, WornRound(middle, reach));
+        }
 
-        bool IsWornRound(Vector2 spot, float reach) =>
-            mix > Mathf.SmoothStep(reach * 0.68f, reach, spot.DistanceTo(place) + (ragged * Mathf.Min(1f, reach / _look.WornReach)));
+        foreach (Vector2 spot in spent)
+        {
+            worn = Mathf.Max(worn, WornRound(spot, _look.SpentReach));
+        }
+
+        return worn;
+
+        float WornRound(Vector2 spot, float reach) =>
+            1f - Mathf.SmoothStep(reach * 0.6f, reach * 1.08f, spot.DistanceTo(place) + (ragged * Mathf.Min(1f, reach / _look.WornReach)));
     }
 
     /// <summary>How high the craters seem to lift the ground at <paramref name="at"/>, in metres and for their own width.</summary>

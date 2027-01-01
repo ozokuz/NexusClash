@@ -7,10 +7,11 @@ namespace NexusClash.World.Land;
 
 /// <summary>The facets of the land beyond the edge of the Map, finer near it than further out. The ground of the Map runs on there and loses its colour (<see cref="BeyondMap"/>).</summary>
 /// <param name="tops">What the ground of the Map is like.</param>
-internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape shape, LandTops tops, int seed)
+internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape shape, LandPalette palette, LandTops tops, int seed)
 {
-    /// <summary>How far up a facet faces at most when it shows the bare rock.</summary>
-    private const float SteepSide = 0.62f;
+    /// <summary>How far up a facet faces that begins to show the bare rock, and that shows nothing else.</summary>
+    private const float Steep = 0.72f;
+    private const float Steepest = 0.52f;
 
     /// <summary>Adds the facets of <paramref name="part"/> that are outside the Map, and, when they are coarse, outside <paramref name="fine"/>.</summary>
     public void AddTo(Facets facets, Rect2I part, int step, Rect2I fine)
@@ -52,7 +53,9 @@ internal sealed class LandBeyond(MapTerrain terrain, LandLook look, LandShape sh
             (Vector3 seemingB, float bowlB) = Seeming(b);
             (Vector3 seemingC, float bowlC) = Seeming(c);
             // Steep faces show the rock.
-            Color colour = normal.Y < SteepSide ? tops.RockAt(place, number) : tops.ColourAt(place, null, near, number);
+            float rock = palette.ToneOf(1f - Mathf.SmoothStep(Steepest, Steep, normal.Y), number);
+            Color colour = rock >= 1f ? tops.RockAt(place, number) : tops.ColourAt(place, null, near, number);
+            colour = rock is > 0f and < 1f ? colour.Lerp(tops.RockAt(place, number), rock) : colour;
             facets.Add(a, b, c, Facets.NormalOf(seemingA, seemingB, seemingC), colour.Shaded(1f + ((bowlA + bowlB + bowlC) * 0.34f)), shape.HazeAt(distance), BeyondMap.FadeAt(distance));
         }
 
