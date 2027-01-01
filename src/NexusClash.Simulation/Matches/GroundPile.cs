@@ -39,6 +39,9 @@ public sealed class GroundPile
 
     internal void Add(int amount) => _amount += amount;
 
+    /// <summary>Has it lie there for at least <paramref name="seconds"/> from now on.</summary>
+    internal void LastFor(float seconds) => _secondsLeft = SimMath.Max(_secondsLeft, seconds);
+
     internal void TakeOne() => _amount--;
 
     internal void Take(int amount) => _amount -= amount;

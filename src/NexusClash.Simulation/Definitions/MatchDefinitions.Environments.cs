@@ -121,6 +121,7 @@ public sealed partial class MatchDefinitions
             ValidateCovers(environment);
             ValidateDeposits(environment.Id, environment.RawResources, environment.Fills);
             ValidateAir(environment);
+            ValidateWildlife(environment.Id, environment.Wildlife);
             if (environment.StrangePlaces.Any(place => place.Samples <= 0 || place.Most <= 0 || place.Spacing < 0f || environment.StrangePlaces.Count(other => other.Kind == place.Kind) > 1))
             {
                 throw new ArgumentException($"Environment \"{environment.Id}\" has a kind of strange place without samples, or twice.");
@@ -135,6 +136,7 @@ public sealed partial class MatchDefinitions
                 }
 
                 ValidateDeposits(environment.Id, own.RawResources, own.Fills);
+                ValidateWildlife(environment.Id, own.Wildlife);
             }
         }
     }

@@ -216,6 +216,7 @@ public sealed partial class Match
             TickOffers();
             TickMapEvents();
             TickGlades();
+            TickWildlife();
             TickEconomy();
             _profiler?.EndSection(SimulationProfileSection.Dealings);
         }

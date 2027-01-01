@@ -67,6 +67,9 @@ internal enum GoodsFlow
 
     /// <summary>Something of a Map event took it off a Cart: bandits, or what ate the road with the Cart on it. What bandits had lies there again as a gift.</summary>
     TakenByEvent = 20,
+
+    /// <summary>An animal took it to its nest. It lies there again as a gift.</summary>
+    TakenByAnimals = 21,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

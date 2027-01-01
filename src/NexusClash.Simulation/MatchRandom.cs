@@ -34,6 +34,8 @@ public sealed class MatchRandom
 
     private const ulong DomeSeedSalt = 0x446F6D65524E4753UL;
 
+    private const ulong AnimalSeedSalt = 0x416E696D616C524EUL;
+
     private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
@@ -85,6 +87,9 @@ public sealed class MatchRandom
     /// <summary>Starts a stream of its own for whether Storm number <paramref name="number"/> hits the open dome of <paramref name="building"/> on the Map with <paramref name="mapSeed"/>.</summary>
     internal static MatchRandom ForDome(int mapSeed, int number, EntityId building) =>
         new(mapSeed, (DomeSeedSalt * (ulong)(uint)number) + ((ulong)(uint)building.Value * 0xD6E8FEB86659FD93UL));
+
+    /// <summary>Starts a stream of its own for animals: from the Map seed for where they live, which anybody may find out, and from the Event seed for what nobody can know before.</summary>
+    internal static MatchRandom ForAnimals(int seed, int number) => new(seed, AnimalSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

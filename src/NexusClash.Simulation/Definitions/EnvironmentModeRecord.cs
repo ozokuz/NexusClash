@@ -25,6 +25,9 @@ public sealed record EnvironmentModeRecord
     /// <summary>The kinds of cover that count in that mode, besides <see cref="EnvironmentRecord.Covers"/>.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
 
+    /// <summary>The animals that live there in that mode, in place of <see cref="EnvironmentRecord.Wildlife"/>.</summary>
+    public ValueList<WildlifeRecord> Wildlife { get; init; } = [];
+
     /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
 }

@@ -188,6 +188,7 @@ public sealed partial class Match
         MoveCoats();
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
         JudgePeoples();
+        BreedAnimals();
         _story?.EndCycle(this);
     }
 
