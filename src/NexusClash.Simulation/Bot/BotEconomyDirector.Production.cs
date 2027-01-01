@@ -58,7 +58,7 @@ internal sealed partial class BotEconomyDirector
         int atWork = SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountWorkersForSlowStations(w) + CountCrewWorkers(w);
 
         // Haulers only as far as at least half of its people can fight.
-        return atWork + SimMath.Max(0, SimMath.Min(HaulersWanted(w), (w.Match.UnitCapOf(w.Side) / 2) - atWork));
+        return LeavingFighters(w, atWork + SimMath.Max(0, SimMath.Min(HaulersWanted(w), (w.Match.UnitCapOf(w.Side) / 2) - atWork)));
     }
 
     /// <summary>

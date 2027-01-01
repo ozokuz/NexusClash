@@ -36,7 +36,7 @@ internal sealed partial class BotEconomyDirector
             }
 
             int free = FreePlacesAt(w, building);
-            while (free > 0 && TryRetrainSpareWorker(w, building, changes, DesiredWorkers(w, hasFullReserve)))
+            while (free > 0 && TryRetrainSpareWorker(w, building, changes, WorkersToKeep(w, hasFullReserve)))
             {
                 free--;
             }
