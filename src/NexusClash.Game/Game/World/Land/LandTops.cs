@@ -64,6 +64,22 @@ internal sealed class LandTops
     /// <summary>Bares the earth round <paramref name="spot"/>, or lets the ground be as it was; false when it already is.</summary>
     public bool SetSpent(Vector2 spot, bool isSpent) => isSpent ? _spent.Add(spot) : _spent.Remove(spot);
 
+    /// <summary>The cells round <paramref name="spot"/> that lie beyond the edge of the Map, by their numbers on it, and that <see cref="SetSpent"/> may change.</summary>
+    public IEnumerable<Vector2I> BeyondRound(Vector2 spot)
+    {
+        Vector2 middle = spot - _terrain.Origin.ToGodot();
+        for (int z = Mathf.FloorToInt(middle.Y - _spentMargin); z < middle.Y + _spentMargin; z++)
+        {
+            for (int x = Mathf.FloorToInt(middle.X - _spentMargin); x < middle.X + _spentMargin; x++)
+            {
+                if (!_terrain.IsInside(x, z))
+                {
+                    yield return new Vector2I(x, z);
+                }
+            }
+        }
+    }
+
     /// <summary>The cells round <paramref name="spot"/> that <see cref="SetSpent"/> may change: their facets anew, and how many come before them in what <see cref="AddTo"/> added them to.</summary>
     public IEnumerable<(Vector2I Cell, int First, Facets Again)> Redraw(Vector2 spot)
     {

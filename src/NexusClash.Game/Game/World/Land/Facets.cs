@@ -43,6 +43,14 @@ internal sealed class Facets
 
     public ArrayMesh ToMesh()
     {
+        ArrayMesh mesh = new();
+        Replace(mesh);
+        return mesh;
+    }
+
+    /// <summary>Makes these the facets of <paramref name="mesh"/>, in place of those it has.</summary>
+    public void Replace(ArrayMesh mesh)
+    {
         Godot.Collections.Array arrays = [];
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = _corners.ToArray();
@@ -53,8 +61,7 @@ internal sealed class Facets
             arrays[(int)Mesh.ArrayType.TexUV] = _beyond.ToArray();
         }
 
-        ArrayMesh mesh = new();
+        mesh.ClearSurfaces();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        return mesh;
     }
 }

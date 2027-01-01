@@ -30,6 +30,11 @@ public sealed class LandMesh
     private readonly LandBeyond _beyond;
     private readonly Dictionary<Vector2I, ArrayMesh> _drawnTops = [];
 
+    /// <summary>The finer parts beyond the Map, by where they are among all of those, and which of them have other colours now.</summary>
+    private readonly Dictionary<Vector2I, ArrayMesh> _drawnBeyond = [];
+    private readonly HashSet<Vector2I> _oldBeyond = [];
+    private readonly Rect2I _fine;
+
     public LandMesh(GeneratedMap map, LandLook look, LandShape shape)
     {
         int seed = LandPlan.SeedOf(map);
@@ -38,6 +43,8 @@ public sealed class LandMesh
         (_terrain, _shape) = (map.Terrain, shape);
         _tops = new LandTops(map, look, line, palette, seed);
         _cliffs = new LandCliffs(map.Terrain, look, shape, line, palette, seed);
+        Vector2I near = new(NearMargin(shape.Margin.X), NearMargin(shape.Margin.Y));
+        _fine = new Rect2I(shape.Margin - near, new Vector2I(map.Terrain.CellsX, map.Terrain.CellsZ) + (near * 2));
         _beyond = new LandBeyond(map.Terrain, look, shape, _tops, seed);
     }
 
@@ -61,14 +68,14 @@ public sealed class LandMesh
             }
         }
 
-        Vector2I near = new(NearMargin(_shape.Margin.X), NearMargin(_shape.Margin.Y));
-        Rect2I fine = new(_shape.Margin - near, new Vector2I(_terrain.CellsX, _terrain.CellsZ) + (near * 2));
-        for (int z = fine.Position.Y; z < fine.End.Y; z += ChunkCells)
+        Dictionary<int, Vector2I> beyond = [];
+        for (int z = 0; z * ChunkCells < _fine.Size.Y; z++)
         {
-            for (int x = fine.Position.X; x < fine.End.X; x += ChunkCells)
+            for (int x = 0; x * ChunkCells < _fine.Size.X; x++)
             {
-                Rect2I part = new(x, z, Math.Min(ChunkCells, fine.End.X - x), Math.Min(ChunkCells, fine.End.Y - z));
-                parts.Add((facets => _beyond.AddTo(facets, part, 1, fine), true));
+                Vector2I chunk = new(x, z);
+                beyond[parts.Count] = chunk;
+                parts.Add((facets => AddBeyond(facets, chunk), true));
             }
         }
 
@@ -78,7 +85,7 @@ public sealed class LandMesh
             for (int x = 0; x < _shape.CellsX; x += farChunk)
             {
                 Rect2I part = new(x, z, Math.Min(farChunk, _shape.CellsX - x), Math.Min(farChunk, _shape.CellsZ - z));
-                parts.Add((facets => _beyond.AddTo(facets, part, LandShape.CoarseStep, fine), false));
+                parts.Add((facets => _beyond.AddTo(facets, part, LandShape.CoarseStep, _fine), false));
             }
         }
 
@@ -98,13 +105,19 @@ public sealed class LandMesh
                 {
                     _drawnTops[chunk] = drawn[^1].Mesh;
                 }
+
+                if (beyond.TryGetValue(i, out chunk))
+                {
+                    _drawnBeyond[chunk] = drawn[^1].Mesh;
+                }
             }
         }
 
         return drawn;
     }
 
-    /// <summary>Bares the earth round <paramref name="spot"/>, where a Deposit was used up, or lets the ground be as it was. Only the colours of a few facets change.</summary>
+    /// <summary>Bares the earth round <paramref name="spot"/>, where a Deposit was used up, or lets the ground be as it was. Only the colours of a few facets change.
+    /// Call <see cref="RedrawBeyond"/> after the last spot.</summary>
     public void SetSpent(Vector2 spot, bool isSpent)
     {
         if (!_tops.SetSpent(spot, isSpent))
@@ -120,6 +133,33 @@ public sealed class LandMesh
                 mesh.SurfaceUpdateAttributeRegion(0, first * (colours.Length / again.Count), colours);
             }
         }
+
+        foreach (Vector2I cell in _tops.BeyondRound(spot))
+        {
+            _oldBeyond.Add((cell + _shape.Margin - _fine.Position) / ChunkCells);
+        }
+    }
+
+    /// <summary>Lets the bare earth of the spots that were set run on beyond the edge of the Map.</summary>
+    public void RedrawBeyond()
+    {
+        foreach (Vector2I chunk in _oldBeyond)
+        {
+            if (_drawnBeyond.TryGetValue(chunk, out ArrayMesh? mesh))
+            {
+                Facets again = new();
+                AddBeyond(again, chunk);
+                again.Replace(mesh);
+            }
+        }
+
+        _oldBeyond.Clear();
+    }
+
+    private void AddBeyond(Facets facets, Vector2I chunk)
+    {
+        Vector2I from = _fine.Position + (chunk * ChunkCells);
+        _beyond.AddTo(facets, new Rect2I(from, (_fine.End - from).Min(Vector2I.One * ChunkCells)), 1, _fine);
     }
 
     /// <summary>The finer part ends where the coarse steps do.</summary>
