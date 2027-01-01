@@ -119,8 +119,8 @@ internal sealed partial class BotEconomyDirector
         UnitState? nearest = null;
         foreach (UnitState unit in w.Units)
         {
-            if (unit is { IsAlive: true, NeedTrip: null, Retraining: null, Crewing.IsNone: true, Gathering: { HasCargo: false } job, Builder: null or { Phase: BuilderPhase.Idle } }
-                && job.Station != station.Id && w.Match.Definitions.GetUnit(unit.Definition).Gathering!.Gathers(good) && !_placement.IsActiveStationScout(w, unit.Id) && !w.IsAbroad(unit.Id)
+            if (unit is { IsAlive: true, Hurt: null, NeedTrip: null, Retraining: null, Crewing.IsNone: true, Gathering: { HasCargo: false } job, Builder: null or { Phase: BuilderPhase.Idle } }
+                && job.Station != station.Id && w.Match.Stores?.AskOf(unit.Id) == null && w.Match.Definitions.GetUnit(unit.Definition).Gathering!.Gathers(good) && !_placement.IsActiveStationScout(w, unit.Id) && !w.IsAbroad(unit.Id)
                 && (nearest == null || BotWorld.HorizontalSqrDistance(unit.Position, station.Position) < BotWorld.HorizontalSqrDistance(nearest.Position, station.Position)))
             {
                 nearest = unit;
@@ -132,6 +132,9 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>True when what there is lasts for less than a few warnings (<see cref="BotTuningRecord.FoodWarnings"/>): it takes a while until more comes in.</summary>
     internal static bool IsShortOfFood(BotWorld w) => w.Match.FoodOf(w.Side) is FoodState food && food.Seconds < w.Match.Mode.People!.LowFoodSeconds * w.Tuning.FoodWarnings;
+
+    /// <summary>True for the Station of what its people eat while they have little of it. It gives nobody to another Station, as <see cref="TickFood"/> would only send them back.</summary>
+    private static bool FeedsTheHungry(BotWorld w, int station) => IsShortOfFood(w) && WildFood(w).Any(food => food.Good == w.Roster.StationGoods[station]);
 
     /// <summary>True for a Station that gathers what its people can eat.</summary>
     private static bool IsForFood(BotWorld w, BuildingState building) => w.StationGoodOf(building) is DefinitionId good && WildFood(w).Any(food => food.Good == good);

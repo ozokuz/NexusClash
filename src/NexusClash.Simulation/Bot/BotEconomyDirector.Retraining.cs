@@ -172,7 +172,7 @@ internal sealed partial class BotEconomyDirector
         float bestSqr = float.MaxValue;
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || unit.Definition != job || unit.Retraining != null || !unit.Crewing.IsNone
+            if (!unit.IsAlive || unit.Hurt != null || unit.Definition != job || unit.Retraining != null || !unit.Crewing.IsNone
                 || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id) || w.IsAbroad(unit.Id))
             {
                 continue;

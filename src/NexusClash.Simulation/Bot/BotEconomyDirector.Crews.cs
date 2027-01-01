@@ -147,7 +147,7 @@ internal sealed partial class BotEconomyDirector
         int outside = 0;
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || !IsWorker(w.Match.Definitions.GetUnit(unit.Definition)) || IsGoingInside(w, unit) || w.IsAbroad(unit.Id))
+            if (!unit.IsAlive || unit.Hurt != null || !IsWorker(w.Match.Definitions.GetUnit(unit.Definition)) || IsGoingInside(w, unit) || w.IsAbroad(unit.Id))
             {
                 continue;
             }

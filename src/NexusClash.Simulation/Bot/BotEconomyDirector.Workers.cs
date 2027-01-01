@@ -65,7 +65,8 @@ internal sealed partial class BotEconomyDirector
 
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || (unit.Gathering == null && unit.Builder == null))
+            // One that is hurt takes no work, and whoever asked it first would never ask the others.
+            if (!unit.IsAlive || unit.Hurt != null || (unit.Gathering == null && unit.Builder == null))
             {
                 continue;
             }
@@ -313,7 +314,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         int donor = FindDonorStation(starved, minDonorWorkers);
-        if (donor < 0)
+        if (donor < 0 || FeedsTheHungry(w, donor))
         {
             return;
         }
@@ -350,7 +351,7 @@ internal sealed partial class BotEconomyDirector
 
         UnitState? mover = scarcest < 0 ? null : _gatheringWorkersBuffer.Find(unit => unit is { IsAlive: true, Gathering: { HasCargo: false } job }
             && w.Building(job.Station) is BuildingState at && w.Roster.StationIndexOf(w.StationGoodOf(at)) is >= 0 and int from
-            && from != scarcest && _staff[from] >= minDonorWorkers && HeldOf(from) > (HeldOf(scarcest) * 2) + w.Tuning.NeedStaffingMargin && Gathers(w, unit, scarcest));
+            && from != scarcest && !FeedsTheHungry(w, from) && _staff[from] >= minDonorWorkers && HeldOf(from) > (HeldOf(scarcest) * 2) + w.Tuning.NeedStaffingMargin && Gathers(w, unit, scarcest));
         if (mover != null)
         {
             w.ForUnit(MatchOrderKind.AssignWorker, mover.Id, _stations[scarcest]!.Id);
