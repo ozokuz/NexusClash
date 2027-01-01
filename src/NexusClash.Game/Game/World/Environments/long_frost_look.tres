@@ -14,11 +14,11 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_vault_rock.tscn" id="archive_rock"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/archive_vault_rock.png" id="picture_archive_rock"]
 [ext_resource type="Material" path="res://Game/World/Environments/LongFrost/roof_snow.tres" id="roof_snow"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/shards.glb" id="shards"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/shards.tscn" id="shards"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ice_wall.tscn" id="ice_wall"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ice_fall.tscn" id="ice_fall"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ice_wall_gate.tscn" id="ice_gate"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/circle.glb" id="circle"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ice_circle.tscn" id="circle"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.42, 0.52, 0.68, 1)
