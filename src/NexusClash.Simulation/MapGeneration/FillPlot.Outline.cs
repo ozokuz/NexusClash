@@ -18,8 +18,11 @@ internal sealed partial class FillPlot
     /// <summary>The smallest bay or bulge, in metres. Smaller ones make a comb of it that from high up is as straight as before.</summary>
     private const double LeastBay = 2.5;
 
+    /// <summary>The smallest where cover is missing.</summary>
+    private const double SparingBay = 2;
+
     /// <summary>How many bays and bulges are tried at each side that is too straight.</summary>
-    private const int BaysTried = 10;
+    private const int BaysTried = 24;
 
     /// <summary>By how many cells a bay may cost more than another and still be taken by chance, so that not all are as small as they can be.</summary>
     private const double Whim = 8;
@@ -30,29 +33,87 @@ internal sealed partial class FillPlot
     /// <summary>After how many of them a change will do that only moves a straight part elsewhere, where the next look may get at it.</summary>
     private const int FirstLooks = 3;
 
+    /// <summary>How often bulges are tried all along the outline where cover is missing, and how many cells one has to promise.</summary>
+    private const int GrowthRounds = 3;
+    private const int LeastGain = 5;
+
+    /// <summary>A mass of fewer pieces than this goes once the bays are cut. It was large enough before them, so it may be smaller than one that is laid.</summary>
+    private int LeastLeft => (_layout.LeastMassPieces + 1) / 2;
+
     /// <summary>How far off the line between its ends a side may be and still look straight, in half metres: less than the steps of a slanted one, as it follows the grid.</summary>
     private const int OffLine = 3;
 
-    /// <summary>The edge of a covered cell towards open ground, from corner to corner of the grid. The mass lies on the side to which (<paramref name="StepX"/>, <paramref name="StepZ"/>) turns as X turns to Z.</summary>
-    private readonly record struct Edge(int X, int Z, int StepX, int StepZ)
+    /// <summary>One of the four edges of a cell: 0 towards less Z, 1 towards more X, 2 towards more Z and 3 towards less X. Followed round the mass, each leads towards what the next one faces.</summary>
+    private readonly record struct Edge(int Cell, int Way)
     {
-        public Edge Turned(int toMass) => toMass == 0
-            ? new Edge(X + StepX, Z + StepZ, StepX, StepZ)
-            : new Edge(X + StepX, Z + StepZ, -StepZ * toMass, StepX * toMass);
-
-        /// <summary>Where its middle lies, in half cells.</summary>
-        public int TwiceX => (2 * X) + StepX;
-        public int TwiceZ => (2 * Z) + StepZ;
+        public int Key => (Cell * 4) + Way;
+        public int Ahead => (Way + 1) % 4;
     }
 
-    private void MakeUneven()
+    /// <summary>For each edge (<see cref="Edge.Key"/>) the cell beyond it, -1 beyond the grid, and whether one steps onto that from there; made when they are first needed.</summary>
+    private int[]? _beyond;
+    private bool[]? _isStep;
+
+    /// <summary>The middles of the edges that are followed, in half cells.</summary>
+    private readonly List<(int X, int Z)> _along = [];
+
+    /// <summary>When each edge was last followed, by the number of the count.</summary>
+    private int[]? _followed;
+    private int _counts;
+
+    /// <summary>How many cells the mass should cover.</summary>
+    private int _wanted;
+
+    private void FindSteps()
+    {
+        if (_beyond != null)
+        {
+            return;
+        }
+
+        _beyond = new int[_covered.Length * 4];
+        _isStep = new bool[_beyond.Length];
+        _followed = new int[_beyond.Length];
+        for (int key = 0; key < _beyond.Length; key++)
+        {
+            int cell = key / 4;
+            int x = _terrain.XOf(cell) + (key % 4 == 1 ? 1 : key % 4 == 3 ? -1 : 0);
+            int z = _terrain.ZOf(cell) + (key % 4 == 2 ? 1 : key % 4 == 0 ? -1 : 0);
+            bool isOnGrid = x >= 0 && z >= 0 && x < _cellsX && z < _cellsZ;
+            _beyond[key] = isOnGrid ? _terrain.Index(x, z) : -1;
+            _isStep[key] = isOnGrid && _terrain.IsWalkable(_beyond[key]) && _terrain.CanStep(cell, _beyond[key]);
+        }
+    }
+
+    private (int X, int Z) TwiceMiddleOf(Edge edge) =>
+        ((2 * _terrain.XOf(edge.Cell)) + (edge.Way == 1 ? 2 : edge.Way == 3 ? 0 : 1), (2 * _terrain.ZOf(edge.Cell)) + (edge.Way == 2 ? 2 : edge.Way == 0 ? 0 : 1));
+
+    /// <param name="wanted">How many cells the mass should cover.</param>
+    /// <param name="lie">Where it comes most easily.</param>
+    private void MakeUneven(int wanted, double[] lie)
     {
         if (!IsUneven)
         {
             return;
         }
 
-        int missing = 0;
+        FindSteps();
+        _wanted = wanted;
+        BreakUp();
+        if (Missing > 0)
+        {
+            Grow(lie);
+            BreakUp();
+        }
+    }
+
+    /// <summary>How many cells the mass covers less than it should.</summary>
+    private int Missing => _wanted - _covered.Count(covered => covered);
+
+    /// <summary>Cuts bays and makes bulges until no side is straight for too long.</summary>
+    private void BreakUp()
+    {
+        int missing = Missing;
         bool[] isNext = new bool[_covered.Length];
         Array.Fill(isNext, true);
         bool isWhole = false;
@@ -66,7 +127,7 @@ internal sealed partial class FillPlot
                 }
 
                 // Small masses that go may have met others at a corner, so all of it is looked over once more.
-                MakeWhole();
+                MakeWhole(LeastLeft);
                 isWhole = true;
                 Array.Fill(isNext, true);
             }
@@ -76,9 +137,9 @@ internal sealed partial class FillPlot
             isNext = new bool[_covered.Length];
             for (int cell = 0; cell < _covered.Length; cell++)
             {
-                for (int way = 0; way < 4 && isNow[cell] && _covered[cell]; way++)
+                for (int way = 0; way < 4 && isNow[cell] && _covered[cell] && !IsDeep(cell); way++)
                 {
-                    List<Edge> side = StraightFrom(EdgeOf(cell, way));
+                    List<Edge> side = StraightFrom(new Edge(cell, way));
                     if (side.Count > 0)
                     {
                         isWhole = false;
@@ -93,17 +154,86 @@ internal sealed partial class FillPlot
             }
         }
 
-        MakeWhole();
+        MakeWhole(LeastLeft);
+    }
+
+    /// <summary>Gives back what the bays took, as far as the ground allows: new masses where it is thickest, and bulges all along the outline that make no side straight.</summary>
+    private void Grow(double[] lie)
+    {
+        int missing = Missing;
+        int radius = (int)SimMath.Ceiling(_layout.BayDepth);
+        CellCounts taken = new(_cellsX, _cellsZ, cell => _covered[cell] || !CanCover(cell));
+        int[] rooms = [.. Enumerable.Range(0, _covered.Length).Where(cell => taken.In(_terrain.XOf(cell) - radius, _terrain.XOf(cell) + radius, _terrain.ZOf(cell) - radius, _terrain.ZOf(cell) + radius) == 0)];
+        foreach (int cell in rooms.OrderByDescending(cell => lie[cell]))
+        {
+            Edge middle = new(cell, 0);
+            if (missing > 0 && !CellsRound(middle, radius + _layout.NarrowestGap + 1).Any(near => _covered[near]))
+            {
+                missing += Keep(Change(middle, radius, isBulge: true), near: null);
+            }
+        }
+
+        for (int round = 0; round < GrowthRounds && missing > 0; round++)
+        {
+            HashSet<int> done = [];
+            Edge[] edges = [.. Enumerable.Range(0, _covered.Length).Where(cell => _covered[cell] && !IsDeep(cell)).SelectMany(cell => Enumerable.Range(0, 4).Select(way => new Edge(cell, way))).Where(IsOutline)];
+            foreach (Edge edge in edges.OrderBy(_ => _random.NextUInt64()))
+            {
+                double reach = _random.Range(LeastBay, _layout.BayDepth);
+                if (missing <= 0 || done.Contains(edge.Cell) || !IsOutline(edge) || CellsRound(edge, reach).Count(cell => !_covered[cell] && CanCover(cell)) < LeastGain)
+                {
+                    continue;
+                }
+
+                // One try for each bit of outline as long as the bulge is wide.
+                foreach (int cell in CellsRound(edge, LeastBay))
+                {
+                    done.Add(cell);
+                }
+
+                missing += Keep(Change(edge, reach, isBulge: true), Near([edge]));
+            }
+        }
+    }
+
+    /// <summary>Keeps what <see cref="Change"/> did where it covers more, closes no way and leaves no more sides straight <paramref name="near"/> it, or else undoes it. Returns how many cells that cost.</summary>
+    private int Keep(List<int> changed, CellRect? near)
+    {
+        int lost = changed.Sum(cell => _covered[cell] ? -1 : 1);
+        int after = lost < 0 && near is CellRect there ? CountStraight(there) : 0;
+        Flip(changed);
+        if (lost >= 0 || (near is CellRect here && after > CountStraight(here)) || ClosesAWay(changed))
+        {
+            return 0;
+        }
+
+        Flip(changed);
+        return lost;
+    }
+
+    private IEnumerable<int> CellsRound(Edge middle, double radius)
+    {
+        (int middleX, int middleZ) = TwiceMiddleOf(middle);
+        return CellsIn(Box(middle, (int)SimMath.Ceiling(radius))).Where(cell => IsWithin(cell, middleX, middleZ, radius));
+    }
+
+    private bool IsWithin(int cell, int middleX, int middleZ, double radius)
+    {
+        int dx = (2 * _terrain.XOf(cell)) + 1 - middleX;
+        int dz = (2 * _terrain.ZOf(cell)) + 1 - middleZ;
+        return (dx * dx) + (dz * dz) <= 4 * radius * radius;
     }
 
     /// <summary>As far round <paramref name="side"/> as a bay at either end of it reaches, and a part beyond it that is just too long.</summary>
-    private CellRect Near(List<Edge> side)
+    private CellRect Near(List<Edge> side) => Box(side[side.Count / 2], (int)SimMath.Ceiling(_layout.BayDepth + _layout.LongestStraightSide) + Fill.FootprintCells);
+
+    /// <summary>The cells of the grid up to <paramref name="around"/> from the middle of an edge.</summary>
+    private CellRect Box(Edge edge, int around)
     {
-        Edge center = side[side.Count / 2];
-        int around = (int)SimMath.Ceiling(_layout.BayDepth + _layout.LongestStraightSide) + Fill.FootprintCells;
-        int minX = SimMath.Max(0, (center.TwiceX / 2) - around);
-        int minZ = SimMath.Max(0, (center.TwiceZ / 2) - around);
-        return new CellRect(minX, minZ, SimMath.Min(_cellsX, (center.TwiceX / 2) + around + 1) - minX, SimMath.Min(_cellsZ, (center.TwiceZ / 2) + around + 1) - minZ);
+        (int middleX, int middleZ) = TwiceMiddleOf(edge);
+        int minX = SimMath.Max(0, (middleX / 2) - around);
+        int minZ = SimMath.Max(0, (middleZ / 2) - around);
+        return new CellRect(minX, minZ, SimMath.Min(_cellsX, (middleX / 2) + around + 1) - minX, SimMath.Min(_cellsZ, (middleZ / 2) + around + 1) - minZ);
     }
 
     private IEnumerable<int> CellsIn(CellRect rect)
@@ -124,35 +254,72 @@ internal sealed partial class FillPlot
     /// <param name="isStubborn">True when nothing helped so far, and a change will do that leaves as many straight.</param>
     private int Break(List<Edge> side, CellRect near, bool wantsMore, bool isStubborn)
     {
-        int before = CountStraight(near);
-        List<(double Cost, int Lost, List<int> Changed)> ways = [];
+        List<(double Least, int Lost, List<int> Changed)> tries = [];
         for (int tried = 0; tried < BaysTried; tried++)
         {
             Edge middle = side[_random.Next(0, side.Count)];
-            double radius = _random.Range(LeastBay, _layout.BayDepth);
-            double whim = _random.Range(0, Whim);
-            bool isBulge = _random.NextBool();
-            List<int> changed = Change(middle, radius, isBulge);
-            int lost = changed.Sum(cell => _covered[cell] ? -1 : 1);
-            int after = changed.Count == 0 ? before : CountStraight(near);
-            if (after < before || (isStubborn && after == before && changed.Count > 0))
+            double radius = _random.Range(wantsMore ? SparingBay : LeastBay, _layout.BayDepth);
+            double whim = wantsMore ? 0 : _random.Range(0, Whim);
+            List<int> changed = Change(middle, radius, isBulge: _random.NextBool());
+            if (changed.Count > 0)
             {
-                ways.Add(((after * 0.5) + whim + (wantsMore ? lost : SimMath.Abs(lost)), lost, changed));
-            }
-
-            Flip(changed);
-        }
-
-        foreach ((_, int lost, List<int> changed) in ways.OrderBy(way => way.Cost))
-        {
-            if (!ClosesAWay(changed))
-            {
+                int lost = changed.Sum(cell => _covered[cell] ? -1 : 1);
+                tries.Add((whim + (wantsMore ? lost : SimMath.Abs(lost)), lost, changed));
                 Flip(changed);
-                return lost;
             }
         }
 
-        return 0;
+        // The sides it leaves straight and the small masses it cuts off only add to what a try costs, so once one is cheaper than the rest can be, those need not be looked at.
+        int before = CountStraight(near);
+        double leastCost = double.MaxValue;
+        int lostByBest = 0;
+        List<int> best = [];
+        foreach ((double least, int lost, List<int> changed) in tries.OrderBy(way => way.Least).TakeWhile(way => way.Least < leastCost))
+        {
+            Flip(changed);
+            int after = CountStraight(near);
+            bool helps = after < before || (isStubborn && after == before);
+            int small = helps ? TooSmallRound(changed) : 0;
+            Flip(changed);
+            double cost = least + (after * 0.5) + small;
+            if (helps && cost < leastCost && !ClosesAWay(changed))
+            {
+                (leastCost, lostByBest, best) = (cost, lost + small, changed);
+            }
+        }
+
+        Flip(best);
+        return lostByBest;
+    }
+
+    /// <summary>How many cells lie in masses beside <paramref name="changed"/> that are too small to stay.</summary>
+    private int TooSmallRound(List<int> changed)
+    {
+        int least = LeastLeft * Fill.FootprintCells * Fill.FootprintCells;
+        int small = 0;
+        HashSet<int> seen = [];
+        foreach (int cell in changed.SelectMany(Beside).Where(cell => _covered[cell] && !seen.Contains(cell)))
+        {
+            List<int> part = [cell];
+            HashSet<int> isIn = [cell];
+            bool isLarge = false;
+            for (int i = 0; i < part.Count && !isLarge; i++)
+            {
+                foreach (int next in Beside(part[i]).Where(next => _covered[next] && _terrain.CanStep(part[i], next) && isIn.Add(next)))
+                {
+                    // What was seen before and comes up again belongs to a large one.
+                    isLarge |= seen.Contains(next);
+                    part.Add(next);
+                }
+
+                isLarge |= part.Count >= least;
+            }
+
+            seen.UnionWith(part);
+            small += isLarge ? 0 : part.Count;
+        }
+
+        return small;
     }
 
     /// <summary>True when cells among <paramref name="changed"/> would be covered between two bits of open ground that are joined right there now.</summary>
@@ -204,22 +371,12 @@ internal sealed partial class FillPlot
     /// <summary>Bites a round bay at <paramref name="middle"/>, or lets the mass bulge there, and keeps it whole. Returns the cells that changed.</summary>
     private List<int> Change(Edge middle, double radius, bool isBulge)
     {
-        int reach = (int)SimMath.Ceiling(radius) + Fill.FootprintCells;
-        List<int> cells = [];
-        for (int z = SimMath.Max(0, (middle.TwiceZ / 2) - reach); z <= SimMath.Min(_cellsZ - 1, (middle.TwiceZ / 2) + reach); z++)
-        {
-            for (int x = SimMath.Max(0, (middle.TwiceX / 2) - reach); x <= SimMath.Min(_cellsX - 1, (middle.TwiceX / 2) + reach); x++)
-            {
-                cells.Add(_terrain.Index(x, z));
-            }
-        }
-
-        bool[] before = [.. cells.Select(cell => _covered[cell])];
+        (int middleX, int middleZ) = TwiceMiddleOf(middle);
+        int[] cells = [.. CellsIn(Box(middle, (int)SimMath.Ceiling(radius) + Fill.FootprintCells))];
+        bool[] before = Array.ConvertAll(cells, cell => _covered[cell]);
         foreach (int cell in cells)
         {
-            int dx = (2 * _terrain.XOf(cell)) + 1 - middle.TwiceX;
-            int dz = (2 * _terrain.ZOf(cell)) + 1 - middle.TwiceZ;
-            if ((dx * dx) + (dz * dz) <= 4 * radius * radius)
+            if (IsWithin(cell, middleX, middleZ, radius))
             {
                 _covered[cell] = isBulge && (_covered[cell] || CanCover(cell));
             }
@@ -227,25 +384,20 @@ internal sealed partial class FillPlot
 
         // As MakeWhole does for all of it: what no whole piece covers is open, and what is too narrow to show is closed.
         KeepPieces(cells);
-        foreach (int cell in cells.Where(cell => !_covered[cell] && CanCover(cell) && !LiesInSquare(cell, _layout.NarrowestGap, near => !_covered[near] && _terrain.IsWalkable(near))).ToArray())
-        {
-            _covered[cell] = true;
-        }
-
+        int[] slits = Array.FindAll(cells, cell => !_covered[cell] && CanCover(cell) && !LiesInSquare(cell, _layout.NarrowestGap, isCovered: false));
+        Array.ForEach(slits, cell => _covered[cell] = true);
         KeepPieces(cells);
         return [.. cells.Where((cell, i) => _covered[cell] != before[i])];
     }
 
-    private void KeepPieces(List<int> cells)
+    private void KeepPieces(int[] cells)
     {
-        foreach (int cell in cells.Where(cell => _covered[cell] && !LiesInSquare(cell, Fill.FootprintCells, near => _covered[near], isOnOneLevel: true)).ToArray())
-        {
-            _covered[cell] = false;
-        }
+        int[] loose = Array.FindAll(cells, cell => _covered[cell] && !LiesInSquare(cell, Fill.FootprintCells, isCovered: true));
+        Array.ForEach(loose, cell => _covered[cell] = false);
     }
 
-    /// <summary>True when <paramref name="cell"/> lies in some square of <paramref name="width"/> cells full of those chosen.</summary>
-    private bool LiesInSquare(int cell, int width, Func<int, bool> isChosen, bool isOnOneLevel = false)
+    /// <summary>True when <paramref name="cell"/> lies in some square of <paramref name="width"/> cells full of the mass on one level, or else of open ground.</summary>
+    private bool LiesInSquare(int cell, int width, bool isCovered)
     {
         int x = _terrain.XOf(cell);
         int z = _terrain.ZOf(cell);
@@ -253,8 +405,7 @@ internal sealed partial class FillPlot
         {
             for (int firstX = SimMath.Max(0, x - width + 1); firstX <= SimMath.Min(x, _cellsX - width); firstX++)
             {
-                int first = _terrain.Index(firstX, firstZ);
-                if ((!isOnOneLevel || _levelSquares![first]) && IsFull(first))
+                if (IsFull((firstZ * _cellsX) + firstX))
                 {
                     return true;
                 }
@@ -265,11 +416,19 @@ internal sealed partial class FillPlot
 
         bool IsFull(int first)
         {
-            for (int at = 0; at < width * width; at++)
+            if (isCovered && !_levelSquares![first])
             {
-                if (!isChosen(first + (at / width * _cellsX) + (at % width)))
+                return false;
+            }
+
+            for (int row = first; row < first + (width * _cellsX); row += _cellsX)
+            {
+                for (int at = row; at < row + width; at++)
                 {
-                    return false;
+                    if (_covered[at] != isCovered || (!isCovered && !_terrain.IsWalkable(at)))
+                    {
+                        return false;
+                    }
                 }
             }
 
@@ -281,59 +440,58 @@ internal sealed partial class FillPlot
     private int CountStraight(CellRect near)
     {
         int count = 0;
-        // Each edge by the corner it begins at and its direction.
-        HashSet<int> seen = [];
-        List<Edge> along = [];
-        foreach (int cell in CellsIn(near))
+        int most = MostSteps;
+        _counts++;
+        for (int z = near.MinZ; z < near.EndZ; z++)
         {
-            for (int way = 0; way < 4 && _covered[cell]; way++)
+            for (int cell = (z * _cellsX) + near.MinX; cell < (z * _cellsX) + near.EndX; cell++)
             {
-                if (!IsOutline(EdgeOf(cell, way)) || seen.Contains(KeyOf(EdgeOf(cell, way))))
+                for (int way = 0; way < 4 && _covered[cell]; way++)
                 {
-                    continue;
-                }
-
-                // Each outline is followed once, and some way on where it comes upon what was followed before or leaves this ground.
-                along.Clear();
-                int starts = 0;
-                Edge? next = EdgeOf(cell, way);
-                while (next is Edge edge && along.Count < starts + MostSteps)
-                {
-                    if (along.Count == starts && IsNear(edge) && seen.Add(KeyOf(edge)))
+                    Edge first = new(cell, way);
+                    if (!IsOutline(first) || _followed![first.Key] == _counts)
                     {
-                        starts++;
+                        continue;
                     }
 
-                    along.Add(edge);
-                    next = After(edge);
-                }
+                    // Each outline is followed once, and some way on where it comes upon what was followed before or leaves this ground.
+                    _along.Clear();
+                    int starts = 0;
+                    for (Edge? next = first; next is Edge edge && _along.Count < starts + most; next = After(edge))
+                    {
+                        if (_along.Count == starts && _followed[edge.Key] != _counts && near.Contains(_terrain.XOf(edge.Cell), _terrain.ZOf(edge.Cell)))
+                        {
+                            _followed[edge.Key] = _counts;
+                            starts++;
+                        }
 
-                for (int first = 0; first < starts; first++)
-                {
-                    count += StraightSteps(along, first) > 0 ? 1 : 0;
+                        _along.Add(TwiceMiddleOf(edge));
+                    }
+
+                    for (int start = 0; start < starts; start++)
+                    {
+                        count += StraightSteps(start) > 0 ? 1 : 0;
+                    }
                 }
             }
         }
 
         return count;
-
-        int KeyOf(Edge edge) => (((edge.Z * _cornersX) + edge.X) * 4) + (edge.StepX == 0 ? 2 + edge.StepZ : 1 + edge.StepX);
-
-        bool IsNear(Edge edge) => edge.X >= near.MinX && edge.Z >= near.MinZ && edge.X <= near.EndX && edge.Z <= near.EndZ;
     }
 
-    /// <summary>One of the four edges of a cell, whether it is part of the outline or not.</summary>
-    private Edge EdgeOf(int cell, int way)
+    /// <summary>True for a cell with the mass on all four sides.</summary>
+    private bool IsDeep(int cell)
     {
-        int x = _terrain.XOf(cell);
-        int z = _terrain.ZOf(cell);
-        return way switch
+        for (int way = 0; way < 4; way++)
         {
-            0 => new Edge(x, z, 1, 0),
-            1 => new Edge(x + 1, z, 0, 1),
-            2 => new Edge(x + 1, z + 1, -1, 0),
-            _ => new Edge(x, z + 1, 0, -1),
-        };
+            int beyond = _beyond![new Edge(cell, way).Key];
+            if (beyond < 0 || !_covered[beyond])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>How many edges of the outline are looked at for one side. A slanted one takes up to half as many again as it is long, and one that is straight for longer still is broken up in parts.</summary>
@@ -347,58 +505,62 @@ internal sealed partial class FillPlot
             return [];
         }
 
-        List<Edge> along = [];
-        for (Edge? next = first; next is Edge edge && along.Count < MostSteps; next = After(edge))
+        _along.Clear();
+        for (Edge? next = first; next is Edge edge && _along.Count < MostSteps; next = After(edge))
         {
-            along.Add(edge);
+            _along.Add(TwiceMiddleOf(edge));
         }
 
-        return along[..StraightSteps(along, 0)];
+        List<Edge> side = [];
+        int steps = StraightSteps(0);
+        for (Edge? next = first; next is Edge edge && side.Count < steps; next = After(edge))
+        {
+            side.Add(edge);
+        }
+
+        return side;
     }
 
     /// <summary>How the outline goes on, towards the mass first: where two meet at a corner, each keeps to its own. Null where it ends at a cliff or the edge of the Map.</summary>
     private Edge? After(Edge edge)
     {
-        for (int toMass = 1; toMass >= -1; toMass--)
+        Edge next = new(edge.Cell, edge.Ahead);
+        if (IsOutline(next))
         {
-            if (IsOutline(edge.Turned(toMass)))
-            {
-                return edge.Turned(toMass);
-            }
+            return next;
         }
 
-        return null;
+        int ahead = _beyond![next.Key];
+        if (ahead < 0)
+        {
+            return null;
+        }
+
+        next = new Edge(ahead, edge.Way);
+        if (IsOutline(next))
+        {
+            return next;
+        }
+
+        int aside = _beyond[next.Key];
+        next = new Edge(aside, (edge.Way + 3) % 4);
+        return aside >= 0 && IsOutline(next) ? next : null;
     }
 
     /// <summary>True for an edge of the mass towards open ground one steps onto from there. A cliff, a wall and the edge of the Map may be as straight as they are.</summary>
-    private bool IsOutline(Edge edge)
-    {
-        int x = (edge.TwiceX - edge.StepZ - 1) / 2;
-        int z = (edge.TwiceZ + edge.StepX - 1) / 2;
-        int beforeX = x + edge.StepZ;
-        int beforeZ = z - edge.StepX;
-        if (x < 0 || z < 0 || x >= _cellsX || z >= _cellsZ || beforeX < 0 || beforeZ < 0 || beforeX >= _cellsX || beforeZ >= _cellsZ)
-        {
-            return false;
-        }
+    private bool IsOutline(Edge edge) => _covered[edge.Cell] && _isStep![edge.Key] && !_covered[_beyond![edge.Key]];
 
-        int cell = (z * _cellsX) + x;
-        int before = (beforeZ * _cellsX) + beforeX;
-        return _covered[cell] && !_covered[before] && _terrain.IsWalkable(before) && _terrain.CanStep(cell, before);
-    }
-
-    /// <summary>How many edges from number <paramref name="first"/> of <paramref name="along"/> on are the shortest part that is straight for too long; 0 when none is.</summary>
-    private int StraightSteps(List<Edge> along, int first)
+    /// <summary>How many edges from number <paramref name="first"/> of those followed are the shortest part that is straight for too long; 0 when none is.</summary>
+    private int StraightSteps(int first)
     {
         // Half an edge more at either end.
         float most = 2f * (_layout.LongestStraightSide - 1f);
-        int fromX = along.Count > first ? along[first].TwiceX : 0;
-        int fromZ = along.Count > first ? along[first].TwiceZ : 0;
-        for (int last = first + 1; last < along.Count && last < first + MostSteps; last++)
+        int end = SimMath.Min(_along.Count, first + MostSteps);
+        for (int last = first + (int)(most * 0.5f); last < end; last++)
         {
-            long lineX = along[last].TwiceX - fromX;
-            long lineZ = along[last].TwiceZ - fromZ;
-            long squared = (lineX * lineX) + (lineZ * lineZ);
+            int lineX = _along[last].X - _along[first].X;
+            int lineZ = _along[last].Z - _along[first].Z;
+            int squared = (lineX * lineX) + (lineZ * lineZ);
             if (squared > most * most && IsStraight(lineX, lineZ, OffLine * OffLine * squared, last))
             {
                 return last - first + 1;
@@ -407,11 +569,11 @@ internal sealed partial class FillPlot
 
         return 0;
 
-        bool IsStraight(long lineX, long lineZ, long mostOff, int last)
+        bool IsStraight(int lineX, int lineZ, int mostOff, int last)
         {
             for (int at = first + 1; at < last; at++)
             {
-                long off = 2 * ((lineX * (along[at].TwiceZ - fromZ)) - (lineZ * (along[at].TwiceX - fromX)));
+                int off = 2 * ((lineX * (_along[at].Z - _along[first].Z)) - (lineZ * (_along[at].X - _along[first].X)));
                 if (off * off > mostOff)
                 {
                     return false;

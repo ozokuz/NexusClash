@@ -13,12 +13,13 @@ internal sealed partial class FillPlot
     private bool[]? _levelSquares;
 
     /// <summary>Leaves only the covered ground that whole pieces fill, closes slits between them and drops what is too small.</summary>
-    private void MakeWhole()
+    /// <param name="leastPieces">What is too small, in pieces.</param>
+    private void MakeWhole(int leastPieces)
     {
         FillWithPieces(cell => _covered[cell]);
         bool[] wide = WhereSquaresFit(_layout.NarrowestGap, cell => !_covered[cell] && _terrain.IsWalkable(cell), isOnOneLevel: false);
         FillWithPieces(cell => _covered[cell] || (!wide[cell] && CanCover(cell)));
-        int least = _layout.LeastMassPieces * Fill.FootprintCells * Fill.FootprintCells;
+        int least = leastPieces * Fill.FootprintCells * Fill.FootprintCells;
         foreach (List<int> part in PartsOf(cell => _covered[cell]).Where(part => part.Count < least))
         {
             part.ForEach(cell => _covered[cell] = false);

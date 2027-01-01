@@ -103,7 +103,7 @@ public sealed class FillPlacementTests
         AssertNone(problems);
     }
 
-    /// <summary>The bays may take some of the mass, but most of it stays: with none of it no side would be straight either.</summary>
+    /// <summary>The bays may take a little of the mass, but nearly all of it stays: with none of it no side would be straight either.</summary>
     [Fact]
     public void NoSideOfAMassWithAnUnevenOutlineRunsStraightForLong()
     {
@@ -123,7 +123,7 @@ public sealed class FillPlacementTests
         });
 
         AssertNone(problems);
-        Assert.InRange(covered, even * 0.7f, even);
+        Assert.InRange(covered, even * 0.9f, even);
     }
 
     /// <summary>Counted here from the pieces on the finished Map: the nearest one of each HQ in a straight line, and the most within reach of a spot that the HQ's Starter Clusters could have.</summary>
