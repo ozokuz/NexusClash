@@ -68,6 +68,22 @@ public sealed class FootprintClearanceTests
         Assert.Contains(standing.Zip(startedAt), pair => Vector3.Distance(match.GetUnit(pair.First).Position, pair.Second) > 0.1f);
     }
 
+    [Fact]
+    public void AWorkerPassesCloseByTwoTreesWithoutGettingStuck()
+    {
+        // The corners of the trees lie so that a loose outline of the navmesh skips one of them (#324).
+        Match match = TestMatches.OnFlatGround();
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(2f, 0f, -8f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(-1f, 0f, -6f), 100);
+        match.Step();
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(6f, 0f, -7.3f));
+        Vector3 end = new(-7f, 0f, -6.69f);
+        Assert.Equal(1, TestOrders.Move(match, [worker], end).Accepted);
+
+        AssertStaysOutOfFootprints(match);
+        Assert.True(Vector3.Distance(match.GetUnit(worker).Position, end) < 0.5f, "the Worker stopped short of its end");
+    }
+
     /// <summary>Runs until every Unit has stopped, checking on every tick that no body is inside a footprint.</summary>
     private static void AssertStaysOutOfFootprints(Match match)
     {

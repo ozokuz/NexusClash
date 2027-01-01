@@ -40,6 +40,14 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>Tile edge in voxels (16 m): a footprint change rebuilds the few tiles it overlaps.</summary>
     public const int TileVoxels = 64;
 
+    /// <summary>
+    /// How far the navmesh's outline may stray from the voxels, in voxels. A right-angled corner lies
+    /// at least 0.7071 off any line that skips it, so below that every footprint is cut out as it
+    /// stands. With more, a face may move inward, and paths then lead through a strip of the
+    /// footprint that avoidance keeps Units out of: they stand there for good (#324).
+    /// </summary>
+    private const float OutlineTolerance = 0.7f;
+
     private const int VertsPerPoly = 6;
     private const int MaxPathPolys = 4096;
     private const int MaxCorners = 1024;
@@ -124,7 +132,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             minRegionArea: 2 * 2 * VoxelSize * VoxelSize,
             mergeRegionArea: 20 * 20 * VoxelSize * VoxelSize,
             edgeMaxLen: 0f,
-            edgeMaxError: 1.3f,
+            edgeMaxError: OutlineTolerance,
             VertsPerPoly,
             detailSampleDist: 6f,
             detailSampleMaxError: 1f,

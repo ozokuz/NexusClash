@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 169;
+    public const int Current = 170;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -167,5 +167,6 @@ public static class SimulationVersion
         "167: of teammates who are in each other's way, a Unit that is held up goes first before those who stand or have a longer way left, so that groups no longer jam at a gap one cell wide, and a Bot no longer leaves a Glade alone when its crew has just cut the lane it wants (#308)",
         "168: a rock of the Mineral Planet gives 10 Ore in Short Combat, whatever share of the Map its rock covers, and a view tells how much of a piece of a fill is cleared (#315)",
         "169: in Short Combat Workers that clear trees or rocks bring each load to a building that takes it and come back, and what nobody can bring anywhere lies there as a Pile for 240 s instead of being lost; a Bot sends two builders to a site that has to be cleared that way (#315)",
+        "170: the navmesh is cut out along every building, tree and rock exactly, where it reached up to 0.25 m into one in ten of them, so nobody walks against one and stands there for good (#324)",
     ];
 }
