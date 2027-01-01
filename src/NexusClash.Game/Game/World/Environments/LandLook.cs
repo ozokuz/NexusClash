@@ -47,7 +47,7 @@ public sealed partial class LandLook : Resource
     [Export] public float CratersPerThousand { get; set; }
     [Export] public Vector2 CraterRadius { get; set; } = new(0.8f, 2.6f);
 
-    /// <summary>The line on the edge of the Map, which is clear near what the player places (<see cref="Border.MapBorder"/>).</summary>
+    /// <summary>The line on the edge of the Map, which shows only while the player places something (<see cref="Border.MapBorder"/>).</summary>
     [ExportGroup("Beyond the Map")]
     [Export] public Color BorderLine { get; set; } = new(0.8f, 0.93f, 0.88f);
 
