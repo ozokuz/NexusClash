@@ -28,6 +28,7 @@ internal sealed partial class BotEconomyDirector
     {
         IsOpeningComplete = false;
         _isSavingForHero = false;
+        PlanSupply(w);
         StartUpgradeWhenPayable(w);
         if (HeapDue(w) is BuildingRecord heap && _placement.TryPlaceNearHq(w, heap.Id, w.Hq))
         {
@@ -44,7 +45,7 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        if (TryPlaceFoodStation(w))
+        if (TryPlaceFoodStation(w) || TryPlaceSupply(w))
         {
             return;
         }

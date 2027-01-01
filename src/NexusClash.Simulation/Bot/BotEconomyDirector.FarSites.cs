@@ -102,7 +102,7 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>
     /// Has what lies in the Out-trays of buildings outside every circle brought to the HQ: no hauler ever goes there, so a far Station would fill up once and then stand still. An idle
-    /// Worker goes, or one of those who gather for it; they have nothing to do once it is full.
+    /// Worker goes, or one of those who gather for it, who have nothing to do once it is full. Carried there on an Order, Goods may take all the room, so there is an end once the HQ has enough of them. When the HQ has none of it, anybody who gathers goes.
     /// </summary>
     private void EmptyFarTrays(BotWorld w)
     {
@@ -122,13 +122,14 @@ internal sealed partial class BotEconomyDirector
             foreach (DefinitionId good in stores.Goods)
             {
                 int lies = stores.FetchableAt(building.Id, good);
-                if (carriers >= w.Tuning.BillCarriers || lies < 2 * (carriers + 1) * stores.Rules.HandLoad || stores.RoomAt(hq.Id, good) <= 0)
+                if (carriers >= w.Tuning.BillCarriers || lies < 2 * (carriers + 1) * stores.Rules.HandLoad || stores.RoomAt(hq.Id, good) <= 0 || stores.UsableIn(hq.Id, good) >= 2 * NeededOf(w, good))
                 {
                     continue;
                 }
 
                 UnitState? carrier = _idleWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false })
-                    ?? _gatheringWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false } job && job.Station == building.Id);
+                    ?? _gatheringWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false } job && job.Station == building.Id)
+                    ?? (carriers == 0 && stores.UsableIn(hq.Id, good) == 0 ? _gatheringWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false }) : null);
                 if (carrier != null && w.Submit(MatchOrder.Carry(w.Side, [carrier.Id], hq.Id, building.Id, good)).Applied)
                 {
                     _idleWorkersBuffer.Remove(carrier);

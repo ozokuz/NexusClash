@@ -39,7 +39,7 @@ internal sealed partial class BotPlacementPlanner
         {
             PlacementCheck site = w.CheckPlacement(type, cells);
             float meters = site.IsValid ? BotWorld.HorizontalDistance(ownHq.Position, site.Position) : float.PositiveInfinity;
-            if (meters <= _nearHqRadii[^1] && IsShortWalkFromHq(w, ownHq, site.Position, w.Tuning.MaxBuildDetourFactor)
+            if (meters <= (NeedsHaulers(w, type) ? w.Match.Stores!.Rules.DepotReach : _nearHqRadii[^1]) && IsShortWalkFromHq(w, ownHq, site.Position, w.Tuning.MaxBuildDetourFactor)
                 && !IsSpotThreatenedByVisibleEnemy(w, site.Position, w.Tuning.PlacementThreatRadius))
             {
                 sites.Add((site, NeighbourGainAt(w, rule, type, site.Position) - (meters * w.Tuning.NeighbourWalkPenalty)));

@@ -37,7 +37,7 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    /// <summary>How many Workers the Bot keeps: for the Stations it has, more once its opening is done and its Reserve full, and those in the crews it wants.</summary>
+    /// <summary>How many Workers the Bot keeps: for the Stations it has, more once its opening is done and its Reserve full, those in the crews it wants, and haulers.</summary>
     private int DesiredWorkers(BotWorld w, bool hasFullReserve)
     {
         BotTuningRecord tuning = w.Tuning;
@@ -55,7 +55,10 @@ internal sealed partial class BotEconomyDirector
             desiredWorkers = SimMath.Min(desiredWorkers, tuning.HoardWorkersMin);
         }
 
-        return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountWorkersForSlowStations(w) + CountCrewWorkers(w);
+        int atWork = SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountWorkersForSlowStations(w) + CountCrewWorkers(w);
+
+        // Haulers only as far as at least half of its people can fight.
+        return atWork + SimMath.Max(0, SimMath.Min(HaulersWanted(w), (w.Match.UnitCapOf(w.Side) / 2) - atWork));
     }
 
     /// <summary>

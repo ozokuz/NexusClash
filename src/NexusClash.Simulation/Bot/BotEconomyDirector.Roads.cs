@@ -15,7 +15,7 @@ internal sealed partial class BotEconomyDirector
     private const int RoadLookSeconds = 5;
 
     /// <summary>
-    /// Lays the next road that is missing: to the first Construction site, or else to the first building, that no road joins to the HQ.
+    /// Lays the next road that is missing: to the first Construction site, or else to the first building, that no road joins to the HQ, and then between what only the HQ would join.
     /// </summary>
     public void TickRoads(BotWorld w)
     {
@@ -31,6 +31,12 @@ internal sealed partial class BotEconomyDirector
             {
                 return;
             }
+        }
+
+        // The roads to the HQ may end at different sides of it. What lies in a tray goes straight to a factory or a site only on a road between the two.
+        if (w.Buildings.FirstOrDefault(each => each is { IsAlive: true, IsDeconstructing: false } && each != hq) is BuildingState first)
+        {
+            _ = w.Buildings.Any(building => building is { IsAlive: true, IsDeconstructing: false } && building != hq && building != first && w.Match.LacksRoad(w.Side, first.Id, building.Id) && TryJoinByRoad(w, first, building));
         }
     }
 

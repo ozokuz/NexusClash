@@ -28,7 +28,7 @@ internal sealed partial class BotEconomyDirector
     private readonly List<UnitState> _haulersBuffer = new();
     private readonly List<ConstructionSiteEntry> _constructionSitesBuffer = new();
 
-    /// <summary>The finished Station with Deposits left for each of the roster's Station Goods; null where the Side has none.</summary>
+    /// <summary>The finished Station with Deposits left for each of the roster's Station Goods; null where the Side has none, or enough of the Good.</summary>
     private readonly List<BuildingState?> _stations = new();
 
     /// <summary>How many Workers gather each of the roster's Station Goods.</summary>
@@ -97,7 +97,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit) || IsEmptyingTray(w, unit))
+            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit) || IsSupplyingFactory(w, unit) || IsEmptyingTray(w, unit) || w.Match.RoadWorkOf(unit.Id) != null)
             {
                 continue;
             }
@@ -109,7 +109,8 @@ internal sealed partial class BotEconomyDirector
 
             BuildingState? assigned = w.Building(unit.Gathering?.Station ?? EntityId.None);
             bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: true } && assigned != null && assigned.IsOperational;
-            if (!activelyWorking)
+            bool isEnough = activelyWorking && !unit.Gathering!.HasCargo && w.StationGoodOf(assigned!) is DefinitionId gathered && HasEnoughOf(w, gathered);
+            if (!activelyWorking || isEnough)
             {
                 _idleWorkersBuffer.Add(unit);
                 continue;
@@ -150,6 +151,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         SendWorkersToFarSites(w);
+        SupplyFarFactories(w);
         EmptyFarTrays(w);
         SendWorkersToBill(w);
         SendWorkersToPiles(w);
@@ -175,6 +177,10 @@ internal sealed partial class BotEconomyDirector
             if (chosenStation != null && w.ForUnit(MatchOrderKind.AssignWorker, worker.Id, chosenStation.Id).Applied)
             {
                 CountStaff(w, chosenStation);
+            }
+            else if (w.Match.Stores != null && w.Hq != null && job is { Phase: not GatheringPhase.Idle, HasCargo: false } && w.Building(job.Station) is BuildingState at && w.StationGoodOf(at) is DefinitionId plenty && HasEnoughOf(w, plenty))
+            {
+                CallHome(w, worker);
             }
         }
 
@@ -434,7 +440,7 @@ internal sealed partial class BotEconomyDirector
         _staff.Clear();
         foreach (DefinitionId good in w.Roster.StationGoods)
         {
-            _stations.Add(w.FindBestOperationalStationWithDeposits(good));
+            _stations.Add(HasEnoughOf(w, good) ? null : w.FindBestOperationalStationWithDeposits(good));
             _staff.Add(0);
         }
     }

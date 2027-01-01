@@ -72,6 +72,11 @@ internal sealed partial class BotPlacementPlanner
 
             foreach (DepositState deposit in w.DepositsToBuildOn(good))
             {
+                if (IsCutOffAt(w, recipe, deposit.Position, hq))
+                {
+                    continue;
+                }
+
                 if (TryFindSpotOver(w, type, deposit, out BuildPlacement spot, out bool isFogged))
                 {
                     EndSiteScout();

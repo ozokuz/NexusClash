@@ -155,7 +155,8 @@ internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, Bo
         get
         {
             Count();
-            return SimMath.Min(_free.Count, SimMath.Min(Daring.MostHands, SimMath.Min(_people - rules.HomeHands, _people * rules.AwayPerMille / 1000)) - _away);
+            // While it is short of food everybody is missed at home.
+            return BotEconomyDirector.IsShortOfFood(world) ? 0 : SimMath.Min(_free.Count, SimMath.Min(Daring.MostHands, SimMath.Min(_people - rules.HomeHands, _people * rules.AwayPerMille / 1000)) - _away);
         }
     }
 
@@ -334,12 +335,12 @@ internal sealed partial class FieldDesk(BotWorld world, FieldBotRecord rules, Bo
     public void CallOut(BuildingState building) => world.ReleaseCrew(building, []);
 
     /// <summary>Its fighters that can go now: awake, armed and in no attack.</summary>
-    public List<UnitState> Fighters(Func<EntityId, bool> isTaken)
+    public List<UnitState> Fighters(Func<UnitState, bool> isTaken)
     {
         List<UnitState> fighters = [];
         foreach (UnitState unit in world.Units)
         {
-            if (unit is { IsAlive: true, Weapon: { CanStrike: true } } && world.IsFighter(unit) && !isTaken(unit.Id))
+            if (unit is { IsAlive: true, Weapon: { CanStrike: true } } && world.IsFighter(unit) && !isTaken(unit))
             {
                 fighters.Add(unit);
             }

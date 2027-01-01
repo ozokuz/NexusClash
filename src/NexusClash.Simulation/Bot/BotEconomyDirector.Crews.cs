@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Bot;
 /// first: only a Worker its Station can spare goes in, and one comes out when a Station has nobody. Each
 /// factory whose Good is short for fighters gets one Worker; more join, of those that could Retrain, only while
 /// that Good is what holds up fighters. They leave once the Stockpile holds plenty. A Good no fighter takes is made
-/// only for the Hero building, until that is paid for.
+/// only for the Hero building, until that is paid for, or for the supply, until there is enough.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -38,7 +38,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile) || IsShortForHero(w, factory.Good, stockpile);
+            bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile) || IsShortForHero(w, factory.Good, stockpile) || IsShortForSupply(factory.Good);
             if (inside > 1 && !HoldsUpFighters(w, factory.Good, factories))
             {
                 w.ReleaseCrew(factory.Building, AllButOneInside(w, factory.Building));
@@ -53,7 +53,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>Sends a further Worker to each factory whose Good holds up fighters, when the economy can spare one.</summary>
     public void TickExtraCrews(BotWorld w, bool hasFullReserve)
     {
-        if (HasEmptyStation())
+        if (HasEmptyStation(w))
         {
             return;
         }
@@ -80,7 +80,7 @@ internal sealed partial class BotEconomyDirector
     }
 
     /// <summary>How many Workers the Bot keeps for crews, besides those at its Stations: everyone in one, and one for each factory whose Good isn't plenty.</summary>
-    private static int CountCrewWorkers(BotWorld w)
+    private int CountCrewWorkers(BotWorld w)
     {
         GoodAmounts stockpile = w.Stockpile;
         int count = 0;
@@ -114,7 +114,7 @@ internal sealed partial class BotEconomyDirector
     {
         for (int i = 0; i < _stations.Count; i++)
         {
-            if (_stations[i] == null || _staff[i] > 0)
+            if (!IsEmptyStation(w, i))
             {
                 continue;
             }
@@ -136,7 +136,7 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     private UnitState? PickWorkerForCrew(BotWorld w, CrewedFactory factory)
     {
-        if (HasEmptyStation())
+        if (HasEmptyStation(w))
         {
             return null;
         }
@@ -153,8 +153,8 @@ internal sealed partial class BotEconomyDirector
             }
 
             outside++;
-            int station = StationIndexOf(w, unit);
-            if (factory.Crew.MemberOf(unit.Definition) == null || (station >= 0 && _staff[station] <= 1)
+            int station = w.Match.Stores != null && unit.Gathering is { Phase: GatheringPhase.Idle } ? -1 : StationIndexOf(w, unit);
+            if (factory.Crew.MemberOf(unit.Definition) == null || (station >= 0 && _staff[station] <= 1 && (w.Match.Stores == null || _stations[station] != null))
                 || IsGatheringPile(unit) || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
@@ -183,18 +183,22 @@ internal sealed partial class BotEconomyDirector
     }
 
     /// <summary>True when a Station has nobody to gather for it.</summary>
-    private bool HasEmptyStation() => CountEmptyStations() > 0;
+    private bool HasEmptyStation(BotWorld w) => CountEmptyStations(w) > 0;
 
-    private int CountEmptyStations()
+    private int CountEmptyStations(BotWorld w)
     {
         int empty = 0;
         for (int i = 0; i < _stations.Count; i++)
         {
-            empty += _stations[i] != null && _staff[i] == 0 ? 1 : 0;
+            empty += IsEmptyStation(w, i) ? 1 : 0;
         }
 
         return empty;
     }
+
+    /// <summary>True when nobody gathers for that Station. Where Goods lie in stores it can wait while there is as much of its Good as has to be.</summary>
+    private bool IsEmptyStation(BotWorld w, int station) =>
+        _stations[station] != null && _staff[station] == 0 && (w.Match.Stores == null || w.Stockpile[w.Roster.StationGoods[station]] < NeededOf(w, w.Roster.StationGoods[station]));
 
     /// <summary>The index of the Station Good <paramref name="worker"/> gathers for; -1 without a Station.</summary>
     private static int StationIndexOf(BotWorld w, UnitState worker) =>
@@ -210,8 +214,8 @@ internal sealed partial class BotEconomyDirector
     private static bool CanRun(BotWorld w, CrewedFactory factory) =>
         factory.Building.AutomaticFactory is { IsProducing: true } || w.CanAfford(factory.Recipe.Inputs);
 
-    private static bool NeedsNoCrew(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
-        HasPlenty(w.Roster, good, stockpile) && !IsShortForHero(w, good, stockpile);
+    private bool NeedsNoCrew(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
+        HasPlenty(w.Roster, good, stockpile) && !IsShortForHero(w, good, stockpile) && !IsShortForSupply(good);
 
     /// <summary>True when the Side has no Hero building and lacks <paramref name="good"/>, which no fighter takes, to pay for one.</summary>
     private static bool IsShortForHero(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>

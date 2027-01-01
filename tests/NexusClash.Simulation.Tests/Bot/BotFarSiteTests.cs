@@ -60,4 +60,19 @@ public sealed class BotFarSiteTests
         Assert.True(stage.RunUntil(() => opening.All(id => match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == id && building.IsOperational)), 480f),
             $"Still not finished: {string.Join(", ", match.Buildings.Where(building => building.Side == SideId.Cyan && building.IsUnderConstruction).Select(building => building.Definition))}.");
     }
+
+    /// <summary>
+    /// Everything a colony eats on the Mineral Planet is made, in several steps from Goods that lie far apart. A Bot that only builds what its plan says has used up its opening food
+    /// long before, and then nobody works or fights any more.
+    /// </summary>
+    [Fact]
+    public void ABotMakesFoodWhereNothingToEatGrows()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(9).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
+            .WithFactions(ShippedElarans.Id, TestFactions.Clankers).WithBot(SideId.Cyan).Build();
+        DefinitionId paste = new("paste");
+
+        Assert.True(stage.RunUntil(() => stage.Match.Buildings.Any(building => building.Side == SideId.Cyan
+            && (TestColonies.In(stage.Match, building.Id, StoreRole.OutTray)[paste] > 0 || TestColonies.In(stage.Match, building.Id, StoreRole.Depot)[paste] > 0)), 900f), "It makes no food.");
+    }
 }

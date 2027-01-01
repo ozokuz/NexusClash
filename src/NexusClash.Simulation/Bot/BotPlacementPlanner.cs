@@ -263,7 +263,8 @@ internal sealed partial class BotPlacementPlanner
         Vector3 toCenter = -ownHq.Position;
         toCenter.Y = 0f;
         float baseAngle = SimMath.LengthSquared(toCenter) > 0.01f ? BotWorld.Atan2(toCenter.Z, toCenter.X) : 0f;
-        return TryPlaceBesideOthers(w, type, ownHq) || TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps) || TryPlaceOnClearedGround(w, type, ownHq, _nearHqRadii);
+        return TryPlaceBesideOthers(w, type, ownHq) || TryPlaceByCircle(w, type, ownHq, baseAngle)
+            || TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps) || TryPlaceOnClearedGround(w, type, ownHq, _nearHqRadii);
     }
 
     /// <summary>
@@ -271,9 +272,9 @@ internal sealed partial class BotPlacementPlanner
     /// <paramref name="radii"/> around <paramref name="ownHq"/>, trying angles nearest
     /// <paramref name="baseAngle"/> first; only the first <paramref name="anglesPerRing"/> of the
     /// <see cref="RingAngleSteps"/> angles alternating out from it are tried. A spot whose snapped
-    /// centre lands nearer the HQ than <paramref name="minDistance"/> is skipped.
+    /// centre lands nearer the HQ than <paramref name="minDistance"/>, or further off than <paramref name="maxDistance"/>, is skipped.
     /// </summary>
-    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing, float minDistance = 0f)
+    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing, float minDistance = 0f, float maxDistance = float.PositiveInfinity)
     {
         BotTuningRecord tuning = w.Tuning;
         if (!w.CanSpend(w.BuildingCost(type)))
@@ -302,7 +303,7 @@ internal sealed partial class BotPlacementPlanner
                     }
 
                     PlacementCheck validation = w.CheckPlacement(type, cells);
-                    if (!validation.IsValid || BotWorld.HorizontalDistance(hqPos, validation.Position) < minDistance)
+                    if (!validation.IsValid || BotWorld.HorizontalDistance(hqPos, validation.Position) is var meters && (meters < minDistance || meters > maxDistance))
                     {
                         continue;
                     }
