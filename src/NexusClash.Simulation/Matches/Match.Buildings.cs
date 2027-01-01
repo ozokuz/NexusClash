@@ -69,7 +69,8 @@ public sealed partial class Match
     /// accepts it, charging its cost to the Side's Goods there unless they are brought to the site (<see cref="HasSiteBills"/>), and sends the Team's Idle Units on the
     /// footprint or its ring off to the places the check found (#54). Orders reach it through <see cref="Submit"/>.
     /// </summary>
-    private PlacementRejection PlaceSite(SideId side, DefinitionId definition, BuildPlacement placement, out EntityId created)
+    /// <param name="workers">Who is to be sent there, as far as the player has chosen: the way begins where they can get to.</param>
+    private PlacementRejection PlaceSite(SideId side, DefinitionId definition, BuildPlacement placement, out EntityId created, IReadOnlyList<EntityId>? workers = null)
     {
         created = EntityId.None;
         PlacementCheck check = CheckPlacement(side, definition, placement);
@@ -98,6 +99,7 @@ public sealed partial class Match
         site.KnowHow.IsCopy = ResearchOf(side)?.Patterns is StandardPatterns patterns && BuildBill.IsCopy(record, patterns, CountForPattern(side, definition));
         NoteBuiltIn(side, site.Id, HasSiteBills ? [] : bill);
         BuildOverStakes(site);
+        site.Way = site.WaitsForGround ? WayFor(side, site.NavFootprint, workers ?? []) ?? [] : [];
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;

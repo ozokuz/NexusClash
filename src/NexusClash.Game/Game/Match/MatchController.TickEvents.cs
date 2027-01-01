@@ -59,6 +59,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer hears that one of its Robots goes flat before it can charge, or is flat; as a Spectator anyone's.</summary>
     public event Action<TickEvent>? BatteryNews;
 
+    /// <summary>No way leads to one of a Side's Construction sites any more, and its Workers stopped.</summary>
+    public event Action<SiteWayLost>? SiteWayLostSeen;
+
     /// <summary>Raised when a Final Call started or stopped or a Side was bought out, which everybody hears.</summary>
     public event Action<TickEvent>? BuyoutNews;
 
@@ -212,6 +215,9 @@ public sealed partial class MatchController
                 break;
             case BatteryLow or RobotFlat or AirLow or OutOfAir or NetworkBurnedOut:
                 BatteryNews?.Invoke(tickEvent);
+                break;
+            case SiteWayLost lost:
+                SiteWayLostSeen?.Invoke(lost);
                 break;
             case BatchSpoiled spoiled:
                 BatchSpoiledSeen?.Invoke(spoiled);

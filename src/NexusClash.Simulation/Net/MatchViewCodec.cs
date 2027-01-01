@@ -457,6 +457,7 @@ public static partial class MatchViewCodec
         WritePost(writer, building.Post);
         WriteKnowHow(writer, building.KnowHow);
         WriteLearning(writer, building.Learning);
+        WriteEntityIds(writer, building.Way);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -518,6 +519,7 @@ public static partial class MatchViewCodec
         PostView? post = ReadPost(reader);
         KnowHowView? knowHow = ReadKnowHow(reader);
         LearningView? learning = ReadLearning(reader);
+        ValueList<EntityId> way = ReadEntityIds(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -546,6 +548,7 @@ public static partial class MatchViewCodec
             Post = post,
             KnowHow = knowHow,
             Learning = learning,
+            Way = way,
         };
     }
 }

@@ -73,7 +73,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Clearing trees and rocks",
             "In some worlds trees or rocks cover much of the Map and close the way. Workers can take them away: select some, press {key:clear_ground} or the button on the selection panel, and click a tree or a rock, or drag over an area. "
             + "They start at the edge and work inwards. The count is of what you know; they go on as they discover more. Hold {key:modifier_add} to queue it.\n\n"
-            + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build. Somebody has to be able to walk to one of those trees or rocks: deep in a closed wood, clear a way first.\n\n"
+            + "You can place buildings and draw roads on trees and rocks too. The hint says how many are in the way and how long that takes. The Workers of the site clear it first, then build. Deep in a closed wood they cut a way there too, which is marked and counted with the rest.\n\n"
             + "Each Worker keeps the first load. In Short Combat the rest is lost; in the longer modes it lies there for a few minutes, for anyone to gather.",
             "StationOrders"),
         new("Clearing with a brush",

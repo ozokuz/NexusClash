@@ -144,8 +144,9 @@ public static class BuildingPlacementService
         Vector3 worldPosition,
         out PlacementValidationResult validation,
         MatchController? match = null,
-        BuildRotation rotation = BuildRotation.Deg0) =>
-        TryPlaceBuilding(side, side, type, worldPosition, out validation, match, rotation: rotation);
+        BuildRotation rotation = BuildRotation.Deg0,
+        IReadOnlyList<EntityId>? workers = null) =>
+        TryPlaceBuilding(side, side, type, worldPosition, out validation, match, rotation: rotation, workers: workers);
 
     /// <summary>Checks and queues a place-building order from <paramref name="issuer"/> (a LAN Guest's Side, as the Host authenticated it).</summary>
     public static bool TryPlaceBuilding(
@@ -156,7 +157,8 @@ public static class BuildingPlacementService
         out PlacementValidationResult validation,
         MatchController? match = null,
         Action<OrderOutcome>? answered = null,
-        BuildRotation rotation = BuildRotation.Deg0)
+        BuildRotation rotation = BuildRotation.Deg0,
+        IReadOnlyList<EntityId>? workers = null)
     {
         MatchController? controller = match ?? MatchController.FindFor(null);
         Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
@@ -172,7 +174,7 @@ public static class BuildingPlacementService
             return false;
         }
 
-        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, validation.Placement), answered ?? (outcome =>
+        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, validation.Placement, workers), answered ?? (outcome =>
             controller.ReportRefusal(OrderRejectionText.Format(outcome))));
         return true;
     }
@@ -310,7 +312,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsCliff => "Turn its front to the edge of a Cliff, over level ground",
         PlacementRejection.NeedsHost => "Needs a building of yours with Goods right beside it",
         PlacementRejection.NeedsRock => "Needs a rock right beside it: Cliffs and long ridges are too big to blow up",
-        PlacementRejection.NoWayThere => "No way leads there: clear one first",
+        PlacementRejection.NoWayThere => "No way leads there, and none can be cut",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

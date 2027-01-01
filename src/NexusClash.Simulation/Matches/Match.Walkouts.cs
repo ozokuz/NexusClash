@@ -90,7 +90,7 @@ public sealed partial class Match
 
     internal int CountWalkedOut(SideId side) => EveryUnit().Count(unit => unit.Side == side && unit.IsAlive && unit.Protest != null);
 
-    /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out or were hired away.</summary>
+    /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out or were hired away. A building is placed without anybody.</summary>
     private MatchOrder? ForThoseAtWork(MatchOrder order)
     {
         if (order.Units.Count == 0 || (_story == null && MoodOf(order.Side) is not { IsWalkout: true }) || !order.Units.Any(HasLeftWork))
@@ -99,7 +99,7 @@ public sealed partial class Match
         }
 
         EntityId[] left = [.. order.Units.Where(id => !HasLeftWork(id))];
-        return left.Length == 0 ? null : order with { Units = left };
+        return left.Length == 0 && order.Kind != MatchOrderKind.PlaceBuilding ? null : order with { Units = left };
     }
 
     private void TickWalkout(SideId side, SideMood mood)

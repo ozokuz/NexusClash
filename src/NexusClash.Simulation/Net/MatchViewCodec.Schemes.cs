@@ -131,6 +131,15 @@ public static partial class MatchViewCodec
         return [.. cards];
     }
 
+    private static void WriteEntityIds(PacketWriter writer, ValueList<EntityId> ids)
+    {
+        writer.WriteCount(ids.Count);
+        foreach (EntityId id in ids)
+        {
+            writer.Write(id);
+        }
+    }
+
     private static ValueList<EntityId> ReadEntityIds(PacketReader reader)
     {
         var ids = new EntityId[reader.ReadCount()];

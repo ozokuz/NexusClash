@@ -93,6 +93,13 @@ internal sealed partial class BotPlacementPlanner
         _lookout = w.Move(scout.Id, goal, 1.5f).Applied ? scout.Id : EntityId.None;
     }
 
+    /// <summary>How far it is from <paramref name="hq"/> to a building there; where no way is open, the way that Workers would cut, with the clearing as metres.</summary>
+    private static float WayTo(BotWorld w, BuildingState hq, Vector3 center, Vector2 footprint)
+    {
+        float open = w.ApproachFromHq(hq, center, footprint);
+        return float.IsInfinity(open) && hq == w.Hq ? w.Fill?.WayTo(center, footprint, w.Roster.WorkerInteractionReach)?.Meters ?? open : open;
+    }
+
     /// <summary>Places <paramref name="type"/> on pieces that its Workers clear first: where that and the way there take least. The spots are those of <see cref="TryPlaceOnRings"/>.</summary>
     private bool TryPlaceOnClearedGround(BotWorld w, DefinitionId type, BuildingState hq, float[] radii, float baseAngle = 0f, int anglesPerRing = RingAngleSteps, float minDistance = 0f)
     {
@@ -110,9 +117,9 @@ internal sealed partial class BotPlacementPlanner
             {
                 BuildPlacement cells = w.GridPlacementNear(type, BotWorld.OnRing(hq.Position, BotWorld.GetAlternatingRingAngle(baseAngle, s, RingAngleSteps), radius));
                 float seconds = _tried.Add(cells) ? w.Match.SecondsToClear(w.Side, type, cells) : 0f;
-                if (seconds > 0f && w.ApproachFromHq(hq, w.Match.BuildGrid.CenterOf(w.Match.Definitions.GetBuilding(type), cells), footprint) is float way && !float.IsInfinity(way))
+                if (seconds > 0f && WayTo(w, hq, w.Match.BuildGrid.CenterOf(w.Match.Definitions.GetBuilding(type), cells), footprint) is float way && !float.IsInfinity(way))
                 {
-                    places.Add((way + (seconds * w.Tuning.ClearingMetersPerSecond), cells));
+                    places.Add((way + (seconds * w.Match.Definitions.Rules.ClearingMetersPerSecond), cells));
                 }
             }
         }

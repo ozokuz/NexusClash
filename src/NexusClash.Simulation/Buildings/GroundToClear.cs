@@ -10,7 +10,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Buildings;
 
 /// <summary>
-/// The ground that the viewer's Team is about to clear, by its <see cref="MatchView"/> alone: what its Clear Orders are for, its Construction sites, its stakes and its planned roads.
+/// The ground that the viewer's Team is about to clear, by its <see cref="MatchView"/> alone: what its Clear Orders are for, its Construction sites with the ways to them, its stakes and its planned roads.
 /// A Spectator is on no Team, so there is none for one.
 /// </summary>
 public sealed class GroundToClear
@@ -18,6 +18,7 @@ public sealed class GroundToClear
     private readonly ValueList<ClearOrderView> _orders;
     private readonly ValueList<RoadPlanView> _plans;
     private readonly List<NavFootprint> _sites = [];
+    private readonly List<EntityId> _ways = [];
     private readonly HashSet<int> _planned;
     private readonly BuildGrid _grid;
     private readonly float _padding;
@@ -38,6 +39,7 @@ public sealed class GroundToClear
             if (building.IsUnderConstruction == true && IsCleared(building.Side, building.Definition))
             {
                 _sites.Add(new NavFootprint(building.Position, building.Footprint));
+                _ways.AddRange(building.Way);
             }
         }
 
@@ -65,11 +67,12 @@ public sealed class GroundToClear
     {
         ArgumentNullException.ThrowIfNull(piece);
         return piece.CanBeCleared
-            && (_orders.Any(order => order.IsFor(piece))
+            && (_ways.Contains(piece.Id)
+                || _orders.Any(order => order.IsFor(piece))
                 || _sites.Exists(site => Match.IsInWayOf(site, piece.Position, piece.Footprint, _padding))
                 || (_planned.Count > 0 && RoadGround.CellsUnder(_grid, new NavFootprint(piece.Position, piece.Footprint)).Any(_planned.Contains)));
     }
 
     /// <summary>True when <paramref name="other"/> is the same ground.</summary>
-    public bool IsSameAs(GroundToClear? other) => other != null && _orders.Equals(other._orders) && _plans.Equals(other._plans) && _sites.SequenceEqual(other._sites);
+    public bool IsSameAs(GroundToClear? other) => other != null && _orders.Equals(other._orders) && _plans.Equals(other._plans) && _sites.SequenceEqual(other._sites) && _ways.SequenceEqual(other._ways);
 }

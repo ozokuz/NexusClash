@@ -10977,6 +10977,7 @@
     "PlacementDepositClearancePadding": 0.2,
     "PlacementObstacleClearancePadding": 0.1,
     "ClearingMetersPerWorker": 6,
+    "ClearingMetersPerSecond": 3,
     "ClearingLookAgainSeconds": 1,
     "RecoveryDelaySeconds": 5,
     "BuildingRegenFractionPerSecond": 0.025,
@@ -11107,7 +11108,6 @@
     "FillStationGoods": 400,
     "FillStationMeters": 80,
     "FillStationHaulWeight": 3,
-    "ClearingMetersPerSecond": 3,
     "WayCutters": 3,
     "DepositWayMaxSeconds": 240
   },

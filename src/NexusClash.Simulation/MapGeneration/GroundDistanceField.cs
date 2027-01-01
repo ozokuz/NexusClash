@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 
 using System.Numerics;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -79,29 +80,31 @@ public sealed class GroundDistanceField
     }
 
     /// <summary>
-    /// The ground distance from what stands on <paramref name="source"/>, over the corners that <paramref name="clear"/> says are clear. To step on a corner costs its
+    /// The ground distance from the nearest of what stands on <paramref name="sources"/>, over the corners that <paramref name="clear"/> says are clear. To step on a corner costs its
     /// <paramref name="tolls"/> besides the way, none of them more than <paramref name="largestToll"/>.
     /// </summary>
-    internal static GroundDistanceField Around(MapTerrain terrain, GroundRect source, bool[] clear, int[]? tolls = null, int largestToll = 0)
+    internal static GroundDistanceField Around(MapTerrain terrain, IReadOnlyList<NavFootprint> sources, bool[] clear, int[]? tolls = null, int largestToll = 0)
     {
         GroundDistanceField field = Empty(terrain, clear, tolls);
-        CostBuckets open = new(DiagonalCost + largestToll);
-        Vector2 middle = source.Position + (source.Size * 0.5f);
-        Vector3 center = new(middle.X, 0f, middle.Y);
-        bool isSeeded = false;
-        foreach (int corner in field.CornersNear(center, source.Size, MapTerrain.CellSize, isReached: false))
+        CostBuckets open = new(DiagonalCost + (2 * largestToll));
+        foreach (NavFootprint source in sources)
         {
-            if (clear[corner] && (tolls == null || tolls[corner] == 0))
+            bool isSeeded = false;
+            foreach (int corner in field.CornersNear(source.Center, source.Size, MapTerrain.CellSize, isReached: false))
             {
-                field._cost[corner] = 0;
-                open.Enqueue(corner, 0);
-                isSeeded = true;
+                if (clear[corner] && (tolls == null || tolls[corner] == 0))
+                {
+                    field._cost[corner] = 0;
+                    open.Enqueue(corner, 0);
+                    isSeeded = true;
+                }
             }
-        }
 
-        if (!isSeeded && terrain.TryWorldToCell(center, out int x, out int z))
-        {
-            field.Seed(terrain.Index(x, z), open);
+            if (!isSeeded && terrain.TryWorldToCell(source.Center, out int x, out int z))
+            {
+                // All starts cost the same, as the open list needs.
+                field.Seed(terrain.Index(x, z), open, isFree: true);
+            }
         }
 
         field.Spread(open, clear);
@@ -145,12 +148,12 @@ public sealed class GroundDistanceField
             {
                 if (west)
                 {
-                    Relax(corner - cornersX - 1, current + DiagonalCost);
+                    Relax(corner - cornersX - 1, current + DiagonalCost + TollBeside(corner - cornersX, corner - 1));
                 }
 
                 if (east)
                 {
-                    Relax(corner - cornersX + 1, current + DiagonalCost);
+                    Relax(corner - cornersX + 1, current + DiagonalCost + TollBeside(corner - cornersX, corner + 1));
                 }
             }
 
@@ -158,12 +161,12 @@ public sealed class GroundDistanceField
             {
                 if (west)
                 {
-                    Relax(corner + cornersX - 1, current + DiagonalCost);
+                    Relax(corner + cornersX - 1, current + DiagonalCost + TollBeside(corner + cornersX, corner - 1));
                 }
 
                 if (east)
                 {
-                    Relax(corner + cornersX + 1, current + DiagonalCost);
+                    Relax(corner + cornersX + 1, current + DiagonalCost + TollBeside(corner + cornersX, corner + 1));
                 }
             }
         }
@@ -178,6 +181,9 @@ public sealed class GroundDistanceField
             }
         }
     }
+
+    /// <summary>What a step aslant costs besides the corner it ends on: nobody steps between two pieces that touch, so one of the two corners beside it is cut open as well.</summary>
+    private int TollBeside(int one, int other) => _tolls == null ? 0 : SimMath.Min(_tolls[one], _tolls[other]);
 
     public bool IsReachable(int index) => CostAt(index) != Unreachable;
 
@@ -242,13 +248,16 @@ public sealed class GroundDistanceField
         return count;
     }
 
-    /// <summary>The corners on the shortest way to where a Unit can stand within <paramref name="reach"/> of a <paramref name="footprint"/>, from the start on; none when there is no way.</summary>
-    internal List<int> WayTo(Vector3 center, Vector2 footprint, float reach)
+    /// <summary>The corners on the shortest way to where a Unit can stand within <paramref name="reach"/> of one of <paramref name="places"/>, from the start on; none when there is no way.</summary>
+    internal List<int> WayTo(IReadOnlyList<NavFootprint> places, float reach)
     {
         int at = -1;
-        foreach (int corner in CornersNear(center, footprint, reach, isReached: true))
+        foreach (NavFootprint place in places)
         {
-            at = (at < 0 || _cost[corner] < _cost[at]) ? corner : at;
+            foreach (int corner in CornersNear(place.Center, place.Size, reach, isReached: true))
+            {
+                at = (at < 0 || _cost[corner] < _cost[at]) ? corner : at;
+            }
         }
 
         List<int> way = [];
@@ -261,8 +270,10 @@ public sealed class GroundDistanceField
             for (int i = 0; i < steps.Length && before < 0; i++)
             {
                 int from = at + steps[i];
-                bool isOpen = i < 4 || (_clear[at + (steps[i] < 0 ? -_cornersX : _cornersX)] && _clear[at + steps[i] + (steps[i] < 0 ? _cornersX : -_cornersX)]);
-                before = isOpen && _cost[from] != Unreachable && _cost[from] + (i < 4 ? StraightCost : DiagonalCost) == left ? from : -1;
+                int one = at + (steps[i] < 0 ? -_cornersX : _cornersX);
+                int other = from + (steps[i] < 0 ? _cornersX : -_cornersX);
+                bool isOpen = i < 4 || (_clear[one] && _clear[other]);
+                before = isOpen && _cost[from] != Unreachable && _cost[from] + (i < 4 ? StraightCost : DiagonalCost + TollBeside(one, other)) == left ? from : -1;
             }
 
             at = before;
@@ -335,7 +346,8 @@ public sealed class GroundDistanceField
     /// Seeds the corners of <paramref name="sourceCell"/>, or of the nearest cell by ground with a
     /// clear corner when the source has none.
     /// </summary>
-    private void Seed(int sourceCell, CostBuckets open)
+    /// <param name="isFree">The way from the source to there costs nothing.</param>
+    private void Seed(int sourceCell, CostBuckets open, bool isFree = false)
     {
         if (!_terrain.IsWalkable(sourceCell))
         {
@@ -343,7 +355,7 @@ public sealed class GroundDistanceField
         }
 
         // Nearly always there is room right there.
-        if (SeedCorners(sourceCell, CornerToCentreCost, open))
+        if (SeedCorners(sourceCell, isFree ? 0 : CornerToCentreCost, open))
         {
             return;
         }
@@ -360,7 +372,7 @@ public sealed class GroundDistanceField
                 continue;
             }
 
-            if (SeedCorners(cell, current + CornerToCentreCost, open))
+            if (SeedCorners(cell, isFree ? 0 : current + CornerToCentreCost, open))
             {
                 return;
             }

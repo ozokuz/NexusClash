@@ -227,9 +227,6 @@ public sealed record BotTuningRecord
     /// <summary>How much a metre from the HQ to such a Station counts in a mode where its Goods have to be brought home, against 1 elsewhere.</summary>
     public float FillStationHaulWeight { get; init; }
 
-    /// <summary>How many metres of way a second of clearing the ground counts as, for a building or for a way through a fill.</summary>
-    public float ClearingMetersPerSecond { get; init; }
-
     /// <summary>How many Workers the Bot sends to cut a way through a fill at most.</summary>
     public int WayCutters { get; init; }
 

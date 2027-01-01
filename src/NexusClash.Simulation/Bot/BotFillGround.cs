@@ -51,7 +51,9 @@ internal sealed class BotFillGround
 
     /// <summary>The same where Workers cut their way: each metre of pieces costs as much as they could walk while they clear it.</summary>
     private GroundDistanceField Cut => _cut ??= _ground.CutFrom(
-        new NavFootprint(_hq.Position, _hq.Footprint), number => _standing[number].Fill!.SecondsToClear, _match.Definitions.BotTuning.ClearingMetersPerSecond);
+        [new NavFootprint(_hq.Position, _hq.Footprint)], SecondsFor, _match.Definitions.Rules.ClearingMetersPerSecond);
+
+    private float SecondsFor(int number) => _standing[number].Fill!.SecondsToClear;
 
     /// <summary>The pieces its Side knows to stand, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Standing => _standing;
@@ -118,13 +120,13 @@ internal sealed class BotFillGround
     /// </summary>
     public WayToCut? WayTo(Vector3 center, Vector2 footprint, float reach)
     {
-        List<int> way = Cut.WayTo(center, footprint, reach);
+        List<int> way = Cut.WayTo([new NavFootprint(center, footprint)], reach);
         if (way.Count == 0)
         {
             return null;
         }
 
-        List<DepositState> pieces = _ground.PiecesOn(way).ConvertAll(number => _standing[number]);
+        List<DepositState> pieces = _ground.PiecesOn(way, SecondsFor).ConvertAll(number => _standing[number]);
         float seconds = 0f;
         foreach (DepositState piece in pieces)
         {
@@ -140,7 +142,7 @@ internal sealed class BotFillGround
     public Vector3? LastKnownOnWayTo(Vector3 target, Vector2 footprint, float reach)
     {
         Vector3? last = null;
-        foreach (int corner in Open.WayTo(target, footprint, reach))
+        foreach (int corner in Open.WayTo([new NavFootprint(target, footprint)], reach))
         {
             Vector3 point = _ground.PointAt(corner);
             if (_match.Fog.CellAt(_hq.Side, point) == VisibilityState.Unexplored)

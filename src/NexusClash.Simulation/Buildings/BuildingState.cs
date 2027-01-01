@@ -76,6 +76,12 @@ public sealed class BuildingState
     /// <summary>True for a Construction site on pieces of a fill, until its Workers have cleared them: it is in no navmesh yet and doesn't grow. The match walks it, only where it has a fill.</summary>
     public bool WaitsForGround { get; internal set; }
 
+    /// <summary>
+    /// The pieces of a fill that its Workers fell to get here, the first one first, besides those on its own ground. Empty where somebody can walk here, and once it no longer
+    /// <see cref="WaitsForGround"/>. The match walks it, only where it has a fill.
+    /// </summary>
+    public ValueList<EntityId> Way { get; internal set; } = [];
+
     /// <summary>A Turret's weapon; null for a building without one.</summary>
     public TurretState? Turret { get; private set; }
 

@@ -246,7 +246,7 @@ public sealed partial class Match
             return land;
         }
 
-        if (isCleared && CheckWay(side, new NavFootprint(position, footprint)) is var way and not PlacementRejection.None)
+        if (isCleared && CheckWay(side, new NavFootprint(position, footprint), purpose) is var way and not PlacementRejection.None)
         {
             return way;
         }

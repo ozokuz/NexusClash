@@ -84,6 +84,20 @@ public sealed class BotWoodsTests
         Assert.InRange(stage.Match.Deposits.Count(tree => !tree.IsDepleted), before - 12, before - 1);
     }
 
+    /// <summary>A site of its own deep in the wood is no dead end for a Bot: whom it sends there cuts the way.</summary>
+    [Fact]
+    public void ABotBuildsASiteDeepInTheWood()
+    {
+        StagedMatch stage = Stage(seesAll: true).WithStep(match =>
+            Pieces(match, _trees, -28.5f, -13.5f, 12, 10, except: at => Vector3.Distance(at, _home) < 5f)).WithUnits(SideId.Cyan, TestMatches.Worker, 4).WithBot(SideId.Cyan).Build();
+        Assert.True(TestMatches.Place(stage.Match, SideId.Cyan, TestMatches.RobotFactory, _home + new Vector3(13f, 0f, 0f)).Succeeded);
+        BuildingState site = stage.Match.Buildings[^1];
+        Assert.NotEmpty(site.Way);
+
+        Assert.True(stage.RunUntil(() => !site.IsUnderConstruction, 180f));
+        Assert.True(site.IsAlive);
+    }
+
     public enum Wall
     {
         BeforeTheEnemy,

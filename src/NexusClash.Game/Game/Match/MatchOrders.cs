@@ -72,8 +72,8 @@ public static class MatchOrders
     public static MatchOrder SetAutoRearm(IReadOnlyList<Unit> units, bool enabled) =>
         MatchOrder.SetAutoRearm(SideOf(units), IdsOf(units), enabled);
 
-    public static MatchOrder PlaceBuilding(SideId side, DefinitionId type, BuildPlacement placement) =>
-        MatchOrder.PlaceBuilding(side, type, placement);
+    public static MatchOrder PlaceBuilding(SideId side, DefinitionId type, BuildPlacement placement, IReadOnlyList<EntityId>? workers = null) =>
+        MatchOrder.PlaceBuilding(side, type, placement, workers);
 
     public static MatchOrder ForBuilding(MatchOrderKind kind, Building building, int value) =>
         MatchOrder.ForBuilding(kind, building.Side, building.Id, value);

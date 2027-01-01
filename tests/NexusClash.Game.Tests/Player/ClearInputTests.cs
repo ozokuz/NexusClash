@@ -15,6 +15,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.World;
 using NexusClash.World.Clearing;
 using static GdUnit4.Assertions;
@@ -209,6 +210,74 @@ public sealed class ClearInputTests
         _match.RunTicks(3);
         _overlay.Draw();
         AssertThat(_overlay.Ordered.Count).IsEqual(0);
+        AssertThat(_refusals).IsEmpty();
+    }
+
+    /// <summary>A click names the selected Workers with the building, for the way to it to begin where they can get to. Who else is selected doesn't count.</summary>
+    [TestCase]
+    public void PlacingABuildingNamesTheSelectedWorkers()
+    {
+        Unit worker = _match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild);
+        Vector3 hq = _match.PlayerHq!.GlobalPosition;
+        MatchStaging.SpawnUnit(_match, SideId.Cyan, UnitIds.CombatRobot, worker.GlobalPosition);
+        _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        _match.RunTicks(1);
+        _input.Selection.SelectSingleUnit(worker);
+        _input.Selection.AddUnits([_match.GetUnits(SideId.Cyan).First(unit => !unit.Definition!.CanBuild)]);
+        List<MatchOrder> given = [];
+        _match.OrderRecorded += applied => given.Add(applied.Order);
+
+        BuildingPlacementController placement = _nav.PlacementController;
+        placement.BeginPlacement(BuildingIds.OreStation);
+        AssertThat(View.Deposits.Where(deposit => deposit is { Fill: not null, IsVisible: true }).OrderBy(deposit => deposit.Position.ToGodot().DistanceTo(hq))
+            .Any(piece => placement.TryConfirmPlacementAt(piece.Position.ToGodot(), Vector2.Zero))).IsTrue();
+        _match.RunTicks(2);
+        AssertThat(given.Single(order => order.Kind == MatchOrderKind.PlaceBuilding).Units.ToArray()).IsEqual(new[] { worker.Id });
+    }
+
+    /// <summary>Buildings all round a site in a wood leave its Workers no way, and the player reads that they stopped.</summary>
+    [TestCase]
+    public void ThePlayerIsToldWhenNoWayLeadsToASiteAnyMore()
+    {
+        Vector3 hq = _match.PlayerHq!.GlobalPosition;
+        BuildingPlacementController placement = _nav.PlacementController;
+        placement.BeginPlacement(BuildingIds.OreStation);
+        foreach (DepositView piece in View.Deposits.Where(deposit => deposit is { Fill: not null, IsVisible: true } && deposit.Position.ToGodot().DistanceTo(hq) > 13f).OrderBy(DistanceFromHq))
+        {
+            placement.UpdatePreviewAt(piece.Position.ToGodot(), Vector2.Zero);
+            if (placement.PreviewState != PlacementPreviewState.Invalid)
+            {
+                break;
+            }
+        }
+
+        Vector3 wood = placement.LastValidation.PlacementPosition;
+        _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        _match.Submit(MatchOrder.PlaceBuilding(SideId.Cyan, BuildingIds.OreStation, placement.LastValidation.Placement));
+        placement.CancelPlacement();
+        _match.RunTicks(2);
+        BuildingView site = View.Buildings.Single(building => building.Definition == BuildingIds.OreStation && building.Side == SideId.Cyan);
+        EntityId worker = _match.GetUnits(SideId.Cyan).First(unit => unit.Definition!.CanBuild).Id;
+        _match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Cyan, [worker], site.Id));
+        _match.RunTicks(2);
+        TheftNotice notice = _nav.Hud!.TheftNotice;
+        AssertThat(notice.IsVisible).IsFalse();
+
+        for (int i = -5; i <= 5; i += 2)
+        {
+            foreach (Vector3 at in new[] { new Vector3(i, 0f, -5f), new Vector3(i, 0f, 5f), new Vector3(-5f, 0f, i), new Vector3(5f, 0f, i) })
+            {
+                MatchStaging.ClearGround(_match, wood + at, 1f);
+                MatchStaging.AddFinished(_match, SideId.Cyan, BuildingIds.Turret, wood + at);
+            }
+        }
+
+        for (int i = 0; i < 60 * TickRate.TicksPerSecond && !notice.IsVisible; i++)
+        {
+            _match.RunTicks(1);
+        }
+
+        AssertThat(notice.Button.Text).StartsWith("No way leads to your Ore Station any more");
         AssertThat(_refusals).IsEmpty();
     }
 

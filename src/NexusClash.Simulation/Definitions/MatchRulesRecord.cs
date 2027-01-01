@@ -95,6 +95,9 @@ public sealed record MatchRulesRecord
     /// <summary>How much further, in metres, a Unit that clears ground goes for a piece rather than join each other Unit that is at a nearer one.</summary>
     public float ClearingMetersPerWorker { get; init; }
 
+    /// <summary>How many metres of way a second of clearing counts as: for the way Workers cut through a fill, and for whatever Bots weigh it against.</summary>
+    public float ClearingMetersPerSecond { get; init; }
+
     /// <summary>How long a Unit waits before it looks a second time for something left to clear: its Team may see more by then, and the navmesh has opened.</summary>
     public float ClearingLookAgainSeconds { get; init; }
 

@@ -99,6 +99,7 @@ public sealed partial class Match
         if (building.WaitsForGround)
         {
             ClaimGround(building);
+            LookAtWay(building);
         }
 
         if (building.IsUnderConstruction && !building.WaitsForGround && !building.IsDeconstructing && !building.Conditions.IsBraced && !(building.IsSolid && AnyUnitOnFootprint(building)) && HasGoodsToBuild(building)

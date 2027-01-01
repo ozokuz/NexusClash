@@ -297,7 +297,7 @@ public sealed class ClearingGroundTests
         Wood(match, columns: 3, rows: 3, new Vector3(-2.5f, 0f, 0.5f));
         EntityId[] workers = [.. Enumerable.Range(0, 2).Select(i => match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(3f * i, 0f, -5f)))];
         BuildPlacement place = match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.OreStation), new Vector3(1f, 0f, 1f));
-        var offer = ClearingPreview.ForBuilding(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, TestMatches.OreStation, place);
+        var offer = ClearingPreview.ForBuilding(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, place, new SiteWays());
         EntityId[] inTheWay = [.. offer.Pieces.Select(piece => piece.Id)];
         Assert.InRange(inTheWay.Length, 2, 6);
         Assert.Equal(inTheWay.Length * SecondsEach, offer.Seconds, 0.01f);
@@ -314,71 +314,6 @@ public sealed class ClearingGroundTests
         Assert.True(TestOrders.For(match, MatchOrderKind.Build, [workers[1]], site.Id).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !site.IsUnderConstruction, (inTheWay.Length * (SecondsEach + 5f)) + 30f));
         Assert.All(inTheWay, id => Assert.True(match.GetDeposit(id).IsDepleted));
-    }
-
-    /// <summary>Workers could only stand before a closed wood. Those behind it count too, and a way that somebody cut. The players' Guest is told the same as the Host.</summary>
-    [Fact]
-    public void ASiteNobodyCanGetToIsRefused()
-    {
-        Match match = NewMatch();
-        Wood(match, columns: 9, rows: 9, new Vector3(-12.5f, 0f, -12.5f));
-        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, -15f));
-        Vector3 deep = new(1f, 0f, 1f);
-        Vector3 edge = new(1f, 0f, -12f);
-        TestMatches.RunTicks(match, 1);
-
-        Assert.Equal(PlacementRejection.NoWayThere, AnswerAt(match, deep));
-        Assert.Equal(PlacementRejection.None, AnswerAt(match, edge));
-        Assert.Equal(OrderRejection.NoWayThere, TestMatches.Place(match, SideId.Cyan, TestMatches.OreStation, deep).Rejection);
-
-        match.StageCleared(new Vector3(-9.5f, 0f, 8.5f), new Vector2(1f, 1f));
-        EntityId behind = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-9.5f, 0f, 8.5f));
-        TestMatches.RunTicks(match, 1);
-        Assert.Equal(PlacementRejection.None, AnswerAt(match, new Vector3(-9f, 0f, 5f)));
-        Assert.Equal(PlacementRejection.NoWayThere, AnswerAt(match, deep));
-        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, behind));
-        Assert.Equal(PlacementRejection.NoWayThere, AnswerAt(match, new Vector3(-9f, 0f, 5f)));
-
-        match.StageCleared(new Vector3(-0.5f, 0f, -8f), new Vector2(1f, 6f));
-        TestMatches.RunTicks(match, 1);
-        Assert.Equal(PlacementRejection.None, AnswerAt(match, deep));
-        Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.OreStation, deep).Succeeded);
-    }
-
-    /// <summary>The answer goes by the pieces the Team knows to stand: one it never found closes no way, and one that fell out of its sight still does.</summary>
-    [Fact]
-    public void WhetherAWayLeadsToASiteTellsNothingOfWhatIsHidden()
-    {
-        Match match = NewMatch(fogOfWar: true);
-        EntityId[] ring = Wood(match, columns: 9, rows: 9, new Vector3(-12.5f, 0f, -12.5f));
-        match.StageCleared(Vector3.Zero, new Vector2(10f, 10f));
-        match.AddFill(_grove.Id, new Vector3(0.5f, 0f, 0.5f), FillDensity.Dense);
-        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, -15f));
-        match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-7f, 0f, -6f));
-        match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(7f, 0f, -6f));
-        TestMatches.RunTicks(match, 1);
-        Vector3 north = new(-0.5f, 0f, 11.5f);
-        Assert.False(match.Fog.TeamOf(SideId.Cyan).HasDiscoveredDeposit(ring.Single(id => match.GetDeposit(id).Position == north)));
-        Assert.Equal(PlacementRejection.None, AnswerAt(match, Vector3.One));
-
-        EntityId[] scouts = Scouts();
-        Assert.Equal(PlacementRejection.NoWayThere, AnswerAt(match, Vector3.One));
-
-        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, scouts[0]));
-        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, scouts[1]));
-        TestMatches.RunTicks(match, 1);
-        match.StageCleared(north, Vector2.One);
-        TestMatches.RunTicks(match, 1);
-        Assert.Equal(PlacementRejection.NoWayThere, AnswerAt(match, Vector3.One));
-        Scouts();
-        Assert.Equal(PlacementRejection.None, AnswerAt(match, Vector3.One));
-
-        EntityId[] Scouts()
-        {
-            EntityId[] sent = [.. new[] { -7f, 7f }.Select(x => match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(x, 0f, 7f)))];
-            TestMatches.RunTicks(match, 1);
-            return sent;
-        }
     }
 
     /// <summary>A stake can stand among trees, and those under it stay marked for its Team. Once its ground is cleared nothing grows back there, while the place beside it is taken again.</summary>
@@ -490,14 +425,6 @@ public sealed class ClearingGroundTests
 
         Assert.Equal(3, wood.Count(id => match.GetDeposit(id).IsDepleted));
         Assert.Empty(MarkedFor(match, SideId.Cyan));
-    }
-
-    /// <summary>What Cyan is told of an Ore Station near <paramref name="at"/>, on the Host and at a Guest alike.</summary>
-    private static PlacementRejection AnswerAt(Match match, Vector3 at)
-    {
-        PlacementRejection answer = match.CheckPlacement(SideId.Cyan, TestMatches.OreStation, at).Rejection;
-        Assert.Equal(answer, PlacementPreview.Check(AtGuest(match, SideId.Cyan), match.Definitions, match.Settings, SideId.Cyan, TestMatches.OreStation, at).Rejection);
-        return answer;
     }
 
     /// <summary>The standing pieces that show at a Guest on <paramref name="side"/> as about to be cleared.</summary>

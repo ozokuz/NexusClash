@@ -61,6 +61,9 @@ public sealed record BuildingView(
     /// <summary>What goes on in a building to learn in; null for any other, while it is built, and for a remembered one.</summary>
     public LearningView? Learning { get; init; }
 
+    /// <summary>The pieces of a fill that the Workers of this Construction site fell to get to it, besides those on its ground. Empty for another Team's, and where nobody has to cut a way.</summary>
+    public ValueList<EntityId> Way { get; init; } = [];
+
     /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
     public StoreView? StoreFor(StoreRole role)
     {

@@ -76,7 +76,7 @@ public sealed class EnvironmentFillTests
             Assert.True(answer is PlacementRejection.None or PlacementRejection.BlockedByDeposit);
             BuildPlacement place = match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.Turret), at);
             bool isOnPiece = match.NeedsClearing(SideId.Cyan, TestMatches.Turret, place);
-            Assert.Equal(isOnPiece ? [piece] : [], ClearingPreview.ForBuilding(view, match.Definitions, match.Settings, TestMatches.Turret, place).Pieces.Select(found => found.Id));
+            Assert.Equal(isOnPiece ? [piece] : [], ClearingPreview.ForBuilding(view, match.Definitions, match.Settings, SideId.Cyan, TestMatches.Turret, place, new SiteWays()).Pieces.Select(found => found.Id));
             return answer == PlacementRejection.None && !isOnPiece;
         })];
         Assert.Equal([-5, -4, -3, 7, 8], open);

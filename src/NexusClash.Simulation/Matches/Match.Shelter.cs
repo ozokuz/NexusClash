@@ -405,7 +405,7 @@ public sealed partial class Match
     private OrderOutcome ApplyToThoseInside(SideId side, MatchOrder order, OrderTag tag)
     {
         order = order is { Kind: MatchOrderKind.EmptyCatcher, Units.Count: 0 } ? WithNearestHand(side, order) : order;
-        if (order.Units.Count == 0 || order.Kind == MatchOrderKind.ReleaseCrew || (Mode.Hurt == null && WeatherOf(side) == null))
+        if (order.Units.Count == 0 || order.Kind is MatchOrderKind.ReleaseCrew or MatchOrderKind.PlaceBuilding || (Mode.Hurt == null && WeatherOf(side) == null))
         {
             return ValidateAndApply(side, order, tag);
         }

@@ -244,9 +244,6 @@ public sealed class BotTuningValues
     /// <summary>How much a metre from the HQ to such a Station counts where its Goods have to be brought home; 1 elsewhere.</summary>
     public float FillStationHaulWeight { get; set; }
 
-    /// <summary>How many metres of way a second of clearing the ground counts as, for a building or for a way through a fill.</summary>
-    public float ClearingMetersPerSecond { get; set; }
-
     /// <summary>How many Workers the Bot sends to cut a way through a fill at most.</summary>
     public int WayCutters { get; set; }
 
@@ -372,9 +369,6 @@ public sealed partial class BotTuningDefinition : Resource
     /// <summary>How much a metre from the HQ to such a Station counts where its Goods have to be brought home; 1 elsewhere.</summary>
     [Export] public float FillStationHaulWeight { get; set; }
 
-    /// <summary>How many metres of way a second of clearing the ground counts as, for a building or for a way through a fill.</summary>
-    [Export] public float ClearingMetersPerSecond { get; set; }
-
     /// <summary>How many Workers the Bot sends to cut a way through a fill at most.</summary>
     [Export] public int WayCutters { get; set; }
 
@@ -476,7 +470,6 @@ public sealed partial class BotTuningDefinition : Resource
             FillStationGoods = FillStationGoods,
             FillStationMeters = FillStationMeters,
             FillStationHaulWeight = FillStationHaulWeight,
-            ClearingMetersPerSecond = ClearingMetersPerSecond,
             WayCutters = WayCutters,
             DepositWayMaxSeconds = DepositWayMaxSeconds,
         };
@@ -575,7 +568,6 @@ public sealed partial class BotTuningDefinition : Resource
         FillStationGoods = FillStationGoods,
         FillStationMeters = FillStationMeters,
         FillStationHaulWeight = FillStationHaulWeight,
-        ClearingMetersPerSecond = ClearingMetersPerSecond,
         WayCutters = WayCutters,
         DepositWayMaxSeconds = DepositWayMaxSeconds,
     };
