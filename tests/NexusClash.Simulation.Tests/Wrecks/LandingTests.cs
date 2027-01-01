@@ -4,6 +4,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using Xunit;
@@ -62,6 +63,24 @@ public sealed class LandingTests
         Assert.InRange(match.GetBuilding(depot).Hp, 1, before - 1);
         Assert.Equal(TestWrecks.Held / 2, TestWildlife.OnGround(match, ShippedGoods.Crystal));
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>Only the road under it is lost, and it lies there as anywhere else.</summary>
+    [Fact]
+    public void TheRoadUnderItIsTornUp()
+    {
+        Match match = TestWrecks.Begin(faction: TestFactions.Clankers);
+        Vector3 under = new(6.5f, 0f, 0.5f);
+        Vector3 beyond = new(6.5f, 0f, 9.5f);
+        TestRoads.Lay(match, RoadKind.Dirt, under with { Z = -9.5f }, beyond);
+        Assert.Equal(RoadKind.Dirt, TestRoads.At(match, under).Kind);
+        match.StageComing(0, _spot, 2f);
+
+        DepositCame came = TestWrecks.RunToLanding(match);
+
+        Assert.False(came.Deposit.IsNone);
+        Assert.Equal(RoadKind.None, TestRoads.At(match, under).Kind);
+        Assert.Equal(RoadKind.Dirt, TestRoads.At(match, beyond).Kind);
     }
 
     /// <summary>None is ever announced there. A test can, and even then no HQ is harmed.</summary>

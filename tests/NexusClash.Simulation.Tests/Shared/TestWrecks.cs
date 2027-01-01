@@ -36,7 +36,7 @@ internal static class TestWrecks
     };
 
     /// <summary>Two colonies of <see cref="TestColonies"/> on flat ground in a world with such wrecks, none of which come by themselves.</summary>
-    public static Match Begin(ComingDepositsRecord? rules = null, bool fogOfWar = false) => TestColonies.BeginWith(whole => With(whole, TestColonies.Mode, rules ?? Rules), fogOfWar: fogOfWar);
+    public static Match Begin(ComingDepositsRecord? rules = null, bool fogOfWar = false, DefinitionId? faction = null) => TestColonies.BeginWith(whole => With(whole, TestColonies.Mode, rules ?? Rules), faction, fogOfWar);
 
     /// <summary><paramref name="whole"/> with those wrecks in every world of <paramref name="mode"/>.</summary>
     public static MatchDefinitions With(MatchDefinitions whole, DefinitionId mode, ComingDepositsRecord rules) => whole.With(
