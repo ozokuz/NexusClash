@@ -46,10 +46,12 @@ internal static class FillStaging
     {
         var open = (EnvironmentDefinition)world.Duplicate();
         open.Fills = [];
+        open.Places = [];
         open.Modes = [.. world.Modes.Select(mode => (EnvironmentModeDefinition)mode.Duplicate())];
         foreach (EnvironmentModeDefinition mode in open.Modes)
         {
             mode.Fills = [];
+            mode.Places = [];
         }
 
         return open;

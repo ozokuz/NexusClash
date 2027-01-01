@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The special places of an Environment that has some (<see cref="EnvironmentRecord.Places"/>, ADR 0050). The match lays them when its Map is there, from the Map
+/// seed, so they move nothing on it. Their pieces are Deposits of a fill like any other: whoever gathers from one works with care, and whoever clears it breaks it up
+/// (<see cref="FillRecord.Rough"/>). A world without places holds and walks none of this.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>The streams of chance of places begin here, after those of every kind of animal.</summary>
+    private const int FirstPlaceStream = 1000;
+
+    /// <summary>So many cells round each piece stay free of everything but the others, so that no place closes a way.</summary>
+    private const int FreeCellsRoundPlace = 2;
+
+    /// <summary>How many steps from the middle to each side the pieces of a place may stand, where others are in the way.</summary>
+    private const int PlaceSteps = 3;
+
+    /// <summary>A Map has none rather than one that lies so many times as far from one Side as from another.</summary>
+    private const float MostUnevenPlaces = 1.75f;
+
+    private readonly List<SpecialPlaceState> _specialPlaces = [];
+
+    /// <summary>Every special place of the match, also those that are used up.</summary>
+    public IReadOnlyList<SpecialPlaceState> SpecialPlaces => _specialPlaces;
+
+    /// <summary>Lays a place of the Environment round <paramref name="center"/>: how a test or a screenshot stages it.</summary>
+    public SpecialPlaceState StagePlace(DefinitionId place, Vector3 center)
+    {
+        for (int kind = 0; kind < Environment.Places.Count; kind++)
+        {
+            if (Environment.Places[kind].Id == place)
+            {
+                return LayPlace(kind, center);
+            }
+        }
+
+        throw new System.ArgumentException($"This Environment has no place \"{place}\".", nameof(place));
+    }
+
+    private void LayPlaces()
+    {
+        List<Vector3> hqs = Environment.Places.Count > 0 ? HqPlaces() : [];
+        for (int kind = 0; kind < Environment.Places.Count; kind++)
+        {
+            SpecialPlaceRecord place = Environment.Places[kind];
+            foreach (Vector3 center in FindFairHomes(
+                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => SpotsOf(place, spot).Count == place.Pieces, MostUnevenPlaces))
+            {
+                LayPlace(kind, center);
+            }
+        }
+    }
+
+    private SpecialPlaceState LayPlace(int kind, Vector3 center)
+    {
+        SpecialPlaceRecord record = Environment.Places[kind];
+        FillRecord fill = Environment.FindFill(record.Fill)!;
+        SpecialPlaceState place = new(kind, center with { Y = GroundHeightAt(center) });
+        foreach (Vector3 spot in SpotsOf(record, center))
+        {
+            place.Parts.Add(CreateFill(fill, spot with { Y = GroundHeightAt(spot) }, fill.UsualDensity).Id);
+        }
+
+        _specialPlaces.Add(place);
+        Pathfinder.ApplyChanges();
+        return place;
+    }
+
+    /// <summary>From one piece to the next: one cell stays free between them.</summary>
+    private static float StepOf(FillRecord fill) => fill.Footprint.X + MapTerrain.CellSize;
+
+    /// <summary>Where the pieces of <paramref name="place"/> have room round <paramref name="center"/>, the nearest to it first: one cell apart, and clear of everything else. Fewer than it has where there is no more room.</summary>
+    private List<Vector3> SpotsOf(SpecialPlaceRecord place, Vector3 center)
+    {
+        FillRecord fill = Environment.FindFill(place.Fill)!;
+        Vector3 middle = BuildGrid.SnapFootprint(center, fill.Footprint);
+        float half = (fill.Footprint.X * 0.5f) + (FreeCellsRoundPlace * MapTerrain.CellSize);
+        float step = StepOf(fill);
+        List<Vector3> spots = [];
+        if (!IsOpenGround(middle, half))
+        {
+            return spots;
+        }
+
+        int reach = (int)(PlaceSteps * step);
+        List<Vector3> offsets = [];
+        for (int x = -reach; x <= reach; x++)
+        {
+            for (int z = -reach; z <= reach; z++)
+            {
+                offsets.Add(new Vector3(x, 0f, z) * MapTerrain.CellSize);
+            }
+        }
+
+        // Of two as near, the one further east and then north, for the same place on every machine.
+        offsets.Sort(static (a, b) => (SimMath.LengthSquared(a), -a.X, -a.Z).CompareTo((SimMath.LengthSquared(b), -b.X, -b.Z)));
+        int island = Pathfinder.IslandAt(middle);
+        foreach (Vector3 offset in offsets)
+        {
+            Vector3 spot = middle + offset;
+            if (spots.Count == place.Pieces)
+            {
+                break;
+            }
+
+            if (spots.TrueForAll(other => SimMath.Max(SimMath.Abs(other.X - spot.X), SimMath.Abs(other.Z - spot.Z)) >= step) && IsOpenGround(spot, half) && Pathfinder.IslandAt(spot) == island)
+            {
+                spots.Add(spot);
+            }
+        }
+
+        return spots;
+    }
+
+    /// <summary>Somebody took something out of <paramref name="piece"/> with care. That may wake the guard of its place, once; with the last of it lies there what was inside.</summary>
+    private void NoteTakenApart(DepositState piece)
+    {
+        if (PlaceOf(piece) is not SpecialPlaceState place)
+        {
+            return;
+        }
+
+        SpecialPlaceRecord record = Environment.Places[place.Kind];
+        if (!place.IsTouched)
+        {
+            place.IsTouched = true;
+            WakeGuard(place, record.Guard);
+        }
+
+        if (!place.IsTorn && place.Parts.TrueForAll(id => GetDeposit(id).IsDepleted))
+        {
+            foreach (GoodAmount found in record.Find)
+            {
+                DropPile(found.Good, piece.Position, found.Amount, record.FindSeconds);
+            }
+        }
+    }
+
+    private void NoteBrokenUp(DepositState piece)
+    {
+        if (PlaceOf(piece) is SpecialPlaceState place)
+        {
+            place.IsTorn = true;
+        }
+    }
+
+    private SpecialPlaceState? PlaceOf(DepositState piece) => piece.Fill == null || _specialPlaces.Count == 0 ? null : _specialPlaces.Find(place => place.Parts.Contains(piece.Id));
+
+    private void WakeGuard(SpecialPlaceState place, PlaceGuardRecord? guard)
+    {
+        // Whether it wakes is nobody's to know before, so it follows from the Event seed.
+        if (guard == null || MatchRandom.ForAnimals(Settings.EventSeed, FirstPlaceStream + _specialPlaces.IndexOf(place)).NextDouble() * 100 >= guard.ChancePercent)
+        {
+            return;
+        }
+
+        float beside = StepOf(Environment.FindFill(Environment.Places[place.Kind].Fill)!) * 2f;
+        Vector3 spot = TrySampleNavMesh(place.Position + new Vector3(beside, 0f, 0f), beside, out Vector3 sampled) ? sampled : place.Position;
+        spot = spot with { Y = GroundHeightAt(spot) };
+        SpawnNeutral(guard.Unit, spot, NeutralGoal.Guard(guard.Radius, guard.Reach, spot));
+    }
+
+    private void WalkPlaces(IStateWalker walker)
+    {
+        if (Environment.Places.Count > 0)
+        {
+            WalkList(walker, _specialPlaces, place =>
+            {
+                SpecialPlaceState walked = place ?? new SpecialPlaceState();
+                walked.Walk(walker);
+                return walked;
+            });
+        }
+    }
+}

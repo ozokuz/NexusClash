@@ -40,7 +40,10 @@ public static partial class MatchViewCodec
 
         /// <summary>How much of it is cleared changed (<see cref="DepositView.ClearedPercent"/>).</summary>
         Cleared = 512,
-        All = (Cleared * 2) - 1,
+
+        /// <summary>With <see cref="Whole"/>: nobody can clear it (<see cref="DepositView.IsFixed"/>).</summary>
+        Fixed = 1024,
+        All = (Fixed * 2) - 1,
     }
 
     /// <summary>Writes what turns <paramref name="before"/> into <paramref name="after"/>, both in entity-id order.</summary>
@@ -111,7 +114,7 @@ public static partial class MatchViewCodec
             | (deposit.IsBurning ? DepositChange.Burning : DepositChange.None) | ((known?.ClearedPercent ?? 0) != deposit.ClearedPercent ? DepositChange.Cleared : DepositChange.None);
         if (known == null || known with { IsVisible = deposit.IsVisible, Yield = deposit.Yield, Youth = deposit.Youth, StandsEmpty = deposit.StandsEmpty, IsBurning = deposit.IsBurning, ClearedPercent = deposit.ClearedPercent } != deposit)
         {
-            return what | (deposit.Fill != null ? DepositChange.Fill : DepositChange.None) | (deposit.IsForStations ? DepositChange.None : DepositChange.NotForStations) | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
+            return what | (deposit.Fill != null ? DepositChange.Fill : DepositChange.None) | (deposit.IsForStations ? DepositChange.None : DepositChange.NotForStations) | (deposit.IsFixed ? DepositChange.Fixed : DepositChange.None) | DepositChange.Whole | DepositChange.Yield | DepositChange.Youth;
         }
 
         what |= known.Yield != deposit.Yield ? DepositChange.Yield : DepositChange.None;
@@ -157,6 +160,7 @@ public static partial class MatchViewCodec
                     Footprint = reader.ReadVector2(),
                     Fill = what.HasFlag(DepositChange.Fill) ? reader.ReadDefinitionId() : null,
                     IsForStations = !what.HasFlag(DepositChange.NotForStations),
+                    IsFixed = what.HasFlag(DepositChange.Fixed),
                 };
             }
 

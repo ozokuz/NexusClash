@@ -42,5 +42,5 @@ public sealed partial class Match
 
     /// <summary>True for a piece of a fill that stood when the Team of <paramref name="side"/> last looked, which it does at the end of every tick: what its view shows.</summary>
     private bool RemembersPiece(SideId side, DepositState deposit) =>
-        deposit.Fill != null && (Fog.Enabled ? Fog.TeamOf(side).RemembersStanding(deposit.Id) : !deposit.IsDepleted);
+        deposit.CanBeCleared && (Fog.Enabled ? Fog.TeamOf(side).RemembersStanding(deposit.Id) : !deposit.IsDepleted);
 }

@@ -44,7 +44,7 @@ public sealed class ExpeditionTests
         Match match = TestColonies.BeginWith(whole =>
         {
             MatchDefinitions learning = With(whole, Three());
-            return learning.With(environments: [.. learning.Environments.Select(world => world with { Fills = [wood], Modes = [.. world.Modes.Select(mode => mode with { Fills = [wood] })] })]);
+            return learning.With(environments: [.. learning.Environments.Select(world => world with { Fills = [wood], Modes = [.. world.Modes.Select(mode => mode with { Fills = [wood], Places = [] })] })]);
         });
 
         match.ExtractFromDeposit(match.AddFill(wood.Id, new Vector3(-8f, 0f, 12f), FillDensity.Dense), 30);

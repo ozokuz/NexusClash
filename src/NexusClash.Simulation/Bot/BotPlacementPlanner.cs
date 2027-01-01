@@ -207,7 +207,7 @@ internal sealed partial class BotPlacementPlanner
                 continue;
             }
 
-            int served = w.CountDepositsInRange(validation.Position, good);
+            int served = w.CountDepositsInRange(validation.Position, good, unguarded: !w.IsGuarded(targetDeposit));
             if (served <= 0)
             {
                 continue;

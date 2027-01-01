@@ -79,7 +79,7 @@ public sealed class SiteWays
         TeamId? team = view.SideOf(side)?.Team;
         Look(
             terrain,
-            view.Deposits.Where(deposit => deposit.Fill != null && !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)),
+            view.Deposits.Where(deposit => deposit.CanBeCleared && !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, deposit.Footprint)),
             view.Buildings
                 .Where(building => view.SideOf(building.Side)?.Team is TeamId other && other == team && !Match.IsRoof(definitions.GetBuilding(building.Definition)))
                 .Select(building => new OwnBuilding(new NavFootprint(building.Position, building.Footprint), building.IsUnderConstruction == true)),

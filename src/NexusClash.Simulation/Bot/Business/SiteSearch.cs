@@ -106,7 +106,7 @@ internal sealed class SiteSearch
         List<(float Way, DepositState Deposit)> free = [];
         foreach (DepositState deposit in world.Match.Deposits)
         {
-            if (deposit.Fill != null || !deposit.IsForStations || !station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
+            if (deposit.IsInMapFill || !deposit.IsForStations || !station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
                 || home.Buildings.Exists(other => home.RecordOf(other).StationGood == station.StationGood && world.Match.IsInStationReach(other.Position, deposit)))
             {
                 continue;
@@ -151,7 +151,7 @@ internal sealed class SiteSearch
     private void AddInFill(BusinessWorld world, OwnBase home)
     {
         BotFillGround? ground = home.Fill;
-        if (ground == null || !world.Match.Environment.Fills.Any(fill => fill.IsGathered && Building.GathersAt(fill.Good)))
+        if (ground == null || !world.Match.Environment.Fills.Any(fill => fill is { IsGathered: true, CoversMap: true } && Building.GathersAt(fill.Good)))
         {
             return;
         }

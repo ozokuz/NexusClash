@@ -80,9 +80,11 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
         Assert.True(without * 4 <= seeds, $"{without} of {seeds} Maps have none at their food.");
     }
 
-    private static Match Begin(DefinitionId world, MatchFormat format, int seed)
+    /// <summary>A match of Long Combined on a generated Map of <paramref name="world"/>, with <paramref name="whole"/> or the shipped numbers.</summary>
+    internal static Match Begin(DefinitionId world, MatchFormat format, int seed, MatchDefinitions? whole = null)
     {
-        EnvironmentRecord usual = ShippedDefinitions.Create().EnvironmentOrDefault(world);
+        whole ??= ShippedDefinitions.Create();
+        EnvironmentRecord usual = whole.EnvironmentOrDefault(world);
         EnvironmentRecord played = usual.PlayedIn(TestColonies.Mode);
         MapSettings size = MatchFormats.SideCount(format) > 2 ? TestMapSettings.Standard(MapShape.Square, 144, 144) : TestMapSettings.Default;
         MapGenerationRules rules = played.ApplyTo(TestMapRules.Shipped()) with { Format = format };
@@ -95,10 +97,10 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
             FogOfWar = false,
             Map = map,
         };
-        return new Match(settings, ShippedDefinitions.Create().ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played), TestMaps.Pathfinder(map.Terrain));
+        return new Match(settings, whole.ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played), TestMaps.Pathfinder(map.Terrain));
     }
 
-    private static float WayTo(Match match, Vector3 from, Vector3 to)
+    internal static float WayTo(Match match, Vector3 from, Vector3 to)
     {
         IReadOnlyList<Vector3> corners = match.Pathfinder.FindPath(from, to).Corners;
         return corners.Skip(1).Select((corner, i) => Vector3.Distance(corner, corners[i])).Sum();

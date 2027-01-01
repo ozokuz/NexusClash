@@ -18,5 +18,5 @@ internal static class OpenCountry
 
     /// <summary><paramref name="definitions"/> with the fills taken out of their worlds.</summary>
     public static MatchDefinitions Clear(MatchDefinitions definitions) => definitions.With(environments:
-        [.. definitions.Environments.Select(world => world with { Fills = [], Modes = [.. world.Modes.Select(mode => mode with { Fills = [] })] })]);
+        [.. definitions.Environments.Select(world => world with { Fills = [], Places = [], Modes = [.. world.Modes.Select(mode => mode with { Fills = [], Places = [] })] })]);
 }

@@ -31,6 +31,20 @@ public sealed partial class MatchDefinitions
         }
     }
 
+    private static void ValidatePlaces(DefinitionId environment, ValueList<SpecialPlaceRecord> places, ValueList<FillRecord> fills)
+    {
+        HashSet<DefinitionId> named = [];
+        foreach (SpecialPlaceRecord place in places)
+        {
+            bool makesSense = place is { Pieces: > 0, PerTwoSides: >= 0, ClearOfHq: >= 0f, FindSeconds: >= 0f, Guard: null or { ChancePercent: >= 0 and <= 100, Radius: > 0f, Reach: > 0f } }
+                && fills.Skip(1).Any(fill => fill.Id == place.Fill);
+            if (!named.Add(place.Id) || !makesSense)
+            {
+                throw new ArgumentException($"Environment \"{environment}\" has special place \"{place.Id}\" twice, with numbers that make no sense, or of no fill that is left for it.");
+            }
+        }
+    }
+
     /// <summary>The Units that are wildlife somewhere here, without which a match has none of them.</summary>
     private void AddWildlife(Reach reach, EnvironmentRecord? world)
     {
@@ -38,6 +52,15 @@ public sealed partial class MatchDefinitions
         {
             reach.AddUnit(animal.Unit);
             AddGoods(reach.Goods, animal.Leaves);
+        }
+
+        foreach (SpecialPlaceRecord place in world?.Places ?? [])
+        {
+            AddGoods(reach.Goods, place.Find);
+            if (place.Guard is PlaceGuardRecord guard)
+            {
+                reach.AddUnit(guard.Unit);
+            }
         }
     }
 }

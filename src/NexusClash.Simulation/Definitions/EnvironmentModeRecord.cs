@@ -28,6 +28,9 @@ public sealed record EnvironmentModeRecord
     /// <summary>The animals that live there in that mode, in place of <see cref="EnvironmentRecord.Wildlife"/>.</summary>
     public ValueList<WildlifeRecord> Wildlife { get; init; } = [];
 
+    /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
+    public ValueList<SpecialPlaceRecord> Places { get; init; } = [];
+
     /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
 }

@@ -471,6 +471,7 @@ public static partial class Observer
             Footprint = deposit.Footprint,
             Fill = deposit.Fill?.Id,
             IsForStations = deposit.IsForStations,
+            IsFixed = deposit.Fill is { IsFixed: true },
             IsBurning = isBurning,
             Youth = youth,
             StandsEmpty = standsEmpty,

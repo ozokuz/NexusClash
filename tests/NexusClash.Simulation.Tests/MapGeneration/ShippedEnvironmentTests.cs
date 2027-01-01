@@ -75,7 +75,7 @@ public sealed class ShippedEnvironmentTests
             GeneratedMap map = Generate(c.World, c.Map, c.Format, 4242).Map!;
             Match match = new(
                 new MatchStartSettings(c.Format, map.Seed) { Mode = c.Mode, Environment = c.World.Id, Map = map, FogOfWar = false },
-                _shipped.ReachableBy([], c.World.RawResources.Select(raw => raw.Good), c.Mode), new DotRecastPathfinder(map.Terrain));
+                _shipped.ReachableBy([], c.World.RawResources.Select(raw => raw.Good), c.Mode, c.World), new DotRecastPathfinder(map.Terrain));
             TestMatches.SetGoods(match, SideId.Cyan, GoodAmounts.Create([.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 5000))]));
             // Two buildings may work the same Deposit, so none is placed for good. A pit goes only where a Deposit is used up, and none is yet.
             (DefinitionId Building, Vector3 At)[] sites =

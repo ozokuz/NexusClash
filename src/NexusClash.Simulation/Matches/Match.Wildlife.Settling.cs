@@ -14,10 +14,10 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>How many places a group is offered that lives where it likes.</summary>
-    private const int HomesOffered = 400;
+    private const int HomesOffered = 800;
 
     /// <summary>To how many of them it looks for the ways.</summary>
-    private const int HomesWalkedTo = 20;
+    private const int HomesWalkedTo = 32;
 
     /// <summary>The longest of the ways to what is shared out is shorter than so many times the shortest.</summary>
     private const float MostUnevenShares = 1.5f;
@@ -30,21 +30,27 @@ public sealed partial class Match
 
     private void SettleWildlife()
     {
-        List<Vector3> hqs = [];
-        foreach (SideId side in Environment.Wildlife.Count > 0 ? _sides : [])
-        {
-            hqs.Add(HqPlaceOf(side));
-        }
-
+        List<Vector3> hqs = Environment.Wildlife.Count > 0 ? HqPlaces() : [];
         for (int kind = 0; kind < Environment.Wildlife.Count; kind++)
         {
             WildlifeRecord animal = Environment.Wildlife[kind];
-            List<Vector3> homes = animal.Habit is DefendsFood food ? ShareOutFood(animal, kind, food, hqs) : FindFairHomes(animal, kind, hqs, animal.Groups, []);
+            List<Vector3> homes = animal.Habit is DefendsFood food ? ShareOutFood(animal, kind, food, hqs) : FindFairHomes(animal.ClearOfHq, kind + 1, hqs, animal.Groups, [], HasRoomForAnimals);
             foreach (Vector3 home in homes)
             {
                 SettleAnimals(kind, home);
             }
         }
+    }
+
+    private List<Vector3> HqPlaces()
+    {
+        List<Vector3> places = [];
+        foreach (SideId side in _sides)
+        {
+            places.Add(HqPlaceOf(side));
+        }
+
+        return places;
     }
 
     /// <summary>
@@ -146,7 +152,7 @@ public sealed partial class Match
     private List<Vector3> FindSharedFood(WildlifeRecord animal, int kind, DefendsFood habit, List<Vector3> hqs, List<(Vector3 Place, float[] Ways)> spare, int count)
     {
         List<Vector3> homes = [];
-        foreach (Vector3 place in FindFairHomes(animal, kind, hqs, count, spare))
+        foreach (Vector3 place in FindFairHomes(animal.ClearOfHq, kind + 1, hqs, count, spare, HasRoomForAnimals))
         {
             if (spare.Exists(food => food.Place == place))
             {
@@ -163,9 +169,9 @@ public sealed partial class Match
 
     /// <summary>
     /// <paramref name="count"/> of the places chance offers and of <paramref name="known"/>, apart from each other and clear of every HQ, so that the ways of the Sides to the
-    /// nearest of them differ least. What chance offers is open ground, where nothing stands that a group could shut in.
+    /// nearest of them differ least. What chance offers has to have the room asked for. None when the longest of the ways would be more than <paramref name="mostUneven"/> times the shortest.
     /// </summary>
-    private List<Vector3> FindFairHomes(WildlifeRecord animal, int kind, List<Vector3> hqs, int count, List<(Vector3 Place, float[] Ways)> known)
+    private List<Vector3> FindFairHomes(float clearOfHq, int stream, List<Vector3> hqs, int count, List<(Vector3 Place, float[] Ways)> known, System.Predicate<Vector3> hasRoom, float mostUneven = float.PositiveInfinity)
     {
         if (count <= 0)
         {
@@ -174,13 +180,13 @@ public sealed partial class Match
 
         // One of several homes is shared by so many Sides.
         int sharers = SimMath.Max(2, hqs.Count / count);
-        var random = MatchRandom.ForAnimals(Settings.MapSeed, kind + 1);
+        var random = MatchRandom.ForAnimals(Settings.MapSeed, stream);
         Vector2 size = Map!.Size * 0.9f;
         List<(float Gap, Vector3 Place)> offered = [];
         for (int i = 0; i < HomesOffered; i++)
         {
             Vector3 spot = new((float)(random.NextDouble() - 0.5) * size.X, 0f, (float)(random.NextDouble() - 0.5) * size.Y);
-            if (IsClearOfHqs(spot, animal.ClearOfHq))
+            if (IsClearOfHqs(spot, clearOfHq))
             {
                 List<float> flat = hqs.ConvertAll(hq => UnitMover.FlatDistance(hq, spot));
                 flat.Sort();
@@ -195,7 +201,7 @@ public sealed partial class Match
         foreach ((float _, Vector3 spot) in offered)
         {
             if (homes.Count - known.Count < HomesWalkedTo && !homes.Exists(home => UnitMover.FlatDistance(home.Place, spot) < apart * 0.3f)
-                && TrySampleNavMesh(spot, AnimalSpacing, out Vector3 place) && IsOpenGround(place) && WaysTo(place, hqs) is float[] ways && !float.IsPositiveInfinity(Most(ways)))
+                && TrySampleNavMesh(spot, AnimalSpacing, out Vector3 place) && hasRoom(place) && WaysTo(place, hqs) is float[] ways && !float.IsPositiveInfinity(Most(ways)))
             {
                 homes.Add((place, ways));
             }
@@ -205,7 +211,7 @@ public sealed partial class Match
         float least = float.PositiveInfinity;
         List<Vector3> chosen = [];
         Choose(0, [.. hqs.ConvertAll(_ => float.PositiveInfinity)]);
-        return best;
+        return least <= mostUneven ? best : [];
 
         // Fewer than asked for are better than none.
         void Choose(int from, float[] nearest)
@@ -241,24 +247,26 @@ public sealed partial class Match
         }
     }
 
+    private bool HasRoomForAnimals(Vector3 place) => IsOpenGround(place, OpenGroundHalf);
+
     /// <summary>True on level ground with room to walk round whatever stands there.</summary>
-    private bool IsOpenGround(Vector3 place)
+    private bool IsOpenGround(Vector3 place, float half)
     {
-        if (!Map!.Terrain.IsLevelArea(place, OpenGroundHalf, OpenGroundHalf))
+        if (Map?.Terrain.IsLevelArea(place, half, half) == false)
         {
             return false;
         }
 
-        foreach (DepositState deposit in _deposits.Touching(place, OpenGroundHalf, OpenGroundHalf))
+        foreach (DepositState deposit in _deposits.Touching(place, half, half))
         {
             Vector3 edge = ClosestEdgePoint(deposit.Position, deposit.Footprint, place);
-            if (!deposit.IsDepleted && SimMath.Max(SimMath.Abs(edge.X - place.X), SimMath.Abs(edge.Z - place.Z)) < OpenGroundHalf)
+            if (!deposit.IsDepleted && SimMath.Max(SimMath.Abs(edge.X - place.X), SimMath.Abs(edge.Z - place.Z)) < half)
             {
                 return false;
             }
         }
 
-        return !_buildings.Exists(building => DistanceToEdge(building, place) < OpenGroundHalf);
+        return !_buildings.Exists(building => DistanceToEdge(building, place) < half);
     }
 
     /// <summary>How long the way is from each HQ to beside <paramref name="place"/>; infinite where there is none.</summary>

@@ -10789,6 +10789,19 @@
               "SecondsToRemove": 45,
               "BlocksSight": true,
               "SightDepth": 4
+            },
+            {
+              "Id": "petrified_trunks",
+              "Good": "petrified_wood",
+              "FootprintCells": 2,
+              "Light": { "SharePercent": 0, "Amount": 200 },
+              "Medium": { "SharePercent": 0, "Amount": 200 },
+              "Dense": { "SharePercent": 0, "Amount": 200 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 160,
+              "IsGathered": true,
+              "Covers": [{ "Kind": "shade", "Share": 34, "Reach": 10, "Spread": 3.5 }],
+              "Rough": { "Good": "crystal", "PerMille": 120, "Seconds": 30 }
             }
           ],
           "ClusterSpacing": 9,
@@ -10829,6 +10842,7 @@
               "ClearOfHq": 18
             }
           ],
+          "Places": [{ "Id": "petrified_grove", "Fill": "petrified_trunks", "Pieces": 5, "PerTwoSides": 1, "ClearOfHq": 24 }],
           "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],

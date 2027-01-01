@@ -64,7 +64,7 @@ public sealed class GroundToClear
     public bool Holds(DepositView piece)
     {
         ArgumentNullException.ThrowIfNull(piece);
-        return piece.Fill != null
+        return piece.CanBeCleared
             && (_orders.Any(order => order.IsFor(piece))
                 || _sites.Exists(site => Match.IsInWayOf(site, piece.Position, piece.Footprint, _padding))
                 || (_planned.Count > 0 && RoadGround.CellsUnder(_grid, new NavFootprint(piece.Position, piece.Footprint)).Any(_planned.Contains)));

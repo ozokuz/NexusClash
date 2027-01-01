@@ -11,6 +11,10 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Animals that live at their food and defend it (<see cref="DefendsFood"/>).</summary>
 public sealed partial class Match
 {
+    /// <summary>How near to the home of <paramref name="group"/> nobody can work in peace, in metres; null for animals that let others work.</summary>
+    internal float? GuardRadiusOf(AnimalGroup group) =>
+        group.Members.Count > 0 && Environment.Wildlife[group.Kind] is { Habit: DefendsFood habit } animal && Definitions.GetUnit(animal.Unit).Weapon != null ? habit.Radius : null;
+
     private void DefendFood(AnimalGroup group, DefendsFood habit)
     {
         GroundPile? bait = NearestBait(group, habit);

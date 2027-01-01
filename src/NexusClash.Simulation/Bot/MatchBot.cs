@@ -181,7 +181,7 @@ public sealed class MatchBot : IOrderSource
         if (match.Mode.FieldBot is FieldBotRecord field)
         {
             _field ??= new FieldMind(field, field.LevelOrDefault(Character), MatchRandom.ForBot(match.Settings.MapSeed, Side));
-            return new BotWorld(match, Side, sink, _paths, _roster) { Abroad = _field.Abroad, Foremost = _field.Foremost };
+            return new BotWorld(match, Side, sink, _paths, _roster) { Abroad = _field.Abroad, Foremost = _field.Foremost, Guards = _field.Guards };
         }
 
         return new BotWorld(match, Side, sink, _paths, _roster);

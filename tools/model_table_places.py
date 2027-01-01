@@ -1,4 +1,4 @@
-"""The models of Glades, Map events and neutral peoples: glades, events and peoples.blend.
+"""The models of Glades, events, peoples and wildlife, each in the .blend file of its name.
 
 Each keeps the size and place it is authored in. tools/model_table.py takes them into its MODELS.
 """
@@ -10,6 +10,7 @@ from model_fit import UNIT_WIDTH, Model, building, prop
 EVENTS = "World/Events"
 PEOPLES = "World/Peoples"
 GLADES = "World/Glades"
+WILDLIFE = "World/Wildlife"
 
 
 def props(faction: str, folder: str, widths: dict[str, float]) -> tuple[Model, ...]:
@@ -337,6 +338,18 @@ EVENT_CHAINS: tuple[Model, ...] = (
     ),
 )
 
+WILD: tuple[Model, ...] = (
+    *people("wildlife", f"{WILDLIFE}/Forest", "deer"),
+    *props("wildlife", f"{WILDLIFE}/Forest", {"deer_legs_a": 1, "deer_legs_b": 1}),
+    *people("wildlife", f"{WILDLIFE}/Mineral", "stone_grazer"),
+    *props("wildlife", f"{WILDLIFE}/Mineral", {"stone_grazer_legs_a": 1, "stone_grazer_legs_b": 1}),
+    *props(
+        "wildlife",
+        "World/Places/PetrifiedGrove",
+        {f"grove_{look}": 2 for look in ("standing", "broken", "fallen")},
+    ),
+)
+
 PLACES: tuple[Model, ...] = (
     *props("events", f"{EVENTS}/Ground", {"ground": 8}),
     *props(
@@ -370,4 +383,5 @@ PLACES: tuple[Model, ...] = (
     *LONG_EVENTS,
     *NEUTRAL_PEOPLES,
     *EVENT_CHAINS,
+    *WILD,
 )

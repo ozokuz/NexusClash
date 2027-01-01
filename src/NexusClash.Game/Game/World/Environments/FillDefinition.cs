@@ -52,6 +52,12 @@ public sealed partial class FillDefinition : Resource
     /// <summary>How long one Worker takes to remove a whole piece.</summary>
     [Export] public float SecondsToRemove { get; set; }
 
+    /// <summary>What a piece gives to those who clear it instead of gathering from it; null for the same.</summary>
+    [Export] public RoughYieldDefinition? Rough { get; set; }
+
+    /// <summary>True when nobody can clear it: it is in the way for good.</summary>
+    [Export] public bool IsFixed { get; set; }
+
     /// <summary>True when Stations send Workers to it.</summary>
     [Export] public bool IsGathered { get; set; }
 
@@ -93,6 +99,8 @@ public sealed partial class FillDefinition : Resource
         IsMass = IsMass,
         Layout = Layout?.ToRecord(),
         SecondsToRemove = SecondsToRemove,
+        Rough = Rough?.ToRecord(),
+        IsFixed = IsFixed,
         IsGathered = IsGathered,
         StationReach = StationReach,
         ReplacesClusters = ReplacesClusters,

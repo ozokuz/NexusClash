@@ -275,7 +275,20 @@ public sealed partial class Match
             return;
         }
 
+        bool isBrokenUp = piece.Fill!.Rough != null;
+        if (isBrokenUp)
+        {
+            // All of it is turned into the other Good at once, so it has to lie there before the piece falls.
+            piece.PutLoose(SimMath.Min(1, piece.RemainingYield));
+            NoteBrokenUp(piece);
+        }
+
         int taken = Extract(piece, 1);
+        if (isBrokenUp)
+        {
+            return;
+        }
+
         if (taken > 0 && HasHandFreeFor(unit, piece.Good))
         {
             GatheringState hands = unit.Gathering!;
@@ -304,7 +317,8 @@ public sealed partial class Match
     {
         if (piece.TakeLoose() is > 0 and int loose && Mode.ClearedGoodsSeconds > 0f)
         {
-            DropPile(piece.Good, piece.Position, loose, Mode.ClearedGoodsSeconds);
+            (DefinitionId good, int amount) = piece.Fill?.Rough is RoughYieldRecord rough ? (rough.Good, rough.AmountOf(loose)) : (piece.Good, loose);
+            DropPile(good, piece.Position, amount, Mode.ClearedGoodsSeconds);
         }
     }
 
@@ -314,7 +328,7 @@ public sealed partial class Match
         foreach (DepositState piece in _deposits.Touching(center, reach.X, reach.Y))
         {
             Vector2 apart = new(SimMath.Abs(piece.Position.X - center.X), SimMath.Abs(piece.Position.Z - center.Z));
-            if (piece.Fill != null && !piece.IsDepleted && apart.X < reach.X + (piece.Footprint.X * 0.5f) && apart.Y < reach.Y + (piece.Footprint.Y * 0.5f))
+            if (piece.CanBeCleared && !piece.IsDepleted && apart.X < reach.X + (piece.Footprint.X * 0.5f) && apart.Y < reach.Y + (piece.Footprint.Y * 0.5f))
             {
                 Extract(piece, piece.RemainingYield);
             }
@@ -324,9 +338,9 @@ public sealed partial class Match
     /// <summary>True for a piece of a fill that stands as far as <paramref name="side"/> knows.</summary>
     internal bool StandsFor(SideId side, DepositState deposit)
     {
-        if (deposit.Fill == null || !Fog.Enabled)
+        if (!deposit.CanBeCleared || !Fog.Enabled)
         {
-            return deposit.Fill != null && !deposit.IsDepleted;
+            return deposit.CanBeCleared && !deposit.IsDepleted;
         }
 
         return KnowsDeposit(side, deposit.Id) && !(deposit.IsDepleted && Fog.IsVisible(side, deposit.Position));

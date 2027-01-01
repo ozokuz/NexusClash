@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
@@ -60,6 +61,21 @@ public sealed record FillRecord
     /// <summary>How many metres of pieces a line of sight goes through before it ends, when it <see cref="BlocksSight"/>. Gaps between them don't count.</summary>
     public float SightDepth { get; init; }
 
+    /// <summary>What a piece gives to those who clear it instead of gathering from it, and how long that takes them; null for the same, as fast.</summary>
+    public RoughYieldRecord? Rough { get; init; }
+
+    /// <summary>True when nobody can clear it. It is in the way for good, as a Deposit of a Cluster is.</summary>
+    public bool IsFixed { get; init; }
+
+    /// <summary>False for one that is only at special places, a few pieces at a time: those are as good as any other Deposits.</summary>
+    public bool CoversMap => Dense.SharePercent > 0;
+
+    /// <summary>Every Good a piece can give.</summary>
+    public IEnumerable<DefinitionId> Goods => Rough == null ? [Good] : [Good, Rough.Good];
+
+    /// <summary>How long one Worker takes to clear a whole piece.</summary>
+    public float SecondsToClear => Rough?.Seconds ?? SecondsToRemove;
+
     /// <summary>The ground a piece covers, X by Z in metres.</summary>
     public Vector2 Footprint => new(FootprintCells * BuildGrid.CellSize);
 
@@ -78,6 +94,16 @@ public sealed record FillRecord
 /// <param name="SharePercent">How much of the Map it covers.</param>
 /// <param name="Amount">How much of its Good a piece gives, before the Deposit yield Match setting; 0 for one that only stands in the way.</param>
 public sealed record FillAmountRecord(int SharePercent, int Amount);
+
+/// <summary>What is left of a piece that is broken up rather than worked with care: its own Good is lost.</summary>
+/// <param name="Good">What lies there then. It may be the same Good.</param>
+/// <param name="PerMille">How much of it, in thousandths of what the piece still held.</param>
+/// <param name="Seconds">How long one Worker takes for a whole piece.</param>
+public sealed record RoughYieldRecord(DefinitionId Good, int PerMille, float Seconds)
+{
+    /// <summary>How much lies there instead of <paramref name="held"/> of the piece's own Good: of a little there is at least one.</summary>
+    public int AmountOf(int held) => ((held * PerMille) + 999) / 1000;
+}
 
 /// <summary>How dense the fill of a Map is.</summary>
 public enum FillDensity
