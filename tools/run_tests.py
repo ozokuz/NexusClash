@@ -110,15 +110,15 @@ SHARDS = (
             )
         ),
     ),
-    Shard("lan", ("Systems.Lan.",), needs_quiet=True),
     Shard("replays", ("Systems.Replays.",)),
     # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
     Shard("ui-screens", ("Ui.Screens.",)),
     Shard(
-        "lan-a-to-g",
-        tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFG"),
+        "lan-a-to-h",
+        tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFGH"),
         needs_quiet=True,
     ),
+    Shard("lan", ("Systems.Lan.",), needs_quiet=True),
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
