@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/fogbank.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="feel"]
+script = ExtResource("CutLane")
+Id = "feel"
+DisplayName = "Feel the way"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds with a stick and a rope."
+SecondsPerCell = 40
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("BlastLane")
+Id = "light"
+DisplayName = "Set a lantern"
+Description = "One Worker brings {PriceAmount} Glass for lanterns, and {FuseSeconds} seconds later everybody finds the way."
+PriceGood = "glass"
+PriceAmount = 2
+FuseSeconds = 12
+IsSilent = true
+
+[resource]
+script = ExtResource("1")
+Id = "fogbank"
+DisplayName = "Fogbank"
+Environments = PackedStringArray("drowned_moor")
+Openings = [SubResource("feel"), SubResource("light")]
+Look = ExtResource("2")
+MapColor = Color(0.72, 0.76, 0.75, 1)
+Tags = PackedStringArray("fog")

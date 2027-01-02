@@ -385,3 +385,4 @@ Storm = SubResource("storm")
 Covers = [SubResource("shade")]
 StrangePlaces = [SubResource("strange_burnt"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("3")
+HardFor = PackedStringArray("elarans")

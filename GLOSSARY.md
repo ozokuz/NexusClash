@@ -154,6 +154,10 @@ _Avoid_: Game mode, Format (that is how many **Sides** play)
 The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, what **Fill** covers it, how many **Elevation levels** it can have, and how it looks. It can also swap one Good for another in every price, as Petrified Wood takes the place of **Wood** on the Mineral Planet in Long Combined. The **Host** chooses one in **Match setup**.
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
+**World modifier**:
+A change to the **Environment** of one match that the **Host** chooses in **Match setup**, up to two at once. A **borrowed Storm** puts that of another Environment in place of its own, with what helps against it. In a **Second Spring** what was felled and hunted comes back twice as fast. On **Thin Ground** there are twice as many **Deposits** with half the **Yield** each. In **No Man's World** there are no **Traders**, no neutral peoples and nobody who comes with a **Map event**. Only those that would change something are offered.
+_Avoid_: Mutator, cheat, difficulty, variant
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode (see **Match mode**)
@@ -1335,7 +1339,7 @@ A hidden place on the **Map** that asks a question. A **Cover** stands around it
 _Avoid_: Clearing, dungeon, treasure, chest
 
 **Cover**:
-The closed ring of a **Glade**, such as a Thicket or a Rockfall. No sight and no way goes through it until a **Worker** has cut a lane, and then both do, for everybody. Two kinds differ: people walk over a Salt crust as they like, though no road can lie on it, and an Old wall has one gate that a Worker opens and anybody can shut again. It isn't an **Obstacle**, which stays for the whole match.
+The closed ring of a **Glade**, such as a Thicket or a Rockfall. No sight and no way goes through it until a **Worker** has cut a lane, and then both do, for everybody. Two kinds differ: people walk over a Salt crust as they like, though no road can lie on it, and an Old wall has one gate that a Worker opens and anybody can shut again. A **Storm** freezes Blue ice shut and blows a Dune shut, except in lanes that were melted with Coal or shored up with Planks. It isn't an **Obstacle**, which stays for the whole match.
 _Avoid_: Wall, fence, hedge
 
 **Sign**:

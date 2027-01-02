@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/CutSeamDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/cooling_vein.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/CoolingVein/cooling_vein.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("scene")
+Part = 0
+States = Array[int]([0, 1])
+Nodes = Dictionary[String, Array]({"Piece1": Array[int]([0]), "Piece2": Array[int]([0]), "Piece3": Array[int]([0]), "Piece4": Array[int]([0]), "Piece5": Array[int]([0]), "Piece6": Array[int]([0]), "Dust": Array[int]([1])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Good = "sulphur"
+Pieces = 40
+CutSeconds = 10
+Heap = 5
+BreaksFrom = 24
+BreaksTo = 40
+QuietSeconds = 60
+Yield = 400
+PhaseTexts = PackedStringArray("it glows, and cracks a little with each blow", "it burst, and all that is left is ash", "it cooled, and is a Deposit now", "it sank")
+PartNames = PackedStringArray("The vein")
+StateTexts = PackedStringArray("glows", "ash", "cooled", "sank")
+PointsText = "pieces"
+Does = "cut Sulphur"
+Looks = [SubResource("look")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "cooling_vein"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Cooling Vein"
+RumourText = "The mountain has put out a vein of Sulphur to cool, like a pie on a windowsill."
+TaskText = "Every Worker there cuts one piece in {Contest.CutSeconds} seconds. At some number from {Contest.BreaksFrom} to {Contest.BreaksTo} it bursts, and nobody knows at which."
+PrizeText = "What you cut lies beside it, to be carried home. Once somebody has cut, if everybody then stays away for {Contest.QuietSeconds} seconds before it bursts, it cools into a rich Deposit of Sulphur for the rest of the match."
+NobodyText = "The mountain takes it in again, a little hurt."
+ScoreText = "pieces"
+Kind = 4
+RumourSeconds = 45
+StaySeconds = 300
+Places = Array[int]([0, 2])
+Environments = PackedStringArray("cinder_reach")
+RoughWorth = 450
+RoughWorkers = 3
+RoughCost = 0
+Contest = SubResource("contest")

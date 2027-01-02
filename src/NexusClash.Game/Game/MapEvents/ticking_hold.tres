@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/CutSeamDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/ticking_hold.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TickingHold/ticking_hold.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("scene")
+Part = 0
+States = Array[int]([0, 1])
+Nodes = Dictionary[String, Array]({"Hold": Array[int]([0]), "Lamp": Array[int]([0]), "Broken": Array[int]([1])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Good = "parts"
+Pieces = 18
+CutSeconds = 20
+Heap = 3
+BreaksFrom = 9
+BreaksTo = 18
+QuietSeconds = 60
+Yield = 60
+PhaseTexts = PackedStringArray("it ticks, and faster with each piece", "it went off, and all that is left is dust", "it stopped ticking, and is a Deposit now", "it was carried off")
+PartNames = PackedStringArray("The hold")
+StateTexts = PackedStringArray("ticks", "dust", "silent", "gone")
+PointsText = "pieces"
+Does = "take out Parts"
+Looks = [SubResource("look")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "ticking_hold"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Ticking Hold"
+RumourText = "A wreck came down overnight with its hold full and shut. Something in it ticks."
+TaskText = "Every Worker there takes out one piece in {Contest.CutSeconds} seconds. At some number from {Contest.BreaksFrom} to {Contest.BreaksTo} it goes off, and nobody knows at which."
+PrizeText = "The Parts you take out lie beside it, to be carried home. Once somebody took some, if everybody then stays away for {Contest.QuietSeconds} seconds before it goes off, it stops ticking and is a Deposit of Parts for the rest of the match."
+NobodyText = "Somebody comes for it at night. It ticks all the way home."
+ScoreText = "pieces"
+Kind = 4
+RumourSeconds = 45
+StaySeconds = 300
+Places = Array[int]([0, 2])
+Environments = PackedStringArray("breaker_fields")
+RoughWorth = 450
+RoughWorkers = 3
+RoughCost = 0
+Contest = SubResource("contest")

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_plates.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_girders.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_engine.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/sheet.glb" id="4"]
+
+[node name="ScrapWall" type="Node3D"]
+
+[node name="A" type="Node3D" parent="."]
+
+[node name="Piece" parent="A" instance=ExtResource("1")]
+transform = Transform3D(0.42, 0, 0, 0, 0.85, 0, 0, 0, 0.42, 0, 0, 0)
+
+[node name="B" type="Node3D" parent="."]
+position = Vector3(2, 0, 0)
+
+[node name="Piece" parent="B" instance=ExtResource("2")]
+transform = Transform3D(0.42, 0, 0, 0, 0.9, 0, 0, 0, 0.42, 0, 0, 0)
+
+[node name="C" type="Node3D" parent="."]
+position = Vector3(4, 0, 0)
+
+[node name="Piece" parent="C" instance=ExtResource("3")]
+transform = Transform3D(0.42, 0, 0, 0, 0.95, 0, 0, 0, 0.42, 0, 0, 0)
+
+[node name="Rest" type="Node3D" parent="."]
+position = Vector3(6, 0, 0)
+
+[node name="Piece" parent="Rest" instance=ExtResource("4")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)

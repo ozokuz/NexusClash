@@ -140,3 +140,4 @@ Storm = SubResource("storm")
 Covers = [SubResource("lee")]
 StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("world_look")
+HardFor = PackedStringArray("cinderhoard")

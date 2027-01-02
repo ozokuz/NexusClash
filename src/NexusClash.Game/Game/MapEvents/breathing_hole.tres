@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/BurnAtHolesDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/breathing_hole.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/BreathingHole/breathing_hole.tscn" id="hole"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("hole")
+Part = -2
+States = Array[int]([0, 1, 2, 3, 4])
+Nodes = Dictionary[String, Array]({"Steam1": Array[int]([1, 2, 3, 4]), "Steam2": Array[int]([2, 3, 4]), "Steam3": Array[int]([3, 4]), "Guest": Array[int]([4])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Apart = 6.0
+Fuels = PackedStringArray("coal", "wood")
+PerTrip = 5
+SteamAt = 15
+Gift = Dictionary[String, int]({"parts": 10, "engines": 2})
+LostRoad = 6
+PhaseTexts = PackedStringArray("a light moves under the ice", "it came up and breathed", "it broke through where it liked")
+StateTexts = PackedStringArray("cold", "a thread of steam", "steam", "a wall of steam", "it breathes here")
+PointsText = "burnt"
+TakesGoods = true
+Looks = [SubResource("look")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "breathing_hole"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Breathing Hole"
+RumourText = "Something large and slow is under the ice, with a light on its head. Every hundred years it needs some air."
+TaskText = "Keep a hole open: Workers burn Coal or Wood there, {Contest.PerTrip} at a time. Partners share a hole. It comes up at the warmest. You see the steam of the others, and not how much they burnt."
+PrizeText = "It breathes out what it swallowed over the years: {Contest.Gift.parts} Parts, {Contest.Gift.engines} Engines and a good hat, before the HQ of whoever burnt most at that hole. Fuel at the others was just a nice fire."
+NobodyText = "It breaks through where it likes, and takes up to {Contest.LostRoad} cells of the busiest road with it."
+ScoreText = "burnt"
+Kind = 4
+RumourSeconds = 60
+StaySeconds = 240
+Places = Array[int]([0])
+Environments = PackedStringArray("long_frost")
+RoughWorth = 700
+RoughWorkers = 3
+RoughCost = 250
+Contest = SubResource("contest")

@@ -8,4 +8,7 @@ namespace NexusClash.Data;
 public sealed partial class EnvironmentCatalogResource : Resource
 {
     [Export] public EnvironmentDefinition[] Environments { get; set; } = [];
+
+    /// <summary>The words of the modifiers a Host can put on a world, in the order of their kinds.</summary>
+    [Export] public WorldModifierDefinition[] Modifiers { get; set; } = [];
 }

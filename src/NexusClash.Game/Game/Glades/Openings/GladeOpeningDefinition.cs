@@ -20,6 +20,9 @@ public abstract partial class GladeOpeningDefinition : Resource
     [Export] public string PriceGood { get; set; } = string.Empty;
     [Export] public int PriceAmount { get; set; }
 
+    /// <summary>True when what it opened stays open where a Storm closes the Cover again.</summary>
+    [Export] public bool HoldsOpen { get; set; }
+
     protected DefinitionId OpeningId => new(Id);
 
     protected GoodAmount? Price => GladePriceDefinition.ToAmount(PriceGood, PriceAmount);

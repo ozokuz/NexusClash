@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/SearchTownDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/dune_moves_on.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/BuriedTown/town_house.tscn" id="house"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("house")
+Part = -2
+Nodes = Dictionary[String, Array]({"Walls": Array[int]([0, 1]), "Dome": Array[int]([0, 1]), "Door": Array[int]([0]), "Heap": Array[int]([2])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+FoundGoods = PackedStringArray("planks", "glass", "tools", "instruments")
+FoundAmounts = PackedInt32Array(4, 4, 2, 3)
+PerRow = 3
+Apart = 5.0
+SearchSeconds = 30
+FirstSeconds = 110
+RowSeconds = 40
+CaughtSeconds = 60
+CaughtFactor = 0.15
+KnowledgePercent = 50
+PhaseTexts = PackedStringArray("the street is free of sand", "the sand has the far row", "the sand has two rows", "the sand has three rows", "the sand has all of it")
+PartNames = PackedStringArray("House")
+StateTexts = PackedStringArray("shut", "searched", "under the sand")
+PointsText = "houses"
+Does = "search the house"
+Looks = [SubResource("look")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "dune_moves_on"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Dune Moves On"
+RumourText = "The great dune takes a step to the left. Under it there is a street, with shops."
+TaskText = "A Worker searches a house in {Contest.SearchSeconds} seconds. The best houses are at the far end, and there the sand comes back first: after {Contest.FirstSeconds} seconds, and then over a row every {Contest.RowSeconds}."
+PrizeText = "What was in a house lies before it, to be carried home: Planks, Glass, Tools, and Instruments in the last row. One house has notes about an idea too. Whoever the sand catches digs for {Contest.CaughtSeconds} seconds."
+NobodyText = "The sand closes. The town will be there again, and so will the shopkeepers."
+ScoreText = "houses"
+Kind = 4
+RumourSeconds = 60
+StaySeconds = 235
+Places = Array[int]([0])
+Environments = PackedStringArray("restless_dunes")
+RoughWorth = 500
+RoughWorkers = 4
+RoughCost = 0
+Contest = SubResource("contest")

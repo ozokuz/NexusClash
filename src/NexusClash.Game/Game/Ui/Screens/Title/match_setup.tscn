@@ -22,7 +22,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/map_events_dialog.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_gladesRow", "_gladeDangersRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_gladesRow", "_gladeDangersRow", "_modifierRow", "_secondModifierRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -57,6 +57,8 @@ _startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSec
 _depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
 _gladesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/GladesRow")
 _gladeDangersRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/GladeDangersRow")
+_modifierRow = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSection/ModifierRow")
+_secondModifierRow = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSection/SecondModifierRow")
 _economyRows = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/EconomyRows")
 _startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
 _cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
@@ -413,6 +415,18 @@ vertical_alignment = 1
 [node name="EnvironmentRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Environment"
+
+[node name="ModifierRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
+visible = false
+layout_mode = 2
+OptionName = "World modifier"
+ItemNames = PackedStringArray("None")
+
+[node name="SecondModifierRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
+visible = false
+layout_mode = 2
+OptionName = "Second modifier"
+ItemNames = PackedStringArray("None")
 
 [node name="MapPresetRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("14")]
 layout_mode = 2

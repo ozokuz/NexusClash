@@ -131,6 +131,7 @@ public sealed partial class MatchSetupPanel : Panel
         _lanRoster.SeatChosen += OnGuestSeatChosen;
         ConnectPresetControls();
         ConnectMapEvents();
+        ConnectModifiers();
     }
 
     /// <summary>
@@ -435,6 +436,7 @@ public sealed partial class MatchSetupPanel : Panel
     {
         RefreshModeRow();
         RefreshEnvironmentRow();
+        RefreshModifierRows();
         RefreshSeatRows();
         RefreshStartingResourcesTooltip();
         _startingResourcesRow.Select((int)Settings.StartingResources);
@@ -463,7 +465,7 @@ public sealed partial class MatchSetupPanel : Panel
     private void SetControlsReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in new[] { _modeRow, _environmentRow, _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
-            _startingResourcesRow, _depositYieldRow, _gladesRow, _gladeDangersRow })
+            _startingResourcesRow, _depositYieldRow, _gladesRow, _gladeDangersRow, _modifierRow, _secondModifierRow })
         {
             row.SetReadOnly(readOnly);
             row.ClearHighlight();

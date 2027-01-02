@@ -99,6 +99,9 @@ public static class GameReplays
     /// <summary>The first one whose Replays say which kinds of Map event come and how dangerous Glades may be.</summary>
     private const int KindsSince = 159;
 
+    /// <summary>The first one whose Replays say what is changed about the world.</summary>
+    private const int ModifiersSince = 186;
+
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 
     /// <summary>What the header's Match settings hold: one that names no Match mode or no Environment is from before they did.</summary>
@@ -113,6 +116,7 @@ public static class GameReplays
         { SimulationVersion: < GladesSince } => MatchSettingsFormat.WithMapEvents,
         { SimulationVersion: < PeoplesSince } => MatchSettingsFormat.WithGlades,
         { SimulationVersion: < KindsSince } => MatchSettingsFormat.WithPeoples,
+        { SimulationVersion: < ModifiersSince } => MatchSettingsFormat.WithKinds,
         _ => MatchSettingsFormat.Current,
     };
 

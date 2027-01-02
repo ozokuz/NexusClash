@@ -16,6 +16,12 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/walking_oak.tres" id="walking_oak"]
 [ext_resource type="Resource" path="res://Game/MapEvents/boar_year.tres" id="boar_year"]
 [ext_resource type="Resource" path="res://Game/MapEvents/singing_seam.tres" id="singing_seam"]
+[ext_resource type="Resource" path="res://Game/MapEvents/breathing_hole.tres" id="breathing_hole"]
+[ext_resource type="Resource" path="res://Game/MapEvents/dune_moves_on.tres" id="dune_moves_on"]
+[ext_resource type="Resource" path="res://Game/MapEvents/bog_accepts_one.tres" id="bog_accepts_one"]
+[ext_resource type="Resource" path="res://Game/MapEvents/ticking_hold.tres" id="ticking_hold"]
+[ext_resource type="Resource" path="res://Game/MapEvents/cooling_vein.tres" id="cooling_vein"]
+[ext_resource type="Resource" path="res://Game/MapEvents/old_splinter.tres" id="old_splinter"]
 [ext_resource type="Resource" path="res://Game/MapEvents/the_egg.tres" id="the_egg"]
 [ext_resource type="Resource" path="res://Game/MapEvents/egg_hatches_at_home.tres" id="egg_hatches_at_home"]
 [ext_resource type="Resource" path="res://Game/MapEvents/egg_offered_back.tres" id="egg_offered_back"]
@@ -124,7 +130,7 @@ DeckSize = 20
 QuietSeconds = 10
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather"), ExtResource("champions_ring"), ExtResource("refugee_column"), ExtResource("question_machine"), ExtResource("truce_fair"), ExtResource("walking_oak"), ExtResource("boar_year"), ExtResource("singing_seam"), ExtResource("the_egg"), ExtResource("egg_hatches_at_home"), ExtResource("egg_offered_back"), ExtResource("egg_hatches_in_crater"), ExtResource("egg_mother_in_town"), ExtResource("egg_mother_and_owners"), ExtResource("egg_mother_at_crater"), ExtResource("the_heir"), ExtResource("heir_crowned"), ExtResource("heir_finds_host"), ExtResource("heir_opens_shop"), ExtResource("heir_judged"), ExtResource("heir_and_host"), ExtResource("heir_and_envoys"), ExtResource("the_company_long"), ExtResource("company_town_long"), ExtResource("company_shops_long"), ExtResource("company_better_offer_long"), ExtResource("company_bankrupt_long"), ExtResource("company_sells_plots_long"), ExtResource("company_leaves_long")]
+Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather"), ExtResource("champions_ring"), ExtResource("refugee_column"), ExtResource("question_machine"), ExtResource("truce_fair"), ExtResource("walking_oak"), ExtResource("boar_year"), ExtResource("singing_seam"), ExtResource("breathing_hole"), ExtResource("dune_moves_on"), ExtResource("bog_accepts_one"), ExtResource("ticking_hold"), ExtResource("cooling_vein"), ExtResource("old_splinter"), ExtResource("the_egg"), ExtResource("egg_hatches_at_home"), ExtResource("egg_offered_back"), ExtResource("egg_hatches_in_crater"), ExtResource("egg_mother_in_town"), ExtResource("egg_mother_and_owners"), ExtResource("egg_mother_at_crater"), ExtResource("the_heir"), ExtResource("heir_crowned"), ExtResource("heir_finds_host"), ExtResource("heir_opens_shop"), ExtResource("heir_judged"), ExtResource("heir_and_host"), ExtResource("heir_and_envoys"), ExtResource("the_company_long"), ExtResource("company_town_long"), ExtResource("company_shops_long"), ExtResource("company_better_offer_long"), ExtResource("company_bankrupt_long"), ExtResource("company_sells_plots_long"), ExtResource("company_leaves_long")]
 Stories = [ExtResource("story_the_egg"), ExtResource("story_the_heir"), ExtResource("story_the_company_long")]
 PutDownSeconds = 60.0
 StoryPerMille = 1000

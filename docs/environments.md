@@ -417,3 +417,13 @@ When shocks come, how long they stay, how likely a hard one is and what reading 
 ## New rules
 
 A rule that differs between Environments and has no field yet becomes a field on `EnvironmentDefinition`, `RawResourceDefinition` or `FillDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.
+
+## World modifiers
+
+**Modifiers** of the Environment catalogue are `WorldModifierDefinition`s: only the words, as the rules are in `WorldModifiers` ([ADR 0060](adr/0060-world-modifiers-are-put-in-before-the-match.md)). A new world needs nothing for them: its Storm can be borrowed if it has one. Put the ids of the Factions it is hard for into **HardFor** of the Environment: Match setup says so and a random world that is hard for nobody leaves it out.
+
+## Covers and events of one world
+
+A **Cover** of Glades with **Environments** grows only there. With **ClosesInStorm** the Storm shuts its lanes, except those opened in a way with **HoldsOpen**. A `BlastLaneDefinition` with **IsSilent** opens a whole lane after a while without a bang. Give each Cover one way to open it that costs nothing.
+
+A Map event with **Environments** comes only there. `CutSeamDefinition` makes anything that one cuts too long, by data alone.

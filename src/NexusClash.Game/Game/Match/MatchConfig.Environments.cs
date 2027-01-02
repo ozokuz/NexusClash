@@ -26,8 +26,10 @@ public sealed partial class MatchConfig
     /// <summary>The Environment this match is played in; null plays in the default one.</summary>
     public DefinitionId? Environment;
 
-    /// <summary>How the <see cref="Environment"/> of this match is authored.</summary>
-    public EnvironmentDefinition PlayedEnvironment
+    /// <summary>How the <see cref="Environment"/> of this match is authored, with the words and looks of a Storm it borrows.</summary>
+    public EnvironmentDefinition PlayedEnvironment => Modifiers.Count == 0 ? AuthoredEnvironment : WithBorrowedStorm(AuthoredEnvironment);
+
+    private EnvironmentDefinition AuthoredEnvironment
     {
         get
         {
@@ -40,7 +42,7 @@ public sealed partial class MatchConfig
     public IReadOnlyList<RawResourceDefinition> PlayedRawResources => PlayedEnvironment.RawResourcesIn(PlayedMode);
 
     /// <summary><see cref="PlayedEnvironment"/> as the simulation plays it in this match's Match mode.</summary>
-    public EnvironmentRecord PlayedEnvironmentRecord => PlayedEnvironment.ToRecord().PlayedIn(PlayedMode);
+    public EnvironmentRecord PlayedEnvironmentRecord => Modified(AuthoredEnvironment.ToRecord()).PlayedIn(PlayedMode);
 
     /// <summary>The clock by which ground of this match opens and closes, with its words and its look; null where all of it stays as it is.</summary>
     public TimedGroundDefinition? PlayedGround => PlayedEnvironment.TimedGroundIn(PlayedMode);

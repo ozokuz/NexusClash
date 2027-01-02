@@ -17,5 +17,5 @@ public sealed partial class BurnDownDefinition : GladeOpeningDefinition
     /// <summary>What Choices inside still give afterwards, in thousandths.</summary>
     [Export] public int LeavesPerMille { get; set; }
 
-    public override GladeOpening ToRecord() => new BurnDown(LightSeconds, BurnSeconds, LeavesPerMille) { Id = OpeningId, Price = Price };
+    public override GladeOpening ToRecord() => new BurnDown(LightSeconds, BurnSeconds, LeavesPerMille) { Id = OpeningId, Price = Price, HoldsOpen = HoldsOpen };
 }

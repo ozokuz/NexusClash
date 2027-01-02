@@ -43,6 +43,28 @@ public sealed class GladeCoverTests
         Assert.Empty(TestGlades.Seen(match, SideId.Orange).Gone);
     }
 
+    /// <summary>A Storm freezes Blue ice shut again, but not where it was melted with Coal, and nobody hears that being done.</summary>
+    [Theory]
+    [InlineData("pick", false)]
+    [InlineData("melt", true)]
+    public void AStormClosesACoverThatIsNotHeldOpen(string opening, bool staysOpen)
+    {
+        Match match = TestGlades.Begin(cover: new DefinitionId("blue_ice"), world: new DefinitionId("long_frost"));
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: 3600f);
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(new("coal"), 10)]);
+        EntityId[] workers = TestGlades.Workers(match, SideId.Cyan, 2);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, workers, new DefinitionId(opening)));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match) is { IsOpen: true, Lanes.Count: 0 }, 300f), "The lane was never done.");
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, workers, new Vector3(-20f, 0f, 0f), 1f, 0.5f));
+        TestLongEvents.Run(match, 15f);
+        Vector3 inside = TestGlades.Middle + new Vector3(-3f, 0f, 0f);
+        Assert.True(match.Pathfinder.FindPath(TestGlades.Edge(SideId.Cyan), inside).IsComplete);
+
+        match.StageWeather(WeatherPhase.Omen, secondsLeft: 1f);
+        TestLongEvents.Run(match, 5f);
+        Assert.Equal(staysOpen, match.Pathfinder.FindPath(TestGlades.Edge(SideId.Cyan), inside).IsComplete);
+    }
+
     /// <summary>The whole Cover burns, and what is inside is worth half.</summary>
     [Fact]
     public void AFireOpensAllOfItAndSpoilsWhatIsInside()

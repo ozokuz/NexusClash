@@ -126,6 +126,15 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
             case TurnHerd herd:
                 Herd(call, herd);
                 break;
+            case BurnAtHoles holes:
+                Burn(call, holes);
+                break;
+            case GiveToBog bog:
+                Give(call, bog);
+                break;
+            case SearchTown town:
+                Search(call, town);
+                break;
             case CutSeam seam:
                 Cut(call, seam);
                 break;

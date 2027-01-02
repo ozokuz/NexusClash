@@ -53,6 +53,7 @@ public sealed class LanMatchSettingsMessageTests
                             HiddenMap = ((int)shape + (int)yield) % 2 == 0,
                             Economy = new EconomySettings { Events = new MapEventSettings { Peoples = mode == 1 ? PeoplesChoice.None : PeoplesChoice.LiveHere, LeftOutKinds = (int)shape * 3 } },
                             GladeDangers = (GladeDangers)(int)yield,
+                            Modifiers = mode == 0 ? [] : [new WorldModifier(WorldModifierKind.BorrowedStorm, new DefinitionId("third_world")), new WorldModifier(WorldModifierKind.ThinGround)],
                             MapPresetName = shape == MapShape.Round ? string.Empty : $"Highlands {(int)shape} – Größe",
                             MatchPresetName = allSeats[mode].HasGuest ? $"Friday night {(int)yield}" : string.Empty,
                             MapSeed = -1_000_003 * ((int)starting + 1) * (mode + 1)

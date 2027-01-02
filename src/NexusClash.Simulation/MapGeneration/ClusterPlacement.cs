@@ -54,6 +54,8 @@ public static partial class ClusterPlacement
             return false;
         }
 
+        PlaceSecondOnes(draft, placement, inTurn);
+
         // A later Cluster's Deposits can take the room an earlier Cluster left for its Station.
         if (!placement.EveryClusterHasStationRoom())
         {
@@ -109,6 +111,20 @@ public static partial class ClusterPlacement
 
         failure = MapFailure.None;
         return true;
+    }
+
+    /// <summary>Doubles the Clusters of each Raw resource that <see cref="RawResourceRules.IsDoubled"/> says it of, one set for every Side at a time and in turns, until nothing more fits. A Map without room for all of them is as good.</summary>
+    private static void PlaceSecondOnes(MapDraft draft, Placement placement, RawResourceRules[] inTurn)
+    {
+        int sides = draft.HqCells.Count;
+        int[] left = [.. inTurn.Select(resource => resource.IsDoubled ? draft.Settings.ClustersOf(resource.Good) / sides : 0)];
+        while (left.Any(sets => sets > 0))
+        {
+            for (int i = 0; i < inTurn.Length; i++)
+            {
+                left[i] = left[i] > 0 && placement.TryPlaceRemaining(inTurn[i], sides, PrefersHighGround(draft, placement, inTurn[i])) ? left[i] - 1 : 0;
+            }
+        }
     }
 
     /// <summary>How many Clusters of <paramref name="resource"/> the settings ask for besides the Starter Clusters.</summary>

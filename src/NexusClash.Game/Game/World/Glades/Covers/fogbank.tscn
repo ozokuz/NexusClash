@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stuff"]
+albedo_color = Color(0.86, 0.9, 0.9, 0.4)
+roughness = 1.0
+transparency = 1
+shading_mode = 0
+
+[sub_resource type="SphereMesh" id="heap"]
+material = SubResource("stuff")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 4
+
+[node name="Fogbank" type="Node3D"]
+
+[node name="A" type="Node3D" parent="."]
+
+[node name="Part1" type="MeshInstance3D" parent="A"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 0.95, 0, 0.9, 0)
+mesh = SubResource("heap")
+
+[node name="B" type="Node3D" parent="."]
+position = Vector3(2, 0, 0)
+
+[node name="Part1" type="MeshInstance3D" parent="B"]
+transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.7, 0)
+mesh = SubResource("heap")
+
+[node name="C" type="Node3D" parent="."]
+position = Vector3(4, 0, 0)
+
+[node name="Part1" type="MeshInstance3D" parent="C"]
+transform = Transform3D(0.9, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 1.1, 0.1)
+mesh = SubResource("heap")

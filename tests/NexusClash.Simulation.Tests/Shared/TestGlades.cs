@@ -23,12 +23,12 @@ internal static class TestGlades
     public static readonly DefinitionId Strip = new("strip");
     public static readonly Vector3 Middle = new(6f, 0f, 0f);
 
-    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, int ring = 2, params string[] changes) => BeginWith(WarmStove, fogOfWar, cover, faction, ring, changes);
+    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, int ring = 2, DefinitionId? world = null, params string[] changes) => BeginWith(WarmStove, fogOfWar, cover, faction, ring, world, changes);
 
     /// <summary>The same with <paramref name="content"/> inside.</summary>
-    public static Match BeginWith(DefinitionId content, bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, int ring = 2, params string[] changes)
+    public static Match BeginWith(DefinitionId content, bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, int ring = 2, DefinitionId? world = null, params string[] changes)
     {
-        Match match = TestColonies.Begin(faction, fogOfWar: fogOfWar, changes: changes);
+        Match match = TestColonies.Begin(faction, fogOfWar: fogOfWar, world: world, changes: changes);
         match.AddGlade(Middle, content, cover ?? Thicket, ring: ring);
         return match;
     }

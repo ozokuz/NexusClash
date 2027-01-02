@@ -30,6 +30,9 @@ public enum MatchSettingsFormat
     /// <summary>They say that too, but not which kinds of Map event come or how dangerous Glades may be.</summary>
     WithPeoples,
 
+    /// <summary>They say that too, but not what is changed about the world.</summary>
+    WithKinds,
+
     /// <summary>They have everything.</summary>
     Current,
 }

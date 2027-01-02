@@ -4010,8 +4010,8 @@
             "Environments": ["forest_world"],
             "Tags": ["plants"],
             "Openings": [
-              { "$type": "CutLane", "SecondsPerCell": 15, "Yield": { "Good": "wood", "Amount": 2 }, "Id": "fell" },
-              { "$type": "BurnDown", "LightSeconds": 10, "BurnSeconds": 60, "LeavesPerMille": 500, "Id": "burn" }
+              { "$type": "CutLane", "SecondsPerCell": 15, "Yield": { "Good": "wood", "Amount": 2 }, "Id": "fell", "HoldsOpen": false },
+              { "$type": "BurnDown", "LightSeconds": 10, "BurnSeconds": 60, "LeavesPerMille": 500, "Id": "burn", "HoldsOpen": false }
             ]
           },
           {
@@ -4019,8 +4019,15 @@
             "Tags": ["stone"],
             "Value": 1,
             "Openings": [
-              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig" },
-              { "$type": "BlastLane", "FuseSeconds": 5, "Id": "blast", "Price": { "Good": "ammo", "Amount": 10 } }
+              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 5,
+                "IsSilent": false,
+                "Id": "blast",
+                "Price": { "Good": "ammo", "Amount": 10 },
+                "HoldsOpen": false
+              }
             ]
           },
           { "Id": "salt_crust", "Environments": ["mineral_planet"], "Tags": ["salt"], "Value": 1, "CarriesPeople": true },
@@ -4028,10 +4035,115 @@
             "Id": "old_wall",
             "Tags": ["stone"],
             "Openings": [
-              { "$type": "CutLane", "SecondsPerCell": 45, "Yield": { "Good": "stone", "Amount": 3 }, "Id": "take_down" },
-              { "$type": "OpenGate", "Seconds": 6, "Id": "gate", "Price": { "Good": "tools", "Amount": 1 } }
+              {
+                "$type": "CutLane",
+                "SecondsPerCell": 45,
+                "Yield": { "Good": "stone", "Amount": 3 },
+                "Id": "take_down",
+                "HoldsOpen": false
+              },
+              { "$type": "OpenGate", "Seconds": 6, "Id": "gate", "Price": { "Good": "tools", "Amount": 1 }, "HoldsOpen": false }
             ],
             "HasGate": true
+          },
+          {
+            "Id": "blue_ice",
+            "Environments": ["long_frost"],
+            "Tags": ["ice"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 35, "Yield": { "Good": "ice", "Amount": 1 }, "Id": "pick", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 10,
+                "IsSilent": true,
+                "Id": "melt",
+                "Price": { "Good": "coal", "Amount": 6 },
+                "HoldsOpen": true
+              }
+            ],
+            "ClosesInStorm": true
+          },
+          {
+            "Id": "fogbank",
+            "Environments": ["drowned_moor"],
+            "Tags": ["fog"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 40, "Id": "feel", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 12,
+                "IsSilent": true,
+                "Id": "light",
+                "Price": { "Good": "glass", "Amount": 2 },
+                "HoldsOpen": false
+              }
+            ]
+          },
+          {
+            "Id": "dune",
+            "Environments": ["restless_dunes"],
+            "Tags": ["sand"],
+            "Value": 1,
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 12, "Id": "dig", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 20,
+                "IsSilent": true,
+                "Id": "shore_up",
+                "Price": { "Good": "planks", "Amount": 6 },
+                "HoldsOpen": true
+              }
+            ],
+            "ClosesInStorm": true
+          },
+          {
+            "Id": "scrap_wall",
+            "Environments": ["breaker_fields"],
+            "Tags": ["metal"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "scrap", "Amount": 2 }, "Id": "pull", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 20,
+                "IsSilent": true,
+                "Id": "unscrew",
+                "Price": { "Good": "tools", "Amount": 1 },
+                "HoldsOpen": false
+              }
+            ]
+          },
+          {
+            "Id": "slag",
+            "Environments": ["cinder_reach"],
+            "Tags": ["stone"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 35, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "break", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 8,
+                "IsSilent": true,
+                "Id": "quench",
+                "Price": { "Good": "water", "Amount": 8 },
+                "HoldsOpen": false
+              }
+            ]
+          },
+          {
+            "Id": "bristles",
+            "Environments": ["old_wanderer"],
+            "Tags": ["plants"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 20, "Yield": { "Good": "fibre", "Amount": 1 }, "Id": "shear", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 15,
+                "IsSilent": true,
+                "Id": "comb",
+                "Price": { "Good": "herbs", "Amount": 4 },
+                "HoldsOpen": false
+              }
+            ]
           }
         ],
         "Catalogue": [
@@ -7499,6 +7611,137 @@
             "RoughWorkers": 3
           },
           {
+            "Id": "breathing_hole",
+            "Kind": "World",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "BurnAtHoles",
+              "Apart": 6,
+              "Fuels": ["coal", "wood"],
+              "PerTrip": 5,
+              "SteamAt": 15,
+              "Gift": { "parts": 10, "engines": 2 },
+              "LostRoad": 6
+            },
+            "Environments": ["long_frost"],
+            "RoughWorth": 700,
+            "RoughWorkers": 3,
+            "RoughCost": 250
+          },
+          {
+            "Id": "dune_moves_on",
+            "Kind": "World",
+            "RumourSeconds": 60,
+            "StaySeconds": 235,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "SearchTown",
+              "Finds": [
+                { "Good": "planks", "Amount": 4 },
+                { "Good": "glass", "Amount": 4 },
+                { "Good": "tools", "Amount": 2 },
+                { "Good": "instruments", "Amount": 3 }
+              ],
+              "PerRow": 3,
+              "Apart": 5,
+              "SearchSeconds": 30,
+              "FirstSeconds": 110,
+              "RowSeconds": 40,
+              "CaughtSeconds": 60,
+              "CaughtFactor": 0.15,
+              "KnowledgePercent": 50
+            },
+            "Environments": ["restless_dunes"],
+            "RoughWorth": 500,
+            "RoughWorkers": 4
+          },
+          {
+            "Id": "bog_accepts_one",
+            "Kind": "World",
+            "RumourSeconds": 45,
+            "StaySeconds": 180,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "GiveToBog",
+              "Steps": ["stone", "planks", "glass", "parts", "tools", "engines"],
+              "Amount": 5,
+              "Returns": 5,
+              "LostRoad": 4
+            },
+            "Environments": ["drowned_moor"],
+            "RoughWorth": 400,
+            "RoughWorkers": 1,
+            "RoughCost": 120
+          },
+          {
+            "Id": "ticking_hold",
+            "Kind": "World",
+            "RumourSeconds": 45,
+            "StaySeconds": 300,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "CutSeam",
+              "Good": "parts",
+              "Pieces": 18,
+              "CutSeconds": 20,
+              "Heap": 3,
+              "BreaksFrom": 9,
+              "BreaksTo": 18,
+              "QuietSeconds": 60,
+              "Yield": 60,
+              "PrizePerMille": 1000
+            },
+            "Environments": ["breaker_fields"],
+            "RoughWorth": 450,
+            "RoughWorkers": 3
+          },
+          {
+            "Id": "cooling_vein",
+            "Kind": "World",
+            "RumourSeconds": 45,
+            "StaySeconds": 300,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "CutSeam",
+              "Good": "sulphur",
+              "Pieces": 40,
+              "CutSeconds": 10,
+              "Heap": 5,
+              "BreaksFrom": 24,
+              "BreaksTo": 40,
+              "QuietSeconds": 60,
+              "Yield": 400,
+              "PrizePerMille": 1000
+            },
+            "Environments": ["cinder_reach"],
+            "RoughWorth": 450,
+            "RoughWorkers": 3
+          },
+          {
+            "Id": "old_splinter",
+            "Kind": "World",
+            "RumourSeconds": 45,
+            "StaySeconds": 300,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "CutSeam",
+              "Good": "crystal",
+              "Pieces": 30,
+              "CutSeconds": 12,
+              "Heap": 5,
+              "BreaksFrom": 18,
+              "BreaksTo": 30,
+              "QuietSeconds": 60,
+              "Yield": 300,
+              "PrizePerMille": 1000
+            },
+            "Environments": ["old_wanderer"],
+            "RoughWorth": 450,
+            "RoughWorkers": 3
+          },
+          {
             "Id": "the_egg",
             "Kind": "Chain",
             "RumourSeconds": 60,
@@ -7845,8 +8088,8 @@
             "Environments": ["forest_world"],
             "Tags": ["plants"],
             "Openings": [
-              { "$type": "CutLane", "SecondsPerCell": 15, "Yield": { "Good": "wood", "Amount": 2 }, "Id": "fell" },
-              { "$type": "BurnDown", "LightSeconds": 10, "BurnSeconds": 60, "LeavesPerMille": 500, "Id": "burn" }
+              { "$type": "CutLane", "SecondsPerCell": 15, "Yield": { "Good": "wood", "Amount": 2 }, "Id": "fell", "HoldsOpen": false },
+              { "$type": "BurnDown", "LightSeconds": 10, "BurnSeconds": 60, "LeavesPerMille": 500, "Id": "burn", "HoldsOpen": false }
             ]
           },
           {
@@ -7854,8 +8097,15 @@
             "Tags": ["stone"],
             "Value": 1,
             "Openings": [
-              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig" },
-              { "$type": "BlastLane", "FuseSeconds": 5, "Id": "blast", "Price": { "Good": "ammo", "Amount": 10 } }
+              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 5,
+                "IsSilent": false,
+                "Id": "blast",
+                "Price": { "Good": "ammo", "Amount": 10 },
+                "HoldsOpen": false
+              }
             ]
           },
           { "Id": "salt_crust", "Environments": ["mineral_planet"], "Tags": ["salt"], "Value": 1, "CarriesPeople": true },
@@ -7863,10 +8113,115 @@
             "Id": "old_wall",
             "Tags": ["stone"],
             "Openings": [
-              { "$type": "CutLane", "SecondsPerCell": 45, "Yield": { "Good": "stone", "Amount": 3 }, "Id": "take_down" },
-              { "$type": "OpenGate", "Seconds": 6, "Id": "gate", "Price": { "Good": "tools", "Amount": 1 } }
+              {
+                "$type": "CutLane",
+                "SecondsPerCell": 45,
+                "Yield": { "Good": "stone", "Amount": 3 },
+                "Id": "take_down",
+                "HoldsOpen": false
+              },
+              { "$type": "OpenGate", "Seconds": 6, "Id": "gate", "Price": { "Good": "tools", "Amount": 1 }, "HoldsOpen": false }
             ],
             "HasGate": true
+          },
+          {
+            "Id": "blue_ice",
+            "Environments": ["long_frost"],
+            "Tags": ["ice"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 35, "Yield": { "Good": "ice", "Amount": 1 }, "Id": "pick", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 10,
+                "IsSilent": true,
+                "Id": "melt",
+                "Price": { "Good": "coal", "Amount": 6 },
+                "HoldsOpen": true
+              }
+            ],
+            "ClosesInStorm": true
+          },
+          {
+            "Id": "fogbank",
+            "Environments": ["drowned_moor"],
+            "Tags": ["fog"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 40, "Id": "feel", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 12,
+                "IsSilent": true,
+                "Id": "light",
+                "Price": { "Good": "glass", "Amount": 2 },
+                "HoldsOpen": false
+              }
+            ]
+          },
+          {
+            "Id": "dune",
+            "Environments": ["restless_dunes"],
+            "Tags": ["sand"],
+            "Value": 1,
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 12, "Id": "dig", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 20,
+                "IsSilent": true,
+                "Id": "shore_up",
+                "Price": { "Good": "planks", "Amount": 6 },
+                "HoldsOpen": true
+              }
+            ],
+            "ClosesInStorm": true
+          },
+          {
+            "Id": "scrap_wall",
+            "Environments": ["breaker_fields"],
+            "Tags": ["metal"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "scrap", "Amount": 2 }, "Id": "pull", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 20,
+                "IsSilent": true,
+                "Id": "unscrew",
+                "Price": { "Good": "tools", "Amount": 1 },
+                "HoldsOpen": false
+              }
+            ]
+          },
+          {
+            "Id": "slag",
+            "Environments": ["cinder_reach"],
+            "Tags": ["stone"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 35, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "break", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 8,
+                "IsSilent": true,
+                "Id": "quench",
+                "Price": { "Good": "water", "Amount": 8 },
+                "HoldsOpen": false
+              }
+            ]
+          },
+          {
+            "Id": "bristles",
+            "Environments": ["old_wanderer"],
+            "Tags": ["plants"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 20, "Yield": { "Good": "fibre", "Amount": 1 }, "Id": "shear", "HoldsOpen": false },
+              {
+                "$type": "BlastLane",
+                "FuseSeconds": 15,
+                "IsSilent": true,
+                "Id": "comb",
+                "Price": { "Good": "herbs", "Amount": 4 },
+                "HoldsOpen": false
+              }
+            ]
           }
         ],
         "Catalogue": [

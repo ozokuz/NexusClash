@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stuff"]
+albedo_color = Color(0.78, 0.63, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="heap"]
+material = SubResource("stuff")
+radius = 1.0
+height = 1.0
+radial_segments = 12
+rings = 4
+is_hemisphere = true
+
+[node name="Dune" type="Node3D"]
+
+[node name="A" type="Node3D" parent="."]
+
+[node name="Part1" type="MeshInstance3D" parent="A"]
+transform = Transform3D(0.95, 0, 0, 0, 1.9, 0, 0, 0, 0.9, 0, 0, 0)
+mesh = SubResource("heap")
+
+[node name="B" type="Node3D" parent="."]
+position = Vector3(2, 0, 0)
+
+[node name="Part1" type="MeshInstance3D" parent="B"]
+transform = Transform3D(0.85, 0, 0, 0, 1.6, 0, 0, 0, 0.95, 0.05, 0, 0)
+mesh = SubResource("heap")
+
+[node name="C" type="Node3D" parent="."]
+position = Vector3(4, 0, 0)
+
+[node name="Part1" type="MeshInstance3D" parent="C"]
+transform = Transform3D(0.9, 0, 0, 0, 2.1, 0, 0, 0, 0.8, 0, 0, 0.05)
+mesh = SubResource("heap")
+
+[node name="Rest" type="Node3D" parent="."]
+position = Vector3(6, 0, 0)
+
+[node name="Part1" type="MeshInstance3D" parent="Rest"]
+transform = Transform3D(0.35, 0, 0, 0, 0.2, 0, 0, 0, 0.6, 0.5, 0, 0.1)
+mesh = SubResource("heap")

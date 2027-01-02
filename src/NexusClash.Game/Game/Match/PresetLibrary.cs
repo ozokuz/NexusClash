@@ -100,7 +100,7 @@ public sealed partial class PresetLibrary
         string trimmed = RequireNewName(PresetKind.Match, name, renaming: null);
         MapPreset map = FindMap(settings.MapPresetName)
             ?? throw new InvalidOperationException("Save the Map settings as a Map preset first.");
-        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.PlayedStartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false) { Economy = settings.PlayedEconomy, Glades = settings.PlayedGlades, GladeDangers = settings.PlayedGladeDangers };
+        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.PlayedStartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false) { Economy = settings.PlayedEconomy, Glades = settings.PlayedGlades, GladeDangers = settings.PlayedGladeDangers, Modifiers = settings.PlayedModifiers };
         return new PresetLibrary(_maps, _matches.Append(preset));
     }
 
@@ -202,6 +202,7 @@ public sealed partial class PresetLibrary
             Economy = preset.Economy,
             Glades = preset.Glades,
             GladeDangers = preset.GladeDangers,
+            Modifiers = preset.Modifiers,
             MapPresetName = map.Name,
             MatchPresetName = preset.Name,
         };
@@ -236,7 +237,8 @@ public sealed partial class PresetLibrary
         && preset.DepositYield == settings.DepositYield
         && preset.HiddenMap == settings.HiddenMap
         && preset.Economy == settings.PlayedEconomy
-        && preset.Glades == settings.PlayedGlades && preset.GladeDangers == settings.PlayedGladeDangers;
+        && preset.Glades == settings.PlayedGlades && preset.GladeDangers == settings.PlayedGladeDangers
+        && preset.Modifiers.Equals(settings.PlayedModifiers);
 
     private string RequireNewName(PresetKind kind, string name, string? renaming)
     {

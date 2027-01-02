@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/slag.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="break"]
+script = ExtResource("CutLane")
+Id = "break"
+DisplayName = "Break"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Stone."
+SecondsPerCell = 35
+YieldGood = "stone"
+YieldAmount = 2
+
+[sub_resource type="Resource" id="quench"]
+script = ExtResource("BlastLane")
+Id = "quench"
+DisplayName = "Quench"
+Description = "One Worker pours {PriceAmount} Water on the hot stone, which cracks: {FuseSeconds} seconds later the whole lane is open."
+PriceGood = "water"
+PriceAmount = 8
+FuseSeconds = 8
+IsSilent = true
+
+[resource]
+script = ExtResource("1")
+Id = "slag"
+DisplayName = "Slag"
+Environments = PackedStringArray("cinder_reach")
+Openings = [SubResource("break"), SubResource("quench")]
+Look = ExtResource("2")
+MapColor = Color(0.2, 0.17, 0.18, 1)
+Tags = PackedStringArray("stone")

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/LongFrost/ice_fall.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="pick"]
+script = ExtResource("CutLane")
+Id = "pick"
+DisplayName = "Pick"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Ice. The next Storm freezes the lane shut, with whoever is inside."
+SecondsPerCell = 35
+YieldGood = "ice"
+YieldAmount = 1
+
+[sub_resource type="Resource" id="melt"]
+script = ExtResource("BlastLane")
+Id = "melt"
+DisplayName = "Melt"
+Description = "One Worker burns {PriceAmount} Coal, and {FuseSeconds} seconds later the whole lane is open. The warm stones keep it open in a Storm."
+PriceGood = "coal"
+PriceAmount = 6
+FuseSeconds = 10
+IsSilent = true
+HoldsOpen = true
+
+[resource]
+script = ExtResource("1")
+Id = "blue_ice"
+DisplayName = "Blue ice"
+Environments = PackedStringArray("long_frost")
+Openings = [SubResource("pick"), SubResource("melt")]
+ClosesInStorm = true
+Look = ExtResource("2")
+MapColor = Color(0.55, 0.74, 0.86, 1)
+Tags = PackedStringArray("ice")

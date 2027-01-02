@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/GiveToBogDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/bog_accepts_one.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/BogPool/bog_pool.tscn" id="pool"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("pool")
+Part = 0
+Nodes = Dictionary[String, Array]({"Bubble1": Array[int]([0]), "Bubble2": Array[int]([0]), "Bubble3": Array[int]([0])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Steps = PackedStringArray("stone", "planks", "glass", "parts", "tools", "engines")
+Amount = 5
+Returns = 5
+LostRoad = 4
+PhaseTexts = PackedStringArray("it waits for a gift", "it has traded", "it burped")
+PartNames = PackedStringArray("The pool")
+StateTexts = PackedStringArray("bubbles", "is still again")
+PointsText = "brought"
+TakesGoods = true
+Looks = [SubResource("look")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "bog_accepts_one"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Bog Accepts One"
+RumourText = "Bubbles in the black pool. It has swallowed many things and forgotten none, and today it would like to trade."
+TaskText = "Each Side may put in one gift of {Contest.Amount}. Everybody sees that you gave something, and nobody sees what. The finest gift wins, the first of two that are the same."
+PrizeText = "The winner gets {Contest.Returns} of what is one step better before its HQ: Planks for Stone, Glass for Planks, then Parts, Tools and Engines. The bog keeps all the gifts."
+NobodyText = "It takes up to {Contest.LostRoad} cells of the busiest road, and burps."
+ScoreText = "given"
+Kind = 4
+RumourSeconds = 45
+StaySeconds = 180
+Places = Array[int]([0])
+Environments = PackedStringArray("drowned_moor")
+RoughWorth = 400
+RoughWorkers = 1
+RoughCost = 120
+Contest = SubResource("contest")

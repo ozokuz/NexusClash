@@ -65,10 +65,10 @@ public sealed partial class MatchConfig
         _ => 1000,
     };
 
-    private MatchModeRecord AsPlayed(MatchModeDefinition mode) => GladesRecord.Apply(Economy.Apply(mode.ToRecord()), Glades, GladeDangers);
+    private MatchModeRecord AsPlayed(MatchModeDefinition mode) => WorldModifiers.Apply(GladesRecord.Apply(Economy.Apply(mode.ToRecord()), Glades, GladeDangers), Modifiers);
 
     /// <summary>What the Factions as played were worked out for.</summary>
-    private sealed record PlayedFor(DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions);
+    private sealed record PlayedFor(DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions, ValueList<WorldModifier> Modifiers);
 
     /// <summary>True when nobody can fight in this match.</summary>
     public bool IsCombatOff => Mode is DefinitionId mode && FindMode(mode) is { CombatOff: true };
@@ -78,7 +78,7 @@ public sealed partial class MatchConfig
     /// <summary><see cref="FactionOf"/> as this match plays it: with the buildings its Match mode adds, and without those that have no use in it, such as what is only for fighting when nobody can.</summary>
     public FactionRecord PlayedFactionOf(SideId side)
     {
-        PlayedFor now = new(PlayedMode, Environment, MapSettings, SideFactions);
+        PlayedFor now = new(PlayedMode, Environment, MapSettings, SideFactions, Modifiers);
         if (_playedFactions is not { } played || played.For != now)
         {
             _playedFactions = played = (now, BuildMatchDefinitions().Factions);

@@ -15,5 +15,5 @@ public sealed partial class CutLaneDefinition : GladeOpeningDefinition
     [Export] public string YieldGood { get; set; } = string.Empty;
     [Export] public int YieldAmount { get; set; }
 
-    public override GladeOpening ToRecord() => new CutLane(SecondsPerCell, GladePriceDefinition.ToAmount(YieldGood, YieldAmount)) { Id = OpeningId, Price = Price };
+    public override GladeOpening ToRecord() => new CutLane(SecondsPerCell, GladePriceDefinition.ToAmount(YieldGood, YieldAmount)) { Id = OpeningId, Price = Price, HoldsOpen = HoldsOpen };
 }

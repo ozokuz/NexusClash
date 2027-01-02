@@ -153,6 +153,7 @@ public sealed partial record MatchSettings(
         config.Economy = PlayedEconomy;
         config.Glades = PlayedGlades;
         config.GladeDangers = PlayedGladeDangers;
+        config.Modifiers = PlayedModifiers;
         config.MapSettings = Map;
         config.MapSeed = MapSeed;
         config.Format = Format;
@@ -182,6 +183,7 @@ public sealed partial record MatchSettings(
         file.SetValue(section, HiddenMapKey, HiddenMap);
         WriteEconomy(file, section, Economy);
         WriteGlades(file, section, Glades, GladeDangers);
+        WriteModifiers(file, section, Modifiers);
         WriteMap(file, section, Map);
     }
 
@@ -208,6 +210,7 @@ public sealed partial record MatchSettings(
             Economy = ReadEconomy(file, section),
             Glades = ReadGlades(file, section),
             GladeDangers = ReadGladeDangers(file, section),
+            Modifiers = ReadModifiers(file, section),
         };
         MapSettings map = read.Fit(ReadMap(file, section));
         return read with { Map = !file.HasSectionKey(section, MapFillDensityKey) && map == read.Fit(Default.Map) ? read.FitStandard(Default.Map) : map };

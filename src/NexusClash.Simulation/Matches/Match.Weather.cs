@@ -157,6 +157,7 @@ public sealed partial class Match
                 }
 
                 BringRiversBack();
+                CloseCoversInStorm();
                 break;
             default:
                 EndCycle(weather);

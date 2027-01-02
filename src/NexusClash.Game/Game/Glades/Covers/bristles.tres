@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/bristles.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="shear"]
+script = ExtResource("CutLane")
+Id = "shear"
+DisplayName = "Shear"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Fibre. It is only hair, and it doesn't mind."
+SecondsPerCell = 20
+YieldGood = "fibre"
+YieldAmount = 1
+
+[sub_resource type="Resource" id="comb"]
+script = ExtResource("BlastLane")
+Id = "comb"
+DisplayName = "Comb"
+Description = "One Worker brings {PriceAmount} Herbs, rubs them in and combs. {FuseSeconds} seconds later all of the lane lies flat."
+PriceGood = "herbs"
+PriceAmount = 4
+FuseSeconds = 15
+IsSilent = true
+
+[resource]
+script = ExtResource("1")
+Id = "bristles"
+DisplayName = "Bristles"
+Environments = PackedStringArray("old_wanderer")
+Openings = [SubResource("shear"), SubResource("comb")]
+Look = ExtResource("2")
+MapColor = Color(0.45, 0.36, 0.25, 1)
+Tags = PackedStringArray("plants")

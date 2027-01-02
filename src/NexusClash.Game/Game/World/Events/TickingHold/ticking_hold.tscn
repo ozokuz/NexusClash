@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/wreck_hold.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/chips.glb" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="lamp"]
+albedo_color = Color(1.0, 0.45, 0.2, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.35, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="light"]
+material = SubResource("lamp")
+radius = 0.18
+height = 0.36
+radial_segments = 12
+rings = 5
+
+[node name="TickingHold" type="Node3D"]
+
+[node name="Hold" parent="." instance=ExtResource("1")]
+
+[node name="Broken" parent="." instance=ExtResource("2")]
+scale = Vector3(2, 2, 2)
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.2, 0)
+mesh = SubResource("light")

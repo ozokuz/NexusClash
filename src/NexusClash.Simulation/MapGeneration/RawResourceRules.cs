@@ -44,6 +44,9 @@ public sealed record RawResourceRules
     /// <summary>What a new Deposit holds here before the Deposit yield Match setting; 0 for the Good's own (<see cref="GoodRecord.DepositYield"/>).</summary>
     public int Yield { get; init; }
 
+    /// <summary>True when its Maps get a second Cluster for each one the Map settings ask for, as far as there is room for a whole set of them.</summary>
+    public bool IsDoubled { get; init; }
+
     /// <summary>The width and depth, in cells, of the building that must fit over each of its Deposits; 0 when none stands on them.</summary>
     public int SiteCells { get; init; }
 }

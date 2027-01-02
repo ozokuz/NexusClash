@@ -15,6 +15,9 @@ public abstract record GladeOpening
     /// <summary>What one Worker brings for a lane before anybody can begin; null when hands are enough.</summary>
     public GoodAmount? Price { get; init; }
 
+    /// <summary>True when what it opened stays open where a Storm closes the Cover again (<see cref="GladeCoverRecord.ClosesInStorm"/>).</summary>
+    public bool HoldsOpen { get; init; }
+
     /// <summary>What comes out of the Cover with it; null for nothing.</summary>
     internal virtual GoodAmount? Gives => null;
 

@@ -15,6 +15,12 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/unfinished_bridge_short.tres" id="unfinished_bridge_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/salt_crust.tres" id="salt_crust"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/old_wall.tres" id="old_wall"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/blue_ice.tres" id="blue_ice"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/fogbank.tres" id="fogbank"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/dune.tres" id="dune"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/scrap_wall.tres" id="scrap_wall"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/slag.tres" id="slag"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/bristles.tres" id="bristles"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_mother_short.tres" id="lamp_mother_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/weaver_short.tres" id="weaver_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/old_foundry_short.tres" id="old_foundry_short"]
@@ -137,7 +143,7 @@ ClearBeforeBellSeconds = 60
 [resource]
 script = ExtResource("1")
 Sets = [SubResource("set_2"), SubResource("set_3"), SubResource("set_0"), SubResource("set_1")]
-Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall")]
+Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall"), ExtResource("blue_ice"), ExtResource("fogbank"), ExtResource("dune"), ExtResource("scrap_wall"), ExtResource("slag"), ExtResource("bristles")]
 Catalogue = [ExtResource("warm_stove_short"), ExtResource("lamp_mother_short"), ExtResource("weaver_short"), ExtResource("old_foundry_short"), ExtResource("penned_storm_short"), ExtResource("roll_call_short"), ExtResource("mushroom_choir_short"), ExtResource("toll_king_short"), ExtResource("answering_well_short"), ExtResource("courier_ship_short"), ExtResource("kettle_spring_short"), ExtResource("stuck_merchant_short"), ExtResource("quiet_herd_short"), ExtResource("star_floor_short"), ExtResource("orchard_short"), ExtResource("unfinished_bridge_short"), ExtResource("lost_colony_short"), ExtResource("empty_court_short"), ExtResource("later_clock_short"), ExtResource("green_heart_short"), ExtResource("chained_star_short"), ExtResource("knocking_door_short"), ExtResource("old_shoulder_short")]
 Survey = SubResource("answer")
 Parts = ExtResource("parts")

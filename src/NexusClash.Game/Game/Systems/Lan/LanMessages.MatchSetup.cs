@@ -139,6 +139,24 @@ public static partial class LanMessages
         writer.Write((byte)settings.Economy.Events.Peoples);
         writer.Write((byte)settings.Economy.Events.LeftOutKinds);
         writer.Write((byte)settings.GladeDangers);
+        writer.Write((byte)settings.Modifiers.Count);
+        foreach (WorldModifier modifier in settings.Modifiers)
+        {
+            writer.Write((byte)modifier.Kind);
+            writer.WriteOptional(modifier.StormOf);
+        }
+    }
+
+    private static ValueList<WorldModifier> ReadModifiers(PacketReader reader)
+    {
+        var modifiers = new WorldModifier[Math.Min((int)reader.ReadByte(), WorldModifiers.Most + 1)];
+        for (int i = 0; i < modifiers.Length; i++)
+        {
+            modifiers[i] = new WorldModifier(ReadLevel<WorldModifierKind>(reader), reader.ReadOptionalDefinitionId());
+        }
+
+        ValueList<WorldModifier> read = [.. modifiers];
+        return WorldModifiers.AreSound(read) ? read : throw new InvalidDataException("No match can have these modifiers.");
     }
 
     private static void WriteOptional(PacketWriter writer, int? value)
@@ -257,7 +275,7 @@ public static partial class LanMessages
         }
 
         GladeDangers dangers = GladeDangers.All;
-        if (format >= MatchSettingsFormat.Current)
+        if (format >= MatchSettingsFormat.WithKinds)
         {
             economy = economy with { Events = economy.Events with { LeftOutKinds = reader.ReadByte() } };
             dangers = ReadLevel<GladeDangers>(reader);
@@ -282,6 +300,7 @@ public static partial class LanMessages
             Economy = economy,
             Glades = glades,
             GladeDangers = dangers,
+            Modifiers = format >= MatchSettingsFormat.Current ? ReadModifiers(reader) : [],
         };
     }
 

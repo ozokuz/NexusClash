@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World.Environments;
@@ -18,14 +19,17 @@ public sealed partial class MatchSetupPanel
     [Export] private MatchDropdownRow _environmentRow = null!;
 
     /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to, and what the Map keeps places free for: Map events, Traders and Glades.</summary>
-    private (DefinitionId Environment, DefinitionId Mode, MapEventSettings Events, bool HasTraders, GladeAmount Glades, GladeDangers Dangers)? _shownEnvironment;
+    private (DefinitionId Environment, DefinitionId Mode, MapEventSettings Events, bool HasTraders, GladeAmount Glades, GladeDangers Dangers, ValueList<WorldModifier> Modifiers)? _shownEnvironment;
     private MapGenerationRules? _mapRules;
+
+    /// <summary>What the row offers after the worlds: one by chance, out of all or out of those that are hard for nobody who plays.</summary>
+    private static readonly string[] _draws = ["Random world", "Random, hard for nobody"];
 
     public MatchDropdownRow EnvironmentRow => _environmentRow;
 
     private void ShowEnvironmentChoices()
     {
-        _environmentRow.SetItems([.. MatchConfig.AvailableEnvironments.Select(environment => environment.DisplayName)]);
+        _environmentRow.SetItems([.. MatchConfig.AvailableEnvironments.Select(environment => environment.DisplayName), .. _draws]);
         _environmentRow.SetReadOnly(IsGuestView || MatchConfig.AvailableEnvironments.Count < 2);
     }
 
@@ -34,8 +38,8 @@ public sealed partial class MatchSetupPanel
     {
         _environmentRow.Select(MatchConfig.AvailableEnvironments.ToList().FindIndex(environment => environment.Id == Settings.Environment.Value));
         EconomySettings economy = Settings.PlayedEconomy;
-        (DefinitionId, DefinitionId, MapEventSettings, bool, GladeAmount, GladeDangers) shown = (Settings.Environment, Settings.Mode, economy.Events, economy.HasTraders, Settings.PlayedGlades, Settings.PlayedGladeDangers);
-        if (_shownEnvironment == shown)
+        (DefinitionId, DefinitionId, MapEventSettings, bool, GladeAmount, GladeDangers, ValueList<WorldModifier>) shown = (Settings.Environment, Settings.Mode, economy.Events, economy.HasTraders, Settings.PlayedGlades, Settings.PlayedGladeDangers, Settings.PlayedModifiers);
+        if (_shownEnvironment.Equals(shown))
         {
             return;
         }
@@ -48,9 +52,11 @@ public sealed partial class MatchSetupPanel
         config.Economy = economy;
         config.Glades = Settings.PlayedGlades;
         config.GladeDangers = Settings.PlayedGladeDangers;
+        config.Modifiers = Settings.PlayedModifiers;
         EnvironmentRecord world = config.PlayedEnvironmentRecord;
         RawResourceDefinition[] rawResources = [.. config.PlayedRawResources.Where(raw => !world.IsReplaced(new DefinitionId(raw.Good)))];
-        _environmentRow.SetDescriptions(index => MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode));
+        _environmentRow.SetDescriptions(index => index < MatchConfig.AvailableEnvironments.Count
+            ? MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode) : MatchSettingsDescriptions.DrawnEnvironment(_draws[index - MatchConfig.AvailableEnvironments.Count], index > MatchConfig.AvailableEnvironments.Count));
         _mapRules = MapGenerationRules.FromConfig(config);
         _preview.SetRules(_mapRules);
         FillDefinition? cover = _mapRules.Fill is { } played ? System.Array.Find(config.PlayedEnvironment.FillsIn(config.PlayedMode), fill => fill.Id == played.Id.Value) : null;
@@ -60,6 +66,24 @@ public sealed partial class MatchSetupPanel
         _depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(matchRules, rawResources, (DepositYieldLevel)level));
     }
 
-    private void OnEnvironmentChosen(int index) =>
-        Choose(Presets.ApplyEnvironment(Settings, new DefinitionId(MatchConfig.AvailableEnvironments[index].Id)));
+    private void OnEnvironmentChosen(int index)
+    {
+        int count = MatchConfig.AvailableEnvironments.Count;
+        EnvironmentDefinition chosen = index < count ? MatchConfig.AvailableEnvironments[index] : DrawEnvironment(sparesFactions: index > count);
+        Choose(Presets.ApplyEnvironment(Settings, new DefinitionId(chosen.Id)));
+    }
+
+    /// <summary>One world by chance, drawn at once so that everybody sees it before the match; with <paramref name="sparesFactions"/> only of those that are hard for no Faction that plays, if there are any.</summary>
+    private EnvironmentDefinition DrawEnvironment(bool sparesFactions)
+    {
+        EnvironmentDefinition[] worlds = [.. MatchConfig.AvailableEnvironments];
+        if (sparesFactions)
+        {
+            string[] playing = [.. Enumerable.Range(0, Settings.Seats.Count).Select(seat => Settings.FactionOf((SideId)seat)?.Value ?? MatchConfig.AvailableFactions[0].Id)];
+            EnvironmentDefinition[] kind = [.. worlds.Where(world => !world.HardFor.Any(playing.Contains))];
+            worlds = kind.Length > 0 ? kind : worlds;
+        }
+
+        return worlds[System.Random.Shared.Next(worlds.Length)];
+    }
 }

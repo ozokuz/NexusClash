@@ -353,3 +353,4 @@ Fills = [ExtResource("trees")]
 Covers = [SubResource("lee")]
 StrangePlaces = [SubResource("strange_scar"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("3")
+HardFor = PackedStringArray("clankers")

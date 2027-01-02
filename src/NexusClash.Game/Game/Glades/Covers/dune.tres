@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/dune.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="dig"]
+script = ExtResource("CutLane")
+Id = "dig"
+DisplayName = "Dig"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds. The next Storm blows the lane shut, with whoever is inside."
+SecondsPerCell = 12
+
+[sub_resource type="Resource" id="shore_up"]
+script = ExtResource("BlastLane")
+Id = "shore_up"
+DisplayName = "Shore up"
+Description = "One Worker brings {PriceAmount} Planks, and {FuseSeconds} seconds later the whole lane is open and stays so in a Storm."
+PriceGood = "planks"
+PriceAmount = 6
+FuseSeconds = 20
+IsSilent = true
+HoldsOpen = true
+
+[resource]
+script = ExtResource("1")
+Id = "dune"
+DisplayName = "Dune"
+Environments = PackedStringArray("restless_dunes")
+Openings = [SubResource("dig"), SubResource("shore_up")]
+ClosesInStorm = true
+Look = ExtResource("2")
+MapColor = Color(0.8, 0.66, 0.44, 1)
+Tags = PackedStringArray("sand")
+Value = 1

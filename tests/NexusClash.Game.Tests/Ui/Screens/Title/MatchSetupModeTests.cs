@@ -130,6 +130,42 @@ public sealed class MatchSetupModeTests
     }
 
     [TestCase]
+    public void TheHostPutsModifiersOnTheWorldAndTheMatchHasThem()
+    {
+        using OfferedModes all = new();
+        MatchSetupPanel setup = OpenMatchSetup();
+        setup.ModeRow.Pick(MatchConfig.OfferedModes.ToList().FindIndex(mode => mode.Id == "long_combined"));
+        setup.EnvironmentRow.Pick(MatchConfig.AvailableEnvironments.ToList().FindIndex(world => world.Id == "forest_world"));
+        AssertThat(setup.SecondModifierRow.Visible).IsFalse();
+        PickModifier(setup.ModifierRow, "Storm: Mineral Planet");
+        PickModifier(setup.SecondModifierRow, "No Man's World");
+
+        CloseTitle();
+        GameSettings.From(null)!.Reload();
+        setup = OpenMatchSetup();
+        AssertThat(setup.ModifierRow.SelectedText).IsEqual("Storm: Mineral Planet");
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        var config = MatchConfig.FromRules(rules);
+        setup.Settings.ApplyTo(config, rules);
+        MatchDefinitions played = config.BuildMatchDefinitions();
+        EnvironmentRecord world = played.EnvironmentOrDefault(config.Environment).PlayedIn(config.PlayedMode);
+        AssertThat(world.Storm!.Hazards.Select(hazard => hazard.Id.Value)).ContainsExactly("flare", "dust");
+        AssertThat(config.PlayedEnvironment.Storm!.ToRecord()).IsEqual(world.Storm);
+        AssertThat(played.ModeOrDefault(config.Mode).Events!.Peoples).IsNull();
+
+        // In a mode without Weather and neighbours neither would do anything.
+        setup.ModeRow.Pick(0);
+        AssertThat(setup.Settings.PlayedModifiers.Count).IsEqual(0);
+    }
+
+    private static void PickModifier(MatchDropdownRow row, string name)
+    {
+        string[] names = [.. Enumerable.Range(0, row.Dropdown.ItemCount).Select(index => row.Dropdown.GetItemText(index))];
+        AssertThat(names).Contains(name);
+        row.Pick(Array.IndexOf(names, name));
+    }
+
+    [TestCase]
     public void AModeShowsOnlyTheSettingsThatMeanSomethingInItAndTheMatchFollowsThem()
     {
         DefinitionId shortEconomy = new("short_economy");

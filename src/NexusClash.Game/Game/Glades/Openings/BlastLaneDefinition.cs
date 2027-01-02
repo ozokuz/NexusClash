@@ -11,5 +11,8 @@ public sealed partial class BlastLaneDefinition : GladeOpeningDefinition
     /// <summary>How long the charge takes, in seconds.</summary>
     [Export] public int FuseSeconds { get; set; }
 
-    public override GladeOpening ToRecord() => new BlastLane(FuseSeconds) { Id = OpeningId, Price = Price };
+    /// <summary>True for what melts, shores up or lights a lane: nobody hears that.</summary>
+    [Export] public bool IsSilent { get; set; }
+
+    public override GladeOpening ToRecord() => new BlastLane(FuseSeconds) { Id = OpeningId, Price = Price, HoldsOpen = HoldsOpen, IsSilent = IsSilent };
 }

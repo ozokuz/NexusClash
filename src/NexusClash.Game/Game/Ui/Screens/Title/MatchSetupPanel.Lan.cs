@@ -133,6 +133,12 @@ public sealed partial class MatchSetupPanel
             _environmentRow.Highlight();
         }
 
+        if (!previous.PlayedModifiers.Equals(received.PlayedModifiers))
+        {
+            _modifierRow.Highlight();
+            _secondModifierRow.Highlight();
+        }
+
         if (previous.Format != received.Format)
         {
             _formatRow.Highlight();

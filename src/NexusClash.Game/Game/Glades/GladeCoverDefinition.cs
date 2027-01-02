@@ -29,6 +29,9 @@ public sealed partial class GladeCoverDefinition : Resource
     /// <summary>True when people walk over it, and Carts would break in.</summary>
     [Export] public bool CarriesPeople { get; set; }
 
+    /// <summary>True when a Storm closes it again, but for lanes that were opened to stay.</summary>
+    [Export] public bool ClosesInStorm { get; set; }
+
     /// <summary>True when there is a gate in it, which looks like <see cref="Gate"/>.</summary>
     [Export] public bool HasGate { get; set; }
 
@@ -47,6 +50,7 @@ public sealed partial class GladeCoverDefinition : Resource
         Environments = AuthoredIds.ToIds(Environments),
         CarriesPeople = CarriesPeople,
         HasGate = HasGate,
+        ClosesInStorm = ClosesInStorm,
         Tags = AuthoredIds.ToIds(Tags),
         Value = Value,
         Openings = [.. Array.ConvertAll(Openings, opening => opening.ToRecord())],

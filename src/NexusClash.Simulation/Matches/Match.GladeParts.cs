@@ -170,23 +170,39 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Cover stands again wherever it did, and roads through it are gone. It waits while anybody is in a lane, pushes what lies there into the open space, and leaves a way alone that was built straight through.</summary>
+    /// <summary>A Storm breaks, and the Covers it closes begin to.</summary>
+    private void CloseCoversInStorm()
+    {
+        foreach (GladeState glade in _glades)
+        {
+            if (glade.IsOpen && GladeRules!.GetCover(glade.Cover).ClosesInStorm)
+            {
+                glade.ClosesAt = _tick;
+            }
+        }
+    }
+
+    /// <summary>True for a cell of a lane that was opened so that no Storm closes it.</summary>
+    private bool IsHeldOpen(GladeState glade, int cell) => glade.Lanes.Exists(lane => lane.Cells.IndexOf(cell) is >= 0 and int at && at < lane.Next && GladeRules!.GetCover(glade.Cover).Find(lane.Opening)?.HoldsOpen == true);
+
+    /// <summary>The Cover stands again wherever it did, but in lanes that are held open, and roads through it are gone. It waits while anybody is in a lane, pushes what lies there into the open space, and leaves a way alone that was built straight through.</summary>
     private void CloseCover(GladeState glade)
     {
-        if (glade.HasWay || glade.Cuts.Count == 0)
+        int[] closing = [.. glade.Cuts.Where(cell => !IsHeldOpen(glade, cell))];
+        if (glade.HasWay || closing.Length == 0)
         {
             glade.ClosesAt = null;
             return;
         }
 
-        if (glade.ShutCuts > 0 || glade.Cuts.Exists(cell => IsAnybodyAt(GroundOf(glade, cell)) || IsCartOn(glade, cell)))
+        if (glade.ShutCuts > 0 || closing.Any(cell => IsAnybodyAt(GroundOf(glade, cell)) || IsCartOn(glade, cell)))
         {
             glade.ClosesAt = _tick + TickRate.TicksPerSecond;
             return;
         }
 
         glade.ClosesAt = null;
-        foreach (GroundPile pile in _piles.Where(pile => glade.Cuts.Contains(glade.Screen.CellAt(pile.Position))))
+        foreach (GroundPile pile in _piles.Where(pile => closing.Contains(glade.Screen.CellAt(pile.Position))))
         {
             Vector3 beside = Enumerable.Range(0, glade.Screen.Count)
                 .Where(cell => !glade.Screen.IsOfRing(cell) && !(CentreOf(glade) is NavFootprint centre && Overlaps(centre, glade.Screen.CenterOf(cell), 0f, 0f)))
@@ -196,7 +212,7 @@ public sealed partial class Match
         }
 
         GladeLane[] done = [.. glade.Lanes.Where(lane => lane.Front == null)];
-        foreach (int cell in glade.Cuts.ToArray())
+        foreach (int cell in closing)
         {
             GrowBack(glade, cell);
             if (_roads is not null && RoadCellAt(glade.Screen.CenterOf(cell)) is >= 0 and int road)

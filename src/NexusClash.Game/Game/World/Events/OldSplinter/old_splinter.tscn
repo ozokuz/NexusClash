@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stuff"]
+albedo_color = Color(0.6, 0.8, 0.88, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="base"]
+albedo_color = Color(0.2, 0.17, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dust"]
+albedo_color = Color(0.42, 0.39, 0.37, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="piece"]
+material = SubResource("stuff")
+top_radius = 0.1
+bottom_radius = 0.28
+height = 1.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="mound"]
+material = SubResource("base")
+radius = 1.0
+height = 1.0
+radial_segments = 12
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="SphereMesh" id="heap"]
+material = SubResource("dust")
+radius = 0.5
+height = 0.5
+radial_segments = 12
+rings = 5
+is_hemisphere = true
+
+[node name="OldSplinter" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1.9, 0.35, 1.1)
+mesh = SubResource("mound")
+
+[node name="Piece1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5, 0.7, 0.1)
+mesh = SubResource("piece")
+
+[node name="Piece2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2, 0.7, -0.2)
+scale = Vector3(1.7, 1.7, 1.7)
+mesh = SubResource("piece")
+
+[node name="Piece3" type="MeshInstance3D" parent="."]
+position = Vector3(0.1, 0.7, 0.15)
+scale = Vector3(2.2, 2.2, 2.2)
+mesh = SubResource("piece")
+
+[node name="Piece4" type="MeshInstance3D" parent="."]
+position = Vector3(0.4, 0.7, -0.1)
+scale = Vector3(1.8, 1.8, 1.8)
+mesh = SubResource("piece")
+
+[node name="Piece5" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.7, 0.2)
+scale = Vector3(1.1, 1.1, 1.1)
+mesh = SubResource("piece")
+
+[node name="Dust" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+scale = Vector3(2.4, 0.7, 1.5)
+mesh = SubResource("heap")

@@ -71,6 +71,6 @@ public sealed partial class MatchConfig
             recipes,
             Factions,
             Array.ConvertAll(ModesOf(rules), mode => mode.Id == PlayedMode.Value ? AsPlayed(mode) : mode.ToRecord()),
-            Array.ConvertAll(EnvironmentsOf(rules), environment => environment.ToRecord()));
+            Array.ConvertAll(EnvironmentsOf(rules), environment => environment.Id == AuthoredEnvironment.Id ? Modified(environment.ToRecord()) : environment.ToRecord()));
     }
 }

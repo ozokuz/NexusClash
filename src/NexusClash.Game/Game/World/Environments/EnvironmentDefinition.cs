@@ -65,6 +65,9 @@ public sealed partial class EnvironmentDefinition : Resource
 
     [Export] public EnvironmentLook? Look { get; set; }
 
+    /// <summary>The ids of the Factions that have a hard time in it, as its words say: a Host can have a world drawn that is hard for nobody who plays.</summary>
+    [Export] public string[] HardFor { get; set; } = [];
+
     /// <summary>The kind of cover that helps against Storm number <paramref name="number"/> here; null when only being inside does.</summary>
     public CoverKindDefinition? CoverIn(int number) => Storm?.HazardsOf(number).Select(hazard => System.Array.Find(Covers, kind => kind.Id == hazard.CoveredBy)).FirstOrDefault(kind => kind != null);
 

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/scrap_wall.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="pull"]
+script = ExtResource("CutLane")
+Id = "pull"
+DisplayName = "Pull apart"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Scrap."
+SecondsPerCell = 30
+YieldGood = "scrap"
+YieldAmount = 2
+
+[sub_resource type="Resource" id="unscrew"]
+script = ExtResource("BlastLane")
+Id = "unscrew"
+DisplayName = "Unscrew"
+Description = "One Worker brings {PriceAmount} Tools and finds the one screw that holds all of it. {FuseSeconds} seconds later the whole lane is open."
+PriceGood = "tools"
+PriceAmount = 1
+FuseSeconds = 20
+IsSilent = true
+
+[resource]
+script = ExtResource("1")
+Id = "scrap_wall"
+DisplayName = "Scrap wall"
+Environments = PackedStringArray("breaker_fields")
+Openings = [SubResource("pull"), SubResource("unscrew")]
+Look = ExtResource("2")
+MapColor = Color(0.42, 0.33, 0.28, 1)
+Tags = PackedStringArray("metal")

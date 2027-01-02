@@ -24,4 +24,7 @@ public sealed record MatchPreset(
 
     /// <summary>How dangerous they may be.</summary>
     public GladeDangers GladeDangers { get; init; } = GladeDangers.All;
+
+    /// <summary>What is changed about the world.</summary>
+    public ValueList<WorldModifier> Modifiers { get; init; } = [];
 }

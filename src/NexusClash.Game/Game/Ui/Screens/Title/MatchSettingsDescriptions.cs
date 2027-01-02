@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Linq;
 using NexusClash.Data;
 using NexusClash.Factions;
 using NexusClash.Match;
@@ -24,7 +25,19 @@ public static class MatchSettingsDescriptions
 {
     public static TooltipContent Mode(MatchModeDefinition mode) => Tooltip(mode.DisplayName, mode.Description);
 
-    public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(environment.DisplayName, environment.DescriptionIn(mode));
+    public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(
+        environment.DisplayName,
+        environment.HardFor.Length == 0 ? environment.DescriptionIn(mode)
+            : $"{environment.DescriptionIn(mode)} Hard for {string.Join(", ", MatchConfig.AvailableFactions.Where(faction => environment.HardFor.Contains(faction.Id)).Select(faction => faction.DisplayName))}.");
+
+    /// <summary>What picking a world by chance does.</summary>
+    public static TooltipContent DrawnEnvironment(string name, bool sparesFactions) => Tooltip(
+        name, sparesFactions ? "Draws a world now, and none that is hard for a Faction somebody plays. Pick the Factions first." : "Draws a world now, so that everybody sees which one it is before the match.");
+
+    /// <summary>What <paramref name="modifier"/> changes about the world; null for nothing.</summary>
+    public static TooltipContent Modifier(WorldModifier? modifier) => modifier is { } chosen
+        ? Tooltip(MatchConfig.GetModifierDisplayName(chosen), MatchConfig.FindModifier(chosen)?.Description ?? string.Empty)
+        : Tooltip("None", "The world is as it always is.");
 
     public static TooltipContent Format(MatchFormat format)
     {
