@@ -10,58 +10,71 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// Keyframes checked inside every scenario (story 8): the scenario helpers step the match through
-/// <see cref="Step"/>, which every <see cref="CheckEveryTicks"/> ticks captures a keyframe, restores
+/// <see cref="Step"/>, which captures a keyframe at a whole second, restores
 /// it into a twin match made from the same settings and then runs the twin beside the match for
 /// <see cref="ContinueTicks"/> ticks, giving it the same submitted orders. The twin must hash like the
 /// match right after the restore and after every tick it runs, so a keyframe that misses any state a
 /// later tick reads fails the scenario that reached it. A scenario that changes the match outside
 /// the tick (staging a Unit, dealing damage, cutting the navmesh) ends the twin's run: from there
 /// on the twin can't follow, and the next check starts a fresh one.
+/// A twin makes a tick cost several times as much, so after one that ran to its end the match goes on
+/// alone for <see cref="RestTicks"/>, or until the next order: only long waits are checked in part.
 /// Where Goods lie in stores (ADR 0024), every tick must also leave them all accounted for.
 /// </summary>
 internal static class ScenarioKeyframes
 {
-    /// <summary>Match time between two checks: one second.</summary>
+    /// <summary>A check starts only at a whole second of match time.</summary>
     public const int CheckEveryTicks = TickRate.TicksPerSecond;
 
     /// <summary>How long a twin runs beside the match: several seconds.</summary>
     public const int ContinueTicks = 5 * TickRate.TicksPerSecond;
 
-    private static readonly ConditionalWeakTable<Match, Twin> _twins = new();
+    /// <summary>How long a match goes on alone after a twin has followed it to the end of its run.</summary>
+    public const int RestTicks = 15 * TickRate.TicksPerSecond;
+
+    private static readonly ConditionalWeakTable<Match, Watch> _watches = new();
 
     /// <summary>Runs one tick of <paramref name="match"/>, and of its twin while one runs, checking they still hash alike.</summary>
     public static TickResult Step(Match match)
     {
-        Twin? twin = _twins.TryGetValue(match, out Twin? running) ? running : null;
-        if (twin != null)
+        Watch watch = _watches.GetOrCreateValue(match);
+        if (match.PendingOrders.Count > 0)
+        {
+            watch.RestsUntil = 0;
+        }
+
+        if (watch.Twin != null)
         {
             foreach (SubmittedOrder order in match.PendingOrders)
             {
-                twin.Match.Submit(order.Issuer, order.Order, order.Tag);
+                watch.Twin.Submit(order.Issuer, order.Order, order.Tag);
             }
 
-            if (twin.TicksLeft <= 0 || !Follows(twin.Match, match))
+            if (!Follows(watch.Twin, match))
             {
-                _twins.Remove(match);
-                twin = null;
+                watch.Twin = null;
             }
         }
 
-        if (twin == null && match.Tick % CheckEveryTicks == 0)
+        if (watch.Twin == null && match.Tick >= watch.RestsUntil && match.Tick % CheckEveryTicks == 0)
         {
-            twin = new Twin(TwinOf(match), match.Tick, ContinueTicks);
-            _twins.AddOrUpdate(match, twin);
+            watch.Twin = TwinOf(match);
+            watch.KeyframeTick = match.Tick;
         }
 
         TickResult result = match.Step();
         Assert.True(match.FindGoodsError() is null, $"After tick {result.Tick}: {match.FindGoodsError()}");
-        if (twin != null)
+        if (watch.Twin != null)
         {
-            twin.Match.Step();
-            twin.TicksLeft--;
+            watch.Twin.Step();
             Assert.True(
-                match.ComputeStateHash() == twin.Match.ComputeStateHash(),
-                $"A match restored from the keyframe taken at tick {twin.KeyframeTick} ran tick {result.Tick} differently.");
+                match.ComputeStateHash() == watch.Twin.ComputeStateHash(),
+                $"A match restored from the keyframe taken at tick {watch.KeyframeTick} ran tick {result.Tick} differently.");
+            if (match.Tick - watch.KeyframeTick >= ContinueTicks)
+            {
+                watch.Twin = null;
+                watch.RestsUntil = match.Tick + RestTicks;
+            }
         }
 
         return result;
@@ -91,13 +104,13 @@ internal static class ScenarioKeyframes
         return twin;
     }
 
-    /// <summary>A twin match running beside a scenario's match: the tick its keyframe was taken at and how many more ticks it runs.</summary>
-    private sealed class Twin(Match match, long keyframeTick, int ticksLeft)
+    /// <summary>What is known of a scenario's match: the twin that runs beside it, the tick of its keyframe, and until when none does.</summary>
+    private sealed class Watch
     {
-        public Match Match { get; } = match;
+        public Match? Twin { get; set; }
 
-        public long KeyframeTick { get; } = keyframeTick;
+        public long KeyframeTick { get; set; }
 
-        public int TicksLeft { get; set; } = ticksLeft;
+        public long RestsUntil { get; set; }
     }
 }
