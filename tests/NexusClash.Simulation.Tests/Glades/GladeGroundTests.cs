@@ -40,11 +40,12 @@ public sealed class GladeGroundTests
     [MemberData(nameof(ModesAndWorlds))]
     public void SidesHaveTheSameGladesOnManyMaps(string mode, string world) => Check(FilledMaps.InTurn(mode, world, firstSeed: 200, seeds: 8), isBatch: true);
 
-    /// <summary>Found by looking at a hundred Maps for each Format: the way of one Side was 36 to 51 % as long as another's.</summary>
+    /// <summary>Found by looking at a hundred Maps for each Format: the way of one Side was 36 to 54 % as long as another's.</summary>
     [Theory]
     [Trait("Category", "Soak")]
     [InlineData("long_combined", "breaker_fields", "Highlands", MatchFormat.OneVsOne, 207)]
     [InlineData("long_combined", "forest_world", "Maze", MatchFormat.TwoVsTwo, 220)]
+    [InlineData("long_combined", "long_frost", "Highlands", MatchFormat.FreeForAllThree, 200)]
     [InlineData("short_economy", "breaker_fields", "Open field", MatchFormat.OneVsOne, 207)]
     [InlineData("short_economy", "forest_world", "Highlands", MatchFormat.FreeForAllThree, 202)]
     public void MapsThatWereUnfairAreFair(string mode, string world, string preset, MatchFormat format, int seed) => Check([FilledMaps.On(mode, world, preset, format, seed)], isBatch: false);
