@@ -33,3 +33,12 @@ public sealed record BringDeposits(int Count, int SoldSeconds) : CardEffect
 {
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Count > 0 && SoldSeconds >= 0, owner);
 }
+
+/// <summary>
+/// One building of every owner closes for <paramref name="Seconds"/>, all of about the same worth or none at all (<see cref="Matches.EvenLoss"/>), and keeps everything it has. At the same time <paramref name="Claims"/>
+/// more Claims go up for auction. Nobody knows before which buildings those are.
+/// </summary>
+public sealed record CloseClaims(int Seconds, int Claims, bool MostForWhoTookMost = false) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Seconds > 0 && Claims >= 0, owner);
+}

@@ -246,17 +246,18 @@ public sealed partial class Match
                 chosen.RemoveAt(chosen.Count - 1);
             }
         }
+    }
 
-        static float[] Nearer(float[] nearest, float[] ways)
+    /// <summary>For each Side the shorter of two ways.</summary>
+    private static float[] Nearer(float[] nearest, float[] ways)
+    {
+        float[] nearer = new float[nearest.Length];
+        for (int side = 0; side < nearer.Length; side++)
         {
-            float[] nearer = new float[nearest.Length];
-            for (int side = 0; side < nearer.Length; side++)
-            {
-                nearer[side] = SimMath.Min(nearest[side], ways[side]);
-            }
-
-            return nearer;
+            nearer[side] = SimMath.Min(nearest[side], ways[side]);
         }
+
+        return nearer;
     }
 
     private bool HasRoomForAnimals(Vector3 place) => IsOpenGround(place, OpenGroundHalf);
@@ -282,7 +283,7 @@ public sealed partial class Match
     }
 
     /// <summary>How long the way is from each HQ to beside <paramref name="place"/>; infinite where there is none.</summary>
-    private float[] WaysTo(Vector3 place, List<Vector3> hqs)
+    internal float[] WaysTo(Vector3 place, List<Vector3> hqs)
     {
         float[] ways = new float[hqs.Count];
         for (int i = 0; i < ways.Length; i++)

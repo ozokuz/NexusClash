@@ -1498,7 +1498,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Ring**:
-The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. Nobody may build in it, and **Units** walk out of it before the fall.
+The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. In one **Storm** every player loses a building to one, or nobody does. Who builds in a Ring they know of is warned and does so at their own risk. **Units** walk out of it before the fall.
 _Avoid_: Target, marker, landing zone
 
 **Loose ceiling**:
@@ -1524,6 +1524,14 @@ _Avoid_: Root, foundation, support
 **Bridge**:
 The only way from one island to another. Bridges belong to the **Map** and to nobody. All of them close while a Gale is on.
 _Avoid_: **Road**, way, crossing
+
+**Walking dune**:
+A piece of sand of the Restless Dunes that takes one step with the wind in every **Storm**. A **Ring** shows from the **Omen** on where it will lie.
+_Avoid_: moving dune, sand wave
+
+**Buried**:
+Of a **Deposit** or a building: a **Walking dune** lies on it. It can't be used and loses nothing. It is free once the dune has gone on or **Workers** have cleared it away.
+_Avoid_: destroyed, covered (that is the **Cover**)
 
 **Wreck**:
 A **Deposit** of the Breaker Fields that fell from the sky while the match ran. It lies where its **Ring** was, belongs to nobody, and is used up for good. **Workers** **Tear** it or **Take it apart**.
@@ -1584,6 +1592,18 @@ _Avoid_: storm (that is the phase), gust
 **Timed ground**:
 Ground that closes and opens again by a clock everybody can read, such as the mud of the Drowned Moor. Nobody walks on closed ground, and what stands there stops and goes on afterwards. An **HQ** never stands on it.
 _Avoid_: dynamic terrain, flooded tile, hazard zone
+
+**Channel**:
+Long low **Timed ground** of the Cinder Reach that a **Storm** fills with lava: the one in the middle of the **Map** first, then the ones beside the **HQs**, and so on by turns. Whoever and whatever is there then is lost. A minute after the Storm it is cold again, and its **Deposits** are new and hold half as much again. Close beside one nothing needs fuel.
+_Avoid_: lava river, hazard zone, trench
+
+**Lava gate**:
+Where anybody can turn the lava away from a **Channel**, for Stone and some seconds of a **Unit's** time. The next **Storm** takes another Channel instead, or all of them when every gate is shut. It opens again with that Storm, and from the **Omen** on nobody can move it.
+_Avoid_: dam, sluice, valve, **Gate** (that is a building's)
+
+**Patience**:
+A number from 0 to 100 that all **Sides** share on the Old Wanderer, the animal they live on. Mining and felling lower it; Grain, Herbs and planting raise it, and everybody sees which Side did what. The lower it is, the longer a **Storm** lasts. At 0 the next Storm comes within seconds, or in Short Economy buildings close, and it starts again at 50.
+_Avoid_: anger, rage meter, reputation
 
 **Tide**:
 The clock of the **Timed ground** of the Drowned Moor: low water, when the mud is dry, and high water. Everybody is warned before the water comes. It is no part of the **Weather cycle**.

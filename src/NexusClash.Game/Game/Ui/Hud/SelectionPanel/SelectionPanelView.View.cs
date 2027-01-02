@@ -13,6 +13,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Kit;
 using NexusClash.World.Clearing;
 using NexusClash.World.Places;
@@ -81,7 +82,7 @@ public sealed partial class SelectionPanelView
             if (!building.IsRemembered)
             {
                 AddDetailsLine(StatusText.Switching(building.Switching, _match?.Definitions, Goods));
-                AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.Conditions(building.Conditions, GroundText.Stopped(_match?.Config.PlayedGround)));
                 AddDetailsLine(StatusText.Folded(building.Folding));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(BatteryText.Of(building.Detail?.Charging));
@@ -278,7 +279,7 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
-        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : building.Conditions.HasFlag(BuildingConditionFlags.OnClosedGround) ? "Under water" : building.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? "Closed" : "Operational";
+        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : building.Conditions.HasFlag(BuildingConditionFlags.OnClosedGround) ? GroundText.Under(_match?.Config.PlayedGround) : building.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? "Closed" : "Operational";
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {_match?.Definitions?.GetBuilding(building.Definition).WeaponDamage ?? definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";

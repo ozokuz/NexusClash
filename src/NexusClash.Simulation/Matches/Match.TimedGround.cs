@@ -105,8 +105,18 @@ public sealed partial class Match
         int left = weather.TicksLeft;
         while (cycle.Storms <= 0 || number <= cycle.Storms)
         {
+            if (phase == WeatherPhase.Calm && number > 1 && FloodOf(Environment.Storm!.OfNumber(number - 1)) is { LingerSeconds: > 0 } last)
+            {
+                int linger = SimMath.Clamp((last.LingerSeconds * TickRate.TicksPerSecond) - SimMath.Max(0, TicksOf(WeatherPhase.Calm) - left), 0, left - 1);
+                if (linger > 0)
+                {
+                    yield return new GroundSpell(linger, FloodedIn(number - 1, last));
+                    left -= linger;
+                }
+            }
+
             FloodRecord? flood = phase == WeatherPhase.Calm ? null : FloodOf(Environment.Storm!.OfNumber(number));
-            yield return new GroundSpell(left, flood == null ? null : phase == WeatherPhase.Omen ? flood.OmenClosed : flood.Closed, IslandsGoneBy(number, phase));
+            yield return new GroundSpell(left, flood == null ? null : phase == WeatherPhase.Omen ? flood.OmenClosed : FloodedIn(number, flood), IslandsGoneBy(number, phase));
             number += phase == WeatherPhase.Storm ? 1 : 0;
             phase = phase switch { WeatherPhase.Calm => WeatherPhase.Omen, WeatherPhase.Omen => WeatherPhase.Storm, _ => WeatherPhase.Calm };
             left = TicksOf(phase);
@@ -145,9 +155,11 @@ public sealed partial class Match
         }
 
         TickIslands();
+        TickGroundGates();
         GroundForecast ahead = GroundAhead;
         WarnOfGround(ahead);
         int closes = ahead.Closed & ~_closedGround;
+        int opens = _closedGround & ~ahead.Closed;
         if (ahead.Closed != _closedGround)
         {
             _closedGround = ahead.Closed;
@@ -155,6 +167,7 @@ public sealed partial class Match
             Pathfinder.CloseTimedGround(_closedGround);
         }
 
+        BurnWhatStandsOn(closes);
         if ((closes & Environment.TimedGround!.CanFall) is not 0 and int falls)
         {
             DropIslands(falls);
@@ -165,6 +178,8 @@ public sealed partial class Match
         {
             WashAshore(closes);
         }
+
+        RenewGround(opens);
     }
 
     /// <summary>Tells everybody about ground that closes soon, once for each time it closes.</summary>
@@ -194,7 +209,7 @@ public sealed partial class Match
     {
         foreach (BuildingState building in _buildings)
         {
-            building.IsOnClosedGround = _closedGround != 0 && IsOnClosedGround(building);
+            building.IsOnClosedGround = (_closedGround != 0 && IsOnClosedGround(building)) || IsBuried(building);
         }
     }
 
@@ -214,7 +229,7 @@ public sealed partial class Match
     private void WashAshore(int closes)
     {
         Dictionary<SideId, (Vector3 Place, int Count)>? caught = null;
-        foreach (UnitState unit in _units)
+        foreach (UnitState unit in (UnitState[])[.. _units])
         {
             if (!unit.IsAlive || unit.IsAloft || !StandsOnClosedGround(unit.Position)
                 || (!Map!.Terrain.IsClosedAt(unit.Position, Environment.TimedGround!.CanFall) && (unit.Hero is { IsWall: true } || IsHarnessed(unit) || LivesOnTimedGround(unit))))
@@ -224,6 +239,12 @@ public sealed partial class Match
 
             Vector3 from = unit.Position;
             bool isCaught = Map!.Terrain.IsClosedAt(from, closes) && unit.Side != SideId.Neutral && !IsAwayForItself(unit) && !IsOnWayToBed(unit);
+            if (isCaught && GroundBurn != null)
+            {
+                _ = DamageUnit(unit.Id, unit.Hp);
+                continue;
+            }
+
             InterruptedWork? work = unit.Ashore?.Work ?? (unit.CanWork && MindsGround(unit) ? RememberWork(unit) : null);
             unit.Position = ShorePlaceFor(unit, _closedGround) ?? ShoreWhile(_closedGround).NearestTo(from);
             if (work != null)
@@ -326,6 +347,7 @@ public sealed partial class Match
         walker.Walk(ref _warnedGround);
         walker.Walk(ref _groundShift);
         WalkIslands(walker);
+        WalkGates(walker);
         foreach (BuildingState building in _buildings)
         {
             building.Works.WalkStilts(walker);

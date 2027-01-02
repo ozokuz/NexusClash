@@ -63,7 +63,7 @@ internal sealed partial class MassMesh
                 {
                     if (!_isStanding(cellX, cellZ))
                     {
-                        isDug |= _columns.IsSnow(cellX, cellZ);
+                        isDug |= _columns.IsOwn(cellX, cellZ);
                         back -= new Vector2(cellX + 0.5f - (cornerX * 0.5f), cellZ + 0.5f - (cornerZ * 0.5f));
                     }
                 }
@@ -80,7 +80,7 @@ internal sealed partial class MassMesh
         return new Vector3(place.X, ground + height + lift, place.Y);
     }
 
-    /// <summary>What shows between a drift and lower ground or a hole beside it.</summary>
+    /// <summary>What shows between a drift or heap and lower ground or a hole beside it.</summary>
     private void AddWall(Neighbour next, int nextCell, float ground, Vector3 a, Vector3 b, Vector3 c)
     {
         float below = _columns.GroundAt(nextCell);

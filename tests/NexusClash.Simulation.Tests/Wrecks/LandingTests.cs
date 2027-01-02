@@ -7,6 +7,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Wrecks;
@@ -97,13 +98,20 @@ public sealed class LandingTests
         Assert.Equal(0, TestWildlife.OnGround(match, ShippedGoods.Crystal));
     }
 
+    /// <summary>The placement says so before, and that is all.</summary>
     [Fact]
-    public void NobodyBuildsInARingTheyKnowOf()
+    public void WhoBuildsInARingTheyKnowOfDoesSoAtTheirOwnRisk()
     {
         Match match = TestWrecks.Begin();
-        Assert.True(TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, _spot + new Vector3(0f, 0f, 9f)).Succeeded);
-        match.StageComing(0, _spot, 30f);
+        match.StageComing(0, _spot, 5f);
 
-        Assert.Equal(OrderRejection.RingThere, TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, _spot + new Vector3(1f, 0f, 0f)).Rejection);
+        BuildPlacement place = match.BuildGrid.Near(match.Definitions.GetBuilding(TestColonies.Depot), _spot);
+        PlacementCheck check = match.CheckPlacement(SideId.Cyan, TestColonies.Depot, place);
+        Assert.True(check is { IsValid: true, IsInRing: true });
+        Assert.Equal(check.IsInRing, PlacementPreview.Check(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestColonies.Depot, place).IsInRing);
+        EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, _spot);
+
+        Assert.False(TestWrecks.RunToLanding(match).Deposit.IsNone);
+        Assert.False(match.TryGetBuilding(depot, out BuildingState? standing) && standing.IsAlive);
     }
 }

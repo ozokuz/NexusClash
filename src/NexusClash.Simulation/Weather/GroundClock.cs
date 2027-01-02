@@ -111,6 +111,23 @@ internal sealed class GroundForecast
     /// <summary>The next changes in order.</summary>
     public IReadOnlyList<(int Ticks, int Closed, bool IsStorm)> Changes => _changes;
 
+    /// <summary>The marks that are closed after the next change that closes any, and aren't now; 0 when none does.</summary>
+    public int NextClosed
+    {
+        get
+        {
+            foreach ((_, int closed, _) in _changes)
+            {
+                if ((closed & ~Closed) != 0)
+                {
+                    return closed & ~Closed;
+                }
+            }
+
+            return 0;
+        }
+    }
+
     /// <summary>In how many ticks ground with <paramref name="mark"/> closes, 0 while it is closed; <see cref="Never"/> for ground that stays open.</summary>
     public int ClosesIn(int mark) => mark == 0 ? Never : _closesIn[mark];
 

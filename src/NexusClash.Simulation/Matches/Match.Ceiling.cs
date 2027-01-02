@@ -21,7 +21,7 @@ public sealed partial class Match
     internal bool IsCeilingHeld(Vector3 place) => Ceiling is not CeilingRecord ceiling || _cover == null || _cover.IsCovered(ceiling.Kind, place, TeamId.Neutral);
 
     /// <summary>Where the ceiling comes down in Storm number <paramref name="storm"/>, in that order.</summary>
-    private List<(int Kind, Vector3 Place)> ChooseFalls(ComingDepositsRecord rules, CeilingRecord ceiling, int storm)
+    private List<ChosenRing> ChooseFalls(ComingDepositsRecord rules, CeilingRecord ceiling, int storm)
     {
         CoverMap cover = _cover!;
         List<int> loose = [];
@@ -40,17 +40,15 @@ public sealed partial class Match
             weights += kind.Weight;
         }
 
-        List<(int Kind, Vector3 Place)> falls = [];
-        List<(int Kind, SideId Side, Vector3 Place)> taken = [];
+        List<ChosenRing> falls = [];
         int count = SimMath.Min(ceiling.MostFalls, loose.Count / SimMath.Max(1, ceiling.CellsPerFall));
         for (int tried = 0; tried < count * FallPlacesTried && falls.Count < count && weights > 0; tried++)
         {
             int kind = DrawKind(rules, weights, random);
             Vector3 place = SnapRing(FillOf(kind), cover.CenterOf(loose[random.Next(0, loose.Count)]));
-            if (!IsCeilingHeld(place) && HasRoomForRing(rules, kind, place, taken))
+            if (!IsCeilingHeld(place) && HasRoomForRing(rules, kind, place, falls, mayHit: false))
             {
-                falls.Add((kind, place));
-                taken.Add((kind, SideId.Neutral, place));
+                falls.Add(new ChosenRing(kind, SideId.Neutral, place, IsPromised: false));
             }
         }
 

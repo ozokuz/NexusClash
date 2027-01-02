@@ -54,7 +54,7 @@ public sealed partial class Match
     }
 
     /// <summary>A Storm begins now: from here on its length is fixed, whatever becomes of the Ruins.</summary>
-    private void MeasureStorm() => _longerStormTicks = _ruins.Where(ruin => ruin.Building.IsAlive).Select(ruin => ruin.Rule).OfType<TurnStorms>().Sum(turns => turns.LongerSeconds) * TickRate.TicksPerSecond;
+    private void MeasureStorm() => _longerStormTicks = (_ruins.Where(ruin => ruin.Building.IsAlive).Select(ruin => ruin.Rule).OfType<TurnStorms>().Sum(turns => turns.LongerSeconds) * TickRate.TicksPerSecond) + ImpatientTicks();
 
     /// <summary>A Ruin fell or was taken down.</summary>
     private void NoteRuinLost(BuildingState building)

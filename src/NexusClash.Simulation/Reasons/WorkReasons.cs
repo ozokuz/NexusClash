@@ -20,6 +20,7 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, SiteLacksGood),
         new(QuestionKind.StandsStill, NobodyBuilds),
         new(QuestionKind.StandsStill, Broken),
+        new(QuestionKind.StandsStill, UnderPiece),
         new(QuestionKind.StandsStill, UnderClosedGround),
         new(QuestionKind.StandsStill, NotReady),
         new(QuestionKind.StandsStill, Paused),
@@ -75,6 +76,17 @@ internal static class WorkReasons
 
     private static Answer? UnderClosedGround(ReasonSearch search, Question question) =>
         search.BuildingAt(question.At) is { IsOnClosedGround: true } building ? new Answer(OfGround(search, building.Id, building.Position), Weight: StandstillWeight.Passing) : null;
+
+    private static Answer? UnderPiece(ReasonSearch search, Question question)
+    {
+        if (search.BuildingAt(question.At) is not BuildingState building || search.Match.PieceOver(building) is not DepositState piece)
+        {
+            return null;
+        }
+
+        EntityId worker = search.NearestIdle(building.Position, ReasonSearch.IsWorker);
+        return new Answer(new ReasonStep(ReasonKind.Buried, building.Id), Weight: StandstillWeight.Passing) { Helps = worker.IsNone ? [] : [MatchOrder.ForUnits(MatchOrderKind.Clear, search.Side, [worker], piece.Id)] };
+    }
 
     /// <summary>The ground at <paramref name="place"/> is closed, and for how long.</summary>
     internal static ReasonStep OfGround(ReasonSearch search, EntityId id, Vector3 place) =>

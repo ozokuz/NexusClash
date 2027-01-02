@@ -189,6 +189,11 @@ public sealed partial class Match
             ClearOrders(unit);
             unit.Queue.Clear();
             _stakeErrands.Add(errand(unit.Id));
+            if (IsInKnownRing(unit.Side, ground.Center, ground.Size.X * 0.5f, ground.Size.Y * 0.5f))
+            {
+                _daring.Add(unit.Id);
+            }
+
             _stakeErrands.Sort((a, b) => a.Unit.CompareTo(b.Unit));
             if (inReach)
             {
@@ -210,6 +215,7 @@ public sealed partial class Match
         if (_stakeErrands.Count > 0)
         {
             _stakeErrands.RemoveAll(errand => errand.Unit == unit);
+            _daring.Remove(unit);
         }
     }
 
@@ -233,12 +239,14 @@ public sealed partial class Match
         if (IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), reach)
             || PiecesInWayOf(ground).Exists(piece => IsWithinReach(unit, ClosestEdgePoint(piece.Position, piece.Footprint, unit.Position), reach)))
         {
+            // Who was sent before the Side heard of a ring there doesn't build in it: nobody could be warned.
+            bool isUnwarned = !_daring.Contains(unit.Id) && IsInKnownRing(unit.Side, ground.Center, ground.Size.X * 0.5f, ground.Size.Y * 0.5f);
             EndStakeErrand(unit);
             if (errand.IsPull)
             {
                 PullStake(unit.Side, errand.Stake);
             }
-            else
+            else if (!isUnwarned)
             {
                 SetStake(unit, errand, ground);
             }

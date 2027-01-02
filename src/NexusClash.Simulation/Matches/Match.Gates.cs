@@ -65,17 +65,17 @@ public sealed partial class Match
 
     private ushort OpenedBy(ushort closed, SideId keeper) => (ushort)(closed & ~(1 << KeeperOf(keeper)));
 
-    /// <summary>The cells of roads that gates close to whoever is kept out of <paramref name="closed"/>; null when there are none.</summary>
+    /// <summary>The cells of roads that are buried or that gates close to whoever is kept out of <paramref name="closed"/>; null when there are none.</summary>
     private HashSet<int>? ShutCellsFor(ushort closed)
     {
-        if (closed == 0)
+        if (closed == 0 && _buriedCells.Count == 0)
         {
             return null;
         }
 
         if (!_shutCells.TryGetValue(closed, out HashSet<int>? cells))
         {
-            cells = [];
+            cells = [.. _buriedCells];
             foreach (ShutGate gate in _shutGates)
             {
                 if ((closed & (1 << gate.Keeper)) != 0 && gate.Cell >= 0)
@@ -118,7 +118,7 @@ public sealed partial class Match
         if (FindShutGates())
         {
             _cartWays.Clear();
-            StopCartsAtGates();
+            StopCartsAtShutCells();
         }
 
         ForgetClearedBeams();
@@ -184,8 +184,8 @@ public sealed partial class Match
         return index < 0 ? int.MaxValue : index;
     }
 
-    /// <summary>Carts whose way leads through a gate that is shut for them look for another.</summary>
-    private void StopCartsAtGates()
+    /// <summary>Carts whose way leads through a gate that is shut for them, or over a part of the road that is buried, look for another.</summary>
+    private void StopCartsAtShutCells()
     {
         foreach (CartState cart in _fleet?.Carts ?? [])
         {

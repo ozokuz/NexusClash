@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="sand"]
+albedo_color = Color(0.76, 0.61, 0.4, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="heap"]
+material = SubResource("sand")
+radius = 3.2
+height = 2.4
+radial_segments = 24
+rings = 6
+is_hemisphere = true
+
+[node name="WalkingDune" type="Node3D"]
+
+[node name="Model" type="MeshInstance3D" parent="."]
+mesh = SubResource("heap")

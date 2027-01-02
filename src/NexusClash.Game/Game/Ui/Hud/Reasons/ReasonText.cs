@@ -103,6 +103,7 @@ public static class ReasonText
         [ReasonKind.BalloonGrounded] = _ => "The balloon stays on the ground until the Storm is over",
         [ReasonKind.BalloonShotDown] = told => $"The balloon was shot down: the next one flies in {told.Amount} s",
         [ReasonKind.PipeBeingDug] = told => $"The trench of the pipe is still open: {told.Amount} s more",
+        [ReasonKind.Buried] = told => "It is buried: dig it out, or wait until the next Storm moves on what lies on it",
         [ReasonKind.GroundClosed] = told => $"Its ground is closed for {told.Amount} more seconds",
         [ReasonKind.PipeWithoutGood] = _ => "Nobody has chosen what the pipe is for",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",

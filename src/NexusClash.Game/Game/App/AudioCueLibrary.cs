@@ -47,6 +47,8 @@ public sealed partial class AudioCueLibrary : Resource
     [Export] public AudioStream? ForbiddenOpens { get; set; }
     [Export] public AudioStream? Neighbours { get; set; }
     [Export] public AudioStream? RelicRings { get; set; }
+    [Export] public AudioStream? WreckFalls { get; set; }
+    [Export] public AudioStream? WreckLands { get; set; }
 
     public AudioStream? Get(AudioCue cue)
     {
@@ -90,6 +92,8 @@ public sealed partial class AudioCueLibrary : Resource
             AudioCue.ForbiddenOpens => ForbiddenOpens,
             AudioCue.Neighbours => Neighbours,
             AudioCue.RelicRings => RelicRings,
+            AudioCue.WreckFalls => WreckFalls,
+            AudioCue.WreckLands => WreckLands,
             _ => null
         };
     }

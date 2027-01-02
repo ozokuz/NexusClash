@@ -40,7 +40,7 @@ public static partial class ClusterPlacement
         {
             for (int i = 0; resource.FormsStarterClusters && i < starters; i++)
             {
-                if (!placement.TryPlaceStarterSet(resource))
+                if (!placement.TryPlaceStarters(resource))
                 {
                     return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForStarterClusters, resource.Good), out failure);
                 }
@@ -144,6 +144,9 @@ public static partial class ClusterPlacement
         /// <summary>True while Clusters are placed that only a Storm lays dry.</summary>
         private bool _isDeep;
 
+        /// <summary>True while Starter Clusters are placed: those never lie in a channel, as the first lava would take them.</summary>
+        private bool _isStarter;
+
         public Placement(MapDraft draft, MapRandom random)
         {
             this._draft = draft;
@@ -198,15 +201,17 @@ public static partial class ClusterPlacement
 
         /// <summary>The <paramref name="cells"/> that Clusters of <paramref name="resource"/> may have their centre on: all of them, but on Maps with ground that closes.</summary>
         private List<int> For(RawResourceRules resource, List<int> cells) =>
-            _rules.TimedLand == null || (resource.Ground == DepositGround.Any && !_isDeep && _rules.TimedLand.Land.Islands == null) ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
+            _rules.TimedLand == null || (resource.Ground == DepositGround.Any && !_isDeep && !_isStarter && _rules.TimedLand.Land.Islands == null) ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
 
         private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed
-            || (timed.Land.Islands is IslandsRecord islands ? (resource.Ground == DepositGround.Low ? islands.IsOuter(_terrain.MarkAt(cell)) : _terrain.MarkAt(cell) == 0) : (_isDeep ? DepositGround.Low : resource.Ground) switch
-            {
-                DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
-                DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
-                _ => true,
-            });
+            || (timed.Land.Islands is IslandsRecord islands ? (resource.Ground == DepositGround.Low ? islands.IsOuter(_terrain.MarkAt(cell)) : _terrain.MarkAt(cell) == 0)
+                : (_isDeep ? DepositGround.Low : _isStarter && timed.Land.Channels != null ? DepositGround.Dry : resource.Ground) switch
+                {
+                    DepositGround.Low when timed.Land.Channels != null => _terrain.MarkAt(cell) != 0,
+                    DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
+                    DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
+                    _ => true,
+                });
 
         public bool HasHighGround => _highGroundCandidates.Count > 0;
 

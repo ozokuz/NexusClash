@@ -125,7 +125,7 @@ A test of something else that needs open ground takes the worlds without any fil
    | **Id** | What code, tools and LAN snapshots know it by. No file holds it, see below | trees | rocks |
    | **DisplayName** | What Match setup calls it | Woods | Rock fields |
    | **PieceName** | What one piece is called, for "4 trees" | tree | rock |
-   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | none: **MassLook** |
+   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint. A Good without a **DepositScene**, such as Scrap, needs one here, also in a mass | oaks and firs at 1 | none: **MassLook** |
    | **IsMass**, **MassLook** | True when the pieces join into one mass without gaps ([how](#one-mass-of-rock)), and what that looks like | no | yes, `rock_mass.tres` |
    | **Layout** | How the generator lays it, a `FillLayoutDefinition` in place of the usual one | | `rock_layout.tres` |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
@@ -180,6 +180,8 @@ With **IsMass** a fill has no gaps and no thin parts (`FillPlot.Mass.cs`): each 
 Clicks and what hides a Unit from the camera follow the columns too. The large crystals on top are only drawn, and go when a piece under them does. Keep the colours of a **MassLook** apart from the Obstacles and Cliffs of its world, and what stands on it apart from the Deposits: the crystals are far larger than a Crystal Deposit and never stand on the ground.
 
 With **IsDrift** the mass is drawn as drifts instead of columns (`DriftField`, `MassMesh.Drift.cs`): soft crests and a bank whose edge swings in and out by half a metre at most, so the cells it covers still read as blocked. It has no ore. **Blocks** are scenes that stand along the edge, such as ice, and go with the piece they stand on. Beyond the edge of the Map drifts run on as columns do.
+
+With **IsHeap** it is drawn as heaps of scrap (`HeapField`, `MassMesh.Heap.cs`): long and steep slopes in turn, a ragged foot that runs out over the ground, and plates on them in the colours of **Plates**, or of **Rust** on rusty stretches. Where somebody dug, plates of bare metal (**Fresh**) show. **Hulls** are large scenes that stick out further in, at least twice **HullReach** apart, and go as soon as a piece under them does. Hulls and **Blocks** become part of the mesh of their square, so they cost no draws; of their materials only the colour counts.
 
 ### What it hides
 
@@ -347,7 +349,10 @@ A test that takes the **Modes** out of such a world has to take out its **Storm*
 - **Kinds**: each `ComingKindDefinition` names its **Fill**. **Find** is what lies there once somebody took it apart to the last. **ForEachSide** is how many every Storm brings each Side whatever else comes, and **Weight** is how often it is drawn for the rest. Two kinds may share a Fill and differ in what is inside: nobody can tell them apart before.
 - **When**: **PerStorm** with each Storm, between **FirstPercent** and **LastPercent** of its time. **AtSeconds** at fixed times in a mode without Storms, told **NoticeSeconds** before. And whenever a shock has a `BringDepositsDefinition`, which sells each to the highest bidder before it comes, **SoldSeconds** apart.
 - **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
+- **On buildings**: in one Storm every player loses one building of about the same worth, or nobody does ([ADR 0054](adr/0054-everybody-loses-a-building-or-nobody-does.md)). This needs no field. Who builds in a ring they know of is warned and does so at their own risk.
 - **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
+
+The Fill of a kind can have a **Mark**, a flat sign of 1 by 1 m that lies in the ring, as large as that; without one a pale shape of the piece does. `coming_deposit_ring.tscn` has the ring and the piece on its way down, `crash_landing.tscn` the impact.
 
 The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
 
@@ -374,6 +379,15 @@ Run `BreakerFieldsTests` after any change: it checks on Maps of every Format tha
 
 A Hazard with **FromPercent** begins that far into its Storm, so that one can follow another. **LivingWalkPercent** is how fast people who breathe still walk in it.
 
+## A Fill that moves
+
+**MovingFill** of a **Mode** is a `MovingFillDefinition` ([ADR 0057](adr/0057-dunes-bury-and-free-what-lies-under-them.md)): pieces of one of its **Fills** that take a step with the wind in every Storm, and bury what they come to lie on. The dunes of the Restless Dunes do so.
+
+- **ForEachSide** is how many pieces there are for every Side, and **Step** how far one moves, in metres. Where it will go is a Ring from the Omen on.
+- **FirstPercent** and **LastPercent** say when in the Storm they move. **StepOffSeconds** is how long before that Units leave the Ring.
+- **ClearOfHq** and **FarFromHq** keep them between two distances from the HQs, and a Good in **Spares** is never buried, such as Water.
+- A buried building does no work and loses nothing. Clearing the piece away frees it, so the Fill needs **SecondsToRemove**.
+
 ## Ground that opens and closes
 
 **TimedGround** of a **Mode** is a `TimedGroundDefinition` ([ADR 0053](adr/0053-timed-ground-is-closed-not-rebuilt.md)): ground that a public clock closes and opens again. The tide of the Drowned Moor is one. Nothing in code says what covers it, so lava or ice can be another.
@@ -384,7 +398,13 @@ A Hazard with **FromPercent** begins that far into its Storm, so that one can fo
 - The stilts: what they cost, how long they close the building and which marks they withstand. Without any, nobody can build them.
 - **OpenLook** and **ClosedLook** are drawn flat on the ground, and the words for the clock (**ClockName**, **OpenText** and the others) appear on the HUD.
 
-A Hazard with **FloodClosed** closes those marks while its Storm is on, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
+A Hazard with **FloodClosed** closes those marks while its Storm is on and for **FloodLingerSeconds** after it, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. Two Hazards with different **Turns** close different ground by turns, and the HUD says which is next.
+
+Ground that **Burns** ([ADR 0058](adr/0058-lava-takes-what-stands-in-its-channel.md)) forgives nothing, such as the channels of the Cinder Reach: what stands there when it closes is lost and who stands there dies. When it opens, its Deposits hold **RenewPercent** of their usual Yield. Within **HeatReach** of it nothing needs fuel. With **GateSeconds** each channel has a gate that sends the next Storm elsewhere for **GateCost**; **GateScene** stands there, and its child `Shut` shows while it is shut. **MarkNames** are what the HUD calls each channel.
+
+**Land** with a **ChannelWidth** has channels instead of hills and low ground: one through the middle with mark 1, and for each Side one **ChannelFromHq** metres from its HQ, with marks from 2 on in Seat order (**OnlyMiddleChannel** leaves those out). Low in **Ground** then means in a channel, and Starter Clusters always lie on dry ground.
+
+A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
 
 ### Islands
 
@@ -394,6 +414,12 @@ With **OuterRadius** above 0 the **Land** is islands with nothing between them (
 
 Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds than it does; a Map that fits no preset is an error.
 
+## Shared patience
+
+**Patience** of a **Mode** is a `PatienceDefinition` ([ADR 0059](adr/0059-one-patience-for-all-sides.md)): one number from 0 to 100 for all Sides. **Takes** says what a hundred of each Good out of the land costs, **CareAmounts** and **CarePoints** what a Side can give and what that gains, and **PlantPoints** what planting gains. The numbers are for two Sides; with more of them each counts for less. At each of **Marks** everybody is told. A Storm lasts up to **LongerPercent** longer, by how much patience is missing. At 0 a Storm breaks after **ShakeSeconds**, or in a mode without Storms buildings close for **ClosedSeconds**, and the number starts again at **AfterShake**.
+
+A shock with **MostForWhoTookMost** on its `CloseClaimsDefinition` closes one more building of whoever took the most since the last time. A Hazard with **EdgeReach** breaks buildings so near the edge of the Map, by **EdgeHarmPerMinute** of their HP; HQs stand.
+
 ## Shocks
 
 An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.
@@ -401,7 +427,7 @@ An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a
 1. Create `src/NexusClash.Game/Game/Cards/Shocks/<id>.tres`, a `ShockDefinition`. Copy `wet_week.tres` or `flare.tres` as a start.
    - **Id** is saved in Replays. **Description** is the one sentence of the forecast. It must fit both strengths, as nobody knows yet which it is.
    - **Icon** is an SVG in `Game/Cards/Icons/`, drawn by `docs/ideas/modes/art/short-economy/icons.py`.
-   - **Mild** and **Hard** are lists of cards (`ShockCardDefinition`). Each card is played on the whole world (**Target** World), or once on each of its **Goods** (**Target** Good). `SlowSourcesDefinition` slows or stops what brings in Goods, and `MovePriceDefinition` moves a price. The **StatusText** of the first card that has one is what the Info card of a slowed building says. **NoticeSeconds** delays a card after the shock has begun, and **Seconds** must end it with the shock.
+   - **Mild** and **Hard** are lists of cards (`ShockCardDefinition`). Each card is played on the whole world (**Target** World), or once on each of its **Goods** (**Target** Good). `SlowSourcesDefinition` slows or stops what brings in Goods, `MovePriceDefinition` moves a price, and `CloseClaimsDefinition` closes so many buildings on Claims of every Side for its time. The **StatusText** of the first card that has one is what the Info card of a slowed building says. **NoticeSeconds** delays a card after the shock has begun, and **Seconds** must end it with the shock.
    - **Look** is a `ShockLook`: the light, and a scene that falls or flies around the camera, such as `World/Environments/Weather/rain.tscn`.
 2. Add it to **Shocks** of the Environment. With several, each time one is drawn. An Environment without any has none.
 3. Name only Goods that the Map holds or that are made from those, and slow only Goods that every Side can get about equally well. Those are what `RawResources` with **FormsStarterClusters** or a fair number of Clusters give. `ShockTests` checks for every shipped Environment that it has a shock and that each Faction can make the Goods it names there.

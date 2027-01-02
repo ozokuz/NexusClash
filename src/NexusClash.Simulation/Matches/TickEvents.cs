@@ -335,6 +335,18 @@ public sealed record DepositCame(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record GroundCloses(long Tick, SideId Side, Vector3 Position, int Marks, float Seconds)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>Somebody of <paramref name="Side"/> shut or opened the gate of the channel with <paramref name="Mark"/>. Everybody sees it.</summary>
+public sealed record GateMoved(long Tick, SideId Side, Vector3 Position, int Mark, bool IsShut)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The patience all Sides share sank to <paramref name="Mark"/>; at 0 the worst comes at once. For everybody.</summary>
+public sealed record PatienceSank(long Tick, SideId Side, Vector3 Position, int Mark)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> gave <paramref name="Amount"/> of <paramref name="Good"/> for it. For everybody.</summary>
+public sealed record PatienceGiven(long Tick, SideId Side, Vector3 Position, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Count"/> Units of <paramref name="Side"/> were out on ground that closed, the first of them at <paramref name="Position"/>, and lost what they carried. Its own Team hears it.</summary>
 public sealed record UnitsWashedAshore(long Tick, SideId Side, Vector3 Position, int Count)
     : TickEvent(Tick, Side, Position);
@@ -349,6 +361,10 @@ public sealed record IslandWillFall(long Tick, SideId Side, Vector3 Position, in
 
 /// <summary>That island fell, with everything on it. Everybody hears it.</summary>
 public sealed record IslandFell(long Tick, SideId Side, Vector3 Position, int Mark)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>A piece of a fill that moves (<see cref="Definitions.MovingFillRecord"/>) came to lie on <paramref name="Side"/>'s <paramref name="Building"/>. Its own Team hears it.</summary>
+public sealed record BuildingBuried(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Side"/> rang its bell. Its own Team hears it.</summary>

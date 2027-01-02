@@ -21,6 +21,8 @@ public sealed class DepositState
     private float _growth;
     private float _secondsUntilReturn;
     private DepositYouth _youth;
+    private bool _standsEmpty;
+    private bool _isBuried;
 
     // Which fill of the Environment it is a piece of, counted from 1; 0 for none.
     private int _fillNumber;
@@ -77,13 +79,38 @@ public sealed class DepositState
 
     /// <summary>What it holds when it is full; 0 for a piece of a fill that gives nothing.</summary>
     public int MaxYield => _maxYield;
-    public int RemainingYield => _remainingYield;
+
+    /// <summary>What can be taken from it now: nothing while it is buried.</summary>
+    public int RemainingYield => _isBuried ? 0 : _remainingYield;
+
+    /// <summary>
+    /// True while a piece of a fill that moves lies on it (<see cref="MovingFillRecord"/>). To everybody it is as if it weren't there, but it keeps what it holds. The match walks it with those pieces.
+    /// </summary>
+    public bool IsBuried
+    {
+        get => _isBuried;
+        internal set
+        {
+            if (_isBuried != value)
+            {
+                _isBuried = value;
+                Field?.NoteChanged(this);
+            }
+        }
+    }
+
+    /// <summary>True when something of it is there, whether or not it is buried.</summary>
+    internal bool HoldsSomething => _remainingYield > 0 || _standsEmpty;
 
     /// <summary>True once nothing of it is left: its place is open.</summary>
-    public bool IsDepleted => _remainingYield <= 0 && !StandsEmpty;
+    public bool IsDepleted => _isBuried || !HoldsSomething;
 
     /// <summary>True for one that never held anything and still stands in the way.</summary>
-    public bool StandsEmpty { get; private set; }
+    public bool StandsEmpty
+    {
+        get => _standsEmpty && !_isBuried;
+        private set => _standsEmpty = value;
+    }
 
     public DepositKind Kind => _kind;
 
@@ -108,7 +135,7 @@ public sealed class DepositState
     internal bool IsLeftAlone => _youth != DepositYouth.None || !IsForStations;
 
     /// <summary>True for the empty place of a piece of a fill that comes back once nobody has passed for long enough. A shoot shows there first. Not one that a pit fell in over: that is lost for good.</summary>
-    internal bool IsStump => Fill != null && _kind == DepositKind.Renewable && IsDepleted && _youth != DepositYouth.FallenIn;
+    internal bool IsStump => Fill != null && _kind == DepositKind.Renewable && IsDepleted && !_isBuried && _youth != DepositYouth.FallenIn;
 
     /// <summary>True for a stump with a shoot that is due to stand again.</summary>
     internal bool IsShootDue => _youth == DepositYouth.Shoot && _secondsUntilReturn <= 0f;
@@ -217,7 +244,7 @@ public sealed class DepositState
 
         switch (_kind)
         {
-            case var _ when _youth == DepositYouth.FallenIn:
+            case var _ when _isBuried || _youth == DepositYouth.FallenIn:
                 return false;
             case DepositKind.Steady:
                 // It saves up no more than the next one, so nobody finds a stock after a quiet while.
@@ -244,7 +271,7 @@ public sealed class DepositState
     }
 
     /// <summary>False while <see cref="Tick"/> would change nothing until something else does: a full one, one that never grows, and a Steady one with the next ready.</summary>
-    internal bool HasTimeAhead(DepositGrowthRecord growth, float seconds) => _youth != DepositYouth.FallenIn && _kind switch
+    internal bool HasTimeAhead(DepositGrowthRecord growth, float seconds) => !_isBuried && _youth != DepositYouth.FallenIn && _kind switch
     {
         DepositKind.Steady => _growth < 1f + (_maxYield / growth.SteadySeconds * seconds),
         DepositKind.Renewable => IsDepleted || _remainingYield < _maxYield,
@@ -257,6 +284,13 @@ public sealed class DepositState
         _remainingYield = SimMath.Min(_maxYield, _remainingYield + yield);
         StandsEmpty = _maxYield == 0;
         _secondsUntilReturn = !IsDepleted ? 0f : _secondsUntilReturn;
+        Field?.NoteChanged(this);
+    }
+
+    /// <summary>It is there as new, and holds <paramref name="yield"/> from now on.</summary>
+    internal void Renew(int yield)
+    {
+        (_maxYield, _remainingYield, _clearedSeconds, _secondsUntilReturn) = (yield, yield, 0f, 0f);
         Field?.NoteChanged(this);
     }
 
@@ -333,7 +367,7 @@ public sealed class DepositState
         if (fills.Count > 0)
         {
             walker.Walk(ref _fillNumber);
-            bool standsEmpty = StandsEmpty;
+            bool standsEmpty = _standsEmpty;
             walker.Walk(ref standsEmpty);
             StandsEmpty = standsEmpty;
             walker.Walk(ref _clearedSeconds);

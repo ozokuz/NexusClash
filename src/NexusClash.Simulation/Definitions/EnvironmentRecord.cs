@@ -53,8 +53,8 @@ public sealed record EnvironmentRecord
     private TimedLandRules? TimedLand => TimedGround is not { Land: TimedLandRecord land } timed ? null
         : new TimedLandRules(
             land,
-            [.. timed.Turns.Select(turn => turn.Closed).Concat((land.Islands != null ? [] : Storm?.Hazards ?? []).Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })).Distinct()],
-            timed.EverClosed | (land.LevelMarks.Count > 0 ? 1 << (land.LevelMarks[0] - 1) : 0));
+            [.. timed.Turns.Select(turn => turn.Closed).Concat(land.Channels == null ? [] : [TimedLandRecord.EveryMark]).Concat((land.Islands != null ? [] : Storm?.Hazards ?? []).Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })).Distinct()],
+            land.Channels != null ? TimedLandRecord.EveryMark : timed.EverClosed | (land.LevelMarks.Count > 0 ? 1 << (land.LevelMarks[0] - 1) : 0));
 
     /// <summary>Which buildings stand only on ground with a kind of cover.</summary>
     public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
@@ -74,6 +74,12 @@ public sealed record EnvironmentRecord
     /// <summary>The Deposits that come while a match runs, in the Match mode it is played in (<see cref="EnvironmentModeRecord.ComingDeposits"/>); null where none do.</summary>
     public ComingDepositsRecord? ComingDeposits { get; init; }
 
+    /// <summary>The pieces of a fill that every Storm moves, in the Match mode it is played in (<see cref="EnvironmentModeRecord.MovingFill"/>); null where all of them stay.</summary>
+    public MovingFillRecord? MovingFill { get; init; }
+
+    /// <summary>The patience all Sides share, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Patience"/>); null where nobody minds them.</summary>
+    public PatienceRecord? Patience { get; init; }
+
     /// <summary>What Goods cost on its Market that have no price elsewhere, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Prices"/>).</summary>
     public Goods.GoodAmounts Prices { get; init; } = [];
 
@@ -91,7 +97,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, TimedGround = played.TimedGround, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, ComingDeposits = played.ComingDeposits, Prices = played.Prices, Weather = played.Weather, Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, TimedGround = played.TimedGround, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, ComingDeposits = played.ComingDeposits, MovingFill = played.MovingFill, Patience = played.Patience, Prices = played.Prices, Weather = played.Weather, Modes = [] }
         : this;
 
     /// <summary>What kind of animal <paramref name="unit"/> is here; null when it is none.</summary>

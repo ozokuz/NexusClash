@@ -38,6 +38,8 @@ public sealed class MatchRandom
 
     private const ulong ComingSeedSalt = 0x436F6D696E67524EUL;
 
+    private const ulong MovingSeedSalt = 0x4D6F76696E67524EUL;
+
     private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
@@ -95,6 +97,9 @@ public sealed class MatchRandom
 
     /// <summary>Starts a stream of its own for the Deposits that come with Storm number <paramref name="number"/>, or below 0 with the others, from the Event seed: nobody knows a place before it is announced.</summary>
     internal static MatchRandom ForComingDeposits(int eventSeed, int number) => new(eventSeed, ComingSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
+
+    /// <summary>Starts a stream of its own for the pieces of a fill that move: where they go with Storm number <paramref name="number"/>, and with 0 where they lie when the match begins.</summary>
+    internal static MatchRandom ForMovingFill(int seed, int number) => new(seed, MovingSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

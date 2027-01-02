@@ -64,7 +64,7 @@ public sealed partial class MassView : Node3D
     {
         _terrain = map.Terrain;
         _look = look;
-        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0, look.IsDrift ? CellsOfOthers(map).Contains : null);
+        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0, look.IsDrift || look.IsHeap ? CellsOfOthers(map).Contains : null, look.IsHeap);
         _mesh = new MassMesh(_columns, look, IsStanding);
         _pieces = new List<Deposit>?[_terrain.CellCount];
         _standing = new byte[_terrain.CellCount];
@@ -318,6 +318,14 @@ public sealed partial class MassView : Node3D
             }
         }
 
+        if (_look.IsHeap)
+        {
+            foreach (Block block in part.Blocks.Where(IsStanding))
+            {
+                _mesh.AddModel(_blockFacets[block.Kind], block.Place, block.X, block.Z);
+            }
+        }
+
         part.Drawn = Draw(part.Drawn, _mesh.Take(), _look.Material);
         part.Shade = Draw(part.Shade, _mesh.TakeShade(), null);
         if (part.Drawn != null && part.Shade != null)
@@ -331,7 +339,10 @@ public sealed partial class MassView : Node3D
             crystal.Visible = cells.All(cell => _standing[cell] > 0);
         }
 
-        ShowBlocks(part);
+        if (!_look.IsHeap)
+        {
+            ShowBlocks(part);
+        }
     }
 
     /// <summary>Draws a skin of its material over the columns of every piece that is marked, a mesh for each material.</summary>

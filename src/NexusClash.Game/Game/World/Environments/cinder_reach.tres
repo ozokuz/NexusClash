@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
+[ext_resource type="Resource" path="res://Game/World/Environments/cinder_reach_look.tres" id="world_look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/eruption.tres" id="eruption_shock"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/CinderReach/ash_light.tscn" id="ash_light"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/CinderReach/ash_fall.tscn" id="ash_storm"]
+[ext_resource type="Material" path="res://Game/World/Roads/dusty_road.tres" id="dusty_road"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/lava_rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/raw_crystal.tres" id="raw_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/short_combat.tres" id="short_combat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/short_economy.tres" id="short_economy"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/long_combined.tres" id="long_combined"]
+
+[sub_resource type="Resource" id="ash_omen"]
+script = ExtResource("look")
+SunColor = Color(0.9, 0.72, 0.6, 1)
+SunShare = 0.72
+AmbientShare = 0.9
+Weather = ExtResource("ash_light")
+
+[sub_resource type="Resource" id="ash_look"]
+script = ExtResource("look")
+SunColor = Color(0.8, 0.56, 0.46, 1)
+SunShare = 0.42
+AmbientShare = 0.72
+Weather = ExtResource("ash_storm")
+
+[sub_resource type="Resource" id="ash"]
+script = ExtResource("hazard")
+Id = "ash"
+DisplayName = "Ash"
+Description = "It harms nobody, but nobody sees further than a few steps and no Cart drives. Dirt roads stay full of ash for a while. A Watchtower sees through it while its lamp is lit, and everybody sees the lamp."
+SightPercent = 35
+WatchPercent = 35
+MudRoad = 1
+MudCartSpeed = 0.6
+MudDrySeconds = 30
+MudText = "Dirt roads are full of ash."
+MudLook = ExtResource("dusty_road")
+Sign = 2
+OmenLook = SubResource("ash_omen")
+StormLook = SubResource("ash_look")
+Sound = 2
+
+[sub_resource type="Resource" id="lava_middle"]
+script = ExtResource("hazard")
+Id = "lava_middle"
+DisplayName = "Lava in the middle"
+Description = "Lava fills the channel in the middle of the Map, and stays for a minute after the Storm. What stands there is lost, and who stands there dies. The next eruption takes the channels beside the HQs. A shut gate sends it elsewhere."
+Turns = PackedInt32Array(1)
+FloodClosed = 1
+FloodLingerSeconds = 60
+
+[sub_resource type="Resource" id="lava_outer"]
+script = ExtResource("hazard")
+Id = "lava_outer"
+DisplayName = "Lava beside the HQs"
+Description = "Lava fills the channels that pass the HQs, and stays for a minute after the Storm. What stands there is lost, and who stands there dies. The next eruption takes the channel in the middle. A shut gate sends it elsewhere."
+Turns = PackedInt32Array(2)
+FloodClosed = 126
+FloodLingerSeconds = 60
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+DisplayName = "Eruption"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Round = 2
+Hazards = Array[Resource]([SubResource("lava_middle"), SubResource("lava_outer"), SubResource("ash")])
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "cinder_reach"
+DisplayName = "Cinder Reach"
+Description = "Black rock and ash round a young volcano. Each eruption fills its channels with lava, in an order everybody knows, and leaves them richer than they were."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("rock")])
+Modes = Array[Resource]([ExtResource("short_combat"), ExtResource("short_economy"), ExtResource("long_combined")])
+Shocks = [ExtResource("eruption_shock")]
+Storm = SubResource("storm")
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("world_look")

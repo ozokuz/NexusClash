@@ -119,6 +119,11 @@ internal sealed class BusinessWorld : IDesk
 
     double IDesk.EarningsOfAll => Work!.Now.Value;
 
+    PatienceRecord? IDesk.PatienceRules => Match.Environment.Patience;
+
+    /// <summary>What one point of the shared patience is worth now, in Credits; 0 while there is enough or none to mind.</summary>
+    public double PatiencePoint => Match.Environment.Patience == null ? 0d : PatienceDirector.WorthOfPoint(Match.Environment.Patience, Match.Patience, Work?.Now.Value ?? 0d, Home.Buildings.Count);
+
     double IDesk.FreightOfAll => Work!.Now.Freight;
 
     double IDesk.QuickPurse => InputPurse - PutAside;

@@ -87,8 +87,8 @@ public sealed partial class Match
         return perMille;
     }
 
-    /// <summary>What a batch of <paramref name="recipe"/> needs at <paramref name="building"/>: its inputs without those a card of its Side waives, and with what a shock has it burn, unless it is covered.</summary>
-    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe) => InputsOf(building.Side, recipe, CardOn<WorkThroughShocks>(building) != null);
+    /// <summary>What a batch of <paramref name="recipe"/> needs at <paramref name="building"/>: its inputs without those a card of its Side waives, and with what a shock has it burn, unless it is covered. On hot ground it needs no fuel.</summary>
+    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe) => WithoutHeat(building, recipe, InputsOf(building.Side, recipe, CardOn<WorkThroughShocks>(building) != null));
 
     /// <summary>What a batch of <paramref name="recipe"/> needs in any building of <paramref name="side"/>, or in one that is covered from shocks.</summary>
     internal GoodAmounts InputsOf(SideId side, FactoryRecipeRecord recipe, bool isCovered = false)

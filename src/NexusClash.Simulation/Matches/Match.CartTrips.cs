@@ -25,7 +25,7 @@ public sealed partial class Match
     private void TickCart(CartFleet fleet, CartState cart)
     {
         TickPuller(fleet, cart);
-        if (cart is { CanDrive: true, Route.Count: > 0 } && IsGroundClosed(cart.Position))
+        if (cart is { CanDrive: true, Route.Count: > 0 } && (IsGroundClosed(cart.Position) || IsBuriedAt(cart.Position)))
         {
             cart.Activity = CartActivity.WaitsForGround;
             return;

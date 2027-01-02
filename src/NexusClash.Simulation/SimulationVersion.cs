@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 184;
+    public const int Current = 187;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -178,9 +178,12 @@ public static class SimulationVersion
         "178: not used",
         "179: reserved for the Bots of #301, not merged here yet",
         "180: the Drowned Moor, hills above a sea of mud that a tide covers for two minutes of every six: who is out there is washed ashore, hurt and without their load, buildings there stop unless they stand on stilts, and people at work come back in time by themselves; its Storm is the King Tide, one level higher, with a Gale behind it, and its Omen lays the richest Crystal dry; its Maps are fair at low and at high water (#220)",
-        "181: reserved for part B of the Breaker Fields (#218), not merged here yet",
+        "181: in one Storm every player loses a building to a wreck, of about the same worth, or nobody does, no more often than before; what falls at fixed times or was sold lies on nobody's; a ring no longer forbids to build in it, which is at one's own risk, but what stood there before its Side could know of it is spared (#218)",
         "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them (#217)",
-        "183: the Hollow Below, a world of rock that Workers dig through: a ceiling that nothing holds comes down in a Quake, where the Omen shows it, and props hold it; Spores slow and harm the living outside; farms work only in the light of lamps that need power (#222)",
-        "184: the Broken Sky, islands joined by bridges that a Gale closes: each small island hangs on the Crystal in its keel, takes no new buildings with less than a third of it left, and falls in the next Storm once all of it is gone (#224)",
+        "183: each Storm of the Restless Dunes moves some dunes one step with its wind, which everybody sees beforehand: what one comes to lie on is buried and loses nothing, a Deposit, a road or a building with its door shut, until the dune moves on or Workers dig it away; a building of every player is buried in the same Storm or nobody's, and none lies near an HQ, on a well or where it shuts somebody in (#219)",
+        "184: on the Cinder Reach each Storm fills the channel in the middle or those beside the HQs with lava, in an order everybody knows: who and what is there is lost, and a minute after the Storm their Deposits are new and hold more; nothing needs fuel close beside a channel, and until the Omen anybody can shut the gate of one for 20 Stone, which sends the lava elsewhere (#221)",
+        "185: on the Old Wanderer all Sides share one patience: mining and felling lower it, food, Herbs and planting raise it, everybody sees who did what, and at 0 it shakes at once; the less is left, the longer a Storm lasts, and its Quake shakes down buildings near the edge (#223)",
+        "186: the Hollow Below, a world of rock that Workers dig through: a ceiling that nothing holds comes down in a Quake, where the Omen shows it, and props hold it; Spores slow and harm the living outside; farms work only in the light of lamps that need power (#222)",
+        "187: the Broken Sky, islands joined by bridges that a Gale closes: each small island hangs on the Crystal in its keel, takes no new buildings with less than a third of it left, and falls in the next Storm once all of it is gone (#224)",
     ];
 }

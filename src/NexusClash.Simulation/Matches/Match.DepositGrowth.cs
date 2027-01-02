@@ -43,6 +43,7 @@ public sealed partial class Match
         }
 
         Remove(planting);
+        NotePlanted(planting.Side);
         DepositState deposit = CreateDeposit(plants.Good, planting.Position, (int)(DepositYieldOf(plants.Good) * plants.YieldShare));
         if (Mode.DepositGrowth is DepositGrowthRecord growth)
         {

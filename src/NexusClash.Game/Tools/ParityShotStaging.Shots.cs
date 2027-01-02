@@ -50,6 +50,7 @@ public static partial class ParityShotStaging
         .. PlacesStaging.Shots,
         .. WorldLookStaging.Shots,
         .. LongFrostStaging.Shots,
+        .. BreakerFieldsStaging.Shots,
         ResearchStaging.StudyShot,
         ResearchStaging.StudyBacksShot,
         ResearchStaging.WorksShot,

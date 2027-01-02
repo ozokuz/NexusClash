@@ -2,15 +2,33 @@
 
 [ext_resource type="Script" path="res://Game/World/Masses/MassLook.cs" id="1"]
 [ext_resource type="Shader" path="res://Game/World/Masses/rock_mass.gdshader" id="shader"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_plates.glb" id="rim_plates"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_engine.glb" id="rim_engine"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_tank.glb" id="rim_tank"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_girders.glb" id="rim_girders"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/hull_ribs.glb" id="hull_ribs"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/hull_bow.glb" id="hull_bow"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/hull_fin.glb" id="hull_fin"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/hull_turret.glb" id="hull_turret"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/hull_tube.glb" id="hull_tube"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 shader = ExtResource("shader")
+shader_parameter/beyond_tint = Vector3(1, 0.96, 0.92)
 
 [resource]
 script = ExtResource("1")
-Side = Color(0.25, 0.25, 0.26, 1)
-Top = Color(0.38, 0.37, 0.36, 1)
-Fresh = Color(0.5, 0.47, 0.44, 1)
-Ore = Color(0.62, 0.42, 0.27, 1)
-MapColour = Color(0.42, 0.39, 0.36, 1)
+Side = Color(0.215, 0.235, 0.25, 1)
+Top = Color(0.262, 0.282, 0.295, 1)
+Fresh = Color(0.47, 0.52, 0.52, 1)
+MapColour = Color(0.36, 0.43, 0.44, 1)
 Material = SubResource("material")
+IsHeap = true
+Plates = PackedColorArray(0.282, 0.310, 0.329, 1, 0.310, 0.337, 0.357, 1, 0.333, 0.365, 0.380, 1, 0.361, 0.392, 0.408, 1, 0.388, 0.420, 0.435, 1)
+Rust = PackedColorArray(0.227, 0.165, 0.137, 1, 0.267, 0.196, 0.165, 1, 0.306, 0.227, 0.184, 1)
+Hulls = Array[PackedScene]([ExtResource("hull_ribs"), ExtResource("hull_bow"), ExtResource("hull_bow"), ExtResource("hull_fin"), ExtResource("hull_turret"), ExtResource("hull_tube"), ExtResource("hull_ribs")])
+HullReach = 3.7
+Blocks = Array[PackedScene]([ExtResource("rim_plates"), ExtResource("rim_engine"), ExtResource("rim_tank"), ExtResource("rim_girders")])
+BlockShare = 0.75
+BlockSpacing = 4.6
+BlockSize = 1.35

@@ -17,6 +17,7 @@ public sealed partial class TimedGroundView : Node3D
     [Export] private MatchController? _matchController;
 
     private readonly Dictionary<int, MeshInstance3D> _covers = [];
+    private readonly Dictionary<int, Node3D> _gates = [];
     private MapTerrain? _drawn;
 
     public override void _EnterTree()
@@ -52,6 +53,21 @@ public sealed partial class TimedGroundView : Node3D
         {
             cover.Visible = (closed & (1 << (mark - 1))) != 0;
         }
+
+        foreach (Simulation.Views.GroundGateView gate in view.Ground?.Gates ?? [])
+        {
+            if (!_gates.TryGetValue(gate.Mark, out Node3D? post) && _matchController.Config.PlayedGround?.GateScene?.Instantiate<Node3D>() is Node3D stands)
+            {
+                AddChild(stands);
+                stands.Position = new Vector3(gate.Place.X, gate.Place.Y, gate.Place.Z);
+                _gates[gate.Mark] = post = stands;
+            }
+
+            if (post?.GetNodeOrNull<Node3D>("Shut") is Node3D door)
+            {
+                door.Visible = gate.IsShut;
+            }
+        }
     }
 
     private void Lay(MapTerrain? terrain, TimedGroundDefinition? ground)
@@ -62,6 +78,7 @@ public sealed partial class TimedGroundView : Node3D
         }
 
         _covers.Clear();
+        _gates.Clear();
         if (terrain is not { HasTimedGround: true } || ground == null)
         {
             return;

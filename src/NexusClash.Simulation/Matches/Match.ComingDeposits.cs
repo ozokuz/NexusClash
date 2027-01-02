@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The Deposits that come while a match runs (<see cref="ComingDepositsRecord"/>, ADR 0052): when they are announced, and what happens when one comes down. Where they
-/// come is in Match.ComingDeposits.Places.cs. Chance comes from the Event seed and a count, so nobody knows a place before everybody does. A world without any holds and walks none of this.
+/// come is in Match.ComingDeposits.Places.cs, and whose buildings they flatten in Match.ComingDeposits.Losses.cs. Chance comes from the Event seed and a count, so nobody knows a place before everybody does. A world without any holds and walks none of this.
 /// </summary>
 public sealed partial class Match
 {
@@ -35,7 +35,9 @@ public sealed partial class Match
     internal bool KnowsComing(SideId side, ComingDeposit coming) => coming.Storm == 0 || PhaseFor(side) != WeatherPhase.Calm;
 
     /// <summary>The ground it will cover.</summary>
-    internal NavFootprint RingOf(ComingDeposit coming) => new(coming.Place, FillOf(coming.Kind).Footprint);
+    internal NavFootprint RingOf(ComingDeposit coming) => new(coming.Place, FillOf(coming).Footprint);
+
+    internal FillRecord FillOf(ComingDeposit coming) => coming.Moves > 0 ? MovingFill! : FillOf(coming.Kind);
 
     internal FillRecord FillOf(int kind) => Environment.FindFill(ComingRules!.Kinds[kind].Fill)!;
 
@@ -91,7 +93,7 @@ public sealed partial class Match
 
     private void TickComingDeposits()
     {
-        if (ComingRules is not ComingDepositsRecord rules)
+        if (!HasRings)
         {
             return;
         }
@@ -101,22 +103,42 @@ public sealed partial class Match
         // Those of a Storm that somebody ended before its time never come.
         _coming.RemoveAll(coming => coming.Storm > 0 && coming.Storm < _weather!.Number);
         CallOffHeldFalls();
-        PlanWithStorm(rules);
-        PlanAtTimes(rules);
+        if (ComingRules is ComingDepositsRecord rules)
+        {
+            PlanWithStorm(rules);
+            PlanAtTimes(rules);
+        }
+
+        PlanMoves();
+        TellOfRings();
         for (int i = 0; i < _coming.Count; i++)
         {
             ComingDeposit coming = _coming[i];
-            if (IsDue(coming, 0))
+            if (IsDue(coming, 0) && (coming.Moves == 0 || TryMovePiece(coming)))
             {
                 _coming.RemoveAt(i--);
-                Land(rules, coming);
+                if (coming.Moves == 0)
+                {
+                    Land(ComingRules!, coming);
+                }
             }
-            else if (rules.Impact is ImpactRecord impact && _tick % (TickRate.TicksPerSecond / 2) == 0 && IsDue(coming, TicksOf(impact.StepOffSeconds)))
+            else if (_tick % (TickRate.TicksPerSecond / 2) == 0 && StepOffSecondsOf(coming) is int seconds && IsDue(coming, TicksOf(seconds)))
             {
                 StepOutOf(coming);
             }
         }
+
+        if (MovingRules != null)
+        {
+            UncoverWhatIsFree();
+            StopBuildingsOnClosedGround();
+        }
     }
+
+    /// <summary>True in a match that announces what lands somewhere or moves there.</summary>
+    private bool HasRings => ComingRules != null || MovingRules != null;
+
+    private int? StepOffSecondsOf(ComingDeposit coming) => coming.Moves > 0 ? MovingRules!.StepOffSeconds : ComingRules!.Impact?.StepOffSeconds;
 
     /// <summary>True when <paramref name="coming"/> comes down within <paramref name="ticks"/> from now.</summary>
     private bool IsDue(ComingDeposit coming, long ticks) =>
@@ -125,23 +147,28 @@ public sealed partial class Match
     /// <summary>Chooses what the next Storm brings a moment before the first Side can see its Omen.</summary>
     private void PlanWithStorm(ComingDepositsRecord rules)
     {
-        if ((rules.PerStorm == 0 && rules.Ceiling == null) || _weather is not WeatherState weather || weather.Phase == WeatherPhase.Storm || _comingStorm >= weather.Number
-            || (weather.Phase == WeatherPhase.Calm && weather.TicksLeft > TicksOf(Definitions.EarliestForecastSeconds) + LongestHeadStart() + 1))
+        if ((rules.PerStorm == 0 && rules.Ceiling == null) || !IsTimeToPlan(_comingStorm))
         {
             return;
         }
 
+        WeatherState weather = _weather!;
         _comingStorm = weather.Number;
-        List<(int Kind, SideId? Side, Vector3 Place)> chosen = rules.Ceiling is CeilingRecord ceiling
-            ? ChooseFalls(rules, ceiling, weather.Number).ConvertAll(fall => (fall.Kind, (SideId?)null, fall.Place))
-            : ChooseForEachSide(rules, weather.Number).ConvertAll(each => (each.Kind, (SideId?)each.Side, each.Place));
+        List<ChosenRing> chosen = rules.Ceiling is CeilingRecord ceiling ? ChooseFalls(rules, ceiling, weather.Number) : ChooseForEachSide(rules, weather.Number);
         long first = TicksOf(WeatherPhase.Storm) * rules.FirstPercent / 100;
         long last = TicksOf(WeatherPhase.Storm) * rules.LastPercent / 100;
+        int turn = 0;
         for (int i = 0; i < chosen.Count; i++)
         {
-            _coming.Add(new ComingDeposit(AllocateId(), chosen[i].Kind, chosen[i].Place, weather.Number, first + ((last - first) * i / SimMath.Max(1, chosen.Count - 1)), chosen[i].Side));
+            // Those that flatten a building of each Side come at once: somebody may end the Storm in between.
+            turn = !chosen[i].Hits.IsNone && i > 0 && !chosen[i - 1].Hits.IsNone ? turn : i;
+            _coming.Add(new ComingDeposit(AllocateId(), chosen[i].Kind, chosen[i].Place, weather.Number, first + ((last - first) * turn / SimMath.Max(1, chosen.Count - 1)), rules.Ceiling == null ? chosen[i].Side : null, Hits: chosen[i].Hits));
         }
     }
+
+    /// <summary>True when what the next Storm does has to be settled now, as the first Side can soon see its Omen, and wasn't for a Storm after number <paramref name="planned"/>.</summary>
+    private bool IsTimeToPlan(int planned) => Weather is WeatherState weather && weather.Phase != WeatherPhase.Storm && planned < weather.Number
+        && (weather.Phase != WeatherPhase.Calm || weather.TicksLeft <= TicksOf(Definitions.EarliestForecastSeconds) + LongestHeadStart() + 1);
 
     private void PlanAtTimes(ComingDepositsRecord rules)
     {
@@ -221,7 +248,7 @@ public sealed partial class Match
     private void Land(ComingDepositsRecord rules, ComingDeposit coming)
     {
         NavFootprint ring = RingOf(coming);
-        FillRecord fill = FillOf(coming.Kind);
+        FillRecord fill = FillOf(coming);
         if (_buildings.Exists(building => building.IsAlive && IsHq(building) && IsUnderRing(building, ring)))
         {
             _tickEvents.Add(new DepositCame(_tick, SideId.Neutral, coming.Place, EntityId.None, fill.Id));
@@ -230,7 +257,7 @@ public sealed partial class Match
 
         if (rules.Impact is ImpactRecord impact)
         {
-            Flatten(impact, ring);
+            Flatten(impact, ring, coming.Hits);
         }
 
         bool breaksUp = _buildings.Exists(building => building.IsAlive && IsUnderRing(building, ring)) || HasDepositIn(ring) || IsAnybodyOn(ring) || (!CanWalkRound(ring) && ShutsAnybodyIn(ring));
@@ -265,7 +292,7 @@ public sealed partial class Match
         return false;
     }
 
-    private void Flatten(ImpactRecord impact, NavFootprint ring)
+    private void Flatten(ImpactRecord impact, NavFootprint ring, EntityId meant)
     {
         SiteArea area = new(ring.Center, ring.Size.X * 0.5f, ring.Size.Y * 0.5f, 0f);
         foreach (UnitState unit in _units.FindAll(unit => unit.IsAlive && !unit.IsAloft && IsUnder(unit, area)))
@@ -273,7 +300,7 @@ public sealed partial class Match
             DealDamage(unit.Id, unit.MaxHp * impact.UnitHarm / 100, EntityId.None);
         }
 
-        foreach (BuildingState building in _buildings.FindAll(building => building.IsAlive && building.Side != SideId.Neutral && IsUnderRing(building, ring)))
+        foreach (BuildingState building in _buildings.FindAll(building => building.IsAlive && building.Side != SideId.Neutral && IsUnderRing(building, ring) && (building.Id == meant || !_spared.Contains(building.Id))))
         {
             if (impact.BuildingHarm == 0)
             {
@@ -368,15 +395,18 @@ public sealed partial class Match
 
     private void WalkComingDeposits(IStateWalker walker)
     {
-        if (ComingRules == null)
+        if (!HasRings)
         {
             return;
         }
 
         WalkList<ComingDeposit>(walker, _coming, coming => ComingDeposit.Walk(walker, coming));
         WalkList<CameDeposit>(walker, _came, came => CameDeposit.Walk(walker, came));
+        SideWeather.WalkIds(walker, _spared);
+        SideWeather.WalkIds(walker, _daring);
         walker.Walk(ref _comingStorm);
         walker.Walk(ref _comingTimes);
         walker.Walk(ref _comingCalls);
+        WalkMovingPieces(walker);
     }
 }

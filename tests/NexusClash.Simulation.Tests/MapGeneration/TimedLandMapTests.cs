@@ -22,16 +22,20 @@ public sealed class TimedLandMapTests
 
     /// <summary>A few Maps of the largest mode; <see cref="NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap"/> looks at many more.</summary>
     [Theory]
-    [InlineData("drowned_moor")]
-    [InlineData("broken_sky")]
-    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId) =>
-        Assert.Equal([], ProblemsOn(worldId, "long_combined", [TestMapSettings.BuiltIn.First()], [77]));
+    [InlineData("drowned_moor", "long_combined")]
+    [InlineData("broken_sky", "long_combined")]
+    [InlineData("cinder_reach", "long_combined")]
+    [InlineData("cinder_reach", "short_combat")]
+    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId, string modeId) =>
+        AssertNone(ProblemsOn(worldId, modeId, [TestMapSettings.BuiltIn.First()], [77]));
 
     [Theory]
     [Trait("Category", "Soak")]
     [MemberData(nameof(Played))]
     public void NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap(string worldId, string modeId) =>
-        Assert.Equal([], ProblemsOn(worldId, modeId, [.. TestMapSettings.BuiltIn], [77, 20_001]));
+        AssertNone(ProblemsOn(worldId, modeId, [.. TestMapSettings.BuiltIn], [77, 20_001]));
+
+    private static void AssertNone(string[] problems) => Assert.True(problems.Length == 0, string.Join(Environment.NewLine, problems));
 
     private static string[] ProblemsOn(string worldId, string modeId, (string Name, MapSettings Map)[] presets, int[] seeds)
     {
@@ -39,7 +43,8 @@ public sealed class TimedLandMapTests
         DefinitionId mode = new(modeId);
         EnvironmentRecord world = shipped.PlayedIn(mode);
         MapGenerationRules rules = _shipped.Modes.Single(each => each.Id == mode).ApplyTo(world.ApplyTo(TestMapRules.Shipped()));
-        int[] states = [.. world.TimedGround!.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
+        // Gates can send a Storm into any of the channels, and into all of them.
+        int[] states = world.TimedGround!.Burn?.Gates != null ? [.. Enumerable.Range(0, 1 << MatchFormats.SideCount(MatchFormat.FreeForAllFour)).Select(own => own * 2), 1, int.MaxValue] : [.. world.TimedGround.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
         if (world.TimedGround.Land!.Islands != null)
         {
             // While its bridges are closed every island is alone, and that is meant. What counts is that the islands of the HQs are joined once all the small ones are gone.

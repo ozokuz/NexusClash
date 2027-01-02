@@ -178,6 +178,7 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.Scheme => 0.5f,
             AudioCue.Outbid => 0.5f,
             AudioCue.Thunder => 0.8f,
+            AudioCue.WreckFalls or AudioCue.WreckLands => 0.3f,
             AudioCue.StormBell or AudioCue.AllClear or AudioCue.RivalTier or AudioCue.EventCall or AudioCue.EventOver or AudioCue.GroundStrike or AudioCue.TestBang
                 or AudioCue.Rumour or AudioCue.GladeOpens or AudioCue.GladeWakes or AudioCue.ForbiddenOpens or AudioCue.Neighbours or AudioCue.RelicRings => 1f,
             _ => 0f

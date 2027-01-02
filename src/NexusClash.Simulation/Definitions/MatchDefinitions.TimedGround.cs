@@ -15,13 +15,14 @@ public sealed partial class MatchDefinitions
         {
             if (timed.Turns.Count == 0 || timed.Turns.Any(turn => turn.Seconds <= 0 || turn.Closed is < 0 or >= MostMasks)
                 || timed is not { WarnSeconds: >= 0, HarmPercent: >= 0 and <= 100, SpareSeconds: >= 0 } || timed.Stilts is { Seconds: < 0 } or { Withstands: <= 0 or >= MostMasks } || timed.Land is { IsSound: false }
-                || timed.Keel is { LeansBelowPercent: < 0 or > 100 } || (timed.Keel != null && timed.Land?.Islands == null))
+                || timed.Keel is { LeansBelowPercent: < 0 or > 100 } || (timed.Keel != null && timed.Land?.Islands == null)
+                || timed.Burn is { RenewPercent: < 0 } or { HeatReach: < 0f } or { Gates: { Seconds: <= 0 } or { Reach: <= 0f } })
             {
                 throw new ArgumentException($"The clock of the ground in Environment \"{environment.Id}\" has no turn, or a number that makes no sense.");
             }
         }
 
-        if ((environment.Storm?.Hazards ?? []).Any(hazard => hazard.Flood is FloodRecord flood && (flood.Closed is <= 0 or >= MostMasks || flood.OmenClosed is < 0 or >= MostMasks))
+        if ((environment.Storm?.Hazards ?? []).Any(hazard => hazard.Flood is FloodRecord flood && (flood.Closed is <= 0 or >= MostMasks || flood.OmenClosed is < 0 or >= MostMasks || flood.LingerSeconds < 0))
             || ((environment.Storm?.Hazards ?? []).Any(hazard => hazard.Flood != null) && environment.TimedGround == null && environment.Modes.All(mode => mode.TimedGround == null)))
         {
             throw new ArgumentException($"A Flood of Environment \"{environment.Id}\" has no ground to close.");

@@ -356,7 +356,8 @@ public sealed partial class BuildingPlacementController : Node
         SiteRecipe = SiteRecipeOf(match);
         SupplyText = SupplyTextOf(match);
 
-        if (_previewState == PlacementPreviewState.Invalid)
+        // A valid place has a message too when its player takes a risk there.
+        if (_previewState == PlacementPreviewState.Invalid || (_lastValidation.IsValid && _lastValidation.Message.Length > 0))
         {
             CursorMessageShown?.Invoke(_lastValidation.Message, screenPos);
         }

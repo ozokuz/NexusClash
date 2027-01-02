@@ -113,20 +113,26 @@ public sealed record HazardRecord
     public FloodRecord? Flood { get; init; }
 
     /// <summary>True for a wind that hurts nobody and strikes nothing: a place in it is as safe for people as any.</summary>
-    public bool OnlyPushes => Gale != null && LivingWalkPercent == 100 && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && Surge == null && Strikes == null;
+    public bool OnlyPushes => Gale != null && LivingWalkPercent == 100 && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && Surge == null && Strikes == null && Edge == null;
 
     /// <summary>What it does to power networks; null for nothing.</summary>
     public SurgeRecord? Surge { get; init; }
 
     /// <summary>True when it only hides the land or slows the roads: nobody and nothing is better off inside.</summary>
-    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && LivingWalkPercent == 100 && Surge == null && Strikes == null && Flood == null;
+    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && LivingWalkPercent == 100 && Surge == null && Strikes == null && Flood == null && Edge == null;
 
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }
 
     /// <summary>What strikes out of the sky; null for nothing.</summary>
     public StrikesRecord? Strikes { get; init; }
+
+    /// <summary>What it does to buildings near the edge of the Map; null for nothing.</summary>
+    public EdgeHarmRecord? Edge { get; init; }
 }
+
+/// <summary>A minute of it takes <paramref name="HarmPerMinute"/> percent of its full HP off each building within <paramref name="Reach"/> metres of the edge of the Map, in a full Storm. The answer is to build further in.</summary>
+public sealed record EdgeHarmRecord(float Reach, int HarmPerMinute);
 
 /// <summary>
 /// What a wind does to whatever isn't in the cover from it: a Unit walks up to <paramref name="WalkPercent"/> percent slower against it and as much faster with it, ranged weapons reach only

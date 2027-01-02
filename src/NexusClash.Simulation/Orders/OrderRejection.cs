@@ -1068,6 +1068,12 @@ public enum OrderRejection : ushort
     /// <summary>The ground there is closed now, or nearly always.</summary>
     GroundClosed = 857,
 
+    /// <summary>From the Omen on nobody moves the gate of a channel.</summary>
+    TooLateForGate = 858,
+
+    /// <summary>It has all the patience there is.</summary>
+    PatienceFull = 859,
+
     /// <summary>The island has too little left that holds it up, so it takes no new buildings (<see cref="Definitions.KeelRecord"/>).</summary>
     IslandLeans = 880,
 

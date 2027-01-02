@@ -56,7 +56,7 @@ public sealed partial class Match
     {
         PowerState state = generator.Power;
         GoodsContext at = new(generator.Id, generator.Position) { Reach = GoodsReach.InTray };
-        bool hasFuel = cycle.IsProducing || Goods.CanAfford(generator.Side, at, recipe.Inputs);
+        bool hasFuel = cycle.IsProducing || Goods.CanAfford(generator.Side, at, InputsOf(generator, recipe));
         int workers = CountAtWheel(generator, withComing: false);
         state.WheelTicks = workers == 0 ? 0 : workers >= power.WheelWorkers && hasFuel ? state.WheelTicks + 1 : state.WheelTicks;
         if (state.WheelTicks >= power.WheelSeconds * TickRate.TicksPerSecond)

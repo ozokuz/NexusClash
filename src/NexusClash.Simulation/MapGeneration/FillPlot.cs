@@ -86,6 +86,12 @@ internal sealed partial class FillPlot
             _open[cell] = true;
         }
 
+        for (int cell = 0; cell < _open.Length; cell++)
+        {
+            // Nothing stands for long where ground burns, nor on the ways that are left then.
+            _open[cell] |= _terrain.MarkAt(cell) != 0 || _draft.DryWays?[cell] == true;
+        }
+
         foreach ((int from, int to) in _ground.Ring)
         {
             if (!TryLayWays(from, to, clearings))

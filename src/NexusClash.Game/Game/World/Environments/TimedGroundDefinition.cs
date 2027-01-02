@@ -44,6 +44,24 @@ public sealed partial class TimedGroundDefinition : Resource
     /// <summary>With less than how much of it left nobody builds on the island any more, in percent.</summary>
     [Export(PropertyHint.Range, "0,100,1")] public int LeansBelowPercent { get; set; }
 
+    [ExportGroup("Burning")]
+    /// <summary>True for ground that burns when it closes: what stands there is lost (<see cref="BurnRecord"/>).</summary>
+    [Export] public bool Burns { get; set; }
+
+    /// <summary>What its Deposits hold once it has cooled, in percent of their usual Yield; 0 for what was left in them.</summary>
+    [Export] public int RenewPercent { get; set; }
+
+    /// <summary>How far beside it nothing needs fuel, in metres.</summary>
+    [Export] public float HeatReach { get; set; }
+
+    /// <summary>What it costs to shut the gate of a channel, by Good id, how long somebody has to stand there, in seconds, and how near, in metres; no gates without a time.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> GateCost { get; set; } = [];
+    [Export] public int GateSeconds { get; set; }
+    [Export] public float GateReach { get; set; }
+
+    /// <summary>What stands at a gate; its child "Shut" only shows while the gate is shut.</summary>
+    [Export] public PackedScene? GateScene { get; set; }
+
     [ExportGroup("Words")]
     /// <summary>What the clock is called, such as "Tide".</summary>
     [Export] public string ClockName { get; set; } = string.Empty;
@@ -59,6 +77,9 @@ public sealed partial class TimedGroundDefinition : Resource
 
     /// <summary>What happened to those who were out there: "3 of your people were washed ashore".</summary>
     [Export] public string CaughtText { get; set; } = "washed ashore";
+
+    /// <summary>What the ground with each mark is called where several close at different times, such as "the middle channel"; empty where that needs no name. Those after the last are called like it.</summary>
+    [Export] public string[] MarkNames { get; set; } = [];
 
     /// <summary>What it does and how to live with it, in a few sentences.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
@@ -77,5 +98,6 @@ public sealed partial class TimedGroundDefinition : Resource
         Land = Land?.ToRecord(),
         Stilts = StiltsCost.Count > 0 ? new StiltsRecord(AuthoredGoods.ToAmounts(StiltsCost), StiltsSeconds, StiltsWithstand) : null,
         Keel = KeelGood.Length > 0 ? new KeelRecord(new DefinitionId(KeelGood), LeansBelowPercent) : null,
+        Burn = Burns ? new BurnRecord(RenewPercent, HeatReach, GateSeconds > 0 ? new GroundGatesRecord(AuthoredGoods.ToAmounts(GateCost), GateSeconds, GateReach) : null) : null,
     };
 }

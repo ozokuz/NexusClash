@@ -45,6 +45,12 @@ public sealed partial class MatchConfig
     /// <summary>The clock by which ground of this match opens and closes, with its words and its look; null where all of it stays as it is.</summary>
     public TimedGroundDefinition? PlayedGround => PlayedEnvironment.TimedGroundIn(PlayedMode);
 
+    /// <summary>The patience all Sides of this match share, with its words; null where nobody minds them.</summary>
+    public PatienceDefinition? PlayedPatience => Array.Find(PlayedEnvironment.Modes, own => own.Mode == PlayedMode.Value)?.Patience;
+
+    /// <summary>The fill of this match whose pieces every Storm moves; null where all stay.</summary>
+    public FillDefinition? PlayedMovingFill => Array.Find(PlayedEnvironment.Modes, own => own.Mode == PlayedMode.Value)?.MovingFill?.Fill;
+
     /// <summary>The scene of this match's Deposits of <paramref name="good"/> when its Environment gives them one; null leaves them the Good's own.</summary>
     public PackedScene? EnvironmentDepositScene(DefinitionId good) => Array.Find([.. PlayedRawResources], raw => raw.Good == good.Value)?.DepositScene;
 

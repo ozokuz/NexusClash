@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
 [ext_resource type="Resource" path="res://Game/World/Environments/breaker_fields_look.tres" id="world_look"]
-[ext_resource type="Resource" path="res://Game/Cards/Shocks/dust.tres" id="dust_shock"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/shifting_sand.tres" id="sand_shock"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="dust_wind"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_storm.tscn" id="dust_storm"]
 [ext_resource type="Material" path="res://Game/World/Roads/dusty_road.tres" id="dusty_road"]
@@ -104,7 +104,7 @@ RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"),
 Fills = Array[Resource]([ExtResource("sand")])
 MaxElevationLevels = 3
 Modes = Array[Resource]([ExtResource("short_combat"), ExtResource("short_economy"), ExtResource("long_combined")])
-Shocks = [ExtResource("dust_shock")]
+Shocks = [ExtResource("sand_shock")]
 Storm = SubResource("storm")
 StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("world_look")

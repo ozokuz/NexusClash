@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="TimedGroundDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/TimedGroundDefinition.cs" id="timed"]
+[ext_resource type="Script" path="res://Game/World/Environments/TimedLandDefinition.cs" id="land_script"]
+[ext_resource type="Material" path="res://Game/World/Environments/CinderReach/cold_channel.tres" id="cold"]
+[ext_resource type="Material" path="res://Game/World/Environments/CinderReach/lava.tres" id="lava"]
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("land_script")
+HqHillRadius = 13.0
+MiddleHillRadius = 7.0
+WayWidth = 6.0
+StarterClusterMaxDistance = 30.0
+ChannelWidth = 8.0
+ChannelFromHq = 22.0
+OnlyMiddleChannel = true
+
+[resource]
+script = ExtResource("timed")
+TurnSeconds = PackedInt32Array(60)
+TurnClosed = PackedInt32Array(0)
+WarnSeconds = 60
+HarmPercent = 100
+SpareSeconds = 6
+Land = SubResource("land")
+Burns = true
+RenewPercent = 150
+HeatReach = 8.0
+ClockName = "Lava"
+OpenText = "The channels are cold"
+ClosedText = "Lava"
+ClosesText = "Lava fills"
+OpensText = "Lava cools"
+StormText = "Lava flows"
+MarkNames = PackedStringArray("the middle channel", "the channels beside the HQs")
+Description = "At five minutes lava fills the channel in the middle for a minute. Whatever stands there is lost. Two ways stay open, and the Ore that is left behind is richer."
+OpenLook = ExtResource("cold")
+ClosedLook = ExtResource("lava")

@@ -214,6 +214,9 @@ public sealed class MatchBot : IOrderSource
         _jams.Tick(w);
         _economy.TickClosedWays(w, _cutter);
         _economy.TickWrecks(w);
+        _economy.TickBuried(w);
+        BotEconomyDirector.TickDoomed(w);
+        BotEconomyDirector.TickPatience(w);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
         BotEconomyDirector.TickMood(w);
