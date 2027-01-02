@@ -20,9 +20,18 @@ public sealed class TimedLandMapTests
     public static TheoryData<string, string> Played =>
         [.. _shipped.Environments.SelectMany(world => world.Modes.Where(own => own.TimedGround != null).Select(own => (world.Id.Value, own.Mode.Value)))];
 
+    /// <summary>A few Maps of the largest mode; <see cref="NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap"/> looks at many more.</summary>
+    [Fact]
+    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed() =>
+        Assert.Equal([], ProblemsOn("drowned_moor", "long_combined", [TestMapSettings.BuiltIn.First()], [77]));
+
     [Theory]
+    [Trait("Category", "Soak")]
     [MemberData(nameof(Played))]
-    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId, string modeId)
+    public void NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap(string worldId, string modeId) =>
+        Assert.Equal([], ProblemsOn(worldId, modeId, [.. TestMapSettings.BuiltIn], [77, 20_001]));
+
+    private static string[] ProblemsOn(string worldId, string modeId, (string Name, MapSettings Map)[] presets, int[] seeds)
     {
         EnvironmentRecord shipped = _shipped.Environments.Single(each => each.Id == new DefinitionId(worldId));
         DefinitionId mode = new(modeId);
@@ -31,9 +40,9 @@ public sealed class TimedLandMapTests
         int[] states = [.. world.TimedGround!.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
         (string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
         [
-            .. from preset in TestMapSettings.BuiltIn
+            .. from preset in presets
                from format in Enum.GetValues<MatchFormat>()
-               from seed in new[] { 77, 20_001 }
+               from seed in seeds
                select (preset.Name, shipped.Fit(preset.Map, mode), format, seed),
         ];
 
@@ -44,7 +53,7 @@ public sealed class TimedLandMapTests
             return problem.Length == 0 ? "" : $"{c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
         });
 
-        Assert.Equal([], problems.Where(problem => problem.Length > 0));
+        return [.. problems.Where(problem => problem.Length > 0)];
     }
 
     private static IEnumerable<string> ProblemsWhile(GeneratedMap map, MapGenerationRules rules, MatchFormat format, int closed)

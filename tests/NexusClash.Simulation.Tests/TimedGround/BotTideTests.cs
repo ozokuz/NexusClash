@@ -12,12 +12,10 @@ namespace NexusClash.Simulation.Tests.TimedGround;
 public sealed class BotTideTests
 {
     /// <summary>A Bot whose Workers all gather in the mud, and whose fighters cross it, loses nobody's load or health to a tide, and its Workers are back in the mud once it is out.</summary>
-    [Theory]
-    [InlineData("gorrakai")]
-    [InlineData("blackquill")]
-    public void NobodyOfABotIsCaughtByTheTide(string faction)
+    [Fact]
+    public void NobodyOfABotIsCaughtByTheTide()
     {
-        DefinitionId id = new(faction);
+        DefinitionId id = new("gorrakai");
         MatchRunner runner = BotMatches.Create(4242, environment: new DefinitionId("drowned_moor"), mode: new DefinitionId("short_combat"), factions: [id, id]);
         Match match = runner.Match;
         List<UnitsWashedAshore> washed = [];

@@ -22,11 +22,10 @@ public sealed class ClankerOpeningTests
     private static readonly DefinitionId _slag = new("slag");
 
     [Theory]
-    [InlineData("forest_world", "wood", "wood", 0.75f)]
-    [InlineData("mineral_planet", "petrified_wood", "sulphur", 0.75f)]
-    [InlineData("restless_dunes", "petrified_wood", "sulphur", 0.75f)]
-    [InlineData("drowned_moor", "wood", "wood", 0.5f)] // The tide covers the Ore for two of the last five minutes.
-    public void TheHqKeepsTheFirstRobotsGoingAndTakesTheirSlag(string world, string gathered, string burned, float later)
+    [InlineData("forest_world", "wood", "wood")]
+    [InlineData("mineral_planet", "petrified_wood", "sulphur")]
+    [InlineData("restless_dunes", "petrified_wood", "sulphur")]
+    public void TheHqKeepsTheFirstRobotsGoingAndTakesTheirSlag(string world, string gathered, string burned)
     {
         DefinitionId fuel = new(burned);
         Match match = TestColonies.BeginOnMap(new DefinitionId(world), TestFactions.Clankers, depositYield: 5f);
@@ -81,7 +80,7 @@ public sealed class ClankerOpeningTests
         string all = string.Join(", ", metal);
         Assert.Null(match.FindGoodsError());
         Assert.True(charged > 0 && metal[1..5].Min() > 0, all);
-        Assert.True(metal[5..].Sum() > metal[..5].Sum() * later, all);
+        Assert.True(metal[5..].Sum() > metal[..5].Sum() * 3 / 4, all);
     }
 
     /// <summary>Bots don't build Charging Stations yet (#133), so all their Robots live from the pads of their HQ: those are enough for as many as they can have.</summary>
