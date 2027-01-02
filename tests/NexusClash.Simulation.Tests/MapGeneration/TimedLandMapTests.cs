@@ -7,6 +7,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Definitions;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Wildlife;
 
 namespace NexusClash.Simulation.Tests.MapGeneration;
 
@@ -25,53 +26,36 @@ public sealed class TimedLandMapTests
     public static TheoryData<string, string> Played =>
         [.. _shipped.Environments.SelectMany(world => world.Modes.Where(own => own.TimedGround != null).Select(own => (world.Id.Value, own.Mode.Value)))];
 
-    /// <summary>A few Maps of the largest mode; <see cref="NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap"/> looks at many more.</summary>
+    /// <summary>In every mode with such ground, on a few Maps of every Format and preset in turn. <c>LAND_SEEDS</c> sets more.</summary>
     [Theory]
-    [InlineData("drowned_moor", "long_combined")]
-    [InlineData("broken_sky", "long_combined")]
-    [InlineData("cinder_reach", "long_combined")]
-    [InlineData("cinder_reach", "short_combat")]
-    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId, string modeId) =>
-        AssertNone(ProblemsOn(worldId, modeId, [TestMapSettings.BuiltIn.First()], [77]));
-
-    [Theory]
-    [Trait("Category", "Soak")]
     [MemberData(nameof(Played))]
-    public void NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap(string worldId, string modeId) =>
-        AssertNone(ProblemsOn(worldId, modeId, [.. TestMapSettings.BuiltIn], [77, 20_001]));
-
-    private static void AssertNone(string[] problems) => Assert.True(problems.Length == 0, string.Join(Environment.NewLine, problems));
-
-    private static string[] ProblemsOn(string worldId, string modeId, (string Name, MapSettings Map)[] presets, int[] seeds)
+    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId, string modeId)
     {
-        EnvironmentRecord shipped = _shipped.Environments.Single(each => each.Id == new DefinitionId(worldId));
-        DefinitionId mode = new(modeId);
-        EnvironmentRecord world = shipped.PlayedIn(mode);
-        MapGenerationRules rules = _shipped.Modes.Single(each => each.Id == mode).ApplyTo(world.ApplyTo(TestMapRules.Shipped()));
-        // Gates can send a Storm into any of the channels, and into all of them.
-        int[] states = world.TimedGround!.Burn?.Gates != null ? [.. Enumerable.Range(0, 1 << MatchFormats.SideCount(MatchFormat.FreeForAllFour)).Select(own => own * 2), 1, int.MaxValue] : [.. world.TimedGround.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
-        if (world.TimedGround.Land!.Islands != null)
+        string[] problems = ParallelWork.Run(FilledMaps.InTurn(modeId, worldId, 77, WildlifeMapTests.Seeds), c =>
         {
-            // While its bridges are closed every island is alone, and that is meant. What counts is that the islands of the HQs are joined once all the small ones are gone.
-            states = [0, world.TimedGround.CanFall];
-        }
-
-        (string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
-        [
-            .. from preset in presets
-               from format in Enum.GetValues<MatchFormat>()
-               from seed in seeds
-               select (preset.Name, shipped.Fit(preset.Map, mode), format, seed),
-        ];
-
-        string[] problems = ParallelWork.Run(cases, c =>
-        {
-            MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, rules with { Format = c.Format });
-            string problem = made.Map is not GeneratedMap map ? made.FailureReason : string.Join(" ", states.Distinct().SelectMany(closed => ProblemsWhile(map, rules, c.Format, closed)));
-            return problem.Length == 0 ? "" : $"{c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
+            int[] states = StatesOf(c.Played);
+            MapGenerationResult made = c.Generate();
+            string problem = made.Map is not GeneratedMap map ? made.FailureReason : string.Join(" ", states.Distinct().SelectMany(closed => ProblemsWhile(map, c.Rules, c.Format, closed)));
+            return problem.Length == 0 ? "" : $"{c}: {problem}";
         });
 
-        return [.. problems.Where(problem => problem.Length > 0)];
+        Assert.Equal([], problems.Where(problem => problem.Length > 0));
+    }
+
+    /// <summary>What can be closed at once in <paramref name="world"/>.</summary>
+    private static int[] StatesOf(EnvironmentRecord world)
+    {
+        TimedGroundRecord ground = world.TimedGround!;
+        if (ground.Land!.Islands != null)
+        {
+            // While its bridges are closed every island is alone, and that is meant. What counts is that the islands of the HQs are joined once all the small ones are gone.
+            return [0, ground.CanFall];
+        }
+
+        // Gates can send a Storm into any of the channels, and into all of them.
+        return ground.Burn?.Gates != null
+            ? [.. Enumerable.Range(0, 1 << MatchFormats.SideCount(MatchFormat.FreeForAllFour)).Select(own => own * 2), 1, int.MaxValue]
+            : [.. ground.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
     }
 
     private static IEnumerable<string> ProblemsWhile(GeneratedMap map, MapGenerationRules rules, MatchFormat format, int closed)

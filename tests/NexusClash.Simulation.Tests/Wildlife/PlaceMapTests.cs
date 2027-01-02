@@ -17,13 +17,7 @@ public sealed class PlaceMapTests(ITestOutputHelper output)
 
     [Theory]
     [MemberData(nameof(WildlifeMapTests.Worlds), MemberType = typeof(WildlifeMapTests))]
-    public void EverySideIsAboutAsFarFromOne(string world, MatchFormat format) => Check(world, format, seeds: 2);
-
-    /// <summary>The same over many seeds, for a change to how Maps or places are laid.</summary>
-    [Theory]
-    [Trait("Category", "Soak")]
-    [MemberData(nameof(WildlifeMapTests.Worlds), MemberType = typeof(WildlifeMapTests))]
-    public void OverManySeeds(string world, MatchFormat format) => Check(world, format, seeds: 30);
+    public void EverySideIsAboutAsFarFromOne(string world, MatchFormat format) => Check(world, format, WildlifeMapTests.Seeds);
 
     /// <summary>One that clears the ground round it, such as a hot spring, leaves the Covers of Glades and the grounds of Map events alone. On Maps as a match has them: those of the other tests keep no such ground.</summary>
     [Fact]

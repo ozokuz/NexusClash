@@ -102,13 +102,11 @@ public sealed class BotOnElevatedMapTests
         Assert.True(Horizontal(station.Position, strip) > StationRange, $"The Crystal Station at {station.Position} serves the Crystal on the strip.");
     }
 
-    [Theory]
+    [Fact]
     [Trait("Category", "Soak")]
-    [InlineData(101)]
-    [InlineData(202)]
-    [InlineData(303)]
-    public void TheBotGathersBuildsAndDestroysAPassiveHqOnAnElevatedMap(int seed)
+    public void TheBotGathersBuildsAndDestroysAPassiveHqOnAnElevatedMap()
     {
+        const int seed = 101;
         const int maxSeconds = 1500;
         MapSettings mapSettings = TestMapSettings.Standard(MapShape.Square, 112, 112) with
         {

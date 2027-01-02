@@ -23,13 +23,7 @@ public sealed class BreakerFieldsTests(ITestOutputHelper output)
 
     [Theory]
     [MemberData(nameof(Formats))]
-    public void EveryStormBringsEachSideTheSameAsFarFromItsHq(MatchFormat format) => Check(format, seeds: 2);
-
-    /// <summary>The same over many seeds, for a change to how Maps or the places of wrecks are laid.</summary>
-    [Theory]
-    [Trait("Category", "Soak")]
-    [MemberData(nameof(Formats))]
-    public void OverManySeeds(MatchFormat format) => Check(format, seeds: 20);
+    public void EveryStormBringsEachSideTheSameAsFarFromItsHq(MatchFormat format) => Check(format, WildlifeMapTests.Seeds);
 
     private void Check(MatchFormat format, int seeds)
     {

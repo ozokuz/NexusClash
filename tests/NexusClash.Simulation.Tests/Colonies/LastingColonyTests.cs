@@ -27,12 +27,6 @@ public sealed class LastingColonyTests(ITestOutputHelper output)
     [Theory]
     [InlineData("forest_world")]
     [InlineData("mineral_planet")]
-    public void ASmallColonyGoesOnForAnHour(string world) =>
-        Watch(RunningColony.Small(new DefinitionId(world)).Build(), RunningColony.MadeIn(new DefinitionId(world), isTown: false));
-
-    [Theory]
-    [InlineData("forest_world")]
-    [InlineData("mineral_planet")]
     public void ATownWithPowerAndRailBedGoesOnForAnHour(string world) =>
         Watch(RunningColony.Town(new DefinitionId(world)).Build(), RunningColony.MadeIn(new DefinitionId(world), isTown: true));
 

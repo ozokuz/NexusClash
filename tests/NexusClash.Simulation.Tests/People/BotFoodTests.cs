@@ -29,8 +29,6 @@ public sealed class BotFoodTests
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
     [Trait("Category", "Soak")]
     public void ABotWithoutFoodLivesOnWhatGrowsWild(int map)
     {

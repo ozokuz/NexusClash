@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -12,8 +13,8 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Wrecks;
 
 /// <summary>
-/// How often a player loses a building to a wreck, in matches between Bots. In the Soak category. Two counts: what really fell in the match, and, for many more Storms, what the rings of
-/// Storms would lie on that came to a copy of the same colonies. <c>WRECK_SEEDS</c> sets how many matches of each Format are played.
+/// How often a player loses a building to a wreck, in matches between Bots: a measurement for tuning, as <see cref="EvenLossTests"/> checks the rule. Two counts: what really fell in the match, and, for many more Storms, what the rings of
+/// Storms would lie on that came to a copy of the same colonies. It runs only where <c>WRECK_SEEDS</c> says how many matches of each Format to play.
 /// </summary>
 [Trait("Category", "Soak")]
 public sealed class WreckLossTests(ITestOutputHelper output)
@@ -26,10 +27,12 @@ public sealed class WreckLossTests(ITestOutputHelper output)
     /// <param name="Hit">How many buildings of each Side lay under rings of one Storm.</param>
     private sealed record Storm(MatchFormat Format, int Seed, int Second, int Number, bool IsReal, int[] Hit);
 
-    [Fact]
+    public static bool IsAskedFor => Environment.GetEnvironmentVariable("WRECK_SEEDS") != null;
+
+    [Fact(Skip = "A measurement. Set WRECK_SEEDS, such as to 8, to take it.", SkipUnless = nameof(IsAskedFor))]
     public void HowOftenAPlayerLosesABuilding()
     {
-        int seeds = int.TryParse(Environment.GetEnvironmentVariable("WRECK_SEEDS"), out int asked) ? asked : 8;
+        int seeds = int.Parse(Environment.GetEnvironmentVariable("WRECK_SEEDS")!, CultureInfo.InvariantCulture);
         (MatchFormat Format, int Seed)[] runs = [.. from format in _formats from seed in Enumerable.Range(1, seeds) select (format, seed)];
         Storm[] storms = [.. ParallelWork.Run(runs, run => Play(run.Format, run.Seed)).SelectMany(each => each)];
         foreach (bool isReal in new[] { false, true })

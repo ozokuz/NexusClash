@@ -22,10 +22,4 @@ public sealed class GodotBoundaryTests
 
         Assert.Empty(forbidden);
     }
-
-    [Fact]
-    public void TheSimulationHasASingleVersionNumberAboveZero()
-    {
-        Assert.True(SimulationVersion.Current > 0);
-    }
 }

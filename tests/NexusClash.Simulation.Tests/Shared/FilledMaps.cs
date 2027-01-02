@@ -33,6 +33,32 @@ internal static class FilledMaps
         public override string ToString() => $"{World.Id}, {Mode}, {Preset} {Map.Width}x{Map.Depth} {Map.FillDensity}, {Format}, seed {Seed}{(IsUneven ? ", uneven" : "")}";
     }
 
+    /// <summary>
+    /// A world in a mode, in every Format, each with one Map preset per seed and another one with the next seed: four seeds bring every pair of Format and preset.
+    /// What is laid on a Map depends on each of them, but a fault of one preset doesn't wait for one Format.
+    /// </summary>
+    public static Case[] InTurn(string mode, string world, int firstSeed, int seeds)
+    {
+        EnvironmentRecord environment = Definitions.EnvironmentOrDefault(new DefinitionId(world));
+        DefinitionId played = new(mode);
+        int turn = Definitions.Environments.ToList().IndexOf(environment);
+        return
+        [
+            .. from i in Enumerable.Range(0, seeds)
+               from format in Enum.GetValues<MatchFormat>()
+               let preset = TestMapSettings.BuiltIn[(turn + (int)format + i) % TestMapSettings.BuiltIn.Length]
+               select new Case(environment, played, preset.Name, environment.Fit(preset.Map, played), format, firstSeed + i),
+        ];
+    }
+
+    /// <summary>One Map of a preset, such as one that a test once found at fault.</summary>
+    public static Case On(string mode, string world, string preset, MatchFormat format, int seed)
+    {
+        EnvironmentRecord environment = Definitions.EnvironmentOrDefault(new DefinitionId(world));
+        DefinitionId played = new(mode);
+        return new Case(environment, played, preset, environment.Fit(TestMapSettings.BuiltIn.Single(each => each.Name == preset).Map, played), format, seed);
+    }
+
     /// <summary>Two Maps of the Long Frost with few pines for their drifts: ponds took many of the drifts that the first one's share of pines is counted from, and the share of the second is smaller than the groups near its HQs.</summary>
     public static Case[] WithFewPines =>
     [

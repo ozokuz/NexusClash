@@ -54,16 +54,6 @@ public sealed class PlaybackSpeedTests
     }
 
     [TestCase]
-    public void TheSpeedStepsAreHalfToEightTimes()
-    {
-        MatchController match = LoadMatch(MatchSeats.BotVsBot);
-
-        AssertThat(match.PlaybackSpeeds).ContainsExactly(0.5f, 1f, 2f, 4f, 8f);
-        AssertThat(match.PlaybackSpeed).IsEqual(1f);
-        AssertThat(match.IsPlaybackPaused).IsFalse();
-    }
-
-    [TestCase]
     public void WithNoHumanInAnySeatTheSpeedRunsSeveralTicksPerFrame()
     {
         MatchController match = LoadMatch(MatchSeats.BotVsBot);

@@ -17,8 +17,10 @@ only them.
 
 Without --filter the gdUnit4 suite runs as parallel shards: one build, then one `dotnet test
 --no-build` (and so one Godot process) per shard, each with its own Godot user-data folder under
-TestResults/gdunit-shards/. Four run at once; NEXUSCLASH_GODOT_SHARDS sets another number, as each
-takes about 1.1 GB of memory. With --filter, or on macOS, it runs as a single process.
+TestResults/gdunit-shards/. Four run at once, or one for every two CPUs if that is fewer, and
+those with LAN tests after all others, as they wait for real seconds.
+NEXUSCLASH_GODOT_SHARDS sets another number, as each takes about 1.1 GB of memory. With --filter, or
+on macOS, it runs as a single process.
 """
 
 from __future__ import annotations
@@ -68,55 +70,64 @@ class Shard:
     name: str
     namespaces: tuple[str, ...]
     """Namespaces under NexusClash.Tests; an empty tuple takes every test no other shard takes."""
+    needs_quiet: bool = False
+    """Runs after the others, and only beside shards like it: LAN tests wait for real seconds."""
 
 
-# Balanced by time, up to three minutes each on ten cores, and started in this order: keep the
-# slowest first, so none is left to run alone at the end. Split one that grows well past the others.
+# Balanced by time, about two minutes of tests each, and started in this order: keep the slowest
+# first, so none is left to run alone at the end. A busy server takes twice as long: split one that
+# grows well past the others.
 SHARDS = (
+    Shard("rest", ()),
+    # A new namespace of the HUD falls into ui-other until it is named here.
+    Shard("ui-other", ("Ui.",)),
+    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
+    Shard(
+        "hud-events",
+        tuple(
+            f"Ui.Hud.{part}."
+            for part in ("Auctions", "Deals", "MapEvents", "Market", "Schemes", "Shocks")
+        ),
+    ),
+    Shard("player", ("Player.",)),
     Shard(
         "hud-parts",
         tuple(
             f"Ui.Hud.{part}."
             for part in (
-                "Auctions",
                 "BuildBar",
-                "Deals",
                 "Glades",
                 "IdleFinder",
-                "MapEvents",
-                "Market",
                 "Minimap",
                 "Peoples",
                 "Playback",
                 "Reasons",
                 "Rivals",
                 "RuleStates",
-                "Schemes",
-                "Shocks",
                 "Spectator",
                 "TopStrip",
                 "Weather",
             )
         ),
     ),
-    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
-    Shard("player", ("Player.",)),
-    Shard("rest", ()),
-    Shard("lan", ("Systems.Lan.",)),
-    # A new namespace of the HUD falls into ui-other until it is named here.
-    Shard("ui-other", ("Ui.",)),
     Shard("replays", ("Systems.Replays.",)),
     # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
     Shard("ui-screens", ("Ui.Screens.",)),
-    Shard("lan-a-to-g", tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFG")),
+    Shard(
+        "lan-a-to-h",
+        tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFGH"),
+        needs_quiet=True,
+    ),
+    Shard("lan", ("Systems.Lan.",), needs_quiet=True),
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
-# Shards running at once. Each takes about 1.1 GB: all nine together ran a machine out of memory.
+# Shards running at once. Each takes about 1.1 GB: nine together ran a machine out of memory.
 # NEXUSCLASH_GODOT_SHARDS sets another number.
 SHARDS_AT_ONCE = 4
+CPUS_PER_SHARD = 2
 SHARDS_AT_ONCE_VARIABLE = "NEXUSCLASH_GODOT_SHARDS"
-# A shard takes two to three minutes.
+# A shard takes two to three minutes, and twice that on a busy server.
 SHARD_LIMIT_SECONDS = 600
 # When its Godot crashes, gdUnit4's test host reads the closed pipe in a loop forever. After a
 # normal exit of Godot the test host needs a few seconds to write its results.
@@ -299,7 +310,8 @@ def wait_for_shard(
 
 
 def shards_at_once(environ: Mapping[str, str]) -> int:
-    return max(1, int(environ.get(SHARDS_AT_ONCE_VARIABLE) or SHARDS_AT_ONCE))
+    for_cpus = max(1, (os.cpu_count() or 1) // CPUS_PER_SHARD)
+    return max(1, int(environ.get(SHARDS_AT_ONCE_VARIABLE) or min(SHARDS_AT_ONCE, for_cpus)))
 
 
 @dataclass(frozen=True)
@@ -335,18 +347,14 @@ def run_shard(index: int, shard: Shard, extra: list[str]) -> ShardRun:
     return ShardRun(code, time.monotonic() - started, data_home, output_path)
 
 
-def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -> int:
-    for build in [] if no_build else build_commands("godot"):
-        returncode = run(build)
-        if returncode != 0:
-            return returncode
-
-    shutil.rmtree(SHARDS_DIR, ignore_errors=True)
-    started = time.monotonic()
+def run_wave(needs_quiet: bool, extra: list[str], log_lines: int) -> list[str]:
+    """Runs the shards that do or don't need quiet side by side, and names those that failed."""
     failed: list[str] = []
     with ThreadPoolExecutor(max_workers=shards_at_once(os.environ)) as pool:
         futures = {
-            pool.submit(run_shard, index, shard, extra): shard for index, shard in enumerate(SHARDS)
+            pool.submit(run_shard, index, shard, extra): shard
+            for index, shard in enumerate(SHARDS)
+            if shard.needs_quiet == needs_quiet
         }
         try:
             for future in as_completed(futures):
@@ -364,6 +372,20 @@ def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -
             # Ctrl+C must not start the shards still waiting for their turn.
             pool.shutdown(wait=False, cancel_futures=True)
             raise
+    return failed
+
+
+def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -> int:
+    for build in [] if no_build else build_commands("godot"):
+        returncode = run(build)
+        if returncode != 0:
+            return returncode
+
+    shutil.rmtree(SHARDS_DIR, ignore_errors=True)
+    started = time.monotonic()
+    failed: list[str] = []
+    for needs_quiet in (False, True):
+        failed += run_wave(needs_quiet, extra, log_lines)
 
     total = time.monotonic() - started
     if failed:

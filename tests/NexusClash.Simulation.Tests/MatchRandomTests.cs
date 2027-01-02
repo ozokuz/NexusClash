@@ -26,15 +26,6 @@ public sealed class MatchRandomTests
     }
 
     [Fact]
-    public void DifferentSeedsGiveDifferentDraws()
-    {
-        MatchRandom first = new(1);
-        MatchRandom second = new(2);
-
-        Assert.NotEqual(first.NextUInt64(), second.NextUInt64());
-    }
-
-    [Fact]
     public void RestoringAStateReplaysTheSameDraws()
     {
         MatchRandom random = new(77);

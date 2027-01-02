@@ -20,36 +20,18 @@ public sealed class ShippedEconomyMapTests
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
     private static readonly MatchModeRecord _mode = _shipped.Modes.Single(mode => mode.Economy != null);
 
-    public static TheoryData<string, MatchFormat> WorldsAndFormats()
-    {
-        TheoryData<string, MatchFormat> all = [];
-        foreach (EnvironmentRecord world in _shipped.Environments)
-        {
-            foreach (MatchFormat format in Enum.GetValues<MatchFormat>())
-            {
-                all.Add(world.Id.Value, format);
-            }
-        }
-
-        return all;
-    }
+    public static TheoryData<string> Worlds => [.. _shipped.Environments.Select(world => world.Id.Value)];
 
     [Theory]
-    [MemberData(nameof(WorldsAndFormats))]
-    public void TheExchangeTheLandingsAndAStakeForEachStationFitOnEveryMap(string worldId, MatchFormat format)
+    [MemberData(nameof(Worlds))]
+    public void TheExchangeTheLandingsAndAStakeForEachStationFitOnEveryMap(string worldId)
     {
-        EnvironmentRecord world = _shipped.EnvironmentOrDefault(new DefinitionId(worldId));
-        (string Preset, MapSettings Map, int Seed)[] cases =
-        [
-            .. from preset in TestMapSettings.BuiltIn
-               from seed in Enumerable.Range(1, Seeds)
-               select (preset.Name, world.Fit(preset.Map, _mode.Id), seed),
-        ];
+        FilledMaps.Case[] cases = FilledMaps.InTurn(_mode.Id.Value, worldId, firstSeed: 1, Seeds);
 
         ParallelWork.Run(cases, c =>
         {
-            string name = $"{worldId}, {c.Preset}, {format}, seed {c.Seed}";
-            Match match = Create(world.PlayedIn(_mode.Id), c.Map, format, c.Seed);
+            string name = c.ToString();
+            Match match = Create(c);
 
             Assert.NotNull(match.Exchange);
             Vector2 middle = new(match.Exchange.Position.X, match.Exchange.Position.Z);
@@ -58,7 +40,7 @@ public sealed class ShippedEconomyMapTests
             BuildingState[] hqs = [.. match.Buildings.Where(building => match.Definitions.GetBuilding(building.Definition).IsHq)];
             Assert.All(hqs.Skip(1), hq => Assert.True(match.Pathfinder.FindPath(hqs[0].Position, hq.Position).IsComplete, $"{name}: {hq.Side} can't be reached."));
 
-            foreach (DefinitionId good in world.PlayedIn(_mode.Id).RawResources.Select(raw => raw.Good))
+            foreach (DefinitionId good in c.Played.RawResources.Select(raw => raw.Good))
             {
                 // A Station beside the Deposit, or what works right on top of it where nobody gathers it.
                 BuildingRecord? station = match.Definitions.Buildings.FirstOrDefault(building => building.StationGood == good && CanPlace(building));
@@ -80,12 +62,12 @@ public sealed class ShippedEconomyMapTests
         let angle = step * MathF.Tau / 16f
         select deposit + (4f * new Vector3(MathF.Cos(angle), 0f, MathF.Sin(angle)));
 
-    private static Match Create(EnvironmentRecord world, MapSettings settings, MatchFormat format, int seed)
+    private static Match Create(FilledMaps.Case c)
     {
-        GeneratedMap map = MapGenerator.Generate(settings, seed, _mode.ApplyTo(world.ApplyTo(TestMapRules.Shipped())) with { Format = format }).Map!;
+        GeneratedMap map = TestMaps.Generate(c.Map, c.Seed, c.Rules).Map!;
         return new Match(
-            new MatchStartSettings(format, map.Seed) { Mode = _mode.Id, Environment = world.Id, Map = map, FogOfWar = false },
-            _shipped.ReachableBy([], world.RawResources.Select(raw => raw.Good), _mode.Id, world),
-            new DotRecastPathfinder(map.Terrain));
+            new MatchStartSettings(c.Format, map.Seed) { Mode = _mode.Id, Environment = c.World.Id, Map = map, FogOfWar = false },
+            _shipped.ReachableBy([], c.Played.RawResources.Select(raw => raw.Good), _mode.Id, c.Played),
+            TestMaps.Pathfinder(map.Terrain));
     }
 }
