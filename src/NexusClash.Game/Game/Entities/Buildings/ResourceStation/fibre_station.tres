@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
-[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/herbs_station.png" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/fibre_station.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ResourceStation/any_good_station.tscn" id="3"]
 
 [resource]
