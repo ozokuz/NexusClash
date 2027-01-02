@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -18,9 +19,8 @@ internal sealed partial class BotCombatDirector
     private int _lastFighters;
     private long _noFighterSince;
 
-    /// <summary>The strongest force that made a wave turn back, in half places, and how long the Side reckons with it.</summary>
-    private int _metStrength;
-    private long _reckonsUntil;
+    /// <summary>For each enemy the force that made the last wave against it turn back, in half places, and how long the Side reckons with it.</summary>
+    private readonly SortedDictionary<SideId, (int Strength, long Until)> _met = [];
 
     /// <summary>True when no fighter came for as long as a small wave waits for more, and those there are beat what made the last wave turn back.</summary>
     public bool SendsEverybody { get; private set; }
@@ -44,8 +44,9 @@ internal sealed partial class BotCombatDirector
 
         _noFighterSince = fighters.Count > _lastFighters ? w.Match.Tick : _noFighterSince;
         _lastFighters = fighters.Count;
-        _metStrength = w.Match.Tick < _reckonsUntil ? _metStrength : 0;
-        SendsEverybody = fighters.Count >= w.Tuning.FallbackLaunchCount && SecondsSince(w, _noFighterSince) >= w.Tuning.FallbackWaitSeconds && StrengthOf(w, fighters) > _metStrength;
+        int strength = StrengthOf(w, fighters);
+        w.Shunned = [.. _met.Where(met => w.Match.Tick < met.Value.Until && met.Value.Strength >= strength).Select(met => met.Key)];
+        SendsEverybody = fighters.Count >= w.Tuning.FallbackLaunchCount && SecondsSince(w, _noFighterSince) >= w.Tuning.FallbackWaitSeconds && strength > MetStrength(w);
     }
 
     /// <summary>Calls a wave home when the enemies in sight of it are no weaker; true when it did.</summary>
@@ -74,14 +75,21 @@ internal sealed partial class BotCombatDirector
             return false;
         }
 
-        _metStrength = met;
-        _reckonsUntil = w.Match.Tick + (long)(w.Tuning.MetStrengthSeconds * TickRate.TicksPerSecond);
+        if (w.FindNearestEnemyHq() is BuildingState enemyHq)
+        {
+            _met[enemyHq.Side] = (met, w.Match.Tick + (long)(w.Tuning.MetStrengthSeconds * TickRate.TicksPerSecond));
+        }
+
         SendWaveHome(w, home);
         return true;
     }
 
-    /// <summary>True when those who are ready are no stronger than what made the last wave turn back.</summary>
-    private bool WouldTurnBack(BotWorld w) => w.Match.Stores != null && !IsLastPush && _metStrength > 0 && StrengthOf(w, _readyAttackersBuffer) <= _metStrength;
+    /// <summary>What made the last wave against the enemy that is next turn back; 0 when none did, or too long ago.</summary>
+    private int MetStrength(BotWorld w) =>
+        w.FindNearestEnemyHq() is BuildingState enemyHq && _met.TryGetValue(enemyHq.Side, out (int Strength, long Until) met) && w.Match.Tick < met.Until ? met.Strength : 0;
+
+    /// <summary>True when those who are ready are no stronger than what made the last wave against the same enemy turn back.</summary>
+    private bool WouldTurnBack(BotWorld w) => w.Match.Stores != null && !IsLastPush && MetStrength(w) is > 0 and int met && StrengthOf(w, _readyAttackersBuffer) <= met;
 
     private static int StrengthOf(BotWorld w, List<EntityId> fighters)
     {

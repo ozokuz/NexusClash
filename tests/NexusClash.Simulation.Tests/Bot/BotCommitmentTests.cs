@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 using Xunit;
@@ -59,6 +60,22 @@ public sealed class BotCommitmentTests
 
         Assert.True(nearest < 30f, $"It never looked there: {nearest} m.");
         Assert.True(FightersOf(match).Length >= Fighters - 1, $"{FightersOf(match).Length} are left.");
+    }
+
+    /// <summary>Of three colonies the nearest may be the one it can't beat. A Bot that waits until it can leaves the third, which nobody defends, alone for good.</summary>
+    [Fact]
+    public void AfterTheNearestTurnedItBackItGoesForTheNextEnemy()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed, MatchFormat.FreeForAllThree).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(ShippedElarans.Id, ShippedElarans.Id, ShippedElarans.Id).WithUnits(SideId.Cyan, new DefinitionId("guard"), 6).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+        Vector3 home = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        SideId[] enemies = [.. new[] { SideId.Orange, SideId.Lime }.OrderBy(side => Vector3.Distance(match.GetBuilding(match.StartingHqOf(side)).Position, home))];
+        ScenarioStaging.SpawnNearHq(match, enemies[1], new DefinitionId("guard"), 8, loaded: true, enemies[1]);
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: 1500f);
+        BuildingState target = match.GetBuilding(match.StartingHqOf(enemies[0]));
+
+        Assert.True(stage.RunUntil(() => target.Hp < target.MaxHp, 900f), $"It never went there, and has {FightersOf(match).Length} fighters left.");
     }
 
     /// <summary>A battery sends its Unit to charge only when it is too low for the way back from an enemy HQ, and a flat one takes a place in the army for good.</summary>

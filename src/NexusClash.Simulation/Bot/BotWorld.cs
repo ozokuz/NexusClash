@@ -56,6 +56,9 @@ internal sealed partial class BotWorld
     /// <summary>The enemy that has to be stopped first, whose HQ is attacked before nearer ones; null for none.</summary>
     public SideId? Foremost { get; init; }
 
+    /// <summary>Enemies whose defenders just turned a wave back: their HQs are attacked only when there is no other.</summary>
+    public IReadOnlyCollection<SideId> Shunned { get; set; } = [];
+
     public Match Match { get; }
     public SideId Side { get; }
     public IOrderSink Sink { get; }
