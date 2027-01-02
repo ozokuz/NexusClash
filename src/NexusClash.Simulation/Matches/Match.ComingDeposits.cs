@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The Deposits that come while a match runs (<see cref="ComingDepositsRecord"/>, ADR 0052): when they are announced, and what happens when one comes down. Where they
-/// come is in Match.ComingDeposits.Places.cs. Chance comes from the Event seed and a count, so nobody knows a place before everybody does. A world without any holds and walks none of this.
+/// come is in Match.ComingDeposits.Places.cs, and whose buildings they flatten in Match.ComingDeposits.Losses.cs. Chance comes from the Event seed and a count, so nobody knows a place before everybody does. A world without any holds and walks none of this.
 /// </summary>
 public sealed partial class Match
 {
@@ -102,6 +102,7 @@ public sealed partial class Match
         _coming.RemoveAll(coming => coming.Storm > 0 && coming.Storm < _weather!.Number);
         PlanWithStorm(rules);
         PlanAtTimes(rules);
+        TellOfRings();
         for (int i = 0; i < _coming.Count; i++)
         {
             ComingDeposit coming = _coming[i];
@@ -131,12 +132,15 @@ public sealed partial class Match
         }
 
         _comingStorm = weather.Number;
-        List<(int Kind, SideId Side, Vector3 Place)> chosen = ChooseForEachSide(rules, weather.Number);
+        List<ChosenRing> chosen = ChooseForEachSide(rules, weather.Number);
         long first = TicksOf(WeatherPhase.Storm) * rules.FirstPercent / 100;
         long last = TicksOf(WeatherPhase.Storm) * rules.LastPercent / 100;
+        int turn = 0;
         for (int i = 0; i < chosen.Count; i++)
         {
-            _coming.Add(new ComingDeposit(AllocateId(), chosen[i].Kind, chosen[i].Place, weather.Number, first + ((last - first) * i / SimMath.Max(1, chosen.Count - 1)), chosen[i].Side));
+            // Those that flatten a building of each Side come at once: somebody may end the Storm in between.
+            turn = !chosen[i].Hits.IsNone && i > 0 && !chosen[i - 1].Hits.IsNone ? turn : i;
+            _coming.Add(new ComingDeposit(AllocateId(), chosen[i].Kind, chosen[i].Place, weather.Number, first + ((last - first) * turn / SimMath.Max(1, chosen.Count - 1)), chosen[i].Side, Hits: chosen[i].Hits));
         }
     }
 
@@ -227,7 +231,7 @@ public sealed partial class Match
 
         if (rules.Impact is ImpactRecord impact)
         {
-            Flatten(impact, ring);
+            Flatten(impact, ring, coming.Hits);
         }
 
         bool breaksUp = _buildings.Exists(building => building.IsAlive && IsUnderRing(building, ring)) || HasDepositIn(ring) || IsAnybodyOn(ring) || (!CanWalkRound(ring) && ShutsAnybodyIn(ring));
@@ -262,7 +266,7 @@ public sealed partial class Match
         return false;
     }
 
-    private void Flatten(ImpactRecord impact, NavFootprint ring)
+    private void Flatten(ImpactRecord impact, NavFootprint ring, EntityId meant)
     {
         SiteArea area = new(ring.Center, ring.Size.X * 0.5f, ring.Size.Y * 0.5f, 0f);
         foreach (UnitState unit in _units.FindAll(unit => unit.IsAlive && !unit.IsAloft && IsUnder(unit, area)))
@@ -270,7 +274,7 @@ public sealed partial class Match
             DealDamage(unit.Id, unit.MaxHp * impact.UnitHarm / 100, EntityId.None);
         }
 
-        foreach (BuildingState building in _buildings.FindAll(building => building.IsAlive && building.Side != SideId.Neutral && IsUnderRing(building, ring)))
+        foreach (BuildingState building in _buildings.FindAll(building => building.IsAlive && building.Side != SideId.Neutral && IsUnderRing(building, ring) && (building.Id == meant || !_spared.Contains(building.Id))))
         {
             foreach (UnitState unit in UnitsInsideOf(building.Id))
             {
@@ -367,6 +371,8 @@ public sealed partial class Match
 
         WalkList<ComingDeposit>(walker, _coming, coming => ComingDeposit.Walk(walker, coming));
         WalkList<CameDeposit>(walker, _came, came => CameDeposit.Walk(walker, came));
+        SideWeather.WalkIds(walker, _spared);
+        SideWeather.WalkIds(walker, _daring);
         walker.Walk(ref _comingStorm);
         walker.Walk(ref _comingTimes);
         walker.Walk(ref _comingCalls);

@@ -225,13 +225,16 @@ internal sealed partial class BotWorld
 
     /// <summary>Whether the Side could place it there. Only with <paramref name="mayClear"/> where its Workers had to clear the ground first: Bots do that when there is no other place.</summary>
     public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement, bool mayClear = false) => mayClear
-        ? Match.CheckPlacement(Side, building, placement, PlacementPurpose.Site)
+        ? OutOfRings(Match.CheckPlacement(Side, building, placement, PlacementPurpose.Site))
         : CheckOpenGround(Match, Side, building, placement, PlacementPurpose.Site);
 
     /// <summary>The match's answer, but that pieces of a fill keep a building away.</summary>
     internal static PlacementCheck CheckOpenGround(Match match, SideId side, DefinitionId building, BuildPlacement placement, PlacementPurpose purpose) => match.NeedsClearing(side, building, placement)
         ? new PlacementCheck(PlacementRejection.BlockedByDeposit, match.BuildGrid.CenterOf(match.Definitions.GetBuilding(building), placement), placement)
-        : match.CheckPlacement(side, building, placement, purpose);
+        : OutOfRings(match.CheckPlacement(side, building, placement, purpose));
+
+    /// <summary><paramref name="check"/>, but a Bot takes no risk: where something is about to come down it doesn't build.</summary>
+    internal static PlacementCheck OutOfRings(PlacementCheck check) => check.IsInRing ? check with { Rejection = PlacementRejection.RingThere } : check;
 
     private static EntityId[] One(EntityId unit) => [unit];
 

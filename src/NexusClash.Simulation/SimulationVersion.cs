@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 176;
+    public const int Current = 181;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -174,5 +174,10 @@ public static class SimulationVersion
         "174: the Long Frost, a world of snowdrifts where only warm buildings work: a Hearth burns Coal to warm the ground round it, work warms what touches it, and what stands in the cold slows down and freezes shut; a Farm stands only by a hot spring; its Storms are Cold, in which fires burn double or warm less, with a Gale; ponds of frozen water slow who walks there, drifts come back with a Storm, woolbacks are shorn, and the Exchange may begin with other Shelves (#217)",
         "175: reserved for the Bots of #301, not merged here yet",
         "176: the Breaker Fields, a world of scrap where Deposits come while a match runs: wrecks fall into rings that everybody sees beforehand, with every Storm as many near each Side as near any other, at fixed times in Short Combat and with the shock Delivery, where each is sold before it lands; what is in a ring is flattened, a wreck can be torn for half of it or taken apart for all and what is inside, and tin crabs take Goods that nobody guards (#218)",
+        "177: reserved for the Restless Dunes of #219, not merged here yet",
+        "178: not used",
+        "179: reserved for the Bots of #301, not merged here yet",
+        "180: reserved for the Drowned Moor of #220, not merged here yet",
+        "181: in one Storm every player loses a building to a wreck, of about the same worth, or nobody does, no more often than before; what falls at fixed times or was sold lies on nobody's; a ring no longer forbids to build in it, which is at one's own risk, but what stood there before its Side could know of it is spared (#218)",
     ];
 }
