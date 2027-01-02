@@ -56,6 +56,7 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_frost", "4 Sides of 80 Units and 15 Carts on the Long Frost", MatchFormat.FreeForAllFour, full, LargeLongMatch.LongFrost);
         yield return Long("long_4_breaker", "4 Sides of 80 Units and 15 Carts on the Breaker Fields", MatchFormat.FreeForAllFour, full, LargeLongMatch.BreakerFields);
         yield return Long("long_4_dunes", "4 Sides of 80 Units and 15 Carts on the Restless Dunes", MatchFormat.FreeForAllFour, full, LargeLongMatch.RestlessDunes);
+        yield return Long("long_4_moor", "4 Sides of 80 Units and 15 Carts on the Drowned Moor, whose tide turns while they work", MatchFormat.FreeForAllFour, full, LargeLongMatch.DrownedMoor);
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
         yield return Long("long_4_glades", "4 Sides of 80 Units and 15 Carts, every Glade open and awake", MatchFormat.FreeForAllFour, full, stage: WakeGlades);
         yield return Long("long_4_tales", "4 Sides of 80 Units and 15 Carts, every Glade open and awake, three peoples, and the child of the Egg walking about with 12 Workers of each Side around it", MatchFormat.FreeForAllFour, full, stage: TellTales);

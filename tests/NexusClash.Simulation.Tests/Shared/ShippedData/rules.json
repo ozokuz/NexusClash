@@ -12823,7 +12823,7 @@
             "Land": {
               "LevelMarks": [2],
               "HqHillRadius": 17,
-              "MiddleHillRadius": 7,
+              "MiddleHillRadius": 13,
               "UnevenPercent": 25,
               "HillPercent": 12,
               "HillSize": 20,
@@ -12947,7 +12947,7 @@
               "LivesOnTimedGround": true
             }
           ],
-          "CostSwaps": [{ "Good": "stone", "By": "bricks" }]
+          "CostSwaps": [{ "Good": "stone", "By": "clay" }]
         }
       ],
       "Storm": {
@@ -12975,11 +12975,7 @@
                 "Id": "king_tide_mild_low_sea",
                 "Target": "World",
                 "Effects": [
-                  {
-                    "$type": "SlowSources",
-                    "Goods": ["ore", "salt", "herbs", "fibre", "crystal", "stone", "coal", "meat"],
-                    "PerMille": 2000
-                  }
+                  { "$type": "SlowSources", "Goods": ["ore", "salt", "herbs", "fibre", "stone", "coal", "meat"], "PerMille": 2000 }
                 ],
                 "Seconds": 20
               },
@@ -13021,11 +13017,7 @@
                 "Id": "king_tide_hard_low_sea",
                 "Target": "World",
                 "Effects": [
-                  {
-                    "$type": "SlowSources",
-                    "Goods": ["ore", "salt", "herbs", "fibre", "crystal", "stone", "coal", "meat"],
-                    "PerMille": 2000
-                  }
+                  { "$type": "SlowSources", "Goods": ["ore", "salt", "herbs", "fibre", "stone", "coal", "meat"], "PerMille": 2000 }
                 ],
                 "Seconds": 20
               },

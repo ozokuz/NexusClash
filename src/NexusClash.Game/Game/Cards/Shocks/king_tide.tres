@@ -18,14 +18,14 @@ Weather = ExtResource("8")
 
 [sub_resource type="Resource" id="king_tide_mild_low_sea_effect"]
 script = ExtResource("5")
-Goods = PackedStringArray("ore", "salt", "herbs", "fibre", "crystal", "stone", "coal", "meat")
+Goods = PackedStringArray("ore", "salt", "herbs", "fibre", "stone", "coal", "meat")
 PerMille = 2000
 
 [sub_resource type="Resource" id="king_tide_mild_low_sea_card"]
 script = ExtResource("3")
 Id = "king_tide_mild_low_sea"
 DisplayName = "King Tide"
-Description = "The sea goes out too far: all that lies in the mud comes in twice as fast for {Seconds} seconds."
+Description = "The sea goes out too far: nearly all that lies in the mud comes in twice as fast for {Seconds} seconds."
 StatusText = "The sea is far out"
 Icon = ExtResource("4")
 Target = 5
@@ -98,14 +98,14 @@ Goods = PackedStringArray("clothes")
 
 [sub_resource type="Resource" id="king_tide_hard_low_sea_effect"]
 script = ExtResource("5")
-Goods = PackedStringArray("ore", "salt", "herbs", "fibre", "crystal", "stone", "coal", "meat")
+Goods = PackedStringArray("ore", "salt", "herbs", "fibre", "stone", "coal", "meat")
 PerMille = 2000
 
 [sub_resource type="Resource" id="king_tide_hard_low_sea_card"]
 script = ExtResource("3")
 Id = "king_tide_hard_low_sea"
 DisplayName = "King Tide"
-Description = "The sea goes out too far: all that lies in the mud comes in twice as fast for {Seconds} seconds."
+Description = "The sea goes out too far: nearly all that lies in the mud comes in twice as fast for {Seconds} seconds."
 StatusText = "The sea is far out"
 Icon = ExtResource("4")
 Target = 5
@@ -179,7 +179,7 @@ Goods = PackedStringArray("clothes")
 script = ExtResource("1")
 Id = "king_tide"
 DisplayName = "King Tide"
-Description = "First the sea goes out too far, and everything in the mud comes in twice as fast for twenty seconds. Then the water takes the Salt and the Herbs, and Medicine and Clothes get dear."
+Description = "First the sea goes out too far, and nearly everything in the mud comes in twice as fast for twenty seconds. Then the water takes the Salt and the Herbs, and Medicine and Clothes get dear."
 Icon = ExtResource("4")
 Look = SubResource("look")
 Mild = [SubResource("king_tide_mild_low_sea"), SubResource("king_tide_mild_sources"), SubResource("king_tide_mild_medicine"), SubResource("king_tide_mild_clothes")]

@@ -31,7 +31,7 @@ internal static class TestPlaces
 
     public static MatchDefinitions With(MatchDefinitions whole, FillRecord fill, SpecialPlaceRecord place) => whole.With(
         units: [.. whole.Units, TestWildlife.Strong],
-        environments: [.. whole.Environments.Select(world => world with { Modes = [.. world.Modes.Select(mode => mode.Mode == TestColonies.Mode ? mode with { Fills = [.. mode.Fills, fill], Places = [place], Wildlife = [] } : mode)] })]);
+        environments: [.. whole.Environments.Select(world => world with { Modes = [.. world.Modes.Select(mode => mode.Mode == TestColonies.Mode && mode.Fills.Count > 0 ? mode with { Fills = [.. mode.Fills, fill], Places = [place], Wildlife = [] } : mode)] })]);
 
     /// <summary>A Station for Ore beside <paramref name="place"/>, and two Workers beside that.</summary>
     public static (EntityId Station, EntityId[] Workers) Station(Match match, Vector3 place)

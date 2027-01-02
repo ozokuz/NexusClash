@@ -45,11 +45,11 @@ ClearOfHq = 18.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
-Description = "Hills above a sea of mud. Clay, Salt, Herbs, reeds and Crystal lie in it, and the tide covers all of it for two minutes of every six. Bricks take the place of Stone, and Coal is a little peat."
+Description = "Hills above a sea of mud. Clay, Salt, Herbs, reeds and Crystal lie in it, and the tide covers all of it for two minutes of every six. Walls are of Clay, as there is hardly any Stone, and Coal is a little peat."
 RawResources = Array[Resource]([ExtResource("little_wood"), ExtResource("bog_iron"), ExtResource("many_clay"), ExtResource("many_salt"), ExtResource("many_herbs"), ExtResource("reeds"), ExtResource("washed_crystal"), ExtResource("last_stone"), ExtResource("peat"), ExtResource("springs"), ExtResource("eels")])
 ClusterSpacing = 8.0
 TimedGround = ExtResource("tide")
 Wildlife = Array[Resource]([SubResource("herons")])
 CostSwaps = Dictionary[String, String]({
-"stone": "bricks"
+"stone": "clay"
 })

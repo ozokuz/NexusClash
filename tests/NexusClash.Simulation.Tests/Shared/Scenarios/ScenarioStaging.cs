@@ -93,11 +93,11 @@ internal static class ScenarioStaging
         DefinitionId station = StationFor(match, good);
         float range = match.Definitions.Rules.ResourceStationDepositRange;
         foreach (DepositState deposit in match.Deposits
-            .Where(d => d.Good == good && d.RemainingYield > 0 && MathF.Abs(match.GroundHeightAt(d.Position) - hq.Position.Y) < 0.1f)
-            .OrderBy(d => Horizontal(d.Position, hq.Position)))
+            .Where(d => d.Good == good && d.RemainingYield > 0)
+            .OrderBy(d => IsOnLevel(d) ? 0 : 1).ThenBy(d => Horizontal(d.Position, hq.Position)))
         {
             Vector3 towardHq = hq.Position - deposit.Position;
-            if (FindSpot(match, side, station, deposit.Position, 2.5f, range - 2f, hq.Position.Y, towardHq) is Vector3 spot)
+            if (FindSpot(match, side, station, deposit.Position, 2.5f, range - 2f, IsOnLevel(deposit) ? hq.Position.Y : deposit.Position.Y, towardHq) is Vector3 spot)
             {
                 EntityId id = match.AddBuilding(side, station, spot);
                 AssignWorkers(match, side, id, workers);
@@ -105,7 +105,10 @@ internal static class ScenarioStaging
             }
         }
 
-        throw new InvalidOperationException($"No room for {side}'s {station} by any {good} Deposit on its level.");
+        throw new InvalidOperationException($"No room for {side}'s {station} by any {good} Deposit.");
+
+        // Where low ground closes by a clock, an HQ stands above nearly all there is.
+        bool IsOnLevel(DepositState deposit) => MathF.Abs(match.GroundHeightAt(deposit.Position) - hq.Position.Y) < 0.1f;
     }
 
     public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId unit, int count, bool loaded, SideId besideHqOf)
