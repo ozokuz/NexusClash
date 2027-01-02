@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/sand.tres" id="sand"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/few_petrified_wood.tres" id="few_petrified_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_ore.tres" id="many_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_stone.tres" id="many_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_salt.tres" id="many_salt"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_crystal.tres" id="many_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_sulphur.tres" id="many_sulphur"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/wells.tres" id="wells"]
+
+[sub_resource type="Resource" id="paste_vats_economy"]
+script = ExtResource("recipe")
+Id = "paste_vats_economy"
+Factory = "paste_vats"
+OutputGood = "paste"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"salt": 1, "water": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_wood_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_wood_economy"
+Factory = "hothouse"
+OutputGood = "wood"
+OutputAmount = 8
+Inputs = Dictionary[String, int]({"water": 4})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_fibre_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_fibre_economy"
+Factory = "hothouse"
+OutputGood = "fibre"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_herbs_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_herbs_economy"
+Factory = "hothouse"
+OutputGood = "herbs"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="farm_economy"]
+script = ExtResource("recipe")
+Id = "farm_economy"
+Factory = "farm"
+OutputGood = "grain"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 2})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="farm_fibre_economy"]
+script = ExtResource("recipe")
+Id = "farm_fibre_economy"
+Factory = "farm"
+OutputGood = "fibre"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 2})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Dunes that Workers dig through. Ore, Salt, Stone and Crystal in plenty, but no Wood and no Coal: Petrified Wood gives Planks and Sulphur burns in every furnace. All Water comes from five wells."
+RawResources = Array[Resource]([ExtResource("few_petrified_wood"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_salt"), ExtResource("many_crystal"), ExtResource("many_sulphur"), ExtResource("wells")])
+Fills = Array[Resource]([ExtResource("sand")])
+ClusterSpacing = 9.0
+Recipes = Array[Resource]([SubResource("paste_vats_economy"), SubResource("hothouse_wood_economy"), SubResource("hothouse_fibre_economy"), SubResource("hothouse_herbs_economy"), SubResource("farm_economy"), SubResource("farm_fibre_economy")])
+Prices = Dictionary[String, int]({
+"water": 8
+})
+OpeningShelves = Dictionary[String, int]({
+"coal": 60,
+"crystal": 120,
+"ore": 130,
+"petrified_wood": 70,
+"planks": 60,
+"salt": 140,
+"stone": 130,
+"sulphur": 120,
+"wood": 50
+})

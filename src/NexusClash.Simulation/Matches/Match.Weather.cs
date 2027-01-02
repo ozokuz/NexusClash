@@ -21,8 +21,11 @@ public sealed partial class Match
     private StormPlan? _stormPlan;
     private (int Number, StormRecord? Storm) _stormNow;
 
-    /// <summary>The clock; null where no Storm ever comes.</summary>
-    internal WeatherState? Weather => _weather;
+    /// <summary>The clock; null where no Storm ever comes, or none any more.</summary>
+    internal WeatherState? Weather => IsWeatherOver ? null : _weather;
+
+    /// <summary>True once the last Storm of a world that has only so many is over (<see cref="WeatherRecord.Storms"/>).</summary>
+    private bool IsWeatherOver => _weather != null && Mode.Weather!.Storms is > 0 and int last && _weather.Number > last;
 
     /// <summary>True when Storms come in this match.</summary>
     private bool HasStorms => Mode.Weather != null && Environment.Storm != null;
@@ -76,16 +79,16 @@ public sealed partial class Match
 
     /// <summary>The phase as <paramref name="side"/> knows it: with a Weather Vane at work its Omen comes earlier.</summary>
     internal WeatherPhase PhaseFor(SideId side) =>
-        _weather is not WeatherState weather ? WeatherPhase.Calm
+        Weather is not WeatherState weather ? WeatherPhase.Calm
             : weather.Phase == WeatherPhase.Calm && weather.TicksLeft <= TicksOf(ForecastSecondsOf(side)) ? WeatherPhase.Omen
             : weather.Phase;
 
     /// <summary>The seconds from now until the Storm breaks, or while it is on until it is over.</summary>
-    internal float SecondsToStormOrEnd => _weather is not WeatherState weather ? 0f
+    internal float SecondsToStormOrEnd => Weather is not WeatherState weather ? 0f
         : TickRate.SecondsOf(weather.TicksLeft) + (weather.Phase == WeatherPhase.Calm ? Mode.Weather!.OmenSeconds : 0);
 
     /// <summary>The seconds until the Storm breaks, 0 while it is on; null where none ever comes.</summary>
-    internal float? SecondsToStorm => _weather == null ? null : IsStormOn ? 0f : SecondsToStormOrEnd;
+    internal float? SecondsToStorm => Weather == null ? null : IsStormOn ? 0f : SecondsToStormOrEnd;
 
     internal bool IsVaneAtWork(BuildingState building) =>
         _weather != null && Definitions.GetBuilding(building.Definition).ForecastSeconds > 0 && IsManned(building);
@@ -124,7 +127,7 @@ public sealed partial class Match
     /// <summary>One tick of the Weather, once everybody's turn is over: the clock, what the Storm does, and who the bell still has to find a place for.</summary>
     private void TickWeather()
     {
-        if (_weather is not WeatherState weather)
+        if (Weather is not WeatherState weather)
         {
             return;
         }

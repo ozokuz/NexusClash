@@ -58,6 +58,9 @@ public sealed record EnvironmentRecord
     /// <summary>The places worth moving for on its Maps, in the Match mode it is played in (<see cref="EnvironmentModeRecord.Places"/>); empty where there are none.</summary>
     public ValueList<SpecialPlaceRecord> Places { get; init; } = [];
 
+    /// <summary>Its own Weather cycle in the Match mode it is played in (<see cref="EnvironmentModeRecord.Weather"/>); null for the mode's.</summary>
+    public WeatherRecord? Weather { get; init; }
+
     /// <summary>The Deposits that come while a match runs, in the Match mode it is played in (<see cref="EnvironmentModeRecord.ComingDeposits"/>); null where none do.</summary>
     public ComingDepositsRecord? ComingDeposits { get; init; }
 
@@ -78,7 +81,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, ComingDeposits = played.ComingDeposits, Prices = played.Prices, Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, ComingDeposits = played.ComingDeposits, Prices = played.Prices, Weather = played.Weather, Modes = [] }
         : this;
 
     /// <summary>What kind of animal <paramref name="unit"/> is here; null when it is none.</summary>

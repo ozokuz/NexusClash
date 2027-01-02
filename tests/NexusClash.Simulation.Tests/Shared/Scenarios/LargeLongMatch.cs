@@ -62,6 +62,7 @@ internal static partial class LargeLongMatch
     public static readonly DefinitionId MineralPlanet = new("mineral_planet");
     public static readonly DefinitionId LongFrost = new("long_frost");
     public static readonly DefinitionId BreakerFields = new("breaker_fields");
+    public static readonly DefinitionId RestlessDunes = new("restless_dunes");
 
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;

@@ -147,6 +147,7 @@ public sealed partial class MatchDefinitions
 
                 ValidateDeposits(environment.Id, own.RawResources, own.Fills);
                 ValidateWildlife(environment.Id, own.Wildlife);
+                ValidateWeather(own.Weather, $"Environment \"{environment.Id}\"");
                 if (own.OpeningShelves.Any(shelf => shelf.Percent is < 1 or > 1000 || own.OpeningShelves.Count(other => other.Good == shelf.Good) > 1))
                 {
                     throw new ArgumentException($"Environment \"{environment.Id}\" names an opening Shelf twice, or with a share that makes no sense.");

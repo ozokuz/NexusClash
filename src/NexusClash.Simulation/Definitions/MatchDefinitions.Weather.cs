@@ -8,12 +8,14 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>The checks of what the definitions say about the Weather: the cycle, what a Storm brings, and the buildings that answer it.</summary>
 public sealed partial class MatchDefinitions
 {
-    private void ValidateWeather(MatchModeRecord mode)
+    private void ValidateWeather(MatchModeRecord mode) => ValidateWeather(mode.Weather, $"Match mode \"{mode.Id}\"");
+
+    private void ValidateWeather(WeatherRecord? cycle, string owner)
     {
-        if (mode.Weather is not (null or { CalmSeconds: > 0, OmenSeconds: > 0, StormSeconds: > 0, HqPlaces: >= 0, FleePercent: >= 0 and <= 100, StrikesShown: >= 0, VaneMarkSeconds: >= 0, VaneMarkRadius: >= 0f, VaneOpenRadius: >= 0f, DetourFactor: >= 1f })
-            || mode.Weather is { } weather && (EarliestForecastSeconds >= weather.CalmSeconds || weather.VaneMarkSeconds > weather.CalmSeconds))
+        if (cycle is not (null or { CalmSeconds: > 0, OmenSeconds: > 0, StormSeconds: > 0, Storms: >= 0, HqPlaces: >= 0, FleePercent: >= 0 and <= 100, StrikesShown: >= 0, VaneMarkSeconds: >= 0, VaneMarkRadius: >= 0f, VaneOpenRadius: >= 0f, DetourFactor: >= 1f })
+            || cycle is { } weather && (EarliestForecastSeconds >= weather.CalmSeconds || weather.VaneMarkSeconds > weather.CalmSeconds))
         {
-            throw new ArgumentException($"Match mode \"{mode.Id}\" has a Weather cycle with a time or a distance that makes no sense.");
+            throw new ArgumentException($"{owner} has a Weather cycle with a time or a distance that makes no sense.");
         }
     }
 

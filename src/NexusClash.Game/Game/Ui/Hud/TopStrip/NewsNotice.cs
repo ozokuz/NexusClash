@@ -107,7 +107,7 @@ public sealed partial class NewsNotice : Node
                 : $"The HQ of {SideNames.Of(began.Side)} is closed for {SecondsOf(began)}s while it grows to a {config.TierNameOf(began.Side, began.Tier)}"),
             TierReached reached => (reached.Side, reached.Position, $"{(IsMine(reached.Side) ? $"Your {HqOr(reached.Hq)}" : $"The HQ of {SideNames.Of(reached.Side)}")} is a {config.TierNameOf(reached.Side, reached.Tier)} now"),
             TierTakenOver taken => (taken.Side, taken.Position, $"{(IsMine(taken.Side) ? "Your" : $"{SideNames.Of(taken.Side)}'s")} other HQ takes over, as a {config.TierNameOf(taken.Side, taken.Tier)}"),
-            StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
+            StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed, config.TierNameOf(passed.Side, 0).Length > 0)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
             TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or RockBlownUp or EarNews or CartTaken or StatecraftNews => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),

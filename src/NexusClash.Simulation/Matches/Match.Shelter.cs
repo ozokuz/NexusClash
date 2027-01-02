@@ -92,7 +92,7 @@ public sealed partial class Match
     {
         SideWeather? own = WeatherOf(side);
         bool rings = order.Kind == MatchOrderKind.RingBell;
-        OrderRejection rejection = own == null || (rings && PhaseFor(side) == WeatherPhase.Calm) ? OrderRejection.NoStormComes
+        OrderRejection rejection = own == null || (rings && (AreStormsHarmless || PhaseFor(side) == WeatherPhase.Calm)) ? OrderRejection.NoStormComes
             : own.IsBellOn == rings ? (rings ? OrderRejection.BellIsOn : OrderRejection.BellIsOff)
             : OrderRejection.None;
         if (rejection != OrderRejection.None)

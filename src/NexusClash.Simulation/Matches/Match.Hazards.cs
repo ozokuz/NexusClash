@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
@@ -126,6 +127,9 @@ public sealed partial class Match
 
         return false;
     }
+
+    /// <summary>True when no Storm of this world does anything to anybody, and nothing falls in one. There is no bell then, as nobody has a reason to go inside.</summary>
+    internal bool AreStormsHarmless => Environment.ComingDeposits == null && Environment.Storm?.Hazards.All(hazard => hazard.IsHarmless) == true;
 
     /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall, nor one that has seized, in which nothing runs that rain could stop.</summary>
     private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true } && !unit.HasSeized;
