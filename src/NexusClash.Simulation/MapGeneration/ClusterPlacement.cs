@@ -35,7 +35,6 @@ public static partial class ClusterPlacement
     {
         MapSettings settings = draft.Settings;
         int starters = settings.StarterClustersPerSide;
-        int sides = draft.HqCells.Count;
         Placement placement = new(draft, random);
         foreach (RawResourceRules resource in draft.Rules.RawResources)
         {
@@ -49,18 +48,10 @@ public static partial class ClusterPlacement
         }
 
         // The Raw resources no Side is guaranteed go first, while there is still room to choose from.
-        foreach (RawResourceRules resource in draft.Rules.RawResources.Where(r => !r.FormsStarterClusters)
-            .Concat(draft.Rules.RawResources.Where(r => r.FormsStarterClusters)))
+        RawResourceRules[] inTurn = [.. draft.Rules.RawResources.Where(r => !r.FormsStarterClusters), .. draft.Rules.RawResources.Where(r => r.FormsStarterClusters)];
+        if (!(draft.Rules.TimedLand == null ? TryPlaceAll(draft, placement, inTurn, out failure) : TryPlaceInTurns(draft, placement, inTurn, out failure)))
         {
-            int remaining = settings.ClustersOf(resource.Good) - (resource.FormsStarterClusters ? starters * sides : 0);
-            int deep = draft.Rules.TimedLand is { Land.DeepMark: > 0 } ? SimMath.Min(remaining, resource.DeepClusters) : 0;
-            remaining -= deep;
-            bool preferHighGround = settings.PreferHighGround && resource.PrefersHighGround && placement.HasHighGround;
-            bool isPlaced = placement.TryPlaceRemaining(resource, remaining, preferHighGround) && placement.TryPlaceDeep(resource, deep);
-            if (!isPlaced && !placement.HasEnoughOf(resource))
-            {
-                return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, resource.Good), out failure);
-            }
+            return false;
         }
 
         // A later Cluster's Deposits can take the room an earlier Cluster left for its Station.
@@ -72,6 +63,59 @@ public static partial class ClusterPlacement
         failure = MapFailure.None;
         return true;
     }
+
+    private static bool TryPlaceAll(MapDraft draft, Placement placement, RawResourceRules[] inTurn, out MapFailure failure)
+    {
+        foreach (RawResourceRules resource in inTurn)
+        {
+            if (!placement.TryPlaceRemaining(resource, ContestedOf(draft, resource), PrefersHighGround(draft, placement, resource)))
+            {
+                return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, resource.Good), out failure);
+            }
+        }
+
+        failure = MapFailure.None;
+        return true;
+    }
+
+    /// <summary>
+    /// The same where ground closes. There is little room of each kind, so each Raw resource first gets one Cluster for every Side, which it has to have, and only then as many more as fit, in turns. Before them one set of the places that come last takes its ground, or there would be none left. Clusters go in sets, so it is always as many for each Side.
+    /// </summary>
+    private static bool TryPlaceInTurns(MapDraft draft, Placement placement, RawResourceRules[] inTurn, out MapFailure failure)
+    {
+        int sides = draft.HqCells.Count;
+        int[] deep = [.. inTurn.Select(resource => draft.Rules.TimedLand is { Land.DeepMark: > 0 } ? SimMath.Min(ContestedOf(draft, resource), resource.DeepClusters) : 0)];
+        int[] left = [.. inTurn.Select((resource, i) => ContestedOf(draft, resource) - deep[i])];
+        PlaceReservation.PlaceLast(draft, most: 1);
+        for (bool isFirst = true; left.Any(count => count > 0); isFirst = false)
+        {
+            for (int i = 0; i < inTurn.Length; i++)
+            {
+                int count = SimMath.Min(left[i], sides);
+                bool isPlaced = placement.TryPlaceRemaining(inTurn[i], count, PrefersHighGround(draft, placement, inTurn[i]));
+                if (!isPlaced && isFirst && !inTurn[i].FormsStarterClusters)
+                {
+                    return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, inTurn[i].Good), out failure);
+                }
+
+                left[i] = isPlaced ? left[i] - count : 0;
+            }
+
+            for (int i = 0; isFirst && i < inTurn.Length; i++)
+            {
+                _ = placement.TryPlaceDeep(inTurn[i], deep[i]);
+            }
+        }
+
+        failure = MapFailure.None;
+        return true;
+    }
+
+    /// <summary>How many Clusters of <paramref name="resource"/> the settings ask for besides the Starter Clusters.</summary>
+    private static int ContestedOf(MapDraft draft, RawResourceRules resource) =>
+        draft.Settings.ClustersOf(resource.Good) - (resource.FormsStarterClusters ? draft.Settings.StarterClustersPerSide * draft.HqCells.Count : 0);
+
+    private static bool PrefersHighGround(MapDraft draft, Placement placement, RawResourceRules resource) => draft.Settings.PreferHighGround && resource.PrefersHighGround && placement.HasHighGround;
 
     private static bool Fail(MapFailure reason, out MapFailure failure)
     {
@@ -162,12 +206,6 @@ public static partial class ClusterPlacement
             DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
             _ => true,
         };
-
-        /// <summary>
-        /// True when a Map may do with the Clusters of <paramref name="resource"/> it has. Where ground closes there is little room of each kind, so such a Map has as many as fit: one for every Side at the least, and always as many for each, as
-        /// they go in sets.
-        /// </summary>
-        public bool HasEnoughOf(RawResourceRules resource) => _rules.TimedLand != null && _draft.Clusters.Count(cluster => cluster.Good == resource.Good && !cluster.IsDeep) >= _fields.Count;
 
         public bool HasHighGround => _highGroundCandidates.Count > 0;
 

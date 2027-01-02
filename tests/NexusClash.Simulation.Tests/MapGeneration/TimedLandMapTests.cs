@@ -63,7 +63,7 @@ public sealed class TimedLandMapTests
             }
 
             Assert.True(open.TryWorldToCell(hq, out int x, out int z));
-            GroundDistanceField walk = GroundDistanceField.From(open, open.Index(x, z));
+            var walk = GroundDistanceField.From(open, open.Index(x, z));
             float WayTo(SideId other) => walk.ApproachMeters(map.GetHqPosition(other), rules.HqFootprint, rules.InteractionReach);
             if (sides.Any(other => other != side && float.IsInfinity(WayTo(other))))
             {

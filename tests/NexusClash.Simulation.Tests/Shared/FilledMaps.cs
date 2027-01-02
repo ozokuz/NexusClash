@@ -6,7 +6,7 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>Maps of the shipped worlds, which their fills cover.</summary>
+/// <summary>Maps of the shipped worlds that a fill covers. A world whose land is open has none here.</summary>
 internal static class FilledMaps
 {
     public static readonly MatchDefinitions Definitions = ShippedDefinitions.Create();
@@ -54,7 +54,7 @@ internal static class FilledMaps
 
     private static FillRecord Uneven(FillRecord fill) => fill.IsMass && fill.Layout is { } layout ? fill with { Layout = layout with { LongestStraightSide = 8f, BayDepth = 5f } } : fill;
 
-    /// <summary>Every world, Match mode and Map preset in turn with ever another Format, density, size and seed, so that a few cases hold some of everything.</summary>
+    /// <summary>Every world with a fill, Match mode and Map preset in turn with ever another Format, density, size and seed, so that a few cases hold some of everything.</summary>
     /// <param name="rounds">How often each world, mode and preset comes.</param>
     public static Case[] Sample(int rounds, int firstSeed = 1000)
     {
@@ -65,7 +65,7 @@ internal static class FilledMaps
         {
             foreach (EnvironmentRecord world in Definitions.Environments)
             {
-                foreach (DefinitionId mode in Definitions.Modes.Select(mode => mode.Id))
+                foreach (DefinitionId mode in Definitions.Modes.Select(mode => mode.Id).Where(mode => world.PlayedIn(mode).Fills.Count > 0))
                 {
                     foreach ((string preset, MapSettings map) in TestMapSettings.BuiltIn)
                     {

@@ -9,10 +9,10 @@
 script = ExtResource("land_script")
 LevelMarks = PackedInt32Array(2, 3)
 HqHillRadius = 17.0
-MiddleHillRadius = 7.0
+MiddleHillRadius = 22.0
 UnevenPercent = 18
-HillPercent = 10
-HillSize = 20.0
+HillPercent = 18
+HillSize = 22.0
 WayWidth = 7.0
 CliffEdgePerRamp = 22.0
 StarterClusterMaxDistance = 30.0

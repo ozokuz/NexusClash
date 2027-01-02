@@ -22,6 +22,9 @@ internal static class TimedLand
 
     private const int SmoothingPasses = 3;
 
+    /// <summary>From how many choices of HQ sites the most even one is taken, where a Map keeps places for everybody.</summary>
+    private const int MostSiteTries = 16;
+
     /// <summary>Ground that is at no place wider than twice this goes to the level beside it, as nobody could walk or build there.</summary>
     private const int NarrowCost = 2 * GroundDistanceField.StraightCost;
 
@@ -34,14 +37,11 @@ internal static class TimedLand
         }
 
         MapTerrain terrain = draft.Terrain;
-        MapDraft level = new(draft.Settings, draft.Rules with { HqEdgeInset = SimMath.Max(draft.Rules.HqEdgeInset, land.HqHillRadius * 0.8f) }, terrain);
-        if (!HqPlacement.TryPlace(level, random, out failure))
+        if (!TryPlanHqs(draft, land, random, out int[] hqs, out int middle, out failure))
         {
             return false;
         }
 
-        int[] hqs = [.. level.HqCells];
-        int middle = MiddleOf(terrain, level.HqFields);
         double[] uneven = FillNoise.Make(random, terrain.CellsX, terrain.CellsZ, 6);
         bool[] hills = new bool[terrain.CellCount];
         foreach (int hq in hqs)
@@ -101,8 +101,42 @@ internal static class TimedLand
         }
 
         draft.PlannedHqs = hqs;
-        draft.DryWays = ways;
+        draft.DryWays = draft.Rules.TimedLand.Ever == 0 ? null : ways;
         return true;
+    }
+
+    /// <summary>
+    /// Chooses the sites of the HQs on the bare ground, and the middle where the dry ways meet. Places for everybody
+    /// need a middle about as far from every HQ, so a Map that keeps any tries a few sites and takes those with the
+    /// most even ways.
+    /// </summary>
+    private static bool TryPlanHqs(MapDraft draft, TimedLandRecord land, MapRandom random, out int[] hqs, out int middle, out MapFailure failure)
+    {
+        (hqs, middle) = ([], -1);
+        failure = MapFailure.None;
+        int leastUneven = int.MaxValue;
+        MapGenerationRules rules = draft.Rules with { HqEdgeInset = SimMath.Max(draft.Rules.HqEdgeInset, land.HqHillRadius * 0.8f) };
+        for (int tries = draft.Rules.Reserved.Count > 0 ? MostSiteTries : 1; tries > 0; tries--)
+        {
+            MapDraft level = new(draft.Settings, rules, draft.Terrain);
+            if (!HqPlacement.TryPlace(level, random, out MapFailure problem))
+            {
+                failure = problem;
+                continue;
+            }
+
+            int spot = MiddleOf(draft.Terrain, level.HqFields);
+            int furthest = level.HqFields.Max(field => field.CostAt(spot));
+            int uneven = (int)((furthest - level.HqFields.Min(field => field.CostAt(spot))) * 1000L / SimMath.Max(1, furthest));
+            if (uneven < leastUneven)
+            {
+                leastUneven = uneven;
+                (hqs, middle) = ([.. level.HqCells], spot);
+            }
+        }
+
+        failure = hqs.Length > 0 ? MapFailure.None : failure;
+        return hqs.Length > 0;
     }
 
     /// <summary>True when the Ramp would lie on a dry way, which is hardly wider than it is long.</summary>
@@ -162,7 +196,7 @@ internal static class TimedLand
         return true;
     }
 
-    /// <summary>Sinks the ground round the Deposits that only a Storm lays dry.</summary>
+    /// <summary>Sinks the ground round the Deposits that only a Storm lays dry, but for what is kept free for something else.</summary>
     public static bool TrySink(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         failure = MapFailure.None;
@@ -177,7 +211,7 @@ internal static class TimedLand
             for (int cell = 0; cell < terrain.CellCount; cell++)
             {
                 Vector3 centre = terrain.CellCenter(cell);
-                if (terrain.LevelAt(cell) == 0 && terrain.IsWalkable(cell) && !terrain.IsNearRamp(centre, 0.5f, 0.5f, draft.Rules.RampSpacing)
+                if (terrain.LevelAt(cell) == 0 && terrain.IsWalkable(cell) && !draft.Reserved.Any(place => place.Overlaps(centre, MapTerrain.CellSize, MapTerrain.CellSize)) && !terrain.IsNearRamp(centre, 0.5f, 0.5f, draft.Rules.RampSpacing)
                     && new Vector2(centre.X - deposit.X, centre.Z - deposit.Z).LengthSquared() <= land.DeepRadius * land.DeepRadius)
                 {
                     terrain.SetMark(cell, land.DeepMark);

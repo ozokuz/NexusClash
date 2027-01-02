@@ -12822,7 +12822,7 @@
             "Land": {
               "LevelMarks": [2],
               "HqHillRadius": 17,
-              "MiddleHillRadius": 13,
+              "MiddleHillRadius": 19,
               "UnevenPercent": 25,
               "HillPercent": 12,
               "HillSize": 20,
@@ -12916,10 +12916,10 @@
             "Land": {
               "LevelMarks": [2, 3],
               "HqHillRadius": 17,
-              "MiddleHillRadius": 7,
+              "MiddleHillRadius": 22,
               "UnevenPercent": 18,
-              "HillPercent": 10,
-              "HillSize": 20,
+              "HillPercent": 18,
+              "HillSize": 22,
               "WayWidth": 7,
               "ApronRadius": 9,
               "CliffEdgePerRamp": 22,

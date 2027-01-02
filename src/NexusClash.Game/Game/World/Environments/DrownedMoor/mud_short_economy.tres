@@ -9,7 +9,7 @@
 script = ExtResource("land_script")
 LevelMarks = PackedInt32Array(2)
 HqHillRadius = 17.0
-MiddleHillRadius = 13.0
+MiddleHillRadius = 19.0
 UnevenPercent = 25
 HillPercent = 12
 HillSize = 20.0

@@ -253,8 +253,8 @@ public sealed partial class Match
         IsGroundClosed(place) && IsGroundClosed(place + new Vector3(ShoreSlack, 0f, 0f)) && IsGroundClosed(place - new Vector3(ShoreSlack, 0f, 0f))
         && IsGroundClosed(place + new Vector3(0f, 0f, ShoreSlack)) && IsGroundClosed(place - new Vector3(0f, 0f, ShoreSlack));
 
-    /// <summary>True for an animal that stays where it is when its ground closes.</summary>
-    private bool LivesOnTimedGround(UnitState unit) => unit.Side == SideId.Neutral && Environment.FindAnimal(unit.Definition) is { LivesOnTimedGround: true };
+    /// <summary>True for a neutral Unit that stays where it is when its ground closes: an animal that is at home there, or somebody whose post is out there, as in a Glade.</summary>
+    private bool LivesOnTimedGround(UnitState unit) => unit.Neutral is NeutralState neutral && (Environment.FindAnimal(unit.Definition) is WildlifeRecord animal ? animal.LivesOnTimedGround : IsGroundClosed(neutral.Post));
 
     /// <summary>
     /// A place on the nearest ground that is open while the marks in <paramref name="closed"/> are closed, beside whoever stands there already where there is room; null when a building or something else takes up

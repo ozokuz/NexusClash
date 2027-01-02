@@ -68,15 +68,15 @@ public sealed class MapDraft
     /// <summary>The cells of the dry ways between its hills, which nothing may stand on; null on a Map without such ways.</summary>
     internal bool[]? DryWays { get; set; }
 
-    /// <summary>True when some of a footprint round <paramref name="center"/> lies on ground that closes, or on a dry way.</summary>
-    internal bool IsUnfitToStay(Vector3 center, float halfX, float halfZ)
+    /// <summary>True when some of a footprint round <paramref name="center"/> lies on a dry way, or on ground that the clock closes unless it <paramref name="mayClose"/>. What only a Storm closes is good enough.</summary>
+    internal bool IsUnfitToStay(Vector3 center, float halfX, float halfZ, bool mayClose = false)
     {
         if (Rules.TimedLand is not TimedLandRules timed)
         {
             return false;
         }
 
-        if (Terrain.IsAreaClosed(center, halfX, halfZ, timed.Ever))
+        if (!mayClose && Terrain.IsAreaClosed(center, halfX, halfZ, timed.Ever & timed.ByClock))
         {
             return true;
         }

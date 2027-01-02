@@ -49,7 +49,7 @@ public sealed class ShippedEnvironmentTests
 
         string[] problems = ParallelWork.Run(cases, c =>
         {
-            MapGenerationResult result = Generate(c.World, c.Map, c.Format, c.Seed);
+            MapGenerationResult result = Generate(c.World, c.Map, c.Format, c.Seed, _shipped.ModeOrDefault(c.Mode).GroundPerMoreSidePercent);
             string problem = result.Map is not GeneratedMap map ? result.FailureReason : string.Join(" ", UnfairOrMissing(c.World, map));
             return problem.Length == 0 ? "" : $"{c.World.Id}, {c.Mode}, {c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
         });
@@ -125,8 +125,8 @@ public sealed class ShippedEnvironmentTests
         }
     }
 
-    private static MapGenerationResult Generate(EnvironmentRecord world, MapSettings map, MatchFormat format, int seed) =>
-        MapGenerator.Generate(map, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = format });
+    private static MapGenerationResult Generate(EnvironmentRecord world, MapSettings map, MatchFormat format, int seed, int groundPerMoreSide = 0) =>
+        MapGenerator.Generate(map, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = format, GroundPerMoreSidePercent = groundPerMoreSide });
 
     /// <summary>The Raw resources that are missing on <paramref name="map"/>, or much nearer to one Side than to another. Of those a fill takes the place of, <see cref="FillPlacementTests"/> asks the same.</summary>
     private static IEnumerable<string> UnfairOrMissing(EnvironmentRecord world, GeneratedMap map)
