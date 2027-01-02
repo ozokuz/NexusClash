@@ -69,6 +69,7 @@ GitHub holds the code, PRs and issues. `.github/workflows/sync-to-forgejo.yaml` 
 - Large files use Git LFS and are stored on Forgejo, not GitHub: `.lfsconfig` holds the addresses and `.gitattributes` the file types. Run `git lfs install` once per machine. `git push` to GitHub uploads them to Forgejo over SSH, which is the one allowed way to write there. CI doesn't download LFS files, so before putting any under `src/` or `tests/`, turn on `lfs` for the checkout in both `ci.yaml` files.
 - Untrusted code must never reach Forgejo. Don't sync `refs/pull/*`, use `pull_request_target`, or register our hardware as a GitHub runner without the user's approval.
 - Keep the test commands and tool versions the same in both `ci.yaml` files.
+- Forgejo doesn't test pushes to `integration/**`, so that no commit is tested twice. Push a commit on its own branch first, then move `integration/all` to it.
 - To retry a failed or stuck `forgejo/test`, re-run the job on Forgejo first (the status links to it), then re-run `ci` on GitHub. Re-running only `ci` reads the old status again.
 
 ### Tests
