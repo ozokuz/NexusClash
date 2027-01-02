@@ -415,6 +415,9 @@ public sealed partial record MatchOrder(
     /// <summary>The fire of <paramref name="hearth"/> burns double in a Storm, or stays low then.</summary>
     public static MatchOrder SetHearth(SideId side, EntityId hearth, bool burnsDouble) => new(MatchOrderKind.SetHearth, side, Array.Empty<EntityId>(), hearth, Value: burnsDouble ? 1 : 0);
 
+    /// <summary><paramref name="building"/> is put on stilts.</summary>
+    public static MatchOrder PutOnStilts(SideId side, EntityId building) => ForBuilding(MatchOrderKind.PutOnStilts, side, building);
+
     /// <summary><paramref name="side"/> makes an offer to another.</summary>
     public static MatchOrder MakeOffer(SideId side, OfferTerms offer) => new(MatchOrderKind.MakeOffer, side, Array.Empty<EntityId>()) { Offer = offer };
 

@@ -25,6 +25,9 @@ public sealed record EnvironmentModeRecord
     /// <summary>What its cold is like in that mode; null where nothing freezes.</summary>
     public WarmthRecord? Warmth { get; init; }
 
+    /// <summary>The clock by which ground on its Maps opens and closes in that mode; null where all of it stays as it is.</summary>
+    public TimedGroundRecord? TimedGround { get; init; }
+
     /// <summary>Which buildings stand only on ground with a kind of cover there.</summary>
     public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
 

@@ -1058,4 +1058,13 @@ public enum OrderRejection : ushort
 
     /// <summary>It gives the same however it is taken: only some Deposits can be taken apart.</summary>
     NothingToTakeApart = 854,
+
+    /// <summary>The building stands on ground that never closes, or stilts are of no use in this world.</summary>
+    NeedsNoStilts = 855,
+
+    /// <summary>It stands on stilts already.</summary>
+    AlreadyOnStilts = 856,
+
+    /// <summary>The ground there is closed now, or will be before anybody is there and back.</summary>
+    GroundClosed = 857,
 }

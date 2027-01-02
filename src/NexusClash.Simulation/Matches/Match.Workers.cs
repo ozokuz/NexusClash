@@ -52,7 +52,7 @@ public sealed partial class Match
 
         if (!TryFindReachableDeposit(worker, GetBuilding(station), out EntityId deposit, out Vector3 depositPoint, out Vector3[]? depositPath))
         {
-            return WorkerOrderRejection.NoReachableDeposit;
+            return TryWaitForGround(worker, GetBuilding(station)) ? WorkerOrderRejection.None : WorkerOrderRejection.NoReachableDeposit;
         }
 
         ClearOrders(worker);
@@ -235,6 +235,7 @@ public sealed partial class Match
         unit.Crewing = EntityId.None;
         unit.NeedTrip = null;
         unit.Refuge = null;
+        unit.Ashore = null;
         if (unit.Hurt is HurtState hurt)
         {
             unit.TakeBed(EntityId.None);
@@ -388,9 +389,9 @@ public sealed partial class Match
         return inReach || TryFindInteractionPoint(worker, station.Position, station.Footprint, reach, out point, out path);
     }
 
-    /// <summary>The Station's still standing: finished and not removed; one being Deconstructed or broken still stands until it is gone.</summary>
+    /// <summary>The Station's still standing: finished and not removed; one being Deconstructed, broken or on closed ground still stands until it is gone.</summary>
     private bool IsStationStanding(EntityId station) =>
-        _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && (building.IsDeconstructing || building.Conditions.IsBroken)));
+        _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && (building.IsDeconstructing || building.Conditions.IsBroken || building.IsOnClosedGround)));
 
     private bool TryGetLiveDeposit(SideId side, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {

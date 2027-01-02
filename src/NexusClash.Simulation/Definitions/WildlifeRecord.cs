@@ -43,6 +43,9 @@ public sealed record WildlifeRecord
 
     /// <summary>The least way from where they live to an HQ, in metres.</summary>
     public float ClearOfHq { get; init; }
+
+    /// <summary>True for an animal that stays where it is when its ground closes (<see cref="TimedGroundRecord"/>), such as one that lives in the water; any other goes ashore.</summary>
+    public bool LivesOnTimedGround { get; init; }
 }
 
 /// <summary>

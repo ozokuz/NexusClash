@@ -17,6 +17,7 @@ public sealed class WorksState
     private bool _hasToolsNow;
     private int _batchesSinceSaving;
     private UpgradeKind _planned;
+    private bool _isOnStilts;
 
     /// <summary>How many batches it started with a good neighbour since the last one that was free.</summary>
     public int Batches { get => _batches; internal set => _batches = value; }
@@ -46,6 +47,9 @@ public sealed class WorksState
 
     /// <summary>True while its player gives it Tools.</summary>
     public bool UsesTools { get => _usesTools; internal set => _usesTools = value; }
+
+    /// <summary>True from the moment it was paid to stand on stilts. The match walks it only where ground closes.</summary>
+    public bool IsOnStilts { get => _isOnStilts; internal set => _isOnStilts = value; }
 
     /// <summary>For how many more batches the Tools in use last.</summary>
     public int ToolBatches => _toolBatches;
@@ -99,6 +103,8 @@ public sealed class WorksState
         _upgrade = !walker.IsReading ? _upgrade : isEnlarged ? UpgradeKind.Bigger : UpgradeKind.None;
         walker.Walk(ref _ticksClosed);
     }
+
+    internal void WalkStilts(IStateWalker walker) => walker.Walk(ref _isOnStilts);
 
     /// <summary>What it keeps in a mode with long shifts, Tools and upgrades.</summary>
     internal void WalkWorkshop(IStateWalker walker)

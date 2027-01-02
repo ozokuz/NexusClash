@@ -14,6 +14,11 @@ public sealed partial class Match
     /// <summary>What <paramref name="unit"/> does now, for <see cref="TakeUp"/>. To haul for a Depot, to pull a Cart and to walk along with a convoy are no Orders, so that is remembered apart.</summary>
     private InterruptedWork RememberWork(UnitState unit)
     {
+        if (unit.Ashore is { } ashore)
+        {
+            return ashore.Work;
+        }
+
         List<QueuedOrder> orders = [];
         if (ConvoyOf(unit).IsNone && CurrentOrderOf(unit) is QueuedOrder current)
         {

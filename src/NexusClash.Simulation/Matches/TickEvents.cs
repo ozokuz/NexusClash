@@ -331,6 +331,14 @@ public sealed record LightningStruck(long Tick, SideId Side, Vector3 Position, E
 public sealed record DepositCame(long Tick, SideId Side, Vector3 Position, EntityId Deposit, DefinitionId Fill)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>In <paramref name="Seconds"/> the ground with the marks in <paramref name="Marks"/> closes (<see cref="Definitions.TimedGroundRecord"/>). Everybody hears it.</summary>
+public sealed record GroundCloses(long Tick, SideId Side, Vector3 Position, int Marks, float Seconds)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> Units of <paramref name="Side"/> were out on ground that closed, the first of them at <paramref name="Position"/>, and lost what they carried. Its own Team hears it.</summary>
+public sealed record UnitsWashedAshore(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/> rang its bell. Its own Team hears it.</summary>
 public sealed record BellRung(long Tick, SideId Side, Vector3 Position)
     : TickEvent(Tick, Side, Position);
