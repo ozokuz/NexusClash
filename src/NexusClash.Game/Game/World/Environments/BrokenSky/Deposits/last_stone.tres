@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("raw")
 Good = "stone"
-DefaultClusters = 2
+DefaultClusters = 4
 DepositsPerClusterMin = 1
 DepositsPerClusterMax = 1
 ClusterRadius = 2.0

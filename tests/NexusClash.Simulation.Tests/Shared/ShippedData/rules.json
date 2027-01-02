@@ -13701,36 +13701,22 @@
               "DefaultClusters": 8,
               "Ground": "Dry"
             },
-            {
-              "Good": "ore",
-              "Deposits": { "Min": 1, "Max": 2 },
-              "ClusterRadius": 3,
-              "FormsStarterClusters": true,
-              "DefaultClusters": 6,
-              "Ground": "Dry"
-            },
-            {
-              "Good": "berries",
-              "Deposits": { "Min": 1, "Max": 2 },
-              "ClusterRadius": 3,
-              "FormsStarterClusters": true,
-              "DefaultClusters": 6,
-              "Ground": "Dry"
-            },
+            { "Good": "ore", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 8, "Ground": "Dry" },
+            { "Good": "berries", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 8, "Ground": "Dry" },
             { "Good": "herbs", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 4, "Ground": "Dry" },
             {
               "Good": "water",
               "Deposits": { "Min": 1, "Max": 1 },
               "ClusterRadius": 1.5,
               "FormsStarterClusters": true,
-              "DefaultClusters": 6,
+              "DefaultClusters": 8,
               "Ground": "Dry"
             },
             { "Good": "crystal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 4.5, "DefaultClusters": 6, "Ground": "Low" },
-            { "Good": "stone", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry" },
-            { "Good": "coal", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry", "Yield": 50 }
+            { "Good": "stone", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "Ground": "Dry" },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "Ground": "Dry", "Yield": 50 }
           ],
-          "ClusterSpacing": 6,
+          "ClusterSpacing": 5,
           "TimedGround": {
             "Turns": [{ "Seconds": 360, "Closed": 0 }],
             "WarnSeconds": 25,
@@ -13774,36 +13760,22 @@
               "DefaultClusters": 8,
               "Ground": "Dry"
             },
-            {
-              "Good": "ore",
-              "Deposits": { "Min": 1, "Max": 2 },
-              "ClusterRadius": 3,
-              "FormsStarterClusters": true,
-              "DefaultClusters": 6,
-              "Ground": "Dry"
-            },
-            {
-              "Good": "berries",
-              "Deposits": { "Min": 1, "Max": 2 },
-              "ClusterRadius": 3,
-              "FormsStarterClusters": true,
-              "DefaultClusters": 6,
-              "Ground": "Dry"
-            },
+            { "Good": "ore", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 8, "Ground": "Dry" },
+            { "Good": "berries", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 8, "Ground": "Dry" },
             { "Good": "herbs", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 4, "Ground": "Dry" },
             {
               "Good": "water",
               "Deposits": { "Min": 1, "Max": 1 },
               "ClusterRadius": 1.5,
               "FormsStarterClusters": true,
-              "DefaultClusters": 6,
+              "DefaultClusters": 8,
               "Ground": "Dry"
             },
             { "Good": "crystal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 4.5, "DefaultClusters": 6, "Ground": "Low" },
-            { "Good": "stone", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry" },
-            { "Good": "coal", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry", "Yield": 50 }
+            { "Good": "stone", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "Ground": "Dry" },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "Ground": "Dry", "Yield": 50 }
           ],
-          "ClusterSpacing": 6,
+          "ClusterSpacing": 5,
           "TimedGround": {
             "Turns": [{ "Seconds": 360, "Closed": 0 }],
             "WarnSeconds": 25,
@@ -13837,7 +13809,7 @@
               "ClearOfHq": 12
             }
           ],
-          "CostSwaps": [{ "Good": "bricks", "By": "planks" }, { "Good": "stone", "By": "planks" }]
+          "CostSwaps": [{ "Good": "bricks", "By": "planks" }, { "Good": "stone", "By": "wood" }]
         }
       ],
       "Storm": {

@@ -36,7 +36,7 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
     [Fact]
     public void ShortCombatHasNone()
     {
-        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields", "restless_dunes", "drowned_moor", "hollow_below" })
+        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields", "restless_dunes", "drowned_moor", "hollow_below", "broken_sky" })
         {
             Assert.Empty(ShippedDefinitions.Create().EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(TestMatches.ShortCombat.Id).Wildlife);
         }

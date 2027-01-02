@@ -386,6 +386,12 @@ A Hazard with **FromPercent** begins that far into its Storm, so that one can fo
 
 A Hazard with **FloodClosed** closes those marks while its Storm is on, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
 
+### Islands
+
+With **OuterRadius** above 0 the **Land** is islands with nothing between them ([ADR 0056](adr/0056-islands-are-ground-that-closes-for-good.md)). **HqHillRadius** and **MiddleHillRadius** are then the islands that never fall, **WayWidth** the width of the bridges between them, and **MostOuter** the number of small ones, at most six. **LevelMarks** stays empty. Bridges have mark 7, so a Hazard with **FloodClosed** 64 closes them. A Deposit with **Ground** Low lies on the small islands, and every other one on those that never fall.
+
+**KeelGood** names the Good whose Deposits hold a small island up, and **LeansBelowPercent** says with how much of it left nobody builds there any more. Leave **KeelGood** empty in a mode where no island falls. Such a Deposit must not grow back. Everything that isn't in the keel belongs on firm ground, as a small island takes it along.
+
 Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds than it does; a Map that fits no preset is an error.
 
 ## Shocks

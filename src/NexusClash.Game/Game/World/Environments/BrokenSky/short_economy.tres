@@ -16,7 +16,7 @@ script = ExtResource("mode")
 Mode = "short_economy"
 Description = "Islands above the clouds, with Crystal, Wood and Berries. Ore is poor, and Stone and Coal are nearly absent."
 RawResources = Array[Resource]([ExtResource("wood"), ExtResource("small_ore"), ExtResource("berries"), ExtResource("herbs"), ExtResource("cloud_water"), ExtResource("keel_crystal"), ExtResource("last_stone"), ExtResource("last_coal")])
-ClusterSpacing = 6.0
+ClusterSpacing = 5.0
 TimedGround = ExtResource("islands")
 Prices = Dictionary[String, int]({
 "water": 6

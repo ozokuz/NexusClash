@@ -19,7 +19,7 @@ public sealed partial class Match
     /// <summary>How often the keels are counted, in ticks.</summary>
     private const int KeelLookTicks = 15;
 
-    /// <summary>The islands that can fall, in the order of their marks. Filled in the first tick, when every Deposit is there.</summary>
+    /// <summary>The islands that can fall, in the order of their marks: those that something holds up in the first tick, when every Deposit is there.</summary>
     private readonly List<IslandState> _islands = [];
 
     private KeelRecord? Keel => HasTimedGround ? Environment.TimedGround!.Keel : null;
@@ -52,7 +52,7 @@ public sealed partial class Match
             return;
         }
 
-        if (_islands.Count == 0)
+        if (_islands.Count == 0 && _tick <= 1)
         {
             FindIslands(terrain, keel);
         }
@@ -64,7 +64,7 @@ public sealed partial class Match
 
         foreach (IslandState island in _islands)
         {
-            if (island.Start == 0 || island.FallsInStorm > 0)
+            if (island.FallsInStorm > 0)
             {
                 continue;
             }
@@ -101,9 +101,8 @@ public sealed partial class Match
                 }
             }
 
-            if (cells > 0)
+            if (cells > 0 && KeelOf(terrain, keel, mark) is int start and > 0)
             {
-                int start = KeelOf(terrain, keel, mark);
                 _islands.Add(new IslandState(mark, sum / cells) { Start = start, Left = start });
             }
         }
@@ -187,8 +186,8 @@ internal sealed class IslandState(int mark, Vector3 center)
     /// <summary>The number of the Storm it falls in; 0 while it stays up.</summary>
     public int FallsInStorm { get; set; }
 
-    /// <summary>How much of it is left, in percent; one that nothing holds up from the start never falls and counts as whole.</summary>
-    public int Percent => Start == 0 ? 100 : (int)(((long)Left * 100) + Start - 1) / Start;
+    /// <summary>How much of it is left, in percent.</summary>
+    public int Percent => (int)(((long)Left * 100) + Start - 1) / Start;
 
     internal static IslandState Walk(IStateWalker walker, IslandState? island)
     {

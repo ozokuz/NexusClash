@@ -21,9 +21,11 @@ public sealed class TimedLandMapTests
         [.. _shipped.Environments.SelectMany(world => world.Modes.Where(own => own.TimedGround != null).Select(own => (world.Id.Value, own.Mode.Value)))];
 
     /// <summary>A few Maps of the largest mode; <see cref="NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap"/> looks at many more.</summary>
-    [Fact]
-    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed() =>
-        Assert.Equal([], ProblemsOn("drowned_moor", "long_combined", [TestMapSettings.BuiltIn.First()], [77]));
+    [Theory]
+    [InlineData("drowned_moor")]
+    [InlineData("broken_sky")]
+    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId) =>
+        Assert.Equal([], ProblemsOn(worldId, "long_combined", [TestMapSettings.BuiltIn.First()], [77]));
 
     [Theory]
     [Trait("Category", "Soak")]
@@ -38,6 +40,12 @@ public sealed class TimedLandMapTests
         EnvironmentRecord world = shipped.PlayedIn(mode);
         MapGenerationRules rules = _shipped.Modes.Single(each => each.Id == mode).ApplyTo(world.ApplyTo(TestMapRules.Shipped()));
         int[] states = [.. world.TimedGround!.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
+        if (world.TimedGround.Land!.Islands != null)
+        {
+            // While its bridges are closed every island is alone, and that is meant. What counts is that the islands of the HQs are joined once all the small ones are gone.
+            states = [0, world.TimedGround.CanFall];
+        }
+
         (string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
         [
             .. from preset in presets

@@ -5,11 +5,11 @@
 [resource]
 script = ExtResource("raw")
 Good = "ore"
-DefaultClusters = 6
+DefaultClusters = 8
 DepositsPerClusterMin = 1
 DepositsPerClusterMax = 2
 ClusterRadius = 3.0
-FormsStarterClusters = true
+FormsStarterClusters = false
 PrefersHighGround = false
 MaxClusters = 12
 Ground = 2

@@ -1517,6 +1517,14 @@ _Avoid_: Debris, **Wreck** (that fell out of the sky)
 A building that gives light while it has power. In the Hollow Below a Farm grows only in its light.
 _Avoid_: Lantern, torch
 
+**Keel**:
+The Crystal on a small island of the Broken Sky, which holds it up. A sign above the island says how much of it is left. Below a third the island **leans** and takes no new buildings. Without any it falls in the next **Storm** that still has its whole **Omen** ahead, with everything on it but the people.
+_Avoid_: Root, foundation, support
+
+**Bridge**:
+The only way from one island to another. Bridges belong to the **Map** and to nobody. All of them close while a Gale is on.
+_Avoid_: **Road**, way, crossing
+
 **Wreck**:
 A **Deposit** of the Breaker Fields that fell from the sky while the match ran. It lies where its **Ring** was, belongs to nobody, and is used up for good. **Workers** **Tear** it or **Take it apart**.
 _Avoid_: Scrap pile, debris, salvage
