@@ -21,6 +21,11 @@ public static class HqPlacement
 {
     public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
+        if (draft.PlannedHqs is int[] planned)
+        {
+            return TimedLand.TryPlaceHqs(draft, planned, out failure);
+        }
+
         MapTerrain terrain = draft.Terrain;
         int insetCost = (int)(draft.Rules.HqEdgeInset / MapTerrain.CellSize * GroundDistanceField.StraightCost);
         int flatCost = (int)(draft.Rules.HqFlatClearance / MapTerrain.CellSize * GroundDistanceField.StraightCost);

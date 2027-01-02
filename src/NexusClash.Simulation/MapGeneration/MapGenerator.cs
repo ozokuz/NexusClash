@@ -34,10 +34,12 @@ public static class MapGenerator
     private static readonly ImmutableArray<Stage> _stages =
     [
         MapElevation.TryRaise,
+        TimedLand.TryShape,
         ReachableGround.TryTrim,
         TryPlaceHqs,
         ObstaclePlacement.TryPlace,
         ClusterPlacement.TryPlace,
+        TimedLand.TrySink,
         PlaceReservation.TryKeep,
         MiddleRoomRules.TryKeep,
         ClosedRamp.TryClose
@@ -190,6 +192,7 @@ public static class MapGenerator
         bool hasClosed = rules.Reserved.Any(places => places.IsClosed);
         int calm = isLastResort ? rules.MostWiderHills : hasClosed ? SimMath.Min(rules.MostWiderHills, attempt / rules.ClosedTries) : 0;
         MapSettings grown = rules.Grown(settings);
+        rules = rules.TimedLand?.Land is TimedLandRecord land ? rules with { StarterClusterMaxDistance = land.StarterClusterMaxDistance } : rules;
         MapDraft draft = new(grown, rules, MapOutline.Rasterize(grown, rules, random))
         {
             // All of them in the first quarter of the tries, two thirds of the ground in the next, and then a third.
@@ -210,6 +213,11 @@ public static class MapGenerator
         if (!fairness.Passed)
         {
             return new Attempt(null, PlaceShortage.None, fairness.Failure);
+        }
+
+        if (TimedLandFairness.Judge(draft) is { IsNone: false } unfair)
+        {
+            return new Attempt(null, PlaceShortage.None, unfair);
         }
 
         PlaceReservation.PlaceLast(draft);

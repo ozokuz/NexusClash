@@ -49,6 +49,13 @@ public sealed record EnvironmentRecord
     /// <summary>The clock by which ground on its Maps opens and closes, in the Match mode it is played in (<see cref="EnvironmentModeRecord.TimedGround"/>); null where all of it stays as it is.</summary>
     public TimedGroundRecord? TimedGround { get; init; }
 
+    /// <summary>The layout of its Maps where a clock closes low ground, with every state its Storms add; null on others.</summary>
+    private TimedLandRules? TimedLand => TimedGround is not { Land: TimedLandRecord land } timed ? null
+        : new TimedLandRules(
+            land,
+            [.. timed.Turns.Select(turn => turn.Closed).Concat((Storm?.Hazards ?? []).Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })).Distinct()],
+            timed.Turns.Aggregate(0, (closed, turn) => closed | turn.Closed));
+
     /// <summary>Which buildings stand only on ground with a kind of cover.</summary>
     public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
 
@@ -149,6 +156,7 @@ public sealed record EnvironmentRecord
             Water = Water,
             FillLayout = Fills.FirstOrDefault()?.Layout ?? rules.FillLayout,
             MaxElevationLevels = MaxElevationLevels,
+            TimedLand = TimedLand,
             ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,
         };
     }

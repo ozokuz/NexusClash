@@ -38,10 +38,22 @@ public static class MapElevation
             terrain.SetLevel(i, level[i]);
         }
 
-        MergeSmallAreas(terrain, rules.MinPlateauArea);
-        for (int pass = 0; pass < MaxReachPasses; pass++)
+        if (TryJoinLevels(terrain, rules, random))
         {
-            if (!RampPlanner.TryConnect(terrain, rules, random))
+            return true;
+        }
+
+        failure = "Elevation cut the Map into parts no Ramp can join.";
+        return false;
+    }
+
+    /// <summary>Merges areas that are too small, and joins all that is left with Ramps; false when that can't be.</summary>
+    internal static bool TryJoinLevels(MapTerrain terrain, MapGenerationRules rules, MapRandom random, int pocketPasses = MaxPocketPasses, Func<MapRamp, bool>? isBarred = null)
+    {
+        MergeSmallAreas(terrain, rules.MinPlateauArea);
+        for (int pass = 0; pass < pocketPasses - MaxPocketPasses + MaxReachPasses; pass++)
+        {
+            if (!RampPlanner.TryConnect(terrain, rules, random, isBarred))
             {
                 break;
             }
@@ -55,7 +67,7 @@ public static class MapElevation
             // A neck narrower than a Unit can cut off a pocket of a level: level it into the
             // ground around it and replan, for a few passes. Pockets left after that are cut
             // out of the Map (ReachableGround.TryTrim).
-            if (pass < MaxPocketPasses && LevelPockets(terrain))
+            if (pass < pocketPasses && LevelPockets(terrain))
             {
                 continue;
             }
@@ -63,7 +75,6 @@ public static class MapElevation
             return true;
         }
 
-        failure = "Elevation cut the Map into parts no Ramp can join.";
         return false;
     }
 
@@ -325,7 +336,7 @@ public static class MapElevation
     }
 
     /// <summary>Morphological opening: erode by <paramref name="radiusCost"/>, then grow back by the same.</summary>
-    private static bool[] Open(MapTerrain terrain, bool[] mask, int radiusCost)
+    internal static bool[] Open(MapTerrain terrain, bool[] mask, int radiusCost)
     {
         int[] toOutside = ChamferDistance.From(terrain.CellsX, terrain.CellsZ, i => !mask[i], borderIsSource: true);
         int[] toCore = ChamferDistance.From(terrain.CellsX, terrain.CellsZ, i => toOutside[i] > radiusCost, borderIsSource: false);

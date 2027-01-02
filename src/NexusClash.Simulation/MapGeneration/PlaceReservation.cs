@@ -486,7 +486,7 @@ internal static partial class PlaceReservation
             for (int x = 0; x < terrain.CellsX; x += 2)
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
-                if (IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
+                if (!draft.IsUnfitToStay(spot, reach, reach) && IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
                 {
                     spots.Add(spot);
                 }

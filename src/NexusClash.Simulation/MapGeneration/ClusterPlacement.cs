@@ -146,6 +146,18 @@ public static partial class ClusterPlacement
             }
         }
 
+        /// <summary>The <paramref name="cells"/> that Clusters of <paramref name="resource"/> may have their centre on: all of them, but on Maps with ground that closes.</summary>
+        private List<int> For(RawResourceRules resource, List<int> cells) =>
+            _rules.TimedLand == null || resource.Ground == DepositGround.Any ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
+
+        private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed || resource.Ground switch
+        {
+            DepositGround.Low => _terrain.LevelAt(cell) == 0,
+            DepositGround.Deep => _terrain.LevelAt(cell) == 0 && _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius,
+            DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
+            _ => true,
+        };
+
         public bool HasHighGround => _highGroundCandidates.Count > 0;
 
         public bool EveryClusterHasStationRoom()
@@ -281,7 +293,7 @@ public static partial class ClusterPlacement
                         continue;
                     }
 
-                    if (IsDepositValid(candidate, anchorElevation, placed, pending)
+                    if (IsDepositValid(candidate, anchorElevation, placed, pending) && IsOnGroundFor(resource, candidate)
                         && (resource.SiteCells == 0 || StationRoom.FitsOver(_terrain, _rules, candidate, resource.SiteCells)))
                     {
                         placed.Add(candidate);
@@ -315,6 +327,9 @@ public static partial class ClusterPlacement
                 && !IsWithin(position, _deposits, _rules.DepositSpacingBetweenClusters)
                 && (pending == null || !IsWithin(position, pending, _rules.DepositSpacingBetweenClusters));
         }
+
+        private bool IsOnGroundFor(RawResourceRules resource, Vector3 position) =>
+            _rules.TimedLand == null || (_terrain.TryWorldToCell(position, out int x, out int z) && IsGroundFor(resource, _terrain.Index(x, z)) && IsGroundFor(resource, _terrain.Index(x - 1, z - 1)));
 
         /// <summary>True when a Deposit at <paramref name="position"/> would stand on a place that is kept free, or shut the way past it.</summary>
         private bool IsReserved(Vector3 position) =>

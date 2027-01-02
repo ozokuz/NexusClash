@@ -62,6 +62,39 @@ public sealed class MapDraft
     /// <summary>How far round the middle of the Map no hill stands, in metres. The middle is about as far from everybody, so that is where such a try has its best chance of a place that is fair for all.</summary>
     public float OpenMiddle { get; init; }
 
+    /// <summary>Where the HQs go on a Map whose hills were made for them (<see cref="TimedLand"/>); null on others, which look for the best sites.</summary>
+    internal int[]? PlannedHqs { get; set; }
+
+    /// <summary>The cells of the dry ways between its hills, which nothing may stand on; null on a Map without such ways.</summary>
+    internal bool[]? DryWays { get; set; }
+
+    /// <summary>True when some of a footprint round <paramref name="center"/> lies on ground that closes, or on a dry way.</summary>
+    internal bool IsUnfitToStay(Vector3 center, float halfX, float halfZ)
+    {
+        if (Rules.TimedLand is not TimedLandRules timed)
+        {
+            return false;
+        }
+
+        if (Terrain.IsAreaClosed(center, halfX, halfZ, timed.Ever))
+        {
+            return true;
+        }
+
+        for (float z = center.Z - halfZ + (MapTerrain.CellSize * 0.5f); z < center.Z + halfZ; z += MapTerrain.CellSize)
+        {
+            for (float x = center.X - halfX + (MapTerrain.CellSize * 0.5f); x < center.X + halfX; x += MapTerrain.CellSize)
+            {
+                if (Terrain.TryWorldToCell(new Vector3(x, 0f, z), out int cellX, out int cellZ) && DryWays?[Terrain.Index(cellX, cellZ)] == true)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>How many of the kinds of places there should be had no room with these HQs.</summary>
     public int MissingPlaces { get; set; }
 

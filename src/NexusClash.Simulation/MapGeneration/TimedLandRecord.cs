@@ -1,0 +1,88 @@
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Simulation.MapGeneration;
+
+/// <summary>
+/// How Maps are laid out where a clock closes low ground (<see cref="TimedGroundRecord"/>): a hill for every HQ and some more, all joined by dry ways, and low ground everywhere else. Such a Map has its own Elevation, whatever the
+/// Map settings ask for.
+/// </summary>
+public sealed record TimedLandRecord
+{
+    /// <summary>The mark of each Elevation level that closes, one or two, from the lowest up. The hills stand one level above the last, and nothing closes them.</summary>
+    public required ValueList<int> LevelMarks { get; init; }
+
+    /// <summary>How far the hill of an HQ reaches from it, in metres.</summary>
+    public required float HqHillRadius { get; init; }
+
+    /// <summary>The same for the hill in the middle, where the dry ways meet.</summary>
+    public required float MiddleHillRadius { get; init; }
+
+    /// <summary>How uneven the edges of the hills are, in percent of their radius.</summary>
+    public required int UnevenPercent { get; init; }
+
+    /// <summary>How much of a Map other hills cover, in percent.</summary>
+    public required int HillPercent { get; init; }
+
+    /// <summary>About how wide those hills are, in metres.</summary>
+    public required float HillSize { get; init; }
+
+    /// <summary>How wide the dry ways between the hills are, in metres.</summary>
+    public required float WayWidth { get; init; }
+
+    /// <summary>How far the ground one level below the hill of an HQ reaches round its two places beside that hill, in metres; used where more than one level closes.</summary>
+    public float ApronRadius { get; init; }
+
+    /// <summary>One way up from the low ground for each so many metres of Cliff.</summary>
+    public required float CliffEdgePerRamp { get; init; }
+
+    /// <summary>How far from an HQ its Starter Clusters may be, in metres: they lie below its hill, so the way to them is longer.</summary>
+    public required float StarterClusterMaxDistance { get; init; }
+
+    /// <summary>The mark of the ground round Deposits that only a Storm lays dry (<see cref="DepositGround.Deep"/>); 0 for none.</summary>
+    public int DeepMark { get; init; }
+
+    /// <summary>How far that ground reaches from those Deposits, in metres.</summary>
+    public float DeepRadius { get; init; }
+
+    /// <summary>False for numbers no Map can be made with.</summary>
+    internal bool IsSound => LevelMarks.Count is 1 or 2 && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
+        && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count == 1 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
+}
+
+/// <summary>The <paramref name="Land"/> of a Map, and the masks of closed marks it has to be fair with: one for each state its clock and its Storms bring.</summary>
+/// <param name="Land">How it is laid out.</param>
+/// <param name="States">Every mask that comes up, each once.</param>
+/// <param name="ByClock">All that the clock alone ever closes.</param>
+public sealed record TimedLandRules(TimedLandRecord Land, ValueList<int> States, int ByClock)
+{
+    /// <summary>All that is ever closed.</summary>
+    internal int Ever
+    {
+        get
+        {
+            int ever = 0;
+            foreach (int state in States)
+            {
+                ever |= state;
+            }
+
+            return ever;
+        }
+    }
+}
+
+/// <summary>On which ground the Clusters of a Raw resource lie on a Map with timed ground (<see cref="TimedLandRecord"/>); on other Maps it makes no difference.</summary>
+public enum DepositGround
+{
+    /// <summary>Anywhere.</summary>
+    Any,
+
+    /// <summary>On the lowest ground.</summary>
+    Low,
+
+    /// <summary>On ground that its clock never closes.</summary>
+    Dry,
+
+    /// <summary>On the lowest ground, in hollows that only a Storm lays dry.</summary>
+    Deep,
+}

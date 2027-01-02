@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -19,6 +20,9 @@ public sealed record TimedGroundRecord
 
     /// <summary>With how much time to spare people at work are back on open ground, in seconds.</summary>
     public int SpareSeconds { get; init; }
+
+    /// <summary>How Maps with such ground are laid out; null where the Map has its marks from elsewhere.</summary>
+    public TimedLandRecord? Land { get; init; }
 
     /// <summary>What lets a building work on while its ground is closed; null for nothing.</summary>
     public StiltsRecord? Stilts { get; init; }

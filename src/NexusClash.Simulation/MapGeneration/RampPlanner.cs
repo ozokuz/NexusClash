@@ -20,21 +20,21 @@ internal static class RampPlanner
 {
     private const int MaxRounds = 64;
 
-    public static bool TryConnect(MapTerrain terrain, MapGenerationRules rules, MapRandom random)
+    public static bool TryConnect(MapTerrain terrain, MapGenerationRules rules, MapRandom random, Func<MapRamp, bool>? isBarred = null)
     {
         for (int round = 0; round < MaxRounds; round++)
         {
             terrain.ClearRamps();
             var areas = LevelAreas.Compute(terrain);
             UnionFind groups = new(areas.Count);
-            int stuck = PlaceDownRamps(terrain, rules, random, areas, groups);
+            int stuck = PlaceDownRamps(terrain, rules, random, areas, groups, isBarred);
             if (stuck >= 0)
             {
                 SetLevel(terrain, areas, stuck, areas.Level(stuck) - 1);
                 continue;
             }
 
-            int cutOff = JoinGroups(terrain, rules, random, areas, groups);
+            int cutOff = JoinGroups(terrain, rules, random, areas, groups, isBarred);
             if (cutOff == Joined)
             {
                 return true;
@@ -63,7 +63,7 @@ internal static class RampPlanner
     }
 
     /// <summary>Gives every raised area its Ramps down; returns an area with no room for one, or <see cref="Joined"/>.</summary>
-    private static int PlaceDownRamps(MapTerrain terrain, MapGenerationRules rules, MapRandom random, LevelAreas areas, UnionFind groups)
+    private static int PlaceDownRamps(MapTerrain terrain, MapGenerationRules rules, MapRandom random, LevelAreas areas, UnionFind groups, Func<MapRamp, bool>? isBarred)
     {
         float gapSqr = rules.RampMinGap * rules.RampMinGap;
         for (int area = 0; area < areas.Count; area++)
@@ -74,7 +74,7 @@ internal static class RampPlanner
                 continue;
             }
 
-            List<Site> sites = Sites(terrain, rules, areas, area, bottom => areas.Level(bottom) == level - 1);
+            List<Site> sites = Sites(terrain, rules, areas, area, bottom => areas.Level(bottom) == level - 1, isBarred);
             if (sites.Count == 0)
             {
                 return area;
@@ -116,7 +116,7 @@ internal static class RampPlanner
     /// <see cref="Joined"/>, or, when no Ramp can join what's left, the smallest area that borders
     /// another group (to be merged into its surroundings), or <see cref="NothingToMerge"/>.
     /// </summary>
-    private static int JoinGroups(MapTerrain terrain, MapGenerationRules rules, MapRandom random, LevelAreas areas, UnionFind groups)
+    private static int JoinGroups(MapTerrain terrain, MapGenerationRules rules, MapRandom random, LevelAreas areas, UnionFind groups, Func<MapRamp, bool>? isBarred)
     {
         while (groups.Count > 1)
         {
@@ -131,7 +131,7 @@ internal static class RampPlanner
 
                 int top = area;
                 bridges.AddRange(Sites(terrain, rules, areas, area,
-                    bottom => areas.Level(bottom) == level - 1 && groups.Find(bottom) != groups.Find(top)));
+                    bottom => areas.Level(bottom) == level - 1 && groups.Find(bottom) != groups.Find(top), isBarred));
             }
 
             if (bridges.Count == 0)
@@ -196,7 +196,7 @@ internal static class RampPlanner
     }
 
     /// <summary>Every place a Ramp can run down off <paramref name="area"/> onto an area <paramref name="acceptBottom"/> accepts.</summary>
-    private static List<Site> Sites(MapTerrain terrain, MapGenerationRules rules, LevelAreas areas, int area, Func<int, bool> acceptBottom)
+    private static List<Site> Sites(MapTerrain terrain, MapGenerationRules rules, LevelAreas areas, int area, Func<int, bool> acceptBottom, Func<MapRamp, bool>? isBarred)
     {
         List<Site> sites = new();
         int length = SimMath.Max(1, rules.RampLength);
@@ -229,7 +229,7 @@ internal static class RampPlanner
                 }
 
                 MapRamp ramp = ToRamp(areas.Level(bottom), tx, tz, dx, dz, px, pz, length, width);
-                if (!NearOtherRamp(terrain, rules, ramp))
+                if (!NearOtherRamp(terrain, rules, ramp) && isBarred?.Invoke(ramp) != true)
                 {
                     sites.Add(new Site(ramp, area, bottom));
                 }
