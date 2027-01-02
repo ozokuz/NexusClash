@@ -112,6 +112,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _faces = faces;
         _geometry = new RcSampleInputGeomProvider(vertices, faces);
         // The tile grid covers the whole Map grid, so tiles line up with cells whatever the outline.
+        _timed = terrain.HasTimedGround ? terrain : null;
         Vector2 origin = terrain.Origin;
         Vector2 size = terrain.Size;
         _boundsMin = new RcVec3f(origin.X, _geometry.GetMeshBoundsMin().Y, origin.Y);
@@ -154,6 +155,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     {
         _vertices = source._vertices;
         _faces = source._faces;
+        _timed = source._timed;
         _geometry = new RcSampleInputGeomProvider(_vertices, _faces);
         _config = source._config;
         _boundsMin = source._boundsMin;
@@ -243,6 +245,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public NavPath FindPath(Vector3 from, Vector3 to, ushort closed = 0)
     {
+        closed |= _closedForAll;
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -285,6 +288,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public int IslandAt(Vector3 point, ushort closed = 0)
     {
+        closed |= _closedForAll;
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -310,6 +314,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public bool IsStraightWalkable(Vector3 from, Vector3 to, ushort closed = 0)
     {
+        closed |= _closedForAll;
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -375,6 +380,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null, ushort closed = 0)
     {
+        closed |= _closedForAll;
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -459,6 +465,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     {
         RcHeightfield solid = RcVoxelizations.BuildSolidHeightfield(context, _geometry, new RcBuilderConfig(_config, _boundsMin, _boundsMax, tileX, tileZ));
         AddOpened(context, solid);
+        MarkTimed(solid);
         RcBuilderResult result = new RcBuilder().Build(context, tileX, tileZ, _geometry, _config, solid, keepInterResults: false);
         return CreateTileData(result, tileX, tileZ);
     }

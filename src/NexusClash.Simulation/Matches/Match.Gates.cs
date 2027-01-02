@@ -34,7 +34,7 @@ public sealed partial class Match
 
     /// <summary>What the pathfinder has to keep <paramref name="side"/> out of: every way that another Team keeps shut.</summary>
     internal ushort ClosedTo(SideId side) =>
-        _shutGates.Count == 0 || side == SideId.Neutral ? (ushort)0 : (ushort)~(1 | (1 << KeeperOf(side)));
+        _shutGates.Count == 0 || side == SideId.Neutral ? (ushort)0 : (ushort)(DotRecastPathfinder.KeeperFlags & ~(1 << KeeperOf(side)));
 
     /// <summary>As <see cref="ClosedTo(SideId)"/>, but the gates of a partner open for its people who are on a deal or a lodging there.</summary>
     internal ushort ClosedTo(UnitState unit)

@@ -40,6 +40,8 @@ internal sealed class CountingPathfinder(IPathfinder inner) : IPathfinder
 
     public void SetOpened(IReadOnlyList<NavFootprint> grounds) => inner.SetOpened(grounds);
 
+    public void CloseTimedGround(int marks) => inner.CloseTimedGround(marks);
+
     public void ApplyChanges() => inner.ApplyChanges();
 
     public void Restore(

@@ -72,6 +72,12 @@ public interface IPathfinder
     void SetOpened(IReadOnlyList<NavFootprint> grounds);
 
     /// <summary>
+    /// Closes the timed ground with these marks to everybody and opens the rest (<see cref="MapGeneration.MapTerrain.MarkAt(int)"/>, ADR 0053). It counts at once, rebuilds nothing, and bumps
+    /// <see cref="NavigationVersion"/> when it changed something. Call it before <see cref="Restore"/>, which puts the version back.
+    /// </summary>
+    void CloseTimedGround(int marks);
+
+    /// <summary>
     /// Rebuilds the tiles the footprint changes since the last call touch and bumps
     /// <see cref="NavigationVersion"/> once; does nothing when nothing changed.
     /// </summary>
