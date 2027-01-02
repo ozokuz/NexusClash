@@ -39,7 +39,7 @@ public sealed class HollowBelowTests(ITestOutputHelper output)
         match.Step();
         Assert.DoesNotContain(match.ComingDeposits, each => each.Id == shown[0].Id);
 
-        Dictionary<EntityId, int> before = match.Buildings.ToDictionary(building => building.Id, building => building.Hp);
+        var before = match.Buildings.ToDictionary(building => building.Id, building => building.Hp);
         List<DepositCame> came = [];
         while (match.Weather!.Phase != WeatherPhase.Calm)
         {

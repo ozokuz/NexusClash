@@ -103,7 +103,7 @@ public sealed partial class Match
     /// <summary>Where each piece goes; null for one that stays.</summary>
     private Burial?[] ChooseMoves(MovingFillRecord rules, MatchRandom random)
     {
-        Burial?[] next = new Burial?[_movingPieces.Count];
+        var next = new Burial?[_movingPieces.Count];
         List<SideId> players = [.. _sides.Where(side => !IsOutOfPlay(side))];
         List<BuildingState> theirs = _buildings.FindAll(building => building.IsAlive && players.Contains(building.Side));
         HashSet<SideId> hit = [];

@@ -379,13 +379,12 @@ public sealed partial class FieldGuide : CanvasLayer
         return [.. named.Where(entry => entry.Source != null).Select(entry => (entry.Name, entry.Source!))];
     }
 
-    /// <summary>What a Host can change about the world of a match, in the words of the catalog of worlds.</summary>
+    /// <summary>What a Host can change about the world of a match, in the first sentence the catalog of worlds has about each: the page has no room for more, and Match setup shows the rest.</summary>
     private static Page ModifiersPage() => new(
         "World modifiers",
-        string.Join("\n\n", [
-            $"In Match setup the Host can change the world of a match, with up to {WorldModifiers.Most} modifiers. Only those are offered that change something in the picked world and Match mode.",
-            .. (MatchConfig.LoadDefaultRules().EnvironmentCatalog?.Modifiers ?? []).Select(modifier => $"{modifier.DisplayName.Replace(": {0}", string.Empty, System.StringComparison.Ordinal)}: {modifier.Description}"),
-        ]),
+        $"In Match setup the Host can change the world of a match, with up to {WorldModifiers.Most} modifiers. Only those are offered that change something in the picked world and Match mode. Point at one there to read more.\n\n"
+        + string.Join('\n', (MatchConfig.LoadDefaultRules().EnvironmentCatalog?.Modifiers ?? []).Select(modifier =>
+            $"{modifier.DisplayName.Replace(": {0}", string.Empty, System.StringComparison.Ordinal)}: {modifier.Description.Split(". ")[0].TrimEnd('.')}.")),
         NoPicture);
 
     private void AddPages(Page[] pages)
