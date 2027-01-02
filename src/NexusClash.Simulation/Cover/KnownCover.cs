@@ -176,11 +176,11 @@ public sealed class KnownCover
     /// <summary>What cover counts against the coming Storm, as not every Storm of a world has the same Hazards.</summary>
     private void ChooseKinds(WeatherView? weather)
     {
-        if (_storm != null && weather != null && weather.Number != _stormNumber)
+        if (_storm != null && weather != null && weather.KnownNumber != _stormNumber)
         {
-            _stormNumber = weather.Number;
+            _stormNumber = weather.KnownNumber;
             _kinds.Clear();
-            foreach (HazardRecord hazard in _storm.OfNumber(weather.Number).Hazards)
+            foreach (HazardRecord hazard in weather.IsUnnamed ? [] : _storm.OfNumber(weather.Number).Hazards)
             {
                 if (!hazard.OnlyPushes && hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
                 {
@@ -189,7 +189,7 @@ public sealed class KnownCover
             }
         }
 
-        bool isNear = weather?.Phase == WeatherPhase.Storm || (_storm != null && weather?.Phase == WeatherPhase.Omen);
+        bool isNear = weather?.Phase == WeatherPhase.Storm || (_storm != null && weather is { Phase: WeatherPhase.Omen, IsUnnamed: false });
         HearthPercent = isNear ? _environment.Storm?.OfNumber(weather!.Number).HearthPercent ?? 100 : 100;
         IsKnown = _kinds.Count > 0 && (weather?.WindYaw != null || _kinds.TrueForAll(kind => _environment.Covers.Any(each => each.Id == kind && each.Direction == CoverDirection.Fixed)));
     }

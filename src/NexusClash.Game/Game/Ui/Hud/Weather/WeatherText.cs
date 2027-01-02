@@ -27,7 +27,7 @@ public static class WeatherText
     public static string Title(WeatherView weather, StormDefinition? storm)
     {
         ArgumentNullException.ThrowIfNull(weather);
-        string name = storm?.NameOf(weather.Number) ?? "Storm";
+        string name = storm?.NameOf(weather.KnownNumber) ?? "Storm";
         return weather.Phase == WeatherPhase.Storm ? $"{name}, {ShockText.Clock(weather.SecondsLeft)} left" : $"{name} in {ShockText.Clock(weather.SecondsLeft)}";
     }
 
@@ -74,7 +74,12 @@ public static class WeatherText
             lines.Add(storm?.Hazards.FirstOrDefault(hazard => hazard.MudText.Length > 0)?.MudText ?? "Dirt roads are slow.");
         }
 
-        lines.AddRange((storm?.HazardsOf(weather.Number) ?? []).Select(hazard =>
+        if (weather.IsUnnamed && storm != null)
+        {
+            lines.Add($"Nobody knows what it brings. It may be any of these, and not all at once: {string.Join(", ", storm.Hazards.Select(hazard => hazard.DisplayName).Distinct())}.");
+        }
+
+        lines.AddRange((storm?.HazardsOf(weather.KnownNumber) ?? []).Select(hazard =>
             $"{hazard.DisplayName}: {hazard.Description}{(hazard.WetDescription.Length > 0 && IsWetHarmful(match) ? " " + hazard.WetDescription : string.Empty)}"));
         if (match.IsSpectating && match.LastView is MatchView view)
         {

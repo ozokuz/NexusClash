@@ -50,6 +50,9 @@ public sealed record StormRecord
     /// <summary>After how many Storms the turns of its Hazards begin again (<see cref="HazardRecord.Turns"/>).</summary>
     public int Round { get; init; } = 1;
 
+    /// <summary>True when its Omen doesn't say which Hazards come: only who knows Storms ahead hears that before it breaks.</summary>
+    public bool IsSilent { get; init; }
+
     /// <summary>How much of its ground a fire still warms in it unless it burns double, in percent.</summary>
     public int HearthPercent => Hazards.Count == 0 ? 100 : Hazards.Min(hazard => hazard.HearthPercent);
 

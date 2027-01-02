@@ -28,6 +28,9 @@ public static partial class ClusterPlacement
     // Search effort and a numerical floor, not tuning: how many tries a pair or a Deposit gets
     // before this attempt gives up (the retry budget then re-rolls the Map).
     private const int MaxPairAttempts = 48;
+
+    /// <summary>How many times as wide as one Cluster a vein may be (<see cref="RawResourceRules.IsOneVein"/>), so that the other Raw resources keep room.</summary>
+    private const float MostVeinRadius = 2f;
     private const int MaxDepositAttemptsPerSlot = 32;
     private const double MinCandidateWeight = 1e-6;
 
@@ -68,6 +71,14 @@ public static partial class ClusterPlacement
 
     private static bool TryPlaceAll(MapDraft draft, Placement placement, RawResourceRules[] inTurn, out MapFailure failure)
     {
+        foreach (RawResourceRules resource in inTurn.Where(resource => resource.IsOneVein))
+        {
+            if (!placement.TryPlaceVein(resource))
+            {
+                return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, resource.Good), out failure);
+            }
+        }
+
         foreach (RawResourceRules resource in inTurn)
         {
             if (!placement.TryPlaceRemaining(resource, ContestedOf(draft, resource), PrefersHighGround(draft, placement, resource)))
@@ -117,7 +128,7 @@ public static partial class ClusterPlacement
     private static void PlaceSecondOnes(MapDraft draft, Placement placement, RawResourceRules[] inTurn)
     {
         int sides = draft.HqCells.Count;
-        int[] left = [.. inTurn.Select(resource => resource.IsDoubled ? draft.Settings.ClustersOf(resource.Good) / sides : 0)];
+        int[] left = [.. inTurn.Select(resource => resource.IsDoubled && !resource.IsOneVein ? draft.Settings.ClustersOf(resource.Good) / sides : 0)];
         while (left.Any(sets => sets > 0))
         {
             for (int i = 0; i < inTurn.Length; i++)
@@ -128,8 +139,8 @@ public static partial class ClusterPlacement
     }
 
     /// <summary>How many Clusters of <paramref name="resource"/> the settings ask for besides the Starter Clusters.</summary>
-    private static int ContestedOf(MapDraft draft, RawResourceRules resource) =>
-        draft.Settings.ClustersOf(resource.Good) - (resource.FormsStarterClusters ? draft.Settings.StarterClustersPerSide * draft.HqCells.Count : 0);
+    private static int ContestedOf(MapDraft draft, RawResourceRules resource) => resource.IsOneVein ? 0
+        : draft.Settings.ClustersOf(resource.Good) - (resource.FormsStarterClusters ? draft.Settings.StarterClustersPerSide * draft.HqCells.Count : 0);
 
     private static bool PrefersHighGround(MapDraft draft, Placement placement, RawResourceRules resource) => draft.Settings.PreferHighGround && resource.PrefersHighGround && placement.HasHighGround;
 

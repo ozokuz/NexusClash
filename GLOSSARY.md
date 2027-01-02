@@ -155,7 +155,7 @@ The world a match takes place in: the Forest World or the Mineral Planet. It dec
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
 **World modifier**:
-A change to the **Environment** of one match that the **Host** chooses in **Match setup**, up to two at once. A **borrowed Storm** puts that of another Environment in place of its own, with what helps against it. In a **Second Spring** what was felled and hunted comes back twice as fast. On **Thin Ground** there are twice as many **Deposits** with half the **Yield** each. In **No Man's World** there are no **Traders**, no neutral peoples and nobody who comes with a **Map event**. Only those that would change something are offered.
+A change to the **Environment** of one match that the **Host** chooses in **Match setup**, up to two at once. A **borrowed Storm** puts that of another Environment in place of its own, with what helps against it. In a **Second Spring** what was felled and hunted comes back twice as fast. On **Thin Ground** there are twice as many **Deposits** with half the **Yield** each. In **No Man's World** there are no **Traders**, no neutral peoples and nobody who comes with a **Map event**. With a **Silent Omen** each **Storm** is one of three, and the **Omen** doesn't say which. **One Vein** puts all of one **Raw resource** into a single huge **Cluster** in the middle of the **Map**. Only those that would change something are offered.
 _Avoid_: Mutator, cheat, difficulty, variant
 
 **Format**:

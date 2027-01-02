@@ -117,7 +117,7 @@ public sealed partial class LeeOverlay : Node3D
         }
     }
 
-    private Environments.CoverKindDefinition? Kind(MatchView view) => view.Weather is { } weather ? _matchController!.Config.PlayedEnvironment.CoverIn(weather.Number) : null;
+    private Environments.CoverKindDefinition? Kind(MatchView view) => view.Weather is { } weather ? _matchController!.Config.PlayedEnvironment.CoverIn(weather.KnownNumber) : null;
 
     /// <summary>What the building in hand would cover where its ghost stands.</summary>
     private void DrawPlanned()

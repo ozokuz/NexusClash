@@ -27,7 +27,7 @@ public sealed partial class MatchConfig
     public DefinitionId? Environment;
 
     /// <summary>How the <see cref="Environment"/> of this match is authored, with the words and looks of a Storm it borrows.</summary>
-    public EnvironmentDefinition PlayedEnvironment => Modifiers.Count == 0 ? AuthoredEnvironment : WithBorrowedStorm(AuthoredEnvironment);
+    public EnvironmentDefinition PlayedEnvironment => Modifiers.Count == 0 ? AuthoredEnvironment : WithItsStorms(AuthoredEnvironment);
 
     private EnvironmentDefinition AuthoredEnvironment
     {

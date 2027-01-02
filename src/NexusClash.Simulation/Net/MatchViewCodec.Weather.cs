@@ -22,6 +22,7 @@ public static partial class MatchViewCodec
         writer.Write((byte)weather.WorseHalves);
         writer.Write((byte)weather.WorsePercent);
         writer.Write(weather.IsHeldBack);
+        writer.Write(weather.IsUnnamed);
         WriteOptional(writer, weather.WindYaw);
         writer.Write(weather.IsMuddy);
         writer.Write((byte)weather.SightPercent);
@@ -55,6 +56,7 @@ public static partial class MatchViewCodec
             WorseHalves = (MapHalves)reader.ReadByte(),
             WorsePercent = reader.ReadByte(),
             IsHeldBack = reader.ReadBool(),
+            IsUnnamed = reader.ReadBool(),
             WindYaw = ReadOptionalFloat(reader),
             IsMuddy = reader.ReadBool(),
             SightPercent = reader.ReadByte(),

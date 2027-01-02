@@ -26,6 +26,7 @@ public static partial class Observer
         int ahead = side is SideId own ? match.ForecastSecondsOf(own) : 0;
         bool hasVane = ahead > 0;
         bool knows = side == null || phase != WeatherPhase.Calm || hasVane;
+        bool isUnnamed = side is SideId guesser && match.Environment.Storm!.IsSilent && phase != WeatherPhase.Storm && match.StormsKnownTo(guesser) == 0;
         float left = TickRate.SecondsOf(weather.TicksLeft);
         return new WeatherView(
             phase,
@@ -43,11 +44,12 @@ public static partial class Observer
             WorseHalves = weather.WorseHalves,
             WorsePercent = weather.WorsePercent,
             IsHeldBack = weather.IsHeldBack,
-            WindYaw = knows ? match.ComingStorm.WindYaw : null,
+            WindYaw = knows && !isUnnamed ? match.ComingStorm.WindYaw : null,
+            IsUnnamed = isUnnamed,
             IsMuddy = match.MudNow != null,
             SightPercent = match.SightPercentNow,
             Coming = side is SideId reader ? StormsAhead(match, weather, match.StormsKnownTo(reader)) : [],
-            Strikes = StrikesFor(match, weather, side, phase, hasVane),
+            Strikes = isUnnamed ? [] : StrikesFor(match, weather, side, phase, hasVane),
         };
     }
 

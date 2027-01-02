@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
@@ -288,6 +289,20 @@ public static partial class ClusterPlacement
             return false;
         }
 
+        /// <summary>Places all that the settings ask for of <paramref name="resource"/> as one Cluster, as near the middle as there is ground about as far from every HQ. It holds as many of the Deposits as fit there.</summary>
+        public bool TryPlaceVein(RawResourceRules resource)
+        {
+            int clusters = _draft.Settings.ClustersOf(resource.Good) * (resource.IsDoubled ? 2 : 1);
+            return clusters == 0 || TryPlaceContestedSingleFrom(
+                resource with
+                {
+                    Deposits = new DepositCountRange(SimMath.Max(1, resource.Deposits.Min) * clusters, resource.Deposits.Max * clusters),
+                    ClusterRadius = resource.ClusterRadius * SimMath.Min(MostVeinRadius, (float)SimMath.Sqrt(clusters)),
+                },
+                For(resource, _candidates),
+                isVein: true);
+        }
+
         private bool TryPlaceContestedSingle(RawResourceRules resource, bool preferHighGround)
         {
             if (preferHighGround && TryPlaceContestedSingleFrom(resource, _highGroundCandidates))
@@ -305,7 +320,7 @@ public static partial class ClusterPlacement
         /// pair tolerance of the least spread a spaced cell still has, and never nearer a Side than
         /// that Side's nearest Cluster of the Raw resource.
         /// </summary>
-        private bool TryPlaceContestedSingleFrom(RawResourceRules resource, List<int> pool)
+        private bool TryPlaceContestedSingleFrom(RawResourceRules resource, List<int> pool, bool isVein = false)
         {
             List<int> spaced = Spaced(pool);
             if (_fields.Count > 2)
@@ -340,6 +355,14 @@ public static partial class ClusterPlacement
                 }
             }
 
+            if (isVein && middle.Count > 0)
+            {
+                int closest = middle.Min(FurthestCost);
+                middle = middle.FindAll(cell => FurthestCost(cell) <= closest + _pairToleranceCost);
+            }
+
+            // A vein is wide, so which of its Deposits lie nearest to each HQ counts as well: the most even of all the tries stays.
+            (List<Vector3> Deposits, int Cell, int Spread)? best = null;
             for (int attempt = 0; attempt < MaxPairAttempts && middle.Count > 0; attempt++)
             {
                 int cell = _random.Pick(middle);
@@ -349,12 +372,36 @@ public static partial class ClusterPlacement
                     continue;
                 }
 
-                Commit(new GeneratedCluster(resource.Good, ClusterRole.Contested, null, positions), cell);
-                return true;
+                int spread = isVein ? SpreadOf(positions) : 0;
+                if (best == null || spread < best.Value.Spread)
+                {
+                    best = (positions, cell, spread);
+                }
+
+                if (spread <= _pairToleranceCost / 2)
+                {
+                    break;
+                }
             }
 
-            return false;
+            if (best is not (List<Vector3> deposits, int middleCell, _))
+            {
+                return false;
+            }
+
+            Commit(new GeneratedCluster(resource.Good, ClusterRole.Contested, null, deposits), middleCell);
+            return true;
         }
+
+        /// <summary>How much further the nearest of <paramref name="deposits"/> is from one HQ than from another, in ground cost.</summary>
+        private int SpreadOf(List<Vector3> deposits)
+        {
+            int[] nearest = [.. _fields.Select(field => deposits.Min(deposit => _terrain.TryWorldToCell(deposit, out int x, out int z) ? field.CostAt(_terrain.Index(x, z)) : int.MaxValue))];
+            return nearest.Max() - nearest.Min();
+        }
+
+        /// <summary>The ground cost from <paramref name="cell"/> to the HQ that is furthest from it.</summary>
+        private int FurthestCost(int cell) => _fields.Max(field => field.CostAt(cell));
 
         private double[] ComputeSpreadWeights(List<int> options, out double totalWeight)
         {

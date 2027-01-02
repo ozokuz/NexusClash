@@ -84,7 +84,7 @@ public sealed partial class StormBoard : PanelContainer
         int inside = view.Buildings.Where(building => building.Side == player).Sum(building => building.Detail?.Interior?.Units.Count(unit => unit.IsSheltering) ?? 0);
         UiKit.SetText(_places, $"{Mathf.Max(0, shelter.Places - inside)}");
         UiKit.SetText(_outside, $"{shelter.Outside}");
-        _kind = match.Config.PlayedEnvironment.CoverIn(weather.Number);
+        _kind = match.Config.PlayedEnvironment.CoverIn(weather.KnownNumber);
         _wind.Show(_kind?.YawIn(weather.WindYaw));
         int covered = CoveredIn(match, view, player);
         UiKit.SetText(_outsideText, WeatherText.OutsideOf(covered, _kind));

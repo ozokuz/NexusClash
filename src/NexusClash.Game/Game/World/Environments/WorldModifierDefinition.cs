@@ -9,7 +9,7 @@ public sealed partial class WorldModifierDefinition : Resource
 {
     [Export] public WorldModifierKind Kind { get; set; }
 
-    /// <summary>Its name; that of a borrowed Storm has <c>{0}</c> where the other world is named.</summary>
+    /// <summary>Its name; that of a borrowed Storm or One Vein has <c>{0}</c> where the other world or the Good is named.</summary>
     [Export] public string DisplayName { get; set; } = string.Empty;
 
     /// <summary>What it changes and what to watch out for.</summary>

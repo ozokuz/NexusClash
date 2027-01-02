@@ -36,7 +36,7 @@ public sealed partial record MatchSettings
 
     /// <summary>Each as its number, and the world a Storm is borrowed from after a colon.</summary>
     internal static void WriteModifiers(ConfigFile file, string section, ValueList<WorldModifier> modifiers) =>
-        file.SetValue(section, ModifiersKey, modifiers.Select(modifier => modifier.StormOf is DefinitionId world ? $"{(int)modifier.Kind}:{world.Value}" : $"{(int)modifier.Kind}").ToArray());
+        file.SetValue(section, ModifiersKey, modifiers.Select(modifier => modifier.Of is DefinitionId of ? $"{(int)modifier.Kind}:{of.Value}" : $"{(int)modifier.Kind}").ToArray());
 
     internal static ValueList<WorldModifier> ReadModifiers(ConfigFile file, string section)
     {

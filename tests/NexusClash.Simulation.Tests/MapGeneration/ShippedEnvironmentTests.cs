@@ -66,7 +66,7 @@ public sealed class ShippedEnvironmentTests
         {
             MatchModeRecord mode = _shipped.ModeOrDefault(c.Mode);
             MapSettings map = c.World.Fit(TestMapSettings.BuiltIn.First().Map with { Width = 128, Depth = 128 }, c.Mode);
-            EnvironmentRecord thin = WorldModifiers.Apply(c.World, [new WorldModifier(WorldModifierKind.ThinGround)], mode, _shipped.Goods, _ => null);
+            EnvironmentRecord thin = WorldModifiers.Apply(c.World, [new WorldModifier(WorldModifierKind.ThinGround)], mode, _shipped.Goods, [], 0);
             string name = $"{c.World.Id}, {c.Mode}, {c.Format}";
             if (Generate(c.World.PlayedIn(c.Mode), map, c.Format, 1000, mode.GroundPerMoreSidePercent).Map is not GeneratedMap usual)
             {
@@ -76,6 +76,32 @@ public sealed class ShippedEnvironmentTests
             MapGenerationResult result = Generate(thin, map, c.Format, 1000, mode.GroundPerMoreSidePercent);
             string unfair = result.Map is not GeneratedMap made ? result.FailureReason : string.Join(" ", UnfairOrMissing(thin, made));
             return unfair.Length > 0 ? $"{name}: {unfair}" : result.Map!.Clusters.Count > usual.Clusters.Count ? "" : $"{name}: {result.Map.Clusters.Count} Clusters, {usual.Clusters.Count} usually";
+        });
+
+        Assert.Equal([], problems.Where(problem => problem.Length > 0));
+    }
+
+    [Fact]
+    public void OneVeinIsOneClusterAsFarFromEverySide()
+    {
+        (EnvironmentRecord World, DefinitionId Mode, DefinitionId Good, MatchFormat Format)[] cases =
+        [
+            .. from played in Played
+               let vein = WorldModifiers.OfferedIn(played.World, _shipped.ModeOrDefault(played.Mode), _shipped.Goods, []).FirstOrDefault(modifier => modifier.Kind == WorldModifierKind.OneVein)
+               where vein.Of is not null
+               from format in new[] { MatchFormat.OneVsOne, MatchFormat.FreeForAllThree }
+               select (played.World, played.Mode, vein.Of!.Value, format),
+        ];
+        Assert.NotEmpty(cases);
+        string[] problems = ParallelWork.Run(cases, c =>
+        {
+            MatchModeRecord mode = _shipped.ModeOrDefault(c.Mode);
+            EnvironmentRecord world = WorldModifiers.Apply(c.World, [new WorldModifier(WorldModifierKind.OneVein, c.Good)], mode, _shipped.Goods, [], 0);
+            MapGenerationResult result = Generate(world, c.World.Fit(TestMapSettings.BuiltIn.First().Map with { Width = 128, Depth = 128 }, c.Mode), c.Format, 1000, mode.GroundPerMoreSidePercent);
+            string name = $"{c.World.Id}, {c.Mode}, {c.Good}, {c.Format}";
+            string unfair = result.Map is not GeneratedMap made ? result.FailureReason : string.Join(" ", UnfairOrMissing(world, made));
+            int clusters = result.Map?.Clusters.Count(cluster => cluster.Good == c.Good) ?? 0;
+            return unfair.Length > 0 ? $"{name}: {unfair}" : clusters == 1 ? "" : $"{name}: {clusters} Clusters";
         });
 
         Assert.Equal([], problems.Where(problem => problem.Length > 0));

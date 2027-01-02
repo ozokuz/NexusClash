@@ -35,9 +35,9 @@ public sealed partial class FirstMatchHints
         if (view.Weather is { Phase: WeatherPhase.Omen } weather && side.Shelter is SideShelterView shelter)
         {
             StormDefinition? storm = _match.Config.PlayedEnvironment.Storm;
-            string wet = _match.Config.NeedOf(player, NeedKind.DryPlace) != null && storm?.HazardsOf(weather.Number).Any(hazard => hazard.WetHarmPerMinute > 0) == true ? $" It is worst for {_match.Config.PeopleOf(player)}." : string.Empty;
+            string wet = _match.Config.NeedOf(player, NeedKind.DryPlace) != null && storm?.HazardsOf(weather.KnownNumber).Any(hazard => hazard.WetHarmPerMinute > 0) == true ? $" It is worst for {_match.Config.PeopleOf(player)}." : string.Empty;
             Explain(Omen, "The first Omen",
-                $"{storm?.NameOf(weather.Number) ?? "A Storm"} breaks in {ShockText.Clock(weather.SecondsLeft)} and harms everyone outside.{wet} Ring the bell in the Weather panel {KeyText.Of(GameActions.ToggleWeather)}, and they all go in. You have {shelter.Places} places for them. A Shelter has more, and whoever works inside a building is safe there.", HudPanelTable.Weather);
+                $"{storm?.NameOf(weather.KnownNumber) ?? "A Storm"} breaks in {ShockText.Clock(weather.SecondsLeft)} and harms everyone outside.{wet} Ring the bell in the Weather panel {KeyText.Of(GameActions.ToggleWeather)}, and they all go in. You have {shelter.Places} places for them. A Shelter has more, and whoever works inside a building is safe there.", HudPanelTable.Weather);
         }
 
         if (side.Food is { Hungry: > 0 } && mode.People is PeopleRecord people && _match.Definitions.GetFaction(_match.Config.FactionOf(player).Id).NeedFor(NeedKind.Food) is NeedRecord food)

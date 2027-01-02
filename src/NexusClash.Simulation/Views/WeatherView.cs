@@ -38,6 +38,12 @@ public sealed record WeatherView(WeatherPhase Phase, int Number, float SecondsLe
     /// <summary>How far everybody sees now, in percent: less while a Hazard hides the land.</summary>
     public int SightPercent { get; init; } = 100;
 
+    /// <summary>True while the viewer doesn't know which Hazards that Storm has (<see cref="Definitions.StormRecord.IsSilent"/>).</summary>
+    public bool IsUnnamed { get; init; }
+
+    /// <summary><see cref="Number"/> for asking what that Storm is like; 0 while the viewer doesn't know that.</summary>
+    public int KnownNumber => IsUnnamed ? 0 : Number;
+
     /// <summary>The next Storms in order, for a Side that knows them ahead of the Omen; empty for any other.</summary>
     public ValueList<ComingStormView> Coming { get; init; } = [];
 

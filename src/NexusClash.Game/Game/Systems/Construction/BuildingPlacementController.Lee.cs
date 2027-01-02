@@ -44,7 +44,7 @@ public sealed partial class BuildingPlacementController
         {
             LeeText = cover.IsKnown ? "Once grown, covers the marked ground in a wind like this one" : "The Omen of a Storm shows which way its wind blows";
         }
-        else if (cover.IsKnown && match.LastView?.Weather is { } weather && match.Config.PlayedEnvironment.CoverIn(weather.Number) is { } kind)
+        else if (cover.IsKnown && match.LastView?.Weather is { } weather && match.Config.PlayedEnvironment.CoverIn(weather.KnownNumber) is { } kind)
         {
             NavFootprint place = PlannedFootprint;
             LeeText = cover.IsCovered(place.Center, place.Size) ? kind.CoveredText : kind.UncoveredText;

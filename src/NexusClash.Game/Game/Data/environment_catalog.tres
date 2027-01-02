@@ -35,7 +35,19 @@ Kind = 3
 DisplayName = "No Man's World"
 Description = "No Traders come and no neutral people live here, so nobody wins by Renown. What this world doesn't have, you don't have either. Hardest for a Faction that finds no food of its own here."
 
+[sub_resource type="Resource" id="silent_omen"]
+script = ExtResource("modifier")
+Kind = 4
+DisplayName = "Silent Omen"
+Description = "Each Storm is one of three: that of this world or of two others. The Omen says that it comes, and not which. Be ready for all of them. For those who know the worlds by heart."
+
+[sub_resource type="Resource" id="one_vein"]
+script = ExtResource("modifier")
+Kind = 5
+DisplayName = "One Vein: {0}"
+Description = "This Raw resource is only in the middle of the Map, in one huge Cluster, as far from everybody. Good for a fight or a cartel. Don't pick one that a Faction in this match can't live without."
+
 [resource]
 script = ExtResource("1")
 Environments = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("old_wanderer")])
-Modifiers = Array[Resource]([SubResource("borrowed_storm"), SubResource("second_spring"), SubResource("thin_ground"), SubResource("no_mans_world")])
+Modifiers = Array[Resource]([SubResource("borrowed_storm"), SubResource("second_spring"), SubResource("thin_ground"), SubResource("no_mans_world"), SubResource("silent_omen"), SubResource("one_vein")])

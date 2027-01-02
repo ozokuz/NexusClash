@@ -143,7 +143,7 @@ public static partial class LanMessages
         foreach (WorldModifier modifier in settings.Modifiers)
         {
             writer.Write((byte)modifier.Kind);
-            writer.WriteOptional(modifier.StormOf);
+            writer.WriteOptional(modifier.Of);
         }
     }
 

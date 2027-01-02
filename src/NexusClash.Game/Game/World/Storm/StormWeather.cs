@@ -151,8 +151,8 @@ public sealed partial class StormWeather : Node3D
             bool isNews = _isKnown && _matchController is { EffectsSuppressed: false };
             (_phase, _isKnown) = (weather.Phase, true);
             StormDefinition? storm = _matchController?.Config?.PlayedEnvironment.Storm;
-            _sounds = [.. (storm?.HazardsOf(weather.Number) ?? []).Select(hazard => hazard.Sound)];
-            Wear(storm?.LookOf(_phase, weather.Number));
+            _sounds = [.. (storm?.HazardsOf(weather.KnownNumber) ?? []).Select(hazard => hazard.Sound)];
+            Wear(storm?.LookOf(_phase, weather.KnownNumber));
             if (isNews && _phase != WeatherPhase.Calm)
             {
                 NexusClashAudio.PlayCue(this, _phase == WeatherPhase.Omen ? AudioCue.Omen : BreaksAs(_sounds));
