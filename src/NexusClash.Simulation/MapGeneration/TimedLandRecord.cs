@@ -44,9 +44,14 @@ public sealed record TimedLandRecord
     /// <summary>How far that ground reaches from those Deposits, in metres.</summary>
     public float DeepRadius { get; init; }
 
+    /// <summary>
+    /// Islands with nothing between them, in place of hills above low ground; null for hills. The hills are then the islands of the HQs and the one in the middle, and the dry ways are bridges. <see cref="DepositGround.Low"/> means the small islands that can fall.
+    /// </summary>
+    public IslandsRecord? Islands { get; init; }
+
     /// <summary>False for numbers no Map can be made with.</summary>
-    internal bool IsSound => LevelMarks.Count is 1 or 2 && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
-        && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count == 1 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
+    internal bool IsSound => (Islands == null ? LevelMarks.Count is 1 or 2 : LevelMarks.Count == 0 && DeepMark == 0 && Islands.IsSound) && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
+        && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count < 2 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
 }
 
 /// <summary>The <paramref name="Land"/> of a Map, and the masks of closed marks it has to be fair with: one for each state its clock and its Storms bring.</summary>

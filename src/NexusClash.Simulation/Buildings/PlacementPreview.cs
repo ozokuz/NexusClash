@@ -229,9 +229,19 @@ public static class PlacementPreview
                 return PlacementRejection.UnbuildableGround;
             }
 
-            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround?.AlwaysClosed ?? 0))
+            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround?.NoBuilding ?? 0))
             {
                 return PlacementRejection.GroundClosed;
+            }
+
+            if (record.IsHq && terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround?.CanFall ?? 0))
+            {
+                return PlacementRejection.HqNeedsFirmGround;
+            }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, view.Ground?.Leaning ?? 0))
+            {
+                return PlacementRejection.IslandLeans;
             }
         }
 

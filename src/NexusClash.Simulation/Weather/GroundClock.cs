@@ -4,8 +4,8 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Weather;
 
-/// <summary>For <paramref name="Ticks"/> exactly the marks in <paramref name="Closed"/> are closed, or what the clock of the ground says when that is null.</summary>
-internal readonly record struct GroundSpell(int Ticks, int? Closed);
+/// <summary>For <paramref name="Ticks"/> the marks in <paramref name="Closed"/> are closed, or what the clock of the ground says when that is null, and those in <paramref name="Gone"/> in any case: ground that never comes back.</summary>
+internal readonly record struct GroundSpell(int Ticks, int? Closed, int Gone = 0);
 
 /// <summary>
 /// The clock of timed ground together with what Storms do to it. What is closed is a function of the tick and of the Weather, so the next time a mark closes or opens is known in advance. It keeps no state: it
@@ -23,8 +23,8 @@ internal sealed class GroundClock(TimedGroundRecord rules)
     public GroundForecast LookAhead(long tick, IEnumerable<GroundSpell> weather)
     {
         using IEnumerator<GroundSpell> spells = weather.GetEnumerator();
-        GroundSpell spell = Next(spells);
-        GroundSpell second = Next(spells);
+        GroundSpell spell = Next(spells, 0);
+        GroundSpell second = Next(spells, spell.Gone);
         if (_last != null && _lastAsked == (tick, spell, second))
         {
             return _last;
@@ -32,7 +32,7 @@ internal sealed class GroundClock(TimedGroundRecord rules)
 
         _lastAsked = (tick, spell, second);
         (int closedByClock, int clockLeft, int turn) = At(tick);
-        int now = spell.Closed ?? closedByClock;
+        int now = (spell.Closed ?? closedByClock) | spell.Gone;
         GroundForecast ahead = new(now);
         int passed = 0;
         bool isSecondNext = true;
@@ -50,11 +50,11 @@ internal sealed class GroundClock(TimedGroundRecord rules)
 
             if (spell.Ticks == 0)
             {
-                spell = isSecondNext ? second : Next(spells);
+                spell = isSecondNext ? second : Next(spells, spell.Gone);
                 isSecondNext = false;
             }
 
-            ahead.Note(spell.Closed ?? rules.Turns[turn].Closed, passed, isStorm: spell.Closed != null);
+            ahead.Note((spell.Closed ?? rules.Turns[turn].Closed) | spell.Gone, passed, isStorm: spell.Closed != null);
         }
 
         _last = ahead;
@@ -62,7 +62,7 @@ internal sealed class GroundClock(TimedGroundRecord rules)
     }
 
     /// <summary>The next spell of the Weather; once there is none, the clock has its way for good.</summary>
-    private static GroundSpell Next(IEnumerator<GroundSpell> spells) => spells.MoveNext() ? spells.Current with { Ticks = SimMath.Max(1, spells.Current.Ticks) } : new GroundSpell(int.MaxValue, null);
+    private static GroundSpell Next(IEnumerator<GroundSpell> spells, int gone) => spells.MoveNext() ? spells.Current with { Ticks = SimMath.Max(1, spells.Current.Ticks) } : new GroundSpell(int.MaxValue, null, gone);
 
     private (int Closed, int Left, int Turn) At(long tick)
     {

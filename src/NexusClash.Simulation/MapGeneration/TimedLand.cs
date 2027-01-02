@@ -42,6 +42,11 @@ internal static class TimedLand
             return false;
         }
 
+        if (land.Islands is IslandsRecord islands)
+        {
+            return BrokenLand.TryShape(draft, land, islands, hqs, middle, random, out failure);
+        }
+
         double[] uneven = FillNoise.Make(random, terrain.CellsX, terrain.CellsZ, 6);
         bool[] hills = new bool[terrain.CellCount];
         foreach (int hq in hqs)

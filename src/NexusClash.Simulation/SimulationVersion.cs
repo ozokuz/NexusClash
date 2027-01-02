@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 183;
+    public const int Current = 184;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -181,5 +181,6 @@ public static class SimulationVersion
         "181: reserved for part B of the Breaker Fields (#218), not merged here yet",
         "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them (#217)",
         "183: the Hollow Below, a world of rock that Workers dig through: a ceiling that nothing holds comes down in a Quake, where the Omen shows it, and props hold it; Spores slow and harm the living outside; farms work only in the light of lamps that need power (#222)",
+        "184: the Broken Sky, islands joined by bridges that a Gale closes: each small island hangs on the Crystal in its keel, takes no new buildings with less than a third of it left, and falls in the next Storm once all of it is gone (#224)",
     ];
 }

@@ -153,9 +153,19 @@ public sealed partial class Match
                 return PlacementRejection.UnbuildableGround;
             }
 
-            if (terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.AlwaysClosed ?? 0))
+            if (terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.NoBuilding ?? 0))
             {
                 return PlacementRejection.GroundClosed;
+            }
+
+            if (record.IsHq && terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.CanFall ?? 0))
+            {
+                return PlacementRejection.HqNeedsFirmGround;
+            }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, LeaningIslands))
+            {
+                return PlacementRejection.IslandLeans;
             }
         }
 

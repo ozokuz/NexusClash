@@ -247,6 +247,15 @@ public static partial class TickEventCodec
             case UnitsWashedAshore washed:
                 writer.Write(washed.Count);
                 break;
+            case IslandLeans leans:
+                writer.Write((byte)leans.Mark);
+                break;
+            case IslandWillFall falls:
+                writer.Write((byte)falls.Mark);
+                break;
+            case IslandFell fell:
+                writer.Write((byte)fell.Mark);
+                break;
             case SiteWayLost lost:
                 writer.Write(lost.Site);
                 break;
@@ -404,6 +413,9 @@ public static partial class TickEventCodec
             Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
             Kind.DepositCame => new DepositCame(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId()),
             Kind.GroundCloses => new GroundCloses(tick, side, position, reader.ReadByte(), reader.ReadSingle()),
+            Kind.IslandLeans => new IslandLeans(tick, side, position, reader.ReadByte()),
+            Kind.IslandWillFall => new IslandWillFall(tick, side, position, reader.ReadByte()),
+            Kind.IslandFell => new IslandFell(tick, side, position, reader.ReadByte()),
             Kind.UnitsWashedAshore => new UnitsWashedAshore(tick, side, position, reader.ReadInt32()),
             Kind.SiteWayLost => new SiteWayLost(tick, side, position, reader.ReadEntityId()),
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),

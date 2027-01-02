@@ -90,6 +90,9 @@ public static partial class TickEventCodec
         DepositCame = 150,
         GroundCloses = 151,
         UnitsWashedAshore = 152,
+        IslandLeans = 170,
+        IslandWillFall = 171,
+        IslandFell = 172,
     }
 
     private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
@@ -106,6 +109,9 @@ public static partial class TickEventCodec
         DepositCame => Kind.DepositCame,
         GroundCloses => Kind.GroundCloses,
         UnitsWashedAshore => Kind.UnitsWashedAshore,
+        IslandLeans => Kind.IslandLeans,
+        IslandWillFall => Kind.IslandWillFall,
+        IslandFell => Kind.IslandFell,
         HqDamaged => Kind.HqDamaged,
         LightningStruck => Kind.LightningStruck,
         BellRung => Kind.BellRung,

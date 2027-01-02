@@ -106,4 +106,10 @@ public enum PlacementRejection
 
     /// <summary>The ground there is closed nearly always. The number is that of <see cref="Orders.OrderRejection.GroundClosed"/>.</summary>
     GroundClosed = 857,
+
+    /// <summary>The island has too little left that holds it up (<see cref="Definitions.KeelRecord"/>). The number is that of <see cref="Orders.OrderRejection.IslandLeans"/>.</summary>
+    IslandLeans = 880,
+
+    /// <summary>An HQ never goes on an island that can fall. The number is that of <see cref="Orders.OrderRejection.HqNeedsFirmGround"/>.</summary>
+    HqNeedsFirmGround = 881,
 }

@@ -1067,4 +1067,10 @@ public enum OrderRejection : ushort
 
     /// <summary>The ground there is closed now, or nearly always.</summary>
     GroundClosed = 857,
+
+    /// <summary>The island has too little left that holds it up, so it takes no new buildings (<see cref="Definitions.KeelRecord"/>).</summary>
+    IslandLeans = 880,
+
+    /// <summary>An HQ never goes on an island that can fall.</summary>
+    HqNeedsFirmGround = 881,
 }
