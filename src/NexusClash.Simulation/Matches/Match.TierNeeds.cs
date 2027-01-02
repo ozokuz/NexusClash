@@ -36,7 +36,7 @@ public sealed partial class Match
         {
             TierNeedKind.UpgradedHouses when Mode.People is { HomeUpgrades.Count: > 0 } && Definitions.HasHousing(FactionOf(side)) =>
                 (colony is ColonyLife there ? (there.Homes, there.UpgradedHomes) : CountHomes(side)) is ( > 0 and int all, int upgraded) ? upgraded * 100 / all : 0,
-            TierNeedKind.StormsWithNobodyOutside => WeatherOf(side)?.SafeStorms,
+            TierNeedKind.StormsWithNobodyOutside => CanAnyStormHarm(side) ? WeatherOf(side)?.SafeStorms : null,
             TierNeedKind.Comforts => MoodOf(side)?.WholeHalves / HalvesPerComfort,
             TierNeedKind.NoGrumbling => MoodOf(side) is People.SideMood mood ? (mood.HasEndedWell ? 1 : 0) : null,
             TierNeedKind.Maintenance => NeedOf(side, NeedKind.Care) is NeedState care ? (care.Want == 0 ? 100 : care.Have * 100 / care.Want) : null,
