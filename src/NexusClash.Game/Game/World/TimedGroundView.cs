@@ -73,7 +73,7 @@ public sealed partial class TimedGroundView : Node3D
                 _gates[gate.Mark] = post = stands;
             }
 
-            if (post?.GetNodeOrNull<Node3D>("Shut") is Node3D door)
+            if (post?.GetNodeOrNull<Node3D>("%Shut") is Node3D door)
             {
                 door.Visible = gate.IsShut;
             }

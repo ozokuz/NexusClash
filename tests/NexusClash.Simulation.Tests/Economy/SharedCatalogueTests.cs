@@ -76,11 +76,12 @@ public sealed class SharedCatalogueTests
         DefinitionId vats = new("paste_vats");
         DefinitionId ice = new("ice");
         MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord forest = shipped.EnvironmentOrDefault(new("forest_world"));
         MatchDefinitions withoutIce = shipped.With(goods: [.. shipped.Goods.Select(good => good.Id == ice ? good with { Price = 0, NormalShelf = 0 } : good)]);
 
-        MatchDefinitions bought = shipped.ReachableBy(_clankers, _raw, _shortEconomy);
-        MatchDefinitions unavailable = withoutIce.ReachableBy(_clankers, _raw, _shortEconomy);
-        MatchDefinitions gathered = withoutIce.ReachableBy(_clankers, [.. _raw, ice], _shortEconomy);
+        MatchDefinitions bought = shipped.ReachableBy(_clankers, _raw, _shortEconomy, forest);
+        MatchDefinitions unavailable = withoutIce.ReachableBy(_clankers, _raw, _shortEconomy, forest);
+        MatchDefinitions gathered = withoutIce.ReachableBy(_clankers, [.. _raw, ice], _shortEconomy, forest);
 
         Assert.True(bought.Factions[0].CanPlace(vats));
         Assert.False(unavailable.Factions[0].CanPlace(vats));

@@ -588,7 +588,6 @@ layout_mode = 1
 [connection signal="pressed" from="Center/Card/Margin/Content/Actions/StartButton" to="." method="StartMatch"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Actions/CancelButton" to="." method="Cancel"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton" to="." method="CopyHostAddress"]
-
 [connection signal="resized" from="." to="." method="FitCard"]
 [connection signal="resized" from="Center/Card" to="." method="FitCard"]
 [connection signal="FactionPicked" from="FactionPicker" to="." method="OnFactionPicked"]
