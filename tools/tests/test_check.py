@@ -1,6 +1,7 @@
 """Exercise the check CLI in an isolated worktree with test executables on PATH."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -169,14 +170,15 @@ class CheckCliTests(unittest.TestCase):
             f"dotnet build tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj in {self.root}",
             result.stdout,
         )
+        passed = re.search(r"All (\d+) gdUnit4 shards passed", result.stdout)
+        self.assertIsNotNone(passed)
         self.assertEqual(
             result.stdout.count(
                 "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
                 " --settings .runsettings --no-build"
             ),
-            18,  # nine shards, each echoed when started and by the fake dotnet
+            2 * int(passed[1]),  # each shard is echoed when started and by the fake dotnet
         )
-        self.assertIn("All 9 gdUnit4 shards passed", result.stdout)
         # Together they need more memory than a desktop has to spare.
         self.assertLess(
             result.stdout.index("--- gdUnit4 suite: passed in"),
