@@ -181,6 +181,8 @@ Clicks and what hides a Unit from the camera follow the columns too. The large c
 
 With **IsDrift** the mass is drawn as drifts instead of columns (`DriftField`, `MassMesh.Drift.cs`): soft crests and a bank whose edge swings in and out by half a metre at most, so the cells it covers still read as blocked. It has no ore. **Blocks** are scenes that stand along the edge, such as ice, and go with the piece they stand on. Beyond the edge of the Map drifts run on as columns do.
 
+With **IsHeap** it is drawn as heaps of scrap (`HeapField`, `MassMesh.Heap.cs`): long and steep slopes in turn, a ragged foot that runs out over the ground, and plates on them in the colours of **Plates**, or of **Rust** on rusty stretches. Where somebody dug, plates of bare metal (**Fresh**) show. **Hulls** are large scenes that stick out further in, at least twice **HullReach** apart, and go as soon as a piece under them does. Hulls and **Blocks** become part of the mesh of their square, so they cost no draws; of their materials only the colour counts.
+
 ### What it hides
 
 Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.cs`). It ends once **SightDepth** metres of it have gone through pieces. Gaps don't count, so a thin wood hides less and a felled way opens the view at once.
@@ -348,6 +350,8 @@ A test that takes the **Modes** out of such a world has to take out its **Storm*
 - **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
 - **On buildings**: in one Storm every player loses one building of about the same worth, or nobody does ([ADR 0054](adr/0054-everybody-loses-a-building-or-nobody-does.md)). This needs no field. Who builds in a ring they know of is warned and does so at their own risk.
 - **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
+
+The Fill of a kind can have a **Mark**, a flat sign of 1 by 1 m that lies in the ring, as large as that; without one a pale shape of the piece does. `coming_deposit_ring.tscn` has the ring and the piece on its way down, `crash_landing.tscn` the impact.
 
 The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
 

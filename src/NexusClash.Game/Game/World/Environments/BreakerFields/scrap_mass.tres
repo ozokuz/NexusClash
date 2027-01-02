@@ -14,6 +14,7 @@
 
 [sub_resource type="ShaderMaterial" id="material"]
 shader = ExtResource("shader")
+shader_parameter/beyond_tint = Vector3(1, 0.96, 0.92)
 
 [resource]
 script = ExtResource("1")

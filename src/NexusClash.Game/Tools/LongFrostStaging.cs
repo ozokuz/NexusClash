@@ -148,7 +148,7 @@ internal static class LongFrostStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Room room = new(arena);
+        FreeGround room = new(arena);
         foreach ((string building, float x, float z) in _base)
         {
             DefinitionId type = new(building);
@@ -209,7 +209,7 @@ internal static class LongFrostStaging
     /// <summary>Gathered Ice wherever it can lie: on the ground before a Station, in a Depot and in the hands of Workers, among buildings of Cyan.</summary>
     private static Vector3 StageIce(MatchController match, Vector3 hq)
     {
-        Vector3 spot = Cleared(match, hq, 12f);
+        Vector3 spot = FreeGround.Cleared(match, hq, 12f);
         EntityId station = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("ice_station"), spot + new Vector3(-6f, 0f, 0f));
         MatchStaging.AddGoods(match, station, StoreRole.OutTray, [new GoodAmount(_ice, 20)]);
         EntityId melter = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("ice_melter"), spot);
@@ -233,7 +233,7 @@ internal static class LongFrostStaging
 
     private static Vector3 StageRoofs(MatchController match)
     {
-        Vector3 spot = Cleared(match, Vector3.Zero, 17f);
+        Vector3 spot = FreeGround.Cleared(match, Vector3.Zero, 17f);
         for (int row = 0; row < _roofs.Length; row++)
         {
             float width = 0f;
@@ -254,7 +254,7 @@ internal static class LongFrostStaging
     /// <summary>Sawmills with a crew and a house round a Hearth that burns, round one that burns low in a Storm, and with no fire at all, where one has frozen shut and the other is only cold yet.</summary>
     private static Vector3 StageCold(MatchController match)
     {
-        Vector3 spot = Cleared(match, Vector3.Zero, 20f);
+        Vector3 spot = FreeGround.Cleared(match, Vector3.Zero, 20f);
         AddSawmill(13f, 4f);
         MatchStaging.AddFinished(match, SideId.Cyan, _house, spot + new Vector3(13f, 0f, -3f));
         foreach ((float x, bool isLow) in new[] { (-12f, false), (1f, true) })
@@ -279,60 +279,5 @@ internal static class LongFrostStaging
             match.Submit(MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, [worker], mill));
             return mill;
         }
-    }
-
-    /// <summary>A place near <paramref name="wish"/> with no Deposit, pond, Glade or Obstacle, and without the snow that lay there.</summary>
-    private static Vector3 Cleared(MatchController match, Vector3 wish, float reach)
-    {
-        MapTerrain terrain = match.Map!.Terrain;
-        Vector2 half = (match.MapSize * 0.5f) - (Vector2.One * (reach + 2f));
-        List<Vector3> taken =
-        [
-            .. Enumerable.Range(0, terrain.CellCount).Where(cell => terrain.IsWater(cell) || !terrain.IsWalkable(cell)).Select(cell => terrain.CellCenter(cell).ToGodot()),
-            .. match.LastView!.Glades!.All.SelectMany(glade => Ring(glade.Position.ToGodot(), 6f)),
-            .. match.LastView.Events!.Grounds.SelectMany(ground => Ring(ground.Position.ToGodot(), 4f)),
-            .. match.Simulation!.Buildings.SelectMany(building => Ring(building.Position.ToGodot(), 3f)),
-            .. match.Simulation.Deposits.Where(deposit => deposit.Fill == null).Select(deposit => deposit.Position.ToGodot()),
-        ];
-        float step = 4f;
-        Vector3 best = Enumerable.Range(0, 1024).Select(i => new Vector3(((i % 32) - 16) * step, 0f, ((i / 32) - 16) * step)).Where(at => Mathf.Abs(at.X) < half.X && Mathf.Abs(at.Z) < half.Y)
-            .MinBy(at => (taken.Count(place => Mathf.Max(Mathf.Abs(place.X - at.X), Mathf.Abs(place.Z - at.Z) * 1.3f) < reach) * 20f) + at.DistanceTo(wish));
-        MatchStaging.ClearGround(match, best, reach * 0.8f);
-        return best;
-
-        static IEnumerable<Vector3> Ring(Vector3 middle, float radius) => Enumerable.Range(0, 8).Select(i => middle + (Vector3.Right.Rotated(Vector3.Up, i * Mathf.Tau / 8f) * radius)).Append(middle);
-    }
-
-    /// <summary>Where nothing stands yet.</summary>
-    private sealed class Room(ArenaBuildResult arena)
-    {
-        private readonly List<Rect2> _taken =
-        [
-            Around(arena.PlayerHq.GlobalPosition, arena.PlayerHq.FootprintSize),
-            .. arena.MatchController.Simulation!.Deposits.Select(deposit => Around(deposit.Position.ToGodot(), new Vector2(deposit.Footprint.X, deposit.Footprint.Y).Max(Vector2.One * 1.6f))),
-        ];
-
-        /// <summary>The free place for so large a building nearest to <paramref name="wish"/>; null when there is none near.</summary>
-        public Vector3? Near(Vector3 wish, Vector2 size)
-        {
-            MapTerrain terrain = arena.Map.Terrain;
-            for (float far = 0f; far < 14f; far++)
-            {
-                for (int turn = 0; turn < 16; turn++)
-                {
-                    Vector3 at = (wish + (Vector3.Right.Rotated(Vector3.Up, turn * Mathf.Tau / 16f) * far)).Round();
-                    Rect2 ground = Around(at, size + (Vector2.One * 1.2f));
-                    if (_taken.TrueForAll(other => !other.Intersects(ground)) && terrain.TryWorldToCell(at.ToNumerics(), out int x, out int z) && !terrain.IsWater(terrain.Index(x, z)))
-                    {
-                        _taken.Add(ground);
-                        return at;
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        private static Rect2 Around(Vector3 middle, Vector2 size) => new(new Vector2(middle.X, middle.Z) - (size * 0.5f), size);
     }
 }
