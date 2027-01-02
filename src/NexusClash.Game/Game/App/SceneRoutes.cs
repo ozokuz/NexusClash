@@ -115,8 +115,13 @@ public static class SceneRoutes
             tree.Paused = false;
             if (scenePath == MatchScenePath)
             {
-                // To build a match takes seconds in which nothing is drawn.
+                // To build a match takes a while in which nothing is drawn.
                 LoadingPicture.Show(tree);
+                if (NavSceneRoot.GenerateMapAhead() is { } map)
+                {
+                    MatchLoading.Begin(tree, map);
+                    return;
+                }
             }
 
             tree.ChangeSceneToFile(scenePath);

@@ -221,6 +221,7 @@ public sealed class MatchSetupMapSettingsTests
         var config = MatchConfig.FromRules(rules);
         setup.Settings.ApplyTo(config, rules);
         AssertThat(ReferenceEquals(LastMap.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config)).Map, setup.Preview.Map)).IsTrue();
+        AssertThat(ArenaBuilder.GenerateMapAhead(config)).IsNull();
     }
 
     [TestCase]

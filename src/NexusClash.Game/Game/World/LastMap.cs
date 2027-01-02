@@ -15,6 +15,15 @@ internal static class LastMap
     private static readonly Lock _gate = new();
     private static Kept? _kept;
 
+    /// <summary>True when <see cref="Generate"/> has the Map of these at hand.</summary>
+    public static bool Has(MapSettings settings, int seed, MapGenerationRules rules)
+    {
+        lock (_gate)
+        {
+            return _kept is { Result.IsValueCreated: true } kept && kept.Seed == seed && kept.Settings == settings && kept.Rules == rules;
+        }
+    }
+
     /// <summary>The Map of <paramref name="settings"/>, <paramref name="seed"/> and <paramref name="rules"/>. Whoever asks for the one that is being generated on another thread waits for it.</summary>
     public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules)
     {

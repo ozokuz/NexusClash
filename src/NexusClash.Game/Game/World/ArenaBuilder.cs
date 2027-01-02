@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -217,6 +218,13 @@ public static class ArenaBuilder
         return MapGeneratorOverride != null
             ? MapGeneratorOverride(config.MapSettings, config.MapSeed, rules)
             : LastMap.Generate(config.MapSettings, config.MapSeed, rules);
+    }
+
+    /// <summary>Generates the Map for <paramref name="config"/> on another thread, so that <see cref="TryGenerateMap"/> has it at once afterwards. Null when it is there already.</summary>
+    internal static Task? GenerateMapAhead(MatchConfig config)
+    {
+        (MapSettings settings, int seed, MapGenerationRules rules) = (config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config));
+        return MapGeneratorOverride != null || LastMap.Has(settings, seed, rules) ? null : Task.Run(() => LastMap.Generate(settings, seed, rules));
     }
 
     /// <summary>Generates the Map for <paramref name="config"/>'s Map settings and Map seed; throws when no valid Map exists.</summary>

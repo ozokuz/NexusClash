@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Godot;
 using NexusClash.App;
 using NexusClash.Player;
@@ -64,6 +65,17 @@ public sealed partial class NavSceneRoot : Node3D
         BuildMatchScene(initializeMatch: true);
     }
 
+    /// <summary>Has the Map of the match that <see cref="SceneRoutes"/> is about to load generated on another thread. Null when it is there already.</summary>
+    public static Task? GenerateMapAhead() => ArenaBuilder.GenerateMapAhead(ConfigOf(SceneRoutes.CurrentReplay?.PlaybackSettings() ?? SceneRoutes.CurrentMatchSettings));
+
+    private static MatchConfig ConfigOf(MatchSettings settings, MatchRulesResource? given = null)
+    {
+        MatchRulesResource rules = given ?? MatchConfig.LoadDefaultRules();
+        var config = MatchConfig.FromRules(rules);
+        settings.ApplyTo(config, rules);
+        return config;
+    }
+
     public void BuildMatchScene(bool initializeMatch = true)
     {
         if (Arena != null)
@@ -79,9 +91,7 @@ public sealed partial class NavSceneRoot : Node3D
         }
 
         MatchSettings settings = replay?.PlaybackSettings() ?? SceneRoutes.CurrentMatchSettings;
-        MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
-        var config = MatchConfig.FromRules(rules);
-        settings.ApplyTo(config, rules);
+        MatchConfig config = ConfigOf(settings, MatchRules);
 
         MapGenerationResult generated = ArenaBuilder.TryGenerateMap(config);
         if (!generated.Succeeded)
