@@ -31,8 +31,11 @@ public sealed partial class Match
     /// <summary>How many spots a place is offered that clears the ground round it. Little of a Map is so far from every Glade and every ground of an event.</summary>
     private const int ClearingPlacesOffered = 10 * HomesOffered;
 
-    public static int MostPlaceDraws = 1;
-    public static float EvenPlaces = 1.2f;
+    /// <summary>How often chance draws such places at most.</summary>
+    private const int MostPlaceDraws = 8;
+
+    /// <summary>The ways to them are even enough to stop drawing when the longest is at most so many times the shortest.</summary>
+    private const float EvenPlaces = 1.2f;
 
     /// <summary>From the stream of chance of one draw to that of the next, more than there are kinds of places.</summary>
     private const int StreamsPerDraw = 20;
