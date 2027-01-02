@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.MapGeneration;
@@ -28,28 +30,45 @@ internal static class FillPlacement
     /// <summary>The fill of <paramref name="draft"/>, or null with a reason when no try is fair to everybody.</summary>
     public static GeneratedFill? TryLay(MapDraft draft, FillRecord fill, int seed, int attempt, out MapFailure failure)
     {
-        FillLayoutRules layout = draft.Rules.FillLayout;
+        int draws = draft.Rules.FillLayout.Draws;
         FillGround ground = new(draft);
-        failure = MapFailure.None;
-        for (int draw = 0; draw < layout.Draws; draw++)
-        {
-            int drawSeed = MapRandom.DeriveAttemptSeed(seed ^ Salt, (attempt * layout.Draws) + draw);
-            if (TryDraw(draft, fill, ground, drawSeed, out failure) is GeneratedFill laid)
-            {
-                return laid;
-            }
+        using CancellationTokenSource enough = new();
+        var others = new Task<(GeneratedFill? Laid, MapFailure Failure)>[SimMath.Max(0, draws - 1)];
 
-            if (failure == FillPlot.NoTwoWays)
+        // The first draw is mostly fair at once. When it isn't, the others begin beside it: each only reads the Map, and they are still judged one after the other, so that changes no Map.
+        (GeneratedFill? Laid, MapFailure Failure) result = Draw(0, BeginOthers);
+        for (int draw = 1; draw < draws && result.Laid == null && result.Failure != FillPlot.NoTwoWays; draw++)
+        {
+            BeginOthers();
+            result = others[draw - 1].GetAwaiter().GetResult();
+        }
+
+        // Nothing may still read the Map when it goes on to the next step.
+        enough.Cancel();
+        Task.WaitAll([.. others.Where(other => other != null)]);
+        failure = result.Failure;
+        return result.Laid;
+
+        void BeginOthers()
+        {
+            for (int i = 0; i < others.Length; i++)
             {
-                return null;
+                int draw = i + 1;
+                others[i] ??= Task.Run(() => Draw(draw, () => { }));
             }
         }
 
-        return null;
+        (GeneratedFill? Laid, MapFailure Failure) Draw(int draw, Action onUnfair)
+        {
+            int drawSeed = MapRandom.DeriveAttemptSeed(seed ^ Salt, (attempt * draws) + draw);
+            return (TryDraw(draft, fill, ground, drawSeed, onUnfair, enough.Token, out MapFailure failed), failed);
+        }
     }
 
     /// <summary>Lays the fill with the same draws until it is fair, and evens out what differed between the HQs each time.</summary>
-    private static GeneratedFill? TryDraw(MapDraft draft, FillRecord fill, FillGround ground, int seed, out MapFailure failure)
+    /// <param name="onUnfair">Called before each try after the first.</param>
+    /// <param name="enough">Set once another draw has been taken, and nobody asks for the result of this one.</param>
+    private static GeneratedFill? TryDraw(MapDraft draft, FillRecord fill, FillGround ground, int seed, Action onUnfair, CancellationToken enough, out MapFailure failure)
     {
         FillLayoutRules layout = draft.Rules.FillLayout;
         FillDensity density = draft.Settings.FillDensity ?? fill.UsualDensity;
@@ -57,8 +76,13 @@ internal static class FillPlacement
         float[] leanings = new float[draft.Sides.Count];
         FillPlot? plot = null;
         failure = MapFailure.None;
-        for (int tries = 0; tries < layout.TriesPerDraw; tries++)
+        for (int tries = 0; tries < layout.TriesPerDraw && !enough.IsCancellationRequested; tries++)
         {
+            if (tries > 0)
+            {
+                onUnfair();
+            }
+
             if (plot == null)
             {
                 plot = new FillPlot(draft, fill, density, ground, new MapRandom(seed));
@@ -74,7 +98,7 @@ internal static class FillPlacement
 
             plot.Cover(fill.At(density).SharePercent, clearings, leanings);
             plot.Plant();
-            for (int again = 0; again < Openings && plot.OpenLongWays(); again++)
+            for (int again = 0; again < Openings && !enough.IsCancellationRequested && plot.OpenLongWays(); again++)
             {
                 plot.Cover(fill.At(density).SharePercent, clearings, leanings);
                 plot.Plant();

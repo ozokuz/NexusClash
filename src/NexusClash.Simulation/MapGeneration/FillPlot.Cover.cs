@@ -19,6 +19,9 @@ internal sealed partial class FillPlot
     /// <summary>How often the ground covered is measured to come near the share asked for.</summary>
     private const int Measures = 12;
 
+    /// <summary>How many cells lie side by side with one.</summary>
+    private const int Ways = 4;
+
     private readonly bool[] _covered;
     private readonly bool[] _closed;
 
@@ -226,9 +229,10 @@ internal sealed partial class FillPlot
 
         while (left.TryPop(out int at))
         {
-            foreach (int next in Beside(at))
+            for (int way = 0; way < Ways; way++)
             {
-                if (!reached[next] && isFree(next) && _terrain.CanStep(at, next))
+                int next = BesideTo(at, way);
+                if (next >= 0 && !reached[next] && isFree(next) && _terrain.CanStep(at, next))
                 {
                     reached[next] = true;
                     left.Push(next);
@@ -255,9 +259,10 @@ internal sealed partial class FillPlot
             List<int> part = [first];
             for (int i = 0; i < part.Count; i++)
             {
-                foreach (int next in Beside(part[i]))
+                for (int way = 0; way < Ways; way++)
                 {
-                    if (!seen[next] && isIn(next) && _terrain.CanStep(part[i], next))
+                    int next = BesideTo(part[i], way);
+                    if (next >= 0 && !seen[next] && isIn(next) && _terrain.CanStep(part[i], next))
                     {
                         seen[next] = true;
                         part.Add(next);
@@ -271,27 +276,24 @@ internal sealed partial class FillPlot
         return parts;
     }
 
+    /// <summary>The cells side by side with <paramref name="cell"/>.</summary>
     private IEnumerable<int> Beside(int cell)
     {
-        int x = _terrain.XOf(cell);
-        if (x > 0)
+        for (int way = 0; way < Ways; way++)
         {
-            yield return cell - 1;
-        }
-
-        if (x < _cellsX - 1)
-        {
-            yield return cell + 1;
-        }
-
-        if (cell >= _cellsX)
-        {
-            yield return cell - _cellsX;
-        }
-
-        if (cell < _terrain.CellCount - _cellsX)
-        {
-            yield return cell + _cellsX;
+            if (BesideTo(cell, way) is >= 0 and int next)
+            {
+                yield return next;
+            }
         }
     }
+
+    /// <summary>The cell beside <paramref name="cell"/> on one of its four sides, or -1 off the grid. The floods ask for it millions of times.</summary>
+    private int BesideTo(int cell, int way) => way switch
+    {
+        0 => cell % _cellsX > 0 ? cell - 1 : -1,
+        1 => cell % _cellsX < _cellsX - 1 ? cell + 1 : -1,
+        2 => cell - _cellsX,
+        _ => cell + _cellsX < _terrain.CellCount ? cell + _cellsX : -1,
+    };
 }
