@@ -41,6 +41,16 @@ internal static class TestTides
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = false }, definitions ?? Definitions(), TestMaps.Pathfinder(map.Terrain));
     }
 
+    /// <summary>
+    /// A colony of Long Combined on the same Map, whose Storms are nothing but a flood: their Omen opens even the deep mud, and while one is on all the mud is closed.
+    /// </summary>
+    public static Match BeginColony()
+    {
+        EnvironmentRecord forest = TestColonies.PlayedWorld(TestColonies.ForestWorld);
+        HazardRecord flood = new() { Id = new DefinitionId("flood"), Flood = new FloodRecord(0, LowMask | DeepMask) };
+        return TestColonies.BeginIn(Map(), forest with { TimedGround = Tide, Storm = forest.Storm! with { Hazards = [flood] } }, TestFactions.Clankers);
+    }
+
     private static GeneratedMap Map()
     {
         var terrain = MapTerrain.CreateFlat(64, 64);
