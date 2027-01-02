@@ -50,6 +50,7 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(reach.Goods, chosen.OpeningGoods);
+        AddGoods(reach.Goods, StiltsOf(world));
         if (chosen.Roads is RoadsRecord roads)
         {
             RoadPriceRecord[] prices = [.. roads.Dirt.Prices, .. roads.Paved.Prices, .. roads.RailBed.Prices, roads.Crossing];

@@ -61,8 +61,8 @@ public sealed partial class ArenaHudController
                 NexusClashAudio.PlayCue(this, AudioCue.Thunder);
                 _minimapView.Ping(came.Position.ToGodot());
                 break;
-            case ShelterBroken broken:
-                _minimapView.Ping(broken.Position.ToGodot());
+            case ShelterBroken or UnitsWashedAshore:
+                _minimapView.Ping(news.Position.ToGodot());
                 break;
         }
     }

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="TimedGroundDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/TimedGroundDefinition.cs" id="timed"]
+[ext_resource type="Script" path="res://Game/World/Environments/TimedLandDefinition.cs" id="land_script"]
+[ext_resource type="Material" path="res://Game/World/Environments/DrownedMoor/mud.tres" id="mud"]
+[ext_resource type="Material" path="res://Game/World/Environments/DrownedMoor/water.tres" id="water"]
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("land_script")
+LevelMarks = PackedInt32Array(2, 3)
+HqHillRadius = 17.0
+MiddleHillRadius = 7.0
+UnevenPercent = 18
+HillPercent = 10
+HillSize = 20.0
+WayWidth = 7.0
+CliffEdgePerRamp = 22.0
+StarterClusterMaxDistance = 52.0
+ApronRadius = 9.0
+DeepMark = 1
+DeepRadius = 4.0
+
+[resource]
+script = ExtResource("timed")
+TurnSeconds = PackedInt32Array(240, 120)
+TurnClosed = PackedInt32Array(1, 3)
+WarnSeconds = 25
+HarmPercent = 50
+SpareSeconds = 5
+Land = SubResource("land")
+StiltsCost = Dictionary[String, int]({"planks": 10})
+StiltsSeconds = 10
+StiltsWithstand = 2
+ClockName = "Tide"
+OpenText = "The mud is dry"
+ClosedText = "High water"
+ClosesText = "Water comes"
+OpensText = "Water goes"
+StormText = "King Tide"
+Description = "The water covers the low ground for two minutes, then leaves it dry for four. Whoever is out there when it comes is washed to the nearest hill and loses the load and half of their health. Workers come back in time by themselves. Buildings out there stop, unless they stand on stilts. In a King Tide the water comes one level higher, and stilts are not enough. Before it the sea goes out much too far and lays the richest Crystal dry."
+OpenLook = ExtResource("mud")
+ClosedLook = ExtResource("water")

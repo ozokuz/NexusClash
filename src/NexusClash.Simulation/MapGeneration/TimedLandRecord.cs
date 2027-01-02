@@ -38,7 +38,7 @@ public sealed record TimedLandRecord
     /// <summary>How far from an HQ its Starter Clusters may be, in metres: they lie below its hill, so the way to them is longer.</summary>
     public required float StarterClusterMaxDistance { get; init; }
 
-    /// <summary>The mark of the ground round Deposits that only a Storm lays dry (<see cref="DepositGround.Deep"/>); 0 for none.</summary>
+    /// <summary>The mark of the ground round Deposits that only a Storm lays dry (<see cref="RawResourceRules.DeepClusters"/>); 0 for none.</summary>
     public int DeepMark { get; init; }
 
     /// <summary>How far that ground reaches from those Deposits, in metres.</summary>
@@ -52,7 +52,7 @@ public sealed record TimedLandRecord
 /// <summary>The <paramref name="Land"/> of a Map, and the masks of closed marks it has to be fair with: one for each state its clock and its Storms bring.</summary>
 /// <param name="Land">How it is laid out.</param>
 /// <param name="States">Every mask that comes up, each once.</param>
-/// <param name="ByClock">All that the clock alone ever closes.</param>
+/// <param name="ByClock">All that the clock alone ever closes, and the lowest level in any case.</param>
 public sealed record TimedLandRules(TimedLandRecord Land, ValueList<int> States, int ByClock)
 {
     /// <summary>All that is ever closed.</summary>
@@ -80,9 +80,6 @@ public enum DepositGround
     /// <summary>On the lowest ground.</summary>
     Low,
 
-    /// <summary>On ground that its clock never closes.</summary>
+    /// <summary>On ground that its clock never closes, and never on the lowest.</summary>
     Dry,
-
-    /// <summary>On the lowest ground, in hollows that only a Storm lays dry.</summary>
-    Deep,
 }

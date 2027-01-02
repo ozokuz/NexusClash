@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/mud_short_economy.tres" id="tide"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/little_wood.tres" id="little_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/bog_iron.tres" id="bog_iron"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/many_salt.tres" id="many_salt"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/many_herbs.tres" id="many_herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/reeds.tres" id="reeds"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/crystal_in_the_mud.tres" id="crystal_in_the_mud"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/last_stone.tres" id="last_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/peat.tres" id="peat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/springs.tres" id="springs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/eels.tres" id="eels"]
+
+[sub_resource type="Resource" id="paste_vats_economy"]
+script = ExtResource("recipe")
+Id = "paste_vats_economy"
+Factory = "paste_vats"
+OutputGood = "paste"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"salt": 1, "water": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Hills above a sea of mud, with Salt, Herbs, reeds and Crystal in it. Wood is scarce, Stone and Coal nearly absent, and the Ore is poor."
+RawResources = Array[Resource]([ExtResource("little_wood"), ExtResource("bog_iron"), ExtResource("many_salt"), ExtResource("many_herbs"), ExtResource("reeds"), ExtResource("crystal_in_the_mud"), ExtResource("last_stone"), ExtResource("peat"), ExtResource("springs"), ExtResource("eels")])
+ClusterSpacing = 8.0
+TimedGround = ExtResource("tide")
+Recipes = Array[Resource]([SubResource("paste_vats_economy")])
+Prices = Dictionary[String, int]({
+"water": 6
+})
+OpeningShelves = Dictionary[String, int]({
+"clothes": 120,
+"coal": 50,
+"crystal": 120,
+"fibre": 140,
+"herbs": 140,
+"medicine": 120,
+"ore": 70,
+"planks": 60,
+"salt": 140,
+"stone": 50,
+"wood": 60
+})

@@ -20,8 +20,8 @@ public sealed partial class BuildingConditionIcon : Sprite3D
     /// <summary>Shows what works on <paramref name="view"/>, or hides the icon when nothing does or the viewer can't see it now.</summary>
     public void ShowFor(BuildingView view)
     {
-        // A tired field is no one's doing: the selection panel tells of it.
-        BuildingConditionFlags conditions = view.IsRemembered ? BuildingConditionFlags.None : view.Conditions & ~BuildingConditionFlags.TiredField;
+        // A tired field is no one's doing, and closed ground is plain to see: the selection panel tells of both.
+        BuildingConditionFlags conditions = view.IsRemembered ? BuildingConditionFlags.None : view.Conditions & ~(BuildingConditionFlags.TiredField | BuildingConditionFlags.OnStilts | BuildingConditionFlags.OnClosedGround);
         Visible = conditions != BuildingConditionFlags.None;
         // The cold comes last, as it is over much of the Map, but a building that froze shut does nothing else.
         bool isFrozen = conditions.HasFlag(BuildingConditionFlags.Frozen);

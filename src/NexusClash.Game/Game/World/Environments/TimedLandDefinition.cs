@@ -1,0 +1,53 @@
+using Godot;
+using NexusClash.Simulation.MapGeneration;
+
+namespace NexusClash.World.Environments;
+
+/// <summary>Editor-authored: how Maps are laid out whose low ground a clock closes. <see cref="TimedLandRecord"/> has the rules in full.</summary>
+[GlobalClass]
+public sealed partial class TimedLandDefinition : Resource
+{
+    /// <summary>The mark of each Elevation level that closes, one or two, from the lowest up.</summary>
+    [Export] public int[] LevelMarks { get; set; } = [];
+
+    /// <summary>How far the hill of an HQ and the one in the middle reach, in metres, and how uneven their edges are, in percent of that.</summary>
+    [Export] public float HqHillRadius { get; set; }
+    [Export] public float MiddleHillRadius { get; set; }
+    [Export] public int UnevenPercent { get; set; }
+
+    /// <summary>How much of a Map other hills cover, in percent, and about how wide they are, in metres.</summary>
+    [Export] public int HillPercent { get; set; }
+    [Export] public float HillSize { get; set; }
+
+    /// <summary>How wide the dry ways between the hills are, in metres.</summary>
+    [Export] public float WayWidth { get; set; }
+
+    /// <summary>How far the lower ground beside the hill of an HQ reaches, in metres, where two levels close.</summary>
+    [Export] public float ApronRadius { get; set; }
+
+    /// <summary>One Ramp for each so many metres of Cliff.</summary>
+    [Export] public float CliffEdgePerRamp { get; set; }
+
+    /// <summary>How far from an HQ its Starter Clusters may be, in metres.</summary>
+    [Export] public float StarterClusterMaxDistance { get; set; }
+
+    /// <summary>The mark of the ground round Deposits that only a Storm lays dry, and how far it reaches from them, in metres; 0 for none.</summary>
+    [Export] public int DeepMark { get; set; }
+    [Export] public float DeepRadius { get; set; }
+
+    public TimedLandRecord ToRecord() => new()
+    {
+        LevelMarks = [.. LevelMarks],
+        HqHillRadius = HqHillRadius,
+        MiddleHillRadius = MiddleHillRadius,
+        UnevenPercent = UnevenPercent,
+        HillPercent = HillPercent,
+        HillSize = HillSize,
+        WayWidth = WayWidth,
+        ApronRadius = ApronRadius,
+        CliffEdgePerRamp = CliffEdgePerRamp,
+        StarterClusterMaxDistance = StarterClusterMaxDistance,
+        DeepMark = DeepMark,
+        DeepRadius = DeepRadius,
+    };
+}

@@ -21,7 +21,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// Ramps (<see cref="MapTerrain.FlatDistanceMeters"/>), each Cluster's Deposits share one
 /// Elevation level, and every Cluster leaves room for its Resource Station on that level
 /// (<see cref="StationRoom"/>, #114), or over each Deposit when buildings stand on them. Deposits sit on the ground. Every random draw comes from
-/// <see cref="MapRandom"/>, and requested counts that cannot fit fail cleanly.
+/// <see cref="MapRandom"/>, and requested counts that cannot fit fail cleanly, but where ground closes by a clock (<see cref="TimedLandRecord"/>): such a Map has as many as fit.
 /// </summary>
 public static partial class ClusterPlacement
 {
@@ -53,8 +53,11 @@ public static partial class ClusterPlacement
             .Concat(draft.Rules.RawResources.Where(r => r.FormsStarterClusters)))
         {
             int remaining = settings.ClustersOf(resource.Good) - (resource.FormsStarterClusters ? starters * sides : 0);
+            int deep = draft.Rules.TimedLand is { Land.DeepMark: > 0 } ? SimMath.Min(remaining, resource.DeepClusters) : 0;
+            remaining -= deep;
             bool preferHighGround = settings.PreferHighGround && resource.PrefersHighGround && placement.HasHighGround;
-            if (!placement.TryPlaceRemaining(resource, remaining, preferHighGround))
+            bool isPlaced = placement.TryPlaceRemaining(resource, remaining, preferHighGround) && placement.TryPlaceDeep(resource, deep);
+            if (!isPlaced && !placement.HasEnoughOf(resource))
             {
                 return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, resource.Good), out failure);
             }
@@ -93,6 +96,9 @@ public static partial class ClusterPlacement
         private readonly double _spreadTarget;
         private readonly MapGenerationRules _rules;
         private readonly BuildGrid _grid;
+
+        /// <summary>True while Clusters are placed that only a Storm lays dry.</summary>
+        private bool _isDeep;
 
         public Placement(MapDraft draft, MapRandom random)
         {
@@ -148,15 +154,20 @@ public static partial class ClusterPlacement
 
         /// <summary>The <paramref name="cells"/> that Clusters of <paramref name="resource"/> may have their centre on: all of them, but on Maps with ground that closes.</summary>
         private List<int> For(RawResourceRules resource, List<int> cells) =>
-            _rules.TimedLand == null || resource.Ground == DepositGround.Any ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
+            _rules.TimedLand == null || (resource.Ground == DepositGround.Any && !_isDeep) ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
 
-        private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed || resource.Ground switch
+        private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed || (_isDeep ? DepositGround.Low : resource.Ground) switch
         {
-            DepositGround.Low => _terrain.LevelAt(cell) == 0,
-            DepositGround.Deep => _terrain.LevelAt(cell) == 0 && _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius,
+            DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
             DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
             _ => true,
         };
+
+        /// <summary>
+        /// True when a Map may do with the Clusters of <paramref name="resource"/> it has. Where ground closes there is little room of each kind, so such a Map has as many as fit: one for every Side at the least, and always as many for each, as
+        /// they go in sets.
+        /// </summary>
+        public bool HasEnoughOf(RawResourceRules resource) => _rules.TimedLand != null && _draft.Clusters.Count(cluster => cluster.Good == resource.Good && !cluster.IsDeep) >= _fields.Count;
 
         public bool HasHighGround => _highGroundCandidates.Count > 0;
 
@@ -211,12 +222,17 @@ public static partial class ClusterPlacement
                 grounded.Add(_terrain.OnGround(deposit));
             }
 
-            _draft.AddCluster(cluster with { Deposits = grounded });
+            _draft.AddCluster(cluster with { Deposits = grounded, IsDeep = _isDeep });
         }
 
         private int RollDepositCount(RawResourceRules resource)
         {
             DepositCountRange range = resource.Deposits;
+            if (_isDeep)
+            {
+                return SimMath.Max(1, range.Max);
+            }
+
             return _random.Next(SimMath.Max(1, range.Min), SimMath.Max(range.Min, range.Max) + 1);
         }
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RawResourceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/DrownedMoor/reeds_deposit.tscn" id="scene"]
+
+[resource]
+script = ExtResource("raw")
+Good = "fibre"
+DefaultClusters = 4
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 16
+Ground = 1
+Yield = 150
+DepositScene = ExtResource("scene")

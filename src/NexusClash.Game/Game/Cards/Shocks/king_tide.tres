@@ -1,0 +1,186 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/wet_week.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SlowSourcesDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/storm_rain.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.55, 0.64, 0.72, 1)
+SunShare = 0.5
+AmbientShare = 0.85
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="king_tide_mild_low_sea_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ore", "salt", "herbs", "fibre", "crystal", "stone", "coal", "meat")
+PerMille = 2000
+
+[sub_resource type="Resource" id="king_tide_mild_low_sea_card"]
+script = ExtResource("3")
+Id = "king_tide_mild_low_sea"
+DisplayName = "King Tide"
+Description = "The sea goes out too far: all that lies in the mud comes in twice as fast for {Seconds} seconds."
+StatusText = "The sea is far out"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("king_tide_mild_low_sea_effect")]
+Seconds = 20
+
+[sub_resource type="Resource" id="king_tide_mild_low_sea"]
+script = ExtResource("2")
+Card = SubResource("king_tide_mild_low_sea_card")
+
+[sub_resource type="Resource" id="king_tide_mild_sources_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("salt", "herbs")
+PerMille = 500
+
+[sub_resource type="Resource" id="king_tide_mild_sources_card"]
+script = ExtResource("3")
+Id = "king_tide_mild_sources"
+DisplayName = "King Tide"
+Description = "Salt and Herbs come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
+StatusText = "Slowed by the water"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("king_tide_mild_sources_effect")]
+NoticeSeconds = 20
+Seconds = 70
+
+[sub_resource type="Resource" id="king_tide_mild_sources"]
+script = ExtResource("2")
+Card = SubResource("king_tide_mild_sources_card")
+
+[sub_resource type="Resource" id="king_tide_mild_medicine_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="king_tide_mild_medicine_card"]
+script = ExtResource("3")
+Id = "king_tide_mild_medicine"
+DisplayName = "King Tide"
+Description = "Medicine costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("king_tide_mild_medicine_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="king_tide_mild_medicine"]
+script = ExtResource("2")
+Card = SubResource("king_tide_mild_medicine_card")
+Goods = PackedStringArray("medicine")
+
+[sub_resource type="Resource" id="king_tide_mild_clothes_effect"]
+script = ExtResource("6")
+PerMille = 1200
+
+[sub_resource type="Resource" id="king_tide_mild_clothes_card"]
+script = ExtResource("3")
+Id = "king_tide_mild_clothes"
+DisplayName = "King Tide"
+Description = "Clothes cost {Effects.0.PerMille:change} more after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("king_tide_mild_clothes_effect")]
+NoticeSeconds = 40
+Seconds = 50
+
+[sub_resource type="Resource" id="king_tide_mild_clothes"]
+script = ExtResource("2")
+Card = SubResource("king_tide_mild_clothes_card")
+Goods = PackedStringArray("clothes")
+
+[sub_resource type="Resource" id="king_tide_hard_low_sea_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ore", "salt", "herbs", "fibre", "crystal", "stone", "coal", "meat")
+PerMille = 2000
+
+[sub_resource type="Resource" id="king_tide_hard_low_sea_card"]
+script = ExtResource("3")
+Id = "king_tide_hard_low_sea"
+DisplayName = "King Tide"
+Description = "The sea goes out too far: all that lies in the mud comes in twice as fast for {Seconds} seconds."
+StatusText = "The sea is far out"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("king_tide_hard_low_sea_effect")]
+Seconds = 20
+
+[sub_resource type="Resource" id="king_tide_hard_low_sea"]
+script = ExtResource("2")
+Card = SubResource("king_tide_hard_low_sea_card")
+
+[sub_resource type="Resource" id="king_tide_hard_sources_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("salt", "herbs")
+
+[sub_resource type="Resource" id="king_tide_hard_sources_card"]
+script = ExtResource("3")
+Id = "king_tide_hard_sources"
+DisplayName = "King Tide"
+Description = "No Salt and no Herbs come in at all after {NoticeSeconds} seconds."
+StatusText = "Under water"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("king_tide_hard_sources_effect")]
+NoticeSeconds = 20
+Seconds = 70
+
+[sub_resource type="Resource" id="king_tide_hard_sources"]
+script = ExtResource("2")
+Card = SubResource("king_tide_hard_sources_card")
+
+[sub_resource type="Resource" id="king_tide_hard_medicine_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="king_tide_hard_medicine_card"]
+script = ExtResource("3")
+Id = "king_tide_hard_medicine"
+DisplayName = "King Tide"
+Description = "Medicine costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("king_tide_hard_medicine_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="king_tide_hard_medicine"]
+script = ExtResource("2")
+Card = SubResource("king_tide_hard_medicine_card")
+Goods = PackedStringArray("medicine")
+
+[sub_resource type="Resource" id="king_tide_hard_clothes_effect"]
+script = ExtResource("6")
+PerMille = 1450
+
+[sub_resource type="Resource" id="king_tide_hard_clothes_card"]
+script = ExtResource("3")
+Id = "king_tide_hard_clothes"
+DisplayName = "King Tide"
+Description = "Clothes cost {Effects.0.PerMille:change} more after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("king_tide_hard_clothes_effect")]
+NoticeSeconds = 40
+Seconds = 50
+
+[sub_resource type="Resource" id="king_tide_hard_clothes"]
+script = ExtResource("2")
+Card = SubResource("king_tide_hard_clothes_card")
+Goods = PackedStringArray("clothes")
+
+[resource]
+script = ExtResource("1")
+Id = "king_tide"
+DisplayName = "King Tide"
+Description = "First the sea goes out too far, and everything in the mud comes in twice as fast for twenty seconds. Then the water takes the Salt and the Herbs, and Medicine and Clothes get dear."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("king_tide_mild_low_sea"), SubResource("king_tide_mild_sources"), SubResource("king_tide_mild_medicine"), SubResource("king_tide_mild_clothes")]
+Hard = [SubResource("king_tide_hard_low_sea"), SubResource("king_tide_hard_sources"), SubResource("king_tide_hard_medicine"), SubResource("king_tide_hard_clothes")]

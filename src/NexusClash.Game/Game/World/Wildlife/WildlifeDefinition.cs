@@ -44,6 +44,9 @@ public sealed partial class WildlifeDefinition : Resource
     /// <summary>How far away they look for it, in metres.</summary>
     [Export] public float SignWithin { get; set; }
 
+    /// <summary>On for what lives in the water: it stays where it is when its ground closes.</summary>
+    [Export] public bool LivesOnTimedGround { get; set; }
+
     /// <summary>The least way from where they live to an HQ, in metres.</summary>
     [ExportGroup("")]
     [Export] public float ClearOfHq { get; set; }
@@ -62,5 +65,6 @@ public sealed partial class WildlifeDefinition : Resource
         Most = Most,
         Sign = SignSeconds > 0 ? new AnimalSignRecord(SignSeconds, SignWithin) : null,
         ClearOfHq = ClearOfHq,
+        LivesOnTimedGround = LivesOnTimedGround,
     };
 }

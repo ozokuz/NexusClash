@@ -27,6 +27,21 @@ public sealed record TimedGroundRecord
     /// <summary>What lets a building work on while its ground is closed; null for nothing.</summary>
     public StiltsRecord? Stilts { get; init; }
 
+    /// <summary>The marks that are closed in some turn; 0 for ground that has hills and low land but no clock.</summary>
+    public int EverClosed
+    {
+        get
+        {
+            int ever = 0;
+            foreach (GroundTurn turn in Turns)
+            {
+                ever |= turn.Closed;
+            }
+
+            return ever;
+        }
+    }
+
     /// <summary>The marks that are closed in every turn, so that only a Storm opens them. Nobody builds there.</summary>
     public int AlwaysClosed
     {

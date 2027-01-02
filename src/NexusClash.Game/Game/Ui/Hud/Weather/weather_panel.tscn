@@ -34,6 +34,24 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/separation = -2
 
+[node name="Ground" type="VBoxContainer" parent="Margin/Content" index="2"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="State" type="Label" parent="Margin/Content/Ground"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Next" type="Label" parent="Margin/Content/Ground"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
 [node name="Phase" type="Label" parent="Margin/Content/Lines"]
 layout_mode = 2
 mouse_filter = 2

@@ -44,6 +44,11 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>How much of a pile of loose Goods in the open blows away in a minute, in percent.</summary>
     [Export(PropertyHint.Range, "0,100,1")] public int WindLoosePercent { get; set; }
 
+    [ExportGroup("Flood")]
+    /// <summary>The marks of timed ground that are closed in its Omen, and those closed while the Storm is on, as masks (<see cref="TimedGroundDefinition"/>). No Flood when the second is 0.</summary>
+    [Export] public int FloodOmenClosed { get; set; }
+    [Export] public int FloodClosed { get; set; }
+
     [ExportGroup("Look")]
     /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
     [Export] public ShockLook? OmenLook { get; set; }
@@ -116,6 +121,7 @@ public sealed partial class HazardDefinition : Resource
         HearthPercent = HearthPercent,
         SparesCarts = SparesCarts,
         Gale = WindWalkPercent > 0 ? new GaleRecord(WindWalkPercent, WindRangePercent, WindLoosePercent) : null,
+        Flood = FloodClosed > 0 ? new FloodRecord(FloodOmenClosed, FloodClosed) : null,
         Surge = SurgeEverySeconds > 0 ? new SurgeRecord(SurgeEverySeconds, SurgeHarm) : null,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,

@@ -35,6 +35,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>What its cold is like in that mode; null where nothing freezes.</summary>
     [Export] public WarmthDefinition? Warmth { get; set; }
 
+    /// <summary>The clock by which ground opens and closes in that mode, and the Maps for it; null where all ground stays as it is.</summary>
+    [Export] public TimedGroundDefinition? TimedGround { get; set; }
+
     /// <summary>By the id of a building, the id of the kind of cover the ground must have for it to stand there.</summary>
     [Export] public Godot.Collections.Dictionary<string, string> Grounds { get; set; } = [];
 
@@ -73,6 +76,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
         ClusterSpacing = ClusterSpacing,
         Air = Air?.ToRecord(),
         Warmth = Warmth?.ToRecord(),
+        TimedGround = TimedGround?.ToRecord(),
         Grounds = [.. Grounds.Select(ground => new BuildingGroundRecord(new DefinitionId(ground.Key), new DefinitionId(ground.Value)))],
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],

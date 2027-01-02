@@ -183,6 +183,15 @@ public static partial class ClusterPlacement
             return true;
         }
 
+        /// <summary><see cref="TryPlaceRemaining"/> for Clusters that only a Storm lays dry.</summary>
+        public bool TryPlaceDeep(RawResourceRules resource, int count)
+        {
+            _isDeep = true;
+            bool isPlaced = TryPlaceRemaining(resource, count, preferHighGround: false);
+            _isDeep = false;
+            return isPlaced;
+        }
+
         private bool TryPlaceContestedSet(RawResourceRules resource, bool preferHighGround)
         {
             if (preferHighGround)

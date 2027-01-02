@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -27,6 +28,9 @@ public sealed partial class Match
 
     private GroundClock? _groundClock;
 
+    /// <summary>What <see cref="HasTimedGround"/> found out; it follows from the settings of the match.</summary>
+    private bool? _hasTimedGround;
+
     /// <summary>The marks that are closed now.</summary>
     private int _closedGround;
 
@@ -37,7 +41,8 @@ public sealed partial class Match
     private int _groundShift;
 
     /// <summary>True in a match whose ground opens and closes.</summary>
-    internal bool HasTimedGround => Environment.TimedGround != null && Map is { Terrain.HasTimedGround: true };
+    internal bool HasTimedGround => _hasTimedGround ??= Environment.TimedGround is TimedGroundRecord rules && Map is { Terrain.HasTimedGround: true }
+        && (rules.EverClosed != 0 || (Mode.Weather != null && (Environment.Storm?.Hazards ?? []).Any(hazard => hazard.Flood is { Closed: not 0 })));
 
     /// <summary>The marks that are closed now, as a mask (<see cref="MapTerrain.IsClosed"/>); 0 where nothing ever closes.</summary>
     public int ClosedGround => _closedGround;

@@ -172,7 +172,7 @@ internal static class TimedLand
         }
 
         MapTerrain terrain = draft.Terrain;
-        foreach (Vector3 deposit in draft.Clusters.Where(cluster => GroundOf(draft.Rules, cluster) == DepositGround.Deep).SelectMany(cluster => cluster.Deposits))
+        foreach (Vector3 deposit in draft.Clusters.Where(cluster => cluster.IsDeep).SelectMany(cluster => cluster.Deposits))
         {
             for (int cell = 0; cell < terrain.CellCount; cell++)
             {
@@ -187,8 +187,6 @@ internal static class TimedLand
 
         return true;
     }
-
-    internal static DepositGround GroundOf(MapGenerationRules rules, GeneratedCluster cluster) => rules.RawResources.FirstOrDefault(raw => raw.Good == cluster.Good)?.Ground ?? DepositGround.Any;
 
     /// <summary>The open cell from which the furthest HQ is nearest.</summary>
     private static int MiddleOf(MapTerrain terrain, IReadOnlyList<GroundDistanceField> fromHqs)

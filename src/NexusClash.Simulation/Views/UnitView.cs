@@ -327,6 +327,9 @@ public enum UnitActivityKind
 
     /// <summary>It drives a Cart home that it took.</summary>
     DrivingTakenCart = 229,
+
+    /// <summary>It leaves ground that closes soon, or waits beside it until that opens again.</summary>
+    WaitingForGround = 249,
 }
 
 /// <summary>

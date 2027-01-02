@@ -16,6 +16,7 @@ namespace NexusClash.Ui.Hud.Weather;
 /// <summary>
 /// The Weather in the HUD, authored in weather_panel.tscn and weather_frame.tscn: a ring beside the match clock that fills until the next phase, and a panel that tells what comes and what it
 /// does, from the Omen on under a board with two big numbers, the free places inside and the people outside, and the bell. A match without a Weather cycle shows neither.
+/// Where ground opens and closes by a clock, the same pill tells that too, and alone where there is no Weather.
 /// </summary>
 public sealed partial class WeatherPanel : Node
 {
@@ -23,6 +24,12 @@ public sealed partial class WeatherPanel : Node
     [Export] private WeatherRing _ring = null!;
     [Export] private Label _phaseText = null!;
     [Export] private Label _clockText = null!;
+    [Export] private Control _weatherLines = null!;
+
+    /// <summary>The clock of ground that opens and closes, beside the one of the Weather, as the Storms move it.</summary>
+    [Export] private Control _groundLines = null!;
+    [Export] private Label _groundText = null!;
+    [Export] private Label _groundNext = null!;
     [Export] private StormBoard _board = null!;
 
     /// <summary>What the panel tells below the board, the same as the tooltip of the ring.</summary>
@@ -34,12 +41,13 @@ public sealed partial class WeatherPanel : Node
     public event Action? Pressed;
 
     /// <summary>Whether this match has a Weather cycle.</summary>
-    public bool HasWeather => _pill.Visible;
+    public bool HasWeather => _ring.Visible && _pill.Visible;
 
     public Control Pill => _pill;
     public WeatherRing Ring => _ring;
-    public string PhaseText => _pill.Visible ? _phaseText.Text : string.Empty;
+    public string PhaseText => HasWeather ? _phaseText.Text : string.Empty;
     public string ClockText => _clockText.Text;
+    public string GroundText => _pill.Visible && _groundLines.Visible ? $"{_groundText.Text}: {_groundNext.Text}" : string.Empty;
     public StormBoard Board => _board;
 
     public override void _Ready()
@@ -51,8 +59,10 @@ public sealed partial class WeatherPanel : Node
                 Pressed?.Invoke();
             }
         };
-        UiKit.AddTooltip(_pill, () => _match?.LastView?.Weather is WeatherView weather
-            ? new TooltipContent { Title = weather.Phase == WeatherPhase.Calm ? "Weather: Calm" : WeatherText.Title(weather, Storm), Hotkey = ControlBindings.Current.Label(GameActions.ToggleWeather), Body = WeatherText.Body(weather, Storm, _match) }
+        UiKit.AddTooltip(_pill, () => _match?.LastView is { Weather: null, Ground: GroundView ground } && Words is TimedGroundDefinition words
+            ? new TooltipContent { Title = words.ClockName, Body = Weather.GroundText.Body(ground, words) }
+            : _match?.LastView?.Weather is WeatherView weather
+            ? new TooltipContent { Title = weather.Phase == WeatherPhase.Calm ? "Weather: Calm" : WeatherText.Title(weather, Storm), Hotkey = ControlBindings.Current.Label(GameActions.ToggleWeather), Body = BodyOf(weather) }
             : new TooltipContent());
     }
 
@@ -80,8 +90,33 @@ public sealed partial class WeatherPanel : Node
 
     private StormDefinition? Storm => _match?.Config?.PlayedEnvironment.Storm;
 
+    private TimedGroundDefinition? Words => _match?.Config?.PlayedGround;
+
+    private string BodyOf(WeatherView weather)
+    {
+        string body = WeatherText.Body(weather, Storm, _match!);
+        return _match!.LastView?.Ground is GroundView ground && Words is TimedGroundDefinition words ? $"{body}\n{words.ClockName}: {Weather.GroundText.Body(ground, words)}" : body;
+    }
+
     private void Refresh(MatchView view)
     {
+        bool hasGround = view.Ground != null && Words != null && !_match!.HasMatchEnded;
+        UiKit.SetActive(_groundLines, hasGround);
+        if (hasGround)
+        {
+            UiKit.SetText(_groundText, Weather.GroundText.Now(view.Ground!, Words!));
+            UiKit.SetText(_groundNext, Weather.GroundText.Next(view.Ground!, Words!));
+        }
+
+        UiKit.SetActive(_ring, view.Weather != null);
+        UiKit.SetActive(_weatherLines, view.Weather != null);
+        if (hasGround && view.Weather == null)
+        {
+            UiKit.SetActive(_pill, true);
+            _board.Clear();
+            return;
+        }
+
         if (view.Weather is not WeatherView weather || _match!.HasMatchEnded)
         {
             UiKit.SetActive(_pill, false);
@@ -93,7 +128,7 @@ public sealed partial class WeatherPanel : Node
         _ring.Show(weather.Phase, weather.PhaseSeconds > 0f ? 1f - (weather.SecondsLeft / weather.PhaseSeconds) : 0f, Storm?.SignOf(weather.Number) ?? StormSign.Cloud);
         UiKit.SetText(_phaseText, WeatherText.Phase(weather.Phase));
         UiKit.SetText(_clockText, ShockText.Clock(weather.SecondsLeft));
-        UiKit.SetText(_body, WeatherText.Body(weather, Storm, _match));
+        UiKit.SetText(_body, BodyOf(weather));
         if (weather.Phase != WeatherPhase.Calm && _match.ControlledSeat is SideId player && view.SideOf(player)?.Shelter is SideShelterView shelter)
         {
             _board.Refresh(_match, view, weather, player, shelter, Storm);

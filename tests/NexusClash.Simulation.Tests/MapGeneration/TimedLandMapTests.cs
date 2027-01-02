@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Tests.Definitions;
+using NexusClash.Simulation.Tests.Shared;
+
+namespace NexusClash.Simulation.Tests.MapGeneration;
+
+/// <summary>The Maps of every world whose ground opens and closes, measured while it is open and while it is closed.</summary>
+public sealed class TimedLandMapTests
+{
+    private const float NearbyMeters = 60f;
+
+    private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
+
+    public static TheoryData<string, string> Played =>
+        [.. _shipped.Environments.SelectMany(world => world.Modes.Where(own => own.TimedGround != null).Select(own => (world.Id.Value, own.Mode.Value)))];
+
+    [Theory]
+    [MemberData(nameof(Played))]
+    public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId, string modeId)
+    {
+        EnvironmentRecord shipped = _shipped.Environments.Single(each => each.Id == new DefinitionId(worldId));
+        DefinitionId mode = new(modeId);
+        EnvironmentRecord world = shipped.PlayedIn(mode);
+        MapGenerationRules rules = _shipped.Modes.Single(each => each.Id == mode).ApplyTo(world.ApplyTo(TestMapRules.Shipped()));
+        int[] states = [.. world.TimedGround!.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
+        (string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
+        [
+            .. from preset in TestMapSettings.BuiltIn
+               from format in Enum.GetValues<MatchFormat>()
+               from seed in new[] { 77, 20_001 }
+               select (preset.Name, shipped.Fit(preset.Map, mode), format, seed),
+        ];
+
+        string[] problems = ParallelWork.Run(cases, c =>
+        {
+            MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, rules with { Format = c.Format });
+            string problem = made.Map is not GeneratedMap map ? made.FailureReason : string.Join(" ", states.Distinct().SelectMany(closed => ProblemsWhile(map, rules, c.Format, closed)));
+            return problem.Length == 0 ? "" : $"{c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
+        });
+
+        Assert.Equal([], problems.Where(problem => problem.Length > 0));
+    }
+
+    private static IEnumerable<string> ProblemsWhile(GeneratedMap map, MapGenerationRules rules, MatchFormat format, int closed)
+    {
+        SideId[] sides = [.. Enumerable.Range(0, map.HqCount).Select(index => (SideId)index)];
+        MapTerrain open = map.Terrain.While(closed);
+        List<float> nearestEnemies = [];
+        List<float> nearestWork = [];
+        foreach (SideId side in sides)
+        {
+            Vector3 hq = map.GetHqPosition(side);
+            if (map.Terrain.IsAreaClosed(hq, rules.HqFootprint.X * 0.5f, rules.HqFootprint.Y * 0.5f, closed))
+            {
+                yield return $"With {closed} closed the HQ of {side} is under.";
+                yield break;
+            }
+
+            Assert.True(open.TryWorldToCell(hq, out int x, out int z));
+            GroundDistanceField walk = GroundDistanceField.From(open, open.Index(x, z));
+            float WayTo(SideId other) => walk.ApproachMeters(map.GetHqPosition(other), rules.HqFootprint, rules.InteractionReach);
+            if (sides.Any(other => other != side && float.IsInfinity(WayTo(other))))
+            {
+                yield return $"With {closed} closed the HQ of {side} is cut off.";
+                yield break;
+            }
+
+            nearestEnemies.Add(MatchFormats.EnemiesOf(format, side).Min(WayTo));
+            nearestWork.Add(map.Clusters.SelectMany(cluster => cluster.Deposits)
+                .Where(at => !map.Terrain.IsAreaClosed(at, rules.DepositFootprint.X * 0.5f, rules.DepositFootprint.Y * 0.5f, closed))
+                .Min(at => walk.ApproachMeters(at, rules.DepositFootprint, rules.InteractionReach)));
+        }
+
+        // As fair as the Maps of any other world are on open ground.
+        if (nearestEnemies.Min() < nearestEnemies.Max() * (1f - rules.EnemyHqDistanceTolerance))
+        {
+            yield return $"With {closed} closed the nearest enemies are at {string.Join(", ", nearestEnemies)} m.";
+        }
+
+        if (nearestWork.Max() > NearbyMeters)
+        {
+            yield return $"With {closed} closed the nearest open Deposits are at {string.Join(", ", nearestWork)} m.";
+        }
+    }
+}

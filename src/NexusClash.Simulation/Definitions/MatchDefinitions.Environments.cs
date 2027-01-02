@@ -129,6 +129,7 @@ public sealed partial class MatchDefinitions
             ValidateDeposits(environment.Id, environment.RawResources, environment.Fills);
             ValidateAir(environment);
             ValidateWarmth(environment);
+            ValidateTimedGround(environment);
             ValidateWildlife(environment.Id, environment.Wildlife);
             ValidatePlaces(environment.Id, environment.Places, environment.Fills);
             ValidateComing(environment.Id, environment.ComingDeposits, environment.Fills);

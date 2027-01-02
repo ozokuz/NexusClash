@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Definitions;
 /// </summary>
 public sealed record SlowSources(ValueList<DefinitionId> Goods, int PerMille) : CardEffect
 {
-    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Goods.Count > 0 && PerMille is >= 0 and < 1000, owner);
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.World && Goods.Count > 0 && PerMille is >= 0 and <= 3000 and not 1000, owner);
 }
 
 /// <summary>Every building that makes something burns <paramref name="Amount"/> of <paramref name="Good"/> for each batch on top of what it needs anyway, whoever has it. Without that it makes nothing.</summary>

@@ -278,7 +278,7 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
-        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : building.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? "Closed" : "Operational";
+        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : building.Conditions.HasFlag(BuildingConditionFlags.OnClosedGround) ? "Under water" : building.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? "Closed" : "Operational";
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {_match?.Definitions?.GetBuilding(building.Definition).WeaponDamage ?? definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";

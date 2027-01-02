@@ -42,6 +42,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.Clearing) { ClearedPercent = unit.Mover.IsMoving ? null : match.PieceClearedBy(unit.Id)?.ClearedPercent };
         }
 
+        if (unit.Ashore != null)
+        {
+            return new UnitActivity(UnitActivityKind.WaitingForGround);
+        }
+
         if (match.RoadWorkOf(unit.Id) != null)
         {
             return new UnitActivity(UnitActivityKind.WorkingOnRoad);
