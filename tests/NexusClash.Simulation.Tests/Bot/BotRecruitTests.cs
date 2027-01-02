@@ -38,5 +38,18 @@ public sealed class BotRecruitTests
         Assert.True(Fighters(match) + TestColonies.WorkersOf(match).Length >= opening + 2, "Nobody took their place.");
     }
 
+    /// <summary>Food is made in several steps on the Mineral Planet. A hungry colony that Retrains those who would make it never eats again.</summary>
+    [Fact]
+    public void AHungryBotKeepsTheWorkersItsFoodTakes()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(9).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet).WithFactions(ShippedElarans.Id, TestFactions.Clankers)
+            .WithBuilding(SideId.Cyan, new DefinitionId("barracks")).WithGoods(SideId.Cyan, [new(new("metal"), 60), new(new("crystal"), 60), new(new("ore"), 60), new(new("mana"), 60), new(new("rations"), 2)])
+            .WithBot(SideId.Cyan).Build();
+
+        stage.RunFor(90f);
+
+        Assert.True(TestColonies.WorkersOf(stage.Match).Length > 6, $"{TestColonies.WorkersOf(stage.Match).Length} Workers are left and {Fighters(stage.Match)} fight.");
+    }
+
     private static int Fighters(Match match) => match.Units.Concat(match.UnitsInside).Count(unit => unit is { Side: SideId.Cyan, IsAlive: true, Weapon: not null, Gathering: null });
 }

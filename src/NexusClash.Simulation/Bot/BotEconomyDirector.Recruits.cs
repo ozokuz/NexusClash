@@ -14,12 +14,18 @@ internal sealed partial class BotEconomyDirector
         w.Match.Stores == null ? workers : SimMath.Min(workers, (w.Match.HighestUnitCapOf(w.Side) + 1) / 2);
 
     /// <summary>
+    /// One for each Good its food takes and one to build, while there is little to eat and it has to be made: a colony that turns these into fighters never cooks again, and hungry people neither
+    /// work nor fight. 0 otherwise.
+    /// </summary>
+    private int HandsForFood(BotWorld w) => _foodGoods > 0 && IsShortOfFood(w) ? LeavingFighters(w, _foodGoods + 1) : 0;
+
+    /// <summary>
     /// How many Workers stay when others Retrain: one fewer than a match begins with while the mood lets nobody come but to a Side with fewer than that. Each who becomes a fighter then
     /// makes room for another Worker, and no other way brings that Side more people.
     /// </summary>
     private int WorkersToKeep(BotWorld w, bool hasFullReserve)
     {
-        int desired = DesiredWorkers(w, hasFullReserve);
+        int desired = SimMath.Max(DesiredWorkers(w, hasFullReserve), HandsForFood(w));
         return w.Match.MoodStepOf(w.Side) is { ArrivalSpeed: <= 0f } && w.Match.FactionOf(w.Side).Mood!.FewWorkersArrivalSpeed > 0f && !IsShortOfFood(w) && w.Match.HasRoomFor(w.Side, halfPlaces: 2)
             ? SimMath.Min(desired, w.Match.Mode.OpeningWorkers - 1)
             : desired;
