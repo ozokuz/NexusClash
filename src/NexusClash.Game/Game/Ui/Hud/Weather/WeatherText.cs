@@ -36,13 +36,19 @@ public static class WeatherText
     {
         ArgumentNullException.ThrowIfNull(weather);
         ArgumentNullException.ThrowIfNull(match);
+        bool hasBell = match.LastView?.Sides.Any(side => side.Shelter != null) == true;
+        bool isOnlyOne = match.Config.PlayedEnvironment.WeatherIn(match.Config.PlayedMode)?.Storms == 1;
         List<string> lines = [weather.Phase switch
         {
             WeatherPhase.Calm => $"The Omen of Storm {weather.Number} begins in {ShockText.Clock(weather.SecondsLeft)}.",
-            WeatherPhase.Omen => $"Storm {weather.Number} breaks in {ShockText.Clock(weather.SecondsLeft)}. Ring the bell to call everybody in.",
+            WeatherPhase.Omen => $"Storm {weather.Number} breaks in {ShockText.Clock(weather.SecondsLeft)}.{(hasBell ? " Ring the bell to call everybody in." : string.Empty)}",
             _ => $"Storm {weather.Number} is over in {ShockText.Clock(weather.SecondsLeft)}.",
         }];
-        if (weather.Strength > 0)
+        if (isOnlyOne)
+        {
+            lines.Add("It is the only one of this match.");
+        }
+        else if (weather.Strength > 0)
         {
             lines.Add($"Strength {weather.Strength}%. Each Storm is stronger than the one before, up to {storm?.MostPercent}%.");
         }
@@ -102,10 +108,10 @@ public static class WeatherText
         withoutPlace <= 0 ? string.Empty : $"{withoutPlace} {(withoutPlace == 1 ? "has" : "have")} no place. {farthest} is the farthest";
 
     /// <summary>What a Side is told once a Storm is over.</summary>
-    public static string Passed(StormPassed passed)
+    public static string Passed(StormPassed passed, bool hasTiers)
     {
         ArgumentNullException.ThrowIfNull(passed);
-        return !passed.CouldHarm ? "The Storm is over. It harmed nobody, so no Tier counts it" : passed.Caught == 0 ? "The Storm is over. Nobody was left outside" : $"The Storm is over. It caught {passed.Caught} of your people outside";
+        return !passed.CouldHarm ? $"The Storm is over. It harmed nobody{(hasTiers ? ", so no Tier counts it" : string.Empty)}" : passed.Caught == 0 ? "The Storm is over. Nobody was left outside" : $"The Storm is over. It caught {passed.Caught} of your people outside";
     }
 
     /// <summary>What everybody is told when people were driven out of a Shelter.</summary>

@@ -37,6 +37,9 @@ public sealed record EnvironmentModeRecord
     /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
     public ValueList<SpecialPlaceRecord> Places { get; init; } = [];
 
+    /// <summary>The Weather cycle there in a Match mode that has none elsewhere, in place of <see cref="MatchModeRecord.Weather"/>; null for the mode's own.</summary>
+    public WeatherRecord? Weather { get; init; }
+
     /// <summary>The Deposits that come while a match of that mode runs; null where none do.</summary>
     public ComingDepositsRecord? ComingDeposits { get; init; }
 

@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
@@ -123,6 +124,53 @@ public sealed class GroupMoveArrivalTests
         }
 
         Assert.True(reached > 100 && unreached > 100, $"{reached} reached, {unreached} not.");
+    }
+
+    /// <summary>
+    /// Dense woods hold many clearings that nobody can walk to. An army's Order once searched the whole Map for each of them and each Unit, and the game stood still
+    /// for a second (#334). A clearing still counts as reached when the way ends close enough beside it.
+    /// </summary>
+    [Fact]
+    public void AGroupSearchesForHardlyAnyWayToClearingsThatAreCutOffInTheWoods()
+    {
+        DefinitionId mode = new("short_combat");
+        EnvironmentRecord world = FilledMaps.Definitions.Environments.First(environment => environment.Id == new DefinitionId("forest_world"));
+        FilledMaps.Case woods = new(world, mode, "woods", world.Fit(TestMapSettings.Standard(MapShape.Square, 128, 128) with { FillDensity = FillDensity.Dense }, mode), MatchFormat.OneVsOne, 12);
+        GeneratedMap map = woods.Make(out string problem) ?? throw new System.InvalidOperationException(problem);
+        CountingPathfinder paths = new(TestMaps.Pathfinder(map.Terrain));
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 12) { Environment = world.Id, Mode = mode, Map = map, FogOfWar = false };
+        Match match = new(settings, FilledMaps.Definitions, paths);
+        Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
+        UnitState unit = match.GetUnit(Spawn(match, hq + new Vector3(5f, 0f, 5f)));
+        match.Step();
+
+        // A yard round the HQ with a fence so thin that who stands outside is as good as at a spot just inside.
+        const float half = 4f;
+        foreach ((Vector3 side, int id) in ((Vector3, int)[])[(Vector3.UnitX, 1), (-Vector3.UnitX, 2), (Vector3.UnitZ, 3), (-Vector3.UnitZ, 4)])
+        {
+            paths.SetFootprint(new EntityId(100_000 + id), new NavFootprint(hq + (side * half), side.X != 0f ? new Vector2(0.25f, 2f * half) : new Vector2(2f * half, 0.25f)));
+        }
+
+        paths.ApplyChanges();
+        GroupWalk walk = new(match);
+        System.Random random = new(3);
+        (int cutOff, int besideIt, int searches) = (0, 0, 0);
+        for (int i = 0; i < 1500; i++)
+        {
+            float reach = i % 5 == 0 ? half : 60f;
+            Vector3 target = (reach == half ? hq : Vector3.Zero) + new Vector3(((random.NextSingle() * 2f) - 1f) * reach, 0f, ((random.NextSingle() * 2f) - 1f) * reach);
+            bool expected = unit.Mover.TryValidateDestination(match, target, out Vector3 place, out _);
+            paths.Searches = 0;
+
+            Assert.Equal((expected, place), (walk.CanReach(unit, target, out Vector3 found), found));
+            bool isElsewhere = walk.PlaceFor(unit, target) is Vector3 spot && paths.IslandAt(spot) != paths.IslandAt(unit.Position);
+            cutOff += isElsewhere && !expected ? 1 : 0;
+            besideIt += isElsewhere && expected ? 1 : 0;
+            searches += expected ? 0 : paths.Searches;
+        }
+
+        Assert.True(cutOff > 50 && besideIt > 0, $"{cutOff} cut off, {besideIt} reached from beside.");
+        Assert.True(searches < cutOff / 4, $"{searches} searches for {cutOff} spots that are cut off.");
     }
 
     [Fact]

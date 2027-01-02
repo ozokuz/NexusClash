@@ -18,7 +18,7 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
     /// <summary>The longest of the Sides' ways to their animals may be so many times the shortest.</summary>
     private const float MostUneven = 2f;
 
-    public static TheoryData<string, MatchFormat> Worlds => [.. from world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields" } from format in Enum.GetValues<MatchFormat>() select (world, format)];
+    public static TheoryData<string, MatchFormat> Worlds => [.. from world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields", "restless_dunes" } from format in Enum.GetValues<MatchFormat>() select (world, format)];
 
     /// <summary>On how many Maps. <c>LAND_SEEDS</c> sets more, for a change to how Maps, animals, places or wrecks are laid.</summary>
     internal static readonly int Seeds = int.Parse(Environment.GetEnvironmentVariable("LAND_SEEDS") ?? "2", CultureInfo.InvariantCulture);
@@ -30,7 +30,7 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
     [Fact]
     public void ShortCombatHasNone()
     {
-        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields" })
+        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields", "restless_dunes" })
         {
             Assert.Empty(ShippedDefinitions.Create().EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(TestMatches.ShortCombat.Id).Wildlife);
         }

@@ -9,10 +9,13 @@ namespace NexusClash.Simulation.Definitions;
 /// </summary>
 public sealed record WeatherRecord
 {
-    /// <summary>How long each of the three lasts, in seconds. They follow each other for as long as the match goes on.</summary>
+    /// <summary>How long each of the three lasts, in seconds. They follow each other in turn.</summary>
     public int CalmSeconds { get; init; }
     public int OmenSeconds { get; init; }
     public int StormSeconds { get; init; }
+
+    /// <summary>After how many Storms no other comes, and the match has no Weather any more; 0 when they never end.</summary>
+    public int Storms { get; init; }
 
     /// <summary>How many people an HQ shelters, whatever its Tier.</summary>
     public int HqPlaces { get; init; }
@@ -105,6 +108,9 @@ public sealed record HazardRecord
 
     /// <summary>What it does to power networks; null for nothing.</summary>
     public SurgeRecord? Surge { get; init; }
+
+    /// <summary>True when it only hides the land or slows the roads: nobody and nothing is better off inside.</summary>
+    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && Surge == null && Strikes == null;
 
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }

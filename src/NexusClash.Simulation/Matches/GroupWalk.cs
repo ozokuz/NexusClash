@@ -33,7 +33,33 @@ internal sealed class GroupWalk(Match match)
             return true;
         }
 
-        return unit.Mover.TryValidateDestination(match, target, out point, out _, waitsAtGates: true);
+        return !IsSurelyCutOff(unit, start, place) && unit.Mover.TryValidateDestination(match, target, out point, out _, waitsAtGates: true);
+    }
+
+    /// <summary>
+    /// True when a search from <paramref name="start"/> can only end too far from <paramref name="place"/>. Such a search looks through all the ground there is
+    /// before it gives up, and among dense woods an army asked for hundreds (#334). A walk to other ground may still end near enough to count,
+    /// and a shut gate may open: those are left to the search.
+    /// </summary>
+    private bool IsSurelyCutOff(UnitState unit, Place start, Place place)
+    {
+        ushort closed = match.ClosedTo(unit.Side);
+        if (start.Island == 0 || place.Island == 0 || match.ClosedTo(unit) != closed)
+        {
+            return false;
+        }
+
+        if (closed != 0)
+        {
+            int open = match.Pathfinder.IslandAt(start.Point);
+            int openPlace = match.Pathfinder.IslandAt(place.Point);
+            if (open == 0 || openPlace == 0 || open == openPlace)
+            {
+                return false;
+            }
+        }
+
+        return !match.Pathfinder.MayEndNear(start.Island, place.Point, match.Definitions.Rules.PathEndpointTolerance, closed);
     }
 
     /// <summary>The way of <paramref name="unit"/> to a <paramref name="point"/> that <see cref="CanReach"/> gave.</summary>

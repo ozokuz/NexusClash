@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/pack_train.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/PackTrain/pack_beast.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "caravan_beast"
+DisplayName = "Caravan beast"
+Description = "The herd walks the same long round, once in every Weather cycle, and goes round whatever is in the way. Workers who stand beside one shear it for Fibre, and its coat grows back after a Storm. Where one of them was killed it never comes again."
+MaxHp = 260
+Speed = 1.9
+SightRange = 8.0
+InteractionReach = 1.25
+Radius = 0.25
+Height = 0.9
+Icon = ExtResource("2")
+Scene = ExtResource("3")
