@@ -75,13 +75,16 @@ public sealed class TimedGroundHudTests
     {
         MapTerrain terrain = _match.Map!.Terrain;
         Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        Vector3 mud = Enumerable.Range(0, terrain.CellCount).Where(cell => terrain.MarkAt(cell) == Low).Select(cell => terrain.CellCenter(cell)).Select(at => new Vector3(at.X, at.Y, at.Z)).MinBy(at => at.DistanceSquaredTo(hq));
+        Vector3 mud = Enumerable.Range(0, terrain.CellCount).Where(cell => terrain.MarkAt(cell) == Low).Select(cell => terrain.CellCenter(cell)).Where(at => IsAllMud(terrain, at)).Select(at => new Vector3(at.X, at.Y, at.Z)).MinBy(at => at.DistanceSquaredTo(hq));
         EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("depot"), mud);
         MatchStaging.AddGoods(_match, id, Simulation.Goods.StoreRole.Depot, [new(new DefinitionId("planks"), 50)]);
         _match.RunTicks(1);
         AssertThat(_match.TryGetBuilding(id, out Building? hut)).IsTrue();
         return hut!;
     }
+
+    private static bool IsAllMud(MapTerrain terrain, System.Numerics.Vector3 at) =>
+        Enumerable.Range(-4, 9).All(x => Enumerable.Range(-4, 9).All(z => terrain.MarkAt(at + new System.Numerics.Vector3(x, 0f, z)) == Low));
 
     private void Begin(string mode)
     {
