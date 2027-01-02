@@ -89,6 +89,9 @@ ClearOfHq = 20.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
+Rule = "You dig the Map yourself, and where a hall is wide and nothing holds the ceiling, a Quake brings it down."
+GoodFor = "Small halls with a Prop every few steps."
+HardFor = "Large armies, long lines of Carts, and farms without power."
 Description = "Most of the Map is solid rock, with Ore, Coal, Crystal and Salt in it, and Stone in every wall. Where a hall is wide and nothing holds the ceiling, a Quake brings it down: put up Props. Fields grow only in the light of a Work Lamp."
 RawResources = Array[Resource]([ExtResource("giant_caps"), ExtResource("open_ore"), ExtResource("pools"), ExtResource("blind_fish")])
 Fills = Array[Resource]([ExtResource("solid_rock"), ExtResource("ore_vein"), ExtResource("coal_seam"), ExtResource("crystal_pocket"), ExtResource("salt_bed"), ExtResource("rubble")])

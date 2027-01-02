@@ -17,6 +17,7 @@ namespace NexusClash.Ui.Screens.Title;
 public sealed partial class MatchSetupPanel
 {
     [Export] private MatchDropdownRow _environmentRow = null!;
+    [Export] private WorldCard _worldCard = null!;
 
     /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to, and what the Map keeps places free for: Map events, Traders and Glades.</summary>
     private (DefinitionId Environment, DefinitionId Mode, MapEventSettings Events, bool HasTraders, GladeAmount Glades, GladeDangers Dangers, ValueList<WorldModifier> Modifiers)? _shownEnvironment;
@@ -26,6 +27,7 @@ public sealed partial class MatchSetupPanel
     private static readonly string[] _draws = ["Random world", "Random, hard for nobody"];
 
     public MatchDropdownRow EnvironmentRow => _environmentRow;
+    public WorldCard WorldCard => _worldCard;
 
     private void ShowEnvironmentChoices()
     {
@@ -55,6 +57,7 @@ public sealed partial class MatchSetupPanel
         config.Modifiers = Settings.PlayedModifiers;
         EnvironmentRecord world = config.PlayedEnvironmentRecord;
         RawResourceDefinition[] rawResources = [.. config.PlayedRawResources.Where(raw => !world.IsReplaced(new DefinitionId(raw.Good)))];
+        _worldCard.Show(config.PlayedEnvironment, Settings.Mode);
         _environmentRow.SetDescriptions(index => index < MatchConfig.AvailableEnvironments.Count
             ? MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode) : MatchSettingsDescriptions.DrawnEnvironment(_draws[index - MatchConfig.AvailableEnvironments.Count], index > MatchConfig.AvailableEnvironments.Count));
         _mapRules = MapGenerationRules.FromConfig(config);
@@ -80,7 +83,7 @@ public sealed partial class MatchSetupPanel
         if (sparesFactions)
         {
             string[] playing = [.. Enumerable.Range(0, Settings.Seats.Count).Select(seat => Settings.FactionOf((SideId)seat)?.Value ?? MatchConfig.AvailableFactions[0].Id)];
-            EnvironmentDefinition[] kind = [.. worlds.Where(world => !world.HardFor.Any(playing.Contains))];
+            EnvironmentDefinition[] kind = [.. worlds.Where(world => !world.HardForFactions.Any(playing.Contains))];
             worlds = kind.Length > 0 ? kind : worlds;
         }
 

@@ -82,6 +82,24 @@ public sealed class MatchSetupEnvironmentTests
     }
 
     [TestCase]
+    public void TheCardSaysOfEveryWorldWhatIsDifferentThereInThePickedMode()
+    {
+        MatchSetupPanel setup = OpenMatchSetup();
+        for (int mode = 0; mode < setup.ModeRow.Dropdown.ItemCount; mode++)
+        {
+            setup.ModeRow.Pick(mode);
+            for (int world = 0; world < MatchConfig.AvailableEnvironments.Count; world++)
+            {
+                setup.EnvironmentRow.Pick(world);
+
+                AssertThat(setup.WorldCard.RuleLabel.Text).IsEqual(MatchConfig.AvailableEnvironments[world].RuleIn(setup.Settings.Mode));
+                AssertThat(setup.WorldCard.RuleLabel.Visible && setup.WorldCard.GoodForLabel.Visible && setup.WorldCard.HardForLabel.Visible).IsTrue();
+                AssertThat(setup.WorldCard.PictureRect.Texture).IsNotNull();
+            }
+        }
+    }
+
+    [TestCase]
     public void AMatchStartsInThePickedEnvironmentWithItsMapAndLook()
     {
         using TestWorld world = new();

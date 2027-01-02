@@ -17,6 +17,11 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>What playing there is like in that mode, in one sentence; empty for the Environment's own.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
 
+    /// <summary>What is different there in this mode, and who or what it is good and hard for; empty for what the Environment says.</summary>
+    [Export(PropertyHint.MultilineText)] public string Rule { get; set; } = string.Empty;
+    [Export(PropertyHint.MultilineText)] public string GoodFor { get; set; } = string.Empty;
+    [Export(PropertyHint.MultilineText)] public string HardFor { get; set; } = string.Empty;
+
     /// <summary>Every Raw resource its Maps have in that mode, in the order Match setup lists them. Reordering them changes the Map a Map seed generates.</summary>
     [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
 

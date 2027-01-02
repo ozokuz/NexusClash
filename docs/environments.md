@@ -6,6 +6,8 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 2. Fill in the `EnvironmentDefinition`:
    - **Id** is saved in presets and Replays, so never change it later.
    - **DisplayName** and **Description** are what Match setup shows. The Description is one sentence.
+   - **Rule**, **GoodFor** and **HardFor** stand on the card below it, with the **Picture**: what is different there in one sentence, and who or what it suits. A Mode can have its own. Without a Picture there is a placeholder.
+   - **GuidePage** is its page in the Field Guide. Numbers go in as paths from the Environment, such as `{Modes.2.TimedGround.WarnSeconds}`.
    - **RawResources** lists what its Maps have Clusters of. Match setup shows one control for each, in this order. Changing the order changes the Map that a Map seed gives.
    - **MaxElevationLevels** limits the Elevation levels Match setup offers. 0 allows only Flat Maps.
 3. Fill in each `RawResourceDefinition`:
@@ -441,7 +443,7 @@ A rule that differs between Environments and has no field yet becomes a field on
 
 ## World modifiers
 
-**Modifiers** of the Environment catalogue are `WorldModifierDefinition`s: only the words, as the rules are in `WorldModifiers` ([ADR 0060](adr/0060-world-modifiers-are-put-in-before-the-match.md)). A new world needs nothing for them: its Storm can be borrowed if it has one. Put the ids of the Factions it is hard for into **HardFor** of the Environment: Match setup says so and a random world that is hard for nobody leaves it out.
+**Modifiers** of the Environment catalogue are `WorldModifierDefinition`s: only the words, as the rules are in `WorldModifiers` ([ADR 0060](adr/0060-world-modifiers-are-put-in-before-the-match.md)). A new world needs nothing for them: its Storm can be borrowed if it has one. Put the ids of the Factions that its **HardFor** names into **HardForFactions** of the Environment: a random world that is hard for nobody leaves it out.
 
 ## Covers and events of one world
 

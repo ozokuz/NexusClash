@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/ForestWorld/trees.tres" id="trees"]
 [ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/long_combined.tres" id="long_combined"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="lee"]
 script = ExtResource("cover")
@@ -127,11 +128,28 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world that is alive"
+Body = "The Old Wanderer is a huge animal, and you live on its back. All Sides share its patience. The Weather panel {key:toggle_weather} says how much is left, and who did what.
+
+Ore, Stone and Crystal have to be cut out of its shell. That and felling trees lower its patience. Grain and Herbs that you give it in that panel raise it, and so does planting trees.
+
+At 0 it lies down to scratch {Modes.1.Patience.ShakeSeconds} seconds later, whoever was to blame, and begins again at {Modes.1.Patience.AfterShake}. The less is left, the longer every Storm lasts.
+
+Its Storm is a Quake. Whoever is in the open is thrown about, and buildings near the edge of the Map break. Each Storm also brings Dust, a Gale or Cold, in turn.
+
+Wood, Berries, Herbs, Meat and Water grow back. There is no Clay, Coal or Salt."
+
 [resource]
 script = ExtResource("1")
 Id = "old_wanderer"
+Rule = "The animal sleeps through so short a match: it is only the ground you fight on."
+GoodFor = "Whoever wants a plain fight."
+HardFor = "Nobody in particular."
+GuidePage = SubResource("guide")
 DisplayName = "The Old Wanderer"
-Description = "The Map is the back of a huge animal. It gives food and Wood in plenty, minds every Ore that is cut out of it, and all Sides share its patience."
+Description = "The Map is the back of a huge animal, asleep for as long as this match lasts. Wood grows on it, and Ore and Crystal have to be cut out of its shell."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
 Fills = [ExtResource("trees")]
 Modes = Array[Resource]([ExtResource("short_economy"), ExtResource("long_combined")])
@@ -140,4 +158,4 @@ Storm = SubResource("storm")
 Covers = [SubResource("lee")]
 StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("world_look")
-HardFor = PackedStringArray("cinderhoard")
+HardForFactions = PackedStringArray("cinderhoard")

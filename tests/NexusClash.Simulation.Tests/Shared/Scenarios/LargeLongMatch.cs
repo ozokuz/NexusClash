@@ -155,7 +155,7 @@ internal static partial class LargeLongMatch
         {
             if (i * depots / capital.Length != (i - 1) * depots / capital.Length || i == 1)
             {
-                ScenarioStaging.AddNearHq(match, side, _depot, finished: true, reach: 70f);
+                Add(_depot);
             }
 
             foreach (DefinitionId building in i == 1 ? served.Where(faction.CanPlace) : [])
@@ -163,10 +163,15 @@ internal static partial class LargeLongMatch
                 ScenarioStaging.AddNearDepot(match, side, building);
             }
 
-            // An island has no room for all of it.
-            if (ScenarioStaging.TryAddNearHq(match, side, capital[i], finished: true, reach: 70f) == null && match.Environment.TimedGround?.Land?.Islands == null)
+            Add(capital[i]);
+        }
+
+        // An island has no room for all of it.
+        void Add(DefinitionId building)
+        {
+            if (ScenarioStaging.TryAddNearHq(match, side, building, finished: true, reach: 70f) == null && match.Environment.TimedGround?.Land?.Islands == null)
             {
-                throw new InvalidOperationException($"No room for {side}'s {capital[i]} beside its HQ.");
+                throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
             }
         }
     }

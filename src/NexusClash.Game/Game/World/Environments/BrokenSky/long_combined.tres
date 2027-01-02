@@ -39,6 +39,9 @@ ClearOfHq = 12.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
+Rule = "Crystal holds the small islands up: mine all of it, and the island falls with everything on it."
+GoodFor = "Whoever plans ahead: a Gale closes all bridges."
+HardFor = "Gorrakai, and whoever is greedy for Crystal."
 Description = "Islands above the clouds, joined by bridges that every Gale closes. Crystal holds the small islands up: mine it all and they fall. Ore is poor, Stone and Coal are nearly absent, and so is room."
 RawResources = Array[Resource]([ExtResource("wood"), ExtResource("small_ore"), ExtResource("berries"), ExtResource("herbs"), ExtResource("cloud_water"), ExtResource("keel_crystal"), ExtResource("last_stone"), ExtResource("last_coal")])
 ClusterSpacing = 5.0

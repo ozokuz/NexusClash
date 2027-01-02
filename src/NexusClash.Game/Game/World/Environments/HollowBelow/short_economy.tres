@@ -14,6 +14,8 @@
 [resource]
 script = ExtResource("mode")
 Mode = "short_economy"
+GoodFor = "Whoever sells Stone: it comes out of every wall."
+HardFor = "Whoever grows food: nothing grows here that needs the sun."
 Description = "Most of the Map is solid rock, with Ore, Coal, Crystal and Salt in it. Stone comes out of every wall. Wood is giant caps, few of them, and nothing grows here that needs the sun."
 RawResources = Array[Resource]([ExtResource("giant_caps"), ExtResource("open_ore"), ExtResource("pools"), ExtResource("blind_fish")])
 Fills = Array[Resource]([ExtResource("solid_rock"), ExtResource("ore_vein"), ExtResource("coal_seam"), ExtResource("crystal_pocket"), ExtResource("salt_bed")])

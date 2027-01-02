@@ -27,8 +27,7 @@ public static class MatchSettingsDescriptions
 
     public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(
         environment.DisplayName,
-        environment.HardFor.Length == 0 ? environment.DescriptionIn(mode)
-            : $"{environment.DescriptionIn(mode)} Hard for {string.Join(", ", MatchConfig.AvailableFactions.Where(faction => environment.HardFor.Contains(faction.Id)).Select(faction => faction.DisplayName))}.");
+        $"{environment.DescriptionIn(mode)}\n\nGood for: {environment.GoodForIn(mode)}\nHard for: {environment.HardForIn(mode)}");
 
     /// <summary>What picking a world by chance does.</summary>
     public static TooltipContent DrawnEnvironment(string name, bool sparesFactions) => Tooltip(

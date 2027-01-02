@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://Game/World/Places/petrified_grove.tres" id="petrified_grove"]
 [ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
 [ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/mineral_planet.png" id="picture"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -175,6 +176,7 @@ SiteCells = 4
 [sub_resource type="Resource" id="short_economy"]
 script = ExtResource("9")
 Mode = "short_economy"
+Rule = "There is no Wood and no Coal: Petrified Wood gives Planks, and Gas and Sulphur burn in every furnace."
 Description = "Fields of rock that Workers break through, without Wood or Coal: Petrified Wood gives Planks, and Gas and Sulphur burn in every furnace."
 RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("many_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
 Fills = Array[Resource]([ExtResource("stone_rocks")])
@@ -314,6 +316,9 @@ ClearOfHq = 18.0
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
 Mode = "long_combined"
+Rule = "There is no air: people carry it with them, and must be back before it is used up."
+GoodFor = "Clankers: Robots don't breathe."
+HardFor = "Elarans: no Wood, and people who breathe."
 Description = "Fields of rock that Workers break through, without air, Wood, Water or Coal: the living carry their air, buildings cost Petrified Wood, which also gives Planks, Ice gives Water, and Gas and Sulphur burn in every furnace."
 RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("colony_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
 Fills = Array[Resource]([ExtResource("stone_rocks"), ExtResource("petrified_trunks")])
@@ -374,6 +379,10 @@ Spacing = 12.0
 [resource]
 script = ExtResource("1")
 Id = "mineral_planet"
+Rule = "There is no living tree: petrified trunks give Wood slowly, and a factory on a gas vent burns none."
+GoodFor = "Whoever finds the vents first."
+HardFor = "Elarans, and whoever needs much Wood."
+Picture = ExtResource("picture")
 DisplayName = "Mineral Planet"
 Description = "Fields of rock that Workers break through, without a living tree: petrified trunks give Wood slowly, and a factory built on a gas vent needs no Wood to run."
 RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal"), SubResource("raw_gas")])
@@ -385,4 +394,4 @@ Storm = SubResource("storm")
 Covers = [SubResource("shade")]
 StrangePlaces = [SubResource("strange_burnt"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("3")
-HardFor = PackedStringArray("elarans")
+HardForFactions = PackedStringArray("elarans")

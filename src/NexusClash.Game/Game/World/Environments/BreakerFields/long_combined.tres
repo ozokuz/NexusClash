@@ -289,6 +289,7 @@ ClearOfHq = 18.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
+Rule = "Every Storm drops wrecks from the sky: they flatten what is under them, and hold what you need."
 Description = "Heaps of scrap close the way. What costs Ore elsewhere costs Metal here, which lies ready in the wrecks. Wood comes out of cargo wrecks, Water from foul pools with a Purifier, and every Storm drops more of everything."
 RawResources = Array[Resource]([SubResource("near_hulls"), ExtResource("machines"), SubResource("cargo_wrecks"), ExtResource("many_stone"), ExtResource("many_salt"), ExtResource("few_crystal"), ExtResource("tanks"), ExtResource("foul_pools")])
 Fills = Array[Resource]([ExtResource("scrap_heaps"), ExtResource("wreck_hull"), ExtResource("wreck_machine"), ExtResource("wreck_hold"), ExtResource("wreck_tank")])

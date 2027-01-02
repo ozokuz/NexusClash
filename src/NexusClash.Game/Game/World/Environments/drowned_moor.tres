@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/short_combat.tres" id="short_combat"]
 [ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/long_combined.tres" id="long_combined"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="lee"]
 script = ExtResource("cover")
@@ -107,9 +108,26 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world with a tide"
+Body = "On the Drowned Moor the sea owns the low ground. It is dry for {Modes.2.TimedGround.TurnSeconds.0:minutes} minutes and under water for {Modes.2.TimedGround.TurnSeconds.1:minutes}. The clock in the Weather panel {key:toggle_weather} says what comes next, and {Modes.2.TimedGround.WarnSeconds} seconds before the water everybody is warned.
+
+People at work come back in time by themselves. Whoever is still out there is washed ashore, hurt and without their load.
+
+A building on low ground stops while it is under water. Select it to put it on stilts, and it works on. Dry ways join the hills, so no HQ is ever cut off.
+
+The Storm is the King Tide, one level higher, and no stilts help against it. In its Omen the sea goes out much further and lays the richest Crystal dry. Fetch it, and be back in time.
+
+Clay, Salt, Herbs and reeds lie in the mud. There is hardly any Stone: Walls are of Clay."
+
 [resource]
 script = ExtResource("1")
 Id = "drowned_moor"
+Rule = "The tide covers the low ground for two minutes of every six, and washes ashore whoever is still out there."
+GoodFor = "Whoever keeps an eye on the clock, and goes out as the water leaves."
+HardFor = "Large bases: there is little dry ground."
+GuidePage = SubResource("guide")
 DisplayName = "Drowned Moor"
 Description = "Hills above a sea of mud. The tide owns the low ground: it is dry for four minutes, then under water for two."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])

@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/short_combat.tres" id="short_combat"]
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/long_combined.tres" id="long_combined"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="dust_omen"]
 script = ExtResource("look")
@@ -95,9 +96,24 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world of dunes"
+Body = "On the Restless Dunes every Storm is Dust. It harms nobody, but nobody sees further than a few steps and no Cart drives. A Watchtower sees through it while its lamp is lit, and everybody sees the lamp.
+
+Every Storm also moves the walking dunes one step with its wind. Rings show in the Omen where each will lie. What one comes to lie on is buried: it stops, but loses nothing. It is free again once the dune moves on, or when Workers dig it away. No dune buries an HQ or a well.
+
+There is no Wood, Coal or Clay. Buildings cost Petrified Wood, which also gives Planks. Sulphur burns in every furnace, and Slag gives Bricks. All Water comes from a few wells, so look for the nearest one first.
+
+A caravan of beasts walks round the Map. A Worker beside one shears it for Fibre."
+
 [resource]
 script = ExtResource("1")
 Id = "restless_dunes"
+Rule = "Once in a match a Dust storm hides everything for a minute."
+GoodFor = "Blackquill, and whoever likes to come unseen."
+HardFor = "Whoever shoots from far away, while the Dust is up."
+GuidePage = SubResource("guide")
 DisplayName = "Restless Dunes"
 Description = "Dunes that Workers dig through. Stone trunks give Wood, slowly, and Crystal lies on high ground. Once in a match a Dust storm hides everything for a minute."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])

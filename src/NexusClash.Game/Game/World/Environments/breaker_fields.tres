@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/short_combat.tres" id="short_combat"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/long_combined.tres" id="long_combined"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/breaker_fields.png" id="picture"]
 
 [sub_resource type="Resource" id="omen_look"]
 script = ExtResource("shock_look")
@@ -85,6 +86,10 @@ Spacing = 12.0
 [resource]
 script = ExtResource("1")
 Id = "breaker_fields"
+Rule = "Three times a match a wreck full of Metal falls from the sky, where everybody was told."
+GoodFor = "Snaggletooths, Clankers and Blackquill, who like what others throw away."
+HardFor = "Whoever needs much Wood."
+Picture = ExtResource("picture")
 DisplayName = "Breaker Fields"
 Description = "Heaps of scrap that Workers break through. Crates in cargo wrecks give Wood, and three times a match a wreck full of Metal falls where everybody was told."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal"), ExtResource("raw_gas")])
