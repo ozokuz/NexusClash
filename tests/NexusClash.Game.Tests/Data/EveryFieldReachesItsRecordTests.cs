@@ -21,7 +21,7 @@ namespace NexusClash.Tests.Data;
 public sealed class EveryFieldReachesItsRecordTests
 {
     /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> and <see cref="EnvironmentRecord.PlayedIn"/> work it out from the Match mode, or as a Host picks it (<see cref="MapEventSettings.Apply"/>, <see cref="WorldModifiers"/>).</summary>
-    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.Air, EnvironmentRecord.ComingDeposits, EnvironmentRecord.CostSwaps, EnvironmentRecord.Grounds, EnvironmentRecord.MovingFill, EnvironmentRecord.OpeningShelves, EnvironmentRecord.Patience, EnvironmentRecord.Prices, EnvironmentRecord.Recipes, EnvironmentRecord.TimedGround, EnvironmentRecord.Warmth, EnvironmentRecord.Weather, FactionRecord.Breathes, GoodRecord.PaperOn, MapEventsRecord.IsCallOnly, RawResourceRules.IsDoubled, RawResourceRules.IsOneVein, UnitRecord.Pack, WeaponRecord.Stick";
+    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.Air, EnvironmentRecord.ComingDeposits, EnvironmentRecord.CostSwaps, EnvironmentRecord.Grounds, EnvironmentRecord.MovingFill, EnvironmentRecord.OpeningShelves, EnvironmentRecord.Prices, EnvironmentRecord.Recipes, EnvironmentRecord.TimedGround, EnvironmentRecord.Warmth, EnvironmentRecord.Weather, FactionRecord.Breathes, GoodRecord.PaperOn, MapEventsRecord.IsCallOnly, RawResourceRules.IsDoubled, RawResourceRules.IsOneVein, UnitRecord.Pack, WeaponRecord.Stick";
 
     [TestCase]
     [RequireGodotRuntime]

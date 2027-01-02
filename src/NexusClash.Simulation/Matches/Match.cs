@@ -69,7 +69,6 @@ public sealed partial class Match
         _tiers = CreateTiers();
         _research = CreateResearch();
         _weather = CreateWeather();
-        StartPatience();
         _moods = CreateMoods();
         _cover = CreateCover();
         _coverChanges = _cover == null ? null : _deposits.Follow();
@@ -379,7 +378,6 @@ public sealed partial class Match
             WalkPlaces(walker);
             WalkComingDeposits(walker);
             WalkTimedGround(walker);
-            WalkPatience(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             FindShutGates();
             Fog.Walk(walker);
@@ -431,7 +429,6 @@ public sealed partial class Match
         WalkPlaces(walker);
         WalkComingDeposits(walker);
         WalkTimedGround(walker);
-        WalkPatience(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);

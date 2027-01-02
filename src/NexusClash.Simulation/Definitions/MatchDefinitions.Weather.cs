@@ -36,7 +36,6 @@ public sealed partial class MatchDefinitions
         foreach (HazardRecord hazard in storm.Hazards)
         {
             if (!named.Add(hazard.Id) || hazard is not { HarmPerMinute: >= 0, LivingHarmPerMinute: >= 0, FromPercent: >= 0 and < 100, LivingWalkPercent: > 0 and <= 100, WatchPercent: >= 0 and <= 100, SightPercent: > 0 and <= 100, HearthPercent: > 0 and <= 100, Surge: null or { EverySeconds: > 0, Harm: >= 0 } }
-                || hazard.Edge is not (null or { Reach: > 0f, HarmPerMinute: > 0 })
                 || hazard.Mud is not (null or { Road: not RoadKind.None, CartSpeed: > 0f and <= 1f, DrySeconds: >= 0 })
                 || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0, FireReach: >= 0f, FirePercent: >= 0 and <= 100, FireMost: >= 0, FireSeconds: >= 0f })
                 || hazard.Gale is not (null or { WalkPercent: >= 0 and < 100, RangePercent: > 0 and <= 100, LoosePercent: >= 0 and <= 100 }))

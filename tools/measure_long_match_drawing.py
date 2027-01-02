@@ -31,7 +31,6 @@ SCENARIOS = (
     "long_4_hollow",
     "long_4_sky",
     "long_4_cinder",
-    "long_4_wanderer",
 )
 GAME = ROOT / GAME_PROJECT / "NexusClash.Game.csproj"
 

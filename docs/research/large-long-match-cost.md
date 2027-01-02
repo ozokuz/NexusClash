@@ -203,7 +203,7 @@ buildings and 80 Units each (what follows was so until #168). Of those 80, 40 wa
 | `long_4_battle` and the like | the 26 fighters meet in the middle |
 | `long_4_mineral` | the Mineral Planet |
 | `long_4_frost` | the Long Frost (from #217 on) |
-| `long_4_breaker`, `long_4_dunes`, `long_4_moor`, `long_4_hollow`, `long_4_sky`, `long_4_cinder`, `long_4_wanderer` | the other worlds (from #226 on); not measured yet |
+| `long_4_breaker`, `long_4_dunes`, `long_4_moor`, `long_4_hollow`, `long_4_sky`, `long_4_cinder` | the other worlds (from #226 on); not measured yet |
 | `long_4_elarans_frost` | as `long_4_elarans`, a living Faction that minds the cold, on the Long Frost |
 | `long_4_low` | every battery is low at once (from #177 on) |
 

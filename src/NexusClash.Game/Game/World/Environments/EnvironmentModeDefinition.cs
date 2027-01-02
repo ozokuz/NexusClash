@@ -73,9 +73,6 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>The pieces of one of the <see cref="Fills"/> that every Storm moves; null where all stay.</summary>
     [Export] public MovingFillDefinition? MovingFill { get; set; }
 
-    /// <summary>The patience all Sides share in that mode; null where nobody minds them.</summary>
-    [Export] public PatienceDefinition? Patience { get; set; }
-
     /// <summary>By the id of a Good nobody trades elsewhere, its usual price on the Market here.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> Prices { get; set; } = [];
 
@@ -98,7 +95,6 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Weather = Weather?.ToRecord(),
         ComingDeposits = ComingDeposits?.ToRecord(),
         MovingFill = MovingFill?.ToRecord(),
-        Patience = Patience?.ToRecord(),
         Prices = Systems.Goods.AuthoredGoods.ToAmounts(Prices),
         Recipes = [.. Recipes.Select(recipe => recipe.ToRecord())],
         OpeningShelves = [.. OpeningShelves.Select(shelf => new OpeningShelf(new DefinitionId(shelf.Key), shelf.Value))],

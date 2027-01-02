@@ -244,13 +244,6 @@ public static partial class TickEventCodec
                 writer.Write((byte)closes.Marks);
                 writer.Write(closes.Seconds);
                 break;
-            case PatienceSank sank:
-                writer.Write((byte)sank.Mark);
-                break;
-            case PatienceGiven given:
-                writer.Write(given.Good);
-                writer.Write(given.Amount);
-                break;
             case GateMoved moved:
                 writer.Write((byte)moved.Mark);
                 writer.Write(moved.IsShut);
@@ -430,8 +423,6 @@ public static partial class TickEventCodec
             Kind.IslandLeans => new IslandLeans(tick, side, position, reader.ReadByte()),
             Kind.IslandWillFall => new IslandWillFall(tick, side, position, reader.ReadByte()),
             Kind.IslandFell => new IslandFell(tick, side, position, reader.ReadByte()),
-            Kind.PatienceSank => new PatienceSank(tick, side, position, reader.ReadByte()),
-            Kind.PatienceGiven => new PatienceGiven(tick, side, position, reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.GateMoved => new GateMoved(tick, side, position, reader.ReadByte(), reader.ReadBool()),
             Kind.BuildingBuried => new BuildingBuried(tick, side, position, reader.ReadEntityId()),
             Kind.UnitsWashedAshore => new UnitsWashedAshore(tick, side, position, reader.ReadInt32()),

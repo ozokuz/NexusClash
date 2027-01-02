@@ -125,7 +125,7 @@ internal sealed class WorkPlan
     /// <summary>What <paramref name="hands"/> more, or fewer when below zero, at <paramref name="job"/> add a minute.</summary>
     public double GainOf(Job job, int hands)
     {
-        double gain = -(job.Freight + job.Toll) * hands;
+        double gain = -job.Freight * hands;
         foreach (Pace pace in job.Paces)
         {
             double now = _paces[pace.Good];

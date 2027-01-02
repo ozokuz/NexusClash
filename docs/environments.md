@@ -418,12 +418,6 @@ With **OuterRadius** above 0 the **Land** is islands with nothing between them (
 
 Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds than it does; a Map that fits no preset is an error.
 
-## Shared patience
-
-**Patience** of a **Mode** is a `PatienceDefinition` ([ADR 0059](adr/0059-one-patience-for-all-sides.md)): one number from 0 to 100 for all Sides. **Takes** says what a hundred of each Good out of the land costs, **CareAmounts** and **CarePoints** what a Side can give and what that gains, and **PlantPoints** what planting gains. The numbers are for two Sides; with more of them each counts for less. At each of **Marks** everybody is told. A Storm lasts up to **LongerPercent** longer, by how much patience is missing. At 0 a Storm breaks after **ShakeSeconds**, or in a mode without Storms buildings close for **ClosedSeconds**, and the number starts again at **AfterShake**.
-
-A shock with **MostForWhoTookMost** on its `CloseClaimsDefinition` closes one more building of whoever took the most since the last time. A Hazard with **EdgeReach** breaks buildings so near the edge of the Map, by **EdgeHarmPerMinute** of their HP; HQs stand.
-
 ## Shocks
 
 An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.

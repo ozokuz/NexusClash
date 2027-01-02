@@ -52,7 +52,6 @@ public static partial class BuiltInScenarios
         ("long_4_hollow", LargeLongMatch.HollowBelow),
         ("long_4_sky", LargeLongMatch.BrokenSky),
         ("long_4_cinder", LargeLongMatch.CinderReach),
-        ("long_4_wanderer", LargeLongMatch.OldWanderer),
     ];
 
     private static IEnumerable<ProfileScenario> LongMatches()

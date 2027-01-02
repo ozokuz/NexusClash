@@ -168,7 +168,6 @@ public sealed partial class Match
             job.CargoType = good;
             job.CargoAmount += extracted;
             NoteGathered(good, extracted);
-            NoteTaken(worker.Side, good, extracted);
             if (WantsDeed(worker.Side, DeedKind.GatherOutside) && IsFarFromHome(worker.Side, deposit.Position))
             {
                 NoteDeed(worker.Side, DeedKind.GatherOutside, extracted, good: good);

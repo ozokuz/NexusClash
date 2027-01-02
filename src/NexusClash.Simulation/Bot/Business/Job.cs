@@ -21,9 +21,6 @@ internal sealed record Job(SideId Side, EntityId Building, IReadOnlyList<Pace> P
     /// <summary>True for a factory that takes a crew, also while it runs without one.</summary>
     public bool HasCrew { get; init; }
 
-    /// <summary>What each Worker costs a minute in the patience all Sides share (<see cref="PatienceDirector"/>), in Credits.</summary>
-    public double Toll { get; init; }
-
     /// <summary>The same work at <paramref name="speed"/>, a share of the usual.</summary>
     public Job At(double speed)
     {
@@ -33,6 +30,6 @@ internal sealed record Job(SideId Side, EntityId Building, IReadOnlyList<Pace> P
             paces.Add(pace with { PerMinute = pace.PerMinute * speed });
         }
 
-        return this with { Paces = paces, Freight = Freight * speed, Toll = Toll * speed };
+        return this with { Paces = paces, Freight = Freight * speed };
     }
 }

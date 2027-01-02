@@ -57,7 +57,6 @@ public sealed partial class Match
         if (elapsed > 0 && elapsed % step == 0)
         {
             HarmThoseOutside(weather, elapsed / step);
-            ShakeEdges(elapsed / step);
         }
 
         TickSurges(elapsed);
@@ -95,40 +94,6 @@ public sealed partial class Match
                 DealDamage(unit.Id, harm, EntityId.None);
             }
         }
-    }
-
-    /// <summary>What <paramref name="step"/> number so many takes off every building too near the edge of the Map. An HQ stands through it, and so does a Construction site.</summary>
-    private void ShakeEdges(int step)
-    {
-        if (StormNow.Hazards.FirstOrDefault(hazard => hazard.Edge != null)?.Edge is not EdgeHarmRecord edge)
-        {
-            return;
-        }
-
-        foreach (BuildingState building in new List<BuildingState>(_buildings))
-        {
-            if (building.Side == SideId.Neutral || !building.IsAlive || building.IsUnderConstruction || IsHq(building) || !IsNearEdge(building.Position, edge.Reach))
-            {
-                continue;
-            }
-
-            long perMinute = (long)edge.HarmPerMinute * StormStrengthAt(building.Position);
-            long HarmBy(int steps) => building.MaxHp * perMinute * steps * HarmSeconds / (100L * 100L * 60L);
-            int harm = (int)(HarmBy(step) - HarmBy(step - 1));
-            if (harm > 0)
-            {
-                DealDamage(building.Id, harm, EntityId.None);
-            }
-        }
-    }
-
-    /// <summary>True for a place where some Storm of this world shakes buildings down.</summary>
-    internal bool IsOnShakyEdge(Vector3 position) => _weather != null && Environment.Storm!.Hazards.Any(hazard => hazard.Edge is EdgeHarmRecord edge && IsNearEdge(position, edge.Reach));
-
-    private bool IsNearEdge(Vector3 position, float reach)
-    {
-        Vector2 inner = ((Map?.Size ?? Settings.MapSize) * 0.5f) - new Vector2(reach);
-        return SimMath.Abs(position.X) > inner.X || SimMath.Abs(position.Z) > inner.Y;
     }
 
     /// <summary>What a minute where it is takes off <paramref name="unit"/> now, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>

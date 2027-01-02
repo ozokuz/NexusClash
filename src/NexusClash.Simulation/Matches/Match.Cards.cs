@@ -59,7 +59,7 @@ public sealed partial class Match
 
         if (record.EffectOf<CloseClaims>() is CloseClaims close)
         {
-            CloseForTaking(close);
+            CloseOneOfEach(close);
         }
 
         if (record.EffectOf<AddByProduct>() is AddByProduct more)

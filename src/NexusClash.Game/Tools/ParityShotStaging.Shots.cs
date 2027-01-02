@@ -344,7 +344,6 @@ public static partial class ParityShotStaging
         ParityUiStaging.WorldPageShot + "hollow_below",
         ParityUiStaging.WorldPageShot + "broken_sky",
         ParityUiStaging.WorldPageShot + "cinder_reach",
-        ParityUiStaging.WorldPageShot + "old_wanderer",
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",

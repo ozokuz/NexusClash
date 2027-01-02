@@ -34,7 +34,7 @@ public sealed partial class ArenaHudController
     {
         _panels[HudPanelTable.Stock].IsAvailable = _stockpileBar.Panel.Visible && (_stockpileBar.LeavesGoodsOut || _power.HasPower);
         _panels[HudPanelTable.Mood].IsAvailable = _mood.HasMood;
-        _panels[HudPanelTable.Weather].IsAvailable = _weather.HasPanel;
+        _panels[HudPanelTable.Weather].IsAvailable = _weather.HasWeather;
         _panels[HudPanelTable.Peoples].IsAvailable = _peoples.HasPeoples;
         _panels[HudPanelTable.Standstills].IsAvailable = _alarms.HasAlarms;
         _panels[HudPanelTable.Effects].IsAvailable = _effects.HasEffects;

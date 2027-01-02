@@ -76,28 +76,6 @@ public static partial class MatchViewCodec
         return weather with { Coming = [.. coming], Strikes = [.. strikes] };
     }
 
-    private static void WritePatience(PacketWriter writer, PatienceView? patience)
-    {
-        writer.Write(patience != null);
-        if (patience == null)
-        {
-            return;
-        }
-
-        writer.Write((byte)patience.Left);
-        WriteAll(writer, patience.Deeds, deed =>
-        {
-            writer.Write((byte)deed.Side);
-            writer.Write((byte)deed.Kind);
-            writer.WriteOptional(deed.Good);
-            writer.Write(deed.Amount);
-            writer.Write(deed.Points);
-        });
-    }
-
-    private static PatienceView? ReadPatience(PacketReader reader) => !reader.ReadBool() ? null
-        : new PatienceView(reader.ReadByte(), ReadAll(reader, () => new PatienceDeedView((SideId)reader.ReadByte(), (PatienceDeed)reader.ReadByte(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32())));
-
     private static void WriteGroundView(PacketWriter writer, GroundView? ground)
     {
         writer.Write(ground != null);

@@ -110,8 +110,6 @@ public sealed partial class NewsNotice : Node
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed, config.TierNameOf(passed.Side, 0).Length > 0)),
             GroundCloses closes => (SideId.Neutral, default, GroundText.Warning(closes, config.PlayedGround)),
             GateMoved moved => (moved.Side, moved.Position, GroundText.Gate(moved, config.PlayedGround, IsMine(moved.Side) ? "You" : SideNames.Of(moved.Side))),
-            PatienceSank sank => (SideId.Neutral, default, PatienceText.Sank(sank, config.PlayedPatience)),
-            PatienceGiven given => (given.Side, given.Position, PatienceText.Given(given, config, IsMine(given.Side) ? "You" : SideNames.Of(given.Side))),
             BuildingBuried buried when IsMine(buried.Side) => (buried.Side, buried.Position, GroundText.Buried(_match.LastView?.TryGetBuilding(buried.Building, out BuildingView under) == true ? config.Buildings.Find(under.Definition)?.DisplayName ?? "building" : "building", config.PlayedMovingFill)),
             UnitsWashedAshore washed when IsMine(washed.Side) => (washed.Side, washed.Position, GroundText.Washed(washed, config.PlayedGround)),
             IslandLeans or IslandWillFall or IslandFell => (SideId.Neutral, news.Position, GroundText.Island(news, config.PlayedGround)),
@@ -165,8 +163,7 @@ public sealed partial class NewsNotice : Node
         TestHeard => AudioCue.TestBang,
         TierTakenOver or ShelterBroken or StudiesLost or UnitsWashedAshore or BuildingBuried or IslandWillFall or IslandFell or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
         GroundStruck => AudioCue.GroundStrike,
-        PatienceSank { Mark: 0 } => AudioCue.Alert,
-        LeverPulled or PatienceSank => AudioCue.Omen,
+        LeverPulled => AudioCue.Omen,
         BorderCrossed { IsArmed: true } => AudioCue.Alert,
         _ => AudioCue.Bell,
     };

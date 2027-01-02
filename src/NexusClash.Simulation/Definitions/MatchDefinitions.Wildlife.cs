@@ -71,21 +71,6 @@ public sealed partial class MatchDefinitions
         }
     }
 
-    private static void ValidatePatience(DefinitionId environment, PatienceRecord? patience)
-    {
-        if (patience == null)
-        {
-            return;
-        }
-
-        if (patience is not { Start: > 0 and <= 100, AfterShake: > 0 and <= 100, PlantPoints: >= 0, LongerPercent: >= 0, ShakeSeconds: > 0, ClosedSeconds: >= 0 }
-            || patience.Takes.Any(take => take.PerHundred <= 0) || patience.Cares.Any(care => care.Amount <= 0 || care.Points <= 0)
-            || patience.Takes.DistinctBy(take => take.Good).Count() != patience.Takes.Count || patience.Cares.DistinctBy(care => care.Good).Count() != patience.Cares.Count)
-        {
-            throw new ArgumentException($"Environment \"{environment}\" has a patience with numbers that make no sense, or names a Good twice.");
-        }
-    }
-
     /// <summary>The Units that are wildlife somewhere here, without which a match has none of them.</summary>
     private void AddWildlife(Reach reach, EnvironmentRecord? world)
     {
@@ -94,11 +79,6 @@ public sealed partial class MatchDefinitions
             reach.AddUnit(animal.Unit);
             AddGoods(reach.Goods, animal.Leaves);
             AddGoods(reach.Goods, animal.Coat?.Gives ?? []);
-        }
-
-        foreach (PatienceCare care in world?.Patience?.Cares ?? [])
-        {
-            reach.Goods.Add(care.Good);
         }
 
         foreach (ComingKindRecord kind in world?.ComingDeposits?.Kinds ?? [])

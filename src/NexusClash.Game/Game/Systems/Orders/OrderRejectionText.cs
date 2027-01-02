@@ -371,7 +371,6 @@ public static class OrderRejectionText
             OrderRejection.GroundClosed => "That ground is closed",
             OrderRejection.IslandLeans => "That island leans, and takes no more buildings",
             OrderRejection.HqNeedsFirmGround => "An HQ needs an island that can't fall",
-            OrderRejection.PatienceFull => "It wants nothing now",
             OrderRejection.TooLateForGate => "From the Omen until the lava has come nobody moves a gate",
             OrderRejection.BoughtByAnother => "Another Side bought it, and only that takes from it",
             OrderRejection.NothingToTakeApart => "That can't be taken apart",

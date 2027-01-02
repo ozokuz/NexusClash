@@ -141,7 +141,6 @@ internal sealed class BusinessMind
             Events.Tick(desk, values);
             _surveys.Tick(desk, values);
             StillPriceDirector.Tick(desk);
-            PatienceDirector.Tick(desk);
         }
     }
 }

@@ -10,7 +10,6 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/hollow_below.tres" id="8"]
 [ext_resource type="Resource" path="res://Game/World/Environments/broken_sky.tres" id="9"]
 [ext_resource type="Resource" path="res://Game/World/Environments/cinder_reach.tres" id="cinder_reach"]
-[ext_resource type="Resource" path="res://Game/World/Environments/old_wanderer.tres" id="old_wanderer"]
 
 [ext_resource type="Script" path="res://Game/World/Environments/WorldModifierDefinition.cs" id="modifier"]
 
@@ -51,5 +50,5 @@ Description = "This Raw resource is only in the middle of the Map, in one huge C
 
 [resource]
 script = ExtResource("1")
-Environments = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("cinder_reach"), ExtResource("old_wanderer")])
+Environments = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("cinder_reach")])
 Modifiers = Array[Resource]([SubResource("borrowed_storm"), SubResource("second_spring"), SubResource("thin_ground"), SubResource("no_mans_world"), SubResource("silent_omen"), SubResource("one_vein")])

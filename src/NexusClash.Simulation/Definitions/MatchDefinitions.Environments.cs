@@ -159,7 +159,6 @@ public sealed partial class MatchDefinitions
                 ValidatePlaces(environment.Id, own.Places, own.Fills);
                 ValidateComing(environment.Id, own.ComingDeposits, own.Fills);
                 ValidateMoving(environment.Id, own.MovingFill, own.Fills);
-                ValidatePatience(environment.Id, own.Patience);
             }
         }
     }

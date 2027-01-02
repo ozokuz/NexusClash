@@ -199,7 +199,6 @@ public sealed partial class Match
         if (hero.AdvanceHauling(TickRate.TickSeconds * UsualGatherSpeedAt(deposit), hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
         {
             hero.Load(deposit.Good, extracted);
-            NoteTaken(unit.Side, deposit.Good, extracted);
         }
     }
 

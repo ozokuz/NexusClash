@@ -42,7 +42,7 @@ internal static class TestShocks
 
     /// <summary>A match whose shocks are all hard, or all mild. Every Side has 5000 Credits, and 50 Wood and Ore.</summary>
     public static Match OnFlatGround(
-        bool isHard = true, MatchFormat format = MatchFormat.FreeForAllThree, bool fogOfWar = false, int stay = Stay, bool hasDeposits = true, PatentsRecord? patents = null, SchemesRecord? schemes = null, ValueList<ShockCardRecord>? hard = null, PatienceRecord? patience = null)
+        bool isHard = true, MatchFormat format = MatchFormat.FreeForAllThree, bool fogOfWar = false, int stay = Stay, bool hasDeposits = true, PatentsRecord? patents = null, SchemesRecord? schemes = null, ValueList<ShockCardRecord>? hard = null)
     {
         EconomyRecord economy = TestBuyouts.Economy with { TickerLength = 12, ShelfDriftPerMille = 0, SettlementSeconds = 1000, Patents = patents, Schemes = schemes, Shocks = Shocks with { HardPerMille = isHard ? 1000 : 0, Times = Shocks.Times with { StaySeconds = stay } } };
         // The Workers are there to crew a Vane.
@@ -50,7 +50,7 @@ internal static class TestShocks
         from = from.With(
             goods: [.. from.Goods.Select(good => good.Id == ShippedGoods.Metal ? good with { Price = 30, NormalShelf = 20 } : good)],
             buildings: [.. from.Buildings, from.GetBuilding(TestMatches.Shed) with { Id = Vane, ForecastSeconds = VaneSeconds, Places = 1, Crew = new CrewRecord { EmptySpeed = 0f, Members = [new CrewMemberRecord(TestMatches.Worker, 1f)] } }],
-            environments: [from.Environments[0] with { Shocks = [hard == null ? ShockOf(stay) : ShockOf(stay) with { Hard = hard }], Patience = patience }]);
+            environments: [from.Environments[0] with { Shocks = [hard == null ? ShockOf(stay) : ShockOf(stay) with { Hard = hard }] }]);
         Match match = TestLand.OnFlatGround(fogOfWar: fogOfWar, definitions: from, format: format);
         foreach (SideId side in MatchFormats.Sides(format))
         {

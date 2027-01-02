@@ -67,7 +67,6 @@ internal static partial class LargeLongMatch
     public static readonly DefinitionId HollowBelow = new("hollow_below");
     public static readonly DefinitionId BrokenSky = new("broken_sky");
     public static readonly DefinitionId CinderReach = new("cinder_reach");
-    public static readonly DefinitionId OldWanderer = new("old_wanderer");
 
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;

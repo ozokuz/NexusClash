@@ -23,7 +23,6 @@ internal static class TestColonies
     public static readonly DefinitionId RestlessDunes = new("restless_dunes");
     public static readonly DefinitionId DrownedMoor = new("drowned_moor");
     public static readonly DefinitionId CinderReach = new("cinder_reach");
-    public static readonly DefinitionId OldWanderer = new("old_wanderer");
     public static readonly DefinitionId Depot = new("depot");
     public static readonly DefinitionId Sawmill = new("sawmill");
     public static readonly DefinitionId Planks = new("planks");

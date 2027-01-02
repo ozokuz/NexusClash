@@ -20,7 +20,6 @@
 [ext_resource type="Resource" path="res://Game/Glades/Covers/dune.tres" id="dune"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/scrap_wall.tres" id="scrap_wall"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/slag.tres" id="slag"]
-[ext_resource type="Resource" path="res://Game/Glades/Covers/bristles.tres" id="bristles"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_mother_long.tres" id="lamp_mother_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/weaver_long.tres" id="weaver_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/old_foundry_long.tres" id="old_foundry_long"]
@@ -144,7 +143,7 @@ StandsSeconds = 60
 [resource]
 script = ExtResource("1")
 Sets = [SubResource("set_2"), SubResource("set_3"), SubResource("set_0"), SubResource("set_1")]
-Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall"), ExtResource("blue_ice"), ExtResource("fogbank"), ExtResource("dune"), ExtResource("scrap_wall"), ExtResource("slag"), ExtResource("bristles")]
+Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall"), ExtResource("blue_ice"), ExtResource("fogbank"), ExtResource("dune"), ExtResource("scrap_wall"), ExtResource("slag")]
 Catalogue = [ExtResource("warm_stove_long"), ExtResource("lamp_mother_long"), ExtResource("weaver_long"), ExtResource("old_foundry_long"), ExtResource("penned_storm_long"), ExtResource("roll_call_long"), ExtResource("mushroom_choir_long"), ExtResource("toll_king_long"), ExtResource("answering_well_long"), ExtResource("courier_ship_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long"), ExtResource("quiet_herd_long"), ExtResource("star_floor_long"), ExtResource("orchard_long"), ExtResource("unfinished_bridge_long"), ExtResource("lost_colony_long"), ExtResource("empty_court_long"), ExtResource("later_clock_long"), ExtResource("green_heart_long"), ExtResource("chained_star_long"), ExtResource("door_warden_long"), ExtResource("door_husks_long"), ExtResource("door_prisoner_long"), ExtResource("old_shoulder_long"), ExtResource("nail_long"), ExtResource("mould_long"), ExtResource("deep_cellar_long"), ExtResource("lamp_road_long")]
 ListenSeconds = 30
 NameGood = "instruments"

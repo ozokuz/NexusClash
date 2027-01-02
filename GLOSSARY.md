@@ -1605,10 +1605,6 @@ _Avoid_: lava river, hazard zone, trench
 Where anybody can turn the lava away from a **Channel**, for Stone and some seconds of a **Unit's** time. The next **Storm** takes another Channel instead, or all of them when every gate is shut. It opens again with that Storm, and from the **Omen** on nobody can move it.
 _Avoid_: dam, sluice, valve, **Gate** (that is a building's)
 
-**Patience**:
-A number from 0 to 100 that all **Sides** share on the Old Wanderer, the animal they live on. Mining and felling lower it; Grain, Herbs and planting raise it, and everybody sees which Side did what. The lower it is, the longer a **Storm** lasts. At 0 the next Storm comes within seconds, or in Short Economy buildings close, and it starts again at 50.
-_Avoid_: anger, rage meter, reputation
-
 **Tide**:
 The clock of the **Timed ground** of the Drowned Moor: low water, when the mud is dry, and high water. Everybody is warned before the water comes. It is no part of the **Weather cycle**.
 _Avoid_: flood (that is the **King Tide**), wave

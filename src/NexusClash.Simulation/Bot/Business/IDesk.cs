@@ -29,12 +29,6 @@ internal interface IDesk
 
     BusinessBotRecord Rules { get; }
 
-    /// <summary>The patience all Sides share here; null where nobody minds them.</summary>
-    PatienceRecord? PatienceRules { get; }
-
-    /// <summary>What one point of it is worth now, in Credits; 0 while there is enough.</summary>
-    double PatiencePoint { get; }
-
     BotCharacterRecord Character { get; }
 
     double Seconds { get; }

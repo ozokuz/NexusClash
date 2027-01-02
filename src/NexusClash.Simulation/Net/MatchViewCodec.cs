@@ -71,7 +71,6 @@ public static partial class MatchViewCodec
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
         WriteGroundView(writer, view.Ground);
-        WritePatience(writer, view.Patience);
         WriteComing(writer, view);
         writer.WriteCount(view.GoneRocks.Count);
         foreach (int rock in view.GoneRocks)
@@ -139,7 +138,6 @@ public static partial class MatchViewCodec
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
             Ground = ReadGroundView(reader),
-            Patience = ReadPatience(reader),
             ComingDeposits = ReadComing(reader),
             BoughtDeposits = ReadBoughtDeposits(reader),
             GoneRocks = ReadGoneRocks(reader),

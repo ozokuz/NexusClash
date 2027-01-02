@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 191;
+    public const int Current = 192;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -189,5 +189,6 @@ public static class SimulationVersion
         "189: a landing of Traders is about as far for every Team also while nothing stands on the grounds of Map events (#221)",
         "190: on the Broken Sky a mode with Glades has steady islands for them that never fall, and its HQs stand more evenly round the middle; the Hollow Below has Ore and water for four Sides (#222, #224)",
         "191: the small and the steady islands of a broken land find room on a Map for four Sides (#224)",
+        "192: the Old Wanderer is gone, and with it the patience all Sides shared, Storms that break buildings near the edge, its Glade Cover and its Map event (#223)",
     ];
 }

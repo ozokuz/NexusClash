@@ -12,8 +12,5 @@ public sealed partial class CloseClaimsDefinition : CardEffectDefinition
     /// <summary>How many Claims are sold meanwhile.</summary>
     [Export] public int Claims { get; set; }
 
-    /// <summary>On when the owner who took the most out of the land since the last time loses one more, in a world with a shared patience.</summary>
-    [Export] public bool MostForWhoTookMost { get; set; }
-
-    public override CardEffect ToRecord() => new CloseClaims(Seconds, Claims, MostForWhoTookMost);
+    public override CardEffect ToRecord() => new CloseClaims(Seconds, Claims);
 }
