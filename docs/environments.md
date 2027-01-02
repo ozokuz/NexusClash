@@ -359,6 +359,21 @@ Three more fields help a world where the usual chain is broken:
 
 Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
 
+## A ceiling that comes down
+
+**Ceiling** of a `ComingDepositsDefinition` is a `CeilingDefinition` ([ADR 0055](adr/0055-a-ceiling-is-cover-that-can-run-out.md)): a Storm then brings its Deposits down where nothing holds the ceiling, and only there. The Hollow Below is such a world.
+
+- **Kind** is the kind of cover that holds it. Rock gives it with a `CoverDefinition` on its **Fill**, and so does a building that is made for it, such as the Prop. Every other finished building holds it for **BuildingReach** metres around, and an HQ for **HqReach**.
+- **CellsPerFall** and **MostFalls** say how many places come down: one for so many cells of loose ceiling. They are spread at random over it and shown from the Omen on. A place that somebody props up before it falls is called off.
+- **Ground** is the material that marks loose ceiling on the ground, all through the match.
+- With **BuildingHarm** 0 such a fall never touches a building, as a finished one holds its own ceiling.
+
+**IsForCover** of a building says that its cover is its only use. A world without that kind of cover doesn't offer it.
+
+**WorkOnlyOnGround** of a **Mode** names those of its **Grounds** whose buildings also stop when their ground is lost. A Farm in the light of a Work Lamp stops when the lamp has no power.
+
+A Hazard with **FromPercent** begins that far into its Storm, so that one can follow another. **LivingWalkPercent** is how fast people who breathe still walk in it.
+
 ## Ground that opens and closes
 
 **TimedGround** of a **Mode** is a `TimedGroundDefinition` ([ADR 0053](adr/0053-timed-ground-is-closed-not-rebuilt.md)): ground that a public clock closes and opens again. The tide of the Drowned Moor is one. Nothing in code says what covers it, so lava or ice can be another.

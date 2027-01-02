@@ -13780,6 +13780,7 @@
     "StormShelterSeconds": 240,
     "StationsBeforeFuel": 2,
     "FuelPerFire": 12,
+    "PropWithinMeters": 14,
     "OfferStockFactor": 2,
     "HelpWorkers": 4,
     "WorkersPerHelper": 3,

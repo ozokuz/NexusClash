@@ -49,7 +49,7 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        if (TryKeepWarm(w))
+        if (TryKeepWarm(w) || TryPropUp(w))
         {
             return;
         }

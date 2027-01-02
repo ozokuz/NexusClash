@@ -57,17 +57,41 @@ internal sealed partial class BotPlacementPlanner
         return false;
     }
 
-    private static float WarmReachOf(BuildingRecord building, WarmthRecord warmth)
+    /// <summary>Places <paramref name="type"/> where its edge is within <paramref name="reach"/> of <paramref name="place"/>, as near to it as there is room; false when there is none.</summary>
+    public bool TryPlaceWithin(BotWorld w, DefinitionId type, Vector3 place, float reach)
+    {
+        Vector2 footprint = w.Footprint(type);
+        _tried.Clear();
+        for (float from = 0f; from <= reach; from += 1f)
+        {
+            for (int s = 0; s < RingAngleSteps; s++)
+            {
+                BuildPlacement cells = w.GridPlacementNear(type, BotWorld.OnRing(place, BotWorld.GetAlternatingRingAngle(0f, s, RingAngleSteps), from));
+                if (_tried.Add(cells) && w.CheckPlacement(type, cells) is { IsValid: true } site && Gap(place, site.Position, footprint) <= reach
+                    && !IsSpotThreatenedByVisibleEnemy(w, site.Position, w.Tuning.PlacementThreatRadius) && !ClosesAnyoneIn(w, type, site.Placement, site.Position) && w.PlaceBuilding(type, cells).Applied)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static float WarmReachOf(BuildingRecord building, WarmthRecord warmth) => ReachOf(building, warmth.Kind);
+
+    /// <summary>How far around itself <paramref name="building"/> gives cover of <paramref name="kind"/>, in metres; 0 for none.</summary>
+    internal static float ReachOf(BuildingRecord building, DefinitionId kind)
     {
         float reach = 0f;
         foreach (CoverRecord cover in building.Covers)
         {
-            reach = cover.Kind == warmth.Kind && cover.Shape == CoverShape.Around ? SimMath.Max(reach, cover.Reach) : reach;
+            reach = cover.Kind == kind && cover.Shape == CoverShape.Around ? SimMath.Max(reach, cover.Reach) : reach;
         }
 
         return reach;
     }
 
     /// <summary>How far <paramref name="place"/> is from the edge of what stands at <paramref name="center"/>, in metres.</summary>
-    private static float Gap(Vector3 place, Vector3 center, Vector2 footprint) => BotWorld.HorizontalDistance(place, Match.ClosestEdgePoint(center, footprint, place));
+    internal static float Gap(Vector3 place, Vector3 center, Vector2 footprint) => BotWorld.HorizontalDistance(place, Match.ClosestEdgePoint(center, footprint, place));
 }

@@ -213,6 +213,9 @@ public sealed class BotTuningValues
     /// <summary>How much fuel it wants to have for each fire before it builds one more, or lets them burn double in a Storm.</summary>
     public int FuelPerFire { get; set; }
 
+    /// <summary>Where the ceiling comes down, how near one of its buildings a place has to be for the Bot to prop it up, in metres.</summary>
+    public float PropWithinMeters { get; set; }
+
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; set; }
 

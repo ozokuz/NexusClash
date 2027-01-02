@@ -215,6 +215,10 @@ A cave world with no sky at all. At the start of the match, most of the Map is n
 - **Good for:** **Underkarn** (this is what they mean by "outside"), **Mycelate** (dark, damp, and full of cousins), **Echoveil** (they see with their ears), **Ratline Union** (straight tunnels, no weather), **Somnari** (thick rock around a bedroom), **The Gambit** (few and strong is right for a corridor, though the damp is bad for the Varnish), **Masquerade** (one more boulder).
 - **Hard for:** **Windhoof** (they can't run in a corridor), **Tempestari** (no sky, no clouds, bad temper), **Athenaeum** (you can't study what you can't see), **The Monoliths** (the Strider doesn't fit through the door).
 
+- **As built:** the fill is solid rock. Workers clear a piece in about nine seconds for two Stone, and Stone Stations dig the rock around them by themselves. Ore, Coal, Crystal and Salt lie inside it. The ceiling comes down only in Long Combined. Rock holds it for three metres around, a Prop for six, finished buildings for a little more than their own ground. What nothing holds is marked all the time, also in halls that were there from the start. A Quake brings down one place for every sixty loose cells, twelve at most, and each is shown in the Omen. A Prop put up in time calls it off. A fall hurts people under it, leaves rubble that gives Stone, and never harms a building. It opens no tunnels. Farms and Hothouses need the light of a Work Lamp with power, in Long Combined only. Spores slow and harm people outside who breathe; neither High ground nor fire helps against them. There are no cave folk yet, and the look is a placeholder.
+- **As built, in Short Economy:** a *Tremor* slows or stops Ore, Coal, Crystal and Salt for everybody, and Stone and Planks get dear. No claims close or open.
+- **As built, in Short Combat:** people dig, and no ceiling falls. The rock holds Ore.
+
 **Cost to build:** removing rock changes the walkable ground in the middle of a match. Buildings do that today when they are destroyed, so it isn't new. The number of changes is.
 
 ### The Broken Sky
