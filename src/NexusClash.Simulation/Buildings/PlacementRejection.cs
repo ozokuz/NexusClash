@@ -103,4 +103,7 @@ public enum PlacementRejection
 
     /// <summary>Something is about to come down there. The number is that of <see cref="Orders.OrderRejection.RingThere"/>.</summary>
     RingThere = 852,
+
+    /// <summary>The ground there is closed nearly always. The number is that of <see cref="Orders.OrderRejection.GroundClosed"/>.</summary>
+    GroundClosed = 857,
 }

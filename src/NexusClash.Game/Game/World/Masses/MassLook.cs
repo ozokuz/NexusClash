@@ -2,7 +2,7 @@ using Godot;
 
 namespace NexusClash.World.Masses;
 
-/// <summary>Editor-authored: how a fill looks whose pieces join into one mass (<see cref="Environments.FillDefinition.IsMass"/>): columns of rock that stand close together, with veins of ore down their sides, or drifts.</summary>
+/// <summary>Editor-authored: how a fill looks whose pieces join into one mass (<see cref="Environments.FillDefinition.IsMass"/>): columns of rock that stand close together, with veins of ore down their sides, or drifts, or heaps.</summary>
 [GlobalClass]
 public sealed partial class MassLook : Resource
 {
@@ -23,6 +23,20 @@ public sealed partial class MassLook : Resource
     /// <summary>True for drifts with soft crests and uneven banks in place of columns. They have no ore.</summary>
     [Export] public bool IsDrift { get; set; }
 
+    /// <summary>True for heaps of scrap with plates lying on them in place of columns. They have no ore.</summary>
+    [Export] public bool IsHeap { get; set; }
+
+    /// <summary>The colours of the plates on a heap, those that lie together from the first to the last, and of those on its rusty stretches.</summary>
+    [ExportGroup("Heaps")]
+    [Export] public Color[] Plates { get; set; } = [];
+    [Export] public Color[] Rust { get; set; } = [];
+
+    /// <summary>Large pieces that stick out of it further in, such as hulls: each a scene of a few meshes. They go as soon as a piece under them does.</summary>
+    [Export] public PackedScene[] Hulls { get; set; } = [];
+
+    /// <summary>How far from the middle of a hull no other stands, in metres.</summary>
+    [Export] public float HullReach { get; set; } = 3.7f;
+
     /// <summary>Blocks that stand along its edge here and there, such as ice: each a scene of a few meshes, with its front along +Z. They go with the piece they stand on.</summary>
     [ExportGroup("Blocks")]
     [Export] public PackedScene[] Blocks { get; set; } = [];
@@ -30,6 +44,9 @@ public sealed partial class MassLook : Resource
     /// <summary>How much of the edge has them, and how far apart they stand at least, in metres.</summary>
     [Export(PropertyHint.Range, "0,1")] public float BlockShare { get; set; } = 0.5f;
     [Export] public float BlockSpacing { get; set; } = 1.6f;
+
+    /// <summary>How large they are, as a part of their scene.</summary>
+    [Export] public float BlockSize { get; set; } = 1f;
 
     [ExportGroup("Crystals")]
     /// <summary>What stands on it here and there, where it is wide enough.</summary>

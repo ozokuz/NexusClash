@@ -506,6 +506,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Units take the Deposit in Target apart with care, for all it holds and what is inside, and bring every load home. Clearing it instead tears it.</summary>
     TakeApart = 551,
+
+    /// <summary>The building in Target is put on stilts, which cost Goods and close it for a while, so that it works on when its ground closes.</summary>
+    PutOnStilts = 552,
 }
 
 /// <summary>

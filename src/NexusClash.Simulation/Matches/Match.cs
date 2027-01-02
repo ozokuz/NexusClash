@@ -81,6 +81,7 @@ public sealed partial class Match
         _long = Mode.Events?.Open != null ? new Events.LongEventState(_sides.Count) : null;
         OpenMapEvents();
         HoldGladeCards();
+        OpenTimedGround();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -375,6 +376,7 @@ public sealed partial class Match
             WalkWildlife(walker);
             WalkPlaces(walker);
             WalkComingDeposits(walker);
+            WalkTimedGround(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             FindShutGates();
             Fog.Walk(walker);
@@ -425,6 +427,7 @@ public sealed partial class Match
         WalkWildlife(walker);
         WalkPlaces(walker);
         WalkComingDeposits(walker);
+        WalkTimedGround(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);

@@ -99,6 +99,7 @@ public sealed class ProductionWebTests
     [InlineData("mineral_planet", "coal berries brandy")]
     [InlineData("breaker_fields", "berries brandy coal ice ore petrified_wood sulphur")]
     [InlineData("restless_dunes", "berries brandy coal gas ice fizz")]
+    [InlineData("drowned_moor", "berries brandy gas ice petrified_wood sulphur fizz")]
     [InlineData("long_frost", "berries brandy salt sulphur gas petrified_wood paste fizz")]
     public void EveryShippedFactionCanMakeAllOfShortEconomyButWhatTheWorldLacks(string world, string bought)
     {

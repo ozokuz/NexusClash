@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/tide_short_combat.tres" id="tide"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/raw_crystal.tres" id="raw_crystal"]
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_combat"
+Description = "Hills above a sea of mud. Ore and Crystal lie in the mud, and every four minutes the tide covers it for two. Dry ways join the hills."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+ClusterSpacing = 9.0
+TimedGround = ExtResource("tide")

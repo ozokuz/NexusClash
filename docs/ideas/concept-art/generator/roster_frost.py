@@ -1,7 +1,7 @@
 """What the Long Frost is made of, as far as its mock-up needs it: blocks of ice, snowy pines, dark rocks under snow, what lies on the snow and on the frozen sea, and its own Ice Deposit.
 See rosters.py. The colours are those of docs/ideas/modes/art/environments/long_frost.webp, darker, as snow must not glare in the game.
 
-The ice of the fill is cloudy, blunt and lies under snow. The Ice Deposit is clear, pointed and bright, and stands on dark rock, so that nobody takes one for the other.
+The ice of the fill is cloudy, blunt and lies under snow. The Ice Deposit is clear, pointed and pale blue, and stands on dark rock, so that nobody takes one for the other.
 """
 
 import math
@@ -28,7 +28,8 @@ COLORS.update({
     "brownstone": "7d6c5c", "brownstonelight": "9b8a76", "brownstonedark": "584b41",
     "reedcold": "8b8268", "reedcoldlight": "a89e80",
 })
-GLOW.update({"clearice": "35c3e0", "clearicelight": "86ecf7", "clearicedeep": "1683b4"})
+# Pale, near the Ice that is gathered and its colour on the Minimap: far from the Cyan Side, and bluer than snow and Salt.
+GLOW.update({"clearice": "93d3ec", "clearicelight": "c8edf9", "clearicedeep": "58a3cc"})
 
 SNOW = ("snowtop", "snowmid")
 NEEDLES = ("needlelight", "needle", "needledark")
@@ -143,7 +144,7 @@ def frost_pine_small():
 
 @model(None)
 def frost_ice():
-    """Clear, pointed and bright, on a foot of dark rock that the snow has blown off. On 1.3 m, as every Deposit."""
+    """Clear, pointed and pale blue, on a foot of dark rock that the snow has blown off. On 1.3 m, as every Deposit."""
     rnd = random.Random(31)
     cone("frostrock", (0, 0, 0.07), 0.64, 0.5, 0.15, n=9)
     shade(ROCK, rnd)

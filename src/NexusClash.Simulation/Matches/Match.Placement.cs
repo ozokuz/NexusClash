@@ -55,7 +55,8 @@ public sealed partial class Match
         ValueList<EntityId> moving = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources
             ? [.. _stepOffs.Select(stepOff => stepOff.Unit.Id)]
             : [];
-        return new PlacementCheck(rejection, position, placement) { UnitsToMove = moving };
+        Vector2 ground = BuildGrid.FootprintOf(record, placement.Rotation);
+        return new PlacementCheck(rejection, position, placement) { UnitsToMove = moving, IsInRing = IsInKnownRing(side, position, ground.X * 0.5f, ground.Y * 0.5f) };
     }
 
     /// <summary>
@@ -152,6 +153,11 @@ public sealed partial class Match
             {
                 return PlacementRejection.UnbuildableGround;
             }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.AlwaysClosed ?? 0))
+            {
+                return PlacementRejection.GroundClosed;
+            }
         }
 
         if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(side, Definitions.GetBuilding(foot), placement, position, footprint, purpose) is not PlacementRejection.None and var below)
@@ -246,7 +252,7 @@ public sealed partial class Match
             return PlacementRejection.NeedsItsGround;
         }
 
-        if (_coming.Exists(coming => KnowsComing(side, coming) && PlacementPreview.FootprintsOverlap(position, halfX, halfZ, coming.Place, FillOf(coming.Kind).Footprint)))
+        if (isMove && IsInKnownRing(side, position, halfX, halfZ))
         {
             return PlacementRejection.RingThere;
         }

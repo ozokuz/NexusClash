@@ -122,6 +122,9 @@ public sealed record MatchView(
     /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
     public WeatherView? Weather { get; init; }
 
+    /// <summary>The ground that opens and closes; null on a Map without any.</summary>
+    public GroundView? Ground { get; init; }
+
     /// <summary>The Deposits that are about to come down, for everybody who may know: all of them, however dark it is there.</summary>
     public ValueList<ComingDepositView> ComingDeposits { get; init; } = [];
 

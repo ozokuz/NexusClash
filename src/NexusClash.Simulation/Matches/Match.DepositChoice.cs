@@ -52,7 +52,7 @@ public sealed partial class Match
         bool hasFill = false;
         foreach (DepositState deposit in _deposits.Near(station.Position, widest))
         {
-            if (!deposit.IsLeftAlone && IsInStationReach(station.Position, deposit) && record.GathersAt(deposit.Good) && IsGatherableBy(worker.Side, deposit))
+            if (!deposit.IsLeftAlone && IsInStationReach(station.Position, deposit) && record.GathersAt(deposit.Good) && IsGatherableBy(worker.Side, deposit) && (!HasTimedGround || HasTimeAt(worker, deposit.Position)))
             {
                 candidates.Add(deposit);
                 hasFill |= deposit.Fill != null;

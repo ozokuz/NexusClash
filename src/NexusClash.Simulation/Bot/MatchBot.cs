@@ -201,6 +201,7 @@ public sealed class MatchBot : IOrderSource
         }
 
         _combat.PruneDead(w);
+        w.LeaveClosingGround();
         KeepAutoRearmOn(w);
         _oaths.Tick(w, _combat);
         _hoard.Tick(w, _combat);

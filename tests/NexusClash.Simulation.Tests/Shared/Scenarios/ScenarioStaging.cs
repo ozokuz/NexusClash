@@ -64,6 +64,8 @@ internal static class ScenarioStaging
         BuildingState hq = HqOf(match, side);
         float start = Math.Max(from, (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f);
         Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + reach, hq.Position.Y, TowardCentre(hq.Position))
+            // The hills of a Map whose low ground closes are soon full, so there the rest stands lower.
+            ?? (match.HasTimedGround ? FindSpot(match, side, building, hq.Position, start, start + reach, level: null, TowardCentre(hq.Position)) : null)
             ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
@@ -93,11 +95,11 @@ internal static class ScenarioStaging
         DefinitionId station = StationFor(match, good);
         float range = match.Definitions.Rules.ResourceStationDepositRange;
         foreach (DepositState deposit in match.Deposits
-            .Where(d => d.Good == good && d.RemainingYield > 0 && MathF.Abs(match.GroundHeightAt(d.Position) - hq.Position.Y) < 0.1f)
-            .OrderBy(d => Horizontal(d.Position, hq.Position)))
+            .Where(d => d.Good == good && d.RemainingYield > 0)
+            .OrderBy(d => IsOnLevel(d) ? 0 : 1).ThenBy(d => Horizontal(d.Position, hq.Position)))
         {
             Vector3 towardHq = hq.Position - deposit.Position;
-            if (FindSpot(match, side, station, deposit.Position, 2.5f, range - 2f, hq.Position.Y, towardHq) is Vector3 spot)
+            if (FindSpot(match, side, station, deposit.Position, 2.5f, range - 2f, IsOnLevel(deposit) ? hq.Position.Y : deposit.Position.Y, towardHq) is Vector3 spot)
             {
                 EntityId id = match.AddBuilding(side, station, spot);
                 AssignWorkers(match, side, id, workers);
@@ -105,7 +107,10 @@ internal static class ScenarioStaging
             }
         }
 
-        throw new InvalidOperationException($"No room for {side}'s {station} by any {good} Deposit on its level.");
+        throw new InvalidOperationException($"No room for {side}'s {station} by any {good} Deposit.");
+
+        // Where low ground closes by a clock, an HQ stands above nearly all there is.
+        bool IsOnLevel(DepositState deposit) => MathF.Abs(match.GroundHeightAt(deposit.Position) - hq.Position.Y) < 0.1f;
     }
 
     public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId unit, int count, bool loaded, SideId besideHqOf)
@@ -187,7 +192,7 @@ internal static class ScenarioStaging
     /// <paramref name="preferred"/> round both ways, where <paramref name="building"/> may be placed on
     /// ground at <paramref name="level"/>, clear of every other building by the gap.
     /// </summary>
-    private static Vector3? FindSpot(Match match, SideId side, DefinitionId building, Vector3 around, float minRadius, float maxRadius, float level, Vector3 preferred)
+    private static Vector3? FindSpot(Match match, SideId side, DefinitionId building, Vector3 around, float minRadius, float maxRadius, float? level, Vector3 preferred)
     {
         BuildingRecord record = match.Definitions.GetBuilding(building);
         for (float radius = minRadius; radius <= maxRadius; radius += RingStep)
@@ -204,7 +209,7 @@ internal static class ScenarioStaging
 
                 PlacementCheck check = match.CheckPlacement(side, building, placement);
                 if (check.Rejection is PlacementRejection.None or PlacementRejection.InFogOfWar or PlacementRejection.InsufficientResources
-                    && MathF.Abs(check.Position.Y - level) < 0.1f)
+                    && (level is not float wanted || MathF.Abs(check.Position.Y - wanted) < 0.1f))
                 {
                     return check.Position;
                 }

@@ -111,6 +111,9 @@ public sealed record MapGenerationRules
     /// <summary>The room in the middle of the Map that whatever else is kept free must leave; null when nothing stands there.</summary>
     public MiddleRoomRules? MiddleRoom { get; init; }
 
+    /// <summary>The layout of Maps whose low ground a clock closes, that of the Environment; null for Maps without such ground.</summary>
+    public TimedLandRules? TimedLand { get; init; }
+
     /// <summary>What covers Maps between everything else, that of the Environment; null for open country.</summary>
     public FillRecord? Fill { get; init; }
 
@@ -359,6 +362,11 @@ public sealed record MapGenerationRules
         if (Reserved.Any(places => !places.IsSound) || ClosedRamp is { IsSound: false })
         {
             return "The places to keep free have a number that makes no sense.";
+        }
+
+        if (TimedLand is { Land.IsSound: false })
+        {
+            return "The layout of ground that closes has a number that makes no sense.";
         }
 
         if (Fill != null && !FillLayout.IsSound)

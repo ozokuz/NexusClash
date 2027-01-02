@@ -46,6 +46,16 @@ public sealed record EnvironmentRecord
     /// <summary>What its cold is like; null where nothing freezes.</summary>
     public WarmthRecord? Warmth { get; init; }
 
+    /// <summary>The clock by which ground on its Maps opens and closes, in the Match mode it is played in (<see cref="EnvironmentModeRecord.TimedGround"/>); null where all of it stays as it is.</summary>
+    public TimedGroundRecord? TimedGround { get; init; }
+
+    /// <summary>The layout of its Maps where a clock closes low ground, with every state its Storms add; null on others.</summary>
+    private TimedLandRules? TimedLand => TimedGround is not { Land: TimedLandRecord land } timed ? null
+        : new TimedLandRules(
+            land,
+            [.. timed.Turns.Select(turn => turn.Closed).Concat((Storm?.Hazards ?? []).Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })).Distinct()],
+            timed.EverClosed | (1 << (land.LevelMarks[0] - 1)));
+
     /// <summary>Which buildings stand only on ground with a kind of cover.</summary>
     public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];
 
@@ -81,7 +91,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, ComingDeposits = played.ComingDeposits, Prices = played.Prices, Weather = played.Weather, Modes = [] }
+        ? this with { RawResources = played.RawResources, Fills = played.Fills, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Recipes = played.Recipes, OpeningShelves = played.OpeningShelves, Air = played.Air, Warmth = played.Warmth, TimedGround = played.TimedGround, Grounds = played.Grounds, Covers = [.. Covers, .. played.Covers], Wildlife = played.Wildlife, Places = played.Places, ComingDeposits = played.ComingDeposits, Prices = played.Prices, Weather = played.Weather, Modes = [] }
         : this;
 
     /// <summary>What kind of animal <paramref name="unit"/> is here; null when it is none.</summary>
@@ -146,6 +156,7 @@ public sealed record EnvironmentRecord
             Water = Water,
             FillLayout = Fills.FirstOrDefault()?.Layout ?? rules.FillLayout,
             MaxElevationLevels = MaxElevationLevels,
+            TimedLand = TimedLand,
             ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,
         };
     }

@@ -181,6 +181,8 @@ Clicks and what hides a Unit from the camera follow the columns too. The large c
 
 With **IsDrift** the mass is drawn as drifts instead of columns (`DriftField`, `MassMesh.Drift.cs`): soft crests and a bank whose edge swings in and out by half a metre at most, so the cells it covers still read as blocked. It has no ore. **Blocks** are scenes that stand along the edge, such as ice, and go with the piece they stand on. Beyond the edge of the Map drifts run on as columns do.
 
+With **IsHeap** it is drawn as heaps of scrap (`HeapField`, `MassMesh.Heap.cs`): long and steep slopes in turn, a ragged foot that runs out over the ground, and plates on them in the colours of **Plates**, or of **Rust** on rusty stretches. Where somebody dug, plates of bare metal (**Fresh**) show. **Hulls** are large scenes that stick out further in, at least twice **HullReach** apart, and go as soon as a piece under them does. Hulls and **Blocks** become part of the mesh of their square, so they cost no draws; of their materials only the colour counts.
+
 ### What it hides
 
 Where **BlocksSight** is on, the fog follows each line of sight (`Fog/FillSight.cs`). It ends once **SightDepth** metres of it have gone through pieces. Gaps don't count, so a thin wood hides less and a felled way opens the view at once.
@@ -308,7 +310,7 @@ An animal stops nobody for good. It makes way for Units and building sites, and 
    - **Rough**: what a piece gives to those who **Clear** it instead of gathering from it, in thousandths of what it still held, and how long that takes. Its own Good is lost.
    - **IsFixed**: nobody can clear it or build on it, as with a spring. Give it **Covers** to warm or shade what is around it.
 2. Create `World/Places/<id>.tres`, a `SpecialPlaceDefinition`, and add it to **Places** of the mode. **Pieces** stand together, and a Map has **PerTwoSides** of it for each two Sides, at least **ClearOfHq** from every HQ. **Guard** is a neutral Unit that may wake when somebody begins to gather there. **Find** is what lies there when all of it was gathered and nothing was broken up.
-   With **ClearsWithin** it makes its own open ground: no fill is there from the start or comes back within that many metres, as around a hot spring in the snow. That may open ways, so the match then chooses the landings of its Traders anew.
+   With **ClearsWithin** it makes its own open ground: no fill is there from the start or comes back within that many metres, as around a hot spring in the snow. It keeps that far from every Glade and from the grounds of Map events, and where there is no fair room for all of them a Map has fewer. That may open ways, so the match then chooses the landings of its Traders anew.
 3. The Minimap marks it for every Side that has seen it, and the Field Guide gives it an entry. Both need only its **DisplayName**, **Description** and **Icon**.
 
 ### Check them
@@ -347,7 +349,10 @@ A test that takes the **Modes** out of such a world has to take out its **Storm*
 - **Kinds**: each `ComingKindDefinition` names its **Fill**. **Find** is what lies there once somebody took it apart to the last. **ForEachSide** is how many every Storm brings each Side whatever else comes, and **Weight** is how often it is drawn for the rest. Two kinds may share a Fill and differ in what is inside: nobody can tell them apart before.
 - **When**: **PerStorm** with each Storm, between **FirstPercent** and **LastPercent** of its time. **AtSeconds** at fixed times in a mode without Storms, told **NoticeSeconds** before. And whenever a shock has a `BringDepositsDefinition`, which sells each to the highest bidder before it comes, **SoldSeconds** apart.
 - **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
+- **On buildings**: in one Storm every player loses one building of about the same worth, or nobody does ([ADR 0054](adr/0054-everybody-loses-a-building-or-nobody-does.md)). This needs no field. Who builds in a ring they know of is warned and does so at their own risk.
 - **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
+
+The Fill of a kind can have a **Mark**, a flat sign of 1 by 1 m that lies in the ring, as large as that; without one a pale shape of the piece does. `coming_deposit_ring.tscn` has the ring and the piece on its way down, `crash_landing.tscn` the impact.
 
 The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
 
@@ -358,6 +363,20 @@ Three more fields help a world where the usual chain is broken:
 - **Prices** of a **Mode** gives a Good a price on the Exchange that has none elsewhere, such as Water.
 
 Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `LAND_SEEDS=20` makes it, `WildlifeMapTests` and `PlaceMapTests` look at twenty seeds instead of two.
+
+## Ground that opens and closes
+
+**TimedGround** of a **Mode** is a `TimedGroundDefinition` ([ADR 0053](adr/0053-timed-ground-is-closed-not-rebuilt.md)): ground that a public clock closes and opens again. The tide of the Drowned Moor is one. Nothing in code says what covers it, so lava or ice can be another.
+
+- **Land** says where: the generator gives each cell a mark by its Elevation level (**LevelMarks**), so a Map of this world has hills and low ground whatever the player chose for Elevation. Every HQ stands on a hill of **HqHillRadius**, and a dry way of **WayWidth** joins them all over a hill of **MiddleHillRadius**, which has to hold the places that are for everybody: a Map whose middle hill is too small has no event ground or neutral people. Those stand where the clock never closes the ground. Glades may lie on ground that closes, and are opened while it is open. Each Good gets one Cluster for every Side, and then as many more as fit.
+- **TurnSeconds** and **TurnClosed** are the clock: for how long which marks are closed, as a mask (1 for the first mark, 2 for the second, 4 for the third), over and over. A mode whose turns close nothing has timed ground that only a Storm or a shock touches.
+- **WarnSeconds**, **HarmPercent** and **SpareSeconds**: when everybody is told, how much of their HP those lose who are out there when it closes, and how early Workers leave. It never kills.
+- The stilts: what they cost, how long they close the building and which marks they withstand. Without any, nobody can build them.
+- **OpenLook** and **ClosedLook** are drawn flat on the ground, and the words for the clock (**ClockName**, **OpenText** and the others) appear on the HUD.
+
+A Hazard with **FloodClosed** closes those marks while its Storm is on, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
+
+Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds with `LAND_SEEDS=20`; a Map that fits no preset is an error.
 
 ## Shocks
 

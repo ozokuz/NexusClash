@@ -810,6 +810,55 @@ MODELS: tuple[Model, ...] = (
         )
     ),
     *people("frost", "World/Wildlife/Frost", "woolback"),
+    # breaker.blend: the land of the Breaker Fields, its scrap, wrecks and animals, and the
+    # buildings only it has.
+    *(
+        prop(f"breaker_{piece}", f"World/Environments/BreakerFields/{piece}", widest=9.0)
+        for piece in (
+            "rim_plates",
+            "rim_engine",
+            "rim_tank",
+            "rim_girders",
+            "hull_ribs",
+            "hull_bow",
+            "hull_fin",
+            "hull_turret",
+            "hull_tube",
+            "metal",
+            "parts",
+            "cargo",
+            "stone",
+            "tank",
+            "instruments",
+            "foul_pool",
+            "wreck_hull",
+            "wreck_hold",
+            "wreck_machine",
+            "wreck_tank",
+            "mark_hull",
+            "mark_hold",
+            "mark_machine",
+            "mark_tank",
+            "rocks_low",
+            "rocks_deep",
+            "rocks_wide",
+            "stones",
+            "chips",
+            "sheet",
+            "hoop",
+            "hand",
+        )
+    ),
+    # It only flies, with its trail of smoke.
+    prop("breaker_falling", "World/Environments/BreakerFields/falling", widest=12.0),
+    *people("breaker", "World/Wildlife/Breaker", "tin_crab"),
+    building("breaker_purifier", "Entities/Buildings/Purifier/purifier", 4, 3.9),
+    building(
+        "breaker_metal_salvage", "Entities/Buildings/ResourceStation/metal_salvage_station", 3
+    ),
+    building(
+        "breaker_parts_salvage", "Entities/Buildings/ResourceStation/parts_salvage_station", 3
+    ),
     # shared.blend: what every Faction shares, first of all the Clankers and Elarans.
     building("shared_wood_station", "Entities/Buildings/ResourceStation/wood_station", 3),
     building("shared_ore_station", "Entities/Buildings/ResourceStation/ore_station", 3),

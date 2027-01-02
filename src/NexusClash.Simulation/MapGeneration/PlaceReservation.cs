@@ -172,7 +172,7 @@ internal static partial class PlaceReservation
     private static PlaceSetRules? FirstClosed(MapDraft draft) => draft.Rules.Reserved.FirstOrDefault(rules => rules.IsClosed);
 
     /// <summary>Takes the places that come last (<see cref="PlaceSetRules.IsLast"/>), on what ground is still free on a Map that is good without them.</summary>
-    public static void PlaceLast(MapDraft draft)
+    public static void PlaceLast(MapDraft draft, int most = int.MaxValue)
     {
         Ways? ways = null;
         NavFootprint[] deposits = [];
@@ -189,7 +189,8 @@ internal static partial class PlaceReservation
             float half = rules.Cells * MapTerrain.CellSize * 0.5f;
             open.RemoveAll(spot => Array.Exists(deposits, deposit => PlacementPreview.Overlaps(deposit, spot, reach, reach))
                 || draft.Reserved.Any(place => place.WayRound > 0f && place.Overlaps(spot, half + place.WayRound, half + place.WayRound)));
-            for (int found = 0; found < rules.Sets && FindFairSet(draft, ways, rules, open, found == 0) is List<ReservedPlace> set; found++)
+            int taken = draft.Reserved.Where(place => place.Use == rules.Use).Select(place => place.Set).Distinct().Count();
+            for (int found = taken; found < SimMath.Min(most, rules.Sets) && FindFairSet(draft, ways, rules, open, found == 0) is List<ReservedPlace> set; found++)
             {
                 draft.Reserve(set);
                 open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
@@ -467,7 +468,7 @@ internal static partial class PlaceReservation
         }
     }
 
-    /// <summary>Every spot whose ground could hold a place of <paramref name="rules"/> on the bare Map. All round what will be closed people walk, so there it may climb but for the cells from which they get in.</summary>
+    /// <summary>Every spot whose ground could hold a place of <paramref name="rules"/> on the bare Map. All round what will be closed people walk, so there it may climb but for the cells from which they get in. What is closed anyway may lie on ground that a clock closes: people open it while that is open.</summary>
     private static List<Vector3> GoodGround(MapDraft draft, PlaceSetRules rules)
     {
         MapTerrain terrain = draft.Terrain;
@@ -486,7 +487,7 @@ internal static partial class PlaceReservation
             for (int x = 0; x < terrain.CellsX; x += 2)
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
-                if (IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
+                if (!draft.IsUnfitToStay(spot, reach, reach, mayClose: rules.IsClosed) && IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
                 {
                     spots.Add(spot);
                 }

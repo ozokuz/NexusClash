@@ -180,7 +180,9 @@ public sealed partial class Match
     /// <paramref name="count"/> of the places chance offers and of <paramref name="known"/>, apart from each other and clear of every HQ, so that the ways of the Sides to the
     /// nearest of them differ least. What chance offers has to have the room asked for. None when the longest of the ways would be more than <paramref name="mostUneven"/> times the shortest.
     /// </summary>
-    private List<Vector3> FindFairHomes(float clearOfHq, int stream, List<Vector3> hqs, int count, List<(Vector3 Place, float[] Ways)> known, System.Predicate<Vector3> hasRoom, float mostUneven = float.PositiveInfinity)
+    /// <param name="offers">How many places chance offers. Where few have room it takes more of them to find fair ones.</param>
+    /// <param name="ratherFewer">True to take the most that are fair where all asked for would not be, instead of none.</param>
+    private List<Vector3> FindFairHomes(float clearOfHq, int stream, List<Vector3> hqs, int count, List<(Vector3 Place, float[] Ways)> known, System.Predicate<Vector3> hasRoom, float mostUneven = float.PositiveInfinity, int offers = HomesOffered, bool ratherFewer = false)
     {
         if (count <= 0)
         {
@@ -192,7 +194,7 @@ public sealed partial class Match
         var random = MatchRandom.ForAnimals(Settings.MapSeed, stream);
         Vector2 size = Map!.Size * 0.9f;
         List<(float Gap, Vector3 Place)> offered = [];
-        for (int i = 0; i < HomesOffered; i++)
+        for (int i = 0; i < offers; i++)
         {
             Vector3 spot = new((float)(random.NextDouble() - 0.5) * size.X, 0f, (float)(random.NextDouble() - 0.5) * size.Y);
             if (IsClearOfHqs(spot, clearOfHq))
@@ -225,9 +227,10 @@ public sealed partial class Match
         // Fewer than asked for are better than none.
         void Choose(int from, float[] nearest)
         {
-            if (chosen.Count > best.Count || (chosen.Count == best.Count && chosen.Count > 0 && Most(nearest) / Least(nearest) < least))
+            float uneven = chosen.Count == 0 ? float.PositiveInfinity : Most(nearest) / Least(nearest);
+            if ((chosen.Count > best.Count && (!ratherFewer || uneven <= mostUneven)) || (chosen.Count == best.Count && uneven < least))
             {
-                least = Most(nearest) / Least(nearest);
+                least = uneven;
                 best = [.. chosen];
             }
 
@@ -243,17 +246,18 @@ public sealed partial class Match
                 chosen.RemoveAt(chosen.Count - 1);
             }
         }
+    }
 
-        static float[] Nearer(float[] nearest, float[] ways)
+    /// <summary>For each Side the shorter of two ways.</summary>
+    private static float[] Nearer(float[] nearest, float[] ways)
+    {
+        float[] nearer = new float[nearest.Length];
+        for (int side = 0; side < nearer.Length; side++)
         {
-            float[] nearer = new float[nearest.Length];
-            for (int side = 0; side < nearer.Length; side++)
-            {
-                nearer[side] = SimMath.Min(nearest[side], ways[side]);
-            }
-
-            return nearer;
+            nearer[side] = SimMath.Min(nearest[side], ways[side]);
         }
+
+        return nearer;
     }
 
     private bool HasRoomForAnimals(Vector3 place) => IsOpenGround(place, OpenGroundHalf);

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/tide_long_combined.tres" id="tide"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/little_wood.tres" id="little_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/bog_iron.tres" id="bog_iron"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/many_clay.tres" id="many_clay"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/many_salt.tres" id="many_salt"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/many_herbs.tres" id="many_herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/reeds.tres" id="reeds"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/washed_crystal.tres" id="washed_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/last_stone.tres" id="last_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/peat.tres" id="peat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/springs.tres" id="springs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/DrownedMoor/Deposits/eels.tres" id="eels"]
+
+[sub_resource type="Resource" id="heron_habit"]
+script = ExtResource("defends_food")
+Foods = Array[String](["crystal"])
+Radius = 3.0
+Reach = 3.0
+EatSeconds = 60.0
+LeavesShare = 1.0
+
+[sub_resource type="Resource" id="herons"]
+script = ExtResource("wildlife")
+Unit = "heron"
+Habit = SubResource("heron_habit")
+Groups = 1
+Count = 2
+Leaves = Dictionary[String, int]({
+"meat": 3
+})
+LeavesSeconds = 180.0
+BreedsFrom = 2
+Young = 1
+Most = 3
+SignSeconds = 30
+SignWithin = 24.0
+LivesOnTimedGround = true
+ClearOfHq = 18.0
+
+[resource]
+script = ExtResource("mode")
+Mode = "long_combined"
+Description = "Hills above a sea of mud. Clay, Salt, Herbs, reeds and Crystal lie in it, and the tide covers all of it for two minutes of every six. Walls are of Clay, as there is hardly any Stone, and Coal is a little peat."
+RawResources = Array[Resource]([ExtResource("little_wood"), ExtResource("bog_iron"), ExtResource("many_clay"), ExtResource("many_salt"), ExtResource("many_herbs"), ExtResource("reeds"), ExtResource("washed_crystal"), ExtResource("last_stone"), ExtResource("peat"), ExtResource("springs"), ExtResource("eels")])
+ClusterSpacing = 8.0
+TimedGround = ExtResource("tide")
+Wildlife = Array[Resource]([SubResource("herons")])
+CostSwaps = Dictionary[String, String]({
+"stone": "clay"
+})

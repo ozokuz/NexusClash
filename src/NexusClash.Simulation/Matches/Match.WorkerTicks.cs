@@ -386,7 +386,7 @@ public sealed partial class Match
         {
             GoToDeposit(worker, deposit, point, path);
         }
-        else
+        else if (!TryWaitForGround(worker, _buildingsById[job.Station]))
         {
             job.Deposit = EntityId.None;
             job.Phase = GatheringPhase.Idle;

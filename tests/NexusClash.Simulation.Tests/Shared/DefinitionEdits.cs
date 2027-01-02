@@ -40,10 +40,13 @@ internal static class DefinitionEdits
             .Select(recipe => recipe with { Modes = [.. recipe.Modes.Where(id => modes.Any(mode => mode.Id == id))] }),
     ];
 
-    /// <summary>The <paramref name="environments"/> with what is their own only for <paramref name="modes"/>, and no Storm where what keeps people safe from it went with the others.</summary>
+    /// <summary>The <paramref name="environments"/> with what is their own only for <paramref name="modes"/>, and no Storm where what keeps people safe from it, or the ground it floods, went with the others.</summary>
     private static EnvironmentRecord[] InModes(IReadOnlyList<EnvironmentRecord> environments, IReadOnlyList<MatchModeRecord> modes) =>
-        [.. environments.Select(world => world with { Modes = [.. world.Modes.Where(own => modes.Any(mode => mode.Id == own.Mode))] }).Select(world => world.HasShelterFromItsStorm() ? world : world with { Storm = null })];
+        [.. environments.Select(world => world with { Modes = [.. world.Modes.Where(own => modes.Any(mode => mode.Id == own.Mode))] }).Select(world => world.HasShelterFromItsStorm() && world.HasGroundForItsFlood() ? world : world with { Storm = null })];
 
     private static bool HasShelterFromItsStorm(this EnvironmentRecord world) => (world.Storm?.Hazards ?? [])
         .All(hazard => hazard.CoveredBy is not DefinitionId kind || world.Covers.Concat(world.Modes.SelectMany(mode => mode.Covers)).Any(cover => cover.Id == kind));
+
+    private static bool HasGroundForItsFlood(this EnvironmentRecord world) => (world.Storm?.Hazards ?? [])
+        .All(hazard => hazard.Flood == null || world.TimedGround != null || world.Modes.Any(mode => mode.TimedGround != null));
 }

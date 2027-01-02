@@ -38,9 +38,9 @@ internal static class TestWrecks
     /// <summary>Two colonies of <see cref="TestColonies"/> on flat ground in a world with such wrecks, none of which come by themselves.</summary>
     public static Match Begin(ComingDepositsRecord? rules = null, bool fogOfWar = false, DefinitionId? faction = null) => TestColonies.BeginWith(whole => With(whole, TestColonies.Mode, rules ?? Rules), faction, fogOfWar);
 
-    /// <summary><paramref name="whole"/> with those wrecks in every world of <paramref name="mode"/>.</summary>
+    /// <summary><paramref name="whole"/> with those wrecks in every world of <paramref name="mode"/> that has a fill.</summary>
     public static MatchDefinitions With(MatchDefinitions whole, DefinitionId mode, ComingDepositsRecord rules) => whole.With(
-        environments: [.. whole.Environments.Select(world => world with { Modes = [.. world.Modes.Select(played => played.Mode == mode ? played with { Fills = [.. played.Fills, Wreck], ComingDeposits = rules, Places = [], Wildlife = [] } : played)] })]);
+        environments: [.. whole.Environments.Select(world => world with { Modes = [.. world.Modes.Select(played => played.Mode == mode && played.Fills.Count > 0 ? played with { Fills = [.. played.Fills, Wreck], ComingDeposits = rules, Places = [], Wildlife = [] } : played)] })]);
 
     /// <summary>One comes down at <paramref name="place"/> and stands there.</summary>
     public static DepositState Land(Match match, Vector3 place, SideId? owner = null)

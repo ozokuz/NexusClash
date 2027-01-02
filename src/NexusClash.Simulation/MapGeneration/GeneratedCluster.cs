@@ -20,4 +20,8 @@ public sealed record GeneratedCluster(
     DefinitionId Good,
     ClusterRole Role,
     SideId? Side,
-    IReadOnlyList<Vector3> Deposits);
+    IReadOnlyList<Vector3> Deposits)
+{
+    /// <summary>True when it lies in a hollow that only a Storm lays dry (<see cref="RawResourceRules.DeepClusters"/>).</summary>
+    public bool IsDeep { get; init; }
+}

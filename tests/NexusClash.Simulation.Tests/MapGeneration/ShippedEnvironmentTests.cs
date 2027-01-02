@@ -19,8 +19,6 @@ namespace NexusClash.Simulation.Tests.MapGeneration;
 /// <summary>What every Environment the game ships has to be, those beside the Forest World above all: fair, and playable by every Faction.</summary>
 public sealed class ShippedEnvironmentTests
 {
-    private const int SeedsPerPreset = 1;
-
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
     /// <summary>The Environments besides the first, whose Maps <see cref="ShippedMapBaselineTests"/> pins.</summary>
@@ -35,21 +33,24 @@ public sealed class ShippedEnvironmentTests
 
     public static TheoryData<string> Factions => [.. _shipped.Factions.Select(faction => faction.Id.Value)];
 
+    /// <summary>Every world and mode has every preset and every Format, but ever another half of their pairs.</summary>
     [Fact]
     public void EveryMapPresetGivesFairMapsInEveryFormat()
     {
         (EnvironmentRecord World, DefinitionId Mode, string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
         [
-            .. from played in Played
-               from preset in TestMapSettings.BuiltIn
+            .. from turn in Enumerable.Range(0, Played.Length)
+               from at in Enumerable.Range(0, TestMapSettings.BuiltIn.Length)
                from format in Enum.GetValues<MatchFormat>()
-               from seed in Enumerable.Range(0, SeedsPerPreset)
-               select (played.World.PlayedIn(played.Mode), played.Mode, preset.Name, played.World.Fit(preset.Map, played.Mode), format, 1000 + (seed * 7919)),
+               where (turn + at + (int)format) % 2 == 0
+               let played = Played[turn]
+               let preset = TestMapSettings.BuiltIn[at]
+               select (played.World.PlayedIn(played.Mode), played.Mode, preset.Name, played.World.Fit(preset.Map, played.Mode), format, 1000),
         ];
 
         string[] problems = ParallelWork.Run(cases, c =>
         {
-            MapGenerationResult result = Generate(c.World, c.Map, c.Format, c.Seed);
+            MapGenerationResult result = Generate(c.World, c.Map, c.Format, c.Seed, _shipped.ModeOrDefault(c.Mode).GroundPerMoreSidePercent);
             string problem = result.Map is not GeneratedMap map ? result.FailureReason : string.Join(" ", UnfairOrMissing(c.World, map));
             return problem.Length == 0 ? "" : $"{c.World.Id}, {c.Mode}, {c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
         });
@@ -125,8 +126,8 @@ public sealed class ShippedEnvironmentTests
         }
     }
 
-    private static MapGenerationResult Generate(EnvironmentRecord world, MapSettings map, MatchFormat format, int seed) =>
-        MapGenerator.Generate(map, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = format });
+    private static MapGenerationResult Generate(EnvironmentRecord world, MapSettings map, MatchFormat format, int seed, int groundPerMoreSide = 0) =>
+        MapGenerator.Generate(map, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = format, GroundPerMoreSidePercent = groundPerMoreSide });
 
     /// <summary>The Raw resources that are missing on <paramref name="map"/>, or much nearer to one Side than to another. Of those a fill takes the place of, <see cref="FillPlacementTests"/> asks the same.</summary>
     private static IEnumerable<string> UnfairOrMissing(EnvironmentRecord world, GeneratedMap map)

@@ -45,7 +45,7 @@ public sealed partial class MapTerrain
     /// <summary>A copy of this ground where the cells under <paramref name="obstacles"/> are free.</summary>
     internal MapTerrain With(IEnumerable<GeneratedObstacle> obstacles)
     {
-        MapTerrain opened = new(CellsX, CellsZ) { _levels = (byte[]?)_levels?.Clone(), _rampOf = (short[]?)_rampOf?.Clone(), _water = _water };
+        MapTerrain opened = new(CellsX, CellsZ) { _levels = (byte[]?)_levels?.Clone(), _rampOf = (short[]?)_rampOf?.Clone(), _water = _water, _marks = _marks };
         _inside.CopyTo(opened._inside, 0);
         _blocked.CopyTo(opened._blocked, 0);
         opened._ramps.AddRange(_ramps);

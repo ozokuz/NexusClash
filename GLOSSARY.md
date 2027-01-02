@@ -1498,7 +1498,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Ring**:
-The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. Nobody may build in it, and **Units** walk out of it before the fall.
+The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. In one **Storm** every player loses a building to one, or nobody does. Who builds in a Ring they know of is warned and does so at their own risk. **Units** walk out of it before the fall.
 _Avoid_: Target, marker, landing zone
 
 **Wreck**:
@@ -1556,6 +1556,26 @@ _Avoid_: geyser, well
 **Gale**:
 A **Hazard** that is all wind: walking against it is slow and with it fast, shots fall short, and loose **Goods** blow away. A **Lee** keeps it off.
 _Avoid_: storm (that is the phase), gust
+
+**Timed ground**:
+Ground that closes and opens again by a clock everybody can read, such as the mud of the Drowned Moor. Nobody walks on closed ground, and what stands there stops and goes on afterwards. An **HQ** never stands on it.
+_Avoid_: dynamic terrain, flooded tile, hazard zone
+
+**Tide**:
+The clock of the **Timed ground** of the Drowned Moor: low water, when the mud is dry, and high water. Everybody is warned before the water comes. It is no part of the **Weather cycle**.
+_Avoid_: flood (that is the **King Tide**), wave
+
+**Washed ashore**:
+What happens to a **Unit** that stands on **Timed ground** when it closes: it comes to the nearest open ground, without what it carried and with half its HP. It never dies of that.
+_Avoid_: drowned, swept away, killed
+
+**Stilts**:
+What keeps a building at work while the ground under it is closed by the **Tide**. They cost Planks, are built once and stay. They don't help against the **King Tide**.
+_Avoid_: platform, raised foundation, upgrade level
+
+**King Tide**:
+The **Storm** of the Drowned Moor, a flood with a **Gale**: it covers one level of ground more than any **Tide**. In its **Omen** the sea goes out further than ever and lays the richest **Deposits** dry. In Short Economy a **Shock** has the same name.
+_Avoid_: tsunami, high water (that is a **Tide**)
 
 **Tank**:
 The air a living **Unit** carries in a world without any, about two minutes of it. It fills inside a building and in the air around those of its **Team**. A Unit turns back in time by itself, fills it and takes its job up again, unless it was told to *Go on*. Its **Side** hears when one won't get back in time, and again when a tank is empty. Only then does the Unit lose HP, until it breathes or dies. **Robots** need none.

@@ -41,6 +41,9 @@ public sealed partial class Match
     /// <summary>True for a Cart that has to stand still: one that isn't under cover from all of a Storm that is on, or is stuck on a Track (<see cref="IsBogged"/>).</summary>
     internal bool WaitsOutStorm(CartState cart) => IsBogged(cart) || (IsStormOn && !IsSafeFromStorm(cart.Position, cart.Side, forCart: true));
 
+    /// <summary>True for a Cart that goes nowhere now: it waits out a Storm, or its ground is closed.</summary>
+    private bool StandsStill(CartState cart) => IsGroundClosed(cart.Position) || WaitsOutStorm(cart);
+
     private void TickHazards(WeatherState weather)
     {
         if (weather.Phase != WeatherPhase.Storm)

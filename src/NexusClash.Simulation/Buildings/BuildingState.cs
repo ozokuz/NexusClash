@@ -127,8 +127,11 @@ public sealed class BuildingState
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
 
-    /// <summary>True for a finished building that isn't being taken down or broken. It does its work unless it is closed (<see cref="IsShut"/>).</summary>
-    public bool IsStanding => IsAlive && !_isUnderConstruction && !_isDeconstructing && !Conditions.IsBroken;
+    /// <summary>True for a finished building that isn't being taken down or broken, and whose ground is open. It does its work unless it is closed (<see cref="IsShut"/>).</summary>
+    public bool IsStanding => IsAlive && !_isUnderConstruction && !_isDeconstructing && !Conditions.IsBroken && !IsOnClosedGround;
+
+    /// <summary>True while its ground is closed (<see cref="Definitions.TimedGroundRecord"/>) and nothing holds it above that. It follows from the clock of the match, so it isn't walked.</summary>
+    public bool IsOnClosedGround { get; internal set; }
 
     /// <summary>True while it does what it is for: stores, heals, shelters, makes and fires.</summary>
     public bool IsOperational => IsStanding && !IsShut;

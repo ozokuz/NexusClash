@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="TimedGroundDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/TimedGroundDefinition.cs" id="timed"]
+[ext_resource type="Script" path="res://Game/World/Environments/TimedLandDefinition.cs" id="land_script"]
+[ext_resource type="Material" path="res://Game/World/Environments/DrownedMoor/mud.tres" id="mud"]
+[ext_resource type="Material" path="res://Game/World/Environments/DrownedMoor/water.tres" id="water"]
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("land_script")
+LevelMarks = PackedInt32Array(2)
+HqHillRadius = 17.0
+MiddleHillRadius = 19.0
+UnevenPercent = 25
+HillPercent = 12
+HillSize = 20.0
+WayWidth = 7.0
+CliffEdgePerRamp = 22.0
+StarterClusterMaxDistance = 34.0
+
+[resource]
+script = ExtResource("timed")
+TurnSeconds = PackedInt32Array(360)
+TurnClosed = PackedInt32Array(0)
+WarnSeconds = 25
+HarmPercent = 50
+SpareSeconds = 5
+Land = SubResource("land")
+ClockName = "Tide"
+OpenText = "The mud is dry"
+ClosedText = "High water"
+ClosesText = "Water comes"
+OpensText = "Water goes"
+StormText = "King Tide"
+Description = "The low ground is mud."
+OpenLook = ExtResource("mud")
+ClosedLook = ExtResource("water")

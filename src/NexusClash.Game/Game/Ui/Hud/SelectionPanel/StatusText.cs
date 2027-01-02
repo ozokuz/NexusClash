@@ -54,6 +54,7 @@ public static class StatusText
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.Clearing when activity.ClearedPercent is int share => $"Clearing the ground: {share}% done",
             UnitActivityKind.Clearing => "Clearing the ground",
+            UnitActivityKind.WaitingForGround => "Waiting on dry ground. Goes back to work by itself",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
             UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
@@ -228,6 +229,16 @@ public static class StatusText
     public static string Conditions(BuildingConditionFlags conditions)
     {
         List<string> parts = [];
+        if (conditions.HasFlag(BuildingConditionFlags.OnClosedGround))
+        {
+            parts.Add("Under water: does nothing until the ground is dry");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.OnStilts))
+        {
+            parts.Add("On stilts");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Stripped))
         {
             parts.Add("A Hero is taking it apart");

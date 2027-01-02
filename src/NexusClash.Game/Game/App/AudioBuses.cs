@@ -18,7 +18,8 @@ public static class AudioBuses
     {
         AudioCue.Gather or AudioCue.Build or AudioCue.Shoot or AudioCue.Hit or AudioCue.Squeak or AudioCue.TierGrown
             or AudioCue.StormBell or AudioCue.AllClear or AudioCue.Omen or AudioCue.StormBreaks or AudioCue.Thunder or AudioCue.FlareBreaks or AudioCue.DustBreaks
-            or AudioCue.GroundStrike or AudioCue.TestBang or AudioCue.GladeOpens or AudioCue.GladeWakes or AudioCue.ForbiddenOpens or AudioCue.RelicRings => Effects,
+            or AudioCue.GroundStrike or AudioCue.TestBang or AudioCue.GladeOpens or AudioCue.GladeWakes or AudioCue.ForbiddenOpens or AudioCue.RelicRings
+            or AudioCue.WreckFalls or AudioCue.WreckLands => Effects,
         _ => Interface
     };
 }

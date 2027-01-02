@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
+using NexusClash.Systems.Combat;
 
 namespace NexusClash.World.Arrivals;
 
@@ -12,6 +15,12 @@ public sealed partial class ComingDepositRings : Node3D
 {
     [Export] private MatchController? _matchController;
     [Export] private PackedScene _ringScene = null!;
+
+    /// <summary>What is seen where one hits the ground.</summary>
+    [Export] private PackedScene _landingScene = null!;
+
+    /// <summary>How far from where the camera looks one is heard, in metres.</summary>
+    [Export] private float _heardWithin = 45f;
 
     private readonly Dictionary<EntityId, ComingDepositRing> _rings = [];
 
@@ -43,6 +52,11 @@ public sealed partial class ComingDepositRings : Node3D
 
         foreach (EntityId gone in _rings.Keys.Where(id => view.ComingDeposits.All(coming => coming.Id != id)).ToArray())
         {
+            if (_rings[gone].IsAboutToLand)
+            {
+                Land(_rings[gone]);
+            }
+
             _rings[gone].QueueFree();
             _rings.Remove(gone);
         }
@@ -58,7 +72,29 @@ public sealed partial class ComingDepositRings : Node3D
                 _rings.Add(coming.Id, ring);
             }
 
+            bool wasFalling = ring.IsFalling;
             ring.ShowView(coming, fill);
+            if (ring.IsFalling && !wasFalling)
+            {
+                Sound(AudioCue.WreckFalls, ring);
+            }
+        }
+    }
+
+    private void Land(ComingDepositRing ring)
+    {
+        ExplosionVisual landing = _landingScene.Instantiate<ExplosionVisual>();
+        AddChild(landing);
+        landing.Position = ring.Position;
+        landing.Begin(ring.Reach * 1.3f);
+        Sound(AudioCue.WreckLands, ring);
+    }
+
+    private void Sound(AudioCue cue, ComingDepositRing ring)
+    {
+        if (GetViewport().GetCamera3D() is not RtsCameraController camera || camera.FocusPoint.DistanceTo(ring.GlobalPosition) < _heardWithin)
+        {
+            NexusClashAudio.PlayCue(this, cue);
         }
     }
 }

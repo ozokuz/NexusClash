@@ -125,7 +125,8 @@ public static partial class ClusterPlacement
             int minCost = (int)(_draft.Rules.StarterClusterMinDistance * GroundDistanceField.StraightCost);
             int maxCost = (int)(_draft.Rules.StarterClusterMaxDistance * GroundDistanceField.StraightCost);
             List<int> firstOptions = new();
-            foreach (int cell in _candidates)
+            List<int> candidates = For(resource, _candidates);
+            foreach (int cell in candidates)
             {
                 if (IsStarterSpotFor(0, cell, minCost, maxCost))
                 {
@@ -141,7 +142,7 @@ public static partial class ClusterPlacement
                 for (int side = 1; side < _fields.Count; side++)
                 {
                     int owner = side;
-                    int next = BestMatch(_candidates, cell => IsStarterSpotFor(owner, cell, minCost, maxCost)
+                    int next = BestMatch(candidates, cell => IsStarterSpotFor(owner, cell, minCost, maxCost)
                         ? SimMath.Abs(_fields[owner].CostAt(cell) - target)
                         : int.MaxValue, set);
                     if (next < 0)
@@ -182,6 +183,15 @@ public static partial class ClusterPlacement
             return true;
         }
 
+        /// <summary><see cref="TryPlaceRemaining"/> for Clusters that only a Storm lays dry.</summary>
+        public bool TryPlaceDeep(RawResourceRules resource, int count)
+        {
+            _isDeep = true;
+            bool isPlaced = TryPlaceRemaining(resource, count, preferHighGround: false);
+            _isDeep = false;
+            return isPlaced;
+        }
+
         private bool TryPlaceContestedSet(RawResourceRules resource, bool preferHighGround)
         {
             if (preferHighGround)
@@ -197,7 +207,8 @@ public static partial class ClusterPlacement
                 }
             }
 
-            return TryPlaceContestedSetFrom(resource, _candidates, _candidates);
+            List<int> candidates = For(resource, _candidates);
+            return TryPlaceContestedSetFrom(resource, candidates, candidates);
         }
 
         /// <summary>
@@ -275,7 +286,7 @@ public static partial class ClusterPlacement
                 return true;
             }
 
-            return TryPlaceContestedSingleFrom(resource, _candidates);
+            return TryPlaceContestedSingleFrom(resource, For(resource, _candidates));
         }
 
         /// <summary>

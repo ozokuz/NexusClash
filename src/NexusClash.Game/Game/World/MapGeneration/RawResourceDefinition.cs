@@ -21,6 +21,10 @@ public sealed partial class RawResourceDefinition : Resource
     [Export] public bool FormsStarterClusters { get; set; }
     /// <summary>True when the Map settings can send its Clusters to High ground first.</summary>
     [Export] public bool PrefersHighGround { get; set; }
+    /// <summary>On which ground its Clusters lie where a clock closes some of it.</summary>
+    [Export] public DepositGround Ground { get; set; }
+    /// <summary>How many of its Clusters only a Storm lays dry there.</summary>
+    [Export] public int DeepClusters { get; set; }
     /// <summary>How many Clusters of it Map settings made for another Environment get.</summary>
     [Export] public int DefaultClusters { get; set; }
     /// <summary>The most Clusters of it Match setup offers.</summary>
@@ -46,6 +50,8 @@ public sealed partial class RawResourceDefinition : Resource
             ClusterRadius = ClusterRadius,
             FormsStarterClusters = FormsStarterClusters,
             PrefersHighGround = PrefersHighGround,
+            Ground = Ground,
+            DeepClusters = DeepClusters,
             DefaultClusters = DefaultClusters,
             GatherSpeed = GatherSpeed,
             IsLifeless = IsLifeless,

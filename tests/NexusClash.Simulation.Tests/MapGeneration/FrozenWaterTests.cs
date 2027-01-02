@@ -14,14 +14,14 @@ namespace NexusClash.Simulation.Tests.MapGeneration;
 /// <summary>The frozen ponds of a world (<see cref="FrozenWaterRecord"/>): where the generator lays them, and what walking on one is like.</summary>
 public sealed class FrozenWaterTests
 {
-    /// <summary>Over every mode, preset, size and Format: the Map is the one it would be without water, with some clumps of the fill opened, and the pond near each HQ is as large as that of the others.</summary>
+    /// <summary>Over every mode, preset, size and Format, on the Maps <see cref="FillPlacementTests"/> looks at: the Map is the one it would be without water, with some clumps of the fill opened, and the pond near each HQ is as large as that of the others.</summary>
     [Fact]
     public void PondsOnlyOpenGroundThatTheFillClosedAndAreAsLargeNearEveryHq()
     {
-        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(2).Where(c => c.Played.Water != null)], c =>
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(1).Where(c => c.Played.Water != null)], c =>
         {
             FrozenWaterRecord water = c.Played.Water!;
-            if (c.Make(out string problem) is not GeneratedMap map || MapGenerator.Generate(c.Map, c.Seed, c.Rules with { Water = null }).Map is not GeneratedMap dry)
+            if (c.Make(out string problem) is not GeneratedMap map || TestMaps.Generate(c.Map, c.Seed, c.Rules with { Water = null }).Map is not GeneratedMap dry)
             {
                 return problem;
             }

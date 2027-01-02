@@ -240,6 +240,13 @@ public static partial class TickEventCodec
                 writer.Write(came.Deposit);
                 writer.Write(came.Fill);
                 break;
+            case GroundCloses closes:
+                writer.Write((byte)closes.Marks);
+                writer.Write(closes.Seconds);
+                break;
+            case UnitsWashedAshore washed:
+                writer.Write(washed.Count);
+                break;
             case SiteWayLost lost:
                 writer.Write(lost.Site);
                 break;
@@ -396,6 +403,8 @@ public static partial class TickEventCodec
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
             Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
             Kind.DepositCame => new DepositCame(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId()),
+            Kind.GroundCloses => new GroundCloses(tick, side, position, reader.ReadByte(), reader.ReadSingle()),
+            Kind.UnitsWashedAshore => new UnitsWashedAshore(tick, side, position, reader.ReadInt32()),
             Kind.SiteWayLost => new SiteWayLost(tick, side, position, reader.ReadEntityId()),
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
             Kind.FinalCallStarted => new FinalCallStarted(tick, side, position, reader.ReadSide(), reader.ReadInt64()),

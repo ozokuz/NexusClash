@@ -46,8 +46,9 @@ internal sealed class MassColumns
     private readonly float[] _distances;
 
     /// <param name="isOpen">True for a cell where no rock stands now.</param>
-    /// <param name="isTree">For drifts in place of columns: true for a cell where a tree stands among them. Null for columns.</param>
-    public MassColumns(MapTerrain terrain, GeneratedFill fill, Func<int, bool> isOpen, Func<int, bool>? isTree = null)
+    /// <param name="isTree">For drifts or heaps in place of columns: true for a cell where a tree, or any piece of another fill, stands among them. Null for columns.</param>
+    /// <param name="isHeap">True for heaps, false for drifts.</param>
+    public MassColumns(MapTerrain terrain, GeneratedFill fill, Func<int, bool> isOpen, Func<int, bool>? isTree = null, bool isHeap = false)
     {
         _terrain = terrain;
         _fill = fill;
@@ -75,22 +76,30 @@ internal sealed class MassColumns
             }
         }
 
-        if (isTree != null)
+        _isTree = isTree;
+        if (isTree != null && isHeap)
+        {
+            Heap = new HeapField(terrain, IsOwn);
+            LieAs(Heap.HeightAt);
+        }
+        else if (isTree != null)
         {
             Drift = new DriftField(terrain, (x, z) => _heights[NumberOf(x, z)] <= 0f ? DriftField.Cover.Open : isTree(CellOf(x, z)) ? DriftField.Cover.Tree : DriftField.Cover.Snow);
-            _isTree = isTree;
-            LieAsDrifts(Drift);
+            LieAs(Drift.HeightAt);
         }
     }
 
-    /// <summary>The drifts it consists of; null for columns.</summary>
+    /// <summary>The drifts it consists of; null for columns and heaps.</summary>
     public DriftField? Drift { get; }
+
+    /// <summary>The heaps it consists of; null for columns and drifts.</summary>
+    public HeapField? Heap { get; }
 
     /// <summary>True where nothing of the fill stood from the start, no tree either.</summary>
     public bool IsOpenGround(int x, int z) => !IsIn(x, z) || _heights[NumberOf(x, z)] <= 0f;
 
-    /// <summary>True where a drift lay from the start.</summary>
-    public bool IsSnow(int x, int z) => IsIn(x, z) && _heights[NumberOf(x, z)] > 0f && _isTree?.Invoke(CellOf(x, z)) == false;
+    /// <summary>True where a drift or heap lay from the start.</summary>
+    public bool IsOwn(int x, int z) => IsIn(x, z) && _heights[NumberOf(x, z)] > 0f && _isTree?.Invoke(CellOf(x, z)) == false;
 
     /// <summary>How high the highest top is, over the zero of the Map.</summary>
     public float Highest { get; }
@@ -161,8 +170,8 @@ internal sealed class MassColumns
 
     private int NumberOf(int x, int z) => ((z + Beyond) * _columnsX) + x + Beyond;
 
-    /// <summary>Gives every column the height of the drift in its middle, which the cursor and lines of sight follow.</summary>
-    private void LieAsDrifts(DriftField drift)
+    /// <summary>Gives every column the height of the drift or heap in its middle, which the cursor and lines of sight follow.</summary>
+    private void LieAs(Func<int, int, float> heightAt)
     {
         for (int z = -Beyond; z < _terrain.CellsZ + Beyond; z++)
         {
@@ -170,7 +179,7 @@ internal sealed class MassColumns
             {
                 if (_heights[NumberOf(x, z)] > 0f)
                 {
-                    _heights[NumberOf(x, z)] = Mathf.Max(0.1f, drift.HeightAt((x * 2) + 1, (z * 2) + 1));
+                    _heights[NumberOf(x, z)] = Mathf.Max(0.1f, heightAt((x * 2) + 1, (z * 2) + 1));
                 }
             }
         }

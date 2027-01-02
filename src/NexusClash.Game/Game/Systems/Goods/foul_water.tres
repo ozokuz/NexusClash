@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/water.png" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/water_deposit.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/foul_pool_deposit.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")

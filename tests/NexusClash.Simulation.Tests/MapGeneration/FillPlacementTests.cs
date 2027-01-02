@@ -193,7 +193,7 @@ public sealed class FillPlacementTests
     [Fact]
     public void EveryHqHasAsLargeAGroupNearItOfWhatStandsAmongThePieces()
     {
-        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => c.Played.Fills.Any(fill => fill.Among != null))], c =>
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(_rounds).Where(c => c.Played.Fills.Any(fill => fill.Among != null)), .. FilledMaps.WithFewPines], c =>
         {
             if (c.Make(out string problem) is not GeneratedMap map)
             {
@@ -208,9 +208,14 @@ public sealed class FillPlacementTests
             int[] near = [.. hqs.Select(hq => pieces.Count(piece => hqs.MinBy(other => Flat(other, piece)) == hq && Flat(hq, piece) <= rule.HqReach))];
             bool[] walked = FilledMapChecks.Walked(map, c.Rules, hqs[0]);
             bool[] isReached = [.. hqs.Select(hq => pieces.Where(piece => Flat(hq, piece) <= rule.HqReach).Any(piece => FilledMapChecks.IsWalkedNear(map.Terrain, walked, piece, fill.Footprint.X)))];
-            bool isEnough = pieces.Length > near.Sum() && pieces.Length <= (laid.Pieces.Count * rule.PerMille / 1000) + near.Sum();
+
+            // Its share is of the pieces there were before ponds took some. Each HQ has its group even where that is more, and there are others only where the share leaves enough for one.
+            int all = c.Played.Water == null ? laid.Pieces.Count : TestMaps.Generate(c.Map, c.Seed, c.Rules with { Water = null }).Map!.Fill!.Pieces.Count;
+            int share = all * rule.PerMille / 1000;
+            int atHqs = hqs.Length * rule.NearHq;
+            bool isEnough = pieces.Length <= Math.Max(share, atHqs) && (share - atHqs < rule.Least || pieces.Length > near.Sum());
             return near.Min() >= rule.NearHq / 2 && near.Max() - near.Min() <= 2 && isReached.All(reached => reached) && isEnough
-                ? "" : $"{c}: {string.Join(", ", near)} near the HQs, reached {string.Join(", ", isReached)}, {pieces.Length} of {laid.Pieces.Count} pieces";
+                ? "" : $"{c}: {string.Join(", ", near)} near the HQs, reached {string.Join(", ", isReached)}, {pieces.Length} of {all} pieces, where {share} are its share";
         });
 
         AssertNone(problems);

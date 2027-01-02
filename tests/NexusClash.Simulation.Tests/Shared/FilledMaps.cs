@@ -6,7 +6,7 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>Maps of the shipped worlds, which their fills cover.</summary>
+/// <summary>Maps of the shipped worlds that a fill covers. A world whose land is open has none here.</summary>
 internal static class FilledMaps
 {
     public static readonly MatchDefinitions Definitions = ShippedDefinitions.Create();
@@ -51,6 +51,21 @@ internal static class FilledMaps
         ];
     }
 
+    /// <summary>Two Maps of the Long Frost with few pines for their drifts: ponds took many of the drifts that the first one's share of pines is counted from, and the share of the second is smaller than the groups near its HQs.</summary>
+    public static Case[] WithFewPines =>
+    [
+        Frost("short_economy", "Highlands", 192, FillDensity.Medium, 808738),
+        Frost("long_combined", "Standard", 0, FillDensity.Light, 634520),
+    ];
+
+    private static Case Frost(string mode, string preset, int side, FillDensity density, int seed)
+    {
+        EnvironmentRecord world = Definitions.EnvironmentOrDefault(new DefinitionId("long_frost"));
+        MapSettings map = TestMapSettings.BuiltIn.First(each => each.Item1 == preset).Item2;
+        MapSettings sized = side == 0 ? map : map with { Width = side, Depth = side };
+        return new Case(world, new DefinitionId(mode), preset, world.Fit(sized with { FillDensity = density }, new DefinitionId(mode)), MatchFormat.OneVsOne, seed);
+    }
+
     /// <summary>The cases of <see cref="Sample"/> whose fill is one mass, in every Format, laid with an uneven outline.</summary>
     public static Case[] Uneven(int rounds)
     {
@@ -72,7 +87,7 @@ internal static class FilledMaps
 
     private static FillRecord Uneven(FillRecord fill) => fill.IsMass && fill.Layout is { } layout ? fill with { Layout = layout with { LongestStraightSide = 8f, BayDepth = 5f } } : fill;
 
-    /// <summary>Every world, Match mode and Map preset in turn with ever another Format, density, size and seed, so that a few cases hold some of everything.</summary>
+    /// <summary>Every world with a fill, Match mode and Map preset in turn with ever another Format, density, size and seed, so that a few cases hold some of everything.</summary>
     /// <param name="rounds">How often each world, mode and preset comes.</param>
     public static Case[] Sample(int rounds, int firstSeed = 1000)
     {
@@ -83,7 +98,7 @@ internal static class FilledMaps
         {
             foreach (EnvironmentRecord world in Definitions.Environments)
             {
-                foreach (DefinitionId mode in Definitions.Modes.Select(mode => mode.Id))
+                foreach (DefinitionId mode in Definitions.Modes.Select(mode => mode.Id).Where(mode => world.PlayedIn(mode).Fills.Count > 0))
                 {
                     foreach ((string preset, MapSettings map) in TestMapSettings.BuiltIn)
                     {

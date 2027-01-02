@@ -107,7 +107,7 @@ public sealed partial class Match
             orders.Add(job);
         }
 
-        orders.AddRange(unit.Refuge?.Work.Orders ?? unit.Queue.Entries);
+        orders.AddRange(unit.Refuge?.Work.Orders ?? unit.Ashore?.Work.Orders ?? unit.Queue.Entries);
         if (unit.Refuge != null && WeatherOf(unit.Side) is { IsBellOn: true } own && !own.WithoutPlace.Contains(unit.Id))
         {
             // The bell finds it a place again as soon as it can walk.

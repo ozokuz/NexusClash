@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 179;
+    public const int Current = 182;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -175,7 +175,10 @@ public static class SimulationVersion
         "175: reserved for the Bots of #301, which came as 179",
         "176: the Breaker Fields, a world of scrap where Deposits come while a match runs: wrecks fall into rings that everybody sees beforehand, with every Storm as many near each Side as near any other, at fixed times in Short Combat and with the shock Delivery, where each is sold before it lands; what is in a ring is flattened, a wreck can be torn for half of it or taken apart for all and what is inside, and tin crabs take Goods that nobody guards (#218)",
         "177: the Restless Dunes, a world of sand where all Water comes from wells: Petrified Wood stands in for Wood, Sulphur burns in every furnace, its Storms are Dust, which harms nobody, one in a match of Short Combat, and a herd of caravan beasts walks its round; where no Storm harms a Side no Tier asks it to get through one, and where none harms anybody there is no bell (#219)",
-        "178: reserved for #135, not merged here yet",
+        "178: not used",
         "179: where Goods lie in stores, a Bot plans the whole way from what lies on the Map to food, Shelter and its buildings, puts what needs haulers where they come, charges and wakes its robots, and sends its fighters out together, or home from a stronger force; it trains fighters while its people grumble, gathers for its next Tier, sees to roads over ground out of sight, brings a falling HQ down first, and is home before a Storm; on the Breaker Fields the Clankers pay for their roads in Metal, as there is no Ore (#301)",
+        "180: the Drowned Moor, hills above a sea of mud that a tide covers for two minutes of every six: who is out there is washed ashore, hurt and without their load, buildings there stop unless they stand on stilts, and people at work come back in time by themselves; its Storm is the King Tide, one level higher, with a Gale behind it, and its Omen lays the richest Crystal dry; its Maps are fair at low and at high water (#220)",
+        "181: in one Storm every player loses a building to a wreck, of about the same worth, or nobody does, no more often than before; what falls at fixed times or was sold lies on nobody's; a ring no longer forbids to build in it, which is at one's own risk, but what stood there before its Side could know of it is spared (#218)",
+        "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them; they lie about as far from everybody (#217)",
     ];
 }

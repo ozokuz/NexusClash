@@ -103,6 +103,9 @@ public sealed record HazardRecord
     /// <summary>What its wind does; null for no wind to speak of.</summary>
     public GaleRecord? Gale { get; init; }
 
+    /// <summary>The ground it closes and opens, where some does (<see cref="TimedGroundRecord"/>); null for none.</summary>
+    public FloodRecord? Flood { get; init; }
+
     /// <summary>True for a wind that hurts nobody and strikes nothing: a place in it is as safe for people as any.</summary>
     public bool OnlyPushes => Gale != null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && Surge == null && Strikes == null;
 
@@ -110,7 +113,7 @@ public sealed record HazardRecord
     public SurgeRecord? Surge { get; init; }
 
     /// <summary>True when it only hides the land or slows the roads: nobody and nothing is better off inside.</summary>
-    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && Surge == null && Strikes == null;
+    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && Surge == null && Strikes == null && Flood == null;
 
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }

@@ -257,6 +257,7 @@ public sealed partial class Match
             MatchOrderKind.HoldGate => SubmitHoldGate(issuer, order, tag),
             MatchOrderKind.SwitchPower => SubmitSwitchPower(issuer, order, tag),
             MatchOrderKind.SetHearth => OrderOutcome.Of(tag, order.Kind, SetHearth(issuer, order)),
+            MatchOrderKind.PutOnStilts => OrderOutcome.Of(tag, order.Kind, PutOnStilts(issuer, order.Target)),
             MatchOrderKind.LightLamp => SubmitLightLamp(issuer, order, tag),
             MatchOrderKind.RingBell or MatchOrderKind.SoundAllClear => SubmitBell(issuer, order, tag),
             MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),

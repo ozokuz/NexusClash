@@ -5,6 +5,7 @@ using NexusClash.Research;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -14,7 +15,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// How the player's own building works beyond its recipe, authored in workshop_bar.tscn: a long shift, Tools, and being made Bigger or
-/// Cleaner, one of the two. It shows only in a Match mode with these rules, for a building that has any of them.
+/// Cleaner, one of the two, and stilts where its ground closes by a clock. It shows only in a Match mode with these rules, for a building that has any of them.
 /// </summary>
 public sealed partial class WorkshopBar : VBoxContainer
 {
@@ -22,6 +23,7 @@ public sealed partial class WorkshopBar : VBoxContainer
     [Export] private UiButton _toolsButton = null!;
     [Export] private UiButton _biggerButton = null!;
     [Export] private UiButton _cleanerButton = null!;
+    [Export] private UiButton _stiltsButton = null!;
     [Export] private Label _status = null!;
 
     private BuildingView? _building;
@@ -30,6 +32,7 @@ public sealed partial class WorkshopBar : VBoxContainer
 
     public UiButton LongShiftButton => _longShiftButton;
     public UiButton ToolsButton => _toolsButton;
+    public UiButton StiltsButton => _stiltsButton;
     public string StatusText => Visible && _status.Visible ? _status.Text : string.Empty;
 
     /// <summary>The button that has the building made <paramref name="upgrade"/>.</summary>
@@ -61,13 +64,18 @@ public sealed partial class WorkshopBar : VBoxContainer
             Body = $"No waste, and one fuel less in every {_rules?.Cleaner?.FuelSavedEvery} batches. As fast as before. Can't be undone, and rules out Bigger.\n{CostText(UpgradeKind.Cleaner)}",
             Warning = LockTextOf(UpgradeKind.Cleaner),
         });
+        UiKit.AddTooltip(_stiltsButton, () => new TooltipContent
+        {
+            Title = "Put on stilts",
+            Body = $"It works on while the ground under it is closed, but not in a {_match?.Config.PlayedGround?.StormText}. Can't be undone.\nCosts {_match?.Config.Goods.FormatMissing(Stilts?.Cost ?? [], default)}. Closed for {Stilts?.Seconds}s.",
+        });
     }
 
     /// <summary>Shows what the player can do about <paramref name="building"/> when they <paramref name="controls"/> it; hides for one without any of this.</summary>
     public void Refresh(BuildingView building, MatchController? match, bool controls)
     {
         if (!controls || match?.Definitions is not MatchDefinitions definitions
-            || definitions.ModeOrDefault(match.Config.Mode) is not { } mode || (mode.Workshops == null && !definitions.CanBeBigger(building.Definition, mode)))
+            || definitions.ModeOrDefault(match.Config.Mode) is not { } mode || (mode.Workshops == null && match.Config.PlayedGround == null && !definitions.CanBeBigger(building.Definition, mode)))
         {
             Clear();
             return;
@@ -84,7 +92,11 @@ public sealed partial class WorkshopBar : VBoxContainer
         ShowUpgrade(_biggerButton, UpgradeKind.Bigger, building.Upgrade == null && definitions.CanBeBigger(building.Definition, mode));
         _biggerButton.Text = Greater?.DisplayName ?? "Make Bigger";
         ShowUpgrade(_cleanerButton, UpgradeKind.Cleaner, building.Upgrade == null && definitions.CanBeCleaner(building.Definition, mode));
-        UiKit.SetActive(this, now != null || _biggerButton.Visible || _cleanerButton.Visible);
+        bool canStand = Stilts is StiltsRecord stilts && !building.Conditions.HasFlag(BuildingConditionFlags.OnStilts)
+            && match.Map?.Terrain is MapTerrain terrain && terrain.IsClosedAt(building.Position, stilts.Withstands);
+        UiKit.SetActive(_stiltsButton, canStand);
+        _stiltsButton.Interactable = canStand && !building.Conditions.HasFlag(BuildingConditionFlags.OnClosedGround) && match.LastView?.SideOf(building.Side)?.Goods is GoodAmounts stored && stored.Covers(Stilts!.Cost);
+        UiKit.SetActive(this, now != null || _biggerButton.Visible || _cleanerButton.Visible || canStand);
     }
 
     /// <summary>Hides the bar and forgets the building.</summary>
@@ -122,6 +134,17 @@ public sealed partial class WorkshopBar : VBoxContainer
                 : MatchOrder.MakeBigger(building.Side, building.Id));
         }
     }
+
+    /// <summary>Connected to the Stilts button.</summary>
+    public void OnStiltsPressed()
+    {
+        if (_building is BuildingView building)
+        {
+            HudOrders.Give(this, _match, MatchOrder.PutOnStilts(building.Side, building.Id));
+        }
+    }
+
+    private StiltsRecord? Stilts => _match?.Config?.PlayedEnvironmentRecord.TimedGround?.Stilts;
 
     private string ToolsName => _rules?.Tools is DefinitionId tools ? (_match?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(tools) : "Tools";
 

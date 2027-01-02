@@ -243,6 +243,13 @@ public static class MatchStaging
         match.RunTicks(1);
     }
 
+    /// <summary>Puts the clock of ground that opens and closes <paramref name="secondsLeft"/> before the end of its turn number <paramref name="turn"/>, from 0.</summary>
+    public static void SetTimedGround(MatchController match, int turn, float secondsLeft)
+    {
+        match.Simulation!.StageTimedGround(turn, secondsLeft);
+        match.RunTicks(1);
+    }
+
     /// <summary>Says for how many more <paramref name="seconds"/> the Units of <paramref name="side"/> have been looked after, less than 0 for how long they have gone without.</summary>
     public static void SetCare(MatchController match, SideId side, int seconds) => SimulationOf(match).StageCare(side, seconds);
 

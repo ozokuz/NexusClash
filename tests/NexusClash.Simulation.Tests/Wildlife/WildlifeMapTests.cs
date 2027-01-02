@@ -25,12 +25,16 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
 
     [Theory]
     [MemberData(nameof(Worlds))]
+    [InlineData("drowned_moor", MatchFormat.OneVsOne)]
+    [InlineData("drowned_moor", MatchFormat.TwoVsTwo)]
+    [InlineData("drowned_moor", MatchFormat.FreeForAllThree)]
+    [InlineData("drowned_moor", MatchFormat.FreeForAllFour)]
     public void EverySideHasAsManyAnimalsAtItsFoodAndItsNearestIsFree(string world, MatchFormat format) => Check(world, format, Seeds);
 
     [Fact]
     public void ShortCombatHasNone()
     {
-        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields", "restless_dunes" })
+        foreach (string world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields", "restless_dunes", "drowned_moor" })
         {
             Assert.Empty(ShippedDefinitions.Create().EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(TestMatches.ShortCombat.Id).Wildlife);
         }

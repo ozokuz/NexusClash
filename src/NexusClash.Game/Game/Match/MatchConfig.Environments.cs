@@ -42,6 +42,9 @@ public sealed partial class MatchConfig
     /// <summary><see cref="PlayedEnvironment"/> as the simulation plays it in this match's Match mode.</summary>
     public EnvironmentRecord PlayedEnvironmentRecord => PlayedEnvironment.ToRecord().PlayedIn(PlayedMode);
 
+    /// <summary>The clock by which ground of this match opens and closes, with its words and its look; null where all of it stays as it is.</summary>
+    public TimedGroundDefinition? PlayedGround => PlayedEnvironment.TimedGroundIn(PlayedMode);
+
     /// <summary>The scene of this match's Deposits of <paramref name="good"/> when its Environment gives them one; null leaves them the Good's own.</summary>
     public PackedScene? EnvironmentDepositScene(DefinitionId good) => Array.Find([.. PlayedRawResources], raw => raw.Good == good.Value)?.DepositScene;
 

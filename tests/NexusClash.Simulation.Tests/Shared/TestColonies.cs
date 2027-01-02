@@ -21,6 +21,7 @@ internal static class TestColonies
     public static readonly DefinitionId MineralPlanet = new("mineral_planet");
     public static readonly DefinitionId LongFrost = new("long_frost");
     public static readonly DefinitionId RestlessDunes = new("restless_dunes");
+    public static readonly DefinitionId DrownedMoor = new("drowned_moor");
     public static readonly DefinitionId Depot = new("depot");
     public static readonly DefinitionId Sawmill = new("sawmill");
     public static readonly DefinitionId Planks = new("planks");
@@ -71,9 +72,19 @@ internal static class TestColonies
     /// <summary><see cref="Begin"/> on <paramref name="map"/>, whose HQs and opening Units are there from the start.</summary>
     public static Match BeginOn(GeneratedMap map, DefinitionId? faction = null, DefinitionId? world = null, params string[] changes)
     {
+        return BeginIn(map, PlayedWorld(world ?? ForestWorld), faction, changes);
+    }
+
+    /// <summary>The shipped world <paramref name="world"/> as these matches play it.</summary>
+    public static EnvironmentRecord PlayedWorld(DefinitionId world) => ShippedDefinitions.Create().EnvironmentOrDefault(world).PlayedIn(Mode);
+
+    /// <summary><see cref="BeginOn"/> in a world a test has changed.</summary>
+    public static Match BeginIn(GeneratedMap map, EnvironmentRecord played, DefinitionId? faction = null, params string[] changes)
+    {
         DefinitionId seat = faction ?? ShippedElarans.Id;
-        EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? ForestWorld).PlayedIn(Mode);
-        Match match = new(SettingsOf(played, seat) with { Map = map }, DefinitionOverrides.With(DefinitionsOf(played, seat), changes), TestMaps.Pathfinder(map.Terrain));
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions whole = shipped.With(environments: [.. shipped.Environments.Select(world => world.Id == played.Id ? played : world)]);
+        Match match = new(SettingsOf(played, seat) with { Map = map }, DefinitionOverrides.With(DefinitionsOf(played, seat, whole), changes), TestMaps.Pathfinder(map.Terrain));
         StageTier(match, LongTiers.Capital);
         match.Stores!.At(HqOf(match))!.Haulers = 0;
         return match;
