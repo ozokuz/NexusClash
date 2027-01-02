@@ -52,7 +52,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The cheapest road that would join <paramref name="from"/> to <paramref name="to"/>, as far as <paramref name="side"/> knows the ground: the cells where it starts, turns and
-    /// ends. Empty when it knows of none.
+    /// ends. It goes round landings, grounds for events and plots, where no road is ever laid. Empty when it knows of none.
     /// </summary>
     public IReadOnlyList<(int X, int Z)> RoadWayBetween(SideId side, BuildingState from, BuildingState to)
     {
@@ -63,7 +63,7 @@ public sealed partial class Match
             return [];
         }
 
-        RoadGround ground = RoadGroundOf(roads, side, RoadsAndPlansOf(roads, side), VisibilityState.Explored);
+        RoadGround ground = RoadGroundOf(roads, side, RoadsAndPlansOf(roads, side), VisibilityState.Explored, PlacesKeptFree());
         List<int> way = ground.WayBetween(DoorCells(from), DoorCells(to));
         List<(int X, int Z)> corners = [];
         for (int i = 0; i < way.Count; i++)

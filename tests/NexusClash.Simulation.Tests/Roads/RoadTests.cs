@@ -245,6 +245,23 @@ public sealed class RoadTests
     }
 
     [Fact]
+    public void TheWayForARoadLeadsRoundAnEventGround()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        BuildingState hq = match.GetBuilding(TestColonies.HqOf(match));
+        match.AddEventGround(hq.Position + new Vector3(12f, 0f, 0f), 12);
+        BuildingState site = match.GetBuilding(TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, hq.Position + new Vector3(24f, 0f, 0f)).Created);
+
+        IReadOnlyList<(int X, int Z)> way = match.RoadWayBetween(SideId.Cyan, hq, site);
+        for (int i = 1; i < way.Count; i++)
+        {
+            TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceRoad(SideId.Cyan, RoadKind.Dirt, way[i - 1], way[i]));
+        }
+
+        Assert.False(match.LacksRoad(SideId.Cyan, hq.Id, site.Id));
+    }
+
+    [Fact]
     public void HaulersOfClankersLeaveABuildingAloneUntilARoadLeadsThere()
     {
         Match match = TestColonies.Begin(TestFactions.Clankers, haulers: 2);

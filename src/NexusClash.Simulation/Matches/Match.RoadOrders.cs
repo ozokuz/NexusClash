@@ -82,8 +82,8 @@ public sealed partial class Match
         return codes;
     }
 
-    private RoadGround RoadGroundOf(RoadNetwork roads, SideId side, byte[] codes, VisibilityState least) => new(
-        BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side, withPieces: false).Concat(RoadGround.ObstaclesOf(Map)), codes,
+    private RoadGround RoadGroundOf(RoadNetwork roads, SideId side, byte[] codes, VisibilityState least, IEnumerable<NavFootprint>? keptFree = null) => new(
+        BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side, withPieces: false).Concat(RoadGround.ObstaclesOf(Map)).Concat(keptFree ?? []), codes,
         cell => !Fog.Enabled || Fog.TeamOf(side).Cells[cell] >= least);
 
     /// <summary>The roads as <paramref name="side"/> knows them: what an Order costs and does must not tell it more.</summary>
