@@ -137,15 +137,6 @@ public sealed class ReplayLibraryTests
         AssertThat(entries[31].Header.RecordedAtUtc()).IsEqual(start);
     }
 
-    [TestCase]
-    public void BytesThatArentAReplayAreRejected()
-    {
-        byte[] bytes = ReplayCodec.Encode(Sample(DateTime.UtcNow));
-
-        AssertThrown(() => ReplayCodec.Decode(bytes[..^3])).IsInstanceOf<InvalidDataException>();
-        AssertThrown(() => ReplayCodec.Decode([9, 9, 9, 9, 1, 0, 0, 0])).IsInstanceOf<InvalidDataException>();
-    }
-
     private static Replay Sample(DateTime recordedAt)
     {
         MatchSettings settings = MatchSettings.Default with

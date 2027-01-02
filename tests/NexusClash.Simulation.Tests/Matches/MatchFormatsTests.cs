@@ -19,6 +19,7 @@ public sealed class MatchFormatsTests
     public void InAFreeForAllEveryOtherSideIsAnEnemy()
     {
         Assert.Equal([SideId.Orange, SideId.Lime, SideId.Magenta], MatchFormats.EnemiesOf(MatchFormat.FreeForAllFour, SideId.Cyan));
+        Assert.Equal([SideId.Cyan, SideId.Orange], MatchFormats.EnemiesOf(MatchFormat.FreeForAllThree, SideId.Lime));
         Assert.False(MatchFormats.AreAllies(MatchFormat.FreeForAllFour, SideId.Cyan, SideId.Orange));
     }
 }

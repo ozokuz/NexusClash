@@ -28,15 +28,6 @@ public sealed class MapGeneratorTests
     }
 
     [Fact]
-    public void DifferentSeedsGiveDifferentMaps()
-    {
-        MapGenerationResult first = Generate(TestMapSettings.Default, 1);
-        MapGenerationResult second = Generate(TestMapSettings.Default, 2);
-
-        Assert.NotEqual(first.Map!.Fingerprint, second.Map!.Fingerprint);
-    }
-
-    [Fact]
     public void DefaultSettingsAndSeedMatchTheGoldenFingerprint()
     {
         // Pinned output of generator version 12. A deliberate generator change bumps

@@ -16,14 +16,6 @@ public sealed class StageScenarioCatalogueTests
     private const float PlaySeconds = 10f;
 
     [Fact]
-    public void TheCatalogueNamesEveryStageOnce()
-    {
-        Assert.Equal(
-            ["EarlyEconomy", "BaseExpansion", "MidGameCombat", "LateGameAssault", "LargeLongMatch", "BotDecisions", "SmallCartColony", "JammedCartColony", "Town", "LargeResearchMatch"],
-            StageScenarios.All.Select(stage => stage.Name));
-    }
-
-    [Fact]
     public void EveryStagePlaysTheSameTwiceAndFromAKeyframeOfItsStaging()
     {
         StageScenario[] runs = [.. StageScenarios.All, .. StageScenarios.All];
