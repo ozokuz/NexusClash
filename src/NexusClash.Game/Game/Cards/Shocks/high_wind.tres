@@ -16,14 +16,14 @@ AmbientShare = 0.85
 
 [sub_resource type="Resource" id="high_wind_mild_pits_effect"]
 script = ExtResource("5")
-Goods = PackedStringArray("crystal", "ore", "stone", "coal")
+Goods = PackedStringArray("ore", "stone", "coal")
 PerMille = 400
 
 [sub_resource type="Resource" id="high_wind_mild_pits_card"]
 script = ExtResource("3")
 Id = "high_wind_mild_pits"
 DisplayName = "High wind"
-Description = "Crystal, Ore, Stone and Coal come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
+Description = "Ore, Stone and Coal come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
 StatusText = "The bridges swing too much"
 Icon = ExtResource("4")
 Target = 5
@@ -75,14 +75,14 @@ Goods = PackedStringArray("metal")
 
 [sub_resource type="Resource" id="high_wind_hard_pits_effect"]
 script = ExtResource("5")
-Goods = PackedStringArray("crystal", "ore", "stone", "coal")
+Goods = PackedStringArray("ore", "stone", "coal")
 PerMille = 0
 
 [sub_resource type="Resource" id="high_wind_hard_pits_card"]
 script = ExtResource("3")
 Id = "high_wind_hard_pits"
 DisplayName = "High wind"
-Description = "No Crystal, Ore, Stone or Coal comes in at all after {NoticeSeconds} seconds."
+Description = "No Ore, Stone or Coal comes in at all after {NoticeSeconds} seconds."
 StatusText = "The bridges swing too much"
 Icon = ExtResource("4")
 Target = 5
@@ -136,7 +136,7 @@ Goods = PackedStringArray("metal")
 script = ExtResource("1")
 Id = "high_wind"
 DisplayName = "High wind"
-Description = "The wind shakes the bridges, and little comes in from the small islands. Rations and Metal get dear, as few make them here."
+Description = "The wind shakes the bridges, and little is carried over them. Rations and Metal get dear, as few make them here."
 Icon = ExtResource("4")
 Look = SubResource("look")
 Mild = [SubResource("high_wind_mild_pits"), SubResource("high_wind_mild_rations"), SubResource("high_wind_mild_metal")]

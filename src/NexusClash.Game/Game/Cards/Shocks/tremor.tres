@@ -16,14 +16,14 @@ AmbientShare = 0.85
 
 [sub_resource type="Resource" id="tremor_mild_pits_effect"]
 script = ExtResource("5")
-Goods = PackedStringArray("ore", "coal", "crystal", "salt")
+Goods = PackedStringArray("ore", "coal", "salt")
 PerMille = 400
 
 [sub_resource type="Resource" id="tremor_mild_pits_card"]
 script = ExtResource("3")
 Id = "tremor_mild_pits"
 DisplayName = "Tremor"
-Description = "Ore, Coal, Crystal and Salt come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
+Description = "Ore, Coal and Salt come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
 StatusText = "The tunnels are shut"
 Icon = ExtResource("4")
 Target = 5
@@ -75,14 +75,14 @@ Goods = PackedStringArray("planks")
 
 [sub_resource type="Resource" id="tremor_hard_pits_effect"]
 script = ExtResource("5")
-Goods = PackedStringArray("ore", "coal", "crystal", "salt")
+Goods = PackedStringArray("ore", "coal", "salt")
 PerMille = 0
 
 [sub_resource type="Resource" id="tremor_hard_pits_card"]
 script = ExtResource("3")
 Id = "tremor_hard_pits"
 DisplayName = "Tremor"
-Description = "No Ore, Coal, Crystal or Salt comes in at all after {NoticeSeconds} seconds."
+Description = "No Ore, Coal or Salt comes in at all after {NoticeSeconds} seconds."
 StatusText = "The tunnels are shut"
 Icon = ExtResource("4")
 Target = 5

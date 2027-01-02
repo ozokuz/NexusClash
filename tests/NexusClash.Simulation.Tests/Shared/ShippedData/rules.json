@@ -13569,7 +13569,7 @@
               "Card": {
                 "Id": "tremor_mild_pits",
                 "Target": "World",
-                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "coal", "crystal", "salt"], "PerMille": 400 }],
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "coal", "salt"], "PerMille": 400 }],
                 "NoticeSeconds": 20,
                 "Seconds": 60
               },
@@ -13599,7 +13599,7 @@
               "Card": {
                 "Id": "tremor_hard_pits",
                 "Target": "World",
-                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "coal", "crystal", "salt"], "PerMille": 0 }],
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "coal", "salt"], "PerMille": 0 }],
                 "NoticeSeconds": 20,
                 "Seconds": 60
               },
@@ -13882,7 +13882,7 @@
               "Card": {
                 "Id": "high_wind_mild_pits",
                 "Target": "World",
-                "Effects": [{ "$type": "SlowSources", "Goods": ["crystal", "ore", "stone", "coal"], "PerMille": 400 }],
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "stone", "coal"], "PerMille": 400 }],
                 "NoticeSeconds": 20,
                 "Seconds": 60
               },
@@ -13912,7 +13912,7 @@
               "Card": {
                 "Id": "high_wind_hard_pits",
                 "Target": "World",
-                "Effects": [{ "$type": "SlowSources", "Goods": ["crystal", "ore", "stone", "coal"], "PerMille": 0 }],
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "stone", "coal"], "PerMille": 0 }],
                 "NoticeSeconds": 20,
                 "Seconds": 60
               },
