@@ -324,7 +324,9 @@ internal sealed partial class FillPlot
             int inReach = near.Count(piece => IsInReach(MiddleOf(piece), site));
             while (inReach > most)
             {
-                int edge = near.FindIndex(piece => IsInReach(MiddleOf(piece), site) && IsAtEdge(piece));
+                bool MayGo(int piece) => IsInReach(MiddleOf(piece), site) && IsAtEdge(piece);
+                int edge = near.FindIndex(piece => MayGo(piece) && !LeavesMoreStraight(piece));
+                edge = edge < 0 && IsUneven ? near.FindIndex(MayGo) : edge;
                 if (edge < 0)
                 {
                     break;
@@ -366,6 +368,33 @@ internal sealed partial class FillPlot
     /// <summary>True when a piece stands beside ground that isn't covered.</summary>
     private bool IsAtEdge(int piece) => Under(piece).Any(under => Beside(under).Any(next => !_covered[next] && _terrain.IsWalkable(next)));
 
+    /// <summary>True when more sides of an uneven outline would be straight for too long without <paramref name="piece"/>.</summary>
+    private bool LeavesMoreStraight(int piece)
+    {
+        if (!IsUneven)
+        {
+            return false;
+        }
+
+        HashSet<int> under = [.. Under(piece)];
+        foreach (int other in Overlapping(piece))
+        {
+            under.ExceptWith(Under(other));
+        }
+
+        List<int> opened = [.. under];
+        CellRect near = Near([new Edge(piece, 0)]);
+        int before = CountStraight(near);
+        Flip(opened);
+        int after = CountStraight(near);
+        Flip(opened);
+        return after > before;
+    }
+
+    /// <summary>The other pieces that lie partly over one.</summary>
+    private IEnumerable<int> Overlapping(int piece) =>
+        _pieces.Where(other => other != piece && SimMath.Abs(_terrain.XOf(other) - _terrain.XOf(piece)) < Fill.FootprintCells && SimMath.Abs(_terrain.ZOf(other) - _terrain.ZOf(piece)) < Fill.FootprintCells);
+
     /// <summary>Takes a piece away for good and opens the ground under it, but for what is under another too.</summary>
     private void Fell(int piece)
     {
@@ -376,7 +405,7 @@ internal sealed partial class FillPlot
             _planted[under] = false;
         }
 
-        foreach (int other in _pieces.Where(other => SimMath.Abs(_terrain.XOf(other) - _terrain.XOf(piece)) < Fill.FootprintCells && SimMath.Abs(_terrain.ZOf(other) - _terrain.ZOf(piece)) < Fill.FootprintCells))
+        foreach (int other in Overlapping(piece))
         {
             foreach (int under in Under(other))
             {
