@@ -7,7 +7,7 @@ using NexusClash.World.Land;
 
 namespace NexusClash.World;
 
-/// <summary>Draws ground that opens and closes (<see cref="TimedGroundDefinition"/>) as flat patches: what lies on it, and over that what covers it while it is closed.</summary>
+/// <summary>Draws ground that opens and closes (<see cref="TimedGroundDefinition"/>) as flat patches: what lies on it, and over that what covers it while it is closed. Where that runs in from one end (<see cref="ChannelFlow"/>) both know how near it is.</summary>
 public sealed partial class TimedGroundView : Node3D
 {
     private const float OpenLift = 0.02f;
@@ -16,7 +16,12 @@ public sealed partial class TimedGroundView : Node3D
 
     [Export] private MatchController? _matchController;
 
+    private static readonly StringName _flow = "flow";
+    private static readonly StringName _soon = "soon";
+    private static readonly StringName _metres = "metres";
+
     private readonly Dictionary<int, MeshInstance3D> _covers = [];
+    private readonly Dictionary<int, MeshInstance3D> _floors = [];
     private readonly Dictionary<int, Node3D> _gates = [];
     private MapTerrain? _drawn;
 
@@ -54,6 +59,11 @@ public sealed partial class TimedGroundView : Node3D
             cover.Visible = (closed & (1 << (mark - 1))) != 0;
         }
 
+        if (_matchController.Config.PlayedGround is { Burns: true } burning)
+        {
+            ShowFlows(view.Ground, burning);
+        }
+
         foreach (Simulation.Views.GroundGateView gate in view.Ground?.Gates ?? [])
         {
             if (!_gates.TryGetValue(gate.Mark, out Node3D? post) && _matchController.Config.PlayedGround?.GateScene?.Instantiate<Node3D>() is Node3D stands)
@@ -70,6 +80,23 @@ public sealed partial class TimedGroundView : Node3D
         }
     }
 
+    /// <summary>How near the lava is, for the floors and the lava itself.</summary>
+    private void ShowFlows(Simulation.Views.GroundView? ground, TimedGroundDefinition burning)
+    {
+        float nears = ground?.SecondsToClosing is float seconds ? Mathf.Clamp(1f - (seconds / Mathf.Max(1, burning.WarnSeconds)), 0f, 1f) : 0f;
+        foreach ((int mark, MeshInstance3D floor) in _floors)
+        {
+            bool isNext = ((ground?.NextClosed ?? 0) & (1 << (mark - 1))) != 0;
+            floor.SetInstanceShaderParameter(_soon, IsCovered(mark) ? 1f : isNext ? nears : 0f);
+            _covers[mark].SetInstanceShaderParameter(_flow, 1f);
+        }
+
+        foreach (Simulation.Views.GroundFlowView flow in ground?.Flows ?? [])
+        {
+            _covers[flow.Mark].SetInstanceShaderParameter(_flow, flow.Share);
+        }
+    }
+
     private void Lay(MapTerrain? terrain, TimedGroundDefinition? ground)
     {
         foreach (Node old in GetChildren())
@@ -78,6 +105,7 @@ public sealed partial class TimedGroundView : Node3D
         }
 
         _covers.Clear();
+        _floors.Clear();
         _gates.Clear();
         if (terrain is not { HasTimedGround: true } || ground == null)
         {
@@ -86,18 +114,25 @@ public sealed partial class TimedGroundView : Node3D
 
         // Small islands look like the rest of the land as long as they are up.
         IslandsRecord? islands = ground.Land?.ToRecord().Islands;
+        ChannelFlow? flow = ground.Burns ? new ChannelFlow(terrain) : null;
         for (int mark = 1; mark <= MapTerrain.MostMarks; mark++)
         {
             int own = mark;
-            if (islands?.IsOuter(mark) != true)
+            MeshInstance3D? floor = islands?.IsOuter(mark) == true ? null : AddPatch(PatchOf(OpenLift), ground.OpenLook);
+            if (AddPatch(PatchOf(ClosedLift), ground.ClosedLook) is not MeshInstance3D cover)
             {
-                AddPatch(GroundPatch.Of(terrain, cell => terrain.MarkAt(cell) == own, OpenLift, Seed), ground.OpenLook);
+                continue;
             }
 
-            if (AddPatch(GroundPatch.Of(terrain, cell => terrain.MarkAt(cell) == own, ClosedLift, Seed), ground.ClosedLook) is MeshInstance3D cover)
+            _covers[mark] = cover;
+            if (flow != null && floor != null)
             {
-                _covers[mark] = cover;
+                _floors[mark] = floor;
+                floor.SetInstanceShaderParameter(_metres, flow.LengthOf(mark));
+                cover.SetInstanceShaderParameter(_metres, flow.LengthOf(mark));
             }
+
+            ArrayMesh? PatchOf(float lift) => GroundPatch.Of(terrain, cell => terrain.MarkAt(cell) == own, lift, Seed, blueOf: flow == null ? null : flow.ShareAt);
         }
     }
 

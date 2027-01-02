@@ -41,6 +41,6 @@ ClosesText = "Lava fills"
 OpensText = "Lava cools"
 StormText = "Lava flows"
 MarkNames = PackedStringArray("the middle channel", "the channels beside the HQs")
-Description = "Each Storm fills the middle channel or the ones beside the HQs, in turn. Whatever stands there is lost, and whoever stands there dies: deconstruct in time. Workers leave by themselves. About a minute after the Storm the channel is cold, and its Deposits are new and hold half as much again. Close beside a channel nothing needs fuel. Until the Omen anybody can send somebody to the gate of a channel: shutting it costs 20 Stone, and the lava takes another channel. If all are shut it takes all."
+Description = "Each Storm fills the middle channel or the ones beside the HQs, in turn. It runs in from one end, and whatever it reaches is lost: deconstruct in time and walk out ahead of it. Workers leave by themselves. About a minute after the Storm the channel is cold, and its Deposits are new and hold half as much again. Close beside a channel nothing needs fuel. Until the Omen anybody can send somebody to the gate of a channel: shutting it costs 20 Stone, and the lava takes another channel. If all are shut it takes all."
 OpenLook = ExtResource("cold")
 ClosedLook = ExtResource("lava")

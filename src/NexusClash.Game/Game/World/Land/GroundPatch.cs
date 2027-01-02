@@ -7,7 +7,7 @@ namespace NexusClash.World.Land;
 
 /// <summary>
 /// A flat patch over some cells of a Map, such as a frozen pond or warm ground, whose rim goes round them unevenly instead of along their sides. It strays from them by less than a cell.
-/// Each facet says in the red of its colour how far inside it is, 0 at the rim and 1 well within, and in its green what its luck is; ground_patch.gdshader makes colours of that.
+/// Each facet says in the red of its colour how far inside it is, 0 at the rim and 1 well within, and in its green what its luck is; ground_patch.gdshader makes colours of that. Its blue is free for a number of each cell.
 /// </summary>
 internal static class GroundPatch
 {
@@ -17,8 +17,9 @@ internal static class GroundPatch
     /// <param name="has">Whether a cell, by its number, belongs to the patch.</param>
     /// <param name="lift">How far over the ground it lies, in metres.</param>
     /// <param name="reach">How many cells round a corner count, on either side: the more, the rounder the patch and the wider its rim.</param>
+    /// <param name="blueOf">What the blue of its colour says of a cell of the patch, between 0 and 1; null for 0.</param>
     /// <returns>The mesh, or null when it has no cell.</returns>
-    public static ArrayMesh? Of(MapTerrain terrain, Func<int, bool> has, float lift, int seed, int reach = 2)
+    public static ArrayMesh? Of(MapTerrain terrain, Func<int, bool> has, float lift, int seed, int reach = 2, Func<int, float>? blueOf = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(has);
@@ -55,24 +56,44 @@ internal static class GroundPatch
 
         void AddCell(int x, int z)
         {
+            float blue = blueOf == null ? 0f : BlueAt(x, z);
             Corner a = CornerAt(x, z, x, z);
             Corner b = CornerAt(x + 1, z, x, z);
             Corner c = CornerAt(x + 1, z + 1, x, z);
             Corner d = CornerAt(x, z + 1, x, z);
             if ((x + z) % 2 == 0)
             {
-                AddTriangle([a, b, c], (x * 2, z));
-                AddTriangle([a, c, d], ((x * 2) + 1, z));
+                AddTriangle([a, b, c], (x * 2, z), blue);
+                AddTriangle([a, c, d], ((x * 2) + 1, z), blue);
             }
             else
             {
-                AddTriangle([a, b, d], (x * 2, z));
-                AddTriangle([b, c, d], ((x * 2) + 1, z));
+                AddTriangle([a, b, d], (x * 2, z), blue);
+                AddTriangle([b, c, d], ((x * 2) + 1, z), blue);
             }
         }
 
+        // The rim runs a little beyond the cells of the patch, and goes with those beside it.
+        float BlueAt(int x, int z)
+        {
+            (float sum, int count) = (0f, 0);
+            for (int besideZ = z - 1; besideZ <= z + 1; besideZ++)
+            {
+                for (int besideX = x - 1; besideX <= x + 1; besideX++)
+                {
+                    if (terrain.InGrid(besideX, besideZ) && cells[terrain.Index(besideX, besideZ)])
+                    {
+                        sum += blueOf(terrain.Index(besideX, besideZ));
+                        count++;
+                    }
+                }
+            }
+
+            return sum / Mathf.Max(1, count);
+        }
+
         // What of it is within the rim: nothing, all, a triangle or one with a corner cut off.
-        void AddTriangle(Corner[] corners, (int X, int Z) number)
+        void AddTriangle(Corner[] corners, (int X, int Z) number, float blue)
         {
             List<Vector3> within = [];
             float deep = 0f;
@@ -91,7 +112,7 @@ internal static class GroundPatch
                 }
             }
 
-            Color colour = new(Mathf.Clamp(deep / (1f - AtRim), 0f, 1f), LandNoise.Hash(number.X, number.Z, seed + 3), 0f);
+            Color colour = new(Mathf.Clamp(deep / (1f - AtRim), 0f, 1f), LandNoise.Hash(number.X, number.Z, seed + 3), blue);
             for (int i = 2; i < within.Count; i++)
             {
                 facets.Add(within[0], within[i - 1], within[i], Vector3.Up, colour, 0f);

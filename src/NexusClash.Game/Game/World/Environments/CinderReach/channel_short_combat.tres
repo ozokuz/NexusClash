@@ -35,6 +35,6 @@ ClosesText = "Lava fills"
 OpensText = "Lava cools"
 StormText = "Lava flows"
 MarkNames = PackedStringArray("the middle channel", "the channels beside the HQs")
-Description = "At five minutes lava fills the channel in the middle for a minute. Whatever stands there is lost. Two ways stay open, and the Ore that is left behind is richer."
+Description = "At five minutes lava fills the channel in the middle for a minute. It runs in from one end, and whatever it reaches is lost. Two ways stay open, and the Ore that is left behind is richer."
 OpenLook = ExtResource("cold")
 ClosedLook = ExtResource("lava")
