@@ -51,6 +51,14 @@ internal static class FilledMaps
         ];
     }
 
+    /// <summary>One Map of a preset, such as one that a test once found at fault.</summary>
+    public static Case On(string mode, string world, string preset, MatchFormat format, int seed)
+    {
+        EnvironmentRecord environment = Definitions.EnvironmentOrDefault(new DefinitionId(world));
+        DefinitionId played = new(mode);
+        return new Case(environment, played, preset, environment.Fit(TestMapSettings.BuiltIn.Single(each => each.Name == preset).Map, played), format, seed);
+    }
+
     /// <summary>Two Maps of the Long Frost with few pines for their drifts: ponds took many of the drifts that the first one's share of pines is counted from, and the share of the second is smaller than the groups near its HQs.</summary>
     public static Case[] WithFewPines =>
     [

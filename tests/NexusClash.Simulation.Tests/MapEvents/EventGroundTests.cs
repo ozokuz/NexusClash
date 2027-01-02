@@ -34,16 +34,13 @@ public sealed class EventGroundTests
     [MemberData(nameof(ModesAndWorlds))]
     public void ManyMapsHaveFairGrounds(string mode, string world) => Check(FilledMaps.InTurn(mode, world, firstSeed: 100, seeds: 8), isShared: false);
 
-    /// <summary>Found by looking at a hundred Maps for each Format: the way of one Side was 35 % as long as another's.</summary>
-    [Fact]
+    /// <summary>Found by looking at a hundred Maps for each Format: the way of one Side was 35 to 48 % as long as another's.</summary>
+    [Theory]
     [Trait("Category", "Soak")]
-    public void AMapThatWasUnfairToThreeIsFair()
-    {
-        EnvironmentRecord world = _shipped.EnvironmentOrDefault(new DefinitionId("mineral_planet"));
-        DefinitionId mode = new("short_economy");
-        (string Name, MapSettings Map) preset = TestMapSettings.BuiltIn.Single(each => each.Name == "Highlands");
-        Check([new FilledMaps.Case(world, mode, preset.Name, world.Fit(preset.Map, mode), MatchFormat.FreeForAllThree, 102)], isShared: false);
-    }
+    [InlineData("mineral_planet", "Highlands", MatchFormat.FreeForAllThree, 102)]
+    [InlineData("mineral_planet", "Maze", MatchFormat.TwoVsTwo, 114)]
+    [InlineData("restless_dunes", "Highlands", MatchFormat.TwoVsTwo, 116)]
+    public void MapsThatWereUnfairAreFair(string world, string preset, MatchFormat format, int seed) => Check([FilledMaps.On("short_economy", world, preset, format, seed)], isShared: false);
 
     /// <param name="isShared">True for Maps that other tests look at too.</param>
     private static void Check(FilledMaps.Case[] cases, bool isShared)
