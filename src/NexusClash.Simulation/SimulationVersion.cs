@@ -179,6 +179,6 @@ public static class SimulationVersion
         "179: reserved for the Bots of #301, not merged here yet",
         "180: the Drowned Moor, hills above a sea of mud that a tide covers for two minutes of every six: who is out there is washed ashore, hurt and without their load, buildings there stop unless they stand on stilts, and people at work come back in time by themselves; its Storm is the King Tide, one level higher, with a Gale behind it, and its Omen lays the richest Crystal dry; its Maps are fair at low and at high water (#220)",
         "181: in one Storm every player loses a building to a wreck, of about the same worth, or nobody does, no more often than before; what falls at fixed times or was sold lies on nobody's; a ring no longer forbids to build in it, which is at one's own risk, but what stood there before its Side could know of it is spared (#218)",
-        "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them, and lie about as far from everybody (#217)",
+        "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them; they lie about as far from everybody (#217)",
     ];
 }
