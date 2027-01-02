@@ -6,6 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Bot;
@@ -59,6 +60,24 @@ public sealed class BotFarSiteTests
 
         Assert.True(stage.RunUntil(() => opening.All(id => match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == id && building.IsOperational)), 480f),
             $"Still not finished: {string.Join(", ", match.Buildings.Where(building => building.Side == SideId.Cyan && building.IsUnderConstruction).Select(building => building.Definition))}.");
+    }
+
+    /// <summary>A colony of few hands that fetched a little of everything would leave its factory a site for minutes.</summary>
+    [Fact]
+    public void ABotGathersFirstWhatItsSiteWaitsFor()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(TestFactions.Clankers, ShippedElarans.Id).WithGoods(SideId.Cyan, [new(ShippedGoods.Wood, 60), new(ShippedGoods.Crystal, 60)])
+            .WithStation(SideId.Cyan, ShippedGoods.Wood, workers: 2).WithStation(SideId.Cyan, ShippedGoods.Ore, workers: 1).WithStation(SideId.Cyan, ShippedGoods.Crystal, workers: 3)
+            .WithBuilding(SideId.Cyan, TestMatches.MetalFactory, finished: false).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+
+        stage.RunFor(20f);
+
+        Assert.True(GatherersOf(ShippedGoods.Ore) > GatherersOf(ShippedGoods.Wood) + GatherersOf(ShippedGoods.Crystal), $"{GatherersOf(ShippedGoods.Ore)} for Ore, {GatherersOf(ShippedGoods.Wood)} for Wood, {GatherersOf(ShippedGoods.Crystal)} for Crystal.");
+
+        int GatherersOf(DefinitionId good) => match.Units.Count(unit => unit is { Side: SideId.Cyan, Gathering: { Phase: not GatheringPhase.Idle } job }
+            && match.Definitions.GetBuilding(match.GetBuilding(job.Station).Definition).StationGood == good);
     }
 
     /// <summary>

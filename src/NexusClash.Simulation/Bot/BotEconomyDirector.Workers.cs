@@ -55,6 +55,7 @@ internal sealed partial class BotEconomyDirector
             _constructionSitesBuffer.Insert(0, first);
         }
 
+        FindShortage(w);
         _idleWorkersBuffer.Clear();
         _gatheringWorkersBuffer.Clear();
 
@@ -187,7 +188,8 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
-        for (int starved = _stations.Count - 1; starved >= 0; starved--)
+        SendGathererToShortage(w);
+        for (int starved = _stations.Count - 1; starved >= 0 && _shortOf < 0; starved--)
         {
             RebalanceIfStationStarved(w, starved, tuning.MinDonorStationWorkers);
         }
@@ -396,6 +398,11 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     private BuildingState? PickStationNeedingWorker(BotWorld w, UnitRecord worker, GoodAmounts stockpile)
     {
+        if (_shortOf >= 0 && Gathers(w, worker, _shortOf))
+        {
+            return _stations[_shortOf];
+        }
+
         foreach (int i in w.Roster.StaffingOrder)
         {
             if (_stations[i] != null && _staff[i] == 0 && Gathers(w, worker, i))
