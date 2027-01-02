@@ -25,7 +25,10 @@ internal static class FillPlacement
     private const int Cuts = 4;
 
     /// <summary>How often the ways to the places of the Map are opened where the fill made them too long. Each time it covers other ground, which may stand in another way.</summary>
-    private const int Openings = 8;
+    private const int Openings = 3;
+
+    /// <summary>The same on a Map with channels: nothing may stand in those, so the rest stands closer together and is more often in the way again.</summary>
+    private const int OpeningsBesideChannels = 8;
 
     /// <summary>The fill of <paramref name="draft"/>, or null with a reason when no try is fair to everybody.</summary>
     public static GeneratedFill? TryLay(MapDraft draft, FillRecord fill, int seed, int attempt, out MapFailure failure)
@@ -98,7 +101,8 @@ internal static class FillPlacement
 
             plot.Cover(fill.At(density).SharePercent, clearings, leanings);
             plot.Plant();
-            for (int again = 0; again < Openings && !enough.IsCancellationRequested && plot.OpenLongWays(); again++)
+            int openings = draft.Rules.TimedLand?.Land.Channels == null ? Openings : OpeningsBesideChannels;
+            for (int again = 0; again < openings && !enough.IsCancellationRequested && plot.OpenLongWays(); again++)
             {
                 plot.Cover(fill.At(density).SharePercent, clearings, leanings);
                 plot.Plant();

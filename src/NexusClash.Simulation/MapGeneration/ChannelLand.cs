@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.MapGeneration;
 
 /// <summary>
 /// The generator stage for Maps with channels (<see cref="ChannelsRecord"/>). The sites of the HQs come first, then a channel through the middle where it keeps furthest from every HQ, then one past each HQ across its way to the
-/// middle, equally long for all. Last come the dry ways, which no channel ever closes, so that no HQ is cut off from another. Of a few such draws it keeps the one that takes about as much from every HQ.
+/// middle, about equally long for all. Last come the dry ways, which no channel ever closes, so that no HQ is cut off from another. Of a few such draws it keeps the one that takes about as much from every HQ.
 /// </summary>
 internal static class ChannelLand
 {
@@ -24,9 +24,13 @@ internal static class ChannelLand
     private const int UnevenPercent = 35;
 
     /// <summary>From how many draws of the channels the one that is most alike for all HQs is taken, and with how much unevenness the search ends. A Map whose best draw is more uneven than <see cref="MostUneven"/> is none.</summary>
-    private const int MostDraws = 10;
+    private const int MostDraws = 20;
     private const float EvenEnough = 5f;
     private const float MostUneven = 15f;
+
+    /// <summary>How many metres longer the own channel of an HQ gets in the next draw for each percent of its ground that it lost less than the others, and by which share of its length it may change at most.</summary>
+    private const float MetresPerPercent = 4f;
+    private const float MostLonger = 0.5f;
 
     /// <summary>How far round an HQ the ground counts that lava takes from it, in metres.</summary>
     private const float HomeRadius = 45f;
@@ -40,15 +44,23 @@ internal static class ChannelLand
 
         (int[] Marks, bool[] Ways)? best = null;
         float leastUneven = float.PositiveInfinity;
+        float[] lengths = [.. hqs.Select(_ => channels.OwnLength)];
         for (int i = 0; i < MostDraws && leastUneven > EvenEnough; i++)
         {
-            if (TryDraw(draft.Terrain, land, channels, hqs, middle, random, out int[] marks, out bool[] ways))
+            if (TryDraw(draft.Terrain, land, channels, lengths, hqs, middle, random, out int[] marks, out bool[] ways))
             {
                 Mark(draft.Terrain, marks);
-                float uneven = UnevennessOf(draft.Terrain, hqs, middle);
+                float uneven = UnevennessOf(draft.Terrain, hqs, middle, out float[] shares);
                 if (uneven < leastUneven)
                 {
                     (best, leastUneven) = ((marks, ways), uneven);
+                }
+
+                // With three Sides the channel in the middle passes two HQs nearer than the third.
+                for (int side = 0; side < hqs.Length; side++)
+                {
+                    float longer = lengths[side] + ((shares.Average() - shares[side]) * MetresPerPercent);
+                    lengths[side] = SimMath.Clamp(longer, channels.OwnLength * (1f - MostLonger), channels.OwnLength * (1f + MostLonger));
                 }
             }
         }
@@ -84,24 +96,26 @@ internal static class ChannelLand
     /// <summary>
     /// How much more one HQ loses than another while all channels are closed: the difference in metres of the detours to the middle, and that in percent of the ground near the HQs which is closed.
     /// </summary>
-    private static float UnevennessOf(MapTerrain terrain, int[] hqs, int middle)
+    /// <param name="shares">How many percent of the ground near each HQ are closed.</param>
+    private static float UnevennessOf(MapTerrain terrain, int[] hqs, int middle, out float[] shares)
     {
         MapTerrain closed = terrain.While(TimedLandRecord.EveryMark);
         List<float> detours = [];
-        List<float> shares = [];
+        List<float> taken = [];
         foreach (int hq in hqs)
         {
             float WayOn(MapTerrain ground) => GroundDistanceField.From(ground, hq).ApproachMeters(terrain.CellCenter(middle), Vector2.One, MapTerrain.CellSize);
             detours.Add(WayOn(closed) - WayOn(terrain));
             int[] near = [.. Enumerable.Range(0, terrain.CellCount).Where(cell => terrain.IsWalkable(cell) && SimMath.DistanceSquared(terrain.CellCenter(hq), terrain.CellCenter(cell)) <= HomeRadius * HomeRadius)];
-            shares.Add(near.Count(cell => terrain.MarkAt(cell) != 0) * 100f / near.Length);
+            taken.Add(near.Count(cell => terrain.MarkAt(cell) != 0) * 100f / near.Length);
         }
 
+        shares = [.. taken];
         return detours.Max() - detours.Min() + shares.Max() - shares.Min();
     }
 
     /// <summary>Draws all channels and the dry ways between them once: the mark of each cell, 0 on dry ground.</summary>
-    private static bool TryDraw(MapTerrain terrain, TimedLandRecord land, ChannelsRecord channels, int[] hqs, int middle, MapRandom random, out int[] marks, out bool[] ways)
+    private static bool TryDraw(MapTerrain terrain, TimedLandRecord land, ChannelsRecord channels, float[] lengths, int[] hqs, int middle, MapRandom random, out int[] marks, out bool[] ways)
     {
         double[] tolls = FillNoise.Make(random, terrain.CellsX, terrain.CellsZ, 9);
         double[] banks = FillNoise.Make(random, terrain.CellsX, terrain.CellsZ, 4);
@@ -127,7 +141,7 @@ internal static class ChannelLand
             Vector3 home = terrain.CellCenter(hqs[side]);
             Vector3 toMiddle = SimMath.Normalize((heart - home) with { Y = 0f });
             int spot = NearestOpen(terrain, shut, home + (toMiddle * channels.FromHq));
-            if (!TryDig(terrain, marks, shut, spot, new Vector3(-toMiddle.Z, 0f, toMiddle.X), ChannelsRecord.Middle + 1 + side, half, channels.OwnLength, tolls, banks))
+            if (!TryDig(terrain, marks, shut, spot, new Vector3(-toMiddle.Z, 0f, toMiddle.X), ChannelsRecord.Middle + 1 + side, half, lengths[side], tolls, banks))
             {
                 return false;
             }

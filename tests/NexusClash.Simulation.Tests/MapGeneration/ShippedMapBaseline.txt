@@ -101,7 +101,7 @@ short_combat, Medium woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, B0F
 short_combat, Dense woods, OneVsOne, seed 309841: try 1, 18 Clusters, 4D66F61145E31994, fingerprint 1085CC56242E5BA3
 short_combat, Dense woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, 82E8551D6D1E6ED2, fingerprint D4A5C0E6FF249A19
 short_economy, Light woods, OneVsOne, seed 309841: try 1, 32 Clusters, 78A7E2FCE846DAEA, fingerprint 02B82FE4BAFF6604
-short_economy, Light woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 078552EF9B7C925F, fingerprint E6F7B8F802B338E7
+short_economy, Light woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, D93EA62313CA6178, fingerprint E610B9720598457E
 short_economy, Medium woods, OneVsOne, seed 309841: try 1, 32 Clusters, 613BCFECE059F48C, fingerprint 50190600F55662E3
 short_economy, Medium woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 8FB4F39CBBDDBEE1, fingerprint 18F6A465D0337263
 short_economy, Dense woods, OneVsOne, seed 309841: try 1, 32 Clusters, B04309C6C9C3813B, fingerprint EBCA5E6F9B084CBE

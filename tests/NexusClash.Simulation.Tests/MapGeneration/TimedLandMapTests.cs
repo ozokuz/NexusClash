@@ -17,7 +17,7 @@ public sealed class TimedLandMapTests
 
     /// <summary>With all channels full, how many metres longer the way to the others gets for one Side than for another at most, and how many percent more of the ground within so many metres of its HQ are gone.</summary>
     private const float MostUnevenDetour = 25f;
-    private const float MostUnevenLoss = 15f;
+    private const float MostUnevenLoss = 10f;
     private const float HomeMeters = 45f;
 
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();

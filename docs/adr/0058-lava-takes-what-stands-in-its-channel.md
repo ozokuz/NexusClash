@@ -16,7 +16,7 @@ The Cinder Reach keeps its best Deposits in channels that an eruption fills with
 
 **A gate moves the lava, it doesn't stop it.** Each channel has one gate, and anybody may shut or open any of them until the **Omen**. The next Storm then takes what is open instead, and everything when all are shut. A shut gate lasts for that one Storm. After the Omen has begun nothing changes any more, so what it shows is what comes.
 
-**The channels take about as much from everybody.** Each Side's own channel is equally long, and of several draws the generator keeps the one in which the detours to the middle and the share of ground that lava takes near each HQ are most alike. Where even the best draw is too uneven the Map is made again.
+**The channels take about as much from everybody.** Each Side's own channel starts equally long and grows or shrinks by up to half from draw to draw, as the channel in the middle passes some HQs nearer than others. Of several draws the generator keeps the one in which the detours to the middle and the share of ground that lava takes near each HQ are most alike. Where even the best draw is too uneven the Map is made again.
 
 **Fairness is judged for every set of channels**, as gates can bring any of them. What lies in channels needn't be as near to everybody while some are closed: that lasts a few minutes, was announced, and the next Storm turns it round.
 

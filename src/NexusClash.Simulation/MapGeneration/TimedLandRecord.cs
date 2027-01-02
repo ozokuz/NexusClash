@@ -68,7 +68,7 @@ public sealed record TimedLandRecord
 /// </summary>
 /// <param name="Width">How wide a channel is, in metres.</param>
 /// <param name="FromHq">How far its own channel passes each HQ, in metres.</param>
-/// <param name="OwnLength">How long that channel is, in metres.</param>
+/// <param name="OwnLength">About how long that channel is, in metres. It changes a little so that all HQs lose about as much.</param>
 /// <param name="MiddleOnly">True for only the one in the middle.</param>
 public sealed record ChannelsRecord(float Width, float FromHq, float OwnLength = 0f, bool MiddleOnly = false)
 {
