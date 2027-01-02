@@ -33,6 +33,24 @@ internal static class FilledMaps
         public override string ToString() => $"{World.Id}, {Mode}, {Preset} {Map.Width}x{Map.Depth} {Map.FillDensity}, {Format}, seed {Seed}{(IsUneven ? ", uneven" : "")}";
     }
 
+    /// <summary>
+    /// A world in a mode, in every Format, each with one Map preset per seed and another one with the next seed: four seeds bring every pair of Format and preset.
+    /// What is laid on a Map depends on each of them, but a fault of one preset doesn't wait for one Format.
+    /// </summary>
+    public static Case[] InTurn(string mode, string world, int firstSeed, int seeds)
+    {
+        EnvironmentRecord environment = Definitions.EnvironmentOrDefault(new DefinitionId(world));
+        DefinitionId played = new(mode);
+        int turn = Definitions.Environments.ToList().IndexOf(environment);
+        return
+        [
+            .. from i in Enumerable.Range(0, seeds)
+               from format in Enum.GetValues<MatchFormat>()
+               let preset = TestMapSettings.BuiltIn[(turn + (int)format + i) % TestMapSettings.BuiltIn.Length]
+               select new Case(environment, played, preset.Name, environment.Fit(preset.Map, played), format, firstSeed + i),
+        ];
+    }
+
     /// <summary>The cases of <see cref="Sample"/> whose fill is one mass, in every Format, laid with an uneven outline.</summary>
     public static Case[] Uneven(int rounds)
     {

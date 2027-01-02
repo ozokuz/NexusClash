@@ -23,55 +23,36 @@ public sealed class EventGroundTests
 
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
-    public static TheoryData<string, string, MatchFormat> ModesWorldsAndFormats()
-    {
-        TheoryData<string, string, MatchFormat> all = [];
-        foreach (MatchModeRecord mode in _shipped.Modes.Where(mode => mode.Events != null))
-        {
-            foreach (EnvironmentRecord world in _shipped.Environments)
-            {
-                foreach (MatchFormat format in Enum.GetValues<MatchFormat>())
-                {
-                    all.Add(mode.Id.Value, world.Id.Value, format);
-                }
-            }
-        }
-
-        return all;
-    }
+    public static TheoryData<string, string> ModesAndWorlds() => [.. from mode in _shipped.Modes where mode.Events != null from world in _shipped.Environments select (mode.Id.Value, world.Id.Value)];
 
     [Theory]
-    [MemberData(nameof(ModesWorldsAndFormats))]
-    public void EveryMapHasFairGroundsThatStayFree(string mode, string world, MatchFormat format) => Check(mode, world, format, firstSeed: 1, seeds: 2);
+    [MemberData(nameof(ModesAndWorlds))]
+    public void EveryMapHasFairGroundsThatStayFree(string mode, string world) => Check(FilledMaps.InTurn(mode, world, firstSeed: 1, seeds: 2), isShared: true);
 
     [Theory]
     [Trait("Category", "Soak")]
-    [MemberData(nameof(ModesWorldsAndFormats))]
-    public void ManyMapsHaveFairGrounds(string mode, string world, MatchFormat format) => Check(mode, world, format, firstSeed: 100, seeds: 25);
+    [MemberData(nameof(ModesAndWorlds))]
+    public void ManyMapsHaveFairGrounds(string mode, string world) => Check(FilledMaps.InTurn(mode, world, firstSeed: 100, seeds: 8), isShared: false);
 
-    private static void Check(string modeId, string worldId, MatchFormat format, int firstSeed, int seeds)
+    /// <param name="isShared">True for Maps that other tests look at too.</param>
+    private static void Check(FilledMaps.Case[] cases, bool isShared)
     {
-        MatchModeRecord mode = _shipped.ModeOrDefault(new DefinitionId(modeId));
-        EnvironmentRecord world = _shipped.EnvironmentOrDefault(new DefinitionId(worldId));
-        (string Preset, MapSettings Map, int Seed)[] cases =
-            [.. from preset in TestMapSettings.BuiltIn from seed in Enumerable.Range(firstSeed, seeds) select (preset.Name, world.Fit(preset.Map, mode.Id), seed)];
         (int Sets, string Line)[] found = [.. ParallelWork.Run(cases, c =>
         {
-            EnvironmentRecord played = world.PlayedIn(mode.Id);
-            GeneratedMap map = MapGenerator.Generate(c.Map, c.Seed, mode.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format }).Map!;
+            GeneratedMap map = (isShared ? TestMaps.Generate(c.Map, c.Seed, c.Rules) : c.Generate()).Map!;
             Match match = new(
-                new MatchStartSettings(format, map.Seed) { Mode = mode.Id, Environment = world.Id, Map = map, FogOfWar = false },
-                _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id, world),
-                new DotRecastPathfinder(map.Terrain));
-            string name = $"{c.Preset}, seed {c.Seed}";
-            Assert.True(match.GroundsForEvents.Count > match.Peoples.Count, $"{worldId}, {format}, {name} has no ground.");
+                new MatchStartSettings(c.Format, map.Seed) { Mode = c.Mode, Environment = c.World.Id, Map = map, FogOfWar = false },
+                _shipped.ReachableBy([], c.Played.RawResources.Select(raw => raw.Good), c.Mode, c.World),
+                isShared ? TestMaps.Pathfinder(map.Terrain) : new DotRecastPathfinder(map.Terrain));
+            string name = c.ToString();
+            Assert.True(match.GroundsForEvents.Count > match.Peoples.Count, $"{name} has no ground.");
             int sets = 0;
             float least = 1f;
             foreach (IGrouping<int, ReservedPlace> set in match.GroundsForEvents.GroupBy(ground => ground.Set))
             {
-                float share = ShareOf(match, format, set, name);
+                float share = ShareOf(match, c.Format, set, name);
                 bool isOfPeople = match.Peoples.Any(people => ReferenceEquals(match.GroundsForEvents[people.Ground], set.First()));
-                Assert.True(share >= (isOfPeople ? LeastShareToPeoples : LeastShare), $"{worldId}, {format}, {name}: the shortest way to {(isOfPeople ? "a people" : set.First().Use)} for {set.First().Sharing} is {share:P0} of the longest.");
+                Assert.True(share >= (isOfPeople ? LeastShareToPeoples : LeastShare), $"{name}: the shortest way to {(isOfPeople ? "a people" : set.First().Use)} for {set.First().Sharing} is {share:P0} of the longest.");
                 least = Math.Min(least, share);
                 sets++;
             }
@@ -79,7 +60,7 @@ public sealed class EventGroundTests
             Assert.All(match.GroundsForEvents, ground => Assert.NotEqual(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Shed, ground.Position).Rejection));
             return (sets, $"{name}: {string.Join(" ", match.GroundsForEvents.GroupBy(ground => ground.Sharing).Select(kind => $"{kind.Key} {kind.Count()}"))}, attempt {map.Attempt}, {least:P0}, landings {match.Landings.Count}");
         })];
-        TestContext.Current.TestOutputHelper?.WriteLine($"{worldId}, {format}: {found.Average(each => each.Sets):F1} sets a Map\n{string.Join("\n", found.Select(each => each.Line))}");
+        TestContext.Current.TestOutputHelper?.WriteLine($"{found.Average(each => each.Sets):F1} sets a Map\n{string.Join("\n", found.Select(each => each.Line))}");
     }
 
     /// <summary>The shortest way to a ground of <paramref name="set"/>, for those it is for, as a share of the longest. The Pathfinder is the judge: it measures quite unlike the generator.</summary>

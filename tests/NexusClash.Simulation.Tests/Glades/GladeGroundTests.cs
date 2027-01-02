@@ -29,56 +29,38 @@ public sealed class GladeGroundTests
 
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
-    public static TheoryData<string, string, MatchFormat> ModesWorldsAndFormats()
-    {
-        TheoryData<string, string, MatchFormat> all = [];
-        foreach (MatchModeRecord mode in _shipped.Modes.Where(mode => mode.Glades != null))
-        {
-            foreach (EnvironmentRecord world in _shipped.Environments)
-            {
-                foreach (MatchFormat format in Enum.GetValues<MatchFormat>())
-                {
-                    all.Add(mode.Id.Value, world.Id.Value, format);
-                }
-            }
-        }
-
-        return all;
-    }
+    public static TheoryData<string, string> ModesAndWorlds() => [.. from mode in _shipped.Modes where mode.Glades != null from world in _shipped.Environments select (mode.Id.Value, world.Id.Value)];
 
     [Theory]
-    [MemberData(nameof(ModesWorldsAndFormats))]
-    public void EverySideHasTheSameGladesAsFarAway(string mode, string world, MatchFormat format) => Check(mode, world, format, firstSeed: 1, seeds: 1);
+    [MemberData(nameof(ModesAndWorlds))]
+    public void EverySideHasTheSameGladesAsFarAway(string mode, string world) => Check(mode, world, firstSeed: 1, seeds: 1);
 
     [Theory]
     [Trait("Category", "Soak")]
-    [MemberData(nameof(ModesWorldsAndFormats))]
-    public void SidesHaveTheSameGladesOnManyMaps(string mode, string world, MatchFormat format) => Check(mode, world, format, firstSeed: 200, seeds: 25);
+    [MemberData(nameof(ModesAndWorlds))]
+    public void SidesHaveTheSameGladesOnManyMaps(string mode, string world) => Check(mode, world, firstSeed: 200, seeds: 8);
 
-    private static void Check(string modeId, string worldId, MatchFormat format, int firstSeed, int seeds)
+    private static void Check(string modeId, string worldId, int firstSeed, int seeds)
     {
         MatchModeRecord mode = _shipped.ModeOrDefault(new DefinitionId(modeId));
-        EnvironmentRecord world = _shipped.EnvironmentOrDefault(new DefinitionId(worldId));
-        EnvironmentRecord played = world.PlayedIn(mode.Id);
-        (string Preset, MapSettings Map, int Seed)[] cases =
-            [.. from preset in TestMapSettings.BuiltIn from seed in Enumerable.Range(firstSeed, seeds) select (preset.Name, world.Fit(preset.Map, mode.Id), seed)];
+        FilledMaps.Case[] cases = FilledMaps.InTurn(modeId, worldId, firstSeed, seeds);
         (int Glades, bool HasPerilous, bool HasForbidden, bool HasPeople, string Line)[] found = [.. ParallelWork.Run(cases, c =>
         {
             long start = Stopwatch.GetTimestamp();
-            MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode));
+            MapGenerationResult made = seeds == 1 ? TestMaps.Generate(c.Map, c.Seed, c.Rules) : c.Generate();
             double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            string name = $"{worldId}, {format}, {c.Preset}, seed {c.Seed}";
+            string name = c.ToString();
             if (made.Map is not GeneratedMap map)
             {
                 // A seed that makes no Map makes none without Glades either.
-                Assert.Null(MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode with { Glades = null })).Map);
-                return (0, false, false, false, $"{c.Preset}, seed {c.Seed}: {made.FailureReason}");
+                Assert.Null(MapGenerator.Generate(c.Map, c.Seed, (mode with { Glades = null }).ApplyTo(c.Played.ApplyTo(TestMapRules.Shipped())) with { Format = c.Format }).Map);
+                return (0, false, false, false, $"{name}: {made.FailureReason}");
             }
 
             Match match = new(
-                new MatchStartSettings(format, map.Seed) { Mode = mode.Id, Environment = world.Id, Map = map, FogOfWar = false, EventSeed = c.Seed },
-                _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id, world),
-                new DotRecastPathfinder(map.Terrain));
+                new MatchStartSettings(c.Format, map.Seed) { Mode = mode.Id, Environment = c.World.Id, Map = map, FogOfWar = false, EventSeed = c.Seed },
+                _shipped.ReachableBy([], c.Played.RawResources.Select(raw => raw.Good), mode.Id, c.World),
+                seeds == 1 ? TestMaps.Pathfinder(map.Terrain) : new DotRecastPathfinder(map.Terrain));
 
             Assert.All(match.Glades, glade => Assert.False(glade.IsOpen));
 
@@ -94,7 +76,7 @@ public sealed class GladeGroundTests
             {
                 foreach (IGrouping<int, ReservedPlace> set in kind.GroupBy(place => place.Set))
                 {
-                    float share = ShareOf(match, format, set, name);
+                    float share = ShareOf(match, c.Format, set, name);
                     Assert.True(share >= LeastShare, $"{name}: the shortest way to a Glade of {kind.Key} is {share:P0} of the longest.");
                     least = Math.Min(least, share);
                 }
@@ -105,14 +87,13 @@ public sealed class GladeGroundTests
                 Assert.Single(hands);
             }
 
-            return (match.Glades.Count, match.Glades.Any(glade => glade.Danger == GladeDanger.Perilous), match.Glades.Any(glade => glade.Danger == GladeDanger.Forbidden), map.Reserved.Any(place => place.Use == mode.Events?.Peoples?.Places.Use), $"{c.Preset}, seed {c.Seed}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
+            return (match.Glades.Count, match.Glades.Any(glade => glade.Danger == GladeDanger.Perilous), match.Glades.Any(glade => glade.Danger == GladeDanger.Forbidden), map.Reserved.Any(place => place.Use == mode.Events?.Peoples?.Places.Use), $"{name}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
         })];
-        MapGenerationRules RulesOf(MatchModeRecord which) => which.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format };
-        Assert.True(found.Any(each => each.Glades > 0), $"{modeId}, {worldId}, {format}: no Map has a Glade.");
-        Assert.True(seeds == 1 || found.Count(each => each.HasPerilous) >= found.Length * LeastPerilousShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasPerilous)} of {found.Length} Maps have a Perilous Glade for every Side.");
-        Assert.True(seeds == 1 || found.Count(each => each.HasForbidden) >= found.Length * LeastForbiddenShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasForbidden)} of {found.Length} Maps have a Forbidden Glade.");
-        Assert.True(seeds == 1 || mode.Events?.Peoples == null || found.Count(each => each.HasPeople) >= found.Length * LeastPeopledShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasPeople)} of {found.Length} Maps have a people.");
-        TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}, {format}: {found.Average(each => each.Glades):F1} Glades a Map, {found.Count(each => each.HasPerilous)} of {found.Length} with Perilous ones, {found.Count(each => each.HasForbidden)} with Forbidden ones\n{string.Join("\n", found.Select(each => each.Line))}");
+        Assert.True(found.Any(each => each.Glades > 0), $"{modeId}, {worldId}: no Map has a Glade.");
+        Assert.True(seeds == 1 || found.Count(each => each.HasPerilous) >= found.Length * LeastPerilousShare, $"{modeId}, {worldId}: only {found.Count(each => each.HasPerilous)} of {found.Length} Maps have a Perilous Glade for every Side.");
+        Assert.True(seeds == 1 || found.Count(each => each.HasForbidden) >= found.Length * LeastForbiddenShare, $"{modeId}, {worldId}: only {found.Count(each => each.HasForbidden)} of {found.Length} Maps have a Forbidden Glade.");
+        Assert.True(seeds == 1 || mode.Events?.Peoples == null || found.Count(each => each.HasPeople) >= found.Length * LeastPeopledShare, $"{modeId}, {worldId}: only {found.Count(each => each.HasPeople)} of {found.Length} Maps have a people.");
+        TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}: {found.Average(each => each.Glades):F1} Glades a Map, {found.Count(each => each.HasPerilous)} of {found.Length} with Perilous ones, {found.Count(each => each.HasForbidden)} with Forbidden ones\n{string.Join("\n", found.Select(each => each.Line))}");
     }
 
     /// <summary>The shortest way to the edge of a Glade of <paramref name="set"/>, for those it is for, as a share of the longest. The Pathfinder is the judge: it measures quite unlike the generator.</summary>

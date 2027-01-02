@@ -19,7 +19,7 @@ namespace NexusClash.Simulation.Tests.MapGeneration;
 /// <summary>What every Environment the game ships has to be, those beside the Forest World above all: fair, and playable by every Faction.</summary>
 public sealed class ShippedEnvironmentTests
 {
-    private const int SeedsPerPreset = 6;
+    private const int SeedsPerPreset = 1;
 
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 

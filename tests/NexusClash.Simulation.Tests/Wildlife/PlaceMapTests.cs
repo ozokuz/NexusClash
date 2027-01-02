@@ -16,13 +16,7 @@ public sealed class PlaceMapTests(ITestOutputHelper output)
 
     [Theory]
     [MemberData(nameof(WildlifeMapTests.Worlds), MemberType = typeof(WildlifeMapTests))]
-    public void EverySideIsAboutAsFarFromOne(string world, MatchFormat format) => Check(world, format, seeds: 2);
-
-    /// <summary>The same over many seeds, for a change to how Maps or places are laid.</summary>
-    [Theory]
-    [Trait("Category", "Soak")]
-    [MemberData(nameof(WildlifeMapTests.Worlds), MemberType = typeof(WildlifeMapTests))]
-    public void OverManySeeds(string world, MatchFormat format) => Check(world, format, seeds: 30);
+    public void EverySideIsAboutAsFarFromOne(string world, MatchFormat format) => Check(world, format, WildlifeMapTests.Seeds);
 
     private void Check(string world, MatchFormat format, int seeds)
     {

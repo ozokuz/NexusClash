@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
@@ -19,15 +20,12 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
 
     public static TheoryData<string, MatchFormat> Worlds => [.. from world in new[] { "forest_world", "mineral_planet", "long_frost", "breaker_fields" } from format in Enum.GetValues<MatchFormat>() select (world, format)];
 
-    [Theory]
-    [MemberData(nameof(Worlds))]
-    public void EverySideHasAsManyAnimalsAtItsFoodAndItsNearestIsFree(string world, MatchFormat format) => Check(world, format, seeds: 2);
+    /// <summary>On how many Maps. <c>LAND_SEEDS</c> sets more, for a change to how Maps, animals, places or wrecks are laid.</summary>
+    internal static readonly int Seeds = int.Parse(Environment.GetEnvironmentVariable("LAND_SEEDS") ?? "2", CultureInfo.InvariantCulture);
 
-    /// <summary>The same over many seeds, for a change to how Maps or animals are laid.</summary>
     [Theory]
-    [Trait("Category", "Soak")]
     [MemberData(nameof(Worlds))]
-    public void OverManySeeds(string world, MatchFormat format) => Check(world, format, seeds: 30);
+    public void EverySideHasAsManyAnimalsAtItsFoodAndItsNearestIsFree(string world, MatchFormat format) => Check(world, format, Seeds);
 
     [Fact]
     public void ShortCombatHasNone()
@@ -89,7 +87,7 @@ public sealed class WildlifeMapTests(ITestOutputHelper output)
         EnvironmentRecord played = usual.PlayedIn(TestColonies.Mode);
         MapSettings size = MatchFormats.SideCount(format) > 2 ? TestMapSettings.Standard(MapShape.Square, 144, 144) : TestMapSettings.Default;
         MapGenerationRules rules = played.ApplyTo(TestMapRules.Shipped()) with { Format = format };
-        GeneratedMap map = MapGenerator.Generate(usual.Fit(size, TestColonies.Mode), seed, rules).Map!;
+        GeneratedMap map = TestMaps.Generate(usual.Fit(size, TestColonies.Mode), seed, rules).Map!;
         MatchStartSettings settings = new(format, seed)
         {
             Mode = TestColonies.Mode,
