@@ -48,6 +48,7 @@ public sealed partial class Match
         Environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(Mode.Id);
         definitions = definitions.WithCostsIn(Environment);
         Mode = definitions.ModeOrDefault(Mode.Id);
+        Mode = Mode with { Weather = Environment.Weather ?? Mode.Weather };
         Definitions = definitions;
         Pathfinder = pathfinder;
         _deposits = new DepositField(settings.Map?.Size ?? settings.MapSize, Mode.DepositGrowth, LargestDepositFootprint());

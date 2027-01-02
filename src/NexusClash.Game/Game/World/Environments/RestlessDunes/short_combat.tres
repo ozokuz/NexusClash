@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Script" path="res://Game/Match/WeatherDefinition.cs" id="weather"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/sand.tres" id="sand"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/raw_crystal.tres" id="raw_crystal"]
+
+[sub_resource type="Resource" id="one_dust"]
+script = ExtResource("weather")
+CalmSeconds = 300
+OmenSeconds = 60
+StormSeconds = 60
+Storms = 1
+DetourFactor = 1.5
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_combat"
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("sand")])
+Weather = SubResource("one_dust")

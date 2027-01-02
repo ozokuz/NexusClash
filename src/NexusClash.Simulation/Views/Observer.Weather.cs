@@ -107,7 +107,7 @@ public static partial class Observer
 
     private static SideShelterView? ShelterViewOf(Match match, SideId side)
     {
-        if (match.WeatherOf(side) is not SideWeather own)
+        if (match.WeatherOf(side) is not SideWeather own || match.Weather == null || match.AreStormsHarmless)
         {
             return null;
         }

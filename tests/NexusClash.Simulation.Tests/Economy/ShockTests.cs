@@ -250,7 +250,7 @@ public sealed class ShockTests
             DefinitionId[] raw = [.. world.RawResources.Select(each => each.Good)];
             Assert.All(shipped.Factions, faction =>
             {
-                MatchDefinitions here = shipped.ReachableBy([faction.Id], raw, mode.Id);
+                MatchDefinitions here = shipped.ReachableBy([faction.Id], raw, mode.Id, world);
                 Assert.Subset(MakeableGoods.Of(here, here.Factions[0], raw.ToHashSet()), world.Shocks.SelectMany(shock => shock.GoodsNamed()).ToHashSet());
             });
         }

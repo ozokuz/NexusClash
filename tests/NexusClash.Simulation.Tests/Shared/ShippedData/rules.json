@@ -177,7 +177,8 @@
       "InteractionReach": 1.25,
       "Height": 1.7
     },
-    { "Id": "tin_crab", "MaxHp": 60, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.2, "Height": 0.5 }
+    { "Id": "tin_crab", "MaxHp": 60, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.2, "Height": 0.5 },
+    { "Id": "caravan_beast", "MaxHp": 260, "Speed": 1.9, "SightRange": 8, "InteractionReach": 1.25, "Height": 0.9 }
   ],
   "Buildings": [
     {
@@ -3220,7 +3221,8 @@
         "meat_station",
         "metal_salvage_station",
         "parts_salvage_station",
-        "purifier"
+        "purifier",
+        "water_station"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -12237,6 +12239,464 @@
                 "Seconds": 90
               },
               "Goods": ["rations"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "restless_dunes",
+      "RawResources": [
+        {
+          "Good": "wood",
+          "Deposits": { "Min": 3, "Max": 6 },
+          "ClusterRadius": 6.6,
+          "FormsStarterClusters": true,
+          "DefaultClusters": 12,
+          "GatherSpeed": 0.7,
+          "IsLifeless": true
+        },
+        { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
+        { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 8, "PrefersHighGround": true }
+      ],
+      "Fills": [
+        {
+          "Id": "sand",
+          "Good": "ore",
+          "FootprintCells": 3,
+          "Light": { "SharePercent": 42, "Amount": 0 },
+          "Medium": { "SharePercent": 50, "Amount": 0 },
+          "Dense": { "SharePercent": 57, "Amount": 0 },
+          "UsualDensity": "Medium",
+          "IsMass": true,
+          "Layout": {
+            "HqClearing": 12,
+            "HqClearingSpread": 3,
+            "DepositClearing": 2.5,
+            "StationClearing": 0.5,
+            "PlaceClearing": 0,
+            "RampClearing": 2,
+            "WayWidthMin": 4,
+            "WayWidthMax": 5,
+            "WayApart": 10,
+            "MostDetourPercent": 150,
+            "PathWidth": 3,
+            "SmallMeadow": 4,
+            "LargeMeadow": 7,
+            "CellsPerMeadow": 30000,
+            "FeatureSize": 11,
+            "DenseFeatureSize": 13,
+            "ThinPercent": 0,
+            "LeastPocketCells": 200,
+            "EdgeInset": 0,
+            "FirstWood": 8,
+            "FirstWoodBonusPercent": 60,
+            "FirstWoodPieces": 20,
+            "FirstWoodTolerance": 0.15,
+            "EdgeBelt": 4,
+            "EdgeBonusPercent": 40,
+            "LeastMassPieces": 8,
+            "NarrowestGap": 3,
+            "Draws": 3,
+            "TriesPerDraw": 5,
+            "MostMaps": 8,
+            "MindsLedges": true
+          },
+          "SecondsToRemove": 30,
+          "BlocksSight": true,
+          "SightDepth": 4
+        }
+      ],
+      "Modes": [
+        {
+          "Mode": "short_combat",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 6 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 12,
+              "GatherSpeed": 0.7,
+              "IsLifeless": true
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            }
+          ],
+          "Fills": [
+            {
+              "Id": "sand",
+              "Good": "ore",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 42, "Amount": 0 },
+              "Medium": { "SharePercent": 50, "Amount": 0 },
+              "Dense": { "SharePercent": 57, "Amount": 0 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 11,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8,
+                "MindsLedges": true
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            }
+          ],
+          "Weather": { "CalmSeconds": 300, "OmenSeconds": 60, "StormSeconds": 60, "Storms": 1, "DetourFactor": 1.5 }
+        },
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            {
+              "Good": "petrified_wood",
+              "Deposits": { "Min": 2, "Max": 3 },
+              "ClusterRadius": 5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            },
+            { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 6 },
+            { "Good": "water", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 5 }
+          ],
+          "Fills": [
+            {
+              "Id": "sand",
+              "Good": "ore",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 42, "Amount": 0 },
+              "Medium": { "SharePercent": 50, "Amount": 0 },
+              "Dense": { "SharePercent": 57, "Amount": 0 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 11,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8,
+                "MindsLedges": true
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            }
+          ],
+          "ClusterSpacing": 9,
+          "Prices": { "water": 8 },
+          "Recipes": [
+            {
+              "Id": "paste_vats_economy",
+              "Factory": "paste_vats",
+              "Outputs": { "paste": 3 },
+              "Inputs": { "salt": 1, "water": 2 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "hothouse_wood_economy",
+              "Factory": "hothouse",
+              "Outputs": { "wood": 8 },
+              "Inputs": { "water": 4 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "hothouse_fibre_economy",
+              "Factory": "hothouse",
+              "Outputs": { "fibre": 4 },
+              "Inputs": { "water": 3 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "hothouse_herbs_economy",
+              "Factory": "hothouse",
+              "Outputs": { "herbs": 2 },
+              "Inputs": { "water": 3 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "farm_economy",
+              "Factory": "farm",
+              "Outputs": { "grain": 2 },
+              "Inputs": { "water": 2 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "farm_fibre_economy",
+              "Factory": "farm",
+              "Outputs": { "fibre": 2 },
+              "Inputs": { "water": 2 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            }
+          ],
+          "OpeningShelves": [
+            { "Good": "coal", "Percent": 60 },
+            { "Good": "crystal", "Percent": 120 },
+            { "Good": "ore", "Percent": 130 },
+            { "Good": "petrified_wood", "Percent": 70 },
+            { "Good": "planks", "Percent": 60 },
+            { "Good": "salt", "Percent": 140 },
+            { "Good": "stone", "Percent": 130 },
+            { "Good": "sulphur", "Percent": 120 },
+            { "Good": "wood", "Percent": 50 }
+          ]
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            {
+              "Good": "petrified_wood",
+              "Deposits": { "Min": 2, "Max": 3 },
+              "ClusterRadius": 5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            },
+            { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 6 },
+            { "Good": "water", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 5 }
+          ],
+          "Fills": [
+            {
+              "Id": "sand",
+              "Good": "ore",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 42, "Amount": 0 },
+              "Medium": { "SharePercent": 50, "Amount": 0 },
+              "Dense": { "SharePercent": 57, "Amount": 0 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 11,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8,
+                "MindsLedges": true
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            },
+            {
+              "Id": "petrified_trunks",
+              "Good": "petrified_wood",
+              "FootprintCells": 2,
+              "Light": { "SharePercent": 0, "Amount": 200 },
+              "Medium": { "SharePercent": 0, "Amount": 200 },
+              "Dense": { "SharePercent": 0, "Amount": 200 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 160,
+              "IsGathered": true,
+              "Covers": [{ "Kind": "shade", "Share": 34, "Reach": 10, "Spread": 3.5 }],
+              "Rough": { "Good": "crystal", "PerMille": 120, "Seconds": 30 }
+            }
+          ],
+          "ClusterSpacing": 9,
+          "Wildlife": [
+            {
+              "Unit": "caravan_beast",
+              "Habit": { "$type": "WalksRound", "Stops": 8, "ShunRadius": 16, "Reach": 6 },
+              "Groups": 1,
+              "Count": 5,
+              "Leaves": { "meat": 12 },
+              "LeavesSeconds": 180,
+              "Coat": { "Gives": { "fibre": 4 }, "Seconds": 6, "Reach": 3 },
+              "ClearOfHq": 22
+            }
+          ],
+          "Places": [{ "Id": "petrified_grove", "Fill": "petrified_trunks", "Pieces": 5, "PerTwoSides": 1, "ClearOfHq": 24 }],
+          "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
+        }
+      ],
+      "Storm": {
+        "FirstPercent": 50,
+        "StepPercent": 10,
+        "MostPercent": 150,
+        "Hazards": [
+          {
+            "Id": "dust",
+            "Turns": [1],
+            "WatchPercent": 35,
+            "SightPercent": 35,
+            "Mud": { "Road": "Dirt", "CartSpeed": 0.6, "DrySeconds": 30 }
+          }
+        ]
+      },
+      "StrangePlaces": [
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
+      ],
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "dust",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "dust_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "stone", "salt"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "dust_mild_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "dust_mild_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "dust_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ore", "stone", "salt"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "dust_hard_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "dust_hard_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1450, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
             }
           ]
         }
