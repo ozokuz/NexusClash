@@ -21,7 +21,7 @@ public sealed class FrozenWaterTests
         string[] problems = ParallelWork.Run([.. FilledMaps.Sample(2).Where(c => c.Played.Water != null)], c =>
         {
             FrozenWaterRecord water = c.Played.Water!;
-            if (c.Make(out string problem) is not GeneratedMap map || MapGenerator.Generate(c.Map, c.Seed, c.Rules with { Water = null }).Map is not GeneratedMap dry)
+            if (c.Make(out string problem) is not GeneratedMap map || TestMaps.Generate(c.Map, c.Seed, c.Rules with { Water = null }).Map is not GeneratedMap dry)
             {
                 return problem;
             }

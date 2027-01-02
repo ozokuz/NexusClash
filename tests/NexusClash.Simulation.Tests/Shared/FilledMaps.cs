@@ -33,6 +33,21 @@ internal static class FilledMaps
         public override string ToString() => $"{World.Id}, {Mode}, {Preset} {Map.Width}x{Map.Depth} {Map.FillDensity}, {Format}, seed {Seed}{(IsUneven ? ", uneven" : "")}";
     }
 
+    /// <summary>Two Maps of the Long Frost with few pines for their drifts: ponds took many of the drifts that the first one's share of pines is counted from, and the share of the second is smaller than the groups near its HQs.</summary>
+    public static Case[] WithFewPines =>
+    [
+        Frost("short_economy", "Highlands", 192, FillDensity.Medium, 808738),
+        Frost("long_combined", "Standard", 0, FillDensity.Light, 634520),
+    ];
+
+    private static Case Frost(string mode, string preset, int side, FillDensity density, int seed)
+    {
+        EnvironmentRecord world = Definitions.EnvironmentOrDefault(new DefinitionId("long_frost"));
+        MapSettings map = TestMapSettings.BuiltIn.First(each => each.Item1 == preset).Item2;
+        MapSettings sized = side == 0 ? map : map with { Width = side, Depth = side };
+        return new Case(world, new DefinitionId(mode), preset, world.Fit(sized with { FillDensity = density }, new DefinitionId(mode)), MatchFormat.OneVsOne, seed);
+    }
+
     /// <summary>The cases of <see cref="Sample"/> whose fill is one mass, in every Format, laid with an uneven outline.</summary>
     public static Case[] Uneven(int rounds)
     {
