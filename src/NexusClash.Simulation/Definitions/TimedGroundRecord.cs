@@ -85,10 +85,11 @@ public readonly record struct GroundTurn(int Seconds, int Closed);
 public sealed record FloodRecord(int OmenClosed, int Closed, int LingerSeconds = 0);
 
 /// <summary>
-/// Ground that burns when it closes, such as a channel that fills with lava (ADR 0058). Whatever stands or lies there is lost, and whoever is still there dies. When it opens again, each Deposit there is as new and
+/// Ground that burns when it closes, such as a channel that fills with lava (ADR 0058). The lava runs along the channel for <paramref name="FlowSeconds"/>. Whatever stands or lies where it comes is lost, and whoever is still there dies. Each Side with people in a channel
+/// is told <paramref name="AlarmSeconds"/> before, and again when it begins. When it opens again, each Deposit there is as new and
 /// holds <paramref name="RenewPercent"/> of its usual Yield. Within <paramref name="HeatReach"/> metres of such ground nothing needs fuel.
 /// </summary>
-public sealed record BurnRecord(int RenewPercent, float HeatReach, GroundGatesRecord? Gates = null);
+public sealed record BurnRecord(int RenewPercent, float HeatReach, int FlowSeconds, int AlarmSeconds, GroundGatesRecord? Gates = null);
 
 /// <summary>
 /// A gate at each channel that burns. Whoever stands within <paramref name="Reach"/> metres of it for <paramref name="Seconds"/> shuts or opens it, and to shut one costs <paramref name="Cost"/>. The next Storm takes

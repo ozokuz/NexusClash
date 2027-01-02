@@ -245,7 +245,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public NavPath FindPath(Vector3 from, Vector3 to, ushort closed = 0)
     {
-        closed |= _closedForAll;
+        closed = WithTimed(closed);
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -288,7 +288,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public bool IsStraightWalkable(Vector3 from, Vector3 to, ushort closed = 0)
     {
-        closed |= _closedForAll;
+        closed = WithTimed(closed);
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -354,7 +354,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null, ushort closed = 0)
     {
-        closed |= _closedForAll;
+        closed = WithTimed(closed);
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try

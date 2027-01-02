@@ -16,7 +16,7 @@ public sealed partial class MatchDefinitions
             if (timed.Turns.Count == 0 || timed.Turns.Any(turn => turn.Seconds <= 0 || turn.Closed is < 0 or >= MostMasks)
                 || timed is not { WarnSeconds: >= 0, HarmPercent: >= 0 and <= 100, SpareSeconds: >= 0 } || timed.Stilts is { Seconds: < 0 } or { Withstands: <= 0 or >= MostMasks } || timed.Land is { IsSound: false }
                 || timed.Keel is { LeansBelowPercent: < 0 or > 100 } || (timed.Keel != null && timed.Land?.Islands == null)
-                || timed.Burn is { RenewPercent: < 0 } or { HeatReach: < 0f } or { Gates: { Seconds: <= 0 } or { Reach: <= 0f } })
+                || timed.Burn is { RenewPercent: < 0 } or { HeatReach: < 0f } or { FlowSeconds: < 0 } or { AlarmSeconds: < 0 } or { Gates: { Seconds: <= 0 } or { Reach: <= 0f } })
             {
                 throw new ArgumentException($"The clock of the ground in Environment \"{environment.Id}\" has no turn, or a number that makes no sense.");
             }

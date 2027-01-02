@@ -335,6 +335,10 @@ public sealed record DepositCame(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record GroundCloses(long Tick, SideId Side, Vector3 Position, int Marks, float Seconds)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>In <paramref name="Seconds"/> what burns begins to run into the channel where <paramref name="Count"/> Units of <paramref name="Side"/> are, the first of them at <paramref name="Position"/>; now when that is 0. Only those count who don't leave by themselves. Its own Team hears it.</summary>
+public sealed record UnitsInTheWay(long Tick, SideId Side, Vector3 Position, int Count, int Seconds)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Somebody of <paramref name="Side"/> shut or opened the gate of the channel with <paramref name="Mark"/>. Everybody sees it.</summary>
 public sealed record GateMoved(long Tick, SideId Side, Vector3 Position, int Mark, bool IsShut)
     : TickEvent(Tick, Side, Position);

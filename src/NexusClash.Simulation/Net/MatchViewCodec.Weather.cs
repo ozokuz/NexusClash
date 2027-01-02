@@ -109,6 +109,11 @@ public static partial class MatchViewCodec
             writer.Write(gate.Place);
             writer.Write(gate.IsShut);
         });
+        WriteAll(writer, ground.Flows, flow =>
+        {
+            writer.Write((byte)flow.Mark);
+            writer.Write(flow.Share);
+        });
     }
 
     private static GroundView? ReadGroundView(PacketReader reader)
@@ -135,6 +140,7 @@ public static partial class MatchViewCodec
         {
             Islands = [.. islands],
             Gates = ReadAll(reader, () => new GroundGateView(reader.ReadByte(), reader.ReadVector3(), reader.ReadBool())),
+            Flows = ReadAll(reader, () => new GroundFlowView(reader.ReadByte(), reader.ReadSingle())),
         };
     }
 

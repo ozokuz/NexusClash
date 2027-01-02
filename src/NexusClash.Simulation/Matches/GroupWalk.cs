@@ -81,7 +81,11 @@ internal sealed class GroupWalk(Match match)
     {
         if (!_starts.TryGetValue(unit.Id, out Place? start))
         {
-            start = Sample(unit.Position, unit.Mover.StartSampleRadius(unit.Mover.SampleRadius), unit.Side);
+            float radius = unit.Mover.StartSampleRadius(unit.Mover.SampleRadius);
+
+            // In a channel that fills only those in it find a way, so islands say nothing there.
+            start = !match.IsAheadOfFlow(unit.Position) ? Sample(unit.Position, radius, unit.Side)
+                : match.TrySampleNavMesh(unit.Position, radius, out Vector3 sampled, match.ClosedTo(unit)) ? new Place(sampled, 0) : null;
             _starts.Add(unit.Id, start);
         }
 

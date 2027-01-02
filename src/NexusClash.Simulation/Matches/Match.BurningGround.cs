@@ -10,7 +10,7 @@ using NexusClash.Simulation.Roads;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Timed ground that burns (<see cref="BurnRecord"/>, ADR 0058), such as a channel that fills with lava. When it closes, what stands and lies there is lost for good; when it opens, its Deposits are as new and richer.
+/// Timed ground that burns (<see cref="BurnRecord"/>, ADR 0058), such as a channel that fills with lava. Once what closes it comes (Match.ChannelFlow.cs), what stands and lies there is lost for good; when it opens, its Deposits are as new and richer.
 /// Beside it nothing needs fuel.
 /// </summary>
 public sealed partial class Match
@@ -48,16 +48,15 @@ public sealed partial class Match
         return IsGenerator(building) ? [] : inputs.Less(recipe.Fuel!.Value, inputs[recipe.Fuel.Value]);
     }
 
-    /// <summary>The ground with the marks in <paramref name="closes"/> closes: buildings, roads, Carts and piles there are gone. An HQ never stands on such ground.</summary>
-    private void BurnWhatStandsOn(int closes)
+    /// <summary>The channels with the marks in <paramref name="running"/> fill: buildings, roads, Carts and piles are gone where that has come. An HQ never stands on such ground.</summary>
+    private void BurnWhatStandsOn(int running)
     {
-        if (closes == 0 || GroundBurn == null)
+        if (running == 0 || GroundBurn == null)
         {
             return;
         }
 
-        MapTerrain terrain = Map!.Terrain;
-        foreach (BuildingState building in _buildings.FindAll(each => each.IsAlive && !IsHq(each) && terrain.IsAreaClosed(each.Position, each.Footprint.X * 0.5f, each.Footprint.Y * 0.5f, closes)))
+        foreach (BuildingState building in _buildings.FindAll(each => each.IsAlive && !IsHq(each) && IsFlowedOver(each.Position, each.Footprint.X * 0.5f, each.Footprint.Y * 0.5f, running)))
         {
             DealDamage(building.Id, building.Hp, EntityId.None);
         }
@@ -66,7 +65,7 @@ public sealed partial class Match
         {
             foreach (CartState cart in (CartState[])[.. _fleet?.Carts ?? []])
             {
-                if (cart.At.IsNone && terrain.IsClosedAt(cart.Position, closes))
+                if (cart.At.IsNone && IsFlowedOver(cart.Position, running))
                 {
                     SwallowCart(_fleet!, cart);
                 }
@@ -76,7 +75,7 @@ public sealed partial class Match
             System.ReadOnlySpan<byte> codes = roads.Codes;
             for (int cell = 0; cell < codes.Length; cell++)
             {
-                if (codes[cell] != 0 && terrain.IsClosedAt(roads.CenterOf(cell), closes))
+                if (codes[cell] != 0 && IsFlowedOver(roads.CenterOf(cell), running))
                 {
                     cells.Add(cell);
                 }
@@ -87,7 +86,7 @@ public sealed partial class Match
 
         foreach (GroundPile pile in _piles)
         {
-            if (terrain.IsClosedAt(pile.Position, closes))
+            if (IsFlowedOver(pile.Position, running))
             {
                 // It is gone with this tick, and counted as any other whose time is up.
                 pile.Tick(pile.SecondsLeft);

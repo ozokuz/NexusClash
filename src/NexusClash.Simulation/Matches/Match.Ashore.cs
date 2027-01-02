@@ -64,10 +64,10 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Where <paramref name="unit"/> goes before the ground under it closes; null when that never does, or is closed.</summary>
+    /// <summary>Where <paramref name="unit"/> goes before the ground under it closes, or before what fills it comes; null when that never does, or is closed.</summary>
     internal Vector3? WayAshore(UnitState unit) => MarkThatCloses(unit) is int mark ? ShorePlaceFor(unit, GroundAhead.ClosedOnceClosed(mark)) : null;
 
-    private int? MarkThatCloses(UnitState unit) => HasTimedGround && Map!.Terrain.MarkAt(unit.Position) is not 0 and int mark && GroundAhead.ClosesIn(mark) is not (0 or GroundForecast.Never) ? mark : null;
+    private int? MarkThatCloses(UnitState unit) => HasTimedGround && Map!.Terrain.MarkAt(unit.Position) is not 0 and int mark && GroundAhead.ClosesIn(mark) is not GroundForecast.Never and int ticks && (ticks > 0 || IsAheadOfFlow(unit.Position)) ? mark : null;
 
     private void WaitAshore(UnitState unit, InterruptedWork work)
     {

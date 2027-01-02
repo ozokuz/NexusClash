@@ -36,10 +36,10 @@ public sealed partial class Match
     internal ushort ClosedTo(SideId side) =>
         _shutGates.Count == 0 || side == SideId.Neutral ? (ushort)0 : (ushort)(DotRecastPathfinder.KeeperFlags & ~(1 << KeeperOf(side)));
 
-    /// <summary>As <see cref="ClosedTo(SideId)"/>, but the gates of a partner open for its people who are on a deal or a lodging there.</summary>
+    /// <summary>As <see cref="ClosedTo(SideId)"/>, but the gates of a partner open for its people who are on a deal or a lodging there, and a channel that fills stays open for whoever is in it ahead of the lava.</summary>
     internal ushort ClosedTo(UnitState unit)
     {
-        ushort closed = ClosedTo(unit.Side);
+        ushort closed = (ushort)(ClosedTo(unit.Side) | WayOutOfFlow(unit.Position));
         if (closed == 0 || !HasDealings)
         {
             return closed;

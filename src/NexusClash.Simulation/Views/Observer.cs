@@ -313,7 +313,7 @@ public static partial class Observer
                     }
 
                     break;
-                case StudiesLost or CombatStopped or SiteWayLost or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or GladeGoodsBrought or AirLow or OutOfAir or UnitsWashedAshore or BuildingBuried or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted or BorderCrossed or GladeAsked or RelicRang or RelicStolen:
+                case StudiesLost or CombatStopped or SiteWayLost or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or GladeGoodsBrought or AirLow or OutOfAir or UnitsInTheWay or UnitsWashedAshore or BuildingBuried or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted or BorderCrossed or GladeAsked or RelicRang or RelicStolen:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);

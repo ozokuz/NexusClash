@@ -29,7 +29,7 @@ public interface IPathfinder
     IReadOnlyCollection<EntityId> PendingRemovals { get; }
 
     /// <summary>The path from <paramref name="from"/> to <paramref name="to"/>, both snapped onto the navmesh.</summary>
-    /// <param name="closed">Whose shut ways are closed to whoever asks: bit n for those with <see cref="NavFootprint.Keeper"/> n.</param>
+    /// <param name="closed">Whose shut ways are closed to whoever asks: bit n for those with <see cref="NavFootprint.Keeper"/> n. The bits above those of all keepers are for ground that a clock has closed and that is open to whoever asks.</param>
     NavPath FindPath(Vector3 from, Vector3 to, ushort closed = 0);
 
     /// <summary>

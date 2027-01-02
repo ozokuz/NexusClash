@@ -45,6 +45,9 @@ public sealed record GroundView(int Closed, ValueList<GroundChangeView> Ahead)
     /// <summary>The gates of its channels (<see cref="GroundGatesRecord"/>); empty where there are none.</summary>
     public ValueList<GroundGateView> Gates { get; init; } = [];
 
+    /// <summary>The channels that fill right now (<see cref="BurnRecord.FlowSeconds"/>). One that is closed and not among them is full.</summary>
+    public ValueList<GroundFlowView> Flows { get; init; } = [];
+
     /// <summary>In how many seconds anything that is open now closes; null when nothing does.</summary>
     public float? SecondsToClosing => FirstWhere(closed => (closed & ~Closed) != 0);
 
@@ -84,6 +87,9 @@ public sealed record GroundView(int Closed, ValueList<GroundChangeView> Ahead)
 
 /// <summary>The gate at <paramref name="Place"/> of the channel with <paramref name="Mark"/>.</summary>
 public readonly record struct GroundGateView(int Mark, Vector3 Place, bool IsShut);
+
+/// <summary>The channel with <paramref name="Mark"/> is full as far as <paramref name="Share"/>, which <see cref="MapGeneration.ChannelFlow.ShareAt"/> counts.</summary>
+public readonly record struct GroundFlowView(int Mark, float Share);
 
 /// <summary>In <paramref name="InSeconds"/> exactly the marks in <paramref name="Closed"/> are closed.</summary>
 /// <param name="IsStorm">True when a Storm does that, or its Omen, and not the clock of the ground.</param>

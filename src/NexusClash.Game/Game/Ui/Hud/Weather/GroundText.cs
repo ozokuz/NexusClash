@@ -53,6 +53,13 @@ public static class GroundText
         return words == null ? string.Empty : $"{words.ClosesText}{Where(closes.Marks, words)} in {MathF.Round(closes.Seconds)}s";
     }
 
+    /// <summary>"Lava comes in 20s: 3 of your people are in its way": what a Side is told that can still save them.</summary>
+    public static string InTheWay(UnitsInTheWay there, TimedGroundDefinition? words)
+    {
+        ArgumentNullException.ThrowIfNull(there);
+        return $"{words?.ClosedText} comes {(there.Seconds > 0 ? $"in {there.Seconds}s" : "now")}: {there.Count} of your people {(there.Count == 1 ? "is" : "are")} in its way";
+    }
+
     /// <summary>What a Side is told whose people were out there.</summary>
     public static string Washed(UnitsWashedAshore washed, TimedGroundDefinition? words)
     {

@@ -1,12 +1,16 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
@@ -34,11 +38,10 @@ public sealed class BurningGroundTests
         TestMatches.RunTicks(match, 1);
         Assert.Equal(Middle, match.GroundAhead.NextClosed);
 
-        // Workers leave in time by themselves, so this one is put back at the last moment.
-        EntityId caught = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), match.GetBuilding(depot).Position);
-        Assert.True(TestMatches.RunUntil(match, () => match.GroundAhead.ClosesIn(ChannelsRecord.Middle) <= 2, 5f));
-        match.GetUnit(caught).Position = taken.Position;
+        // Workers leave in time by themselves, a Guard doesn't.
+        EntityId caught = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, match.GetBuilding(depot).Position);
         Assert.True(TestMatches.RunUntil(match, () => match.ClosedGround == Middle, 5f));
+        TestMatches.RunTicks(match, match.Environment.TimedGround!.Burn!.FlowSeconds * TickRate.TicksPerSecond);
 
         Assert.DoesNotContain(match.Buildings, building => building.Id == depot && building.IsAlive);
         Assert.True(match.GetBuilding(far).IsAlive);
@@ -50,6 +53,67 @@ public sealed class BurningGroundTests
         Assert.True(TestMatches.RunUntil(match, () => match.ClosedGround == 0, 40f));
         Assert.Equal(usual * 3 / 2, taken.RemainingYield);
         Assert.Equal(0, match.GroundAhead.NextClosed & Middle);
+    }
+
+    /// <summary>
+    /// Lava runs in from one end. A Worker without work leaves the channel before it comes. A Soldier doesn't, so its Side is told in time, and one who walks off as late as when the lava is at the end of the channel lives; one who stays dies once it is there, and not before.
+    /// </summary>
+    [Fact]
+    public void WhoWalksOutAheadOfTheLavaLives()
+    {
+        Match match = TestColonies.BeginOnMap(TestColonies.CinderReach, ShippedElarans.Id);
+        MapTerrain terrain = match.Map!.Terrain;
+        ChannelFlow flow = new(terrain);
+        Vector3[] far = [.. Enumerable.Range(0, terrain.CellCount).Where(cell => terrain.MarkAt(cell) == ChannelsRecord.Middle && flow.ShareAt(cell) is > 0.6f and < 0.9f).Select(cell => terrain.CellCenter(cell))
+            .Where(at => terrain.IsAreaClosed(at, 0.5f, 0.5f, Middle) && !Enumerable.Range(0, 8).Any(i => terrain.MarkAt(at + (SimMath.Direction(i * SimMath.Pi / 4) * 2f)) == 0) && !match.Deposits.Any(deposit => UnitMover.FlatDistance(deposit.Position, at) < 3f))];
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), far[0]);
+        EntityId leaves = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, far[far.Length / 2]);
+        EntityId stays = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, far[^1]);
+        int alarm = match.Environment.TimedGround!.Burn!.AlarmSeconds;
+        match.StageWeather(WeatherPhase.Omen, secondsLeft: alarm + 1f);
+
+        List<TickEvent> told = [];
+        Assert.True(TestMatches.RunUntil(match, () => match.ClosedGround == Middle, alarm + 2f, told));
+
+        Assert.Equal([(2, alarm), (2, 0)], told.OfType<UnitsInTheWay>().Select(each => (each.Count, each.Seconds)));
+        Assert.Equal(0, terrain.MarkAt(match.GetUnit(worker).Position));
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [leaves], match.Map!.GetHqPosition(SideId.Cyan), -1f, 1f)).Succeeded);
+        TestMatches.RunTicks(match, 4 * TickRate.TicksPerSecond);
+        Assert.True(match.GetUnit(stays).IsAlive);
+        TestMatches.RunTicks(match, match.Environment.TimedGround.Burn.FlowSeconds * TickRate.TicksPerSecond);
+
+        Assert.DoesNotContain(match.Units, unit => unit.Id == stays && unit.IsAlive);
+        Assert.Contains(match.Units, unit => unit.Id == leaves && unit.IsAlive);
+        Assert.Contains(match.Units, unit => unit.Id == worker && unit.IsAlive);
+    }
+
+    /// <summary>A Cart can't leave its road, so it doesn't drive into a channel that would fill before it is through, and is still there afterwards.</summary>
+    [Fact]
+    public void ACartWaitsOnTheBankInsteadOfDrivingIntoTheLava()
+    {
+        var terrain = MapTerrain.CreateFlat(64, 64);
+        foreach (int cell in Enumerable.Range(0, terrain.CellCount).Where(cell => terrain.XOf(cell) is >= 32 and < 44))
+        {
+            terrain.SetMark(cell, ChannelsRecord.Middle);
+        }
+
+        Match match = TestColonies.BeginOn(
+            new GeneratedMap(new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, new Vector3(-20f, 0f, -20f), new Vector3(20f, 0f, -20f), []), TestFactions.Clankers, TestColonies.CinderReach);
+        EntityId west = TestCarts.AddDepot(match, new Vector3(-10f, 0f, 14f), TestCarts.Wood, 0);
+        EntityId east = TestCarts.AddDepot(match, new Vector3(18f, 0f, 14f), TestCarts.Ore, 0);
+        TestMatches.RunTicks(match, 1);
+        TestRoads.Lay(match, RoadKind.Dirt, new Vector3(-7.5f, 0f, 14.5f), new Vector3(15.5f, 0f, 14.5f));
+        match.StageGoods(west, StoreRole.Depot, [new GoodAmount(TestCarts.Wood, 100)]);
+        EntityId id = match.AddCart(SideId.Cyan, west);
+        TestColonies.WorkerBeside(match, west, new Vector3(0f, 0f, 3f));
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        CartState cart = TestCarts.CartOf(match, id);
+        Assert.True(TestMatches.RunUntil(match, () => cart.IsOnRoad && cart.Position.X > -6f, 60f), TestCarts.Describe(cart));
+        match.StageWeather(WeatherPhase.Omen, secondsLeft: 4f);
+        TestMatches.RunTicks(match, 25 * TickRate.TicksPerSecond);
+
+        Assert.Equal(Middle, match.ClosedGround);
+        Assert.InRange(TestCarts.CartOf(match, id).Position.X, -5f, 0f);
     }
 
     /// <summary>Somebody at the gate of the middle shuts it for Stone, so the first Storm takes the channels beside the HQs instead. From the Omen on it is too late, and the next Storm finds every gate open.</summary>

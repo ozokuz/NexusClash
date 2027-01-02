@@ -16,7 +16,7 @@ public sealed partial class DotRecastPathfinder
 
     public int IslandAt(Vector3 point, ushort closed = 0)
     {
-        closed |= _closedForAll;
+        closed = WithTimed(closed);
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
@@ -31,7 +31,7 @@ public sealed partial class DotRecastPathfinder
 
     public bool MayEndNear(int island, Vector3 point, float distance, ushort closed = 0)
     {
-        closed |= _closedForAll;
+        closed = WithTimed(closed);
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try

@@ -251,6 +251,10 @@ public static partial class TickEventCodec
             case BuildingBuried buried:
                 writer.Write(buried.Building);
                 break;
+            case UnitsInTheWay there:
+                writer.Write(there.Count);
+                writer.Write(there.Seconds);
+                break;
             case UnitsWashedAshore washed:
                 writer.Write(washed.Count);
                 break;
@@ -425,6 +429,7 @@ public static partial class TickEventCodec
             Kind.IslandFell => new IslandFell(tick, side, position, reader.ReadByte()),
             Kind.GateMoved => new GateMoved(tick, side, position, reader.ReadByte(), reader.ReadBool()),
             Kind.BuildingBuried => new BuildingBuried(tick, side, position, reader.ReadEntityId()),
+            Kind.UnitsInTheWay => new UnitsInTheWay(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
             Kind.UnitsWashedAshore => new UnitsWashedAshore(tick, side, position, reader.ReadInt32()),
             Kind.SiteWayLost => new SiteWayLost(tick, side, position, reader.ReadEntityId()),
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),

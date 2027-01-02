@@ -14450,7 +14450,7 @@
               "StarterClusterMaxDistance": 30,
               "Channels": { "Width": 8, "FromHq": 22, "OwnLength": 0, "MiddleOnly": true }
             },
-            "Burn": { "RenewPercent": 150, "HeatReach": 8 }
+            "Burn": { "RenewPercent": 150, "HeatReach": 8, "FlowSeconds": 15, "AlarmSeconds": 30 }
           },
           "Weather": { "CalmSeconds": 240, "OmenSeconds": 60, "StormSeconds": 60, "Storms": 1, "DetourFactor": 1.5 }
         },
@@ -14703,7 +14703,13 @@
               "StarterClusterMaxDistance": 34,
               "Channels": { "Width": 9, "FromHq": 27, "OwnLength": 44, "MiddleOnly": false }
             },
-            "Burn": { "RenewPercent": 150, "HeatReach": 8, "Gates": { "Cost": { "stone": 20 }, "Seconds": 20, "Reach": 4 } }
+            "Burn": {
+              "RenewPercent": 150,
+              "HeatReach": 8,
+              "FlowSeconds": 15,
+              "AlarmSeconds": 30,
+              "Gates": { "Cost": { "stone": 20 }, "Seconds": 20, "Reach": 4 }
+            }
           },
           "Wildlife": [
             {

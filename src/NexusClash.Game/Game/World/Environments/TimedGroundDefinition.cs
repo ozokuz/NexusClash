@@ -48,6 +48,10 @@ public sealed partial class TimedGroundDefinition : Resource
     /// <summary>True for ground that burns when it closes: what stands there is lost (<see cref="BurnRecord"/>).</summary>
     [Export] public bool Burns { get; set; }
 
+    /// <summary>For how long lava runs along its channel until all of it is full, and how long before that each Side is told of its people there, in seconds.</summary>
+    [Export] public int FlowSeconds { get; set; }
+    [Export] public int AlarmSeconds { get; set; }
+
     /// <summary>What its Deposits hold once it has cooled, in percent of their usual Yield; 0 for what was left in them.</summary>
     [Export] public int RenewPercent { get; set; }
 
@@ -98,6 +102,6 @@ public sealed partial class TimedGroundDefinition : Resource
         Land = Land?.ToRecord(),
         Stilts = StiltsCost.Count > 0 ? new StiltsRecord(AuthoredGoods.ToAmounts(StiltsCost), StiltsSeconds, StiltsWithstand) : null,
         Keel = KeelGood.Length > 0 ? new KeelRecord(new DefinitionId(KeelGood), LeansBelowPercent) : null,
-        Burn = Burns ? new BurnRecord(RenewPercent, HeatReach, GateSeconds > 0 ? new GroundGatesRecord(AuthoredGoods.ToAmounts(GateCost), GateSeconds, GateReach) : null) : null,
+        Burn = Burns ? new BurnRecord(RenewPercent, HeatReach, FlowSeconds, AlarmSeconds, GateSeconds > 0 ? new GroundGatesRecord(AuthoredGoods.ToAmounts(GateCost), GateSeconds, GateReach) : null) : null,
     };
 }

@@ -29,6 +29,12 @@ public sealed partial class DotRecastPathfinder
         }
     }
 
+    /// <summary>What to give a search as well for somebody to whom the ground with <paramref name="mark"/> is open although it is closed.</summary>
+    internal static ushort OpenTo(int mark) => (ushort)(1 << (FirstTimedArea + mark - 1));
+
+    /// <summary>What is closed in a search: what gates keep shut, and the timed ground that is closed but for what <see cref="OpenTo"/> gave.</summary>
+    private ushort WithTimed(ushort closed) => (ushort)((closed & KeeperFlags) | (_closedForAll & ~closed));
+
     /// <summary>Gives the walkable ground of each mark its area. Gates are marked later, so one on timed ground stays its keeper's.</summary>
     private void MarkTimed(RcHeightfield solid)
     {

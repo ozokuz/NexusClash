@@ -171,7 +171,7 @@ public sealed partial class UnitMover
 
         Vector3 end = found[^1];
         if (FlatDistance(end, snappedTarget) > match.Definitions.Rules.PathEndpointTolerance
-            && !(waitsAtGates && closed != 0 && match.Pathfinder.FindPath(snappedStart, snappedTarget).IsComplete))
+            && !(waitsAtGates && (closed & DotRecastPathfinder.KeeperFlags) != 0 && match.Pathfinder.FindPath(snappedStart, snappedTarget).IsComplete))
         {
             return false;
         }
@@ -330,7 +330,7 @@ public sealed partial class UnitMover
 
     /// <summary>True for one at the end of a path that leads only as far as a shut gate. It looks for a way again when the navmesh changes, as it does when the gate opens.</summary>
     private bool IsHeldAtGate(Match match, Vector3 position, int navigationVersion) =>
-        navigationVersion == _pathNavigationVersion && match.ClosedTo(_owner) != 0 && _path.Length > 0
+        navigationVersion == _pathNavigationVersion && (match.ClosedTo(_owner) & DotRecastPathfinder.KeeperFlags) != 0 && _path.Length > 0
         && FlatDistance(_path[^1], position) <= WaypointReach(match)
         && EndsShort(match);
 
@@ -338,7 +338,7 @@ public sealed partial class UnitMover
     private bool EndsShort(Match match) => FlatDistance(_path[^1], _destination) > SimMath.Max(WaypointReach(match), match.Definitions.Rules.PathEndpointTolerance);
 
     /// <summary>True for one on the move whose way was closed since it set out, and not by a gate that opens again: it would stand where its path ends for good.</summary>
-    internal bool IsCutOff(Match match) => HasActivePath && match.ClosedTo(_owner) == 0 && EndsShort(match);
+    internal bool IsCutOff(Match match) => HasActivePath && (match.ClosedTo(_owner) & DotRecastPathfinder.KeeperFlags) == 0 && EndsShort(match);
 
     /// <summary>
     /// Ticks off the waypoints the Unit has reached. A waypoint is a corner round an obstacle, so it

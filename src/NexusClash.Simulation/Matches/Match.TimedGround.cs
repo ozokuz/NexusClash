@@ -167,6 +167,12 @@ public sealed partial class Match
             Pathfinder.CloseTimedGround(_closedGround);
         }
 
+        WarnThoseInTheWay(ahead, closes);
+        if (GroundBurn != null)
+        {
+            closes = RunFlows();
+        }
+
         BurnWhatStandsOn(closes);
         if ((closes & Environment.TimedGround!.CanFall) is not 0 and int falls)
         {
@@ -223,7 +229,7 @@ public sealed partial class Match
     private bool IsGroundFlooded => IsStormOn && FloodOf(StormNow) != null;
 
     /// <summary>
-    /// Brings everybody from closed ground to the nearest that is open. Who is out there in the tick in which it closes, with a mark in <paramref name="closes"/>, loses the load and a share of its HP; who comes
+    /// Brings everybody from closed ground to the nearest that is open. Who is out there in the tick in which it closes, with a mark in <paramref name="closes"/>, loses the load and a share of its HP, or dies where it burns; who comes
     /// there later, such as out of a building on stilts, only gets wet. Who pulls a Cart stays with it, and what lives in the water stays there.
     /// </summary>
     private void WashAshore(int closes)
@@ -231,7 +237,7 @@ public sealed partial class Match
         Dictionary<SideId, (Vector3 Place, int Count)>? caught = null;
         foreach (UnitState unit in (UnitState[])[.. _units])
         {
-            if (!unit.IsAlive || unit.IsAloft || !StandsOnClosedGround(unit.Position)
+            if (!unit.IsAlive || unit.IsAloft || !StandsOnClosedGround(unit.Position) || IsAheadOfFlow(unit.Position)
                 || (!Map!.Terrain.IsClosedAt(unit.Position, Environment.TimedGround!.CanFall) && (unit.Hero is { IsWall: true } || IsHarnessed(unit) || LivesOnTimedGround(unit))))
             {
                 continue;
@@ -346,6 +352,7 @@ public sealed partial class Match
         walker.Walk(ref _closedGround);
         walker.Walk(ref _warnedGround);
         walker.Walk(ref _groundShift);
+        WalkFlows(walker);
         WalkIslands(walker);
         WalkGates(walker);
         foreach (BuildingState building in _buildings)
