@@ -100,6 +100,7 @@ public sealed partial class Match
 
         // Those of a Storm that somebody ended before its time never come.
         _coming.RemoveAll(coming => coming.Storm > 0 && coming.Storm < _weather!.Number);
+        CallOffHeldFalls();
         PlanWithStorm(rules);
         PlanAtTimes(rules);
         for (int i = 0; i < _coming.Count; i++)
@@ -124,14 +125,16 @@ public sealed partial class Match
     /// <summary>Chooses what the next Storm brings a moment before the first Side can see its Omen.</summary>
     private void PlanWithStorm(ComingDepositsRecord rules)
     {
-        if (rules.PerStorm == 0 || _weather is not WeatherState weather || weather.Phase == WeatherPhase.Storm || _comingStorm >= weather.Number
+        if ((rules.PerStorm == 0 && rules.Ceiling == null) || _weather is not WeatherState weather || weather.Phase == WeatherPhase.Storm || _comingStorm >= weather.Number
             || (weather.Phase == WeatherPhase.Calm && weather.TicksLeft > TicksOf(Definitions.EarliestForecastSeconds) + LongestHeadStart() + 1))
         {
             return;
         }
 
         _comingStorm = weather.Number;
-        List<(int Kind, SideId Side, Vector3 Place)> chosen = ChooseForEachSide(rules, weather.Number);
+        List<(int Kind, SideId? Side, Vector3 Place)> chosen = rules.Ceiling is CeilingRecord ceiling
+            ? ChooseFalls(rules, ceiling, weather.Number).ConvertAll(fall => (fall.Kind, (SideId?)null, fall.Place))
+            : ChooseForEachSide(rules, weather.Number).ConvertAll(each => (each.Kind, (SideId?)each.Side, each.Place));
         long first = TicksOf(WeatherPhase.Storm) * rules.FirstPercent / 100;
         long last = TicksOf(WeatherPhase.Storm) * rules.LastPercent / 100;
         for (int i = 0; i < chosen.Count; i++)
@@ -272,6 +275,11 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings.FindAll(building => building.IsAlive && building.Side != SideId.Neutral && IsUnderRing(building, ring)))
         {
+            if (impact.BuildingHarm == 0)
+            {
+                continue;
+            }
+
             foreach (UnitState unit in UnitsInsideOf(building.Id))
             {
                 LeaveBuilding(unit, building);

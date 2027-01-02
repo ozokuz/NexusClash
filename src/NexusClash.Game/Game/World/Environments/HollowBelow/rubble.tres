@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/HollowBelow/rubble.tscn" id="shape"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/held_by_rock.tres" id="held"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 4
+
+[sub_resource type="Resource" id="medium"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 4
+
+[sub_resource type="Resource" id="dense"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 4
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("model")
+Model = ExtResource("shape")
+
+[resource]
+script = ExtResource("1")
+Id = "rubble"
+DisplayName = "Rubble"
+PieceName = "heap of rubble"
+FootprintCells = 3
+Models = Array[Resource]([SubResource("look")])
+Good = "stone"
+Light = SubResource("light")
+Medium = SubResource("medium")
+Dense = SubResource("dense")
+UsualDensity = 1
+SecondsToRemove = 9.0
+Covers = Array[Resource]([ExtResource("held")])

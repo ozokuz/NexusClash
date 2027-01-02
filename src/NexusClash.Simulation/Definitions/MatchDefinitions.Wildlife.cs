@@ -52,7 +52,7 @@ public sealed partial class MatchDefinitions
             return;
         }
 
-        bool makesSense = coming is { Kinds.Count: > 0, PerStorm: >= 0, FirstPercent: >= 0, LastPercent: <= 100, NearHq: >= 0f, NoticeSeconds: >= 0, ClearOfHq: >= 0f, Impact: null or { UnitHarm: >= 0, BuildingHarm: >= 0, StepOffSeconds: >= 0 } }
+        bool makesSense = coming is { Kinds.Count: > 0, PerStorm: >= 0, FirstPercent: >= 0, LastPercent: <= 100, NearHq: >= 0f, NoticeSeconds: >= 0, ClearOfHq: >= 0f, Impact: null or { UnitHarm: >= 0, BuildingHarm: >= 0, StepOffSeconds: >= 0 }, Ceiling: null or { BuildingReach: >= 0f, HqReach: >= 0f, CellsPerFall: > 0, MostFalls: >= 0 } }
             && coming.FirstPercent <= coming.LastPercent && coming.NearHq <= coming.FarFromHq
             && coming.AtSeconds.Zip(coming.AtSeconds.Skip(1)).All(pair => pair.First < pair.Second) && coming.AtSeconds.All(at => at >= coming.NoticeSeconds)
             && coming.Kinds.All(kind => kind is { FindSeconds: >= 0f, ForEachSide: >= 0, Weight: >= 0 } && fills.Skip(1).Any(fill => fill.Id == kind.Fill));

@@ -106,14 +106,42 @@ public sealed partial class Match
 
         long harm = 0;
         bool mindsRain = MindsRain(unit);
+        bool isLiving = IsLiving(unit);
         int strength = StormStrengthAt(unit.Position);
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
-            int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (unit.Air != null || FeelsCold(unit.Side) ? hazard.LivingHarmPerMinute : 0);
-            harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * strength : 0;
+            int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (isLiving ? hazard.LivingHarmPerMinute : 0);
+            harm += each > 0 && HasBegun(hazard) && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * strength : 0;
         }
 
         return harm;
+    }
+
+    /// <summary>True once <paramref name="hazard"/> does something to people in the Storm that is on.</summary>
+    private bool HasBegun(HazardRecord hazard) => StormTicksSoFar * 100L >= (long)TicksOf(WeatherPhase.Storm) * hazard.FromPercent;
+
+    /// <summary>True for somebody who breathes: who carries air or feels the cold where the world asks for that, and elsewhere whose people would.</summary>
+    private bool IsLiving(UnitState unit) => unit.Air != null || FeelsCold(unit.Side)
+        || (Environment.Air == null && Environment.Warmth == null && unit.Side != SideId.Neutral && (FactionOf(unit.Side).NeedFor(NeedKind.Air) ?? FactionOf(unit.Side).NeedFor(NeedKind.Warmth)) != null);
+
+    /// <summary>How fast <paramref name="unit"/> walks in what is in the air now, as a share of its pace: under cover nobody is slowed.</summary>
+    internal float StormPaceOf(UnitState unit)
+    {
+        if (!IsStormOn)
+        {
+            return 1f;
+        }
+
+        int percent = 100;
+        foreach (HazardRecord hazard in StormNow.Hazards)
+        {
+            if (hazard.LivingWalkPercent < percent && HasBegun(hazard) && IsLiving(unit) && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) && !IsStormTurned(unit.Position))
+            {
+                percent = hazard.LivingWalkPercent;
+            }
+        }
+
+        return percent / 100f;
     }
 
     /// <summary>True when the Storm of now harms the people of <paramref name="side"/> who are in the open. One that doesn't says nothing about whether they had a place.</summary>

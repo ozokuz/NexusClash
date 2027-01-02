@@ -193,6 +193,9 @@ public sealed record BuildingRecord
     /// <summary>The cover it gives, in a world with cover of that kind (<see cref="EnvironmentRecord.Covers"/>).</summary>
     public ValueList<CoverRecord> Covers { get; init; } = [];
 
+    /// <summary>True for one that stands for its <see cref="Covers"/> alone. Nobody builds it in a world without cover of any of those kinds.</summary>
+    public bool IsForCover { get; init; }
+
     /// <summary>What grows in its place as soon as it is finished; null for one that stays. It has the footprint of a Deposit.</summary>
     public PlantingRecord? Plants { get; init; }
 

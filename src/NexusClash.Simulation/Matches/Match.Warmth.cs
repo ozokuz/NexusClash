@@ -51,17 +51,17 @@ public sealed partial class Match
     internal bool IsFireLow(BuildingState building) => building.Warmth.StaysLow && Definitions.GetBuilding(building.Definition).Hearth != null && HearthPercentNow() < 100;
 
     /// <summary>The cover <paramref name="building"/> gives now: that of a low fire reaches less far.</summary>
-    private ValueList<CoverRecord> CoversOf(BuildingState building, BuildingRecord record)
+    private ValueList<CoverRecord> CoversOf(BuildingState building, BuildingRecord record, ValueList<CoverRecord> covers)
     {
         if (record.Hearth == null || Environment.Warmth is not WarmthRecord warmth || !IsFireLow(building))
         {
-            return record.Covers;
+            return covers;
         }
 
         int percent = HearthPercentNow();
         if (!_lowCovers.TryGetValue((record.Id, percent), out ValueList<CoverRecord>? low))
         {
-            _lowCovers[(record.Id, percent)] = low = warmth.Low(record.Covers, percent);
+            _lowCovers[(record.Id, percent)] = low = warmth.Low(covers, percent);
         }
 
         return low;

@@ -53,4 +53,7 @@ public enum ProductionBlock
 
     /// <summary>A Ruin of its Side makes the same Good, and nobody else may while it stands.</summary>
     MadeInMould = 114,
+
+    /// <summary>The ground it works on has lost what it needs there, such as the light of a lamp (<see cref="Definitions.BuildingGroundRecord"/>). It keeps its progress.</summary>
+    NoLight = 170,
 }

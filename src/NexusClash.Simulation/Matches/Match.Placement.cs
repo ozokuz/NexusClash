@@ -246,7 +246,8 @@ public sealed partial class Match
         }
 
         if (KeptGround.NeededBy(record.Id, Environment) is DefinitionId ground && KeptGround.ReachOf(ground, Environment) is float around
-            && !KeptGround.IsOn(ground, position, KnownDepositsNear(side, position, around, around).Select(deposit => (Definitions.DepositCoversOf(deposit.Good, deposit.Fill), deposit.Position, deposit.Footprint))))
+            && !KeptGround.IsOn(ground, position, KnownDepositsNear(side, position, around, around).Select(deposit => (Definitions.DepositCoversOf(deposit.Good, deposit.Fill), deposit.Position, deposit.Footprint))
+                .Concat(GroundGivers(side))))
         {
             return PlacementRejection.NeedsItsGround;
         }

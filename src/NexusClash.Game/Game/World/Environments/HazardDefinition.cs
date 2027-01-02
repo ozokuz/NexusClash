@@ -21,6 +21,12 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP.</summary>
     [Export] public int HarmPerMinute { get; set; }
 
+    /// <summary>When in the Storm it begins to harm and to slow, in percent of its time.</summary>
+    [Export(PropertyHint.Range, "0,99,1")] public int FromPercent { get; set; }
+
+    /// <summary>How fast the living still walk in the open, in percent.</summary>
+    [Export(PropertyHint.Range, "1,100,1")] public int LivingWalkPercent { get; set; } = 100;
+
     /// <summary>In which Storms of a round it comes, from 1; empty for in all of them.</summary>
     [Export] public int[] Turns { get; set; } = [];
 
@@ -115,6 +121,8 @@ public sealed partial class HazardDefinition : Resource
         CoveredBy = CoveredBy.Length > 0 ? new DefinitionId(CoveredBy) : null,
         HarmPerMinute = HarmPerMinute,
         WetHarmPerMinute = WetHarmPerMinute,
+        FromPercent = FromPercent,
+        LivingWalkPercent = LivingWalkPercent,
         Turns = [.. Turns],
         LivingHarmPerMinute = LivingHarmPerMinute,
         SightPercent = SightPercent,

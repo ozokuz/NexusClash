@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 182;
+    public const int Current = 183;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -180,5 +180,6 @@ public static class SimulationVersion
         "180: the Drowned Moor, hills above a sea of mud that a tide covers for two minutes of every six: who is out there is washed ashore, hurt and without their load, buildings there stop unless they stand on stilts, and people at work come back in time by themselves; its Storm is the King Tide, one level higher, with a Gale behind it, and its Omen lays the richest Crystal dry; its Maps are fair at low and at high water (#220)",
         "181: reserved for part B of the Breaker Fields (#218), not merged here yet",
         "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them (#217)",
+        "183: the Hollow Below, a world of rock that Workers dig through: a ceiling that nothing holds comes down in a Quake, where the Omen shows it, and props hold it; Spores slow and harm the living outside; farms work only in the light of lamps that need power (#222)",
     ];
 }

@@ -286,7 +286,7 @@ public sealed partial class UnitMover
         if (SimMath.LengthSquared(toNext) > 0.0001f)
         {
             Vector2 direction = FlatVectors.Normalized(toNext);
-            pace *= match.WindFactorOf(_owner.Side, position, direction);
+            pace *= match.WindFactorOf(_owner.Side, position, direction) * match.StormPaceOf(_owner);
             _agent.MaxSpeed = pace;
             _agent.PreferredVelocity = FlatVectors.Scale(direction, pace);
         }

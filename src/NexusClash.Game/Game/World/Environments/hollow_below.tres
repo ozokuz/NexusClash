@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
+[ext_resource type="Resource" path="res://Game/World/Environments/hollow_below_look.tres" id="look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/tremor.tres" id="tremor"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/bare_rock.tres" id="bare_rock"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/raw_crystal.tres" id="raw_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/short_combat.tres" id="short_combat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/short_economy.tres" id="short_economy"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/long_combined.tres" id="long_combined"]
+
+[sub_resource type="Resource" id="omen_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.85, 0.8, 0.7, 1)
+SunShare = 0.8
+AmbientShare = 0.9
+
+[sub_resource type="Resource" id="storm_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.6, 0.72, 0.5, 1)
+SunShare = 0.55
+AmbientShare = 0.85
+
+[sub_resource type="Resource" id="quake"]
+script = ExtResource("hazard")
+Id = "quake"
+DisplayName = "Quake"
+Description = "The ceiling comes down where a hall is wide and nothing holds it. The Omen shows each place. Rock, Props and finished buildings hold it, and a Prop put up in time keeps it where it is."
+SparesCarts = true
+
+[sub_resource type="Resource" id="spores"]
+script = ExtResource("hazard")
+Id = "spores"
+DisplayName = "Spores"
+Description = "Behind the Quake the giant caps let go of their spores. People outside cough and walk slowly until it is over. Machines and Carts go on."
+LivingHarmPerMinute = 30
+FromPercent = 30
+LivingWalkPercent = 50
+SparesCarts = true
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+OmenLook = SubResource("omen_look")
+StormLook = SubResource("storm_look")
+DisplayName = "Quake"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Hazards = Array[Resource]([SubResource("quake"), SubResource("spores")])
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "hollow_below"
+DisplayName = "Hollow Below"
+Description = "A cave without a sky. Most of it is solid rock, and you dig the Map yourself."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("bare_rock")])
+MaxElevationLevels = 3
+Modes = Array[Resource]([ExtResource("short_combat"), ExtResource("short_economy"), ExtResource("long_combined")])
+Shocks = [ExtResource("tremor")]
+Storm = SubResource("storm")
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("look")

@@ -21,6 +21,9 @@ public sealed partial class MatchController
     private KnownCover? _warmth;
     private MatchDefinitions? _warmthOf;
     private MatchView? _warmthSeen;
+    private KnownCover? _ceiling;
+    private MatchDefinitions? _ceilingOf;
+    private MatchView? _ceilingSeen;
 
     /// <summary>The cover from the coming Storm as the local viewer knows it from <see cref="LastView"/>; null in a match without any.</summary>
     public KnownCover? Cover => Known(ref _cover, ref _coverOf, ref _coverSeen, KnownCover.For);
@@ -31,6 +34,9 @@ public sealed partial class MatchController
     /// <summary>Where it is warm, as far as the viewer knows; null in a match where the local player's people mind no cold.</summary>
     public KnownCover? WarmGround => Definitions != null && _lastView?.SideOf(LocalSide) is { } side && Definitions.GetFaction(side.Faction).NeedFor(NeedKind.Warmth) != null
         ? Known(ref _warmth, ref _warmthOf, ref _warmthSeen, KnownCover.ForWarmth) : null;
+
+    /// <summary>Where the ceiling holds, as far as the viewer knows; null in a world where none comes down.</summary>
+    public KnownCover? HeldCeiling => Known(ref _ceiling, ref _ceilingOf, ref _ceilingSeen, KnownCover.ForCeiling);
 
     private KnownCover? Known(ref KnownCover? cover, ref MatchDefinitions? of, ref MatchView? seen, System.Func<MatchDefinitions, MatchStartSettings, KnownCover?> make)
     {

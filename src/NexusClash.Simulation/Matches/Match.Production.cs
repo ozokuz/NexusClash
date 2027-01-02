@@ -272,6 +272,7 @@ public sealed partial class Match
             : !building.KnowHow.FaultAt.IsNone ? ProductionBlock.FaultyPattern
             : building.KnowHow.RestsForPartner ? ProductionBlock.CrewNextDoor
             : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower
+            : !HasItsLight(building) ? ProductionBlock.NoLight
             : IsCrewResting(building) ? ProductionBlock.CrewResting : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)

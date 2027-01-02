@@ -23,7 +23,7 @@ public sealed partial class Match
             return 0f;
         }
 
-        float crew = WithPower(building, CrewSpeedOf(building)) * CardFactorOf(building) * WarmthFactorOf(building);
+        float crew = WithPower(building, CrewSpeedOf(building)) * CardFactorOf(building) * WarmthFactorOf(building) * (HasItsLight(building) ? 1f : 0f);
         return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) * WorkshopFactorOf(building) * HurryFactorOf(building) * DriveFactorOf(building) * MasterSpeedOf(building) : 0f;
     }
 
