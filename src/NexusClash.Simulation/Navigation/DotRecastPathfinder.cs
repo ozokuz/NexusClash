@@ -286,32 +286,6 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         }
     }
 
-    public int IslandAt(Vector3 point, ushort closed = 0)
-    {
-        closed |= _closedForAll;
-        ISimulationProfiler? profiler = Profiler;
-        profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
-        try
-        {
-            if (!TryFindNearestPoly(point, _defaultSearchExtents, closed, out long polyRef, out _))
-            {
-                return 0;
-            }
-
-            if (!_islands.TryGetValue(closed, out NavIslands? islands))
-            {
-                islands = new NavIslands(NavMesh, closed);
-                _islands.Add(closed, islands);
-            }
-
-            return islands.IslandOf(polyRef);
-        }
-        finally
-        {
-            profiler?.EndSection(SimulationProfileSection.NavPathQuery);
-        }
-    }
-
     public bool IsStraightWalkable(Vector3 from, Vector3 to, ushort closed = 0)
     {
         closed |= _closedForAll;
