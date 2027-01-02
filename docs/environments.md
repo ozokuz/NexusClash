@@ -125,7 +125,7 @@ A test of something else that needs open ground takes the worlds without any fil
    | **Id** | What code, tools and LAN snapshots know it by. No file holds it, see below | trees | rocks |
    | **DisplayName** | What Match setup calls it | Woods | Rock fields |
    | **PieceName** | What one piece is called, for "4 trees" | tree | rock |
-   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | none: **MassLook** |
+   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint. A Good without a **DepositScene**, such as Scrap, needs one here, also in a mass | oaks and firs at 1 | none: **MassLook** |
    | **IsMass**, **MassLook** | True when the pieces join into one mass without gaps ([how](#one-mass-of-rock)), and what that looks like | no | yes, `rock_mass.tres` |
    | **Layout** | How the generator lays it, a `FillLayoutDefinition` in place of the usual one | | `rock_layout.tres` |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |
@@ -180,6 +180,8 @@ With **IsMass** a fill has no gaps and no thin parts (`FillPlot.Mass.cs`): each 
 Clicks and what hides a Unit from the camera follow the columns too. The large crystals on top are only drawn, and go when a piece under them does. Keep the colours of a **MassLook** apart from the Obstacles and Cliffs of its world, and what stands on it apart from the Deposits: the crystals are far larger than a Crystal Deposit and never stand on the ground.
 
 With **IsDrift** the mass is drawn as drifts instead of columns (`DriftField`, `MassMesh.Drift.cs`): soft crests and a bank whose edge swings in and out by half a metre at most, so the cells it covers still read as blocked. It has no ore. **Blocks** are scenes that stand along the edge, such as ice, and go with the piece they stand on. Beyond the edge of the Map drifts run on as columns do.
+
+With **IsHeap** it is drawn as heaps of scrap (`HeapField`, `MassMesh.Heap.cs`): long and steep slopes in turn, a ragged foot that runs out over the ground, and plates on them in the colours of **Plates**, or of **Rust** on rusty stretches. Where somebody dug, plates of bare metal (**Fresh**) show. **Hulls** are large scenes that stick out further in, at least twice **HullReach** apart, and go as soon as a piece under them does. Hulls and **Blocks** become part of the mesh of their square, so they cost no draws; of their materials only the colour counts.
 
 ### What it hides
 
@@ -347,7 +349,10 @@ A test that takes the **Modes** out of such a world has to take out its **Storm*
 - **Kinds**: each `ComingKindDefinition` names its **Fill**. **Find** is what lies there once somebody took it apart to the last. **ForEachSide** is how many every Storm brings each Side whatever else comes, and **Weight** is how often it is drawn for the rest. Two kinds may share a Fill and differ in what is inside: nobody can tell them apart before.
 - **When**: **PerStorm** with each Storm, between **FirstPercent** and **LastPercent** of its time. **AtSeconds** at fixed times in a mode without Storms, told **NoticeSeconds** before. And whenever a shock has a `BringDepositsDefinition`, which sells each to the highest bidder before it comes, **SoldSeconds** apart.
 - **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
+- **On buildings**: in one Storm every player loses one building of about the same worth, or nobody does ([ADR 0054](adr/0054-everybody-loses-a-building-or-nobody-does.md)). This needs no field. Who builds in a ring they know of is warned and does so at their own risk.
 - **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
+
+The Fill of a kind can have a **Mark**, a flat sign of 1 by 1 m that lies in the ring, as large as that; without one a pale shape of the piece does. `coming_deposit_ring.tscn` has the ring and the piece on its way down, `crash_landing.tscn` the impact.
 
 The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
 

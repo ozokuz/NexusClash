@@ -27,6 +27,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>What its pieces look like. Each takes one of these; without any they look like the Deposits of <see cref="Good"/>, as large as their footprint.</summary>
     [Export] public FillModelDefinition[] Models { get; set; } = [];
 
+    /// <summary>For pieces that come down during a match: the flat sign of one in its ring, 1 by 1 m; null for a pale shape of the piece itself.</summary>
+    [Export] public PackedScene? Mark { get; set; }
+
     /// <summary>The width and depth of a piece, in cells.</summary>
     [Export(PropertyHint.Range, "1,8")] public int FootprintCells { get; set; } = 3;
 

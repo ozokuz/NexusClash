@@ -12,6 +12,9 @@ public readonly record struct PlacementCheck(PlacementRejection Rejection, Vecto
 {
     private readonly ValueList<EntityId>? _unitsToMove;
 
+    /// <summary>True when something is about to come down there, as far as the Side knows. It may build there all the same, at its own risk (ADR 0054).</summary>
+    public bool IsInRing { get; init; }
+
     public bool IsValid => Rejection == PlacementRejection.None;
 
     /// <summary>

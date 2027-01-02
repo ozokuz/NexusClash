@@ -4,20 +4,26 @@
 [ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_layout.tres" id="layout"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_mass.tres" id="mass"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/rim_plates.glb" id="plates"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("model")
+Model = ExtResource("plates")
 
 [sub_resource type="Resource" id="light"]
-script = ExtResource("amount")
-SharePercent = 36
-Amount = 4
-
-[sub_resource type="Resource" id="medium"]
 script = ExtResource("amount")
 SharePercent = 43
 Amount = 4
 
-[sub_resource type="Resource" id="dense"]
+[sub_resource type="Resource" id="medium"]
 script = ExtResource("amount")
 SharePercent = 50
+Amount = 4
+
+[sub_resource type="Resource" id="dense"]
+script = ExtResource("amount")
+SharePercent = 57
 Amount = 4
 
 [resource]
@@ -27,6 +33,7 @@ DisplayName = "Scrap heaps"
 PieceName = "heap of scrap"
 FootprintCells = 3
 IsMass = true
+Models = Array[Resource]([SubResource("look")])
 MassLook = ExtResource("mass")
 Layout = ExtResource("layout")
 Good = "scrap"

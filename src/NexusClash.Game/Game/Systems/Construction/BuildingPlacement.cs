@@ -28,6 +28,8 @@ public readonly struct PlacementValidationResult
 {
     public readonly bool IsValid;
     public readonly PlacementRejection Reason;
+
+    /// <summary>Why it can't stand there; for a valid place what its player risks, or empty.</summary>
     public readonly string Message;
     public readonly Vector3 PlacementPosition;
     public readonly BuildPlacement Placement;
@@ -111,7 +113,7 @@ public static class BuildingPlacementService
         PlacementRejection rejection = controller.HasMatchEnded && controller.Config.Buildings.Find(type) is { Buildable: true }
             ? PlacementRejection.MatchEnded
             : check.Rejection;
-        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement, check.UnitsToMove);
+        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement, check.UnitsToMove, check.IsInRing);
     }
 
     /// <summary>
@@ -249,11 +251,11 @@ public static class BuildingPlacementService
 
     private static PlacementValidationResult Result(
         MatchController controller, SideId side, DefinitionId type, PlacementRejection rejection, Vector3 position, BuildPlacement placement,
-        IReadOnlyList<EntityId>? unitsToMove = null)
+        IReadOnlyList<EntityId>? unitsToMove = null, bool isInRing = false)
     {
         if (rejection == PlacementRejection.None)
         {
-            return new PlacementValidationResult(true, rejection, string.Empty, position, placement, unitsToMove);
+            return new PlacementValidationResult(true, rejection, isInRing ? PlacementRejectionText.InRing : string.Empty, position, placement, unitsToMove);
         }
 
         GoodsContext at = GoodsContexts.At(position);
@@ -266,6 +268,9 @@ public static class BuildingPlacementService
 /// <summary>The UI text of each <see cref="PlacementRejection"/>: the cursor message, the Bot's notes and LAN Guest feedback.</summary>
 public static class PlacementRejectionText
 {
+    /// <summary>No refusal but a warning: the place is free, and something comes down on it.</summary>
+    public const string InRing = "Something will fall here and flatten it: build at your own risk";
+
     public static string Format(PlacementRejection rejection, DefinitionId type, MatchConfig config, GoodAmounts available, GoodAmounts? bill = null) => rejection switch
     {
         PlacementRejection.None => string.Empty,

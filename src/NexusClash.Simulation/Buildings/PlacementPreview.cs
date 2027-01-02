@@ -73,8 +73,12 @@ public static class PlacementPreview
         return new PlacementCheck(rejection, position, placement)
         {
             UnitsToMove = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources ? [.. moving] : [],
+            IsInRing = IsInRing(view, position, BuildGrid.FootprintOf(record, placement.Rotation)),
         };
     }
+
+    private static bool IsInRing(MatchView view, Vector3 position, Vector2 footprint) =>
+        view.ComingDeposits.Any(coming => FootprintsOverlap(position, footprint.X * 0.5f, footprint.Y * 0.5f, coming.Place, coming.Footprint));
 
     /// <summary>What a placement that <paramref name="permission"/> doesn't allow is refused with.</summary>
     public static PlacementRejection RejectionOf(Permission permission) => permission.Lock switch
@@ -364,12 +368,9 @@ public static class PlacementPreview
             return PlacementRejection.NeedsItsGround;
         }
 
-        foreach (ComingDepositView coming in view.ComingDeposits)
+        if (isMove && IsInRing(view, position, footprint))
         {
-            if (FootprintsOverlap(position, footprint.X * 0.5f, footprint.Y * 0.5f, coming.Place, coming.Footprint))
-            {
-                return PlacementRejection.RingThere;
-            }
+            return PlacementRejection.RingThere;
         }
 
         PlacementRejection land = LandPreview.Check(view, definitions, settings, side, record, new NavFootprint(position, footprint), purpose);

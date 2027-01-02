@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Game/World/Environments/RoughYieldDefinition.cs" id="rough"]
 [ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/wreck_machine.tscn" id="shape"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/mark_machine.glb" id="mark"]
 
 [sub_resource type="Resource" id="look"]
 script = ExtResource("model")
@@ -27,6 +28,7 @@ Id = "wreck_machine"
 DisplayName = "Wrecked machine"
 PieceName = "wrecked machine"
 Models = Array[Resource]([SubResource("look")])
+Mark = ExtResource("mark")
 FootprintCells = 3
 Good = "parts"
 Light = SubResource("each")

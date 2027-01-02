@@ -73,6 +73,12 @@ internal sealed partial class MassMesh
             return;
         }
 
+        if (_columns.Heap is HeapField heap)
+        {
+            AddHeap(heap, x, z, beside, lift);
+            return;
+        }
+
         Vector2 at = _columns.MiddleOf(x, z);
         float top = _columns.TopOf(x, z) + lift;
         float ground = _columns.GroundAt(_columns.CellOf(x, z));

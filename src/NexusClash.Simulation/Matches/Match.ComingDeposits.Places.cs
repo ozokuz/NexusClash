@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Where Deposits come down. What a Storm brings is shared out: in every Storm each Side gets the same kinds, each about as far from its HQ as that of any other and nearer to it than to any other HQ. What comes at
-/// fixed times or with a shock lies where every Side has about as far to it. A ring may lie on roads, Units and buildings, but on no HQ, no Deposit and no ground that is kept for something, and it cuts nobody off.
+/// fixed times or with a shock lies where every Side has about as far to it. A ring may lie on roads and Units, but on no HQ, no Deposit and no ground that is kept for something, and it cuts nobody off. On players' buildings see Match.ComingDeposits.Losses.cs.
 /// </summary>
 public sealed partial class Match
 {
@@ -35,7 +35,7 @@ public sealed partial class Match
     private Vector3 SnapRing(FillRecord fill, Vector3 place) => BuildGrid.SnapFootprint(place, fill.Footprint);
 
     /// <summary>What Storm number <paramref name="storm"/> brings, in the order it comes down: for each kind it has, one for every Side.</summary>
-    private List<(int Kind, SideId Side, Vector3 Place)> ChooseForEachSide(ComingDepositsRecord rules, int storm)
+    private List<ChosenRing> ChooseForEachSide(ComingDepositsRecord rules, int storm)
     {
         var random = MatchRandom.ForComingDeposits(Settings.EventSeed, storm);
         List<(SideId Side, Vector3 Hq)> homes = [];
@@ -47,7 +47,7 @@ public sealed partial class Match
             }
         }
 
-        List<(int Kind, SideId Side, Vector3 Place)> chosen = [];
+        List<ChosenRing> chosen = [];
         if (homes.Count == 0)
         {
             return chosen;
@@ -60,17 +60,7 @@ public sealed partial class Match
         {
             int kind = kinds[next];
             bool isPromised = next < promised;
-            (List<Vector3>? places, float uneven) = (null, float.PositiveInfinity);
-            for (int attempt = 0; attempt < (isPromised ? ComingTries * PromisedTries : ComingTries) && uneven > MostUnevenComing; attempt++)
-            {
-                float way = rules.NearHq + ((rules.FarFromHq - rules.NearHq) * (float)random.NextDouble());
-                if (TryShareOut(rules, kind, way, homes, chosen, random) is ({ } found, var ratio) && ratio < uneven)
-                {
-                    (places, uneven) = (found, ratio);
-                }
-            }
-
-            if (places == null || (uneven > MostUnevenComing && !isPromised))
+            if (PlacesOfKind(rules, kind, isPromised, mayHit: true, homes, chosen, random) is not { } places)
             {
                 continue;
             }
@@ -79,11 +69,28 @@ public sealed partial class Match
             for (int i = 0; i < homes.Count; i++)
             {
                 int turn = (i + storm) % homes.Count;
-                chosen.Add((kind, homes[turn].Side, places[turn]));
+                chosen.Add(new ChosenRing(kind, homes[turn].Side, places[turn], isPromised));
             }
         }
 
-        return chosen;
+        return Balanced(rules, homes, chosen, random);
+    }
+
+    /// <summary>Places for one of <paramref name="kind"/> for each of <paramref name="homes"/>; null where none are even enough, unless it <paramref name="isPromised"/>.</summary>
+    /// <param name="mayHit">False to keep away from everybody's buildings.</param>
+    private List<Vector3>? PlacesOfKind(ComingDepositsRecord rules, int kind, bool isPromised, bool mayHit, List<(SideId Side, Vector3 Hq)> homes, List<ChosenRing> chosen, MatchRandom random)
+    {
+        (List<Vector3>? places, float uneven) = (null, float.PositiveInfinity);
+        for (int attempt = 0; attempt < (isPromised ? ComingTries * PromisedTries : ComingTries) && uneven > MostUnevenComing; attempt++)
+        {
+            float way = rules.NearHq + ((rules.FarFromHq - rules.NearHq) * (float)random.NextDouble());
+            if (TryShareOut(rules, kind, way, mayHit, homes, chosen, random) is ({ } found, var ratio) && ratio < uneven)
+            {
+                (places, uneven) = (found, ratio);
+            }
+        }
+
+        return uneven > MostUnevenComing && !isPromised ? null : places;
     }
 
     private static List<int> KindsForEachSide(ComingDepositsRecord rules, int count, MatchRandom random)
@@ -120,7 +127,7 @@ public sealed partial class Match
     }
 
     /// <summary>A place for one of <paramref name="kind"/> near each of <paramref name="homes"/>, each about <paramref name="way"/> metres to walk from it, and how many times the longest of these ways is the shortest; null when somebody has none.</summary>
-    private (List<Vector3> Places, float Uneven)? TryShareOut(ComingDepositsRecord rules, int kind, float way, List<(SideId Side, Vector3 Hq)> homes, List<(int Kind, SideId Side, Vector3 Place)> chosen, MatchRandom random)
+    private (List<Vector3> Places, float Uneven)? TryShareOut(ComingDepositsRecord rules, int kind, float way, bool mayHit, List<(SideId Side, Vector3 Hq)> homes, List<ChosenRing> chosen, MatchRandom random)
     {
         List<Vector3> places = [];
         List<float> ways = [];
@@ -135,7 +142,7 @@ public sealed partial class Match
                 float turn = (float)random.NextDouble() * 2f * (float)SimMath.Pi;
                 Vector3 spot = SnapRing(FillOf(kind), hq + (SimMath.Direction(turn) * flat));
                 if (homes.Exists(other => other.Hq != hq && UnitMover.FlatDistance(other.Hq, spot) < flat * MostUnevenComing)
-                    || places.Exists(other => UnitMover.FlatDistance(other, spot) < rules.ClearOfHq * 0.5f) || !HasRoomForRing(rules, kind, spot, chosen))
+                    || places.Exists(other => UnitMover.FlatDistance(other, spot) < rules.ClearOfHq * 0.5f) || !HasRoomForRing(rules, kind, spot, chosen, mayHit))
                 {
                     continue;
                 }
@@ -195,7 +202,7 @@ public sealed partial class Match
             largest = FillOf(kind).FootprintCells > FillOf(largest).FootprintCells ? kind : largest;
         }
 
-        foreach (Vector3 place in FindFairHomes(rules.ClearOfHq, FirstComingStream + number, hqs, count, [], spot => HasRoomForRing(rules, largest, SnapRing(FillOf(largest), spot), [])))
+        foreach (Vector3 place in FindFairHomes(rules.ClearOfHq, FirstComingStream + number, hqs, count, [], spot => HasRoomForRing(rules, largest, SnapRing(FillOf(largest), spot), [], mayHit: false)))
         {
             int kind = DrawKind(rules, weights, random);
             chosen.Add((kind, SnapRing(FillOf(kind), SnapRing(FillOf(largest), place))));
@@ -204,7 +211,7 @@ public sealed partial class Match
         return chosen;
     }
 
-    private bool HasRoomForRing(ComingDepositsRecord rules, int kind, Vector3 place, List<(int Kind, SideId Side, Vector3 Place)> chosen)
+    private bool HasRoomForRing(ComingDepositsRecord rules, int kind, Vector3 place, List<ChosenRing> chosen, bool mayHit)
     {
         Vector2 size = FillOf(kind).Footprint;
         float half = (size.X * 0.5f) + FreeRoundRing;
@@ -225,8 +232,9 @@ public sealed partial class Match
             }
         }
 
-        // Nobody's buildings belong to nobody who could take the hit, and where nothing falls with force it needs the ground free.
-        if (_buildings.Exists(building => building.IsAlive && (building.Side == SideId.Neutral || rules.Impact is not { BuildingHarm: > 0 } || IsHq(building)) && IsUnderRing(building, ring)))
+        // Nobody's buildings belong to nobody who could take the hit, and where nothing falls with force it needs the ground free. Those of players who are out count for nobody any more.
+        bool mayHitAny = rules.Impact is { BuildingHarm: > 0 };
+        if (_buildings.Exists(building => building.IsAlive && (building.Side == SideId.Neutral || !mayHitAny || IsHq(building) || (!mayHit && !IsOutOfPlay(building.Side))) && IsUnderRing(building, ring)))
         {
             return false;
         }

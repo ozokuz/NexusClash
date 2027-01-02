@@ -187,6 +187,12 @@ public sealed partial class FieldGuide : CanvasLayer
             + "In the Cold of a Storm a Hearth burns double, or warms {WithCold.Storm.Hazards.0.HearthPercent}% as far: choose in its panel.\n\n"
             + "Workers cut lanes through the drifts, and every Storm blows some back. On frozen ponds everybody walks at {WithCold.Water.SpeedPercent}% speed. Farms stand only round a hot spring. A Worker beside a woolback shears it for Fibre.",
             "LongFrost"),
+        new("Long Combined: a world of wrecks",
+            "On the Breaker Fields the Storm brings the Deposits: wrecks fall out of the sky. In the Omen red rings show where each comes down, and what it is. None ever falls on an HQ.\n\n"
+            + "A wreck flattens what is under it. People step out {Falling.ComingDeposits.StepOffSeconds} seconds before. In one Storm every player loses a building, or nobody does. Building in a ring is at your own risk.\n\n"
+            + "Select Workers, press {key:clear_ground} and click a wreck to take it apart for all there is, and what was inside. Hold {key:modifier_other_order} to tear it instead: far quicker, for half.\n\n"
+            + "Metal takes the place of Ore. Salvage Stations bring in Metal and Parts, cargo holds have Wood, and a Purifier makes Water on a foul pool. Scrap heaps close the way until Workers clear them. Tin crabs carry off Metal that lies about.",
+            "BreakerFields"),
         new("Long Combined: research",
             "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press {key:toggle_research} for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
             + "The crew makes Knowledge out of its time. When that is enough, haulers bring the Goods it costs, and you know it. What you know is never lost, but if the hall falls, all notes in it are.\n\n"
@@ -347,7 +353,7 @@ public sealed partial class FieldGuide : CanvasLayer
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
-    /// <summary>What a page may name: the mode with a colony ("Colony"), the one where nobody fights ("Market"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), one where things freeze ("WithCold", and its rules as "Cold"), and each building and Unit by its id.</summary>
+    /// <summary>What a page may name: the mode with a colony ("Colony"), the one where nobody fights ("Market"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), one where things freeze ("WithCold", and its rules as "Cold"), one where Deposits fall ("Falling"), and each building and Unit by its id.</summary>
     private static List<(string Name, GodotObject Source)> NumbersOf()
     {
         List<(string Name, GodotObject? Source)> named =
@@ -359,6 +365,7 @@ public sealed partial class FieldGuide : CanvasLayer
             ("Air", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Air != null)),
             ("WithCold", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Modes.Any(mode => mode.Warmth != null))),
             ("Cold", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Warmth != null)),
+            ("Falling", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.ComingDeposits is { PerStorm: > 0 })),
             .. BuildingCatalog.Default.All.Select(building => (building.Id, (GodotObject?)building)),
             .. UnitCatalog.Default.All.Select(unit => (unit.Id, (GodotObject?)unit)),
         ];

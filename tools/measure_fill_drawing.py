@@ -1,6 +1,7 @@
 """Measure what the game needs to draw a match among many Deposits, with and without a dense fill.
 
-Usage: uv run tools/measure_fill_drawing.py [--world=forest_world|mineral_planet|long_frost]
+Usage: uv run tools/measure_fill_drawing.py [--world=forest_world|mineral_planet|long_frost|
+                                                     breaker_fields]
                                             [--map=standard|largest] [--fill=none|dense]
                                             [--quality=low|medium|high]
                                             [--size=1920x1080] [--no-build] [--quick]
@@ -29,7 +30,7 @@ from pathlib import Path
 from godot_env import GAME_PROJECT, find_godot
 from setup_worktree import ROOT, ensure_imported
 
-WORLDS = ("forest_world", "mineral_planet", "long_frost")
+WORLDS = ("forest_world", "mineral_planet", "long_frost", "breaker_fields")
 MAPS = ("standard", "largest")
 FILLS = ("none", "dense")
 QUICK_LIMIT = 90.0

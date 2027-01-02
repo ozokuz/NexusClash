@@ -51,7 +51,7 @@ internal sealed class SiteSearch
         PlacementPurpose purpose = Building.NeedsClaim && world.Economy.Land != null ? PlacementPurpose.Stake : PlacementPurpose.Site;
         for (int tried = 0; tried < most && (!IsExhausted || GoesOnUnderPieces(world, home)); tried++)
         {
-            PlacementCheck check = _mayClear ? world.Match.CheckPlacement(home.Side, Building.Id, Next, purpose) : BotWorld.CheckOpenGround(world.Match, home.Side, Building.Id, Next, purpose);
+            PlacementCheck check = _mayClear ? BotWorld.OutOfRings(world.Match.CheckPlacement(home.Side, Building.Id, Next, purpose)) : BotWorld.CheckOpenGround(world.Match, home.Side, Building.Id, Next, purpose);
             if (check.IsValid || check.Rejection == PlacementRejection.InsufficientResources)
             {
                 return Next;

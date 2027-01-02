@@ -1,37 +1,7 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="mat0"]
-albedo_color = Color(0.29, 0.3, 0.32, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="box0"]
-material = SubResource("mat0")
-size = Vector3(3.4, 0.5, 3.2)
-
-[sub_resource type="StandardMaterial3D" id="mat1"]
-albedo_color = Color(0.5, 0.39, 0.26, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="box1"]
-material = SubResource("mat1")
-size = Vector3(1.3, 1.1, 1.3)
-
-[sub_resource type="BoxMesh" id="box2"]
-material = SubResource("mat1")
-size = Vector3(1.3, 1.1, 1.3)
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/wreck_hold.glb" id="1"]
 
 [node name="WreckHold" type="Node3D"]
 
-[node name="Model" type="Node3D" parent="."]
-
-[node name="Part0" type="MeshInstance3D" parent="Model"]
-position = Vector3(0, 0.25, 0)
-mesh = SubResource("box0")
-
-[node name="Part1" type="MeshInstance3D" parent="Model"]
-position = Vector3(-0.8, 1.05, 0.5)
-mesh = SubResource("box1")
-
-[node name="Part2" type="MeshInstance3D" parent="Model"]
-position = Vector3(0.8, 1.05, -0.4)
-mesh = SubResource("box2")
+[node name="Model" parent="." instance=ExtResource("1")]

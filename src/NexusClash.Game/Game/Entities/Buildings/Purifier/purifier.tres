@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/IceMelter/ice_melter.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Purifier/purifier.tscn" id="2"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/purifier.png" id="4"]
 

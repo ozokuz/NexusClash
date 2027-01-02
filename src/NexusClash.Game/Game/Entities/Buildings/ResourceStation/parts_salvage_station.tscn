@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ResourceStation/resource_station.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ResourceStation/parts_salvage_station.glb" id="2"]
+
+[node name="PartsSalvageStation" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+
+[node name="Model" parent="OperationalVisuals" index="0" instance=ExtResource("2")]
