@@ -27,13 +27,24 @@ class ExportedModelsTests(unittest.TestCase):
     def test_every_model_is_in_the_game_and_fits(self) -> None:
         self.assertEqual([], [p for model in MODELS for p in export_models.problems_of(model)])
 
-    def test_a_scene_shows_every_model(self) -> None:
+    def test_the_game_shows_every_model(self) -> None:
+        """A scene shows it, or a Resource that a scene or another Resource names."""
+        scenes = [file.read_text() for file in export_models.GAME.rglob("*.tscn")]
+        resources = {file: file.read_text() for file in export_models.GAME.rglob("*.tres")}
+
+        def named(path: Path) -> str:
+            return f'path="res://{path.relative_to(export_models.GAME.parent).as_posix()}"'
+
+        def is_used(resource: Path) -> bool:
+            return any(named(resource) in text for text in [*scenes, *resources.values()])
+
         for model in MODELS:
-            glb = export_models.path_of(model)
-            path = f'path="res://{glb.relative_to(export_models.GAME.parent).as_posix()}"'
-            shown = any(path in scene.read_text() for scene in export_models.GAME.rglob("*.tscn"))
+            glb = named(export_models.path_of(model))
+            shown = any(glb in scene for scene in scenes) or any(
+                glb in text and is_used(file) for file, text in resources.items()
+            )
             with self.subTest(model.source):
-                self.assertTrue(shown, f"No scene shows {glb.name}.")
+                self.assertTrue(shown, f"Nothing shows {export_models.path_of(model).name}.")
 
     def test_no_two_models_share_a_file(self) -> None:
         self.assertEqual(len(MODELS), len({model.target for model in MODELS}))
