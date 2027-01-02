@@ -95,6 +95,8 @@ public sealed partial class Match
         return !HasRoadOn(ground) && !OverlapsStaticObstacle(center, half, half) && IsBuildableGround(center with { Y = GroundHeightAt(center) }, half, half) && (!WaysStayOpen || KeepsWaysOpen(ground));
     }
 
+    private IEnumerable<NavFootprint> PlotFootprints() => _story?.Grounds is { } grounds ? grounds.Centers.Select(plot => new NavFootprint(plot, new Vector2(grounds.Cells * BuildGrid.CellSize))) : [];
+
     /// <summary>True over ground that somebody sold to the Company.</summary>
     private bool OverlapsPlot(Vector3 center, float halfX, float halfZ)
     {

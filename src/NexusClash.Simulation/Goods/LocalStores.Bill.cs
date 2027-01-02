@@ -16,6 +16,9 @@ public sealed partial class LocalStores
     /// <summary>True while the Bill on <paramref name="building"/> lacks a Good that lies somewhere in its Side's stores.</summary>
     internal bool BillLacksWhatLies(EntityId building) => At(building) is { Bill: GoodsStore bill } at && LacksWhatLies(at.Side, bill);
 
+    /// <summary>How much of <paramref name="good"/> has still to reach the Construction site <paramref name="building"/>; 0 when it is none.</summary>
+    internal int SiteLacks(EntityId building, DefinitionId good) => At(building)?.Site is GoodsStore site ? SimMath.Max(0, site.LimitOf(IndexOf(good)) - site.Held(IndexOf(good))) : 0;
+
     /// <summary>True while the Construction site <paramref name="building"/> lacks a Good that lies somewhere in its Side's stores, and stands in no circle, so no hauler brings it.</summary>
     internal bool SiteWaitsForHands(EntityId building) => At(building) is { Site: GoodsStore site } at && CircleOf(building) == null && LacksWhatLies(at.Side, site);
 

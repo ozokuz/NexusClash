@@ -63,6 +63,13 @@ public sealed partial class Match
     private List<DraftCell> DraftRoad(SideId side, RoadKind kind, IReadOnlyList<int> cells)
     {
         RoadNetwork roads = _roads ?? throw new InvalidOperationException("No roads in this Match mode.");
+        VisibilityState least = LaysAtOnce(side, kind) ? VisibilityState.Visible : VisibilityState.Explored;
+        return RoadGroundOf(roads, side, RoadsAndPlansOf(roads, side), least).Draft(kind, cells);
+    }
+
+    /// <summary>The roads <paramref name="side"/> knows, with those it has planned over them.</summary>
+    private byte[] RoadsAndPlansOf(RoadNetwork roads, SideId side)
+    {
         byte[] codes = KnownRoads(roads, side).ToArray();
         foreach ((int cell, RoadPlan plan) in roads.PlansOf(side))
         {
@@ -72,12 +79,12 @@ public sealed partial class Match
             }
         }
 
-        VisibilityState least = LaysAtOnce(side, kind) ? VisibilityState.Visible : VisibilityState.Explored;
-        RoadGround ground = new(
-            BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side, withPieces: false).Concat(RoadGround.ObstaclesOf(Map)), codes,
-            cell => !Fog.Enabled || Fog.TeamOf(side).Cells[cell] >= least);
-        return ground.Draft(kind, cells);
+        return codes;
     }
+
+    private RoadGround RoadGroundOf(RoadNetwork roads, SideId side, byte[] codes, VisibilityState least, IEnumerable<NavFootprint>? keptFree = null) => new(
+        BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side, withPieces: false).Concat(RoadGround.ObstaclesOf(Map)).Concat(keptFree ?? []), codes,
+        cell => !Fog.Enabled || Fog.TeamOf(side).Cells[cell] >= least);
 
     /// <summary>The roads as <paramref name="side"/> knows them: what an Order costs and does must not tell it more.</summary>
     private ReadOnlySpan<byte> KnownRoads(RoadNetwork roads, SideId side) => Fog.Enabled ? roads.SeenBy(Fog.TeamOf(side).Team.Index) : roads.Codes;

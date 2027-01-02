@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -29,7 +30,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>
     /// True when <paramref name="housing"/> should wait for the opening's next step, <paramref name="next"/>, which needs a
     /// slow Raw resource: it takes that too and the Side has the Workers it wants or room for more, or it takes
-    /// what the step needs of a Good the Side can't get more of yet, so that the Bot would wait for ever.
+    /// what the step needs of a Good the Side can't get more of yet, so that the Bot would wait for ever. Where Goods lie in stores that goes for every step.
     /// </summary>
     private bool WaitsForSlowStep(BotWorld w, BuildingRecord housing, DefinitionId next)
     {
@@ -43,11 +44,15 @@ internal sealed partial class BotEconomyDirector
             bool isSlowGood = w.GatherSpeedOf(needed.Good) < 1f;
             isSlow |= isSlowGood;
             takesSlow |= isSlowGood && taken > 0;
-            takesLast |= taken > 0 && stockpile[needed.Good] - taken < needed.Amount && !BringsIn(w, needed.Good);
+            takesLast |= taken > 0 && stockpile[needed.Good] - PromisedToSites(w, needed.Good) - taken < needed.Amount && !BringsIn(w, needed.Good);
         }
 
-        return isSlow && (takesLast || (takesSlow && !LacksRoomForWorkers(w)));
+        return (takesLast && (isSlow || w.Match.Stores != null)) || (takesSlow && !LacksRoomForWorkers(w));
     }
+
+    /// <summary>How much of <paramref name="good"/> the Construction sites still wait for. It lies in store until somebody carries it there.</summary>
+    private static int PromisedToSites(BotWorld w, DefinitionId good) =>
+        w.Match.Stores is { } stores ? w.Buildings.Where(building => building.IsAlive && building.IsUnderConstruction).Sum(site => stores.SiteLacks(site.Id, good)) : 0;
 
     private bool LacksRoomForWorkers(BotWorld w) =>
         !w.Match.HasRoomFor(w.Side, halfPlaces: 1) && w.CountLiveUnits(IsWorker) < DesiredWorkers(w, hasFullReserve: false);

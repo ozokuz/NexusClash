@@ -4,6 +4,8 @@ on:
   push:
     branches-ignore:
       - "dependabot/**"
+      # Takes only commits already pushed on their own branch, whose run reports for the same commit
+      - "integration/**"
 
 jobs:
   test:

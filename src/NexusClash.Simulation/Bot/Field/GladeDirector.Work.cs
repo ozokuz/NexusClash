@@ -169,7 +169,7 @@ internal sealed partial class GladeDirector
     private void Answer(FieldDesk desk, GladesRecord rules, GladeView glade, GladeContentView content, BotCombatDirector combat)
     {
         GladeRecord record = GladeGuess.ContentOf(content, rules, desk.Faction);
-        int fighters = combat.IsHqRecallActive ? 0 : _force.Count + desk.Fighters(combat.IsInAttackGroup).Count;
+        int fighters = combat.IsHqRecallActive ? 0 : _force.Count + desk.Fighters(combat.IsTaken).Count;
         BuildingState? camp = CampIn(desk, rules, glade);
         bool isUp = camp is { IsOperational: true };
         double before = isUp ? 0d : desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds + (desk.WayTo(glade.Position) * 2d);
@@ -241,7 +241,7 @@ internal sealed partial class GladeDirector
     {
         if (_force.Count < choice.Fighters)
         {
-            Gather(desk, desk.Fighters(combat.IsInAttackGroup), choice.Fighters - _force.Count, glade.Position);
+            Gather(desk, desk.Fighters(combat.IsTaken), choice.Fighters - _force.Count, glade.Position);
         }
 
         List<EntityId> idle = _force.FindAll(unit => !desk.IsBusy(unit));

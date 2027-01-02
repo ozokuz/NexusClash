@@ -86,7 +86,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>The nearest Worker that gathers what <paramref name="pile"/> holds and has nothing else to deliver: an idle one no empty Station needs, else one its Station can spare.</summary>
     private UnitState? PickWorkerForPile(BotWorld w, GroundPile pile)
     {
-        int emptyStations = CountEmptyStations();
+        int emptyStations = CountEmptyStations(w);
         UnitState? idle = _idleWorkersBuffer.Count > emptyStations ? NearestTo(w, pile, _idleWorkersBuffer) : null;
         return idle != null || emptyStations > 0
             ? idle
