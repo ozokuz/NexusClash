@@ -21,13 +21,19 @@ internal sealed partial class BotEconomyDirector
     private const int RoadHands = 3;
 
     private long _nextNetworkLook;
+    private long _nextRoadLook;
+
+    /// <summary>True for the one decision in so many seconds in which the Bot looks for missing roads: each look is a search for a way per building.</summary>
+    private bool _isRoadLook;
 
     /// <summary>
     /// Lays the next road that is missing: to the first Construction site, or else to the first building, that no road joins to the HQ, and then between what only the HQ would join.
     /// </summary>
     public void TickRoads(BotWorld w)
     {
-        if (!IsRoadLook(w) || w.Roster.Faction.Roads is not { CarriesOnRoadsOnly: true } || w.Match.Roads is not RoadNetwork roads || w.Hq is not BuildingState hq)
+        _isRoadLook = w.Match.Tick >= _nextRoadLook;
+        _nextRoadLook = _isRoadLook ? w.Match.Tick + (RoadLookSeconds * TickRate.TicksPerSecond) : _nextRoadLook;
+        if (!_isRoadLook || w.Roster.Faction.Roads is not { CarriesOnRoadsOnly: true } || w.Match.Roads is not RoadNetwork roads || w.Hq is not BuildingState hq)
         {
             return;
         }
@@ -58,7 +64,7 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        List<EntityId> workers = [.. _idleWorkersBuffer.Where(unit => unit is { IsAlive: true, Builder: not null }).Take(missing).Select(unit => unit.Id)];
+        List<EntityId> workers = [.. FreeForRoads(w).Where(unit => !IsRoadScout(w, unit.Id)).Take(missing).Select(unit => unit.Id)];
         if (workers.Count == 0 && missing == SimMath.Min(RoadHands, roads.PlansOf(w.Side).Count) && _gatheringWorkersBuffer.Find(unit => unit is { IsAlive: true, Builder: not null, Gathering.HasCargo: false }) is UnitState gatherer)
         {
             workers.Add(gatherer.Id);
@@ -71,19 +77,17 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    private static bool IsRoadLook(BotWorld w) => w.Match.Tick / TickRate.TicksPerSecond % RoadLookSeconds == 0;
-
     /// <summary>Joins two buildings when Goods can't be carried between them without a road.</summary>
-    private static void JoinByRoad(BotWorld w, BuildingState one, BuildingState other)
+    private void JoinByRoad(BotWorld w, BuildingState one, BuildingState other)
     {
-        if (IsRoadLook(w) && w.Match.LacksRoad(w.Side, one.Id, other.Id))
+        if (_isRoadLook && w.Match.LacksRoad(w.Side, one.Id, other.Id))
         {
             TryJoinByRoad(w, one, other);
         }
     }
 
-    /// <summary>Lays the cheapest Dirt road from <paramref name="one"/> to <paramref name="other"/>; true when some of it is laid or planned. What is out of sight now follows at a later look.</summary>
-    private static bool TryJoinByRoad(BotWorld w, BuildingState one, BuildingState other)
+    /// <summary>Lays the cheapest Dirt road from <paramref name="one"/> to <paramref name="other"/>; true when some of it is laid or planned. What is out of sight now follows at a later look, once somebody has gone there.</summary>
+    private bool TryJoinByRoad(BotWorld w, BuildingState one, BuildingState other)
     {
         IReadOnlyList<(int X, int Z)> way = w.Match.RoadWayBetween(w.Side, one, other);
         bool isLaid = false;
@@ -93,6 +97,11 @@ internal sealed partial class BotEconomyDirector
             {
                 isLaid |= w.Submit(MatchOrder.PlaceRoad(w.Side, RoadKind.Dirt, way[SimMath.Max(0, i - 1)], way[i])).Applied;
             }
+        }
+
+        if (w.Match.Roads is RoadNetwork roads)
+        {
+            LookAlongTheWay(w, roads, way, isLaid);
         }
 
         return isLaid;

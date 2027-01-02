@@ -36,7 +36,7 @@ internal sealed partial class BotEconomyDirector
         return due;
     }
 
-    public static void TickCare(BotWorld w)
+    public void TickCare(BotWorld w)
     {
         if (w.Match.CareOf(w.Side) is not NeedRecord need || w.Hq is not BuildingState hq)
         {

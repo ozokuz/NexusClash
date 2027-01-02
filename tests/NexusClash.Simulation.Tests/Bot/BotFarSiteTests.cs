@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -87,6 +88,30 @@ public sealed class BotFarSiteTests
             $"Still not finished: {string.Join(", ", match.Buildings.Where(building => building.Side == SideId.Cyan && building.IsUnderConstruction).Select(building => building.Definition))}.");
     }
 
+    /// <summary>Who lays roads at once needs the ground in sight, and half-way to a far factory nobody stands: no road would ever join it, and it stand still for good.</summary>
+    [Fact]
+    public void ABotLooksAtTheWayToAFarFactoryToLayItsRoad()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(TestFactions.Clankers, ShippedElarans.Id).WithGoods(SideId.Cyan, [])
+            .WithStation(SideId.Cyan, ShippedGoods.Wood, workers: 2).WithStation(SideId.Cyan, ShippedGoods.Ore, workers: 2).WithStation(SideId.Cyan, ShippedGoods.Crystal, workers: 2).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+        BuildingState hq = match.GetBuilding(TestColonies.HqOf(match));
+        EntityId factory = ScenarioStaging.AddNearHq(match, SideId.Cyan, TestMatches.MetalFactory, finished: true, reach: 90f, from: 65f);
+        Vector3 toFactory = match.GetBuilding(factory).Position - hq.Position;
+        EntityId[] passers = [.. Enumerable.Range(1, 5).SelectMany(sixth => ScenarioStaging.SpawnNear(match, SideId.Cyan, TestMatches.CombatRobot, 1, hq.Position + (toFactory * sixth / 6f), 0f))];
+        stage.Step();
+        foreach (EntityId passer in passers)
+        {
+            TestHeroes.Kill(match, passer);
+        }
+
+        // Only now can it pay for a road.
+        ScenarioStaging.SetGoods(match, SideId.Cyan, [new(ShippedGoods.Ore, 200)]);
+
+        Assert.True(stage.RunUntil(() => !match.LacksRoad(SideId.Cyan, hq.Id, factory), 240f), "No road leads there.");
+    }
+
     /// <summary>A colony of few hands that fetched a little of everything would leave its factory a site for minutes.</summary>
     [Fact]
     public void ABotGathersFirstWhatItsSiteWaitsFor()
@@ -103,6 +128,23 @@ public sealed class BotFarSiteTests
 
         int GatherersOf(DefinitionId good) => match.Units.Count(unit => unit is { Side: SideId.Cyan, Gathering: { Phase: not GatheringPhase.Idle } job }
             && match.Definitions.GetBuilding(match.GetBuilding(job.Station).Definition).StationGood == good);
+    }
+
+    /// <summary>Half of eight Workers build and wait for Goods, and half are kept to haul: with nothing left to bring they wait for what hardly anybody gathers.</summary>
+    [Fact]
+    public void AHaulerWithNothingToBringGathersWhatTheSitesWaitFor()
+    {
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(TestFactions.Clankers, ShippedElarans.Id).WithGoods(SideId.Cyan, []).WithStation(SideId.Cyan, ShippedGoods.Wood).WithStation(SideId.Cyan, ShippedGoods.Ore);
+        foreach (string site in new[] { "metal_factory", "robot_factory", "munitions_factory", "crystal_station" })
+        {
+            builder = builder.WithStep(match => ScenarioStaging.AddNearHq(match, SideId.Cyan, new DefinitionId(site), finished: false, reach: 90f, from: 30f));
+        }
+
+        StagedMatch stage = builder.WithBot(SideId.Cyan).Build();
+
+        // With those who were free from the start it takes half as long again.
+        Assert.True(stage.RunUntil(() => TestMatches.GoodsOf(stage.Match, SideId.Cyan)[ShippedGoods.Ore] >= 30, 55f), $"It has {TestMatches.GoodsOf(stage.Match, SideId.Cyan)[ShippedGoods.Ore]} Ore.");
     }
 
     /// <summary>
