@@ -17,8 +17,9 @@ only them.
 
 Without --filter the gdUnit4 suite runs as parallel shards: one build, then one `dotnet test
 --no-build` (and so one Godot process) per shard, each with its own Godot user-data folder under
-TestResults/gdunit-shards/. Four run at once; NEXUSCLASH_GODOT_SHARDS sets another number, as each
-takes about 1.1 GB of memory. With --filter, or on macOS, it runs as a single process.
+TestResults/gdunit-shards/. Four run at once, or one for every two CPUs if that is fewer;
+NEXUSCLASH_GODOT_SHARDS sets another number, as each takes about 1.1 GB of memory. With --filter, or
+on macOS, it runs as a single process.
 """
 
 from __future__ import annotations
@@ -113,8 +114,10 @@ SHARDS = (
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
 # Shards running at once. Each takes about 1.1 GB: all nine together ran a machine out of memory.
+# LAN tests time out where more than one shard shares two CPUs.
 # NEXUSCLASH_GODOT_SHARDS sets another number.
 SHARDS_AT_ONCE = 4
+CPUS_PER_SHARD = 2
 SHARDS_AT_ONCE_VARIABLE = "NEXUSCLASH_GODOT_SHARDS"
 # A shard takes two to three minutes.
 SHARD_LIMIT_SECONDS = 600
@@ -299,7 +302,8 @@ def wait_for_shard(
 
 
 def shards_at_once(environ: Mapping[str, str]) -> int:
-    return max(1, int(environ.get(SHARDS_AT_ONCE_VARIABLE) or SHARDS_AT_ONCE))
+    for_cpus = max(1, (os.cpu_count() or 1) // CPUS_PER_SHARD)
+    return max(1, int(environ.get(SHARDS_AT_ONCE_VARIABLE) or min(SHARDS_AT_ONCE, for_cpus)))
 
 
 @dataclass(frozen=True)
