@@ -201,7 +201,7 @@ internal static class JobBook
             pace = SimMath.Min(pace, steady / most);
         }
 
-        return new Job(home.Side, building, [new Pace(index, pace)], freight * pace, most, RunsItself: false);
+        return new Job(home.Side, building, [new Pace(index, pace)], freight * pace, most, RunsItself: false) { Toll = PatienceDirector.TollOf(world.Match.Environment.Patience, good, world.PatiencePoint) * pace };
     }
 
     /// <summary>The recipe a new <paramref name="record"/> that stands on no Deposit starts with.</summary>

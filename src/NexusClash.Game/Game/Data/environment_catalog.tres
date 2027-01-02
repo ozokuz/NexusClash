@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnvironmentCatalogResource" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="EnvironmentCatalogResource" format=3]
 
 [ext_resource type="Script" path="res://Game/Data/EnvironmentCatalogResource.cs" id="1"]
 [ext_resource type="Resource" path="res://Game/World/Environments/forest_world.tres" id="2"]
@@ -7,7 +7,9 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/breaker_fields.tres" id="5"]
 [ext_resource type="Resource" path="res://Game/World/Environments/restless_dunes.tres" id="6"]
 [ext_resource type="Resource" path="res://Game/World/Environments/drowned_moor.tres" id="7"]
+[ext_resource type="Resource" path="res://Game/World/Environments/cinder_reach.tres" id="8"]
+[ext_resource type="Resource" path="res://Game/World/Environments/old_wanderer.tres" id="old_wanderer"]
 
 [resource]
 script = ExtResource("1")
-Environments = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+Environments = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("old_wanderer")])

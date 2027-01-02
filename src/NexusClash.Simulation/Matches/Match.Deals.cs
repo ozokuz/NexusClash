@@ -86,7 +86,7 @@ public sealed partial class Match
                     cart.Line = EntityId.None;
                 }
 
-                StopCartsAtGates();
+                StopCartsAtShutCells();
             }
         }
     }
@@ -328,7 +328,7 @@ public sealed partial class Match
         SizeCounter(book, deal.Place);
         if (end == DealEnd.Robbed)
         {
-            StopCartsAtGates(); // The gates of the other are shut for them from now on.
+            StopCartsAtShutCells(); // The gates of the other are shut for them from now on.
         }
 
         foreach (SideId side in IsToldAlready(book, deal) ? [] : new[] { deal.Driver, deal.Host })

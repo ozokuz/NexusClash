@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RawResourceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+
+[resource]
+script = ExtResource("raw")
+Good = "coal"
+DefaultClusters = 4
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 4.5
+FormsStarterClusters = false
+PrefersHighGround = false
+Ground = 1
+MaxClusters = 16

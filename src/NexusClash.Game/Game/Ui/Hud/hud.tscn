@@ -126,7 +126,7 @@ script = ExtResource("22")
 _clockScene = ExtResource("23")
 _height = 7.5
 
-[node name="Weather" type="Node" parent="." node_paths=PackedStringArray("_pill", "_ring", "_phaseText", "_clockText", "_weatherLines", "_groundLines", "_groundText", "_groundNext", "_board", "_body")]
+[node name="Weather" type="Node" parent="." node_paths=PackedStringArray("_pill", "_ring", "_phaseText", "_clockText", "_weatherLines", "_groundLines", "_groundText", "_groundNext", "_board", "_patience", "_body")]
 script = ExtResource("weather")
 _pill = NodePath("../ArenaHUD/WeatherPanel")
 _ring = NodePath("../ArenaHUD/WeatherPanel/Margin/Content/Ring")
@@ -137,6 +137,7 @@ _groundLines = NodePath("../ArenaHUD/WeatherPanel/Margin/Content/Ground")
 _groundText = NodePath("../ArenaHUD/WeatherPanel/Margin/Content/Ground/State")
 _groundNext = NodePath("../ArenaHUD/WeatherPanel/Margin/Content/Ground/Next")
 _board = NodePath("../Panels/WeatherFrame/Layout/Margin/Content/StormBoard")
+_patience = NodePath("../Panels/WeatherFrame/Layout/Margin/Content/PatienceBoard")
 _body = NodePath("../Panels/WeatherFrame/Layout/Margin/Content/BodySpace/Body")
 
 [node name="ArenaHUD" type="Control" parent="."]

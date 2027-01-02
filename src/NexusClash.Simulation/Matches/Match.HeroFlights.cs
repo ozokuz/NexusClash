@@ -62,7 +62,9 @@ public sealed partial class Match
         unit.Queue.Clear();
         unit.Forced.End();
         unit.Mover.Stop(this);
-        unit.Hero!.Load(deposit.Good, Extract(deposit, fetch.Amount));
+        int fetched = Extract(deposit, fetch.Amount);
+        unit.Hero!.Load(deposit.Good, fetched);
+        NoteTaken(unit.Side, deposit.Good, fetched);
         unit.Hero.FlyOff(fetch.AwaySeconds);
 
         // It keeps the place it left as its own: that is where it comes back.

@@ -233,4 +233,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The ground under the building, or under the Cart at <see cref="ReasonStep.Place"/>, is closed for <see cref="ReasonStep.Amount"/> more seconds.</summary>
     GroundClosed = 128,
+
+    /// <summary>Piece <see cref="ReasonStep.Subject"/> of a fill lies on the building: nobody gets in until somebody clears it or it moves on.</summary>
+    Buried = 129,
 }

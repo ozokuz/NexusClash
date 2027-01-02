@@ -204,5 +204,5 @@ public sealed partial class Match
 
     /// <summary>True when a building of <paramref name="side"/> there would stand in a ring it knows of.</summary>
     private bool IsInKnownRing(SideId side, Vector3 position, float halfX, float halfZ) =>
-        _coming.Exists(coming => KnowsComing(side, coming) && PlacementPreview.FootprintsOverlap(position, halfX, halfZ, coming.Place, FillOf(coming.Kind).Footprint));
+        _coming.Exists(coming => KnowsComing(side, coming) && PlacementPreview.FootprintsOverlap(position, halfX, halfZ, coming.Place, FillOf(coming).Footprint));
 }

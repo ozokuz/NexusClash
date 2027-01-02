@@ -283,7 +283,7 @@ public sealed partial class Match
     }
 
     /// <summary>How long the way is from each HQ to beside <paramref name="place"/>; infinite where there is none.</summary>
-    private float[] WaysTo(Vector3 place, List<Vector3> hqs)
+    internal float[] WaysTo(Vector3 place, List<Vector3> hqs)
     {
         float[] ways = new float[hqs.Count];
         for (int i = 0; i < ways.Length; i++)

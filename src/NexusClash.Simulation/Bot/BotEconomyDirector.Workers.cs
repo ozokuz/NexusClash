@@ -109,6 +109,11 @@ internal sealed partial class BotEconomyDirector
 
             BuildingState? assigned = w.Building(unit.Gathering?.Station ?? EntityId.None);
             bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: true } && assigned != null && assigned.IsOperational;
+            if (activelyWorking && !unit.Gathering!.HasCargo && CountStations() > 0 && w.StationGoodOf(assigned!) is DefinitionId dug && LeavesInPeace(w, dug))
+            {
+                activelyWorking = false;
+            }
+
             if (!activelyWorking)
             {
                 _idleWorkersBuffer.Add(unit);
@@ -435,7 +440,7 @@ internal sealed partial class BotEconomyDirector
         _staff.Clear();
         foreach (DefinitionId good in w.Roster.StationGoods)
         {
-            _stations.Add(w.FindBestOperationalStationWithDeposits(good));
+            _stations.Add(LeavesInPeace(w, good) ? null : w.FindBestOperationalStationWithDeposits(good));
             _staff.Add(0);
         }
     }

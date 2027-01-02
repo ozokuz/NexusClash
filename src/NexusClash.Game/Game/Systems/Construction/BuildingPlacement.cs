@@ -269,7 +269,7 @@ public static class BuildingPlacementService
 public static class PlacementRejectionText
 {
     /// <summary>No refusal but a warning: the place is free, and something comes down on it.</summary>
-    public const string InRing = "Something will fall here and flatten it: build at your own risk";
+    public const string InRing = "What comes here next takes it: build at your own risk";
 
     public static string Format(PlacementRejection rejection, DefinitionId type, MatchConfig config, GoodAmounts available, GoodAmounts? bill = null) => rejection switch
     {

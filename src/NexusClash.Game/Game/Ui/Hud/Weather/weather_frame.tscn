@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Weather/storm_board.tscn" id="c0"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Weather/patience_board.tscn" id="patience"]
 
 [node name="WeatherFrame" instance=ExtResource("panel")]
 _id = "weather"
@@ -9,7 +10,10 @@ _id = "weather"
 [node name="StormBoard" parent="Layout/Margin/Content" index="0" instance=ExtResource("c0")]
 layout_mode = 2
 
-[node name="BodySpace" type="MarginContainer" parent="Layout/Margin/Content" index="1"]
+[node name="PatienceBoard" parent="Layout/Margin/Content" index="1" instance=ExtResource("patience")]
+layout_mode = 2
+
+[node name="BodySpace" type="MarginContainer" parent="Layout/Margin/Content" index="2"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 4

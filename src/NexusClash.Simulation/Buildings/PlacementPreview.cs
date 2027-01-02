@@ -73,12 +73,16 @@ public static class PlacementPreview
         return new PlacementCheck(rejection, position, placement)
         {
             UnitsToMove = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources ? [.. moving] : [],
-            IsInRing = IsInRing(view, position, BuildGrid.FootprintOf(record, placement.Rotation)),
+            IsInRing = IsInRing(view, position, BuildGrid.FootprintOf(record, placement.Rotation)) || IsDoomed(view, definitions, settings, position, BuildGrid.FootprintOf(record, placement.Rotation)),
         };
     }
 
     private static bool IsInRing(MatchView view, Vector3 position, Vector2 footprint) =>
         view.ComingDeposits.Any(coming => FootprintsOverlap(position, footprint.X * 0.5f, footprint.Y * 0.5f, coming.Place, coming.Footprint));
+
+    /// <summary>True on ground that burns when it closes next (<see cref="BurnRecord"/>).</summary>
+    private static bool IsDoomed(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, Vector3 position, Vector2 footprint) =>
+        view.Ground is GroundView ground && definitions.WorldOf(settings).TimedGround?.Burn != null && settings.Map?.Terrain.IsAreaClosed(position, footprint.X * 0.5f, footprint.Y * 0.5f, ground.NextClosed) == true;
 
     /// <summary>What a placement that <paramref name="permission"/> doesn't allow is refused with.</summary>
     public static PlacementRejection RejectionOf(Permission permission) => permission.Lock switch
@@ -233,7 +237,7 @@ public static class PlacementPreview
                 return PlacementRejection.UnbuildableGround;
             }
 
-            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround?.AlwaysClosed ?? 0))
+            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround is TimedGroundRecord timed ? timed.AlwaysClosed | (timed.Burn != null ? view.Ground?.Closed ?? 0 : 0) : 0))
             {
                 return PlacementRejection.GroundClosed;
             }

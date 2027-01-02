@@ -44,9 +44,28 @@ public sealed record TimedLandRecord
     /// <summary>How far that ground reaches from those Deposits, in metres.</summary>
     public float DeepRadius { get; init; }
 
+    /// <summary>Channels across flat ground in place of hills above low ground; null for hills.</summary>
+    public ChannelsRecord? Channels { get; init; }
+
+    /// <summary>All marks there can be: what is closed when every channel is.</summary>
+    internal const int EveryMark = (1 << MapTerrain.MostMarks) - 1;
+
     /// <summary>False for numbers no Map can be made with.</summary>
-    internal bool IsSound => LevelMarks.Count is 1 or 2 && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
+    internal bool IsSound => Channels is ChannelsRecord channels ? channels is { Width: >= 2f, FromHq: > 0f } && HqHillRadius > 0f && channels.FromHq > HqHillRadius + (channels.Width * 0.5f) && MiddleHillRadius > 0f && WayWidth >= 3f
+        : LevelMarks.Count is 1 or 2 && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
         && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count == 1 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
+}
+
+/// <summary>
+/// Channels that wind from edge to edge of a Map: one through its middle with mark <see cref="Middle"/>, and for each Side one between its HQ and the middle, with the marks from <see cref="Middle"/> + 1 on in Seat order.
+/// The ground <see cref="TimedLandRecord.HqHillRadius"/> round an HQ and <see cref="TimedLandRecord.MiddleHillRadius"/> round the middle is never in one, and a dry way leads from each HQ to the middle.
+/// </summary>
+/// <param name="Width">How wide a channel is, in metres.</param>
+/// <param name="FromHq">How far its own channel passes each HQ, in metres.</param>
+/// <param name="MiddleOnly">True for only the one in the middle.</param>
+public sealed record ChannelsRecord(float Width, float FromHq, bool MiddleOnly = false)
+{
+    public const int Middle = 1;
 }
 
 /// <summary>The <paramref name="Land"/> of a Map, and the masks of closed marks it has to be fair with: one for each state its clock and its Storms bring.</summary>
@@ -77,7 +96,7 @@ public enum DepositGround
     /// <summary>Anywhere.</summary>
     Any,
 
-    /// <summary>On the lowest ground.</summary>
+    /// <summary>On the lowest ground, or in a channel.</summary>
     Low,
 
     /// <summary>On ground that its clock never closes, and never on the lowest.</summary>

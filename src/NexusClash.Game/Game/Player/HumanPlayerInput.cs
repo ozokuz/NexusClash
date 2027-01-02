@@ -354,7 +354,7 @@ public sealed partial class HumanPlayerInput : Node
 
         if (PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
-            if (attackMoveHeld || addHeld || !(TryRightClickGlade(groundPoint) || TryRightClickRoad(groundPoint)))
+            if (attackMoveHeld || addHeld || !(TryRightClickGate(groundPoint) || TryRightClickGlade(groundPoint) || TryRightClickRoad(groundPoint)))
             {
                 IssueRightClickOrder(attackMoveHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, addHeld, screenPos);
             }
@@ -508,7 +508,7 @@ public sealed partial class HumanPlayerInput : Node
             }
         }
 
-        if (hitEntity == null && !addHeld && (TryRightClickGlade(hitPoint) || TryRightClickRoad(hitPoint)))
+        if (hitEntity == null && !addHeld && (TryRightClickGate(hitPoint) || TryRightClickGlade(hitPoint) || TryRightClickRoad(hitPoint)))
         {
             return;
         }

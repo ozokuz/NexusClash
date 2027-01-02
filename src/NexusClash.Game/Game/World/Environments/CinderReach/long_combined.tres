@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/lava_rock.tres" id="rock"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/channels_long_combined.tres" id="channels"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/burnt_trunks.tres" id="burnt_trunks"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_ore.tres" id="many_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_stone.tres" id="many_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_coal.tres" id="many_coal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_sulphur.tres" id="many_sulphur"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/few_crystal.tres" id="few_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/springs.tres" id="springs"]
+
+[sub_resource type="Resource" id="farm"]
+script = ExtResource("recipe")
+Factory = "farm"
+OutputGood = "grain"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ash_moth_habit"]
+script = ExtResource("defends_food")
+Foods = Array[String](["crystal", "sulphur"])
+Radius = 3.0
+Reach = 3.0
+EatSeconds = 60.0
+LeavesShare = 1.0
+
+[sub_resource type="Resource" id="ash_moths"]
+script = ExtResource("wildlife")
+Unit = "ash_moth"
+Habit = SubResource("ash_moth_habit")
+Groups = 1
+Count = 2
+Leaves = Dictionary[String, int]({
+"fibre": 3
+})
+LeavesSeconds = 180.0
+BreedsFrom = 2
+Young = 1
+Most = 3
+SignSeconds = 30
+SignWithin = 24.0
+LivesOnTimedGround = true
+ClearOfHq = 18.0
+
+[resource]
+script = ExtResource("mode")
+Mode = "long_combined"
+Description = "Black rock and ash, cut by channels. Each Storm fills the one in the middle or the ones beside the HQs with lava, in turn, and leaves their Ore, Coal, Sulphur and Crystal new. There is no living tree: buildings cost the wood of burnt trunks. All Water comes from a few springs, and farms do well on old ash."
+RawResources = Array[Resource]([ExtResource("burnt_trunks"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_coal"), ExtResource("many_sulphur"), ExtResource("few_crystal"), ExtResource("springs")])
+Fills = Array[Resource]([ExtResource("rock")])
+ClusterSpacing = 8.0
+TimedGround = ExtResource("channels")
+Recipes = Array[Resource]([SubResource("farm")])
+Wildlife = Array[Resource]([SubResource("ash_moths")])
+CostSwaps = Dictionary[String, String]({
+"wood": "petrified_wood"
+})

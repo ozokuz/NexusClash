@@ -19,7 +19,7 @@ public static partial class Observer
         {
             if (side is not SideId viewer || match.KnowsComing(viewer, coming))
             {
-                FillRecord fill = match.FillOf(coming.Kind);
+                FillRecord fill = match.FillOf(coming);
                 known.Add(new ComingDepositView(coming.Id, fill.Id, coming.Place, fill.Footprint, match.SecondsToComing(coming), coming.IsOwned ? coming.For : null, match.ComingForSale?.Id == coming.Id));
             }
         }

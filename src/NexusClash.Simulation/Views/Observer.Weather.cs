@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
@@ -51,7 +52,10 @@ public static partial class Observer
     }
 
     private static GroundView? GroundViewOf(Match match) => !match.HasTimedGround ? null
-        : new GroundView(match.ClosedGround, [.. match.GroundAhead.Changes.Select(change => new GroundChangeView(TickRate.SecondsOf(change.Ticks), change.Closed, change.IsStorm))]);
+        : new GroundView(match.ClosedGround, [.. match.GroundAhead.Changes.Select(change => new GroundChangeView(TickRate.SecondsOf(change.Ticks), change.Closed, change.IsStorm))])
+        {
+            Gates = [.. Enumerable.Range(1, MapTerrain.MostMarks).Where(mark => match.GateOf(mark) != null).Select(mark => new GroundGateView(mark, match.GateOf(mark)!.Value, (match.ShutGates & (1 << (mark - 1))) != 0))],
+        };
 
     private static ValueList<ComingStormView> StormsAhead(Match match, WeatherState weather, int count)
     {

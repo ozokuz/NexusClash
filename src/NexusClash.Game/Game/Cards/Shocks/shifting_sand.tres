@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/flare.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/CloseClaimsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_storm.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.7, 0.62, 0.5, 1)
+SunShare = 0.5
+AmbientShare = 0.85
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="sand_mild_claims_effect"]
+script = ExtResource("5")
+Seconds = 75
+Claims = 2
+
+[sub_resource type="Resource" id="sand_mild_claims_card"]
+script = ExtResource("3")
+Id = "sand_mild_claims"
+DisplayName = "Shifting sand"
+Description = "Sand closes one building of everybody for {Effects.0.Seconds} seconds. It keeps what it has. {Effects.0.Claims} Claims go up for auction."
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("sand_mild_claims_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="sand_mild_claims"]
+script = ExtResource("2")
+Card = SubResource("sand_mild_claims_card")
+
+[sub_resource type="Resource" id="sand_mild_paste_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="sand_mild_paste_card"]
+script = ExtResource("3")
+Id = "sand_mild_paste"
+DisplayName = "Shifting sand"
+Description = "Paste costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("sand_mild_paste_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="sand_mild_paste"]
+script = ExtResource("2")
+Card = SubResource("sand_mild_paste_card")
+Goods = PackedStringArray("paste")
+
+[sub_resource type="Resource" id="sand_mild_metal_effect"]
+script = ExtResource("6")
+PerMille = 1200
+
+[sub_resource type="Resource" id="sand_mild_metal_card"]
+script = ExtResource("3")
+Id = "sand_mild_metal"
+DisplayName = "Shifting sand"
+Description = "Metal costs {Effects.0.PerMille:change} more after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("sand_mild_metal_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="sand_mild_metal"]
+script = ExtResource("2")
+Card = SubResource("sand_mild_metal_card")
+Goods = PackedStringArray("metal")
+
+[sub_resource type="Resource" id="sand_hard_claims_effect"]
+script = ExtResource("5")
+Seconds = 90
+Claims = 3
+
+[sub_resource type="Resource" id="sand_hard_claims_card"]
+script = ExtResource("3")
+Id = "sand_hard_claims"
+DisplayName = "Shifting sand"
+Description = "Sand closes one building of everybody for {Effects.0.Seconds} seconds. It keeps what it has. {Effects.0.Claims} Claims go up for auction."
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("sand_hard_claims_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="sand_hard_claims"]
+script = ExtResource("2")
+Card = SubResource("sand_hard_claims_card")
+
+[sub_resource type="Resource" id="sand_hard_paste_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="sand_hard_paste_card"]
+script = ExtResource("3")
+Id = "sand_hard_paste"
+DisplayName = "Shifting sand"
+Description = "Paste costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("sand_hard_paste_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="sand_hard_paste"]
+script = ExtResource("2")
+Card = SubResource("sand_hard_paste_card")
+Goods = PackedStringArray("paste")
+
+[sub_resource type="Resource" id="sand_hard_metal_effect"]
+script = ExtResource("6")
+PerMille = 1450
+
+[sub_resource type="Resource" id="sand_hard_metal_card"]
+script = ExtResource("3")
+Id = "sand_hard_metal"
+DisplayName = "Shifting sand"
+Description = "Metal costs {Effects.0.PerMille:change} more after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("sand_hard_metal_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="sand_hard_metal"]
+script = ExtResource("2")
+Card = SubResource("sand_hard_metal_card")
+Goods = PackedStringArray("metal")
+
+[resource]
+script = ExtResource("1")
+Id = "shifting_sand"
+DisplayName = "Shifting sand"
+Description = "The sand buries one building of everybody for a while, and new Claims go up for auction at once. Keep Credits free. Paste gets dear at once and Metal soon after."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("sand_mild_claims"), SubResource("sand_mild_paste"), SubResource("sand_mild_metal")]
+Hard = [SubResource("sand_hard_claims"), SubResource("sand_hard_paste"), SubResource("sand_hard_metal")]

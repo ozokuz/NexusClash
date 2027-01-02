@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/MineralPlanet/petrified_trunks.tres" id="petrified_trunks"]
 [ext_resource type="Resource" path="res://Game/World/Places/petrified_grove.tres" id="petrified_grove"]
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/sand.tres" id="sand"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/walking_dune.tres" id="walking_dune"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/walking_dunes.tres" id="walking_dunes"]
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/few_petrified_wood.tres" id="few_petrified_wood"]
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_ore.tres" id="many_ore"]
 [ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/many_stone.tres" id="many_stone"]
@@ -40,9 +42,10 @@ ClearOfHq = 22.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
-Description = "Dunes that Workers dig through, without Wood, Coal or Clay: buildings cost Petrified Wood, which also gives Planks, Sulphur burns in every furnace, and Slag gives Bricks. All Water comes from five wells."
+Description = "Dunes that Workers dig through, without Wood, Coal or Clay: buildings cost Petrified Wood, which also gives Planks, Sulphur burns in every furnace, and Slag gives Bricks. All Water comes from five wells. Every Storm moves the walking dunes one step with its wind: they bury what they come to and free what they leave."
 RawResources = Array[Resource]([ExtResource("few_petrified_wood"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_salt"), ExtResource("many_crystal"), ExtResource("many_sulphur"), ExtResource("wells")])
-Fills = Array[Resource]([ExtResource("sand"), ExtResource("petrified_trunks")])
+Fills = Array[Resource]([ExtResource("sand"), ExtResource("petrified_trunks"), ExtResource("walking_dune")])
+MovingFill = ExtResource("walking_dunes")
 ClusterSpacing = 9.0
 Wildlife = Array[Resource]([SubResource("caravan_beasts")])
 Places = Array[Resource]([ExtResource("petrified_grove")])

@@ -49,6 +49,14 @@ public sealed partial class HazardDefinition : Resource
     [Export] public int FloodOmenClosed { get; set; }
     [Export] public int FloodClosed { get; set; }
 
+    /// <summary>For how long after the Storm they stay closed, in seconds.</summary>
+    [Export] public int FloodLingerSeconds { get; set; }
+
+    [ExportGroup("Edge")]
+    /// <summary>How near the edge of the Map buildings are harmed, in metres, and what a minute takes off one in a full Storm, in percent of its full HP; 0 for none.</summary>
+    [Export] public float EdgeReach { get; set; }
+    [Export] public int EdgeHarmPerMinute { get; set; }
+
     [ExportGroup("Look")]
     /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
     [Export] public ShockLook? OmenLook { get; set; }
@@ -121,7 +129,8 @@ public sealed partial class HazardDefinition : Resource
         HearthPercent = HearthPercent,
         SparesCarts = SparesCarts,
         Gale = WindWalkPercent > 0 ? new GaleRecord(WindWalkPercent, WindRangePercent, WindLoosePercent) : null,
-        Flood = FloodClosed > 0 ? new FloodRecord(FloodOmenClosed, FloodClosed) : null,
+        Flood = FloodClosed > 0 ? new FloodRecord(FloodOmenClosed, FloodClosed, FloodLingerSeconds) : null,
+        Edge = EdgeReach > 0f ? new EdgeHarmRecord(EdgeReach, EdgeHarmPerMinute) : null,
         Surge = SurgeEverySeconds > 0 ? new SurgeRecord(SurgeEverySeconds, SurgeHarm) : null,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,

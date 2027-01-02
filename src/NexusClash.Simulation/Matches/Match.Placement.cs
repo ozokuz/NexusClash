@@ -56,7 +56,7 @@ public sealed partial class Match
             ? [.. _stepOffs.Select(stepOff => stepOff.Unit.Id)]
             : [];
         Vector2 ground = BuildGrid.FootprintOf(record, placement.Rotation);
-        return new PlacementCheck(rejection, position, placement) { UnitsToMove = moving, IsInRing = IsInKnownRing(side, position, ground.X * 0.5f, ground.Y * 0.5f) };
+        return new PlacementCheck(rejection, position, placement) { UnitsToMove = moving, IsInRing = IsInKnownRing(side, position, ground.X * 0.5f, ground.Y * 0.5f) || IsGroundDoomed(position, ground.X * 0.5f, ground.Y * 0.5f) };
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public sealed partial class Match
                 return PlacementRejection.UnbuildableGround;
             }
 
-            if (terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.AlwaysClosed ?? 0))
+            if (terrain.IsAreaClosed(position, halfX, halfZ, (Environment.TimedGround?.AlwaysClosed ?? 0) | (GroundBurn != null ? _closedGround : 0)))
             {
                 return PlacementRejection.GroundClosed;
             }

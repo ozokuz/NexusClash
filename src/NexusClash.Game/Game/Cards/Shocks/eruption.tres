@@ -1,0 +1,221 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/flare.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/CloseClaimsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/CinderReach/ash_fall.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.7, 0.62, 0.5, 1)
+SunShare = 0.5
+AmbientShare = 0.85
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="eruption_mild_claims_effect"]
+script = ExtResource("5")
+Seconds = 75
+Claims = 2
+
+[sub_resource type="Resource" id="eruption_mild_claims_card"]
+script = ExtResource("3")
+Id = "eruption_mild_claims"
+DisplayName = "Eruption"
+Description = "Ash closes one building of everybody for {Effects.0.Seconds} seconds. It keeps what it has. {Effects.0.Claims} Claims go up for auction."
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("eruption_mild_claims_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="eruption_mild_claims"]
+script = ExtResource("2")
+Card = SubResource("eruption_mild_claims_card")
+
+[sub_resource type="Resource" id="eruption_mild_ore_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="eruption_mild_ore_card"]
+script = ExtResource("3")
+Id = "eruption_mild_ore"
+DisplayName = "Eruption"
+Description = "Ore costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_mild_ore_effect")]
+Seconds = 60
+
+[sub_resource type="Resource" id="eruption_mild_ore"]
+script = ExtResource("2")
+Card = SubResource("eruption_mild_ore_card")
+Goods = PackedStringArray("ore")
+
+[sub_resource type="Resource" id="eruption_mild_sulphur_effect"]
+script = ExtResource("6")
+PerMille = 1200
+
+[sub_resource type="Resource" id="eruption_mild_sulphur_card"]
+script = ExtResource("3")
+Id = "eruption_mild_sulphur"
+DisplayName = "Eruption"
+Description = "Sulphur costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_mild_sulphur_effect")]
+Seconds = 60
+
+[sub_resource type="Resource" id="eruption_mild_sulphur"]
+script = ExtResource("2")
+Card = SubResource("eruption_mild_sulphur_card")
+Goods = PackedStringArray("sulphur")
+
+[sub_resource type="Resource" id="eruption_hard_claims_effect"]
+script = ExtResource("5")
+Seconds = 90
+Claims = 3
+
+[sub_resource type="Resource" id="eruption_hard_claims_card"]
+script = ExtResource("3")
+Id = "eruption_hard_claims"
+DisplayName = "Eruption"
+Description = "Ash closes one building of everybody for {Effects.0.Seconds} seconds. It keeps what it has. {Effects.0.Claims} Claims go up for auction."
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("eruption_hard_claims_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="eruption_hard_claims"]
+script = ExtResource("2")
+Card = SubResource("eruption_hard_claims_card")
+
+[sub_resource type="Resource" id="eruption_hard_ore_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="eruption_hard_ore_card"]
+script = ExtResource("3")
+Id = "eruption_hard_ore"
+DisplayName = "Eruption"
+Description = "Ore costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_hard_ore_effect")]
+Seconds = 60
+
+[sub_resource type="Resource" id="eruption_hard_ore"]
+script = ExtResource("2")
+Card = SubResource("eruption_hard_ore_card")
+Goods = PackedStringArray("ore")
+
+[sub_resource type="Resource" id="eruption_hard_sulphur_effect"]
+script = ExtResource("6")
+PerMille = 1450
+
+[sub_resource type="Resource" id="eruption_hard_sulphur_card"]
+script = ExtResource("3")
+Id = "eruption_hard_sulphur"
+DisplayName = "Eruption"
+Description = "Sulphur costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_hard_sulphur_effect")]
+Seconds = 60
+
+[sub_resource type="Resource" id="eruption_hard_sulphur"]
+script = ExtResource("2")
+Card = SubResource("eruption_hard_sulphur_card")
+Goods = PackedStringArray("sulphur")
+
+[sub_resource type="Resource" id="eruption_mild_ore_after_effect"]
+script = ExtResource("6")
+PerMille = 900
+
+[sub_resource type="Resource" id="eruption_mild_ore_after_card"]
+script = ExtResource("3")
+Id = "eruption_mild_ore_after"
+DisplayName = "New rock"
+Description = "Ore costs {Effects.0.PerMille:change} less after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_mild_ore_after_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="eruption_mild_ore_after"]
+script = ExtResource("2")
+Card = SubResource("eruption_mild_ore_after_card")
+Goods = PackedStringArray("ore")
+
+[sub_resource type="Resource" id="eruption_mild_sulphur_after_effect"]
+script = ExtResource("6")
+PerMille = 900
+
+[sub_resource type="Resource" id="eruption_mild_sulphur_after_card"]
+script = ExtResource("3")
+Id = "eruption_mild_sulphur_after"
+DisplayName = "New rock"
+Description = "Sulphur costs {Effects.0.PerMille:change} less after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_mild_sulphur_after_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="eruption_mild_sulphur_after"]
+script = ExtResource("2")
+Card = SubResource("eruption_mild_sulphur_after_card")
+Goods = PackedStringArray("sulphur")
+
+[sub_resource type="Resource" id="eruption_hard_ore_after_effect"]
+script = ExtResource("6")
+PerMille = 800
+
+[sub_resource type="Resource" id="eruption_hard_ore_after_card"]
+script = ExtResource("3")
+Id = "eruption_hard_ore_after"
+DisplayName = "New rock"
+Description = "Ore costs {Effects.0.PerMille:change} less after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_hard_ore_after_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="eruption_hard_ore_after"]
+script = ExtResource("2")
+Card = SubResource("eruption_hard_ore_after_card")
+Goods = PackedStringArray("ore")
+
+[sub_resource type="Resource" id="eruption_hard_sulphur_after_effect"]
+script = ExtResource("6")
+PerMille = 800
+
+[sub_resource type="Resource" id="eruption_hard_sulphur_after_card"]
+script = ExtResource("3")
+Id = "eruption_hard_sulphur_after"
+DisplayName = "New rock"
+Description = "Sulphur costs {Effects.0.PerMille:change} less after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("eruption_hard_sulphur_after_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="eruption_hard_sulphur_after"]
+script = ExtResource("2")
+Card = SubResource("eruption_hard_sulphur_after_card")
+Goods = PackedStringArray("sulphur")
+
+[resource]
+script = ExtResource("1")
+Id = "eruption"
+DisplayName = "Eruption"
+Description = "Ash closes one building of everybody for a while, and new Claims go up for auction at once. Keep Credits free. Ore and Sulphur get dear at once, and cheaper than before when the lava has cooled."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("eruption_mild_claims"), SubResource("eruption_mild_ore"), SubResource("eruption_mild_ore_after"), SubResource("eruption_mild_sulphur"), SubResource("eruption_mild_sulphur_after")]
+Hard = [SubResource("eruption_hard_claims"), SubResource("eruption_hard_ore"), SubResource("eruption_hard_ore_after"), SubResource("eruption_hard_sulphur"), SubResource("eruption_hard_sulphur_after")]

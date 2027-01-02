@@ -294,6 +294,7 @@ public sealed partial class Match
         }
 
         int taken = Extract(piece, 1);
+        NoteTaken(unit.Side, piece.Good, taken);
         if (isBrokenUp)
         {
             return;

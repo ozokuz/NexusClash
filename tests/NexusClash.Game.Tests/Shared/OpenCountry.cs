@@ -36,6 +36,7 @@ internal sealed class OpenCountry : IDisposable
                 changed.Fills = [];
                 changed.Places = [];
                 changed.ComingDeposits = null;
+                changed.MovingFill = null;
                 return changed;
             }),
         ];

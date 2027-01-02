@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Script" path="res://Game/World/Environments/PatienceDefinition.cs" id="patience"]
+[ext_resource type="Resource" path="res://Game/World/Environments/ForestWorld/trees.tres" id="trees"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillSharesDefinition.cs" id="fill_shares"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/many_wood.tres" id="many_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/plate_ore.tres" id="plate_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/plate_stone.tres" id="plate_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/plate_crystal.tres" id="plate_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/many_berries.tres" id="many_berries"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/many_herbs.tres" id="many_herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/springs.tres" id="springs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/OldWanderer/Deposits/ticks.tres" id="ticks"]
+
+[sub_resource type="Resource" id="patience"]
+script = ExtResource("patience")
+DisplayName = "Patience"
+Description = "You live on an animal, and all Sides share its patience. Mining and felling lower it. Grain, Herbs and planted trees raise it. At 0 it scratches: everybody has a building closed for a while, and the Side that took the most has one more."
+ShakeText = "It has had enough and scratches: buildings close for a while"
+AfterShake = 50
+Takes = Dictionary[String, int]({"ore": 2, "stone": 2, "crystal": 3, "wood": 1})
+CareAmounts = Dictionary[String, int]({"grain": 10, "herbs": 5})
+CarePoints = Dictionary[String, int]({"grain": 2, "herbs": 2})
+PlantPoints = 1
+Marks = PackedInt32Array(75, 50, 25, 10)
+LongerPercent = 100
+ShakeSeconds = 15
+ClosedSeconds = 90
+
+[sub_resource type="Resource" id="woods"]
+script = ExtResource("fill_shares")
+LightPercent = 30
+MediumPercent = 36
+DensePercent = 42
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_economy"
+RawResources = Array[Resource]([ExtResource("many_wood"), ExtResource("plate_ore"), ExtResource("plate_stone"), ExtResource("plate_crystal"), ExtResource("many_berries"), ExtResource("many_herbs"), ExtResource("springs"), ExtResource("ticks")])
+Fills = [ExtResource("trees")]
+FillShares = SubResource("woods")
+ClusterSpacing = 9.0
+Patience = SubResource("patience")
+Description = "The back of a huge animal. Wood, Berries, Herbs and Water grow back; Ore, Stone and Crystal have to be cut out of its shell. There is no Clay, Coal or Salt, and everybody shares its patience."
+OpeningShelves = Dictionary[String, int]({
+"berries": 130,
+"clay": 50,
+"coal": 50,
+"crystal": 70,
+"herbs": 130,
+"ore": 70,
+"salt": 50,
+"stone": 70,
+"wood": 140
+})

@@ -226,12 +226,13 @@ public static class StatusText
         : string.Empty;
 
     /// <summary>What its Crank and Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
-    public static string Conditions(BuildingConditionFlags conditions)
+    /// <param name="closed">What a world calls a building that stands on closed ground or is buried.</param>
+    public static string Conditions(BuildingConditionFlags conditions, string closed = "Under water: does nothing until the ground is dry")
     {
         List<string> parts = [];
         if (conditions.HasFlag(BuildingConditionFlags.OnClosedGround))
         {
-            parts.Add("Under water: does nothing until the ground is dry");
+            parts.Add(closed);
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.OnStilts))

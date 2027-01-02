@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="TimedGroundDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/TimedGroundDefinition.cs" id="timed"]
+[ext_resource type="Script" path="res://Game/World/Environments/TimedLandDefinition.cs" id="land_script"]
+[ext_resource type="Material" path="res://Game/World/Environments/CinderReach/cold_channel.tres" id="cold"]
+[ext_resource type="Material" path="res://Game/World/Environments/CinderReach/lava.tres" id="lava"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/CinderReach/lava_gate.tscn" id="gate"]
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("land_script")
+HqHillRadius = 18.0
+MiddleHillRadius = 9.0
+WayWidth = 6.0
+StarterClusterMaxDistance = 34.0
+ChannelWidth = 9.0
+ChannelFromHq = 27.0
+OnlyMiddleChannel = false
+
+[resource]
+script = ExtResource("timed")
+TurnSeconds = PackedInt32Array(60)
+TurnClosed = PackedInt32Array(0)
+WarnSeconds = 60
+HarmPercent = 100
+SpareSeconds = 6
+Land = SubResource("land")
+Burns = true
+RenewPercent = 150
+HeatReach = 8.0
+GateCost = Dictionary[String, int]({"stone": 20})
+GateSeconds = 20
+GateReach = 4.0
+GateScene = ExtResource("gate")
+ClockName = "Lava"
+OpenText = "The channels are cold"
+ClosedText = "Lava"
+ClosesText = "Lava fills"
+OpensText = "Lava cools"
+StormText = "Lava flows"
+MarkNames = PackedStringArray("the middle channel", "the channels beside the HQs")
+Description = "Each Storm fills the middle channel or the ones beside the HQs, in turn. Whatever stands there is lost, and whoever stands there dies: deconstruct in time. Workers leave by themselves. About a minute after the Storm the channel is cold, and its Deposits are new and hold half as much again. Close beside a channel nothing needs fuel. Until the Omen anybody can send somebody to the gate of a channel: shutting it costs 20 Stone, and the lava takes another channel. If all are shut it takes all."
+OpenLook = ExtResource("cold")
+ClosedLook = ExtResource("lava")

@@ -32,6 +32,9 @@ public sealed partial class WeatherPanel : Node
     [Export] private Label _groundNext = null!;
     [Export] private StormBoard _board = null!;
 
+    /// <summary>The patience all Sides share, in a world with one. It stands in the pill where no ground has a clock.</summary>
+    [Export] private PatienceBoard _patience = null!;
+
     /// <summary>What the panel tells below the board, the same as the tooltip of the ring.</summary>
     [Export] private Label _body = null!;
 
@@ -43,12 +46,16 @@ public sealed partial class WeatherPanel : Node
     /// <summary>Whether this match has a Weather cycle.</summary>
     public bool HasWeather => _ring.Visible && _pill.Visible;
 
+    /// <summary>Whether the panel has anything to tell.</summary>
+    public bool HasPanel => HasWeather || _patience.Visible;
+
     public Control Pill => _pill;
     public WeatherRing Ring => _ring;
     public string PhaseText => HasWeather ? _phaseText.Text : string.Empty;
     public string ClockText => _clockText.Text;
     public string GroundText => _pill.Visible && _groundLines.Visible ? $"{_groundText.Text}: {_groundNext.Text}" : string.Empty;
     public StormBoard Board => _board;
+    public PatienceBoard Patience => _patience;
 
     public override void _Ready()
     {
@@ -61,6 +68,8 @@ public sealed partial class WeatherPanel : Node
         };
         UiKit.AddTooltip(_pill, () => _match?.LastView is { Weather: null, Ground: GroundView ground } && Words is TimedGroundDefinition words
             ? new TooltipContent { Title = words.ClockName, Body = Weather.GroundText.Body(ground, words) }
+            : _match?.LastView is { Weather: null, Patience: PatienceView left } && Patient is PatienceDefinition patient
+            ? new TooltipContent { Title = $"{patient.DisplayName} {left.Left} of 100", Hotkey = ControlBindings.Current.Label(GameActions.ToggleWeather), Body = patient.Description }
             : _match?.LastView?.Weather is WeatherView weather
             ? new TooltipContent { Title = weather.Phase == WeatherPhase.Calm ? "Weather: Calm" : WeatherText.Title(weather, Storm), Hotkey = ControlBindings.Current.Label(GameActions.ToggleWeather), Body = BodyOf(weather) }
             : new TooltipContent());
@@ -78,6 +87,7 @@ public sealed partial class WeatherPanel : Node
         _match = match;
         UiKit.SetActive(_pill, false);
         _board.Clear();
+        _patience.Clear();
         if (match != null)
         {
             match.ViewUpdated += Refresh;
@@ -90,18 +100,34 @@ public sealed partial class WeatherPanel : Node
 
     private StormDefinition? Storm => _match?.Config?.PlayedEnvironment.Storm;
 
+    private PatienceDefinition? Patient => _match?.Config?.PlayedPatience;
+
     private TimedGroundDefinition? Words => _match?.Config?.PlayedGround;
 
     private string BodyOf(WeatherView weather)
     {
         string body = WeatherText.Body(weather, Storm, _match!);
+        body = Patient is PatienceDefinition patient ? $"{body}\n{patient.Description}" : body;
         return _match!.LastView?.Ground is GroundView ground && Words is TimedGroundDefinition words ? $"{body}\n{words.ClockName}: {Weather.GroundText.Body(ground, words)}" : body;
     }
 
     private void Refresh(MatchView view)
     {
         bool hasGround = view.Ground != null && Words != null && !_match!.HasMatchEnded;
-        UiKit.SetActive(_groundLines, hasGround);
+        bool hasPatience = view.Patience != null && Patient != null && !_match!.HasMatchEnded;
+        UiKit.SetActive(_groundLines, hasGround || hasPatience);
+        if (hasPatience)
+        {
+            _patience.Refresh(_match!, view, view.Patience!, Patient!);
+            UiKit.SetText(_groundText, Patient!.DisplayName);
+            UiKit.SetText(_groundNext, $"{view.Patience!.Left}");
+            UiKit.SetText(_body, Patient!.Description);
+        }
+        else
+        {
+            _patience.Clear();
+        }
+
         if (hasGround)
         {
             UiKit.SetText(_groundText, Weather.GroundText.Now(view.Ground!, Words!));
@@ -110,7 +136,7 @@ public sealed partial class WeatherPanel : Node
 
         UiKit.SetActive(_ring, view.Weather != null);
         UiKit.SetActive(_weatherLines, view.Weather != null);
-        if (hasGround && view.Weather == null)
+        if ((hasGround || hasPatience) && view.Weather == null)
         {
             UiKit.SetActive(_pill, true);
             _board.Clear();

@@ -509,6 +509,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The building in Target is put on stilts, which cost Goods and close it for a while, so that it works on when its ground closes.</summary>
     PutOnStilts = 552,
+
+    /// <summary>Units go to the gate of a channel at <see cref="MatchOrder.Point"/> and shut it, or open one that is shut (<see cref="Definitions.GroundGatesRecord"/>).</summary>
+    MoveGate = 553,
+
+    /// <summary>The Side gives what it lives on some of the Good in Definition (<see cref="Definitions.PatienceCare"/>).</summary>
+    GivePatience = 554,
 }
 
 /// <summary>

@@ -364,6 +364,15 @@ Three more fields help a world where the usual chain is broken:
 
 Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
 
+## A Fill that moves
+
+**MovingFill** of a **Mode** is a `MovingFillDefinition` ([ADR 0057](adr/0057-dunes-bury-and-free-what-lies-under-them.md)): pieces of one of its **Fills** that take a step with the wind in every Storm, and bury what they come to lie on. The dunes of the Restless Dunes do so.
+
+- **ForEachSide** is how many pieces there are for every Side, and **Step** how far one moves, in metres. Where it will go is a Ring from the Omen on.
+- **FirstPercent** and **LastPercent** say when in the Storm they move. **StepOffSeconds** is how long before that Units leave the Ring.
+- **ClearOfHq** and **FarFromHq** keep them between two distances from the HQs, and a Good in **Spares** is never buried, such as Water.
+- A buried building does no work and loses nothing. Clearing the piece away frees it, so the Fill needs **SecondsToRemove**.
+
 ## Ground that opens and closes
 
 **TimedGround** of a **Mode** is a `TimedGroundDefinition` ([ADR 0053](adr/0053-timed-ground-is-closed-not-rebuilt.md)): ground that a public clock closes and opens again. The tide of the Drowned Moor is one. Nothing in code says what covers it, so lava or ice can be another.
@@ -374,9 +383,21 @@ Run `BreakerFieldsTests` after any change: it checks on Maps of every Format tha
 - The stilts: what they cost, how long they close the building and which marks they withstand. Without any, nobody can build them.
 - **OpenLook** and **ClosedLook** are drawn flat on the ground, and the words for the clock (**ClockName**, **OpenText** and the others) appear on the HUD.
 
-A Hazard with **FloodClosed** closes those marks while its Storm is on, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
+A Hazard with **FloodClosed** closes those marks while its Storm is on and for **FloodLingerSeconds** after it, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. Two Hazards with different **Turns** close different ground by turns, and the HUD says which is next.
+
+Ground that **Burns** ([ADR 0058](adr/0058-lava-takes-what-stands-in-its-channel.md)) forgives nothing, such as the channels of the Cinder Reach: what stands there when it closes is lost and who stands there dies. When it opens, its Deposits hold **RenewPercent** of their usual Yield. Within **HeatReach** of it nothing needs fuel. With **GateSeconds** each channel has a gate that sends the next Storm elsewhere for **GateCost**; **GateScene** stands there, and its child `Shut` shows while it is shut. **MarkNames** are what the HUD calls each channel.
+
+**Land** with a **ChannelWidth** has channels instead of hills and low ground: one through the middle with mark 1, and for each Side one **ChannelFromHq** metres from its HQ, with marks from 2 on in Seat order (**OnlyMiddleChannel** leaves those out). Low in **Ground** then means in a channel, and Starter Clusters always lie on dry ground.
+
+A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
 
 Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds than it does; a Map that fits no preset is an error.
+
+## Shared patience
+
+**Patience** of a **Mode** is a `PatienceDefinition` ([ADR 0059](adr/0059-one-patience-for-all-sides.md)): one number from 0 to 100 for all Sides. **Takes** says what a hundred of each Good out of the land costs, **CareAmounts** and **CarePoints** what a Side can give and what that gains, and **PlantPoints** what planting gains. The numbers are for two Sides; with more of them each counts for less. At each of **Marks** everybody is told. A Storm lasts up to **LongerPercent** longer, by how much patience is missing. At 0 a Storm breaks after **ShakeSeconds**, or in a mode without Storms buildings close for **ClosedSeconds**, and the number starts again at **AfterShake**.
+
+A shock with **MostForWhoTookMost** on its `CloseClaimsDefinition` closes one more building of whoever took the most since the last time. A Hazard with **EdgeReach** breaks buildings so near the edge of the Map, by **EdgeHarmPerMinute** of their HP; HQs stand.
 
 ## Shocks
 
@@ -385,7 +406,7 @@ An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a
 1. Create `src/NexusClash.Game/Game/Cards/Shocks/<id>.tres`, a `ShockDefinition`. Copy `wet_week.tres` or `flare.tres` as a start.
    - **Id** is saved in Replays. **Description** is the one sentence of the forecast. It must fit both strengths, as nobody knows yet which it is.
    - **Icon** is an SVG in `Game/Cards/Icons/`, drawn by `docs/ideas/modes/art/short-economy/icons.py`.
-   - **Mild** and **Hard** are lists of cards (`ShockCardDefinition`). Each card is played on the whole world (**Target** World), or once on each of its **Goods** (**Target** Good). `SlowSourcesDefinition` slows or stops what brings in Goods, and `MovePriceDefinition` moves a price. The **StatusText** of the first card that has one is what the Info card of a slowed building says. **NoticeSeconds** delays a card after the shock has begun, and **Seconds** must end it with the shock.
+   - **Mild** and **Hard** are lists of cards (`ShockCardDefinition`). Each card is played on the whole world (**Target** World), or once on each of its **Goods** (**Target** Good). `SlowSourcesDefinition` slows or stops what brings in Goods, `MovePriceDefinition` moves a price, and `CloseClaimsDefinition` closes so many buildings on Claims of every Side for its time. The **StatusText** of the first card that has one is what the Info card of a slowed building says. **NoticeSeconds** delays a card after the shock has begun, and **Seconds** must end it with the shock.
    - **Look** is a `ShockLook`: the light, and a scene that falls or flies around the camera, such as `World/Environments/Weather/rain.tscn`.
 2. Add it to **Shocks** of the Environment. With several, each time one is drawn. An Environment without any has none.
 3. Name only Goods that the Map holds or that are made from those, and slow only Goods that every Side can get about equally well. Those are what `RawResources` with **FormsStarterClusters** or a fair number of Clusters give. `ShockTests` checks for every shipped Environment that it has a shock and that each Faction can make the Goods it names there.

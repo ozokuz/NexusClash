@@ -376,6 +376,12 @@ public sealed partial record MatchOrder(
     public static MatchOrder WorkOnRoads(SideId side, IReadOnlyList<EntityId> units, (int X, int Z) near) =>
         new(MatchOrderKind.WorkOnRoads, side, units, Placement: new BuildPlacement(near.X, near.Z));
 
+    /// <summary><paramref name="units"/> go to the gate at <paramref name="gate"/> and shut it, or open it when it is shut.</summary>
+    public static MatchOrder MoveGate(SideId side, IReadOnlyList<EntityId> units, Vector3 gate) => new(MatchOrderKind.MoveGate, side, units, Point: gate);
+
+    /// <summary><paramref name="side"/> gives some <paramref name="good"/> to what it lives on.</summary>
+    public static MatchOrder GivePatience(SideId side, DefinitionId good) => new(MatchOrderKind.GivePatience, side, [], Definition: good);
+
     private static MatchOrder ForRoad(MatchOrderKind order, SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst, IReadOnlyList<EntityId>? units) =>
         new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:
             (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/lava_rock.tres" id="rock"]
+[ext_resource type="Script" path="res://Game/Match/WeatherDefinition.cs" id="weather"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/channel_short_combat.tres" id="channel"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/raw_crystal.tres" id="raw_crystal"]
+
+[sub_resource type="Resource" id="one_eruption"]
+script = ExtResource("weather")
+CalmSeconds = 240
+OmenSeconds = 60
+StormSeconds = 60
+Storms = 1
+DetourFactor = 1.5
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_combat"
+Description = "Black rock and ash. Much of the Ore lies in a channel through the middle of the Map. At five minutes lava fills it, once, and what stands there is lost."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("rock")])
+ClusterSpacing = 9.0
+TimedGround = ExtResource("channel")
+Weather = SubResource("one_eruption")

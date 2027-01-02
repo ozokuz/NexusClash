@@ -57,6 +57,11 @@ public sealed partial class Match
             Bring(bring);
         }
 
+        if (record.EffectOf<CloseClaims>() is CloseClaims close)
+        {
+            CloseForTaking(close);
+        }
+
         if (record.EffectOf<AddByProduct>() is AddByProduct more)
         {
             // Room for it in the trays.

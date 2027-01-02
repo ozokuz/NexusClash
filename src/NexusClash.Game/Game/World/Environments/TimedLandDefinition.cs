@@ -35,6 +35,14 @@ public sealed partial class TimedLandDefinition : Resource
     [Export] public int DeepMark { get; set; }
     [Export] public float DeepRadius { get; set; }
 
+    [ExportGroup("Channels")]
+    /// <summary>How wide the channels are in place of low ground, in metres; 0 for hills and low ground.</summary>
+    [Export] public float ChannelWidth { get; set; }
+
+    /// <summary>How far its own channel passes each HQ, in metres, and whether there is only the one in the middle of the Map.</summary>
+    [Export] public float ChannelFromHq { get; set; }
+    [Export] public bool OnlyMiddleChannel { get; set; }
+
     public TimedLandRecord ToRecord() => new()
     {
         LevelMarks = [.. LevelMarks],
@@ -49,5 +57,6 @@ public sealed partial class TimedLandDefinition : Resource
         StarterClusterMaxDistance = StarterClusterMaxDistance,
         DeepMark = DeepMark,
         DeepRadius = DeepRadius,
+        Channels = ChannelWidth > 0f ? new ChannelsRecord(ChannelWidth, ChannelFromHq, OnlyMiddleChannel) : null,
     };
 }

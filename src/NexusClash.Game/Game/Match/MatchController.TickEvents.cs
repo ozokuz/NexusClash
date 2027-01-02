@@ -243,7 +243,7 @@ public sealed partial class MatchController
             case OfferMade or OfferEnded or DealEnded:
                 OfferNews?.Invoke(tickEvent);
                 break;
-            case LightningStruck or BellRung or ShelterBroken or StormPassed or DepositCame or GroundCloses or UnitsWashedAshore:
+            case LightningStruck or BellRung or ShelterBroken or StormPassed or DepositCame or GroundCloses or GateMoved or PatienceSank or PatienceGiven or BuildingBuried or UnitsWashedAshore:
                 WeatherNews?.Invoke(tickEvent);
                 break;
             case MapEventTurned:

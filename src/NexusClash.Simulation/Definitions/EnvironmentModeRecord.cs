@@ -46,6 +46,12 @@ public sealed record EnvironmentModeRecord
     /// <summary>The Deposits that come while a match of that mode runs; null where none do.</summary>
     public ComingDepositsRecord? ComingDeposits { get; init; }
 
+    /// <summary>The pieces of a fill that every Storm moves in that mode; null where all of them stay.</summary>
+    public MovingFillRecord? MovingFill { get; init; }
+
+    /// <summary>The patience all Sides share there in that mode; null where nobody minds them.</summary>
+    public PatienceRecord? Patience { get; init; }
+
     /// <summary>What Goods cost on the Market there that have no price elsewhere.</summary>
     public Goods.GoodAmounts Prices { get; init; } = [];
 

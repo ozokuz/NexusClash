@@ -125,6 +125,9 @@ public sealed record MatchView(
     /// <summary>The ground that opens and closes; null on a Map without any.</summary>
     public GroundView? Ground { get; init; }
 
+    /// <summary>The patience all Sides share; null in a world without.</summary>
+    public PatienceView? Patience { get; init; }
+
     /// <summary>The Deposits that are about to come down, for everybody who may know: all of them, however dark it is there.</summary>
     public ValueList<ComingDepositView> ComingDeposits { get; init; } = [];
 

@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Views;
+using NexusClash.World.Environments;
 using NexusClash.Ui.Hud.Glades;
 using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Trade;
@@ -46,7 +47,14 @@ public sealed partial class MatchNotices
     /// <summary>What falls next, and how much more. It can be kept away from, and those who are there first have it.</summary>
     private static IEnumerable<Notice> Falls(MatchController match, MatchView view, SideId? reader)
     {
-        ComingDepositView[] falling = [.. view.ComingDeposits.Where(coming => coming.SecondsLeft != null).OrderBy(coming => coming.SecondsLeft)];
+        // What moves does so all through the Storm, and its rings show where.
+        FillDefinition? moves = match.Config.PlayedMovingFill;
+        if (moves != null && view.ComingDeposits.Where(coming => coming.Fill.Value == moves.Id).Min(coming => coming.SecondsLeft) is float seconds)
+        {
+            yield return new Notice("moves", null, $"{moves.DisplayName} move soon") { SecondsLeft = seconds, IsComing = true, CanAct = reader != null };
+        }
+
+        ComingDepositView[] falling = [.. view.ComingDeposits.Where(coming => coming.SecondsLeft != null && coming.Fill.Value != moves?.Id).OrderBy(coming => coming.SecondsLeft)];
         if (falling.Length == 0)
         {
             yield break;

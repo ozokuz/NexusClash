@@ -90,6 +90,10 @@ public static partial class TickEventCodec
         DepositCame = 150,
         GroundCloses = 151,
         UnitsWashedAshore = 152,
+        BuildingBuried = 153,
+        GateMoved = 154,
+        PatienceSank = 155,
+        PatienceGiven = 156,
     }
 
     private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
@@ -105,6 +109,10 @@ public static partial class TickEventCodec
         SiteWayLost => Kind.SiteWayLost,
         DepositCame => Kind.DepositCame,
         GroundCloses => Kind.GroundCloses,
+        GateMoved => Kind.GateMoved,
+        PatienceSank => Kind.PatienceSank,
+        PatienceGiven => Kind.PatienceGiven,
+        BuildingBuried => Kind.BuildingBuried,
         UnitsWashedAshore => Kind.UnitsWashedAshore,
         HqDamaged => Kind.HqDamaged,
         LightningStruck => Kind.LightningStruck,

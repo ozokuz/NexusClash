@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/lava_rock.tres" id="rock"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/burnt_trunks.tres" id="burnt_trunks"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_ore.tres" id="many_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_stone.tres" id="many_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_coal.tres" id="many_coal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/many_sulphur.tres" id="many_sulphur"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/few_crystal.tres" id="few_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/Deposits/springs.tres" id="springs"]
+
+[sub_resource type="Resource" id="hothouse_wood_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_wood_economy"
+Factory = "hothouse"
+OutputGood = "wood"
+OutputAmount = 8
+Inputs = Dictionary[String, int]({"water": 4})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_fibre_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_fibre_economy"
+Factory = "hothouse"
+OutputGood = "fibre"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_herbs_economy"]
+script = ExtResource("recipe")
+Id = "hothouse_herbs_economy"
+Factory = "hothouse"
+OutputGood = "herbs"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="farm_economy"]
+script = ExtResource("recipe")
+Id = "farm_economy"
+Factory = "farm"
+OutputGood = "grain"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"water": 2})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="farm_fibre_economy"]
+script = ExtResource("recipe")
+Id = "farm_fibre_economy"
+Factory = "farm"
+OutputGood = "fibre"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 2})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Black rock and ash. Ore, Stone, Coal and Sulphur in plenty and Crystal beside them, but no living tree: burnt trunks give Planks. All Water comes from a few springs, and farms do well on old ash."
+RawResources = Array[Resource]([ExtResource("burnt_trunks"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_coal"), ExtResource("many_sulphur"), ExtResource("few_crystal"), ExtResource("springs")])
+Fills = Array[Resource]([ExtResource("rock")])
+ClusterSpacing = 9.0
+Recipes = Array[Resource]([SubResource("hothouse_wood_economy"), SubResource("hothouse_fibre_economy"), SubResource("hothouse_herbs_economy"), SubResource("farm_economy"), SubResource("farm_fibre_economy")])
+Prices = Dictionary[String, int]({
+"water": 8
+})
+OpeningShelves = Dictionary[String, int]({
+"coal": 130,
+"crystal": 90,
+"ore": 140,
+"petrified_wood": 70,
+"planks": 60,
+"stone": 130,
+"sulphur": 130,
+"wood": 50
+})

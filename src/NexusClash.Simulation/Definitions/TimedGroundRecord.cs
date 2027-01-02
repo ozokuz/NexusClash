@@ -27,6 +27,9 @@ public sealed record TimedGroundRecord
     /// <summary>What lets a building work on while its ground is closed; null for nothing.</summary>
     public StiltsRecord? Stilts { get; init; }
 
+    /// <summary>What ground that burns does; null where nothing but time is lost.</summary>
+    public BurnRecord? Burn { get; init; }
+
     /// <summary>The marks that are closed in some turn; 0 for ground that has hills and low land but no clock.</summary>
     public int EverClosed
     {
@@ -61,8 +64,23 @@ public sealed record TimedGroundRecord
 /// <summary>For <paramref name="Seconds"/> the ground with the marks in <paramref name="Closed"/> is closed.</summary>
 public readonly record struct GroundTurn(int Seconds, int Closed);
 
-/// <summary>What a Storm does to timed ground: in its Omen exactly the marks in <paramref name="OmenClosed"/> are closed, and while it is on those in <paramref name="Closed"/>, whatever the clock of the ground says.</summary>
-public sealed record FloodRecord(int OmenClosed, int Closed);
+/// <summary>
+/// What a Storm does to timed ground: in its Omen exactly the marks in <paramref name="OmenClosed"/> are closed, and while it is on those in <paramref name="Closed"/>, whatever the clock of the ground says.
+/// They stay closed for <paramref name="LingerSeconds"/> of the Calm after it. Which Storm brings which is up to the turns of its Hazard (<see cref="HazardRecord.Turns"/>).
+/// </summary>
+public sealed record FloodRecord(int OmenClosed, int Closed, int LingerSeconds = 0);
+
+/// <summary>
+/// Ground that burns when it closes, such as a channel that fills with lava (ADR 0058). Whatever stands or lies there is lost, and whoever is still there dies. When it opens again, each Deposit there is as new and
+/// holds <paramref name="RenewPercent"/> of its usual Yield. Within <paramref name="HeatReach"/> metres of such ground nothing needs fuel.
+/// </summary>
+public sealed record BurnRecord(int RenewPercent, float HeatReach, GroundGatesRecord? Gates = null);
+
+/// <summary>
+/// A gate at each channel that burns. Whoever stands within <paramref name="Reach"/> metres of it for <paramref name="Seconds"/> shuts or opens it, and to shut one costs <paramref name="Cost"/>. The next Storm takes
+/// the channels that are open in place of a shut one, and all of them when every gate is shut. From the Omen on nobody moves a gate, and the Storm opens all of them again.
+/// </summary>
+public sealed record GroundGatesRecord(GoodAmounts Cost, int Seconds, float Reach);
 
 /// <summary>
 /// Stilts under a building: they cost <paramref name="Cost"/> and close it for <paramref name="Seconds"/>, and from then on it works while ground with the marks in <paramref name="Withstands"/> is closed

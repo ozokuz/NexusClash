@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MovingFillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/MovingFillDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/walking_dune.tres" id="dune"]
+
+[resource]
+script = ExtResource("1")
+Fill = ExtResource("dune")
+ForEachSide = 6
+Step = 7.5
+ClearOfHq = 16.0
+FarFromHq = 45.0
+FirstPercent = 25
+LastPercent = 85
+StepOffSeconds = 4
+Spares = PackedStringArray("water")

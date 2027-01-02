@@ -36,6 +36,11 @@ internal static class TimedLand
             return true;
         }
 
+        if (land.Channels is ChannelsRecord channels)
+        {
+            return ChannelLand.TryShape(draft, land, channels, random, out failure);
+        }
+
         MapTerrain terrain = draft.Terrain;
         if (!TryPlanHqs(draft, land, random, out int[] hqs, out int middle, out failure))
         {
@@ -110,7 +115,7 @@ internal static class TimedLand
     /// need a middle about as far from every HQ, so a Map that keeps any tries a few sites and takes those with the
     /// most even ways.
     /// </summary>
-    private static bool TryPlanHqs(MapDraft draft, TimedLandRecord land, MapRandom random, out int[] hqs, out int middle, out MapFailure failure)
+    internal static bool TryPlanHqs(MapDraft draft, TimedLandRecord land, MapRandom random, out int[] hqs, out int middle, out MapFailure failure)
     {
         (hqs, middle) = ([], -1);
         failure = MapFailure.None;
@@ -337,7 +342,7 @@ internal static class TimedLand
     }
 
     /// <summary>The dry ways from each of <paramref name="hills"/> to the nearest cell that <paramref name="isGoal"/> holds for, over what is dry already where that is shorter.</summary>
-    private static bool[] Joined(MapTerrain terrain, bool[] hills, Func<int, bool> isGoal, float width, double[] tolls)
+    internal static bool[] Joined(MapTerrain terrain, bool[] hills, Func<int, bool> isGoal, float width, double[] tolls)
     {
         int[] to = new int[terrain.CellCount];
         bool[] done = new bool[terrain.CellCount];

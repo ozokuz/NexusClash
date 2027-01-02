@@ -1067,4 +1067,10 @@ public enum OrderRejection : ushort
 
     /// <summary>The ground there is closed now, or nearly always.</summary>
     GroundClosed = 857,
+
+    /// <summary>From the Omen on nobody moves the gate of a channel.</summary>
+    TooLateForGate = 858,
+
+    /// <summary>It has all the patience there is.</summary>
+    PatienceFull = 859,
 }

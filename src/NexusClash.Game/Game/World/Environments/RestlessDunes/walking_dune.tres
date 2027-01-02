@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FillDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/FillDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillAmountDefinition.cs" id="amount"]
+[ext_resource type="Script" path="res://Game/World/Environments/FillModelDefinition.cs" id="model"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/RestlessDunes/walking_dune.tscn" id="dune"]
+
+[sub_resource type="Resource" id="dune_model"]
+script = ExtResource("model")
+Model = ExtResource("dune")
+
+[sub_resource type="Resource" id="each"]
+script = ExtResource("amount")
+SharePercent = 0
+Amount = 0
+
+[resource]
+script = ExtResource("1")
+Id = "walking_dune"
+DisplayName = "Walking dunes"
+PieceName = "walking dune"
+Models = Array[Resource]([SubResource("dune_model")])
+FootprintCells = 6
+Good = "ore"
+Light = SubResource("each")
+Medium = SubResource("each")
+Dense = SubResource("each")
+SecondsToRemove = 120.0

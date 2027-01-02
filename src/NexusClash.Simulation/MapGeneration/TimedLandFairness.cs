@@ -48,6 +48,12 @@ internal static class TimedLandFairness
 
             foreach (RawResourceRules raw in rules.RawResources)
             {
+                // What lies in channels is gone for a few announced minutes, for one Side sooner than for another: only what everybody starts with has to be as near then.
+                if (timed.Land.Channels != null && closed != 0 && !raw.FormsStarterClusters)
+                {
+                    continue;
+                }
+
                 if (!IsNearestFair(draft, raw.Good, closed, walks, reached))
                 {
                     return new RawResourceFailure(RawResourceFailureKind.UnfairDistance, raw.Good);

@@ -116,11 +116,20 @@ public static partial class ClusterPlacement
             return nearest;
         }
 
+        /// <summary><see cref="TryPlaceStarterSet"/>, on ground that never burns.</summary>
+        public bool TryPlaceStarters(RawResourceRules resource)
+        {
+            _isStarter = true;
+            bool isPlaced = TryPlaceStarterSet(resource);
+            _isStarter = false;
+            return isPlaced;
+        }
+
         /// <summary>
         /// Places one Starter Cluster of <paramref name="resource"/> for every Side, each about as far by
         /// ground from its own HQ as the first Side's.
         /// </summary>
-        public bool TryPlaceStarterSet(RawResourceRules resource)
+        private bool TryPlaceStarterSet(RawResourceRules resource)
         {
             int minCost = (int)(_draft.Rules.StarterClusterMinDistance * GroundDistanceField.StraightCost);
             int maxCost = (int)(_draft.Rules.StarterClusterMaxDistance * GroundDistanceField.StraightCost);

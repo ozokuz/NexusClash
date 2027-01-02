@@ -86,8 +86,8 @@ internal sealed partial class MassMesh
         float distance = _columns.DistanceOf(x, z);
         _left = 1f - BeyondFade(x, z);
         // Nobody gets at the ore beyond the edge, so little of it shows there.
-        float seam = Mathf.Clamp((vein - 0.02f) * 2.6f, 0f, 1f) * Mathf.Max(0f, 1f - (distance / SeamsEnd));
-        bool hasLumps = withOre && distance <= 0f && vein > 0.05f && LandNoise.Hash(x, z, 9) < 0.08f;
+        float seam = _look.Ore.A <= 0f ? 0f : Mathf.Clamp((vein - 0.02f) * 2.6f, 0f, 1f) * Mathf.Max(0f, 1f - (distance / SeamsEnd));
+        bool hasLumps = withOre && _look.Ore.A > 0f && distance <= 0f && vein > 0.05f && LandNoise.Hash(x, z, 9) < 0.08f;
         float tone = (LandNoise.Hash(x, z, 5) - 0.5f) * 0.12f;
         Vector2 tilt = new((LandNoise.Hash(x, z, 6) - 0.5f) * Tilt, (LandNoise.Hash(x, z, 7) - 0.5f) * Tilt);
         for (int i = 0; i < 6; i++)
