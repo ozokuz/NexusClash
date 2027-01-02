@@ -183,6 +183,32 @@ SOUNDS = {
             Gust(0.05, 0.05, 0.55, 35.0, 230.0, 4.0),
         ),
     ),
+    # A piece of a ship on its way down: a roar that swells as it comes.
+    "wreck_falls": Sound(
+        2.3,
+        0.55,
+        (),
+        (
+            Gust(0.0, 1.9, 0.12, 90.0, 420.0, 2.0),
+            Gust(0.3, 1.6, 0.1, 500.0, 1500.0, 0.7),
+        ),
+    ),
+    # It hits: a heavy blow, then plates that ring and settle.
+    "wreck_lands": Sound(
+        2.6,
+        0.9,
+        (
+            Note(0.0, 44.0, 0.35, WOOD, 1.4),
+            Note(0.05, 196.0, 0.3, BELL, 0.35),
+            Note(0.22, 262.0, 0.2, BELL, 0.25),
+            Note(0.48, 233.0, 0.16, BELL, 0.18),
+            Note(0.8, 311.0, 0.12, BELL, 0.1),
+        ),
+        (
+            Gust(0.0, 0.005, 0.1, 150.0, 3500.0, 1.5),
+            Gust(0.03, 0.04, 0.6, 30.0, 200.0, 4.0),
+        ),
+    ),
     # A gun or a machine on a Testing Range, far off: two dull thuds that roll away.
     "test_bang": Sound(
         1.9,

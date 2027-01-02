@@ -46,6 +46,8 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/forbidden_opens.wav" id="forbidden_opens"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/neighbours.wav" id="neighbours"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/relic_rings.wav" id="relic_rings"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/wreck_falls.wav" id="wreck_falls"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/wreck_lands.wav" id="wreck_lands"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -110,3 +112,5 @@ GladeWakes = ExtResource("glade_wakes")
 ForbiddenOpens = ExtResource("forbidden_opens")
 Neighbours = ExtResource("neighbours")
 RelicRings = ExtResource("relic_rings")
+WreckFalls = ExtResource("wreck_falls")
+WreckLands = ExtResource("wreck_lands")

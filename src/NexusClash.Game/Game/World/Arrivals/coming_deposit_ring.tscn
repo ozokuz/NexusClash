@@ -2,25 +2,36 @@
 
 [ext_resource type="Script" path="res://Game/World/Arrivals/ComingDepositRing.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiWorldLabel.cs" id="world_label"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/BreakerFields/falling.glb" id="falling"]
 
 [sub_resource type="StandardMaterial3D" id="edge_material"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(1, 0.62, 0.28, 0.85)
+albedo_color = Color(1, 0.29, 0.15, 0.9)
 
 [sub_resource type="BoxMesh" id="along_x"]
 material = SubResource("edge_material")
-size = Vector3(1, 0.12, 0.16)
+size = Vector3(1, 0.05, 0.1)
 
 [sub_resource type="BoxMesh" id="along_z"]
 material = SubResource("edge_material")
-size = Vector3(0.16, 0.12, 1)
+size = Vector3(0.1, 0.05, 1)
 
-[node name="ComingDepositRing" type="Node3D" node_paths=PackedStringArray("_edges", "_shape", "_label")]
+[sub_resource type="BoxMesh" id="corner_x"]
+material = SubResource("edge_material")
+size = Vector3(0.9, 0.09, 0.22)
+
+[sub_resource type="BoxMesh" id="corner_z"]
+material = SubResource("edge_material")
+size = Vector3(0.22, 0.09, 0.68)
+
+[node name="ComingDepositRing" type="Node3D" node_paths=PackedStringArray("_edges", "_corners", "_shape", "_label", "_fall")]
 script = ExtResource("1")
 _edges = [NodePath("North"), NodePath("South"), NodePath("West"), NodePath("East")]
+_corners = [NodePath("NorthWest"), NodePath("SouthWest"), NodePath("SouthEast"), NodePath("NorthEast")]
 _shape = NodePath("Shape")
 _label = NodePath("Label")
+_fall = NodePath("Fall")
 
 [node name="North" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
@@ -42,7 +53,69 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 cast_shadow = 0
 mesh = SubResource("along_z")
 
+[node name="NorthWest" type="Node3D" parent="."]
+position = Vector3(0, 0.11, 0)
+rotation = Vector3(0, 0.00000, 0)
+
+[node name="AlongX" type="MeshInstance3D" parent="NorthWest"]
+position = Vector3(0.45, 0, 0.11)
+cast_shadow = 0
+mesh = SubResource("corner_x")
+
+[node name="AlongZ" type="MeshInstance3D" parent="NorthWest"]
+position = Vector3(0.11, 0, 0.56)
+cast_shadow = 0
+mesh = SubResource("corner_z")
+
+[node name="SouthWest" type="Node3D" parent="."]
+position = Vector3(0, 0.11, 0)
+rotation = Vector3(0, 1.57080, 0)
+
+[node name="AlongX" type="MeshInstance3D" parent="SouthWest"]
+position = Vector3(0.45, 0, 0.11)
+cast_shadow = 0
+mesh = SubResource("corner_x")
+
+[node name="AlongZ" type="MeshInstance3D" parent="SouthWest"]
+position = Vector3(0.11, 0, 0.56)
+cast_shadow = 0
+mesh = SubResource("corner_z")
+
+[node name="SouthEast" type="Node3D" parent="."]
+position = Vector3(0, 0.11, 0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="AlongX" type="MeshInstance3D" parent="SouthEast"]
+position = Vector3(0.45, 0, 0.11)
+cast_shadow = 0
+mesh = SubResource("corner_x")
+
+[node name="AlongZ" type="MeshInstance3D" parent="SouthEast"]
+position = Vector3(0.11, 0, 0.56)
+cast_shadow = 0
+mesh = SubResource("corner_z")
+
+[node name="NorthEast" type="Node3D" parent="."]
+position = Vector3(0, 0.11, 0)
+rotation = Vector3(0, 4.71239, 0)
+
+[node name="AlongX" type="MeshInstance3D" parent="NorthEast"]
+position = Vector3(0.45, 0, 0.11)
+cast_shadow = 0
+mesh = SubResource("corner_x")
+
+[node name="AlongZ" type="MeshInstance3D" parent="NorthEast"]
+position = Vector3(0.11, 0, 0.56)
+cast_shadow = 0
+mesh = SubResource("corner_z")
+
 [node name="Shape" type="Node3D" parent="."]
+position = Vector3(0, 0.12, 0)
+
+[node name="Fall" type="Node3D" parent="."]
+visible = false
+
+[node name="Model" parent="Fall" instance=ExtResource("falling")]
 
 [node name="Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)

@@ -71,5 +71,9 @@ public enum AudioCue
     /// <summary>News of a neutral people that is good for somebody.</summary>
     Neighbours = 36,
     /// <summary>A Relic rings, or a rival has just taken one.</summary>
-    RelicRings = 37
+    RelicRings = 37,
+    /// <summary>A Deposit comes down out of the sky where the player looks.</summary>
+    WreckFalls = 38,
+    /// <summary>It hits the ground there.</summary>
+    WreckLands = 39
 }
