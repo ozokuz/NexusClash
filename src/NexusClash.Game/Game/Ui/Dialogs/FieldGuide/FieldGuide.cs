@@ -188,9 +188,9 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Workers cut lanes through the drifts, and every Storm blows some back. On frozen ponds everybody walks at {WithCold.Water.SpeedPercent}% speed. Farms stand only round a hot spring. A Worker beside a woolback shears it for Fibre.",
             "LongFrost"),
         new("Long Combined: a world of wrecks",
-            "On the Breaker Fields the Storm brings the Deposits: wrecks fall out of the sky. In the Omen a red ring shows where each comes down and a sign in it what it is. Nothing ever falls outside a ring, or on an HQ.\n\n"
-            + "What lies under one is flattened. People step out by themselves {Falling.ComingDeposits.StepOffSeconds} seconds before. In one Storm every player loses a building to a wreck, or nobody does. You may build in a ring, but what it costs you then is yours alone.\n\n"
-            + "Select Workers, press {key:clear_ground} and click a wreck to take it apart: that gives all there is, and what was inside. Hold {key:modifier_other_order} as you click to tear it instead, which is far quicker and gives half.\n\n"
+            "On the Breaker Fields the Storm brings the Deposits: wrecks fall out of the sky. In the Omen red rings show where each comes down, and what it is. None ever falls on an HQ.\n\n"
+            + "A wreck flattens what is under it. People step out {Falling.ComingDeposits.StepOffSeconds} seconds before. In one Storm every player loses a building, or nobody does. Building in a ring is at your own risk.\n\n"
+            + "Select Workers, press {key:clear_ground} and click a wreck to take it apart for all there is, and what was inside. Hold {key:modifier_other_order} to tear it instead: far quicker, for half.\n\n"
             + "Metal takes the place of Ore. Salvage Stations bring in Metal and Parts, cargo holds have Wood, and a Purifier makes Water on a foul pool. Scrap heaps close the way until Workers clear them. Tin crabs carry off Metal that lies about.",
             "BreakerFields"),
         new("Long Combined: research",
