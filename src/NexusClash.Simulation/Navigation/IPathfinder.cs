@@ -39,6 +39,12 @@ public interface IPathfinder
     int IslandAt(Vector3 point, ushort closed = 0);
 
     /// <summary>
+    /// False when no path from the part of the navmesh numbered <paramref name="island"/> (<see cref="IslandAt"/>) can end within <paramref name="distance"/>
+    /// of <paramref name="point"/> across the ground, as none of that part lies there. True promises nothing: only a search tells where a path to another part ends.
+    /// </summary>
+    bool MayEndNear(int island, Vector3 point, float distance, ushort closed = 0);
+
+    /// <summary>
     /// The point on the navmesh nearest <paramref name="point"/>, searching up to
     /// <paramref name="halfExtents"/> away along each axis (a default reach when null); false when there is none.
     /// </summary>
