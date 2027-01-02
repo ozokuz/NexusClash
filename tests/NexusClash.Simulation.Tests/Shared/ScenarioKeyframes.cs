@@ -1,10 +1,18 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 using Xunit;
+using Xunit.v3;
+
+[assembly: NexusClash.Simulation.Tests.Shared.KeyframeAtTheEnd]
 
 namespace NexusClash.Simulation.Tests.Shared;
 
@@ -18,7 +26,9 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// the tick (staging a Unit, dealing damage, cutting the navmesh) ends the twin's run: from there
 /// on the twin can't follow, and the next check starts a fresh one.
 /// A twin makes a tick cost several times as much, so after one that ran to its end the match goes on
-/// alone for <see cref="RestTicks"/>, or until the next order: only long waits are checked in part.
+/// alone for <see cref="RestTicks"/>, or until something new begins: an order, a finished building, another
+/// phase of the Weather, or a kind of event that hadn't come for that long, such as the first shot of a fight.
+/// So only long waits are checked in part. One last twin follows at the end of the test (<see cref="KeyframeAtTheEndAttribute"/>).
 /// Where Goods lie in stores (ADR 0024), every tick must also leave them all accounted for.
 /// </summary>
 internal static class ScenarioKeyframes
@@ -34,10 +44,21 @@ internal static class ScenarioKeyframes
 
     private static readonly ConditionalWeakTable<Match, Watch> _watches = new();
 
+    /// <summary>The matches that each running test has stepped.</summary>
+    private static readonly ConcurrentDictionary<string, ConcurrentQueue<Match>> _matchesOfTests = new();
+
     /// <summary>Runs one tick of <paramref name="match"/>, and of its twin while one runs, checking they still hash alike.</summary>
     public static TickResult Step(Match match)
     {
-        Watch watch = _watches.GetOrCreateValue(match);
+        if (!_watches.TryGetValue(match, out Watch? watch))
+        {
+            watch = _watches.GetOrCreateValue(match);
+            if (TestContext.Current.Test is { } test)
+            {
+                _matchesOfTests.GetOrAdd(test.UniqueID, _ => new()).Enqueue(match);
+            }
+        }
+
         if (match.PendingOrders.Count > 0)
         {
             watch.RestsUntil = 0;
@@ -77,7 +98,29 @@ internal static class ScenarioKeyframes
             }
         }
 
+        if (watch.SeesSomethingNew(match, result))
+        {
+            watch.RestsUntil = 0;
+        }
+
         return result;
+    }
+
+    /// <summary>A last look at the matches of a test that ended while they went on alone.</summary>
+    public static void CheckTheEnd(string test)
+    {
+        if (!_matchesOfTests.TryRemove(test, out ConcurrentQueue<Match>? matches))
+        {
+            return;
+        }
+
+        foreach (Match match in matches.Where(match => _watches.TryGetValue(match, out Watch? watch) && watch.Twin == null))
+        {
+            Match twin = TwinOf(match);
+            match.Step();
+            twin.Step();
+            Assert.True(match.ComputeStateHash() == twin.ComputeStateHash(), $"A match restored from a keyframe of the end of the test, at tick {match.Tick - 1}, went on differently.");
+        }
     }
 
     /// <summary>True while nothing outside the tick changed <paramref name="match"/> since <paramref name="twin"/> last matched it.</summary>
@@ -112,5 +155,30 @@ internal static class ScenarioKeyframes
         public long KeyframeTick { get; set; }
 
         public long RestsUntil { get; set; }
+
+        private readonly Dictionary<Type, long> _lastOfKind = [];
+        private int _finishedBuildings;
+        private WeatherPhase? _phase;
+
+        public bool SeesSomethingNew(Match match, TickResult result)
+        {
+            int finished = match.Buildings.Count(building => building is { IsAlive: true, IsUnderConstruction: false });
+            bool isNew = finished != _finishedBuildings || match.Weather?.Phase != _phase;
+            (_finishedBuildings, _phase) = (finished, match.Weather?.Phase);
+            foreach (TickEvent each in result.Events)
+            {
+                isNew |= !_lastOfKind.TryGetValue(each.GetType(), out long last) || each.Tick - last > RestTicks;
+                _lastOfKind[each.GetType()] = each.Tick;
+            }
+
+            return isNew;
+        }
     }
+}
+
+/// <summary>Lets no test end without a twin of its matches (<see cref="ScenarioKeyframes.CheckTheEnd"/>).</summary>
+[AttributeUsage(AttributeTargets.Assembly)]
+internal sealed class KeyframeAtTheEndAttribute : BeforeAfterTestAttribute
+{
+    public override void After(MethodInfo methodUnderTest, IXunitTest test) => ScenarioKeyframes.CheckTheEnd(test.UniqueID);
 }
