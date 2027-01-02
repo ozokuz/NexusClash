@@ -45,7 +45,7 @@ internal sealed class SupplyChains(BotWorld w)
 
             foreach (FactoryRecipeRecord recipe in w.Match.Definitions.RecipesOf(id))
             {
-                if (recipe.Outputs[good] > 0 && !recipe.NeedsPower && recipe.OnDeposit == null && w.Match.MayMake(w.Side, recipe.Id).IsAllowed)
+                if (recipe.Outputs[good] > 0 && !recipe.NeedsPower && (recipe.OnDeposit == null || HasDepositFor(recipe, stands)) && w.Match.MayMake(w.Side, recipe.Id).IsAllowed)
                 {
                     Consider(building, recipe.Inputs, stands);
                 }
@@ -116,6 +116,10 @@ internal sealed class SupplyChains(BotWorld w)
     /// <summary>True while a Station of the Side gathers it. The Bot also counts a Good as served that lies nowhere on the Map, to go on with its opening; that is no way to get any.</summary>
     private bool IsServed(DefinitionId good) =>
         w.Buildings.Any(building => building.IsAlive && w.StationGoodOf(building) == good) && w.HasActiveOrBuildingStationServingDeposits(good);
+
+    /// <summary>True for a recipe of a factory that stands on a Deposit and nowhere else, while it has one or there is one for it. Any other factory has an easier way for its chain.</summary>
+    private bool HasDepositFor(FactoryRecipeRecord recipe, bool stands) =>
+        w.Match.Definitions.RecipesOf(recipe.Factory).All(each => each.OnDeposit != null) && (stands || w.DepositsToBuildOn(recipe.OnDeposit!.Value).Count > 0);
 
     private bool LiesOnMap(DefinitionId good)
     {

@@ -91,4 +91,14 @@ public sealed class BotFarSiteTests
 
         bool HasStanding(string id) => match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == new DefinitionId(id) && building.IsOperational);
     }
+
+    /// <summary>The only Water there comes out of a factory on a foul pool, and without Water nobody makes food.</summary>
+    [Fact]
+    public void ABotGetsItsWaterOutOfAFoulPool()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(8).InMode(TestColonies.Mode).InWorld(new DefinitionId("breaker_fields"))
+            .WithFactions(new DefinitionId("snaggletooths"), TestFactions.Clankers).WithBot(SideId.Cyan).Build();
+
+        Assert.True(stage.RunUntil(() => stage.Match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == new DefinitionId("purifier") && building.IsOperational), 600f), "It built no Purifier.");
+    }
 }
