@@ -211,11 +211,16 @@ public sealed class MoodTests
     }
 
     [Fact]
-    public void HungryPeopleGrumble()
+    public void HungryPeopleGrumbleAndMoreAfterAWholeCycleOfHunger()
     {
         (Match match, _) = TestMoods.Begin();
         TestMatches.SetGoods(match, SideId.Cyan, []);
         Assert.True(TestMatches.RunUntil(match, () => match.MoodOf(SideId.Cyan)!.Step == MoodStep.Low, 420f));
-        Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.Hungry);
+        Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause is { Kind: MoodCauseKind.Hungry, Steps: -1 });
+
+        TestMoods.EndCycle(match); // They still had something to eat when this one began.
+        TestMoods.RunCycle(match);
+        TestMoods.StepOf(match);
+        Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause is { Kind: MoodCauseKind.Hungry, Steps: -2 });
     }
 }
