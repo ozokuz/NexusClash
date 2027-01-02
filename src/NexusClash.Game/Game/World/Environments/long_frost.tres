@@ -29,6 +29,7 @@
 [ext_resource type="Material" path="res://Game/World/Environments/LongFrost/pond.tres" id="pond"]
 [ext_resource type="Material" path="res://Game/World/Environments/LongFrost/warm_ground.tres" id="warm_ground"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/long_frost.png" id="picture"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="water"]
 script = ExtResource("water")
@@ -353,12 +354,24 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world of snow"
+Body = "In the Long Frost people need warmth. A Hearth warms the ground round it and burns one Coal every {hearth.Hearth.Seconds} seconds. You start with one. Robots mind no cold.
+
+A building where somebody works has to stand in that warmth, or touch a warm one at work. In the cold it works at {Modes.1.Warmth.ColdPercent}% of its speed, and after {Modes.1.Warmth.FreezeSeconds} seconds it is frozen shut. A Station for Coal never freezes.
+
+In the Cold of a Storm a Hearth burns double, or warms {Storm.Hazards.0.HearthPercent}% as far: choose in its panel.
+
+Workers cut lanes through the drifts, and every Storm blows some back. On frozen ponds everybody walks at {Water.SpeedPercent}% speed. Farms stand only round a hot spring. A Worker beside a woolback shears it for Fibre."
+
 [resource]
 script = ExtResource("1")
 Id = "long_frost"
 Rule = "Snowdrifts close the way, and frozen ponds are a short cut on which everybody is slow."
 GoodFor = "Whoever holds high ground, where the Crystal lies."
 HardFor = "Whoever attacks over a pond."
+GuidePage = SubResource("guide")
 Picture = ExtResource("picture")
 DisplayName = "Long Frost"
 Description = "Snowdrifts and blocks of ice close the way until somebody clears them, with pines and Ore near every HQ and Crystal on high ground."

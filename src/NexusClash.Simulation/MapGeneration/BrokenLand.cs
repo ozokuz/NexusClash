@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 internal static class BrokenLand
 {
-    private const int Directions = 24;
+    private const int Directions = 48;
 
     /// <summary>The least radius of the island in the middle, in metres, when the others leave it no more room.</summary>
     private const float LeastMiddle = 8f;
@@ -19,9 +19,10 @@ internal static class BrokenLand
     /// <summary>What a layout without any steady island lacks; one without that of the middle lacks 1, and a whole one 0.</summary>
     private const int LacksSteady = 2;
 
-    /// <summary>How far a steady island should be from its HQ, as a share of the way from one HQ to another, and by how much its bridge gets shorter where there is no room, in metres.</summary>
+    /// <summary>How far the near side of a steady island should be from its HQ, as a share of the way from one HQ to another; how near it may be where there is no room for that, as what comes onto it mustn't lie at the door; and by how much its bridge gets shorter from one try to the next, in metres.</summary>
     private const float SteadyWay = 0.42f;
-    private const float BridgeStep = 4f;
+    private const float LeastSteadyWay = 0.25f;
+    private const float BridgeStep = 2f;
 
     private readonly record struct Island(Vector3 Center, float Radius);
 
@@ -106,64 +107,71 @@ internal static class BrokenLand
     private static bool TryLayOut(MapTerrain terrain, TimedLandRecord land, IslandsRecord islands, int[] hqs, int middle, int lacks, out Layout layout, out MapFailure failure)
     {
         Vector3 center = terrain.CellCenter(middle);
-        List<Island> all = [.. hqs.Select(hq => new Island(terrain.CellCenter(hq), land.HqHillRadius))];
-        layout = new Layout(all, [], [], []);
-        float room = all.Min(home => Distance(home.Center, center)) - land.HqHillRadius - islands.Gap;
-        bool isTight = all.Exists(home => all.Exists(other => other != home && Distance(home.Center, other.Center) < (2f * land.HqHillRadius) + islands.Gap));
+        List<Island> firm = [.. hqs.Select(hq => new Island(terrain.CellCenter(hq), land.HqHillRadius))];
+        layout = new Layout(firm, [], [], []);
+        float nearest = firm.Min(home => Distance(home.Center, center));
+        float room = nearest - land.HqHillRadius - islands.Gap;
+        bool isTight = firm.Exists(home => firm.Exists(other => other != home && Distance(home.Center, other.Center) < (2f * land.HqHillRadius) + islands.Gap));
         if (room < LeastMiddle || isTight)
         {
             failure = "The islands of the HQs are too close to each other.";
             return false;
         }
 
-        Island hub = new(center, SimMath.Min(land.MiddleHillRadius, room));
-        layout.Bridges.AddRange(all.Select(home => new Bridge(home.Center, hub.Center)));
-        all.Add(hub);
-
-        // The big ones first, as they have the fewest places.
-        int homes = hqs.Length;
-        if (lacks < LacksSteady && !(TryPutSteady(terrain, land, islands, homes, layout) && (lacks > 0 || PutBesideMiddle(terrain, islands, islands.SteadyRadius, homes, layout, layout.Steady))))
+        firm.Add(new Island(center, SimMath.Min(land.MiddleHillRadius, room)));
+        failure = MapFailure.None;
+        if (lacks == LacksSteady)
         {
-            failure = "No room for the steady islands.";
-            return false;
-        }
+            layout = WithBridges(firm, hqs.Length);
+            if (TryPutOuter(terrain, islands, hqs.Length, layout, isLast: true))
+            {
+                return true;
+            }
 
-        bool hasOwn = islands.MostOuter >= homes && TryPutBesideHomes(terrain, islands, islands.OuterRadius, islands.Gap, homes, layout, layout.Outer);
-        while (layout.Outer.Count < islands.MostOuter && PutBesideMiddle(terrain, islands, islands.OuterRadius, homes, layout, layout.Outer))
-        {
-        }
-
-        if (!hasOwn && islands.MostOuter >= homes && (lacks == LacksSteady || layout.Outer.Count < homes))
-        {
             failure = "No room for a small island beside that of an HQ.";
             return false;
         }
 
-        failure = MapFailure.None;
-        return true;
-    }
-
-    /// <summary>Puts a steady island beside that of each HQ, as far from it as what comes onto it should be, or nearer where there is no room for that.</summary>
-    private static bool TryPutSteady(MapTerrain terrain, TimedLandRecord land, IslandsRecord islands, int homes, Layout layout)
-    {
-        float bridge = (2f * layout.Firm.Take(homes).Min(home => Distance(home.Center, layout.Firm[homes].Center)) * SteadyWay) - land.HqHillRadius;
-        for (; bridge > islands.Gap; bridge -= BridgeStep)
+        // The steady ones first, as they are big and have the fewest places. On whichever side of each HQ there is room, and then on the same side of all: only so there is room for everybody on a Map for four.
+        foreach (int side in (ReadOnlySpan<int>)[0, 1, -1])
         {
-            if (TryPutBesideHomes(terrain, islands, islands.SteadyRadius, bridge, homes, layout, layout.Steady))
+            for (float bridge = (2f * nearest * SteadyWay) - land.HqHillRadius; bridge >= SimMath.Max(islands.Gap, (2f * nearest * LeastSteadyWay) - land.HqHillRadius); bridge -= BridgeStep)
             {
-                return true;
+                layout = WithBridges(firm, hqs.Length);
+                if (TryPutBesideHomes(terrain, islands, islands.SteadyRadius, bridge, side, hqs.Length, layout, layout.Steady)
+                    && (lacks > 0 || PutBesideMiddle(terrain, islands, islands.SteadyRadius, hqs.Length, layout, layout.Steady))
+                    && TryPutOuter(terrain, islands, hqs.Length, layout, isLast: false))
+                {
+                    return true;
+                }
             }
         }
 
-        return TryPutBesideHomes(terrain, islands, islands.SteadyRadius, islands.Gap, homes, layout, layout.Steady);
+        failure = "No room for the steady islands.";
+        return false;
+    }
+
+    /// <summary>The islands of the HQs and the middle, with the bridges between them and nothing else.</summary>
+    private static Layout WithBridges(List<Island> firm, int homes) => new(firm, [], [], [.. firm.Take(homes).Select(home => new Bridge(home.Center, firm[homes].Center))]);
+
+    /// <summary>Puts the small islands that can fall: one beside each HQ, and more beside the middle. Where the HQs have no room for theirs, those of the middle will do if they are enough, or on the last try any number that is everybody's.</summary>
+    private static bool TryPutOuter(MapTerrain terrain, IslandsRecord islands, int homes, Layout layout, bool isLast)
+    {
+        bool hasOwn = islands.MostOuter >= homes && TryPutBesideHomes(terrain, islands, islands.OuterRadius, islands.Gap, 0, homes, layout, layout.Outer);
+        while (layout.Outer.Count < islands.MostOuter && PutBesideMiddle(terrain, islands, islands.OuterRadius, homes, layout, layout.Outer))
+        {
+        }
+
+        return hasOwn || islands.MostOuter < homes || (!isLast && layout.Outer.Count >= homes);
     }
 
     /// <summary>Puts one island beside that of each HQ, or none at all when one finds no room.</summary>
-    private static bool TryPutBesideHomes(MapTerrain terrain, IslandsRecord islands, float radius, float bridge, int homes, Layout layout, List<Island> kind)
+    /// <param name="turned">1 or -1 for the same side of every HQ, 0 for either.</param>
+    private static bool TryPutBesideHomes(MapTerrain terrain, IslandsRecord islands, float radius, float bridge, int turned, int homes, Layout layout, List<Island> kind)
     {
         for (int side = 0; side < homes; side++)
         {
-            if (BesideHome(terrain, islands, radius, bridge, layout.Firm[side], layout.Firm[homes], layout) is not Island own)
+            if (BesideHome(terrain, islands, radius, bridge, turned, layout.Firm[side], layout.Firm[homes], layout) is not Island own)
             {
                 kind.RemoveRange(kind.Count - side, side);
                 layout.Bridges.RemoveRange(layout.Bridges.Count - side, side);
@@ -190,25 +198,15 @@ internal static class BrokenLand
     }
 
     /// <summary>An island beside that of an HQ, as far from it as every other Side's, and as nearly across from the middle as there is room.</summary>
-    private static Island? BesideHome(MapTerrain terrain, IslandsRecord islands, float radius, float bridge, Island home, Island hub, Layout layout)
+    private static Island? BesideHome(MapTerrain terrain, IslandsRecord islands, float radius, float bridge, int turned, Island home, Island hub, Layout layout)
     {
         var toMiddle = Vector2.Normalize(new Vector2(hub.Center.X - home.Center.X, hub.Center.Z - home.Center.Z));
-        for (int turn = Directions / 4; turn > 0; turn--)
+        int across = Directions / 4;
+        foreach (int turn in Enumerable.Range(1, across).Reverse().Concat(Enumerable.Range(across + 1, across)))
         {
-            foreach (int way in (ReadOnlySpan<int>)[turn, -turn])
+            foreach (int side in (ReadOnlySpan<int>)[1, -1])
             {
-                if (At(home, toMiddle, way, bridge, radius) is var spot && HasRoom(terrain, islands, spot, home, layout))
-                {
-                    return spot;
-                }
-            }
-        }
-
-        for (int turn = (Directions / 4) + 1; turn <= Directions / 2; turn++)
-        {
-            foreach (int way in (ReadOnlySpan<int>)[turn, -turn])
-            {
-                if (At(home, toMiddle, way, bridge, radius) is var spot && HasRoom(terrain, islands, spot, home, layout))
+                if (turned != -side && At(home, toMiddle, turn * side, bridge, radius) is var spot && HasRoom(terrain, islands, spot, home, layout))
                 {
                     return spot;
                 }

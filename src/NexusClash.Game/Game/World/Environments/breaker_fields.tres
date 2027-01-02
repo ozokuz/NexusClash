@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/long_combined.tres" id="long_combined"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/breaker_fields.png" id="picture"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="omen_look"]
 script = ExtResource("shock_look")
@@ -83,12 +84,24 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world of wrecks"
+Body = "On the Breaker Fields the Storm brings the Deposits: wrecks fall out of the sky. In the Omen red rings show where each comes down, and what it is. None ever falls on an HQ.
+
+A wreck flattens what is under it. People step out {Modes.2.ComingDeposits.StepOffSeconds} seconds before. In one Storm every player loses a building, or nobody does. Building in a ring is at your own risk.
+
+Select Workers, press {key:clear_ground} and click a wreck to take it apart for all there is, and what was inside. Hold {key:modifier_other_order} to tear it instead: far quicker, for half.
+
+Metal takes the place of Ore. Salvage Stations bring in Metal and Parts, cargo holds have Wood, and a Purifier makes Water on a foul pool. Scrap heaps close the way until Workers clear them. Tin crabs carry off Metal that lies about."
+
 [resource]
 script = ExtResource("1")
 Id = "breaker_fields"
 Rule = "Three times a match a wreck full of Metal falls from the sky, where everybody was told."
 GoodFor = "Snaggletooths, Clankers and Blackquill, who like what others throw away."
 HardFor = "Whoever needs much Wood."
+GuidePage = SubResource("guide")
 Picture = ExtResource("picture")
 DisplayName = "Breaker Fields"
 Description = "Heaps of scrap that Workers break through. Crates in cargo wrecks give Wood, and three times a match a wreck full of Metal falls where everybody was told."

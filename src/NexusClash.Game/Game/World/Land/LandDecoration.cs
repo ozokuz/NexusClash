@@ -16,7 +16,7 @@ namespace NexusClash.World.Land;
 
 /// <summary>
 /// Draws what lies and grows on the Map and beyond it (<see cref="LandPlan"/>), one MultiMesh for each kind and part of the Map. On the Map it makes way for whatever the
-/// viewer knows to be built, laid or planted later, and comes back when that is gone, as when a Replay goes back. Under a <see cref="GroundMark"/> it lies flat.
+/// viewer knows to be built, laid or planted later and for ground that closes, and comes back when that is gone, as when a Replay goes back. Under a <see cref="GroundMark"/> it lies flat.
 /// </summary>
 public sealed partial class LandDecoration : Node3D
 {
@@ -321,6 +321,7 @@ public sealed partial class LandDecoration : Node3D
         all.Add(view.Market?.Exchange?.Id);
         all.Add(view.Market?.Landings.Count);
         all.Add(view.Events?.Grounds.Count);
+        all.Add(view.Ground?.Closed);
         all.Add(view.Peoples.Count(people => people.River != null));
         return all.ToHashCode();
     }
@@ -361,6 +362,18 @@ public sealed partial class LandDecoration : Node3D
         foreach (RiverView river in view.Peoples.Select(people => people.River).OfType<RiverView>())
         {
             yield return TakenGround.Between(MapSpots.Flat(river.From), MapSpots.Flat(river.To), river.Width);
+        }
+
+        // Nothing grows on lava or on water, nor in the air where an island was.
+        if (view.Ground is { Closed: > 0 } timed && _match?.Map?.Terrain is MapTerrain terrain)
+        {
+            for (int cell = 0; cell < terrain.CellCount; cell++)
+            {
+                if (terrain.MarkAt(cell) is > 0 and int mark && (timed.Closed & (1 << (mark - 1))) != 0)
+                {
+                    yield return Ground(terrain.CellCenter(cell), Vector2.One * MapTerrain.CellSize);
+                }
+            }
         }
 
         if (view.Roads is RoadsView roads && _match != null)
