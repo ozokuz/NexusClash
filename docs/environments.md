@@ -32,7 +32,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
 
-Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. They put more Workers on a Raw resource with a low **GatherSpeed**, and let their opening have it before Housing. `EnvironmentBotMatchTests` plays every Faction against itself in each Environment (a Soak test), or run `uv run tools/balance.py <faction> --against self --environment <id>`. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
+Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. They put more Workers on a Raw resource with a low **GatherSpeed**, and let their opening have it before Housing. `WholeBotMatchTests` (a Soak test) plays every Faction against itself to the end, each in one Environment by turns; for every Faction in a new one run `uv run tools/balance.py <faction> --against self --environment <id>`. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
 
 
 ## The land
@@ -356,7 +356,7 @@ Three more fields help a world where the usual chain is broken:
 - **Recipes** of a **Mode** may have ids of their own, for what only this world can make.
 - **Prices** of a **Mode** gives a Good a price on the Exchange that has none elsewhere, such as Water.
 
-Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
+Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `LAND_SEEDS=20` makes it, `WildlifeMapTests` and `PlaceMapTests` look at twenty seeds instead of two.
 
 ## Shocks
 
