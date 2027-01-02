@@ -359,6 +359,20 @@ Three more fields help a world where the usual chain is broken:
 
 Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
 
+## Ground that opens and closes
+
+**TimedGround** of a **Mode** is a `TimedGroundDefinition` ([ADR 0053](adr/0053-timed-ground-is-closed-not-rebuilt.md)): ground that a public clock closes and opens again. The tide of the Drowned Moor is one. Nothing in code says what covers it, so lava or ice can be another.
+
+- **Land** says where: the generator gives each cell a mark by its Elevation level (**LevelMarks**), so a Map of this world has hills and low ground whatever the player chose for Elevation. Every HQ stands on a hill of **HqHillRadius**, and a dry way of **WayWidth** joins them all.
+- **TurnSeconds** and **TurnClosed** are the clock: for how long which marks are closed, as a mask (1 for the first mark, 2 for the second, 4 for the third), over and over. A mode whose turns close nothing has timed ground that only a Storm or a shock touches.
+- **WarnSeconds**, **HarmPercent** and **SpareSeconds**: when everybody is told, how much of their HP those lose who are out there when it closes, and how early Workers leave. It never kills.
+- The stilts: what they cost, how long they close the building and which marks they withstand. Without any, nobody can build them.
+- **OpenLook** and **ClosedLook** are drawn flat on the ground, and the words for the clock (**ClockName**, **OpenText** and the others) appear on the HUD.
+
+A Hazard with **FloodClosed** closes those marks while its Storm is on, and only those in **FloodOmenClosed** during its Omen, whatever the clock says. A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
+
+Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds than it does; a Map that fits no preset is an error.
+
 ## Shocks
 
 An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.
