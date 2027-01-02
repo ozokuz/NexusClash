@@ -124,6 +124,9 @@ public sealed record HazardRecord
     /// <summary>True when it only hides the land or slows the roads: nobody and nothing is better off inside.</summary>
     public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && LivingWalkPercent == 100 && Surge == null && Strikes == null && Flood == null;
 
+    /// <summary>True when it harms only what is on ground that it closes: everybody else is as safe outside as inside.</summary>
+    public bool OnlyTakesGround => Flood != null && (this with { Flood = null }).IsHarmless;
+
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }
 
