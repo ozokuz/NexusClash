@@ -48,7 +48,7 @@ public sealed class BotWreckTests
         }
 
         return builder
-            .WithChangedDefinitions(whole => whole.With(environments: [.. whole.Environments.Select(world => world with { Fills = [.. world.Fills, wreck], ComingDeposits = TestWrecks.Rules, Modes = [], Storm = null })]))
+            .WithChangedDefinitions(whole => whole.With(environments: [.. whole.Environments.Select(world => world with { Fills = [.. world.Fills, wreck], ComingDeposits = world.Fills.Count > 0 ? TestWrecks.Rules : null, Modes = [], Storm = null })]))
             .WithStep(match =>
             {
                 match.AddBuilding(SideId.Cyan, hq, _home);
