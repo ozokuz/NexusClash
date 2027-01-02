@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -16,6 +17,9 @@ internal sealed partial class BotPlacementPlanner
 
     /// <summary>The Deposit to build on that the station scout looks at; none while it looks for a Station site.</summary>
     private EntityId _siteScoutTarget;
+
+    /// <summary>Deposits that the scout went to in this search, and saw no site at.</summary>
+    private readonly HashSet<EntityId> _sitesPassed = [];
 
     /// <summary>True when <paramref name="type"/> has somewhere to run: anywhere, or on a Deposit the Bot can build on now or still looks for.</summary>
     public bool HasSiteFor(BotWorld w, DefinitionId type)
@@ -63,6 +67,7 @@ internal sealed partial class BotPlacementPlanner
     {
         placed = false;
         DepositState? fogged = null;
+        bool looksAtEach = w.Match.Stores != null && w.RunsOnlyOnDeposits(type);
         foreach (FactoryRecipeRecord recipe in w.Match.Definitions.RecipesOf(type))
         {
             if (recipe.OnDeposit is not DefinitionId good)
@@ -84,11 +89,16 @@ internal sealed partial class BotPlacementPlanner
                     return true;
                 }
 
-                if (isFogged)
+                if (isFogged && !(looksAtEach && _sitesPassed.Contains(deposit.Id)))
                 {
                     fogged ??= deposit;
                 }
             }
+        }
+
+        if (looksAtEach && mayScout && !IsSiteScoutOver(w))
+        {
+            return LookAtNextSite(w, fogged, hq);
         }
 
         if (fogged != null && mayScout && !IsSiteScoutOver(w))
@@ -112,6 +122,35 @@ internal sealed partial class BotPlacementPlanner
         return w.RunsOnlyOnDeposits(type);
     }
 
+    /// <summary>
+    /// Sends the scout on to <paramref name="fogged"/>, the nearest Deposit it has not been to, and lets the search rest once
+    /// there is none. A building that runs on Deposits alone is worth the way to each: the nearest may lie where nobody gets.
+    /// </summary>
+    private bool LookAtNextSite(BotWorld w, DepositState? fogged, BuildingState hq)
+    {
+        if (fogged == null)
+        {
+            _siteScoutEnds = w.Match.Tick;
+            _sitesPassed.Clear();
+            EndSiteScout();
+            return true;
+        }
+
+        _siteScoutTarget = fogged.Id;
+        if (IsScoutLate(w, fogged) || HasScoutNothingLeftToSee(w, fogged))
+        {
+            // The scout stays for now: the next look may find pieces to clear while it sees them.
+            _sitesPassed.Add(fogged.Id);
+            _scouting = default;
+        }
+        else
+        {
+            DispatchStationScout(w, fogged, hq.Position);
+        }
+
+        return true;
+    }
+
     /// <summary>A valid, safe placement of <paramref name="type"/> that covers <paramref name="deposit"/>, the middle one first.</summary>
     private bool TryFindSpotOver(BotWorld w, DefinitionId type, DepositState deposit, out BuildPlacement spot, out bool isFogged)
     {
@@ -125,7 +164,7 @@ internal sealed partial class BotPlacementPlanner
         for (int pass = 0; pass < (w.Match.HasFills ? 2 : 1); pass++)
         {
             // Open ground that is only out of sight is worth a look before anybody clears the pieces beside it.
-            if (pass == 1 && isFogged && !IsSiteScoutOver(w))
+            if (pass == 1 && isFogged && !IsSiteScoutOver(w) && !_sitesPassed.Contains(deposit.Id))
             {
                 return false;
             }

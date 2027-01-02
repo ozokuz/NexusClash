@@ -178,6 +178,16 @@ public sealed class BotFarSiteTests
         bool HasStanding(string id) => match.Buildings.Any(building => building.Side == SideId.Cyan && building.Definition == new DefinitionId(id) && building.IsOperational);
     }
 
+    /// <summary>No site can be seen at the vent nearest to this colony. A scout that is sent there again and again takes minutes longer, or never looks at the next.</summary>
+    [Fact]
+    public void ABotLooksAtTheNextVentWhereTheNearestHasNoSite()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(13, MatchFormat.FreeForAllFour).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
+            .WithFactions([.. Enumerable.Repeat(new DefinitionId("snaggletooths"), 4)]).WithBot(SideId.Magenta).Build();
+
+        Assert.True(stage.RunUntil(() => stage.Match.Buildings.Any(building => building.Side == SideId.Magenta && building.Definition == new DefinitionId("scrap_workshop")), 200f), "It found no site for its Scrap Workshop.");
+    }
+
     /// <summary>The only Water there comes out of a factory on a foul pool, and without Water nobody makes food.</summary>
     [Fact]
     public void ABotGetsItsWaterOutOfAFoulPool()
