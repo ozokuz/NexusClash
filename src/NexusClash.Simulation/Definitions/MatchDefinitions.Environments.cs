@@ -30,7 +30,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>
-    /// These definitions with the costs of buildings and what they grow into, Units, Retraining and a Hero's return, technologies, the Bills of Tiers, what homes
+    /// These definitions with the costs of buildings and what they grow into, Units, Retraining and a Hero's return, technologies, the roads of a Faction, the Bills of Tiers, what homes
     /// become and what is used on Units that need care as <paramref name="played"/> has them: where no Wood grows, a House stands on Petrified Wood.
     /// </summary>
     public MatchDefinitions WithCostsIn(EnvironmentRecord played)
@@ -53,6 +53,7 @@ public sealed partial class MatchDefinitions
             [.. Factions.Select(faction => faction with
             {
                 Technologies = WithGoodsIn(faction.Technologies, swaps),
+                Roads = faction.Roads is { DirtPrice: RoadPriceRecord price } roads ? roads with { DirtPrice = price with { Goods = CostSwap.In(price.Goods, swaps) } } : faction.Roads,
                 Tiers = [.. faction.Tiers.Select(tier => tier with { Bill = tier.Bill is ValueList<BillLineRecord> bill ? WithChoicesIn(bill, swaps) : null })],
                 Needs = [.. faction.Needs.Select(need => need.Kind == NeedKind.Care ? need with { Choices = CostSwap.InChoices(need.Choices, swaps) } : need)],
             })],
