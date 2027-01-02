@@ -12,6 +12,6 @@ ClusterRadius = 5.0
 FormsStarterClusters = true
 PrefersHighGround = false
 MaxClusters = 20
-Ground = 1
+Ground = 0
 GatherSpeed = 0.7
 Yield = 120

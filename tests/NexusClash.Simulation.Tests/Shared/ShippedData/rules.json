@@ -12787,7 +12787,6 @@
               "ClusterRadius": 5,
               "FormsStarterClusters": true,
               "DefaultClusters": 8,
-              "Ground": "Low",
               "GatherSpeed": 0.7,
               "Yield": 120
             },
@@ -12874,7 +12873,6 @@
               "ClusterRadius": 5,
               "FormsStarterClusters": true,
               "DefaultClusters": 8,
-              "Ground": "Low",
               "GatherSpeed": 0.7,
               "Yield": 120
             },
@@ -12925,7 +12923,7 @@
               "WayWidth": 7,
               "ApronRadius": 9,
               "CliffEdgePerRamp": 22,
-              "StarterClusterMaxDistance": 52,
+              "StarterClusterMaxDistance": 30,
               "DeepMark": 1,
               "DeepRadius": 4
             },

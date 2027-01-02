@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 
@@ -23,7 +24,7 @@ public sealed partial class Match
     private const float WayRoundShare = 1.3f;
 
     /// <summary>True for somebody who leaves ground before it closes.</summary>
-    private bool MindsGround(UnitState unit) =>
+    internal bool MindsGround(UnitState unit) =>
         unit is { Hero: null, Refuge: null, NeedTrip: null, Neutral: null } && unit.Side != SideId.Neutral && unit.Inside.IsNone && (unit.Gathering != null || unit.Builder != null || !ServedBy(unit).IsNone)
         && !IsHarnessed(unit) && !IsOnWayToBed(unit) && !IsAwayForItself(unit) && !IsSent(JobOf(unit));
 
@@ -57,19 +58,16 @@ public sealed partial class Match
 
     private void WalkAshore(UnitState unit)
     {
-        int mark = Map!.Terrain.MarkAt(unit.Position);
-        GroundForecast ahead = GroundAhead;
-        if (mark == 0 || ahead.ClosesIn(mark) is 0 or GroundForecast.Never)
-        {
-            return;
-        }
-
-        Vector3 shore = ShoreWhile(ahead.ClosedOnceClosed(mark)).NearestTo(unit.Position);
-        if (TrySampleNavMesh(shore, ShoreReach, out Vector3 place, ClosedTo(unit)) && FindPath(unit.Position, place, ClosedTo(unit)) is { Length: > 0 } path)
+        if (WayAshore(unit) is Vector3 place && FindPath(unit.Position, place, ClosedTo(unit)) is { Length: > 0 } path)
         {
             WalkPlanned(unit, place, path);
         }
     }
+
+    /// <summary>Where <paramref name="unit"/> goes before the ground under it closes; null when that never does, or is closed.</summary>
+    internal Vector3? WayAshore(UnitState unit) => MarkThatCloses(unit) is int mark ? ShorePlaceFor(unit, GroundAhead.ClosedOnceClosed(mark)) : null;
+
+    private int? MarkThatCloses(UnitState unit) => HasTimedGround && Map!.Terrain.MarkAt(unit.Position) is not 0 and int mark && GroundAhead.ClosesIn(mark) is not (0 or GroundForecast.Never) ? mark : null;
 
     private void WaitAshore(UnitState unit, InterruptedWork work)
     {
@@ -92,13 +90,8 @@ public sealed partial class Match
     }
 
     /// <summary>True once <paramref name="unit"/> has only the time left that the way to open ground takes, with some to spare.</summary>
-    private bool MustLeaveGround(UnitState unit)
-    {
-        int mark = Map!.Terrain.MarkAt(unit.Position);
-        GroundForecast ahead = GroundAhead;
-        return mark != 0 && ahead.ClosesIn(mark) is not (0 or GroundForecast.Never) and int left
-            && TickRate.SecondsOf(left) <= SecondsToWalk(unit, ShoreWhile(ahead.ClosedOnceClosed(mark)).MetresFrom(unit.Position) * WayRoundShare) + Environment.TimedGround!.SpareSeconds;
-    }
+    internal bool MustLeaveGround(UnitState unit) => MarkThatCloses(unit) is int mark && GroundAhead is var ahead
+        && TickRate.SecondsOf(ahead.ClosesIn(mark)) <= SecondsToWalk(unit, ShoreWhile(ahead.ClosedOnceClosed(mark)).MetresFrom(unit.Position) * WayRoundShare) + Environment.TimedGround!.SpareSeconds;
 
     /// <summary>True when <paramref name="unit"/> can go to <paramref name="place"/>, do something there and be back on open ground in time. To a place that never closes it goes unless the way there may close under it.</summary>
     private bool HasTimeAt(UnitState unit, Vector3 place)
@@ -135,6 +128,30 @@ public sealed partial class Match
         return HasTimeAt(unit, PlaceOf(next.Target) ?? next.Point)
             && (next.Kind != UnitOrderKind.AssignWorker || !_buildingsById.TryGetValue(next.Target, out BuildingState? station) || !WaitsForGround(unit, station));
     }
+
+    /// <summary>
+    /// True when the clock of the ground leaves <paramref name="unit"/> time for <paramref name="order"/>: to get there, do something and be back, and to cross what closes on the way. A Bot gives no other Orders
+    /// (ADR 0053); a player may.
+    /// </summary>
+    internal bool HasTimeFor(UnitState unit, MatchOrder order)
+    {
+        if (!HasTimedGround)
+        {
+            return true;
+        }
+
+        if (MustLeaveGround(unit))
+        {
+            return false;
+        }
+
+        bool isWalk = order.Kind is MatchOrderKind.Move or MatchOrderKind.AttackMove;
+        Vector3? place = isWalk ? order.Point : PlaceOf(order.Target) ?? (_unitsById.TryGetValue(order.Target, out UnitState? other) ? other.Position : null);
+        return place is not Vector3 to || (!isWalk && Map!.Terrain.MarkAt(to) == 0 && !WaitsAt(unit, order)) || HasTimeAt(unit, to);
+    }
+
+    private bool WaitsAt(UnitState unit, MatchOrder order) =>
+        unit.Ashore != null && order.Kind == MatchOrderKind.AssignWorker && _buildingsById.TryGetValue(order.Target, out BuildingState? station) && WaitsForGround(unit, station);
 
     private Vector3? PlaceOf(EntityId id) => _buildingsById.TryGetValue(id, out BuildingState? building) ? building.Position
         : _deposits.TryGet(id, out DepositState? deposit) ? deposit.Position

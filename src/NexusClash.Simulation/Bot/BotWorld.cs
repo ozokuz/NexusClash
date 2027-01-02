@@ -176,6 +176,18 @@ internal sealed partial class BotWorld
             order = order with { Units = free };
         }
 
+        if (order.Units.Count > 0 && Match.HasTimedGround)
+        {
+            // Nor does it send anybody where the ground closes before they are back.
+            EntityId[] free = [.. order.Units.Where(id => Unit(id) is not { } unit || Match.HasTimeFor(unit, order))];
+            if (free.Length == 0)
+            {
+                return OrderOutcome.Refuse(default, order.Kind, OrderRejection.GroundClosed, order.Units.Count);
+            }
+
+            order = order with { Units = free };
+        }
+
         OrderOutcome outcome = Sink.Submit(Side, order);
         if (order.Kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.Deconstruct or MatchOrderKind.ReleaseCrew)
         {
@@ -184,6 +196,23 @@ internal sealed partial class BotWorld
         }
 
         return outcome;
+    }
+
+    /// <summary>Sends everybody to open ground who has just the time left for the way there, unless they go by themselves as Workers do. Afterwards they get Orders like anybody else, and find a way that is open.</summary>
+    public void LeaveClosingGround()
+    {
+        if (!Match.HasTimedGround)
+        {
+            return;
+        }
+
+        foreach (UnitState unit in _units)
+        {
+            if (unit is { IsAlive: true, Ashore: null } && !Match.MindsGround(unit) && Match.MustLeaveGround(unit) && Match.WayAshore(unit) is Vector3 shore && HorizontalDistance(unit.Mover.IsMoving ? unit.Mover.Destination : unit.Position, shore) > 2f)
+            {
+                Sink.Submit(Side, MatchOrder.GroupMove(MatchOrderKind.Move, Side, One(unit.Id), shore, -1f, Match.Definitions.Rules.MoveStoppingDistance));
+            }
+        }
     }
 
     public OrderOutcome Move(IReadOnlyList<EntityId> units, Vector3 point, float stoppingDistance) =>

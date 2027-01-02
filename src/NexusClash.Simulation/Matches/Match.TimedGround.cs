@@ -218,7 +218,7 @@ public sealed partial class Match
             Vector3 from = unit.Position;
             bool isCaught = Map!.Terrain.IsClosedAt(from, closes) && unit.Side != SideId.Neutral && !IsAwayForItself(unit) && !IsOnWayToBed(unit);
             InterruptedWork? work = unit.Ashore?.Work ?? (unit.CanWork && MindsGround(unit) ? RememberWork(unit) : null);
-            unit.Position = ShorePlaceFor(unit);
+            unit.Position = ShorePlaceFor(unit, _closedGround) ?? ShoreWhile(_closedGround).NearestTo(from);
             if (work != null)
             {
                 GoAshore(unit, work);
@@ -256,22 +256,25 @@ public sealed partial class Match
     /// <summary>True for an animal that stays where it is when its ground closes.</summary>
     private bool LivesOnTimedGround(UnitState unit) => unit.Side == SideId.Neutral && Environment.FindAnimal(unit.Definition) is { LivesOnTimedGround: true };
 
-    /// <summary>A place on the nearest open ground for <paramref name="unit"/>, beside whoever stands there already where there is room.</summary>
-    private Vector3 ShorePlaceFor(UnitState unit)
+    /// <summary>
+    /// A place on the nearest ground that is open while the marks in <paramref name="closed"/> are closed, beside whoever stands there already where there is room; null when a building or something else takes up
+    /// all of it.
+    /// </summary>
+    private Vector3? ShorePlaceFor(UnitState unit, int closed)
     {
-        Vector3 shore = ShoreWhile(_closedGround).NearestTo(unit.Position);
-        Vector3 found = shore;
+        Vector3 shore = ShoreWhile(closed).NearestTo(unit.Position);
+        Vector3? found = null;
         float radius = RadiusOf(unit);
         foreach (float ring in (System.ReadOnlySpan<float>)[0f, 1.2f, 2.4f, 3.6f])
         {
             for (int i = 0; i < (ring == 0f ? 1 : 8); i++)
             {
-                if (!TrySampleNavMesh(shore + (Heading(i, 8) * ring), ShoreReach, out Vector3 sampled) || IsGroundClosed(sampled))
+                if (!TrySampleNavMesh(shore + (Heading(i, 8) * ring), ShoreReach, out Vector3 sampled, ClosedTo(unit)) || Map!.Terrain.IsClosedAt(sampled, closed))
                 {
                     continue;
                 }
 
-                found = found == shore ? sampled : found;
+                found ??= sampled;
                 if (!_units.Exists(other => other != unit && other.IsAlive && UnitMover.FlatDistance(other.Position, sampled) < radius + RadiusOf(other)))
                 {
                     return sampled;
