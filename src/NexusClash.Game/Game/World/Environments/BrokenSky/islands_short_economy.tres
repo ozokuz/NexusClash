@@ -14,7 +14,7 @@ HillSize = 20.0
 WayWidth = 5.0
 CliffEdgePerRamp = 22.0
 StarterClusterMaxDistance = 30.0
-OuterRadius = 8.0
+OuterRadius = 9.5
 MostOuter = 6
 Gap = 5.0
 

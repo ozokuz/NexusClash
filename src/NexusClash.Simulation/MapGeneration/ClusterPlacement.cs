@@ -233,8 +233,12 @@ public static partial class ClusterPlacement
             }
 
             Vector2 half = _rules.StationFootprint * 0.5f;
-            return StationRoom.Exists(_terrain, _rules, cluster, all, cell => IsReachableFromEveryHq(cell) && !_draft.IsReserved(_terrain.CellCenter(cell), half.X, half.Y));
+            return StationRoom.Exists(_terrain, _rules, cluster, all, cell => IsReachableFromEveryHq(cell) && !TouchesBridge(cell, half) && !_draft.IsReserved(_terrain.CellCenter(cell), half.X, half.Y));
         }
+
+        /// <summary>Whether a building in the middle of <paramref name="cell"/> would stand on a bridge, where nobody may build.</summary>
+        private bool TouchesBridge(int cell, Vector2 half) =>
+            _rules.TimedLand?.Land.Islands is IslandsRecord islands && _terrain.IsAreaClosed(_terrain.CellCenter(cell), half.X, half.Y, islands.Bridges);
 
         private bool IsReachableFromEveryHq(int cell)
         {
