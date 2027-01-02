@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 189;
+    public const int Current = 190;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -187,5 +187,6 @@ public static class SimulationVersion
         "187: the Broken Sky, islands joined by bridges that a Gale closes: each small island hangs on the Crystal in its keel, takes no new buildings with less than a third of it left, and falls in the next Storm once all of it is gone (#224)",
         "188: a Host can put up to two modifiers on the world: the Storm of another world, a Second Spring in which what lives grows back twice as fast, Thin Ground with twice as many finite Deposits that hold half as much, No Man's World without Traders and neutral peoples, a Silent Omen that keeps back which of three Storms comes, and One Vein, a Raw resource in one Cluster in the middle (#225)",
         "189: a landing of Traders is about as far for every Team also while nothing stands on the grounds of Map events (#221)",
+        "190: on the Broken Sky a mode with Glades has steady islands for them that never fall, and its HQs stand more evenly round the middle; the Hollow Below has Ore and water for four Sides (#222, #224)",
     ];
 }

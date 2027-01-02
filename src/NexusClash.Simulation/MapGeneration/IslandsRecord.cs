@@ -18,6 +18,9 @@ public sealed record IslandsRecord
     /// <summary>How long a bridge to a small island is, and how far islands are apart at least, in metres.</summary>
     public required float Gap { get; init; }
 
+    /// <summary>How far an island reaches from its middle that is there for something big, such as a Glade: one beside that of each HQ and one beside the middle, which never fall. 0 for none, in metres.</summary>
+    public float SteadyRadius { get; init; }
+
     /// <summary>The mark of the bridges.</summary>
     public int BridgeMark => MapTerrain.MostMarks;
 
@@ -27,5 +30,5 @@ public sealed record IslandsRecord
     /// <summary>True for the mark of a small island.</summary>
     public bool IsOuter(int mark) => mark > 0 && mark != BridgeMark;
 
-    internal bool IsSound => OuterRadius >= 5f && MostOuter is >= 0 and <= MostMarked && Gap >= 3f;
+    internal bool IsSound => OuterRadius >= 5f && MostOuter is >= 0 and <= MostMarked && Gap >= 3f && SteadyRadius >= 0f;
 }

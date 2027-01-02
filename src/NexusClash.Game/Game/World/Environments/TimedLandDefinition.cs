@@ -43,6 +43,9 @@ public sealed partial class TimedLandDefinition : Resource
     [Export] public int MostOuter { get; set; }
     [Export] public float Gap { get; set; }
 
+    /// <summary>How far an island reaches at least that is there for a Glade, in metres: one beside that of each HQ and one beside the middle. They never fall. 0 for none.</summary>
+    [Export] public float SteadyRadius { get; set; }
+
     [ExportGroup("Channels")]
     /// <summary>How wide the channels are in place of low ground, in metres; 0 for hills and low ground.</summary>
     [Export] public float ChannelWidth { get; set; }
@@ -65,7 +68,7 @@ public sealed partial class TimedLandDefinition : Resource
         StarterClusterMaxDistance = StarterClusterMaxDistance,
         DeepMark = DeepMark,
         DeepRadius = DeepRadius,
-        Islands = OuterRadius > 0f ? new IslandsRecord { OuterRadius = OuterRadius, MostOuter = MostOuter, Gap = Gap } : null,
+        Islands = OuterRadius > 0f ? new IslandsRecord { OuterRadius = OuterRadius, MostOuter = MostOuter, Gap = Gap, SteadyRadius = SteadyRadius } : null,
         Channels = ChannelWidth > 0f ? new ChannelsRecord(ChannelWidth, ChannelFromHq, OnlyMiddleChannel) : null,
     };
 }

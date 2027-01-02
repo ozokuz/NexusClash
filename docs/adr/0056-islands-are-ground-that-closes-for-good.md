@@ -14,6 +14,8 @@ The Broken Sky is islands with nothing between them, joined by bridges, and some
 
 **The islands of the HQs and the one in the middle have no mark.** They can't fall, and the way between two HQs never leads over one that can. That keeps the promise that no HQ is ever cut off for good. An HQ can't be built on a small island either. Outside a Gale all HQs reach each other. In it every island is alone, for as long as the Storm lasts.
 
+**Glades have steady islands of their own.** Nothing that is to stay may stand on an island that can fall, and the islands of the HQs and the middle have no room for a Glade beside all else. So a mode with Glades has one more island beside that of each HQ, all as far away, and one beside the middle. They have no mark and never fall. Their bridges are longer on a bigger Map, as the way to a Glade is measured by that between the HQs. Where there isn't room for all, the steady island of the middle is left out first, then all of them: the Crystal on the small islands matters more. The Exchange gets its room on the island in the middle before any Deposits do, as there is no other ground near the middle.
+
 ## Considered Options
 
 - **Let the island of an HQ fall too**, as the idea says in words. A Side could then lose everything to one rival with an axe, and the way through its island would be gone for all.

@@ -37,6 +37,7 @@ public static class MapGenerator
         TimedLand.TryShape,
         ReachableGround.TryTrim,
         TryPlaceHqs,
+        MiddleRoomRules.TryTake,
         ObstaclePlacement.TryPlace,
         ClusterPlacement.TryPlace,
         TimedLand.TrySink,

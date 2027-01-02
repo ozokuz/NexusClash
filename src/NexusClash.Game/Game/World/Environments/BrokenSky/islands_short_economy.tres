@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="land"]
 script = ExtResource("land_script")
-HqHillRadius = 18.0
-MiddleHillRadius = 16.0
+HqHillRadius = 17.0
+MiddleHillRadius = 20.0
 UnevenPercent = 12
 HillSize = 20.0
 WayWidth = 5.0
@@ -17,6 +17,7 @@ StarterClusterMaxDistance = 30.0
 OuterRadius = 9.5
 MostOuter = 6
 Gap = 5.0
+SteadyRadius = 10.7
 
 [resource]
 script = ExtResource("timed")

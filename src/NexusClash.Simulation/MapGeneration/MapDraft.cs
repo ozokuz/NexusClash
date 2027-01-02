@@ -50,6 +50,9 @@ public sealed class MapDraft
     /// <summary>The number of the next set of <see cref="Reserved"/> places.</summary>
     public int NextReservedSet { get; private set; }
 
+    /// <summary>The set of the room in the middle while it is kept free (<see cref="MiddleRoomRules"/>); null on a Map that only looks for it at the end.</summary>
+    internal int? MiddleSet { get; set; }
+
     /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer.</summary>
     public int ClosedPerMille { get; init; } = 1000;
 

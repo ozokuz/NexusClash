@@ -13606,13 +13606,13 @@
           "Mode": "short_economy",
           "RawResources": [
             { "Good": "wood", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
-            { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 6 },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             {
               "Good": "water",
               "Deposits": { "Min": 1, "Max": 1 },
               "ClusterRadius": 1.5,
               "FormsStarterClusters": true,
-              "DefaultClusters": 6
+              "DefaultClusters": 8
             },
             { "Good": "meat", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 1.5, "DefaultClusters": 4 }
           ],
@@ -13750,13 +13750,13 @@
           "Mode": "long_combined",
           "RawResources": [
             { "Good": "wood", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
-            { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 6 },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             {
               "Good": "water",
               "Deposits": { "Min": 1, "Max": 1 },
               "ClusterRadius": 1.5,
               "FormsStarterClusters": true,
-              "DefaultClusters": 6
+              "DefaultClusters": 8
             },
             { "Good": "meat", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 1.5, "DefaultClusters": 4 }
           ],
@@ -14131,15 +14131,15 @@
             "SpareSeconds": 5,
             "Land": {
               "LevelMarks": [],
-              "HqHillRadius": 18,
-              "MiddleHillRadius": 16,
+              "HqHillRadius": 17,
+              "MiddleHillRadius": 20,
               "UnevenPercent": 12,
               "HillPercent": 0,
               "HillSize": 20,
               "WayWidth": 5,
               "CliffEdgePerRamp": 22,
               "StarterClusterMaxDistance": 30,
-              "Islands": { "OuterRadius": 9.5, "MostOuter": 6, "Gap": 5 }
+              "Islands": { "OuterRadius": 9.5, "MostOuter": 6, "Gap": 5, "SteadyRadius": 10.7 }
             }
           },
           "Prices": { "water": 6 },
@@ -14205,7 +14205,7 @@
               "WayWidth": 5,
               "CliffEdgePerRamp": 22,
               "StarterClusterMaxDistance": 30,
-              "Islands": { "OuterRadius": 10, "MostOuter": 6, "Gap": 5 }
+              "Islands": { "OuterRadius": 10, "MostOuter": 6, "Gap": 5, "SteadyRadius": 13.5 }
             },
             "Keel": { "Good": "crystal", "LeansBelowPercent": 34 }
           },

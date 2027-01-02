@@ -25,6 +25,13 @@ internal static class TimedLand
     /// <summary>From how many choices of HQ sites the most even one is taken, where a Map keeps places for everybody.</summary>
     private const int MostSiteTries = 16;
 
+    /// <summary>The same for islands, as all ways go through the middle there and nothing evens them out later, and with how much unevenness the search ends, in thousandths.</summary>
+    private const int MostIslandTries = 64;
+    private const int EvenEnough = 50;
+
+    /// <summary>What makes sites with less room for islands worse than any with more.</summary>
+    private const int LacksIsland = 1000;
+
     /// <summary>Ground that is at no place wider than twice this goes to the level beside it, as nobody could walk or build there.</summary>
     private const int NarrowCost = 2 * GroundDistanceField.StraightCost;
 
@@ -34,6 +41,12 @@ internal static class TimedLand
         if (draft.Rules.TimedLand?.Land is not TimedLandRecord land)
         {
             return true;
+        }
+
+        if (land.Islands is { SteadyRadius: > 0f } steady && !draft.Rules.Reserved.Any(rules => rules.IsClosed))
+        {
+            // Nothing will stand on the steady ones, and a Map of the last resort needs the room.
+            land = land with { Islands = steady with { SteadyRadius = 0f } };
         }
 
         if (land.Channels is ChannelsRecord channels)
@@ -126,7 +139,7 @@ internal static class TimedLand
         failure = MapFailure.None;
         int leastUneven = int.MaxValue;
         MapGenerationRules rules = draft.Rules with { HqEdgeInset = SimMath.Max(draft.Rules.HqEdgeInset, land.HqHillRadius * 0.8f) };
-        for (int tries = draft.Rules.Reserved.Count > 0 ? MostSiteTries : 1; tries > 0; tries--)
+        for (int tries = land.Islands != null ? MostIslandTries : draft.Rules.Reserved.Count > 0 ? MostSiteTries : 1; tries > 0 && (land.Islands == null || leastUneven > EvenEnough); tries--)
         {
             MapDraft level = new(draft.Settings, rules, draft.Terrain);
             if (!HqPlacement.TryPlace(level, random, out MapFailure problem))
@@ -138,6 +151,8 @@ internal static class TimedLand
             int spot = MiddleOf(draft.Terrain, level.HqFields);
             int furthest = level.HqFields.Max(field => field.CostAt(spot));
             int uneven = (int)((furthest - level.HqFields.Min(field => field.CostAt(spot))) * 1000L / SimMath.Max(1, furthest));
+            uneven += land.Islands is IslandsRecord islands ? BrokenLand.Lacks(draft.Terrain, land, islands, [.. level.HqCells], spot) * LacksIsland : 0;
+
             if (uneven < leastUneven)
             {
                 leastUneven = uneven;

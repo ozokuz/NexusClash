@@ -6,6 +6,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Factions;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
@@ -345,6 +346,7 @@ public sealed partial class FieldGuide : CanvasLayer
         AddPages(_firstPages);
         AddPages([.. MatchConfig.AvailableEnvironments.Where(world => world.GuidePage != null)
             .Select(world => new Page(world.GuidePage!.Title, DataText.Fill(world.GuidePage.Body, world), NoPicture, world.GuidePage.Picture ?? world.Picture))]);
+        AddPages([ModifiersPage()]);
         AddPages(WildPages());
         foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
         {
@@ -376,6 +378,15 @@ public sealed partial class FieldGuide : CanvasLayer
         ];
         return [.. named.Where(entry => entry.Source != null).Select(entry => (entry.Name, entry.Source!))];
     }
+
+    /// <summary>What a Host can change about the world of a match, in the words of the catalog of worlds.</summary>
+    private static Page ModifiersPage() => new(
+        "World modifiers",
+        string.Join("\n\n", [
+            $"In Match setup the Host can change the world of a match, with up to {WorldModifiers.Most} modifiers. Only those are offered that change something in the picked world and Match mode.",
+            .. (MatchConfig.LoadDefaultRules().EnvironmentCatalog?.Modifiers ?? []).Select(modifier => $"{modifier.DisplayName.Replace(": {0}", string.Empty, System.StringComparison.Ordinal)}: {modifier.Description}"),
+        ]),
+        NoPicture);
 
     private void AddPages(Page[] pages)
     {

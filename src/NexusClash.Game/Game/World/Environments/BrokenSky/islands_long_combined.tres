@@ -17,6 +17,7 @@ StarterClusterMaxDistance = 30.0
 OuterRadius = 10.0
 MostOuter = 6
 Gap = 5.0
+SteadyRadius = 13.5
 
 [resource]
 script = ExtResource("timed")
