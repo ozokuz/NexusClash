@@ -22,7 +22,8 @@ public sealed class GladePriceTests
         {
             foreach (EnvironmentRecord world in _shipped.Environments)
             {
-                HashSet<DefinitionId> raws = [.. world.PlayedIn(mode.Id).RawResources.Select(raw => raw.Good)];
+                EnvironmentRecord here = world.PlayedIn(mode.Id);
+                HashSet<DefinitionId> raws = [.. here.RawResources.Select(raw => raw.Good), .. here.Fills.Where(fill => fill.IsGathered).SelectMany(fill => fill.Goods)];
                 foreach (DefinitionId faction in _shipped.Factions.Select(each => each.Id))
                 {
                     MatchDefinitions played = _shipped.ReachableBy([faction], raws, mode.Id, world);

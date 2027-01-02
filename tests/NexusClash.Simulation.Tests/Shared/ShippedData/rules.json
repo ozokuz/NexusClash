@@ -4681,7 +4681,7 @@
               },
               {
                 "Id": "bottle",
-                "Price": [{ "Good": "glass", "Amount": 10, "Scarcest": [] }],
+                "Price": [{ "Good": "glass", "Amount": 10, "Otherwise": { "Good": "metal", "Amount": 10 }, "Scarcest": [] }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 14 } }]
               }
             ]
@@ -4809,7 +4809,7 @@
               },
               {
                 "Id": "mend",
-                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 8 }, "Scarcest": [] }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "metal", "Amount": 8 }, "Scarcest": [] }],
                 "Manner": "Gentle",
                 "Effects": [
                   {

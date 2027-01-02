@@ -24,7 +24,7 @@ internal sealed class ShippedGladeDraws
     public ShippedGladeDraws(MatchDefinitions shipped, DefinitionId mode, DefinitionId world, MatchFormat format, params DefinitionId[] factions)
     {
         (_world, _format, _factions) = (shipped.EnvironmentOrDefault(world).PlayedIn(mode), format, factions);
-        HashSet<DefinitionId> raws = [.. _world.RawResources.Select(raw => raw.Good)];
+        HashSet<DefinitionId> raws = [.. _world.RawResources.Select(raw => raw.Good), .. _world.Fills.Where(fill => fill.IsGathered).SelectMany(fill => fill.Goods)];
         MatchDefinitions played = shipped.ReachableBy(factions, raws, mode, _world);
         _glades = played.ModeOrDefault(mode).Glades!;
         HashSet<DefinitionId>[] made = [.. factions.Distinct().Select(faction => new HashSet<DefinitionId>(MakeableGoods.Of(played, played.GetFaction(faction), raws)))];

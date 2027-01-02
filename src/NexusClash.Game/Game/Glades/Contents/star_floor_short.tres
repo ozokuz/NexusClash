@@ -33,7 +33,7 @@ Effects = [SubResource("read_effect_0")]
 script = ExtResource("price")
 Good = "instruments"
 Amount = 3
-OtherwiseGood = "glass"
+OtherwiseGood = "metal"
 OtherwiseAmount = 8
 
 [sub_resource type="Resource" id="mend_effect_0_card_0"]

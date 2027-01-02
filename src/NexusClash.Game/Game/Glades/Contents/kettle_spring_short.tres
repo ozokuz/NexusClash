@@ -69,6 +69,8 @@ Manner = 2
 script = ExtResource("price")
 Good = "glass"
 Amount = 10
+OtherwiseGood = "metal"
+OtherwiseAmount = 10
 
 [sub_resource type="Resource" id="bottle_effect_0"]
 script = ExtResource("GiveGoods")
