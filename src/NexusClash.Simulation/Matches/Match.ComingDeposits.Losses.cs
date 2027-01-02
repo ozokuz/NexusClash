@@ -121,13 +121,22 @@ public sealed partial class Match
             return null;
         }
 
+        // Every place of the ring that still reaches the building, those nearest to its middle first.
         FillRecord fill = FillOf(kind);
-        Vector2 aside = (fill.Footprint + building.Footprint) * 0.25f;
-        for (int i = 0; i < 9; i++)
+        Vector2 reach = (fill.Footprint + building.Footprint) * 0.5f;
+        List<Vector2> aside = [];
+        for (float x = -(float)SimMath.Floor(reach.X); x <= reach.X; x += BuildGrid.CellSize)
         {
-            // Over its middle first, then over its edges.
-            int which = (i + 4) % 9;
-            Vector3 spot = SnapRing(fill, building.Position + new Vector3(((which % 3) - 1) * aside.X, 0f, ((which / 3) - 1) * aside.Y));
+            for (float z = -(float)SimMath.Floor(reach.Y); z <= reach.Y; z += BuildGrid.CellSize)
+            {
+                aside.Add(new Vector2(x, z));
+            }
+        }
+
+        aside.Sort((a, b) => a.LengthSquared() != b.LengthSquared() ? a.LengthSquared().CompareTo(b.LengthSquared()) : a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+        foreach (Vector2 by in aside)
+        {
+            Vector3 spot = SnapRing(fill, building.Position + new Vector3(by.X, 0f, by.Y));
             NavFootprint ring = new(spot, fill.Footprint);
             float away = UnitMover.FlatDistance(hq, spot);
             if (!IsUnderRing(building, ring) || _buildings.Exists(other => other.IsAlive && other != building && IsUnderRing(other, ring))

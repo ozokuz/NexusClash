@@ -1498,7 +1498,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Ring**:
-The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. Nobody may build in it, and **Units** walk out of it before the fall.
+The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. In one **Storm** every player loses a building to one, or nobody does. Who builds in a Ring they know of is warned and does so at their own risk. **Units** walk out of it before the fall.
 _Avoid_: Target, marker, landing zone
 
 **Wreck**:

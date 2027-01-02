@@ -346,6 +346,7 @@ A test that takes the **Modes** out of such a world has to take out its **Storm*
 - **Kinds**: each `ComingKindDefinition` names its **Fill**. **Find** is what lies there once somebody took it apart to the last. **ForEachSide** is how many every Storm brings each Side whatever else comes, and **Weight** is how often it is drawn for the rest. Two kinds may share a Fill and differ in what is inside: nobody can tell them apart before.
 - **When**: **PerStorm** with each Storm, between **FirstPercent** and **LastPercent** of its time. **AtSeconds** at fixed times in a mode without Storms, told **NoticeSeconds** before. And whenever a shock has a `BringDepositsDefinition`, which sells each to the highest bidder before it comes, **SoldSeconds** apart.
 - **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
+- **On buildings**: in one Storm every player loses one building of about the same worth, or nobody does ([ADR 0054](adr/0054-everybody-loses-a-building-or-nobody-does.md)). This needs no field. Who builds in a ring they know of is warned and does so at their own risk.
 - **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
 
 The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
