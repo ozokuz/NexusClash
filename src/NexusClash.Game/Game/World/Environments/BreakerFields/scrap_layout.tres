@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FillLayoutDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapGeneration/FillLayoutDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+HqClearing = 12.0
+HqClearingSpread = 3.0
+DepositClearing = 2.5
+StationClearing = 0.5
+PlaceClearing = 0.0
+RampClearing = 2.0
+WayWidthMin = 4.0
+WayWidthMax = 5.0
+WayApart = 10.0
+MostDetourPercent = 150
+PathWidth = 3.0
+SmallMeadow = 4.0
+LargeMeadow = 7.0
+CellsPerMeadow = 30000
+FeatureSize = 10
+DenseFeatureSize = 13
+ThinPercent = 0
+LeastPocketCells = 200
+EdgeInset = 0
+FirstWood = 8.0
+FirstWoodBonusPercent = 60
+FirstWoodPieces = 20
+FirstWoodTolerance = 0.15
+EdgeBelt = 4
+EdgeBonusPercent = 40
+LeastMassPieces = 8
+NarrowestGap = 3
+Draws = 3
+TriesPerDraw = 5
+MostMaps = 8

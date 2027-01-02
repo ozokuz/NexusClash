@@ -18,5 +18,12 @@ internal static class OpenCountry
 
     /// <summary><paramref name="definitions"/> with the fills taken out of their worlds.</summary>
     public static MatchDefinitions Clear(MatchDefinitions definitions) => definitions.With(environments:
-        [.. definitions.Environments.Select(world => world with { Fills = [], Places = [], Modes = [.. world.Modes.Select(mode => mode with { Fills = [], Places = [] })] })]);
+        [.. definitions.Environments.Select(world => world with { Fills = [], Places = [], ComingDeposits = null, Modes = [.. world.Modes.Select(mode => mode with { Fills = [], Places = [], ComingDeposits = null })] })]);
+
+    /// <summary><paramref name="definitions"/> with <paramref name="fill"/> as all that fills their worlds, in every Match mode. What needs another fill, such as special places and Deposits that come, goes with those: a world that lacks a fill it names is refused.</summary>
+    public static MatchDefinitions FilledWith(MatchDefinitions definitions, FillRecord fill)
+    {
+        MatchDefinitions open = Clear(definitions);
+        return open.With(environments: [.. open.Environments.Select(world => world with { Fills = [fill], Modes = [.. world.Modes.Select(mode => mode with { Fills = [fill] })] })]);
+    }
 }

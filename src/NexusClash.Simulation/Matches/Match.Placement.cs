@@ -246,6 +246,11 @@ public sealed partial class Match
             return PlacementRejection.NeedsItsGround;
         }
 
+        if (_coming.Exists(coming => KnowsComing(side, coming) && PlacementPreview.FootprintsOverlap(position, halfX, halfZ, coming.Place, FillOf(coming.Kind).Footprint)))
+        {
+            return PlacementRejection.RingThere;
+        }
+
         PlacementRejection land = CheckLand(side, record, position, halfX, halfZ, purpose);
         if (land != PlacementRejection.None)
         {

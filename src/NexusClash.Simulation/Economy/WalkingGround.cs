@@ -438,9 +438,10 @@ internal sealed class WalkingGround
         return [.. places.Select(place => EdgeCorners(CellsOf(place)).Select(corner => parts[corner]).Where(part => part != 0).ToHashSet())];
     }
 
-    private bool IsReached(int[] distances, NavFootprint hq)
+    /// <summary>True when a way leads right up to <paramref name="place"/>, by the <paramref name="distances"/> from elsewhere. <see cref="WayFrom"/> also has one for what is shut in, from the ground outside.</summary>
+    public bool IsReached(int[] distances, NavFootprint place)
     {
-        foreach (int corner in EdgeCorners(CellsOf(hq)))
+        foreach (int corner in EdgeCorners(CellsOf(place)))
         {
             if (distances[corner] != Unreachable)
             {

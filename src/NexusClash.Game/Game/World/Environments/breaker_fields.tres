@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="shock_look"]
+[ext_resource type="Resource" path="res://Game/World/Environments/breaker_fields_look.tres" id="look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/delivery.tres" id="delivery"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="wind"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/scrap_ore.tres" id="scrap_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_crystal.tres" id="raw_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/Deposits/raw_gas.tres" id="raw_gas"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/short_combat.tres" id="short_combat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/short_economy.tres" id="short_economy"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BreakerFields/long_combined.tres" id="long_combined"]
+
+[sub_resource type="Resource" id="omen_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.95, 0.82, 0.68, 1)
+SunShare = 0.75
+AmbientShare = 0.9
+
+[sub_resource type="Resource" id="storm_look"]
+script = ExtResource("shock_look")
+SunColor = Color(0.9, 0.7, 0.52, 1)
+SunShare = 0.55
+AmbientShare = 0.8
+Weather = ExtResource("wind")
+
+[sub_resource type="Resource" id="skyfall"]
+script = ExtResource("hazard")
+Id = "skyfall"
+DisplayName = "Skyfall"
+Description = "Wrecks fall out of the sky. A ring shows where each comes down, and what it is. Nothing falls anywhere else, and never on an HQ. What is under one is flattened, so clear the rings in time; people who stand in one step out by themselves. Then take the wrecks apart, or tear them for half."
+SparesCarts = true
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+OmenLook = SubResource("omen_look")
+StormLook = SubResource("storm_look")
+DisplayName = "Skyfall"
+FirstPercent = 100
+MostPercent = 100
+Hazards = Array[Resource]([SubResource("skyfall")])
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "breaker_fields"
+DisplayName = "Breaker Fields"
+Description = "Heaps of scrap that Workers break through. Crates in cargo wrecks give Wood, and three times a match a wreck full of Metal falls where everybody was told."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal"), ExtResource("raw_gas")])
+Fills = Array[Resource]([ExtResource("scrap_ore")])
+MaxElevationLevels = 3
+Modes = Array[Resource]([ExtResource("short_combat"), ExtResource("short_economy"), ExtResource("long_combined")])
+Shocks = [ExtResource("delivery")]
+Storm = SubResource("storm")
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("look")

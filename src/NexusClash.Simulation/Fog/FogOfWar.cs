@@ -246,6 +246,24 @@ public sealed partial class FogOfWar
         }
     }
 
+    /// <summary>Every Team knows of <paramref name="deposit"/>, as everybody saw where it would come down.</summary>
+    internal void DiscoverForAll(DepositState deposit)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        HashSet<TeamFog> told = [];
+        foreach (TeamFog? team in _teamOfSide)
+        {
+            if (team != null && told.Add(team))
+            {
+                team.NoteDeposit(deposit);
+            }
+        }
+    }
+
     /// <summary>Gives each Side that knows the enemy starting HQs those HQs as found buildings; the match calls it once its HQs stand.</summary>
     internal void DiscoverKnownEnemyHqs()
     {

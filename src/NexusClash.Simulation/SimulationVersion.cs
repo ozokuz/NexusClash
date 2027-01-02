@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 175;
+    public const int Current = 179;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -170,8 +170,12 @@ public static class SimulationVersion
         "170: the navmesh is cut out along every building, tree and rock exactly, where it reached up to 0.25 m into one in ten of them, so nobody walks against one and stands there for good (#324)",
         "171: a building can be placed deep in trees or rocks, and its Workers cut the cheapest way there through what their Side knows, which the site remembers; only where none can be cut is it refused, and Bots build there too when nothing nearer is free; a way that is cut no longer leaves two pieces standing corner to corner on it; and a Worker who is walled off on the way to a piece looks for another (#311)",
         "172: wild boars, deer and stone grazers live on the Maps of Long Combined, each by one habit, and a grove of petrified trunks stands there on the Mineral Planet, which gives most to who takes it apart with care; a Bot builds where no animal keeps it away and hunts with fighters to spare (#216)",
-        "173: reserved for the Bots of #301, which came as 175",
+        "173: not used",
         "174: the Long Frost, a world of snowdrifts where only warm buildings work: a Hearth burns Coal to warm the ground round it, work warms what touches it, and what stands in the cold slows down and freezes shut; a Farm stands only by a hot spring; its Storms are Cold, in which fires burn double or warm less, with a Gale; ponds of frozen water slow who walks there, drifts come back with a Storm, woolbacks are shorn, and the Exchange may begin with other Shelves (#217)",
-        "175: where Goods lie in stores, a Bot plans the whole way from what lies on the Map to food, Shelter and its buildings, puts what needs haulers where they come, charges and wakes its robots, and sends its fighters out together, or home from a stronger force; it trains fighters while its people grumble, gathers for its next Tier, sees to roads over ground out of sight, and brings a falling HQ down first (#301)",
+        "175: reserved for the Bots of #301, which came as 179",
+        "176: the Breaker Fields, a world of scrap where Deposits come while a match runs: wrecks fall into rings that everybody sees beforehand, with every Storm as many near each Side as near any other, at fixed times in Short Combat and with the shock Delivery, where each is sold before it lands; what is in a ring is flattened, a wreck can be torn for half of it or taken apart for all and what is inside, and tin crabs take Goods that nobody guards (#218)",
+        "177: reserved for #135, not merged here yet",
+        "178: reserved for #135, not merged here yet",
+        "179: where Goods lie in stores, a Bot plans the whole way from what lies on the Map to food, Shelter and its buildings, puts what needs haulers where they come, charges and wakes its robots, and sends its fighters out together, or home from a stronger force; it trains fighters while its people grumble, gathers for its next Tier, sees to roads over ground out of sight, brings a falling HQ down first, and is home before a Storm (#301)",
     ];
 }

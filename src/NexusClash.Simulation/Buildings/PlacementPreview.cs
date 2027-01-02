@@ -359,6 +359,14 @@ public static class PlacementPreview
             return PlacementRejection.NeedsItsGround;
         }
 
+        foreach (ComingDepositView coming in view.ComingDeposits)
+        {
+            if (FootprintsOverlap(position, footprint.X * 0.5f, footprint.Y * 0.5f, coming.Place, coming.Footprint))
+            {
+                return PlacementRejection.RingThere;
+            }
+        }
+
         PlacementRejection land = LandPreview.Check(view, definitions, settings, side, record, new NavFootprint(position, footprint), purpose);
         if (land != PlacementRejection.None)
         {

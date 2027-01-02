@@ -66,6 +66,48 @@ internal static class FilledMapChecks
             && !map.Fill.Pieces.Any(piece => System.MathF.Abs(piece.X - terrain.CellCenter(cell).X) < half && System.MathF.Abs(piece.Z - terrain.CellCenter(cell).Z) < half));
     }
 
+    /// <summary>
+    /// The longest part of the outline of the mass that runs along one line, in metres, and where: every bit of it lies within 0.75 m of the line between its ends, so the steps of a slanted side count as straight.
+    /// Only sides towards open ground that one walks onto from there count, and not those a cliff, a wall, the edge of the Map or a pond makes.
+    /// </summary>
+    public static (float Metres, Vector3 At) LongestStraightSide(GeneratedMap map)
+    {
+        const float offLine = 0.75f;
+        const int mostSteps = 60;
+        MapTerrain terrain = map.Terrain;
+        // Each bit of outline is the edge of one cell, and leads on round the mass with the mass on its left.
+        ILookup<(int X, int Z), ((int X, int Z) From, (int X, int Z) To)> bits = Enumerable.Range(0, terrain.CellCount).Where(map.Fill!.Covers).SelectMany(cell =>
+        {
+            (int x, int z) = (terrain.XOf(cell), terrain.ZOf(cell));
+            (int X, int Z)[] corners = [(x, z), (x + 1, z), (x + 1, z + 1), (x, z + 1)];
+            (int X, int Z)[] beside = [(x, z - 1), (x + 1, z), (x, z + 1), (x - 1, z)];
+            return Enumerable.Range(0, 4).Where(way => terrain.IsWalkable(beside[way].X, beside[way].Z) && terrain.Index(beside[way].X, beside[way].Z) is int next && !map.Fill.Covers(next) && !terrain.IsWater(next) && terrain.CanStep(cell, next))
+                .Select(way => (corners[way], corners[(way + 1) % 4]));
+        }).ToLookup(bit => bit.Item1);
+        (float Metres, Vector3 At) longest = default;
+        foreach (((int X, int Z) from, (int X, int Z) to) in bits.SelectMany(bit => bit))
+        {
+            List<Vector2> middles = [Middle(from, to)];
+            for (((int X, int Z) before, (int X, int Z) at) = (from, to); middles.Count < mostSteps && bits[at].Any();)
+            {
+                // Where two masses meet at a corner it stays with its own.
+                (int X, int Z) next = bits[at].MaxBy(bit => ((at.X - before.X) * (bit.To.Z - at.Z)) - ((at.Z - before.Z) * (bit.To.X - at.X))).To;
+                (before, at) = (at, next);
+                middles.Add(Middle(before, at));
+                Vector2 line = middles[^1] - middles[0];
+                float metres = line.Length() + 1f;
+                if (metres > longest.Metres && middles.TrueForAll(middle => System.MathF.Abs((line.X * (middle - middles[0]).Y) - (line.Y * (middle - middles[0]).X)) <= offLine * line.Length()))
+                {
+                    longest = (metres, new Vector3(terrain.Origin.X + middles[0].X, 0f, terrain.Origin.Y + middles[0].Y));
+                }
+            }
+        }
+
+        return longest;
+
+        static Vector2 Middle((int X, int Z) from, (int X, int Z) to) => new((from.X + to.X) * 0.5f, (from.Z + to.Z) * 0.5f);
+    }
+
     /// <summary>What share of the pieces stand in a line along the grid with at least <paramref name="least"/> in all, each as far from the next, at no more than twice their width.</summary>
     public static float ShareInLines(GeneratedMap map, int least)
     {

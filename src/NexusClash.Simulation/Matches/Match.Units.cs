@@ -198,6 +198,7 @@ public sealed partial class Match
         {
             _profiler?.BeginSection(SimulationProfileSection.WeatherAndNeeds);
             TickWeather();
+            TickComingDeposits();
             TickHurt();
             TickWatches();
             TickShifts();

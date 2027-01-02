@@ -15,8 +15,8 @@ namespace NexusClash.Ui.Hud.Auctions;
 /// <summary>What the HUD says about auctions, Patents and licences. The reader is null for a Spectator.</summary>
 public static class AuctionText
 {
-    /// <summary>"Cold Crucible", or "a Claim".</summary>
-    public static string Lot(LotKind kind, DefinitionId? patent) => patent is DefinitionId id ? MatchConfig.GetCardDisplayName(id) : kind == LotKind.Claim ? "a Claim" : "a Patent";
+    /// <summary>"Cold Crucible", "a Claim", or "the Hull that falls".</summary>
+    public static string Lot(LotKind kind, DefinitionId? patent) => kind == LotKind.ComingDeposit && patent is DefinitionId fill ? $"the {MatchConfig.GetFillDisplayName(fill)} that falls" : patent is DefinitionId id ? MatchConfig.GetCardDisplayName(id) : kind == LotKind.Claim ? "a Claim" : "a Patent";
 
     /// <summary>"Cold Crucible: you lead with 240".</summary>
     public static string Current(AuctionView auction, SideId? reader)

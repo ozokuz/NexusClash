@@ -137,7 +137,7 @@ internal sealed partial class FillPlot
     /// <summary>Opens the ground within <paramref name="radius"/> of a spot, as far as somebody there is on the same ground.</summary>
     private void OpenRound(Vector3 center, float radius, bool isRagged)
     {
-        float most = isRagged ? radius * 1.1f : radius;
+        float most = !isRagged ? radius : IsUneven ? radius * (1f + UnevenSwing) : radius * 1.1f;
         _terrain.CellRange(center, most, most, out int minX, out int maxX, out int minZ, out int maxZ);
         for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(_cellsZ - 1, maxZ); z++)
         {
@@ -145,7 +145,7 @@ internal sealed partial class FillPlot
             {
                 int cell = _terrain.Index(x, z);
                 Vector3 at = _terrain.CellCenter(x, z);
-                double reach = isRagged ? radius * (0.9 + (0.2 * _ragged[cell])) : radius;
+                double reach = !isRagged ? radius : IsUneven ? radius * (1 - UnevenSwing + (2 * UnevenSwing * _ragged[cell])) : radius * (0.9 + (0.2 * _ragged[cell]));
                 if (((at.X - center.X) * (at.X - center.X)) + ((at.Z - center.Z) * (at.Z - center.Z)) < reach * reach)
                 {
                     _open[cell] = true;

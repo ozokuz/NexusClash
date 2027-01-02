@@ -50,7 +50,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when Workers can take <paramref name="good"/> off the ground: any Good where Goods lie in stores, else only what they gather.</summary>
-    private bool CanTakePile(GatheringRecord record, DefinitionId good) => _stores != null || record.Gathers(good);
+    private bool CanTakePile(GatheringRecord record, DefinitionId good) => _stores != null || record.Gathers(good) || ComesHere(good);
 
     /// <summary>How much one pair of hands takes from a Pile.</summary>
     private int PileLoadOf(GatheringRecord record) => _stores is LocalStores stores ? stores.Rules.HandLoad : SimMath.Max(1, record.CarryCapacity);

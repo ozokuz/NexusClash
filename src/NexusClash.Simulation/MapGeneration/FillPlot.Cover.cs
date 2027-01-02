@@ -40,6 +40,7 @@ internal sealed partial class FillPlot
         }
 
         CoverBy(lie, wanted, fillsAll: true);
+        MakeUneven(wanted, lie);
         Thin(lie);
     }
 
@@ -126,7 +127,7 @@ internal sealed partial class FillPlot
 
         if (Fill.IsMass)
         {
-            MakeWhole();
+            MakeWhole(_layout.LeastMassPieces);
         }
 
         return _covered.Count(covered => covered);

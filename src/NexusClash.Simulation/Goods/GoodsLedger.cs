@@ -73,6 +73,9 @@ internal enum GoodsFlow
 
     /// <summary>Kept a fire burning (<see cref="Definitions.HearthRecord"/>).</summary>
     Burned = 22,
+
+    /// <summary>Something fell on it where it lay (<see cref="Definitions.ImpactRecord"/>).</summary>
+    Flattened = 23,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

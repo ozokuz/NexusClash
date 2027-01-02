@@ -89,7 +89,7 @@ public sealed partial class Match
         {
             UpcomingLot lot = house.Upcoming[0];
             house.MutableUpcoming.RemoveAt(0);
-            if (lot.Kind == LotKind.Claim || lot.Patent != null)
+            if (lot.Kind != LotKind.Patent || lot.Patent != null)
             {
                 house.Current = new Auction(AllocateId(), lot.Kind, lot.Patent, _tick + TicksOf(PatentRules!.OpenSeconds));
                 _tickEvents.Add(new AuctionOpened(_tick, SideId.Neutral, Vector3.Zero, lot.Kind, lot.Patent));
@@ -149,6 +149,11 @@ public sealed partial class Match
     /// </summary>
     private void SellLot(AuctionHouse house, Auction auction)
     {
+        if (auction.Kind == LotKind.ComingDeposit)
+        {
+            SettleComing(auction.Leader);
+        }
+
         if (auction.Leader is not SideId winner)
         {
             return;
@@ -162,11 +167,11 @@ public sealed partial class Match
             BooksOf(loser)!.Receive(share);
         }
 
-        if (auction.Patent is DefinitionId patent)
+        if (auction is { Kind: LotKind.Patent, Patent: DefinitionId patent })
         {
             GivePatent(house, patent, winner);
         }
-        else
+        else if (auction.Kind == LotKind.Claim)
         {
             LandOf(winner)?.AddClaims(1);
         }

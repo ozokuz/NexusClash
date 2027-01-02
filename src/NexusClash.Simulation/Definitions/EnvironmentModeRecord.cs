@@ -37,6 +37,12 @@ public sealed record EnvironmentModeRecord
     /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
     public ValueList<SpecialPlaceRecord> Places { get; init; } = [];
 
+    /// <summary>The Deposits that come while a match of that mode runs; null where none do.</summary>
+    public ComingDepositsRecord? ComingDeposits { get; init; }
+
+    /// <summary>What Goods cost on the Market there that have no price elsewhere.</summary>
+    public Goods.GoodAmounts Prices { get; init; } = [];
+
     /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
 

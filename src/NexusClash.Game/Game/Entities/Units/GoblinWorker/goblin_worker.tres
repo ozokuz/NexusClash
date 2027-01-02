@@ -13,6 +13,7 @@ MaxHp = 80
 Speed = 3.5
 SightRange = 10.0
 GatherGoods = PackedStringArray("wood", "ore", "crystal", "scrap", "stone", "clay", "coal", "berries", "herbs", "water", "ice", "salt", "sulphur", "gas", "petrified_wood", "meat")
+SalvageGoods = PackedStringArray("metal", "parts")
 CarryCapacity = 10
 FillSeconds = 8.0
 UnloadSeconds = 1.0

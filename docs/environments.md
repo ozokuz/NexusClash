@@ -225,6 +225,8 @@ First comes the Map as it would be without a fill, then the fill on top. `FillPl
 
 Give a new layout **MindsLedges**: then one free cell between a cliff and a piece counts as shut where these ways are compared, as it is on the navmesh. The Forest World and the Mineral Planet leave it off, as their Maps would move.
 
+**LongestStraightSide** of a layout gives a fill that is one mass an uneven outline: wherever a side runs along one line for longer than so many metres, a bay of up to **BayDepth** metres is bitten into it, or the mass bulges where the ground before it needs not stay open (`FillPlot.Outline.cs`). With 8 and 5 a side looks natural near by and from high up. Shorter sides make a comb of small teeth, which from high up is as straight as before. Over a sample of Maps about 5 % less is covered, and up to a third less where a Map has little room. At 0, as in every world so far, nothing moves.
+
 The sizes are in **FillLayout** of the Map generation rules (`match_rules.tres`), for every fill that has no **Layout** of its own. **FeatureSize** says how wide woods and open ground are where the fill is light or medium, **DenseFeatureSize** where it is dense: with less cover they alternate more finely, or large open ground would stay. The density (**Light**, **Medium**, **Dense**) belongs to the Map settings and is saved with a Map preset, or left out for the usual one of each mode. `FillPlacementTests` checks a sample of Maps on the navmesh.
 
 ### Groups among a fill
@@ -336,6 +338,25 @@ A **Storm** with a **Round** has Hazards that take turns: each lists its **Turns
 - **OpeningShelves** sets how full the Shelves of the Exchange are at the start, in percent of the usual. So a price begins low or high and moves to its usual place with the trade.
 
 A test that takes the **Modes** out of such a world has to take out its **Storm** as well, as its Hazards name kinds of cover that only the modes have.
+
+## Deposits that come
+
+**ComingDeposits** of a **Mode** is a `ComingDepositsDefinition` ([ADR 0052](adr/0052-deposits-that-come-are-announced-places.md)): Deposits that come down at announced places while the match runs. Each is a piece of one of the mode's **Fills**, which needs no **Share** and never covers the Map. The Breaker Fields use all of it.
+
+- **Kinds**: each `ComingKindDefinition` names its **Fill**. **Find** is what lies there once somebody took it apart to the last. **ForEachSide** is how many every Storm brings each Side whatever else comes, and **Weight** is how often it is drawn for the rest. Two kinds may share a Fill and differ in what is inside: nobody can tell them apart before.
+- **When**: **PerStorm** with each Storm, between **FirstPercent** and **LastPercent** of its time. **AtSeconds** at fixed times in a mode without Storms, told **NoticeSeconds** before. And whenever a shock has a `BringDepositsDefinition`, which sells each to the highest bidder before it comes, **SoldSeconds** apart.
+- **Where**: between **NearHq** and **FarFromHq** metres of way from the HQ it is meant for, and never within **ClearOfHq** of any.
+- **UnitHarm**, **BuildingHarm** and **StepOffSeconds** are what it does to whatever is under it. With no harm it comes only where there is room.
+
+The Fill of a kind needs a **Rough** yield: that is what tearing gives. **SecondsToRemove** is how long one Worker needs to take it apart. A Good that only comes this way needs no Station. In Short Combat the HQ takes it.
+
+Three more fields help a world where the usual chain is broken:
+
+- **CostSwaps** of a **Mode** puts one Good for another in every cost, as Metal for Ore.
+- **Recipes** of a **Mode** may have ids of their own, for what only this world can make.
+- **Prices** of a **Mode** gives a Good a price on the Exchange that has none elsewhere, such as Water.
+
+Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
 
 ## Shocks
 

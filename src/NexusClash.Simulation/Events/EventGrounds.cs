@@ -116,7 +116,8 @@ internal static class EventGrounds
             int[] lengths = new int[team.Length];
             for (int i = 0; i < team.Length; i++)
             {
-                if (ground.WayFrom(team[i], place) is not int way)
+                // What covers a Map leaves pockets with room for a place, which nobody gets into without clearing a way.
+                if (!ground.IsReached(team[i], place) || ground.WayFrom(team[i], place) is not int way)
                 {
                     return null;
                 }

@@ -21,7 +21,9 @@ namespace NexusClash.Player;
 /// <param name="Piece">The one piece under the cursor; none for an area.</param>
 /// <param name="Area">The area dragged over or painted; null for one piece.</param>
 /// <param name="Preview">What of it the player knows of.</param>
-public sealed record ClearDraft(EntityId Piece, ClearArea? Area, ClearingPreview Preview);
+/// <param name="CanBeTakenApart">True for one piece that can be taken apart for all of it, or torn for a part.</param>
+/// <param name="TakesApart">True when it would be taken apart.</param>
+public sealed record ClearDraft(EntityId Piece, ClearArea? Area, ClearingPreview Preview, bool CanBeTakenApart = false, bool TakesApart = false);
 
 /// <summary>
 /// Clear Orders from the local player: <see cref="GameActions.ClearGround"/> or the button of the selection panel has the selected Workers clear the piece clicked next, or the area
@@ -90,6 +92,7 @@ public sealed partial class HumanPlayerInput
         int workers = SelectedClearers(match).Count;
         return IsBrushing ? BrushHint(match, workers)
             : ClearDraft is not ClearDraft draft ? ClearingText.HowTo
+            : draft.CanBeTakenApart ? ClearingText.OfWreck(draft.Preview, match.Config, workers, draft.TakesApart)
             : draft.Area == null ? ClearingText.OfPiece(draft.Preview, match.Config, workers)
             : ClearingText.OfArea(draft.Preview, match.Config, workers);
     }
@@ -127,7 +130,9 @@ public sealed partial class HumanPlayerInput
         if (PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out _, out Deposit? deposit, out _)
             && deposit != null && ClearingPreview.ForPiece(view, definitions, match.StartSettings(), deposit.Id) is { Pieces.Count: > 0 } piece)
         {
-            ClearDraft = new ClearDraft(deposit.Id, null, piece);
+            bool canBeTakenApart = ClearingPreview.CanBeTakenApart(definitions, match.StartSettings(), piece.Pieces[0]);
+            bool takesApart = canBeTakenApart && !ControlBindings.Current.IsHeld(GameActions.OtherOrderModifier);
+            ClearDraft = new ClearDraft(deposit.Id, null, takesApart ? ClearingPreview.ForPiece(view, definitions, match.StartSettings(), deposit.Id, withCare: true) : piece, canBeTakenApart, takesApart);
         }
     }
 
@@ -162,7 +167,7 @@ public sealed partial class HumanPlayerInput
         EntityId[] workers = IdsOf(SelectedClearers(match));
         MatchOrder order = draft.Area is ClearArea area
             ? MatchOrder.Clear(match.LocalSide, workers, area)
-            : MatchOrder.ForUnits(MatchOrderKind.Clear, match.LocalSide, workers, draft.Piece);
+            : MatchOrder.ForUnits(draft.TakesApart ? MatchOrderKind.TakeApart : MatchOrderKind.Clear, match.LocalSide, workers, draft.Piece);
         PingOrder(MatchOrderKind.Clear, null, (draft.Area?.Center ?? draft.Preview.Pieces[0].Position).ToGodot());
         GiveGladeOrder(queued ? order with { Value = order.Value | MatchOrder.QueuedFlag } : order);
         if (!queued)

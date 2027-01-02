@@ -87,6 +87,7 @@ public static partial class TickEventCodec
         PeopleTurned = 144,
         RenownStretch = 145,
         SiteWayLost = 146,
+        DepositCame = 150,
     }
 
     private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
@@ -100,6 +101,7 @@ public static partial class TickEventCodec
         MatchEnded => Kind.MatchEnded,
         ConstructionFinished => Kind.ConstructionFinished,
         SiteWayLost => Kind.SiteWayLost,
+        DepositCame => Kind.DepositCame,
         HqDamaged => Kind.HqDamaged,
         LightningStruck => Kind.LightningStruck,
         BellRung => Kind.BellRung,

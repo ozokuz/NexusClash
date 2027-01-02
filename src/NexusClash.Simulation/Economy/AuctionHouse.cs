@@ -5,7 +5,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Economy;
 
 /// <summary>A lot everybody can prepare for.</summary>
-/// <param name="Patent">The Patent, or null for a Claim, and for a Patent while there is none left to sell.</param>
+/// <param name="Patent">The Patent, or null for a Claim, and for a Patent while there is none left to sell. For a Deposit that comes, the fill it is a piece of.</param>
 /// <param name="OpensAt">The tick in which its auction begins, unless the one before still runs.</param>
 public readonly record struct UpcomingLot(LotKind Kind, DefinitionId? Patent, long OpensAt)
 {
@@ -22,7 +22,7 @@ public readonly record struct UpcomingLot(LotKind Kind, DefinitionId? Patent, lo
 }
 
 /// <summary>A lot under the hammer. Bids are open: everybody knows who leads.</summary>
-/// <param name="Patent">The Patent; null for a Claim.</param>
+/// <param name="Patent">The Patent; null for a Claim. For a Deposit that comes, the fill it is a piece of.</param>
 /// <param name="EndsAt">The first tick in which nobody can bid any more.</param>
 /// <param name="Leader">Who gets it if nobody bids more; null before the first bid.</param>
 /// <param name="Bid">What the leader pays then. Until then it still has these Credits but can't spend them.</param>

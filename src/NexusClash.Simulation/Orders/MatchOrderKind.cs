@@ -503,6 +503,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The fire of the building in Target burns double in a Storm (Value 1), or stays low then and warms less ground (0).</summary>
     SetHearth = 550,
+
+    /// <summary>Units take the Deposit in Target apart with care, for all it holds and what is inside, and bring every load home. Clearing it instead tears it.</summary>
+    TakeApart = 551,
 }
 
 /// <summary>

@@ -11,6 +11,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Glades;
 using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Trade;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Notices;
 
@@ -40,6 +41,25 @@ public sealed partial class MatchNotices
         {
             yield return new Notice($"event over {last.ClosedAt}", HudPanelTable.Events, $"Over: {MatchConfig.GetMapEventDisplayName(last.Event)}") { Icon = MatchConfig.FindMapEvent(last.Event)?.Icon };
         }
+    }
+
+    /// <summary>What falls next, and how much more. It can be kept away from, and those who are there first have it.</summary>
+    private static IEnumerable<Notice> Falls(MatchController match, MatchView view, SideId? reader)
+    {
+        ComingDepositView[] falling = [.. view.ComingDeposits.Where(coming => coming.SecondsLeft != null).OrderBy(coming => coming.SecondsLeft)];
+        if (falling.Length == 0)
+        {
+            yield break;
+        }
+
+        string more = falling.Length == 1 ? string.Empty : $", then {falling.Length - 1} more";
+        yield return new Notice($"falls {falling[0].Id}", null, $"Falls soon: {match.Config.FindFill(falling[0].Fill)?.DisplayName}{more}")
+        {
+            SecondsLeft = falling[0].SecondsLeft,
+            IsComing = true,
+            CanAct = reader != null,
+            Target = new NoticeTarget.Place(falling[0].Place.ToGodot()),
+        };
     }
 
     private static IEnumerable<Notice> Glades(MatchController match, MatchView view, SideId? reader)

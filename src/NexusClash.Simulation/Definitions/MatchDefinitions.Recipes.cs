@@ -79,7 +79,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>These definitions, of the whole catalogue, with the recipes of <paramref name="world"/> in place of those of the same id.</summary>
-    private MatchDefinitions WithRecipesOf(EnvironmentRecord? world)
+    internal MatchDefinitions WithRecipesOf(EnvironmentRecord? world)
     {
         if (world == null || world.Recipes.Count == 0)
         {
@@ -88,14 +88,23 @@ public sealed partial class MatchDefinitions
 
         foreach (FactoryRecipeRecord own in world.Recipes)
         {
-            if (!_recipesById.TryGetValue(own.Id, out FactoryRecipeRecord? usual) || usual.Factory != own.Factory)
+            if (!_buildingsById.ContainsKey(own.Factory) || (_recipesById.TryGetValue(own.Id, out FactoryRecipeRecord? usual) && usual.Factory != own.Factory))
             {
                 throw new ArgumentException($"Environment \"{world.Id}\" changes recipe \"{own.Id}\" of \"{own.Factory}\", which doesn't exist.");
             }
         }
 
         return new MatchDefinitions(
-            Rules, BotTuning, Goods, Units, Buildings, [.. Recipes.Select(recipe => world.Recipes.FirstOrDefault(own => own.Id == recipe.Id) ?? recipe)], Factions, Modes, Environments);
+            Rules, BotTuning, Goods, Units, Buildings,
+            [.. Recipes.Select(recipe => world.Recipes.FirstOrDefault(own => own.Id == recipe.Id) ?? recipe), .. world.Recipes.Where(own => !_recipesById.ContainsKey(own.Id) && (own.Modes.Count == 0 || own.Modes.Any(mode => Modes.Any(each => each.Id == mode))))], Factions, Modes, Environments);
+    }
+
+    /// <summary>These definitions with the prices <paramref name="world"/> has for Goods nobody trades elsewhere, each with a Shelf as full as a dear Good's.</summary>
+    internal MatchDefinitions WithPricesOf(EnvironmentRecord? world)
+    {
+        const int usualShelf = 40;
+        return world == null || world.Prices.Count == 0 ? this : new MatchDefinitions(
+            Rules, BotTuning, [.. Goods.Select(good => world.Prices[good.Id] is > 0 and int price ? good with { Price = price, NormalShelf = good.NormalShelf > 0 ? good.NormalShelf : usualShelf } : good)], Units, Buildings, Recipes, Factions, Modes, Environments);
     }
 
     private void ValidateRecipes()

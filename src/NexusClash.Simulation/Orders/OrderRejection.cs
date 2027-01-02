@@ -1049,4 +1049,13 @@ public enum OrderRejection : ushort
 
     /// <summary>In this world it stands only on ground that something keeps free for it, such as the warm ground round a hot spring.</summary>
     NeedsItsGround = 851,
+
+    /// <summary>Something is about to come down there.</summary>
+    RingThere = 852,
+
+    /// <summary>Another Side bought that Deposit before it came.</summary>
+    BoughtByAnother = 853,
+
+    /// <summary>It gives the same however it is taken: only some Deposits can be taken apart.</summary>
+    NothingToTakeApart = 854,
 }

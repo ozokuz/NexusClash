@@ -108,6 +108,7 @@ public static class OrderRejections
         PlacementRejection.NeedsHost => OrderRejection.CannotJoin,
         PlacementRejection.NeedsOpenGround => OrderRejection.NeedsOpenGround,
         PlacementRejection.NeedsItsGround => OrderRejection.NeedsItsGround,
+        PlacementRejection.RingThere => OrderRejection.RingThere,
         _ => (OrderRejection)(70 + (int)rejection),
     };
 
@@ -134,6 +135,7 @@ public static class OrderRejections
         OrderRejection.CannotJoin => PlacementRejection.NeedsHost,
         OrderRejection.NeedsOpenGround => PlacementRejection.NeedsOpenGround,
         OrderRejection.NeedsItsGround => PlacementRejection.NeedsItsGround,
+        OrderRejection.RingThere => PlacementRejection.RingThere,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,
         OrderRejection.DepositNotCovered or OrderRejection.NeedsStake or OrderRejection.NoClaimFree or OrderRejection.Staked or OrderRejection.ClosesLastWay

@@ -44,7 +44,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>By the id of a Good that buildings and Units cost elsewhere, the id of the one they cost here in its place.</summary>
     [Export] public Godot.Collections.Dictionary<string, string> CostSwaps { get; set; } = [];
 
-    /// <summary>Recipes as they are here in that mode, each in place of the one of the same id.</summary>
+    /// <summary>Recipes as they are here in that mode, each in place of the one of the same id, or besides all others when no other has it.</summary>
     [Export] public Match.FactoryRecipeDefinition[] Recipes { get; set; } = [];
 
     /// <summary>The animals of its Maps in that mode, in place of the Environment's own <see cref="EnvironmentDefinition.Wildlife"/>; empty for none.</summary>
@@ -52,6 +52,12 @@ public sealed partial class EnvironmentModeDefinition : Resource
 
     /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
     [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
+
+    /// <summary>The Deposits that come while a match of that mode runs; null where none do.</summary>
+    [Export] public ComingDepositsDefinition? ComingDeposits { get; set; }
+
+    /// <summary>By the id of a Good nobody trades elsewhere, its usual price on the Market here.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> Prices { get; set; } = [];
 
     /// <summary>By the id of a Good, how full its Shelf is when a match begins, in percent of the usual. The price follows: with a quarter of the Shelf a Good begins at twice its price.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningShelves { get; set; } = [];
@@ -68,6 +74,8 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],
+        ComingDeposits = ComingDeposits?.ToRecord(),
+        Prices = Systems.Goods.AuthoredGoods.ToAmounts(Prices),
         Recipes = [.. Recipes.Select(recipe => recipe.ToRecord())],
         OpeningShelves = [.. OpeningShelves.Select(shelf => new OpeningShelf(new DefinitionId(shelf.Key), shelf.Value))],
         CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],

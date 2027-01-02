@@ -35,6 +35,7 @@ internal sealed class OpenCountry : IDisposable
                 var changed = (EnvironmentModeDefinition)mode.Duplicate();
                 changed.Fills = [];
                 changed.Places = [];
+                changed.ComingDeposits = null;
                 return changed;
             }),
         ];

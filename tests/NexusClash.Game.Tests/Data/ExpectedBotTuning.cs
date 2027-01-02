@@ -106,5 +106,8 @@ internal static class ExpectedBotTuning
         DepositWayMaxSeconds = v.DepositWayMaxSeconds,
         StationsBeforeFuel = v.StationsBeforeFuel,
         FuelPerFire = v.FuelPerFire,
+        WreckWorkers = v.WreckWorkers,
+        WreckGoodsPerMinute = v.WreckGoodsPerMinute,
+        WreckMaxDistance = v.WreckMaxDistance,
     };
 }

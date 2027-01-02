@@ -39,7 +39,8 @@
     { "Id": "maintenance_kits", "HoardWeight": 4 },
     { "Id": "paper", "IsPaper": true },
     { "Id": "sample" },
-    { "Id": "stormweed" }
+    { "Id": "stormweed" },
+    { "Id": "foul_water", "DepositYield": 300, "DepositKind": "Steady" }
   ],
   "Units": [
     {
@@ -175,7 +176,8 @@
       "Weapon": { "Damage": 24, "Interval": 2.4, "Range": 1.5 },
       "InteractionReach": 1.25,
       "Height": 1.7
-    }
+    },
+    { "Id": "tin_crab", "MaxHp": 60, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.2, "Height": 0.5 }
   ],
   "Buildings": [
     {
@@ -1933,6 +1935,50 @@
       "DepthCells": 3,
       "Hearth": { "Good": "coal", "Seconds": 20, "Batch": 5 },
       "Covers": [{ "Kind": "warmth", "Shape": "Around", "Share": 100, "Reach": 8, "NeedsWork": true, "IsForTeam": true }]
+    },
+    {
+      "Id": "metal_salvage_station",
+      "Buildable": true,
+      "Cost": { "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "metal"
+    },
+    {
+      "Id": "parts_salvage_station",
+      "Buildable": true,
+      "Cost": { "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "parts"
+    },
+    {
+      "Id": "purifier",
+      "Buildable": true,
+      "Cost": { "stone": 15, "ore": 15 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      }
     }
   ],
   "Recipes": [
@@ -3171,7 +3217,10 @@
         "sulphur_station",
         "gas_station",
         "petrified_wood_station",
-        "meat_station"
+        "meat_station",
+        "metal_salvage_station",
+        "parts_salvage_station",
+        "purifier"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6863,7 +6912,10 @@
         "ruin_garden",
         "ruin_fort",
         "ruin_machine",
-        "thicket_wall"
+        "thicket_wall",
+        "metal_salvage_station",
+        "parts_salvage_station",
+        "purifier"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -11408,6 +11460,779 @@
         }
       ],
       "Water": { "SpeedPercent": 65, "PerMille": 120, "Least": 8, "Most": 28, "NearHq": 10, "HqFrom": 12, "HqReach": 36 }
+    },
+    {
+      "Id": "breaker_fields",
+      "RawResources": [
+        { "Good": "wood", "Deposits": { "Min": 3, "Max": 6 }, "ClusterRadius": 6.6, "FormsStarterClusters": true, "DefaultClusters": 12 },
+        { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+        { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },
+        { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "GatherSpeed": 0, "SiteCells": 4 }
+      ],
+      "Fills": [
+        {
+          "Id": "scrap_ore",
+          "Good": "ore",
+          "FootprintCells": 3,
+          "Light": { "SharePercent": 36, "Amount": 6 },
+          "Medium": { "SharePercent": 43, "Amount": 6 },
+          "Dense": { "SharePercent": 50, "Amount": 6 },
+          "UsualDensity": "Medium",
+          "IsMass": true,
+          "Layout": {
+            "HqClearing": 12,
+            "HqClearingSpread": 3,
+            "DepositClearing": 2.5,
+            "StationClearing": 0.5,
+            "PlaceClearing": 0,
+            "RampClearing": 2,
+            "WayWidthMin": 4,
+            "WayWidthMax": 5,
+            "WayApart": 10,
+            "MostDetourPercent": 150,
+            "PathWidth": 3,
+            "SmallMeadow": 4,
+            "LargeMeadow": 7,
+            "CellsPerMeadow": 30000,
+            "FeatureSize": 10,
+            "DenseFeatureSize": 13,
+            "ThinPercent": 0,
+            "LeastPocketCells": 200,
+            "EdgeInset": 0,
+            "FirstWood": 8,
+            "FirstWoodBonusPercent": 60,
+            "FirstWoodPieces": 20,
+            "FirstWoodTolerance": 0.15,
+            "EdgeBelt": 4,
+            "EdgeBonusPercent": 40,
+            "LeastMassPieces": 8,
+            "NarrowestGap": 3,
+            "Draws": 3,
+            "TriesPerDraw": 5,
+            "MostMaps": 8
+          },
+          "SecondsToRemove": 30,
+          "BlocksSight": true,
+          "SightDepth": 4
+        }
+      ],
+      "Modes": [
+        {
+          "Mode": "short_combat",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 6 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 12
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 6,
+              "PrefersHighGround": true
+            },
+            {
+              "Good": "gas",
+              "Deposits": { "Min": 1, "Max": 1 },
+              "ClusterRadius": 2,
+              "DefaultClusters": 4,
+              "GatherSpeed": 0,
+              "SiteCells": 4
+            }
+          ],
+          "Fills": [
+            {
+              "Id": "scrap_ore",
+              "Good": "ore",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 36, "Amount": 6 },
+              "Medium": { "SharePercent": 43, "Amount": 6 },
+              "Dense": { "SharePercent": 50, "Amount": 6 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 10,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            },
+            {
+              "Id": "wreck_hull",
+              "Good": "metal",
+              "FootprintCells": 4,
+              "Light": { "SharePercent": 0, "Amount": 30 },
+              "Medium": { "SharePercent": 0, "Amount": 30 },
+              "Dense": { "SharePercent": 0, "Amount": 30 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "metal", "PerMille": 500, "Seconds": 12 }
+            }
+          ],
+          "ComingDeposits": {
+            "Kinds": [{ "Fill": "wreck_hull", "Find": { "crystal": 8 }, "FindSeconds": 240, "Weight": 1 }],
+            "AtSeconds": [180, 330, 480],
+            "NoticeSeconds": 60,
+            "ClearOfHq": 24,
+            "Impact": { "UnitHarm": 100, "BuildingHarm": 100, "StepOffSeconds": 5 }
+          }
+        },
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            {
+              "Good": "metal",
+              "Deposits": { "Min": 2, "Max": 2 },
+              "ClusterRadius": 5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8,
+              "GatherSpeed": 0.6,
+              "Yield": 90
+            },
+            {
+              "Good": "parts",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "GatherSpeed": 0.35,
+              "Yield": 45
+            },
+            { "Good": "wood", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "DefaultClusters": 6 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "PrefersHighGround": true
+            },
+            { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 8, "SiteCells": 4 },
+            {
+              "Good": "foul_water",
+              "Deposits": { "Min": 1, "Max": 1 },
+              "ClusterRadius": 2,
+              "DefaultClusters": 6,
+              "GatherSpeed": 0,
+              "SiteCells": 4
+            }
+          ],
+          "Fills": [
+            {
+              "Id": "scrap_heaps",
+              "Good": "scrap",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 36, "Amount": 4 },
+              "Medium": { "SharePercent": 43, "Amount": 4 },
+              "Dense": { "SharePercent": 50, "Amount": 4 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 10,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            },
+            {
+              "Id": "wreck_hull",
+              "Good": "metal",
+              "FootprintCells": 4,
+              "Light": { "SharePercent": 0, "Amount": 30 },
+              "Medium": { "SharePercent": 0, "Amount": 30 },
+              "Dense": { "SharePercent": 0, "Amount": 30 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "metal", "PerMille": 500, "Seconds": 12 }
+            },
+            {
+              "Id": "wreck_machine",
+              "Good": "parts",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 20 },
+              "Medium": { "SharePercent": 0, "Amount": 20 },
+              "Dense": { "SharePercent": 0, "Amount": 20 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "parts", "PerMille": 500, "Seconds": 12 }
+            },
+            {
+              "Id": "wreck_hold",
+              "Good": "wood",
+              "FootprintCells": 4,
+              "Light": { "SharePercent": 0, "Amount": 60 },
+              "Medium": { "SharePercent": 0, "Amount": 60 },
+              "Dense": { "SharePercent": 0, "Amount": 60 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "wood", "PerMille": 500, "Seconds": 12 }
+            },
+            {
+              "Id": "wreck_tank",
+              "Good": "gas",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 50 },
+              "Medium": { "SharePercent": 0, "Amount": 50 },
+              "Dense": { "SharePercent": 0, "Amount": 50 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "gas", "PerMille": 500, "Seconds": 12 }
+            }
+          ],
+          "ClusterSpacing": 9,
+          "ComingDeposits": {
+            "Kinds": [
+              { "Fill": "wreck_hull", "Find": { "parts": 4 }, "FindSeconds": 240, "Weight": 3 },
+              { "Fill": "wreck_machine", "Find": { "instruments": 2 }, "FindSeconds": 240, "Weight": 2 },
+              { "Fill": "wreck_hold", "Find": { "tools": 2 }, "FindSeconds": 240, "Weight": 2 },
+              { "Fill": "wreck_tank", "Find": { "glass": 8 }, "FindSeconds": 240, "Weight": 1 }
+            ],
+            "ClearOfHq": 16,
+            "Impact": { "UnitHarm": 100, "BuildingHarm": 100, "StepOffSeconds": 5 }
+          },
+          "Prices": { "water": 8 },
+          "CostSwaps": [{ "Good": "ore", "By": "metal" }],
+          "Recipes": [
+            {
+              "Id": "smelter_scrap_gas_economy",
+              "Factory": "smelter",
+              "Outputs": { "metal": 2 },
+              "Inputs": { "scrap": 3, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "metal_factory_scrap_gas_economy",
+              "Factory": "metal_factory",
+              "Outputs": { "metal": 2 },
+              "Inputs": { "scrap": 3, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "forge_scrap_gas_economy",
+              "Factory": "forge",
+              "Outputs": { "metal": 2 },
+              "Inputs": { "scrap": 3, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "melting_pit_scrap_gas_economy",
+              "Factory": "melting_pit",
+              "Outputs": { "metal": 2 },
+              "Inputs": { "scrap": 3, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "smithy_scrap_gas_economy",
+              "Factory": "smithy",
+              "Outputs": { "metal": 2 },
+              "Inputs": { "scrap": 3, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "wax_smelter_scrap_gas_economy",
+              "Factory": "wax_smelter",
+              "Outputs": { "metal": 2 },
+              "Inputs": { "scrap": 3, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "scrap_workshop_metal_economy",
+              "Factory": "scrap_workshop",
+              "Outputs": { "scrap": 4 },
+              "Inputs": { "metal": 1, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "purifier_economy",
+              "Factory": "purifier",
+              "Outputs": { "water": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "foul_water",
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "paste_vats_economy",
+              "Factory": "paste_vats",
+              "Outputs": { "paste": 3 },
+              "Inputs": { "salt": 1, "water": 2 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "hothouse_wood_economy",
+              "Factory": "hothouse",
+              "Outputs": { "wood": 8 },
+              "Inputs": { "water": 4 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "hothouse_fibre_economy",
+              "Factory": "hothouse",
+              "Outputs": { "fibre": 4 },
+              "Inputs": { "water": 3 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "hothouse_herbs_economy",
+              "Factory": "hothouse",
+              "Outputs": { "herbs": 2 },
+              "Inputs": { "water": 3 },
+              "CycleSeconds": 12,
+              "Modes": ["short_economy"]
+            },
+            {
+              "Id": "fizz_works_economy",
+              "Factory": "fizz_works",
+              "Outputs": { "fizz": 3 },
+              "Inputs": { "water": 2, "gas": 1 },
+              "CycleSeconds": 6,
+              "Modes": ["short_economy"]
+            }
+          ],
+          "OpeningShelves": [
+            { "Good": "coal", "Percent": 50 },
+            { "Good": "metal", "Percent": 140 },
+            { "Good": "ore", "Percent": 60 },
+            { "Good": "parts", "Percent": 130 },
+            { "Good": "rations", "Percent": 70 },
+            { "Good": "salt", "Percent": 130 },
+            { "Good": "wood", "Percent": 70 }
+          ]
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            {
+              "Good": "metal",
+              "Deposits": { "Min": 2, "Max": 2 },
+              "ClusterRadius": 5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8,
+              "Yield": 90
+            },
+            {
+              "Good": "parts",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "GatherSpeed": 0.35,
+              "Yield": 45
+            },
+            { "Good": "wood", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 2 }, "ClusterRadius": 5, "DefaultClusters": 6 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "PrefersHighGround": true
+            },
+            { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 8, "SiteCells": 4 },
+            {
+              "Good": "foul_water",
+              "Deposits": { "Min": 1, "Max": 1 },
+              "ClusterRadius": 2,
+              "DefaultClusters": 6,
+              "GatherSpeed": 0,
+              "SiteCells": 4
+            }
+          ],
+          "Fills": [
+            {
+              "Id": "scrap_heaps",
+              "Good": "scrap",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 36, "Amount": 4 },
+              "Medium": { "SharePercent": 43, "Amount": 4 },
+              "Dense": { "SharePercent": 50, "Amount": 4 },
+              "UsualDensity": "Medium",
+              "IsMass": true,
+              "Layout": {
+                "HqClearing": 12,
+                "HqClearingSpread": 3,
+                "DepositClearing": 2.5,
+                "StationClearing": 0.5,
+                "PlaceClearing": 0,
+                "RampClearing": 2,
+                "WayWidthMin": 4,
+                "WayWidthMax": 5,
+                "WayApart": 10,
+                "MostDetourPercent": 150,
+                "PathWidth": 3,
+                "SmallMeadow": 4,
+                "LargeMeadow": 7,
+                "CellsPerMeadow": 30000,
+                "FeatureSize": 10,
+                "DenseFeatureSize": 13,
+                "ThinPercent": 0,
+                "LeastPocketCells": 200,
+                "EdgeInset": 0,
+                "FirstWood": 8,
+                "FirstWoodBonusPercent": 60,
+                "FirstWoodPieces": 20,
+                "FirstWoodTolerance": 0.15,
+                "EdgeBelt": 4,
+                "EdgeBonusPercent": 40,
+                "LeastMassPieces": 8,
+                "NarrowestGap": 3,
+                "Draws": 3,
+                "TriesPerDraw": 5,
+                "MostMaps": 8
+              },
+              "SecondsToRemove": 30,
+              "BlocksSight": true,
+              "SightDepth": 4
+            },
+            {
+              "Id": "wreck_hull",
+              "Good": "metal",
+              "FootprintCells": 4,
+              "Light": { "SharePercent": 0, "Amount": 30 },
+              "Medium": { "SharePercent": 0, "Amount": 30 },
+              "Dense": { "SharePercent": 0, "Amount": 30 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "metal", "PerMille": 500, "Seconds": 12 }
+            },
+            {
+              "Id": "wreck_machine",
+              "Good": "parts",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 20 },
+              "Medium": { "SharePercent": 0, "Amount": 20 },
+              "Dense": { "SharePercent": 0, "Amount": 20 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "parts", "PerMille": 500, "Seconds": 12 }
+            },
+            {
+              "Id": "wreck_hold",
+              "Good": "wood",
+              "FootprintCells": 4,
+              "Light": { "SharePercent": 0, "Amount": 60 },
+              "Medium": { "SharePercent": 0, "Amount": 60 },
+              "Dense": { "SharePercent": 0, "Amount": 60 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "wood", "PerMille": 500, "Seconds": 12 }
+            },
+            {
+              "Id": "wreck_tank",
+              "Good": "gas",
+              "FootprintCells": 3,
+              "Light": { "SharePercent": 0, "Amount": 50 },
+              "Medium": { "SharePercent": 0, "Amount": 50 },
+              "Dense": { "SharePercent": 0, "Amount": 50 },
+              "UsualDensity": "Dense",
+              "SecondsToRemove": 120,
+              "Rough": { "Good": "gas", "PerMille": 500, "Seconds": 12 }
+            }
+          ],
+          "ClusterSpacing": 9,
+          "Wildlife": [
+            {
+              "Unit": "tin_crab",
+              "Habit": { "$type": "TakesGoods", "Radius": 26, "GuardRadius": 6, "MostInNest": 24, "NestSeconds": 240 },
+              "Groups": 2,
+              "Count": 3,
+              "Leaves": { "scrap": 3 },
+              "LeavesSeconds": 120,
+              "BreedsFrom": 1,
+              "Young": 1,
+              "Most": 4,
+              "ClearOfHq": 18
+            }
+          ],
+          "ComingDeposits": {
+            "Kinds": [
+              { "Fill": "wreck_hold", "Find": { "glass": 6 }, "FindSeconds": 240, "ForEachSide": 1 },
+              { "Fill": "wreck_hull", "Find": { "parts": 4 }, "FindSeconds": 240, "Weight": 3 },
+              { "Fill": "wreck_hull", "Find": { "ammo": 40 }, "FindSeconds": 240, "Weight": 2 },
+              { "Fill": "wreck_machine", "Find": { "engines": 1 }, "FindSeconds": 240, "Weight": 2 },
+              { "Fill": "wreck_machine", "Find": { "glass": 6 }, "FindSeconds": 240, "Weight": 1 },
+              { "Fill": "wreck_tank", "Find": { "medicine": 4 }, "FindSeconds": 240, "Weight": 2 }
+            ],
+            "PerStorm": 8,
+            "FirstPercent": 10,
+            "LastPercent": 85,
+            "NearHq": 22,
+            "FarFromHq": 40,
+            "ClearOfHq": 16,
+            "Impact": { "UnitHarm": 100, "BuildingHarm": 100, "StepOffSeconds": 5 }
+          },
+          "CostSwaps": [{ "Good": "ore", "By": "metal" }],
+          "Recipes": [
+            {
+              "Id": "smelter_scrap_gas",
+              "Factory": "smelter",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "smelter_scrap_vent",
+              "Factory": "smelter",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "metal_factory_scrap_gas",
+              "Factory": "metal_factory",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "metal_factory_scrap_vent",
+              "Factory": "metal_factory",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "forge_scrap_gas",
+              "Factory": "forge",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "forge_scrap_vent",
+              "Factory": "forge",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "melting_pit_scrap_gas",
+              "Factory": "melting_pit",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "melting_pit_scrap_vent",
+              "Factory": "melting_pit",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "smithy_scrap_gas",
+              "Factory": "smithy",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "smithy_scrap_vent",
+              "Factory": "smithy",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "wax_smelter_scrap_gas",
+              "Factory": "wax_smelter",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "wax_smelter_scrap_vent",
+              "Factory": "wax_smelter",
+              "Outputs": { "metal": 1, "slag": 2 },
+              "Inputs": { "scrap": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "scrap_workshop_metal",
+              "Factory": "scrap_workshop",
+              "Outputs": { "scrap": 4 },
+              "Inputs": { "metal": 1, "gas": 1 },
+              "CycleSeconds": 6,
+              "Fuel": "gas",
+              "Modes": ["long_combined"]
+            },
+            {
+              "Id": "purifier",
+              "Factory": "purifier",
+              "Outputs": { "water": 4 },
+              "CycleSeconds": 6,
+              "OnDeposit": "foul_water",
+              "Modes": ["long_combined"]
+            }
+          ]
+        }
+      ],
+      "Storm": { "FirstPercent": 100, "MostPercent": 100, "Hazards": [{ "Id": "skyfall", "SparesCarts": true }] },
+      "StrangePlaces": [
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
+      ],
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "delivery",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "delivery_mild_wrecks",
+                "Target": "World",
+                "Effects": [{ "$type": "BringDeposits", "Count": 2, "SoldSeconds": 30 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "delivery_mild_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 850, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["metal"]
+            },
+            {
+              "Card": {
+                "Id": "delivery_mild_rations",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["rations"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "delivery_hard_wrecks",
+                "Target": "World",
+                "Effects": [{ "$type": "BringDeposits", "Count": 3, "SoldSeconds": 30 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "delivery_hard_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 700, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["metal"]
+            },
+            {
+              "Card": {
+                "Id": "delivery_hard_rations",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1450, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["rations"]
+            }
+          ]
+        }
+      ]
     }
   ],
   "Rules": {
@@ -11579,6 +12404,9 @@
     "FillStationMeters": 80,
     "FillStationHaulWeight": 3,
     "WayCutters": 3,
+    "WreckWorkers": 3,
+    "WreckGoodsPerMinute": 5,
+    "WreckMaxDistance": 90,
     "DepositWayMaxSeconds": 240
   },
   "StandardMap": {

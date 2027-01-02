@@ -164,6 +164,7 @@ public sealed partial class Match
             }
 
             NoteTakenApart(deposit);
+            NoteTakenFromCame(deposit, withCare: true);
             job.CargoType = good;
             job.CargoAmount += extracted;
             NoteGathered(good, extracted);
@@ -261,7 +262,7 @@ public sealed partial class Match
 
         if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            HandIn(station, cargo, job.CargoAmount);
+            HandIn(station, OnceHome(station.Side, cargo), job.CargoAmount);
             job.CargoAmount = 0;
         }
 

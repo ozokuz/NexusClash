@@ -325,6 +325,12 @@ public sealed record TierTakenOver(long Tick, SideId Side, Vector3 Position, Ent
 public sealed record LightningStruck(long Tick, SideId Side, Vector3 Position, EntityId Target, bool IsGrounded)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// A Deposit of fill <paramref name="Fill"/> came down in its ring at <paramref name="Position"/> and stands there as <paramref name="Deposit"/>; none when it broke up, or burned up over an HQ. Everybody hears it, as everybody saw the ring.
+/// </summary>
+public sealed record DepositCame(long Tick, SideId Side, Vector3 Position, EntityId Deposit, DefinitionId Fill)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/> rang its bell. Its own Team hears it.</summary>
 public sealed record BellRung(long Tick, SideId Side, Vector3 Position)
     : TickEvent(Tick, Side, Position);

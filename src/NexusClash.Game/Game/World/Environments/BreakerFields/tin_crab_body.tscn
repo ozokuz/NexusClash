@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.44, 0.45, 0.46, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box0"]
+material = SubResource("mat0")
+size = Vector3(0.34, 0.16, 0.19)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.48, 0.33, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box1"]
+material = SubResource("mat1")
+size = Vector3(0.2, 0.1, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.29, 0.3, 0.32, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box2"]
+material = SubResource("mat2")
+size = Vector3(0.05, 0.07, 0.05)
+
+[sub_resource type="BoxMesh" id="box3"]
+material = SubResource("mat2")
+size = Vector3(0.05, 0.07, 0.05)
+
+[node name="TinCrabBody" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("box0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("box1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+position = Vector3(0.11, 0.15, 0.115)
+mesh = SubResource("box2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 0.15, 0.115)
+mesh = SubResource("box3")

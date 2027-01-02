@@ -98,7 +98,7 @@ internal sealed partial class BotEconomyDirector
         .MinBy(unit => BotWorld.HorizontalSqrDistance(unit.Position, pile.Position));
 
     private static int RoomFor(BotWorld w, UnitState unit, GroundPile pile) =>
-        w.Match.Definitions.GetUnit(unit.Definition).Gathering is GatheringRecord gathering && gathering.Gathers(pile.Good)
+        w.Match.Definitions.GetUnit(unit.Definition).Gathering is GatheringRecord gathering && (gathering.Gathers(pile.Good) || w.Match.ComesHere(pile.Good))
             ? gathering.CarryCapacity - unit.Gathering!.CargoAmount
             : 0;
 }

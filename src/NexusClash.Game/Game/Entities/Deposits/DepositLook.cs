@@ -64,21 +64,21 @@ internal sealed class DepositLook
         return look;
     }
 
-    /// <summary>What the pieces of <paramref name="fill"/> look like: its own models, or without any those of <paramref name="scene"/>, its Good's.</summary>
-    public static DepositLook Of(FillDefinition fill, PackedScene scene)
+    /// <summary>What the pieces of <paramref name="fill"/> look like: its own models, or without any those of <paramref name="scene"/>, its Good's. A Good that is only ever found in such pieces has none.</summary>
+    public static DepositLook Of(FillDefinition fill, PackedScene? scene)
     {
         FillModelDefinition[] models = [.. fill.Models.Where(model => model.Model != null)];
         if (models.Length == 0)
         {
-            return Of(scene);
+            return Of(scene ?? throw new InvalidOperationException($"The fill {fill.Id} has neither models nor a Good with a DepositScene."));
         }
 
         if (!_made.TryGetValue(fill, out DepositLook? look))
         {
-            DepositLook ofGood = Of(scene);
+            DepositLook? ofGood = scene == null ? null : Of(scene);
             Vector2 footprint = fill.FootprintSize;
             look = new DepositLook(
-                [.. models.Select(VariantOf)], footprint, new Vector3(footprint.X, footprint.X, footprint.Y) * FootShare, ofGood.GrowthSteps, ofGood.FallenIn,
+                [.. models.Select(VariantOf)], footprint, new Vector3(footprint.X, footprint.X, footprint.Y) * FootShare, ofGood?.GrowthSteps ?? Vector2.One, ofGood?.FallenIn,
                 (_, variant) => models[variant].Scale, GrownFootprint / ArtFootprint);
             _made[fill] = look;
         }

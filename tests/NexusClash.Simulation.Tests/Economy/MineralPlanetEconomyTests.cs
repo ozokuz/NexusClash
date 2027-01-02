@@ -63,7 +63,7 @@ public sealed class MineralPlanetEconomyTests
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
         MatchModeRecord mode = shipped.Modes.Single(each => each.Economy != null);
-        EnvironmentRecord world = shipped.Environments.Single(each => each.RawResources.Any(raw => raw.Good == _gas)).PlayedIn(mode.Id);
+        EnvironmentRecord world = shipped.EnvironmentOrDefault(new DefinitionId("mineral_planet")).PlayedIn(mode.Id);
         GeneratedMap map = TestMaps.Generate(world.Fit(TestMapSettings.Default), 4242, world.ApplyTo(TestMapRules.Shipped())).Map!;
         DefinitionId[] factions = [.. shipped.Factions.Select(faction => faction.Id)];
         MatchStartSettings settings = new(MatchFormat.OneVsOne, map.Seed)

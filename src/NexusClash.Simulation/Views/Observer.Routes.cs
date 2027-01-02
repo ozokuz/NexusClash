@@ -35,6 +35,7 @@ public static partial class Observer
         UnitOrderKind.AttendEvent => MatchOrderKind.AttendEvent,
         UnitOrderKind.FetchFromEvent => MatchOrderKind.FetchFromEvent,
         UnitOrderKind.SendEnvoy => MatchOrderKind.SendEnvoy,
+        UnitOrderKind.TakeApart => MatchOrderKind.TakeApart,
         _ => (MatchOrderKind)kind,
     };
 
@@ -60,7 +61,7 @@ public static partial class Observer
 
         if (!match.IsBringingClearedLoad(unit) && match.ClearErrandOf(unit.Id) is ClearErrand clear)
         {
-            return new RoutePoint(MatchOrderKind.Clear, match.PieceClearedBy(unit.Id)?.Position ?? (clear.Target.IsNone ? clear.Area.Center : unit.Position));
+            return new RoutePoint(clear.WithCare ? MatchOrderKind.TakeApart : MatchOrderKind.Clear, match.PieceClearedBy(unit.Id)?.Position ?? (clear.Target.IsNone ? clear.Area.Center : unit.Position));
         }
 
         if (match.Roads is RoadNetwork roads && match.RoadWorkOf(unit.Id) is int cell)

@@ -212,6 +212,7 @@ public sealed class MatchBot : IOrderSource
         _field?.Tick(w, _combat);
         _jams.Tick(w);
         _economy.TickClosedWays(w, _cutter);
+        _economy.TickWrecks(w);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
         _economy.TickRoads(w);

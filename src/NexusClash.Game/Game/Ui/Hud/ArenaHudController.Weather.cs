@@ -57,6 +57,10 @@ public sealed partial class ArenaHudController
             case StormPassed:
                 NexusClashAudio.PlayCue(this, AudioCue.AllClear);
                 break;
+            case DepositCame came:
+                NexusClashAudio.PlayCue(this, AudioCue.Thunder);
+                _minimapView.Ping(came.Position.ToGodot());
+                break;
             case ShelterBroken broken:
                 _minimapView.Ping(broken.Position.ToGodot());
                 break;

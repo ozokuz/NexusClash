@@ -49,9 +49,9 @@ public sealed partial class MatchConfig
     internal (GoodDefinition Definition, DepositLook Look) DepositLookOf(DefinitionId good, DefinitionId? fill)
     {
         GoodDefinition definition = GetGoodDefinition(good) ?? Deposit.GetGoodDefinition(good);
-        PackedScene scene = Deposit.SceneOf(good, definition, EnvironmentDepositScene(good));
+        PackedScene? scene = EnvironmentDepositScene(good);
         FillDefinition? piece = fill is { } id ? FindFill(id) : null;
-        return (definition, piece != null ? DepositLook.Of(piece, scene) : DepositLook.Of(scene));
+        return (definition, piece != null ? DepositLook.Of(piece, scene ?? definition.DepositScene) : DepositLook.Of(Deposit.SceneOf(good, definition, scene)));
     }
 
     /// <summary>The fill <paramref name="id"/> of this match's Environment; null when it has no such one.</summary>
@@ -65,6 +65,9 @@ public sealed partial class MatchConfig
 
     /// <summary>What a piece of what covers the Maps is called in any of the worlds, such as "tree" and "rock", in the order of the worlds.</summary>
     public static IEnumerable<string> PieceNames => AllFills.Where(fill => fill.CoversMap).Select(fill => fill.PieceName).Distinct();
+
+    /// <summary>What the fill <paramref name="id"/> of any world is called; its id when none has it.</summary>
+    public static string GetFillDisplayName(DefinitionId id) => AllFills.FirstOrDefault(fill => fill.Id == id.Value)?.DisplayName ?? id.Value;
 
     private static IEnumerable<FillDefinition> AllFills => AvailableEnvironments.SelectMany(world => world.Fills.Concat(world.Modes.SelectMany(mode => mode.Fills)));
 

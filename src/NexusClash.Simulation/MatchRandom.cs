@@ -36,6 +36,8 @@ public sealed class MatchRandom
 
     private const ulong AnimalSeedSalt = 0x416E696D616C524EUL;
 
+    private const ulong ComingSeedSalt = 0x436F6D696E67524EUL;
+
     private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
@@ -90,6 +92,9 @@ public sealed class MatchRandom
 
     /// <summary>Starts a stream of its own for animals: from the Map seed for where they live, which anybody may find out, and from the Event seed for what nobody can know before.</summary>
     internal static MatchRandom ForAnimals(int seed, int number) => new(seed, AnimalSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
+
+    /// <summary>Starts a stream of its own for the Deposits that come with Storm number <paramref name="number"/>, or below 0 with the others, from the Event seed: nobody knows a place before it is announced.</summary>
+    internal static MatchRandom ForComingDeposits(int eventSeed, int number) => new(eventSeed, ComingSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

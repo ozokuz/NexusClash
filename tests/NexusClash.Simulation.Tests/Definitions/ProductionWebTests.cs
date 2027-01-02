@@ -10,15 +10,15 @@ namespace NexusClash.Simulation.Tests.Definitions;
 public sealed class ProductionWebTests
 {
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
-    private static readonly DefinitionId _parts = new("parts");
+    private static readonly DefinitionId _glass = new("glass");
 
     [Fact]
     public void ARecipeWhoseInputNothingMakesIsAProblem()
     {
-        MatchDefinitions without = _shipped.With(recipes: [.. _shipped.Recipes.Where(recipe => recipe.MainGood != _parts)]);
+        MatchDefinitions without = _shipped.With(recipes: [.. _shipped.Recipes.Where(recipe => recipe.MainGood != _glass)]);
 
-        Assert.Contains("engine_works needs parts", ProblemsIn(without));
-        Assert.DoesNotContain("engine_works needs parts", ProblemsIn(_shipped));
+        Assert.Contains("instrument_maker needs glass", ProblemsIn(without));
+        Assert.DoesNotContain("instrument_maker needs glass", ProblemsIn(_shipped));
 
         static string[] ProblemsIn(MatchDefinitions all) =>
             WebOf(all, all.GetFaction(ShippedElarans.Id), all.Environments[0], all.Modes.Single(mode => mode.Id.Value == "long_combined")).Problems();
@@ -34,8 +34,9 @@ public sealed class ProductionWebTests
 
     /// <summary>What a match offers is worked out apart from this web, from what every Faction can make, so the two check each other.</summary>
     [Fact]
-    public void AMatchHoldsExactlyTheRecipesThatCanRunOnItsWorld() =>
-        Assert.Empty(ForEveryMatch((faction, world, mode) =>
+    public void AMatchHoldsExactlyTheRecipesThatCanRunOnItsWorld()
+    {
+        string[] wrong = ForEveryMatch((faction, world, mode) =>
         {
             DefinitionId[] offered = [.. _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id, world).Recipes.Select(recipe => recipe.Id)];
             ProductionWeb web = WebOf(_shipped, faction, world, mode);
@@ -43,7 +44,9 @@ public sealed class ProductionWebTests
             IEnumerable<DefinitionId> inStories = (mode.Events?.Stories ?? []).SelectMany(story => story.Buildings);
             DefinitionId[] runnable = [.. web.Runnable.Union(web.RunnableIn(inGlades.Concat(inStories)))];
             return offered.Except(runnable).Select(id => $"{id} can't run").Concat(runnable.Except(offered).Select(id => $"{id} is missing"));
-        }));
+        });
+        Assert.True(wrong.Length == 0, string.Join('\n', wrong));
+    }
 
     [Fact]
     public void EveryShippedFactionCanPayForAFighterOnEveryWorld() =>
@@ -62,7 +65,7 @@ public sealed class ProductionWebTests
             return Enumerable.Range(1, Math.Max(0, rights.Tiers.Count - 1)).SelectMany(tier =>
             {
                 IEnumerable<DefinitionId> opening = [.. mode.OpeningGoods.Select(amount => amount.Good), .. faction.OpeningGoods.Select(amount => amount.Good)];
-                MatchDefinitions played = _shipped.PlayedIn(mode);
+                MatchDefinitions played = In(world, mode, _shipped);
                 ProductionWeb web = new(played, played.GetFaction(faction.Id), mode, RawOf(world, mode), opening, id => rights.Of(id, new SideProgress(tier - 1)).IsAllowed);
                 return rights.Tiers[tier].Bill.Where(line => !line.Choices.Any(choice => web.Made.Contains(choice.Good)))
                     .Select(line => $"nothing pays {string.Join(" or ", line.Choices.Select(choice => choice.Good))} for {rights.Tiers[tier].Id}");
@@ -94,6 +97,7 @@ public sealed class ProductionWebTests
     [Theory]
     [InlineData("forest_world", "salt sulphur gas ice petrified_wood paste fizz")]
     [InlineData("mineral_planet", "coal berries brandy")]
+    [InlineData("breaker_fields", "berries brandy coal ice ore petrified_wood sulphur")]
     [InlineData("long_frost", "berries brandy salt sulphur gas petrified_wood paste fizz")]
     public void EveryShippedFactionCanMakeAllOfShortEconomyButWhatTheWorldLacks(string world, string bought)
     {
@@ -120,7 +124,7 @@ public sealed class ProductionWebTests
     /// <summary>Where the <paramref name="mode"/> has a Market, everything it trades is bought; elsewhere only what the Faction is named for above.</summary>
     private static ProductionWeb WebOf(MatchDefinitions all, FactionRecord faction, EnvironmentRecord world, MatchModeRecord mode)
     {
-        MatchDefinitions played = all.PlayedIn(mode);
+        MatchDefinitions played = In(world, mode, all);
         IEnumerable<DefinitionId> bought = mode.Economy != null ? played.Goods.Where(good => good.IsOnMarket).Select(good => good.Id)
             : mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value).Select(good => new DefinitionId(good))
             : [];
@@ -130,12 +134,19 @@ public sealed class ProductionWebTests
     /// <summary>What the Faction can make in a match in <paramref name="mode"/> from what it gathers itself and <paramref name="bought"/>, though it could buy more.</summary>
     private static ProductionWeb WebWithoutMarket(FactionRecord faction, EnvironmentRecord world, MatchModeRecord mode, params DefinitionId[] bought)
     {
-        MatchDefinitions played = _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id);
+        MatchDefinitions played = _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id, world).WithCostsIn(world.PlayedIn(mode.Id));
         FactionRecord offered = played.GetFaction(faction.Id);
         IEnumerable<DefinitionId> gathered = RawOf(world, mode).Where(good =>
-            offered.Buildings.Any(building => played.GetBuilding(building).StationGood == good) && played.Units.Any(unit => unit.Gathering?.Gathers(good) == true));
+            played.Recipes.Any(recipe => recipe.OnDeposit == good && recipe.Outputs.All(made => made.Good != good) && played.GetBuilding(recipe.Factory).KnowHow?.Pit == null)
+            || (offered.Buildings.Any(building => played.GetBuilding(building).StationGood == good) && played.Units.Any(unit => unit.Gathering?.Gathers(good) == true)));
         return new ProductionWeb(played, offered, played.ModeOrDefault(mode.Id), gathered, bought);
     }
 
-    private static IEnumerable<DefinitionId> RawOf(EnvironmentRecord world, MatchModeRecord mode) => world.PlayedIn(mode.Id).RawResources.Select(resource => resource.Good);
+    /// <summary>What lies there: in Deposits, and in what fills the Map.</summary>
+    private static IEnumerable<DefinitionId> RawOf(EnvironmentRecord world, MatchModeRecord mode) =>
+        world.PlayedIn(mode.Id).RawResources.Select(resource => resource.Good).Union(world.PlayedIn(mode.Id).Fills.Where(fill => fill.CoversMap && fill.Medium.Amount > 0).Select(fill => fill.Good));
+
+    /// <summary>The catalogue with the recipes, prices and costs <paramref name="world"/> has of its own.</summary>
+    private static MatchDefinitions In(EnvironmentRecord world, MatchModeRecord mode, MatchDefinitions all) =>
+        all.PlayedIn(mode).WithRecipesOf(world.PlayedIn(mode.Id)).WithPricesOf(world.PlayedIn(mode.Id)).WithCostsIn(world.PlayedIn(mode.Id));
 }

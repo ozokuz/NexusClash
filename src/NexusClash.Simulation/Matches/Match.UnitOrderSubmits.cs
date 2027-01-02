@@ -158,7 +158,7 @@ public sealed partial class Match
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
         EntityId target = order.Target;
-        var kind = (UnitOrderKind)order.Kind;
+        UnitOrderKind kind = order.Kind == MatchOrderKind.TakeApart ? UnitOrderKind.TakeApart : (UnitOrderKind)order.Kind;
         if (rejection == OrderRejection.None)
         {
             rejection = order.Kind switch
@@ -171,7 +171,7 @@ public sealed partial class Match
                 MatchOrderKind.GatherPile => ValidatePileTarget(issuer, target),
                 MatchOrderKind.Steal => ValidateStealTarget(issuer, target),
                 MatchOrderKind.Carry => ValidateCarry(issuer, order),
-                MatchOrderKind.Clear => ValidateClear(issuer, new ClearErrand(target, order.Area, LooksAgain: false)),
+                MatchOrderKind.Clear or MatchOrderKind.TakeApart => ValidateClear(issuer, new ClearErrand(target, order.Area, LooksAgain: false, WithCare: order.Kind == MatchOrderKind.TakeApart)),
                 _ => OrderRejection.NotQueueable,
             };
         }
