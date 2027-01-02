@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Where the pieces of a fill that move lie when a match begins, and where each goes with a Storm: one step with its wind, or as far to the side of that as it takes to pass what it must not cover. It stays where
-/// there is no such place. None ever lies near an HQ, on a Deposit that the rules spare, on what is kept for something or where it would cut anybody off. In one Storm a building of every player is buried, of about
+/// there is no such place. None ever lies near an HQ, on a Deposit that the rules spare or of a special place, on what is kept for something or where it would cut anybody off. In one Storm a building of every player is buried, of about
 /// the same worth, or nobody's (<see cref="EvenLoss"/>).
 /// </summary>
 public sealed partial class Match
@@ -191,7 +191,7 @@ public sealed partial class Match
 
         foreach (DepositState deposit in DepositsTouching(place, half.X, half.Y))
         {
-            if (deposit.PlaceGood is DefinitionId good && rules.Spares.Contains(good) && IsOver(ground, deposit))
+            if ((PlaceOf(deposit) != null || (deposit.PlaceGood is DefinitionId good && rules.Spares.Contains(good))) && IsOver(ground, deposit))
             {
                 return false;
             }
