@@ -125,7 +125,7 @@ A test of something else that needs open ground takes the worlds without any fil
    | **Id** | What code, tools and LAN snapshots know it by. No file holds it, see below | trees | rocks |
    | **DisplayName** | What Match setup calls it | Woods | Rock fields |
    | **PieceName** | What one piece is called, for "4 trees" | tree | rock |
-   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint | oaks and firs at 1 | none: **MassLook** |
+   | **Models** | What its pieces look like, each a `FillModelDefinition`: the **Model**, how large it is drawn as a share of its file (**Scale**), and what it looks like while it grows up again (**Growth**, such as `fir_growth.tscn`). Each piece takes one by the Map seed and its id, and is 0.88 to 1.14 times that size. Without any it looks like a Deposit of its Good, as large as its footprint. A Good without a **DepositScene**, such as Scrap, needs one here, also in a mass | oaks and firs at 1 | none: **MassLook** |
    | **IsMass**, **MassLook** | True when the pieces join into one mass without gaps ([how](#one-mass-of-rock)), and what that looks like | no | yes, `rock_mass.tres` |
    | **Layout** | How the generator lays it, a `FillLayoutDefinition` in place of the usual one | | `rock_layout.tres` |
    | **FootprintCells** | The width and depth of a piece, in cells of the Build grid | 3 | 3 |

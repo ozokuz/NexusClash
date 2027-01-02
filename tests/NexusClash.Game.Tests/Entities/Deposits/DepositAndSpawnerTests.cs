@@ -83,6 +83,24 @@ public sealed class DepositAndSpawnerTests
         }
     }
 
+    /// <summary>A match can't begin where a piece has no look: a mass of a Good that is found nowhere else, such as Scrap, needs a model of its own.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EveryPieceOfEveryWorldHasALook()
+    {
+        foreach (EnvironmentDefinition world in MatchConfig.AvailableEnvironments)
+        {
+            foreach (MatchModeDefinition mode in MatchConfig.AvailableModes)
+            {
+                MatchConfig config = new() { Environment = new DefinitionId(world.Id), Mode = new DefinitionId(mode.Id) };
+                foreach (FillDefinition fill in world.FillsIn(config.PlayedMode).Where(fill => fill.Good.Length > 0))
+                {
+                    AssertObject(config.DepositLookOf(new DefinitionId(fill.Good), new DefinitionId(fill.Id)).Look).IsNotNull();
+                }
+            }
+        }
+    }
+
     /// <summary>A fill has its own models, drawn at the size it gives them whatever its footprint, and each piece takes one by its luck.</summary>
     [TestCase]
     [RequireGodotRuntime]
