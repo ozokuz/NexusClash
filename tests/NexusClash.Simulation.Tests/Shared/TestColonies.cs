@@ -20,6 +20,7 @@ internal static class TestColonies
     public static readonly DefinitionId ForestWorld = new("forest_world");
     public static readonly DefinitionId MineralPlanet = new("mineral_planet");
     public static readonly DefinitionId LongFrost = new("long_frost");
+    public static readonly DefinitionId RestlessDunes = new("restless_dunes");
     public static readonly DefinitionId Depot = new("depot");
     public static readonly DefinitionId Sawmill = new("sawmill");
     public static readonly DefinitionId Planks = new("planks");

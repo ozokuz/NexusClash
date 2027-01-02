@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
@@ -113,10 +114,18 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Storm of now harms the people of <paramref name="side"/> who are in the open. One that doesn't says nothing about whether they had a place.</summary>
-    internal bool CanStormHarm(SideId side)
+    internal bool CanStormHarm(SideId side) => CanHarm(StormNow, side);
+
+    /// <summary>True when some Storm of this world can harm them. Where none can, nobody of the Side ever learns to get inside, so no Tier asks for it.</summary>
+    private bool CanAnyStormHarm(SideId side) => _weather != null && CanHarm(Environment.Storm!, side);
+
+    /// <summary>True when no Storm of this world does anything to anybody, and nothing falls in one. There is no bell then, as nobody has a reason to go inside.</summary>
+    internal bool AreStormsHarmless => Environment.ComingDeposits == null && Environment.Storm?.Hazards.All(hazard => hazard.IsHarmless) == true;
+
+    private bool CanHarm(StormRecord storm, SideId side)
     {
         FactionRecord faction = FactionOf(side);
-        foreach (HazardRecord hazard in StormNow.Hazards)
+        foreach (HazardRecord hazard in storm.Hazards)
         {
             if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && (faction.NeedFor(NeedKind.Air) ?? faction.NeedFor(NeedKind.Warmth)) != null))
             {

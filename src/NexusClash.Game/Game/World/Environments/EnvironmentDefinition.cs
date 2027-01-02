@@ -77,6 +77,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>The places worth moving for on its Maps in <paramref name="mode"/>.</summary>
     public SpecialPlaceDefinition[] PlacesIn(DefinitionId mode) => FindMode(mode)?.Places ?? Places;
 
+    /// <summary>Its own Weather cycle in <paramref name="mode"/>; null for the mode's.</summary>
+    public Match.WeatherDefinition? WeatherIn(DefinitionId mode) => FindMode(mode)?.Weather;
+
     /// <summary>What playing there is like in <paramref name="mode"/>.</summary>
     public string DescriptionIn(DefinitionId mode) => FindMode(mode) is { Description.Length: > 0 } own ? own.Description : Description;
 

@@ -15,7 +15,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>Rings the bell when the Storm is close.</summary>
     public static void TickBell(BotWorld w)
     {
-        if (w.Match.SecondsToStorm is float left && left <= w.Tuning.StormBellSeconds && w.Match.PhaseFor(w.Side) != WeatherPhase.Calm && !w.Match.IsBellOn(w.Side))
+        if (!w.Match.AreStormsHarmless && w.Match.SecondsToStorm is float left && left <= w.Tuning.StormBellSeconds && w.Match.PhaseFor(w.Side) != WeatherPhase.Calm && !w.Match.IsBellOn(w.Side))
         {
             w.Submit(MatchOrder.Bell(w.Side, rings: true));
         }
@@ -34,7 +34,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>The Shelter to build next: the first in the mode's list, while the finished and planned places are fewer than the people who aren't in a crew; null when there is room for all, or no Storm ever comes.</summary>
     private static BuildingRecord? ShelterDue(BotWorld w)
     {
-        if (w.Match.SecondsToStorm == null)
+        if (w.Match.SecondsToStorm == null || w.Match.AreStormsHarmless)
         {
             return null;
         }

@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
+[ext_resource type="Resource" path="res://Game/World/Environments/breaker_fields_look.tres" id="world_look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/dust.tres" id="dust_shock"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="dust_wind"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_storm.tscn" id="dust_storm"]
+[ext_resource type="Material" path="res://Game/World/Roads/dusty_road.tres" id="dusty_road"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/sand.tres" id="sand"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/Deposits/raw_crystal.tres" id="raw_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/short_combat.tres" id="short_combat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/short_economy.tres" id="short_economy"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/long_combined.tres" id="long_combined"]
+
+[sub_resource type="Resource" id="dust_omen"]
+script = ExtResource("look")
+SunColor = Color(0.82, 0.74, 0.62, 1)
+SunShare = 0.75
+AmbientShare = 0.95
+Weather = ExtResource("dust_wind")
+
+[sub_resource type="Resource" id="dust_look"]
+script = ExtResource("look")
+SunColor = Color(0.7, 0.62, 0.5, 1)
+SunShare = 0.42
+AmbientShare = 0.8
+Weather = ExtResource("dust_storm")
+
+[sub_resource type="Resource" id="dust"]
+script = ExtResource("hazard")
+Id = "dust"
+DisplayName = "Dust"
+Description = "It harms nobody, but nobody sees further than a few steps and no Cart drives. Dirt roads stay full of dust for a while. A Watchtower sees through it while its lamp is lit, and everybody sees the lamp."
+Turns = PackedInt32Array(1)
+SightPercent = 35
+WatchPercent = 35
+MudRoad = 1
+MudCartSpeed = 0.6
+MudDrySeconds = 30
+MudText = "Dirt roads are full of dust."
+MudLook = ExtResource("dusty_road")
+Sign = 2
+OmenLook = SubResource("dust_omen")
+StormLook = SubResource("dust_look")
+Sound = 2
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+DisplayName = "Dust"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Round = 1
+Hazards = Array[Resource]([SubResource("dust")])
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "restless_dunes"
+DisplayName = "Restless Dunes"
+Description = "Dunes that Workers dig through. Stone trunks give Wood, slowly, and Crystal lies on high ground. Once in a match a Dust storm hides everything for a minute."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("sand")])
+MaxElevationLevels = 3
+Modes = Array[Resource]([ExtResource("short_combat"), ExtResource("short_economy"), ExtResource("long_combined")])
+Shocks = [ExtResource("dust_shock")]
+Storm = SubResource("storm")
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("world_look")

@@ -24,6 +24,7 @@ public sealed class ClankerOpeningTests
     [Theory]
     [InlineData("forest_world", "wood", "wood")]
     [InlineData("mineral_planet", "petrified_wood", "sulphur")]
+    [InlineData("restless_dunes", "petrified_wood", "sulphur")]
     public void TheHqKeepsTheFirstRobotsGoingAndTakesTheirSlag(string world, string gathered, string burned)
     {
         DefinitionId fuel = new(burned);

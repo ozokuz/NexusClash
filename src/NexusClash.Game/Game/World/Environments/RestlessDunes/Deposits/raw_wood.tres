@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RawResourceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/petrified_wood_deposit.tscn" id="scene"]
+
+[resource]
+script = ExtResource("raw")
+Good = "wood"
+DefaultClusters = 12
+DepositsPerClusterMin = 3
+DepositsPerClusterMax = 6
+ClusterRadius = 6.6
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+GatherSpeed = 0.7
+IsLifeless = true
+DepositScene = ExtResource("scene")

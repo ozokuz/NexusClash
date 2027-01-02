@@ -53,6 +53,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>The places worth moving for on its Maps in that mode, in place of the Environment's own; empty for none.</summary>
     [Export] public SpecialPlaceDefinition[] Places { get; set; } = [];
 
+    /// <summary>The Weather cycle there in a mode that has none of its own; null for the mode's.</summary>
+    [Export] public Match.WeatherDefinition? Weather { get; set; }
+
     /// <summary>The Deposits that come while a match of that mode runs; null where none do.</summary>
     [Export] public ComingDepositsDefinition? ComingDeposits { get; set; }
 
@@ -74,6 +77,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],
+        Weather = Weather?.ToRecord(),
         ComingDeposits = ComingDeposits?.ToRecord(),
         Prices = Systems.Goods.AuthoredGoods.ToAmounts(Prices),
         Recipes = [.. Recipes.Select(recipe => recipe.ToRecord())],

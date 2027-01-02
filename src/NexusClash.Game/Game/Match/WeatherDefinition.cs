@@ -12,6 +12,9 @@ public sealed partial class WeatherDefinition : Resource
     [Export] public int OmenSeconds { get; set; }
     [Export] public int StormSeconds { get; set; }
 
+    /// <summary>After how many Storms the Weather is over for the rest of the match; 0 for never.</summary>
+    [Export] public int Storms { get; set; }
+
     /// <summary>How many people an HQ shelters.</summary>
     [Export] public int HqPlaces { get; set; }
 
@@ -36,6 +39,7 @@ public sealed partial class WeatherDefinition : Resource
         CalmSeconds = CalmSeconds,
         OmenSeconds = OmenSeconds,
         StormSeconds = StormSeconds,
+        Storms = Storms,
         HqPlaces = HqPlaces,
         StrikesShown = StrikesShown,
         VaneMarkSeconds = VaneMarkSeconds,
