@@ -243,6 +243,15 @@ public sealed class BotTuningValues
     /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them.</summary>
     public int SitesAtOnce { get; set; }
 
+    /// <summary>How much the Bot keeps in store of a Good its plan doesn't name but its people or its factories use up.</summary>
+    public int SupplyStock { get; set; }
+
+    /// <summary>How much the Bot keeps in store of a Raw resource its plan names, where Goods lie in stores: with twice as much nobody gathers it until less than this is left.</summary>
+    public int PlannedStock { get; set; }
+
+    /// <summary>How long a Bot reckons with a force that made a wave turn back.</summary>
+    public float MetStrengthSeconds { get; set; }
+
     /// <summary>How much of its Good among the pieces of a fill in its reach makes a Station as good as it gets.</summary>
     public float FillStationGoods { get; set; }
 

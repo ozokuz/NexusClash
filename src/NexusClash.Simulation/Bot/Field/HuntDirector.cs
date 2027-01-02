@@ -40,8 +40,8 @@ internal sealed class HuntDirector
             return;
         }
 
-        _force.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true });
-        if (!_known.Contains(prey) || combat.IsHqRecallActive || desk.IsStormNear || _force.Count < desk.RecordOf(prey).Count)
+        desk.LetGoMissing(_force);
+        if (!_known.Contains(prey) || _force.Exists(unit => combat.IsTaken(desk.Unit(unit)!)) || combat.IsHqRecallActive || desk.IsStormNear || _force.Count < desk.RecordOf(prey).Count)
         {
             End(desk);
             return;
@@ -50,7 +50,15 @@ internal sealed class HuntDirector
         Vector3 middle = Vector3.Zero;
         _force.ForEach(unit => middle += desk.Unit(unit)!.Position / _force.Count);
         EntityId next = desk.NearestSeen(prey, middle);
-        List<EntityId> idle = _force.FindAll(unit => desk.Unit(unit) is UnitState own && (next.IsNone ? !own.Mover.IsMoving : own.Weapon?.Target.IsLive != true));
+        List<EntityId> idle = _force.FindAll(unit => desk.Unit(unit) is UnitState own && own.Weapon?.Target.IsLive != true && !(next.IsNone && own.Mover.IsMoving));
+        if (next.IsNone && idle.Count == _force.Count)
+        {
+            // All have come as far as they can, and nobody is there: dead, or gone to live elsewhere.
+            _known.Remove(prey);
+            End(desk);
+            return;
+        }
+
         if (idle.Count > 0)
         {
             desk.Does(next.IsNone ? MatchOrder.GroupMove(MatchOrderKind.AttackMove, desk.Side, [.. idle], prey.Home, -1f, 2f) : MatchOrder.ForUnits(MatchOrderKind.Attack, desk.Side, [.. idle], next));
@@ -65,8 +73,7 @@ internal sealed class HuntDirector
             return;
         }
 
-        // A wave that is still in town hunts first: one is ready so seldom that else nobody ever would.
-        List<UnitState> fighters = desk.Fighters(unit => combat.IsInAttackGroup(unit) && BotWorld.HorizontalDistance(desk.Unit(unit)!.Position, desk.Home) > desk.Rules.TownMeters);
+        List<UnitState> fighters = desk.Fighters(combat.IsTaken);
         AnimalGroup? best = null;
         double nearest = desk.Rules.ReachMeters;
         foreach (AnimalGroup group in desk.Animals)

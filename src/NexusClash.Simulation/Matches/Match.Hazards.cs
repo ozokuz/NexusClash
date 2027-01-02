@@ -180,7 +180,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Storm of now harms the people of <paramref name="side"/> who are in the open. One that doesn't says nothing about whether they had a place.</summary>
-    private bool CanStormHarm(SideId side) => CanHarm(StormNow, side);
+    internal bool CanStormHarm(SideId side) => CanHarm(StormNow, side);
 
     /// <summary>True when some Storm of this world can harm them. Where none can, nobody of the Side ever learns to get inside, so no Tier asks for it.</summary>
     private bool CanAnyStormHarm(SideId side) => _weather != null && CanHarm(Environment.Storm!, side);

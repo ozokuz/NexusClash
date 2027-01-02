@@ -55,7 +55,12 @@ internal sealed partial class GladeDirector(MatchRandom random)
     public void Watch(FieldDesk desk, BotCombatDirector combat)
     {
         _crew.Count(desk);
-        _force.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true });
+        desk.LetGoMissing(_force);
+        if (_force.Exists(unit => combat.IsTaken(desk.Unit(unit)!)))
+        {
+            Release(desk, _force);
+        }
+
         _isFoughtOver = false;
         LeaveCamps(desk);
         if (_glade.IsNone || desk.Glades?.Find(_glade) is not GladeView glade)
@@ -79,7 +84,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
             return;
         }
 
-        List<UnitState> fighters = desk.Fighters(combat.IsInAttackGroup);
+        List<UnitState> fighters = desk.Fighters(combat.IsTaken);
         int wanted = SimMath.Max(1, threats * desk.Rules.FightersPerCreature);
         if (glade.Danger > desk.Daring.MostDanger || fighters.Count < wanted || combat.IsHqRecallActive)
         {
@@ -167,7 +172,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
                 continue;
             }
 
-            fighters = fighters < 0 ? desk.Fighters(combat.IsInAttackGroup).Count : fighters;
+            fighters = fighters < 0 ? desk.Fighters(combat.IsTaken).Count : fighters;
             double worth = GainOf(desk, rules, glade, fighters);
             if (worth > most)
             {

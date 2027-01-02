@@ -82,6 +82,9 @@ internal sealed partial class BotCombatDirector
 
     public bool IsInAttackGroup(EntityId unit) => _attackGroup.Contains(unit);
 
+    /// <summary>True for a fighter that nobody else may send anywhere now: it is in a wave, all are to go, or it has to charge first.</summary>
+    public bool IsTaken(UnitState unit) => _attackGroup.Contains(unit.Id) || SendsEverybody || NeedsCharge(unit);
+
     public bool HasFullReserve(BotWorld w) => CountFullyLoadedReserve(w) >= RequiredReserveCount(w.Tuning);
 
     public void OnHqDamaged(BotWorld w, BuildingState hq, float matchElapsedSeconds)
@@ -107,7 +110,8 @@ internal sealed partial class BotCombatDirector
         IsAllIn = matchElapsedSeconds >= (w.Roster.Plan.AllInAfterSeconds ?? w.SlowAllInAfterSeconds);
         IsHqRecallActive &= !IsAllIn;
         int requiredReserve = RequiredReserveCount(tuning);
-        if (IsLastPush || IsAllIn)
+        TickCommitment(w);
+        if (IsLastPush || IsAllIn || SendsEverybody)
         {
             requiredReserve = 0;
             _reserveUnits.Clear();
@@ -149,6 +153,7 @@ internal sealed partial class BotCombatDirector
         }
 
         Vector3 hqRallyPoint = w.GetHqRallyPoint(ownHq);
+        KeepRearmedHome(w, hqRallyPoint);
         HuntThieves(w, hqThreat, hqRallyPoint);
         AimOneStrikers(w, hqThreat);
         DriveHomeCombatUnits(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
@@ -166,10 +171,13 @@ internal sealed partial class BotCombatDirector
             TryLaunchAttackGroup(w, hqRallyPoint, matchElapsedSeconds, deltaTime);
         }
 
-        if (_attackGroup.Count > 0)
+        if (_attackGroup.Count > 0 && !TurnsBack(w, hqRallyPoint) && !GoesHomeBeforeStorm(w, hqRallyPoint))
         {
             DriveAttackGroup(w);
         }
+
+        SendToCharge(w, ownHq, hqRallyPoint);
+        WakeFlat(w);
     }
 
     private void TriggerHqRecall(BotWorld w, BuildingState ownHq)
@@ -272,7 +280,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (_attackGroup.Contains(unit.Id) || _hunts.ContainsKey(unit.Id) || _strikes.ContainsKey(unit.Id) || BotWorld.IsRearming(combat))
+            if (_attackGroup.Contains(unit.Id) || _hunts.ContainsKey(unit.Id) || _strikes.ContainsKey(unit.Id) || BotWorld.IsRearming(combat) || w.Match.RobotErrandOf(unit.Id) != null)
             {
                 continue;
             }
@@ -297,7 +305,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (combat.Order == CombatOrder.Idle
+            if ((combat.Order == CombatOrder.Idle || IsLeftOfWave(w, combat, hqRallyPoint))
                 && BotWorld.HorizontalSqrDistance(unit.Position, hqRallyPoint) > rallyArrivalTolerance * rallyArrivalTolerance)
             {
                 _groupMoveBuffer.Add(unit.Id);
@@ -334,7 +342,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || StaysHome(w, r) || BotWorld.IsRearming(combat) || !w.IsFullyLoaded(r.Id))
+            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || StaysHome(w, r) || BotWorld.IsRearming(combat) || !IsLoadedForWave(w, r) || !IsChargedForWave(w, r, w.RequiredHq))
             {
                 continue;
             }
@@ -349,7 +357,7 @@ internal sealed partial class BotCombatDirector
 
         // All in, small waves have failed for long enough: the next ones are twice as strong.
         int strength = IsAllIn && !presses ? 2 : 1;
-        int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, WaveSize(w) * strength);
+        int normalThreshold = IsLastPush ? 1 : SendsEverybody ? tuning.FallbackLaunchCount : SimMath.Max(1, WaveSize(w) * strength);
         int fallbackThreshold = SimMath.Max(1, FallbackWaveSize(w) * strength);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
@@ -371,7 +379,7 @@ internal sealed partial class BotCombatDirector
             && FallbackTimerElapsed >= fallbackWait
             && readyHalfPlaces >= fallbackThreshold * UnitRecord.WholePlace;
 
-        if ((!normalReady && !fallbackReady) || (!IsLastPush && !presses && _hero.IsHealing(w)))
+        if ((!normalReady && !fallbackReady) || (!IsLastPush && !presses && _hero.IsHealing(w)) || WouldMeetStorm(w) || WouldTurnBack(w) || WaitsToGoAsOne(w, normalReady || fallbackReady))
         {
             return false;
         }

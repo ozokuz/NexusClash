@@ -19,11 +19,20 @@ internal sealed partial class BotWorld
     /// </summary>
     public float? SlowAllInAfterSeconds => Roster.StationGoods.Any(good => GatherSpeedOf(good) < 1f) ? Tuning.SlowAllInAfterSeconds : null;
 
-    /// <summary>True when <paramref name="building"/> has recipes and every one is for a Deposit: elsewhere it would stand still.</summary>
+    /// <summary>
+    /// True when <paramref name="building"/> has recipes and every one is for a Deposit: elsewhere it would stand still. Where Goods lie in stores the same goes for a recipe that takes something
+    /// this world gives nobody yet.
+    /// </summary>
     public bool RunsOnlyOnDeposits(DefinitionId building)
     {
         ValueList<FactoryRecipeRecord> recipes = Match.Definitions.RecipesOf(building);
-        return recipes.Count > 0 && recipes.All(recipe => recipe.OnDeposit != null);
+        if (Match.Stores == null || !recipes.Any(recipe => recipe.OnDeposit != null))
+        {
+            return recipes.Count > 0 && recipes.All(recipe => recipe.OnDeposit != null);
+        }
+
+        SupplyChains chains = new(this);
+        return recipes.All(recipe => recipe.OnDeposit != null || recipe.Inputs.Any(input => Stockpile[input.Good] == 0 && chains.StepsTo(input.Good, []) == null));
     }
 
     /// <summary>
@@ -37,16 +46,18 @@ internal sealed partial class BotWorld
             return [];
         }
 
+        // Workers carry to and from a far factory where Goods lie in stores, so there any Deposit is better than none.
+        float farthest = Match.Stores == null ? Tuning.DepositSiteMaxDistance : float.MaxValue;
         List<(float Meters, DepositState Deposit)> found = [];
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (deposit.IsDepleted || deposit.PlaceGood != good || HorizontalDistance(hq.Position, deposit.Position) > Tuning.DepositSiteMaxDistance || IsKnownBuiltOver(deposit))
+            if (deposit.IsDepleted || deposit.PlaceGood != good || HorizontalDistance(hq.Position, deposit.Position) > farthest || IsKnownBuiltOver(deposit))
             {
                 continue;
             }
 
             float meters = ApproachFromHq(hq, deposit.Position, deposit.Footprint);
-            if (meters <= Tuning.DepositSiteMaxDistance)
+            if (meters <= farthest)
             {
                 found.Add((meters, deposit));
             }

@@ -219,8 +219,9 @@ public sealed class MatchBot : IOrderSource
         BotEconomyDirector.TickPatience(w);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
+        _economy.TickRoads(w);
         BotEconomyDirector.TickMood(w);
-        BotEconomyDirector.TickCare(w);
+        _economy.TickCare(w);
         BotEconomyDirector.TickOffers(w);
         BotEconomyDirector.TickAssembly(w);
         _economy.TickCrews(w);

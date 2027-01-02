@@ -1,12 +1,9 @@
-using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -39,7 +36,7 @@ internal sealed partial class BotEconomyDirector
         return due;
     }
 
-    public static void TickCare(BotWorld w)
+    public void TickCare(BotWorld w)
     {
         if (w.Match.CareOf(w.Side) is not NeedRecord need || w.Hq is not BuildingState hq)
         {
@@ -90,46 +87,4 @@ internal sealed partial class BotEconomyDirector
     }
 
     private static bool IsReady(BuildingState building) => building is { IsAlive: true, IsUnderConstruction: false, IsDeconstructing: false };
-
-    /// <summary>Lays a Dirt road from <paramref name="one"/> to <paramref name="other"/> when Goods can't be carried there without one: straight, or round one corner.</summary>
-    private static void JoinByRoad(BotWorld w, BuildingState one, BuildingState other)
-    {
-        // Now and then is enough where there is no way, or no Ore.
-        if (w.Match.Tick / TickRate.TicksPerSecond % 5 != 0 || !w.Match.LacksRoad(w.Side, one.Id, other.Id))
-        {
-            return;
-        }
-
-        List<(int X, int Z)> ends = CellsBeside(w, other);
-        foreach ((int X, int Z) from in CellsBeside(w, one))
-        {
-            foreach ((int X, int Z) to in ends)
-            {
-                foreach (bool alongXFirst in (bool[])[true, false])
-                {
-                    if (w.Submit(MatchOrder.PlaceRoad(w.Side, RoadKind.Dirt, from, to, alongXFirst)).Applied && !w.Match.LacksRoad(w.Side, one.Id, other.Id))
-                    {
-                        return;
-                    }
-                }
-            }
-        }
-    }
-
-    /// <summary>The cell before the middle of each side of <paramref name="building"/>.</summary>
-    private static List<(int X, int Z)> CellsBeside(BotWorld w, BuildingState building)
-    {
-        List<(int X, int Z)> cells = [];
-        float x = (building.Footprint.X * 0.5f) + 0.5f;
-        float z = (building.Footprint.Y * 0.5f) + 0.5f;
-        foreach (Vector3 aside in (Vector3[])[new(x, 0f, 0f), new(-x, 0f, 0f), new(0f, 0f, z), new(0f, 0f, -z)])
-        {
-            if (w.Match.BuildGrid.TryCellAt(building.Position + aside, out int cellX, out int cellZ))
-            {
-                cells.Add((cellX, cellZ));
-            }
-        }
-
-        return cells;
-    }
 }

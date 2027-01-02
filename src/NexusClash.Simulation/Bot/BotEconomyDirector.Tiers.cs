@@ -12,6 +12,33 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Grows the HQ in a Match mode with Tiers, simply: the Bot starts an upgrade once it has everything on the Bill, and sends a few Workers to bring it.</summary>
 internal sealed partial class BotEconomyDirector
 {
+    /// <summary>What the next Bill asks for, each line with the choice that takes the fewest buildings: a higher Tier has room for more people, and its homes can be made nicer.</summary>
+    private void AddBill(BotWorld w, SupplyChains chains)
+    {
+        if (w.Match.TierStateOf(w.Side) is not { IsUpgrading: false } || w.Match.NextTierOf(w.Side) is not TierRecord next)
+        {
+            return;
+        }
+
+        foreach (BillLineRecord line in next.Bill)
+        {
+            GoodAmount? easiest = null;
+            int fewest = int.MaxValue;
+            foreach (GoodAmount choice in line.Choices)
+            {
+                if (chains.StepsTo(choice.Good, []) is { } steps && steps.Count < fewest)
+                {
+                    (easiest, fewest) = (choice, steps.Count);
+                }
+            }
+
+            if (easiest is { } cost)
+            {
+                AddSupply(w, chains, cost.Good, cost.Amount);
+            }
+        }
+    }
+
     /// <summary>Puts the next Bill on the HQ when the Side can pay it now, each line with what it has most of to spare.</summary>
     private static void StartUpgradeWhenPayable(BotWorld w)
     {

@@ -312,6 +312,9 @@ public sealed partial class Match
     private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
         _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)) || OverlapsEventGround(center, halfX, halfZ) || OverlapsPlot(center, halfX, halfZ);
 
+    /// <summary>The landings, grounds for events and plots of <see cref="OverlapsPlace"/>.</summary>
+    private IEnumerable<NavFootprint> PlacesKeptFree() => [.. _landings.Select(landing => landing.Ground), .. EventGroundFootprints(), .. PlotFootprints()];
+
     /// <summary>True for a building on posts, which shares its ground with everything but another roof.</summary>
     internal static bool IsRoof(BuildingRecord record) => record.KnowHow?.Roof != null;
 
