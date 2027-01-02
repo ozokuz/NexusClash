@@ -23,6 +23,9 @@ public sealed partial class MassLook : Resource
     /// <summary>True for drifts with soft crests and uneven banks in place of columns. They have no ore.</summary>
     [Export] public bool IsDrift { get; set; }
 
+    /// <summary>True for drifts that are dunes: waves across <see cref="MassMesh.Wind"/> with a long rise and a steep side, which has the colour <see cref="Side"/>.</summary>
+    [Export] public bool IsDune { get; set; }
+
     /// <summary>True for heaps of scrap with plates lying on them in place of columns. They have no ore.</summary>
     [Export] public bool IsHeap { get; set; }
 

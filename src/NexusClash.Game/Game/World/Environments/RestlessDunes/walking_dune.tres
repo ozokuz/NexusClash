@@ -20,6 +20,7 @@ Id = "walking_dune"
 DisplayName = "Walking dunes"
 PieceName = "walking dune"
 Models = Array[Resource]([SubResource("dune_model")])
+StandsAsMade = true
 FootprintCells = 6
 Good = "ore"
 Light = SubResource("each")

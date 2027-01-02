@@ -27,13 +27,16 @@ internal sealed class DriftField
     private const float MostAside = 0.5f;
 
     private readonly MapTerrain _terrain;
+    private readonly bool _isDune;
     private readonly int _cornersX;
     private readonly float[] _heights;
     private readonly Vector2[] _places;
 
     /// <param name="coverOf">What lies on a cell, also beyond the edge of the Map.</param>
-    public DriftField(MapTerrain terrain, Func<int, int, Cover> coverOf)
+    /// <param name="isDune">True for dunes, with a steep side in the lee of the wind.</param>
+    public DriftField(MapTerrain terrain, Func<int, int, Cover> coverOf, bool isDune = false)
     {
+        _isDune = isDune;
         _terrain = terrain;
         _cornersX = (terrain.CellsX * 2) + (2 * Beyond) + 1;
         int cornersZ = (terrain.CellsZ * 2) + (2 * Beyond) + 1;
@@ -116,7 +119,7 @@ internal sealed class DriftField
         float share = covered / weights;
         Vector2 at = new(_terrain.Origin.X + x, _terrain.Origin.Y + z);
         Vector2 place = at + (new Vector2(LandNoise.Hash(cornerX, cornerZ, 61) - 0.5f, LandNoise.Hash(cornerX, cornerZ, 62) - 0.5f) * 0.27f);
-        float height = Mathf.Min(BankAt(at, toOpen, share), AtTrees + BankAt(at, toTree, 1f));
+        float height = Mathf.Min(_isDune ? DuneAt(at, toOpen, share) : BankAt(at, toOpen, share), AtTrees + BankAt(at, toTree, 1f));
         if (toOpen <= 0f)
         {
             height = Sunk;
@@ -126,6 +129,17 @@ internal sealed class DriftField
 
         _heights[Number(cornerX, cornerZ)] = height;
         _places[Number(cornerX, cornerZ)] = place;
+    }
+
+    /// <summary>A long rise to the wind, a crest like a knife and a steep side behind it, all of it lower towards the edge.</summary>
+    private static float DuneAt(Vector2 at, float depth, float share)
+    {
+        float along = at.Dot(MassMesh.Wind) + (3.6f * LandNoise.Smooth(at.X / 15f, at.Y / 15f, 63)) + (0.7f * LandNoise.Smooth(at.X / 5f, at.Y / 5f, 64));
+        float wave = Mathf.PosMod(along / 10.5f, 1f);
+        float rise = wave < 0.74f ? Mathf.Pow(wave / 0.74f, 1.25f) : (1f - wave) / 0.26f;
+        float high = 2.1f + (0.9f * LandNoise.Smooth(at.X / 12f, at.Y / 12f, 65));
+        float up = Mathf.Min(1f, depth / Deepest) * Mathf.Lerp(0.6f, 1f, Mathf.Clamp((share - 0.45f) / 0.4f, 0f, 1f));
+        return (0.45f * up) + ((0.75f + (high * rise)) * up * up * (2.6f - (1.6f * up)));
     }
 
     private static float BankAt(Vector2 at, float depth, float share)

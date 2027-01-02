@@ -52,7 +52,7 @@ internal sealed class DepositShape
                 int first = corners.Count;
                 corners.AddRange(points.Select(point => at * point));
                 normals.AddRange(arrays[(int)Mesh.ArrayType.Normal].AsVector3Array().Select(normal => (at.Basis * normal).Normalized()));
-                colours.AddRange(Enumerable.Repeat(colour, points.Length));
+                colours.AddRange(material is { VertexColorUseAsAlbedo: true } ? arrays[(int)Mesh.ArrayType.Color].AsColorArray() : Enumerable.Repeat(colour, points.Length));
                 looks.AddRange(Enumerable.Repeat(look, points.Length));
                 order.AddRange(arrays[(int)Mesh.ArrayType.Index].AsInt32Array().Select(corner => first + corner));
             }

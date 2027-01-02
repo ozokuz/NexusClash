@@ -64,7 +64,7 @@ public sealed partial class MassView : Node3D
     {
         _terrain = map.Terrain;
         _look = look;
-        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0, look.IsDrift || look.IsHeap ? CellsOfOthers(map).Contains : null, look.IsHeap);
+        _columns = new MassColumns(map.Terrain, map.Fill!, cell => _standing![cell] == 0, look.IsDrift || look.IsHeap ? CellsOfOthers(map).Contains : null, look.IsHeap, look.IsDune);
         _mesh = new MassMesh(_columns, look, IsStanding);
         _pieces = new List<Deposit>?[_terrain.CellCount];
         _standing = new byte[_terrain.CellCount];

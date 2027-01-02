@@ -47,8 +47,9 @@ internal sealed class MassColumns
 
     /// <param name="isOpen">True for a cell where no rock stands now.</param>
     /// <param name="isTree">For drifts or heaps in place of columns: true for a cell where a tree, or any piece of another fill, stands among them. Null for columns.</param>
+    /// <param name="isDune">True for drifts that are dunes.</param>
     /// <param name="isHeap">True for heaps, false for drifts.</param>
-    public MassColumns(MapTerrain terrain, GeneratedFill fill, Func<int, bool> isOpen, Func<int, bool>? isTree = null, bool isHeap = false)
+    public MassColumns(MapTerrain terrain, GeneratedFill fill, Func<int, bool> isOpen, Func<int, bool>? isTree = null, bool isHeap = false, bool isDune = false)
     {
         _terrain = terrain;
         _fill = fill;
@@ -84,7 +85,7 @@ internal sealed class MassColumns
         }
         else if (isTree != null)
         {
-            Drift = new DriftField(terrain, (x, z) => _heights[NumberOf(x, z)] <= 0f ? DriftField.Cover.Open : isTree(CellOf(x, z)) ? DriftField.Cover.Tree : DriftField.Cover.Snow);
+            Drift = new DriftField(terrain, (x, z) => _heights[NumberOf(x, z)] <= 0f ? DriftField.Cover.Open : isTree(CellOf(x, z)) ? DriftField.Cover.Tree : DriftField.Cover.Snow, isDune);
             LieAs(Drift.HeightAt);
         }
     }

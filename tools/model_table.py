@@ -770,6 +770,28 @@ MODELS: tuple[Model, ...] = (
     building("research_envoy_flag", "Entities/Signs/envoy_flag", 2),
     building("research_marque_hook", "Entities/Signs/marque_hook", 1),
     prop("research_parcel_gift", "Entities/Parcels/parcel_gift", widest=0.36),
+    # dune.blend: what lies and stands on the land of the Restless Dunes. The game draws the sand.
+    *(
+        prop(f"dune_{piece}", f"World/Environments/RestlessDunes/{piece}", widest=9.0)
+        for piece in (
+            "stones",
+            "shards",
+            "tuft",
+            "bones",
+            "rocks_low",
+            "rocks_deep",
+            "rocks_wide",
+            "old_arch",
+            "old_ribs",
+            "old_obelisk",
+            "old_tower",
+            "old_trunk",
+            "rim_column",
+            "rim_wall",
+            "rim_cactus",
+            "rim_bush",
+        )
+    ),
     # frost.blend: the land of the Long Frost, its pines, Deposits and animals.
     *(
         prop(f"frost_{piece}", f"World/Environments/LongFrost/{piece}", widest=9.0)

@@ -27,6 +27,9 @@ public sealed partial class FillDefinition : Resource
     /// <summary>What its pieces look like. Each takes one of these; without any they look like the Deposits of <see cref="Good"/>, as large as their footprint.</summary>
     [Export] public FillModelDefinition[] Models { get; set; } = [];
 
+    /// <summary>True when every piece stands the way its model was made, such as a dune with its steep side away from the wind; false for a turn by luck.</summary>
+    [Export] public bool StandsAsMade { get; set; }
+
     /// <summary>For pieces that come down during a match: the flat sign of one in its ring, 1 by 1 m; null for a pale shape of the piece itself.</summary>
     [Export] public PackedScene? Mark { get; set; }
 

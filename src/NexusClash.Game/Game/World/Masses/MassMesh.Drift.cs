@@ -11,6 +11,13 @@ internal sealed partial class MassMesh
     private const float LeastLeft = 0.5f;
     private const float MoreLeft = 0.35f;
 
+    /// <summary>Where the wind blows to that made the dunes: away from the light, so that their steep sides lie in the shade.</summary>
+    public static readonly Vector2 Wind = new Vector2(0.866f, -0.5f).Normalized();
+
+    /// <summary>The colour of sand that faces along <paramref name="normal"/>: that of its lee behind the crest, and everywhere else that of its top.</summary>
+    public static Color SandOf(MassLook look, Vector3 normal, float luck) =>
+        Shade(look.Top.Lerp(look.Side, Mathf.SmoothStep(0.12f, 0.5f, new Vector2(normal.X, normal.Z).Dot(Wind))), (luck - 0.5f) * 0.018f);
+
     /// <summary>Adds the cell of a drift: eight facets, and a wall where the ground drops or somebody dug.</summary>
     private void AddDrift(DriftField drift, int x, int z, ReadOnlySpan<Neighbour> beside, float lift)
     {
@@ -109,9 +116,9 @@ internal sealed partial class MassMesh
 
     private void DriftFacet(Vector3 a, Vector3 b, Vector3 c, int numberX, int numberZ)
     {
-        float up = Land.Facets.NormalOf(a, b, c).Y;
-        float tone = (LandNoise.Hash(numberX, numberZ, 65) - 0.5f) * 0.03f;
-        Facet(a, b, c, Shade(_look.Side.Lerp(_look.Top, Mathf.SmoothStep(0.4f, 0.88f, up)), tone), default);
+        Vector3 normal = Land.Facets.NormalOf(a, b, c);
+        float luck = LandNoise.Hash(numberX, numberZ, 65);
+        Facet(a, b, c, _look.IsDune ? SandOf(_look, normal, luck) : Shade(_look.Side.Lerp(_look.Top, Mathf.SmoothStep(0.4f, 0.88f, normal.Y)), (luck - 0.5f) * 0.03f), default);
         AddShade(a, b, c);
     }
 }

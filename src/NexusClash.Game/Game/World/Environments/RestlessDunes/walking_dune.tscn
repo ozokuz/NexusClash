@@ -1,18 +1,22 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/World/Masses/WalkingDuneMesh.cs" id="mesh"]
+[ext_resource type="Resource" path="res://Game/World/Environments/RestlessDunes/sand_mass.tres" id="look"]
+
 [sub_resource type="StandardMaterial3D" id="sand"]
-albedo_color = Color(0.76, 0.61, 0.4, 1)
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
 roughness = 1.0
 
-[sub_resource type="SphereMesh" id="heap"]
+[sub_resource type="PrimitiveMesh" id="crescent"]
 material = SubResource("sand")
-radius = 3.2
-height = 2.4
-radial_segments = 24
-rings = 6
-is_hemisphere = true
+script = ExtResource("mesh")
+Look = ExtResource("look")
+Length = 5.6
+Width = 7.2
+Height = 2.4
 
 [node name="WalkingDune" type="Node3D"]
 
 [node name="Model" type="MeshInstance3D" parent="."]
-mesh = SubResource("heap")
+mesh = SubResource("crescent")
