@@ -9,15 +9,15 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
-/// Where Goods lie in stores, the Workers of an HQ mend it faster than a few fighters harm it, and the way back for ammunition is long. So a wave there goes as one: it waits until
+/// Where Goods lie in stores, an HQ mends itself faster than a few fighters harm it, and the way back for ammunition is long. So a wave there goes as one: it waits until
 /// what its fighters carry brings an HQ down, or until all are ready that can be, and one that comes home to Rearm goes with the next wave instead of walking back alone.
 /// </summary>
 internal sealed partial class BotCombatDirector
 {
-    /// <summary>How long an attack on an HQ counts: one that takes longer is lost to those who mend it.</summary>
+    /// <summary>How long an attack on an HQ counts: one that takes longer is lost to what the HQ mends.</summary>
     private const float AssaultSeconds = 30f;
 
-    /// <summary>How much more than the HP of an HQ a wave brings: some shots go elsewhere, and its Workers mend it meanwhile.</summary>
+    /// <summary>How much more than the HP of an HQ a wave brings: some shots go elsewhere, and the HQ mends itself meanwhile.</summary>
     private const float SpareFirepower = 1.5f;
 
     /// <summary>An HQ that the wave brings down in so short a time comes before those who defend it.</summary>

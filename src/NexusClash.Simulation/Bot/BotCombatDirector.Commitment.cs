@@ -8,7 +8,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
-/// Waves where Goods lie in stores. A Side there may never get as many fighters as a usual wave takes, and a few can't bring an HQ down faster than its Workers mend it. So once no
+/// Waves where Goods lie in stores. A Side there may never get as many fighters as a usual wave takes, and a few can't bring an HQ down faster than it mends itself. So once no
 /// fighter has come for a while all of them go together. They don't throw the match away: a wave that meets more than it is turns back, and the next goes only when it is stronger.
 /// </summary>
 internal sealed partial class BotCombatDirector
