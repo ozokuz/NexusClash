@@ -8,6 +8,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Bot;
@@ -56,10 +57,26 @@ public sealed class FieldBotHuntTests
         Assert.Equal(hunts, bot.Gave(MatchOrderKind.Attack));
     }
 
+    [Fact]
+    public void ThoseWhoWentInsideDuringAHuntHuntAgainLater()
+    {
+        (Match match, MatchRunner runner, ListeningBot bot, _, _) = Begin(fighters: 4);
+        TestWeather.AddShelter(match, match.GetBuilding(TestColonies.HqOf(match)).Position + new Vector3(-9f, 0f, 9f));
+        Assert.True(FieldBotStage.Until(runner, () => bot.Gave(MatchOrderKind.AttackMove), 60f), "It began no hunt.");
+        match.StageWeather(WeatherPhase.Omen, secondsLeft: 900f); // Nobody has to hide before the bell.
+
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.Bell(SideId.Cyan, rings: true));
+        Assert.True(FieldBotStage.Until(runner, () => match.UnitsInside.Count(unit => unit.Gathering == null) == 4, 30f), "They didn't go inside.");
+        Assert.NotEmpty(TestWildlife.Animals(match));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.Bell(SideId.Cyan, rings: false));
+
+        Assert.True(FieldBotStage.Until(runner, () => TestWildlife.Animals(match).Length == 0, 120f), "They never hunted again.");
+    }
+
     private static (Match Match, MatchRunner Runner, ListeningBot Bot, DepositState Guarded, DepositState Free) Begin(int fighters)
     {
         Match match = TestColonies.BeginWith(all => TestWildlife.With(
-            all.With(modes: [.. all.Modes.Select(mode => mode.Id != TestColonies.Mode ? mode : mode with { FieldBot = mode.FieldBot! with { FirstSeconds = 5 } })]), TestWildlife.Strong, _guards));
+            all.With(modes: [.. all.Modes.Select(mode => mode.Id != TestColonies.Mode ? mode : mode with { FieldBot = mode.FieldBot! with { FirstSeconds = 5, RestSeconds = 10 } })]), TestWildlife.Strong, _guards));
         Vector3 hq = match.GetBuilding(TestColonies.HqOf(match)).Position;
         DepositState guarded = match.GetDeposit(match.AddDeposit(_berries, hq + new Vector3(16f, 0f, 2f), 200));
         DepositState free = match.GetDeposit(match.AddDeposit(_berries, hq + new Vector3(0f, 0f, -20f), 200));

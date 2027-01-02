@@ -353,7 +353,7 @@ The Fill of a kind needs a **Rough** yield: that is what tearing gives. **Second
 
 Three more fields help a world where the usual chain is broken:
 
-- **CostSwaps** of a **Mode** puts one Good for another in every cost, as Metal for Ore.
+- **CostSwaps** of a **Mode** puts one Good for another in every cost, the roads of a Faction included, as Metal for Ore.
 - **Recipes** of a **Mode** may have ids of their own, for what only this world can make.
 - **Prices** of a **Mode** gives a Good a price on the Exchange that has none elsewhere, such as Water.
 

@@ -108,6 +108,11 @@ public sealed partial class BotTuningDefinition : Resource
 
     /// <summary>How many Construction sites the Bot has at most where Goods have to be brought to them: at more of them builders wait for what nobody carries.</summary>
     [Export] public int SitesAtOnce { get; set; }
+    [Export] public int SupplyStock { get; set; }
+    [Export] public int PlannedStock { get; set; }
+
+    /// <summary>How long a Bot reckons with a force that made a wave turn back.</summary>
+    [Export] public float MetStrengthSeconds { get; set; }
 
     /// <summary>How much of its Good among the pieces of a fill in its reach makes a Station as good as it gets.</summary>
     [Export] public float FillStationGoods { get; set; }
@@ -227,6 +232,9 @@ public sealed partial class BotTuningDefinition : Resource
             CareHqShare = CareHqShare,
             JamSeconds = JamSeconds,
             SitesAtOnce = SitesAtOnce,
+            SupplyStock = SupplyStock,
+            PlannedStock = PlannedStock,
+            MetStrengthSeconds = MetStrengthSeconds,
             FillStationGoods = FillStationGoods,
             FillStationMeters = FillStationMeters,
             FillStationHaulWeight = FillStationHaulWeight,
@@ -330,6 +338,9 @@ public sealed partial class BotTuningDefinition : Resource
         CareHqShare = CareHqShare,
         JamSeconds = JamSeconds,
         SitesAtOnce = SitesAtOnce,
+        SupplyStock = SupplyStock,
+        PlannedStock = PlannedStock,
+        MetStrengthSeconds = MetStrengthSeconds,
         FillStationGoods = FillStationGoods,
         FillStationMeters = FillStationMeters,
         FillStationHaulWeight = FillStationHaulWeight,

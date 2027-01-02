@@ -41,7 +41,7 @@ internal sealed partial class BotCombatDirector
         }
 
         NoteWave((target, destination, ComputeActiveGroupCentroid(w)));
-        bool goesStraight = target == _oathTarget;
+        bool goesStraight = target == _oathTarget || GoesStraightFor(w, target);
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
         _groupMoveBuffer.Clear();
         _emptyMagazineBuffer.Clear();
@@ -78,10 +78,22 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            // For an Oath only this target counts: it passes by the others near it.
+            // For an Oath only this target counts, and where Goods lie in stores: it passes by the others near it.
             if (goesStraight && BotWorld.HorizontalDistance(attacker.Position, destination) <= tuning.LocalThreatRadius)
             {
                 w.ForUnit(MatchOrderKind.Attack, id, target);
+                continue;
+            }
+
+            // One that dies of its strike would waste it on the first Worker on the way.
+            if (w.Match.Stores != null && StrikesOnce(w, attacker))
+            {
+                if ((!attacker.Mover.IsMoving || BotWorld.HorizontalDistance(attacker.Mover.Destination, destination) > tuning.WaveRetargetDistance)
+                    && !w.Move(id, destination, tuning.WaveStoppingDistance).Applied)
+                {
+                    _groupMoveBuffer.Add(id);
+                }
+
                 continue;
             }
 
@@ -142,6 +154,16 @@ internal sealed partial class BotCombatDirector
             return preferred;
         }
 
+        if (HqToFinish(w, enemyHq) is BuildingState falling)
+        {
+            return (falling.Id, falling.Position);
+        }
+
+        if (ThreatToGoOnWith(w) is (EntityId, Vector3) same)
+        {
+            return same;
+        }
+
         (EntityId, Vector3)? bestThreat = null;
         float bestThreatDistSqr = float.MaxValue;
         foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
@@ -174,6 +196,7 @@ internal sealed partial class BotCombatDirector
             }
         }
 
+        _threat = bestThreat?.Item1 ?? EntityId.None;
         if (bestThreat != null)
         {
             return bestThreat;

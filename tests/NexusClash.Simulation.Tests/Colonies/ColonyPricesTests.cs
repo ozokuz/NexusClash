@@ -21,7 +21,7 @@ public sealed class ColonyPricesTests
     [Fact]
     public void AWorldSwapsTheGoodsInEveryPriceOfTheMode()
     {
-        CostSwap[] swaps = [new(TestColonies.Planks, new DefinitionId("petrified_wood")), new(_bricks, new DefinitionId("salt")), new(_kits, new DefinitionId("sulphur"))];
+        CostSwap[] swaps = [new(TestColonies.Planks, new DefinitionId("petrified_wood")), new(_bricks, new DefinitionId("salt")), new(_kits, new DefinitionId("sulphur")), new(new DefinitionId("ore"), new DefinitionId("metal"))];
         MatchDefinitions shipped = ShippedDefinitions.Create();
         MatchDefinitions defs = new(shipped.Rules, shipped.BotTuning, shipped.Goods, shipped.Units, shipped.Buildings, shipped.Recipes, shipped.Factions, shipped.Modes,
             [.. shipped.Environments.Select(world => world with { Modes = [.. world.Modes.Select(own => own with { CostSwaps = [.. swaps] })] })]);
@@ -74,7 +74,7 @@ public sealed class ColonyPricesTests
     private static void Make(Match match, DefinitionId factory, Vector3 at, DefinitionId good) =>
         match.StageGoods(match.AddBuilding(SideId.Cyan, factory, at), StoreRole.OutTray, [new GoodAmount(good, 40)]);
 
-    /// <summary>Bills, what homes become, what Shelters grow for, gates and Kits, in the order they are listed.</summary>
+    /// <summary>Bills, what homes become, what Shelters grow for, gates, Kits and the roads of the Faction, in the order they are listed.</summary>
     private static List<GoodAmount> PricesIn(MatchDefinitions definitions, MatchModeRecord mode, DefinitionId faction) =>
     [
         .. definitions.RightsOf(faction, mode.Id).Tiers.SelectMany(tier => tier.Bill).SelectMany(line => line.Choices),
@@ -82,5 +82,6 @@ public sealed class ColonyPricesTests
         .. definitions.GetBuilding(new DefinitionId("shelter")).Shelter!.BiggerCost,
         .. definitions.GetBuilding(new DefinitionId("road_gate")).Cost,
         .. definitions.GetFaction(faction).Needs.Where(need => need.Kind == NeedKind.Care).SelectMany(need => need.Choices),
+        .. definitions.GetFaction(faction).Roads?.DirtPrice?.Goods ?? [],
     ];
 }

@@ -313,9 +313,11 @@ internal sealed partial class BotWorld
     /// The HQ of the enemy Side the attack groups march on: of the enemy Sides not yet Defeated, the
     /// HQ nearest by the ground path from the Side's own HQ; HQs no ground path reaches are skipped.
     /// Allies are never picked. The Bot knows each enemy's starting HQ; an HQ an enemy built counts
-    /// once the Bot has seen it, or once that enemy has no known HQ left.
+    /// once the Bot has seen it, or once that enemy has no known HQ left. Those that are <see cref="Shunned"/> come last.
     /// </summary>
-    public BuildingState? FindNearestEnemyHq()
+    public BuildingState? FindNearestEnemyHq() => (Shunned.Count > 0 ? FindNearestEnemyHq(Shunned) : null) ?? FindNearestEnemyHq([]);
+
+    private BuildingState? FindNearestEnemyHq(IReadOnlyCollection<SideId> without)
     {
         BuildingState? ownHq = Hq is { IsAlive: true } ? Hq : null;
         BuildingState? nearest = null;
@@ -324,7 +326,7 @@ internal sealed partial class BotWorld
         float leastMeters = float.PositiveInfinity;
         foreach (SideId enemy in MatchFormats.EnemiesOf(Match.Settings.Format, Side))
         {
-            if (Match.IsDefeated(enemy))
+            if (Match.IsDefeated(enemy) || (without.Contains(enemy) && enemy != Foremost))
             {
                 continue;
             }

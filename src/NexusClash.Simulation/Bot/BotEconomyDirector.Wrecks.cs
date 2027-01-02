@@ -25,13 +25,13 @@ internal sealed partial class BotEconomyDirector
         List<UnitState> workers = [.. w.Units.Where(unit => unit is { IsAlive: true, Gathering: not null, Builder: not null, Hero: null })];
         WreckTaker.Tick(w.Match, hq, workers,
             worker => worker is { CanWork: true, Hurt: null } && worker.Builder!.ConstructionSite.IsNone && !worker.Gathering!.HasCargo && !w.IsAbroad(worker.Id) && !IsGoingInside(w, worker) && !_placement.IsActiveStationScout(w, worker.Id),
-            good => used.Contains(good) && !HasEnoughOf(w, good) ? 1d : 0d, w.Tuning.WreckGoodsPerMinute, wreck => w.ApproachFromHq(hq, wreck.Position, wreck.Footprint), w.Tuning.WreckMaxDistance, IsDangerous,
+            good => used.Contains(good) && !WouldLieAbout(w, good) ? 1d : 0d, w.Tuning.WreckGoodsPerMinute, wreck => w.ApproachFromHq(hq, wreck.Position, wreck.Footprint), w.Tuning.WreckMaxDistance, IsDangerous,
             order => w.Submit(order).Applied);
 
         bool IsDangerous(Vector3 place) => enemies.Exists(enemy => enemy.PicksTargets && BotWorld.HorizontalSqrDistance(enemy.Position, place) <= radius * radius);
     }
 
     /// <summary>True when more of <paramref name="good"/> would only lie about: there is plenty for fighters, and enough to pay for the Hero's building or to bring the Hero back, which may be all that takes any.</summary>
-    private static bool HasEnoughOf(BotWorld w, DefinitionId good) =>
+    private static bool WouldLieAbout(BotWorld w, DefinitionId good) =>
         HasPlenty(w.Roster, good, w.Stockpile) && (w.Roster.HeroHome is not BuildingRecord home || w.Stockpile[good] >= SimMath.Max(home.Cost[good], home.HeroHome?.ReviveCost[good] ?? 0));
 }

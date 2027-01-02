@@ -9,6 +9,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Fog;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -48,6 +49,35 @@ public sealed partial class Match
         from != to && _roads is RoadNetwork roads && side != SideId.Neutral && FactionOf(side).Roads is { CarriesOnRoadsOnly: true }
         && _buildingsById.TryGetValue(from, out BuildingState? source) && _buildingsById.TryGetValue(to, out BuildingState? target)
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
+
+    /// <summary>
+    /// The cheapest road that would join <paramref name="from"/> to <paramref name="to"/>, as far as <paramref name="side"/> knows the ground: the cells where it starts, turns and
+    /// ends. It goes round landings, grounds for events and plots, where no road is ever laid. Empty when it knows of none.
+    /// </summary>
+    public IReadOnlyList<(int X, int Z)> RoadWayBetween(SideId side, BuildingState from, BuildingState to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        if (_roads is not RoadNetwork roads)
+        {
+            return [];
+        }
+
+        RoadGround ground = RoadGroundOf(roads, side, RoadsAndPlansOf(roads, side), VisibilityState.Explored, PlacesKeptFree());
+        List<int> way = ground.WayBetween(DoorCells(from), DoorCells(to));
+        List<(int X, int Z)> corners = [];
+        for (int i = 0; i < way.Count; i++)
+        {
+            if (i == 0 || i == way.Count - 1 || way[i] - way[i - 1] != way[i + 1] - way[i])
+            {
+                corners.Add((way[i] % BuildGrid.CellsX, way[i] / BuildGrid.CellsX));
+            }
+        }
+
+        return corners;
+
+        IEnumerable<int> DoorCells(BuildingState building) => RoadGround.CellsUnder(BuildGrid, building.NavFootprint, roads.Rules.DoorReach);
+    }
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
     internal float PaceOf(UnitState unit) => IsShorted(unit) ? 0f

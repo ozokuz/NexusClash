@@ -36,7 +36,7 @@ internal sealed partial class FieldEventDirector(MatchRandom random)
     /// <summary>Lets those go that it holds for an event that is over, or while a Storm is near that is not what they are there for.</summary>
     public void Watch(FieldDesk desk)
     {
-        _held.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true });
+        desk.LetGoMissing(_held);
         if (_heldFor.IsNone)
         {
             return;

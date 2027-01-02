@@ -28,7 +28,7 @@ internal sealed partial class BotEconomyDirector
     private readonly List<UnitState> _haulersBuffer = new();
     private readonly List<ConstructionSiteEntry> _constructionSitesBuffer = new();
 
-    /// <summary>The finished Station with Deposits left for each of the roster's Station Goods; null where the Side has none.</summary>
+    /// <summary>The finished Station with Deposits left for each of the roster's Station Goods; null where the Side has none, or enough of the Good.</summary>
     private readonly List<BuildingState?> _stations = new();
 
     /// <summary>How many Workers gather each of the roster's Station Goods.</summary>
@@ -55,6 +55,7 @@ internal sealed partial class BotEconomyDirector
             _constructionSitesBuffer.Insert(0, first);
         }
 
+        FindShortage(w);
         _idleWorkersBuffer.Clear();
         _gatheringWorkersBuffer.Clear();
 
@@ -65,12 +66,13 @@ internal sealed partial class BotEconomyDirector
 
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || (unit.Gathering == null && unit.Builder == null))
+            // One that is hurt takes no work, and whoever asked it first would never ask the others.
+            if (!unit.IsAlive || unit.Hurt != null || (unit.Gathering == null && unit.Builder == null))
             {
                 continue;
             }
 
-            if (w.IsAbroad(unit.Id) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id) || _placement.IsLookout(w, unit.Id))
+            if (w.IsAbroad(unit.Id) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id) || _placement.IsLookout(w, unit.Id) || IsRoadScout(w, unit.Id))
             {
                 continue;
             }
@@ -97,7 +99,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit) || IsFeedingFire(w, unit))
+            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit) || IsSupplyingFactory(w, unit) || IsEmptyingTray(w, unit) || IsFeedingFire(w, unit) || w.Match.RoadWorkOf(unit.Id) != null)
             {
                 continue;
             }
@@ -109,7 +111,8 @@ internal sealed partial class BotEconomyDirector
 
             BuildingState? assigned = w.Building(unit.Gathering?.Station ?? EntityId.None);
             bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: true } && assigned != null && assigned.IsOperational;
-            if (!activelyWorking)
+            bool isEnough = activelyWorking && !unit.Gathering!.HasCargo && w.StationGoodOf(assigned!) is DefinitionId gathered && HasEnoughOf(w, gathered);
+            if (!activelyWorking || isEnough)
             {
                 _idleWorkersBuffer.Add(unit);
                 continue;
@@ -140,7 +143,7 @@ internal sealed partial class BotEconomyDirector
                     continue;
                 }
 
-                UnitState? donor = PickGatheringDonorForSite(w, entry.Site, w.Stockpile, tuning.MinDonorStationWorkers);
+                UnitState? donor = (entry.BuilderCount == 0 ? WaitingBuilderFor(w, entry.Site) : null) ?? PickGatheringDonorForSite(w, entry.Site, w.Stockpile, tuning.MinDonorStationWorkers);
                 if (donor != null && w.ForUnit(MatchOrderKind.Build, donor.Id, entry.Site.Id).Applied)
                 {
                     entry.BuilderCount++;
@@ -152,6 +155,8 @@ internal sealed partial class BotEconomyDirector
 
         SendWorkersToFires(w);
         SendWorkersToFarSites(w);
+        SupplyFarFactories(w);
+        EmptyFarTrays(w);
         SendWorkersToBill(w);
         SendWorkersToPiles(w);
         foreach (UnitState worker in _idleWorkersBuffer)
@@ -177,9 +182,14 @@ internal sealed partial class BotEconomyDirector
             {
                 CountStaff(w, chosenStation);
             }
+            else if (w.Match.Stores != null && w.Hq != null && job is { Phase: not GatheringPhase.Idle, HasCargo: false } && w.Building(job.Station) is BuildingState at && w.StationGoodOf(at) is DefinitionId plenty && HasEnoughOf(w, plenty))
+            {
+                CallHome(w, worker);
+            }
         }
 
-        for (int starved = _stations.Count - 1; starved >= 0; starved--)
+        SendGathererToShortage(w);
+        for (int starved = _stations.Count - 1; starved >= 0 && _shortOf < 0; starved--)
         {
             RebalanceIfStationStarved(w, starved, tuning.MinDonorStationWorkers);
         }
@@ -306,7 +316,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         int donor = FindDonorStation(starved, minDonorWorkers);
-        if (donor < 0)
+        if (donor < 0 || FeedsTheHungry(w, donor))
         {
             return;
         }
@@ -343,7 +353,7 @@ internal sealed partial class BotEconomyDirector
 
         UnitState? mover = scarcest < 0 ? null : _gatheringWorkersBuffer.Find(unit => unit is { IsAlive: true, Gathering: { HasCargo: false } job }
             && w.Building(job.Station) is BuildingState at && w.Roster.StationIndexOf(w.StationGoodOf(at)) is >= 0 and int from
-            && from != scarcest && _staff[from] >= minDonorWorkers && HeldOf(from) > (HeldOf(scarcest) * 2) + w.Tuning.NeedStaffingMargin && Gathers(w, unit, scarcest));
+            && from != scarcest && !FeedsTheHungry(w, from) && _staff[from] >= minDonorWorkers && HeldOf(from) > (HeldOf(scarcest) * 2) + w.Tuning.NeedStaffingMargin && Gathers(w, unit, scarcest));
         if (mover != null)
         {
             w.ForUnit(MatchOrderKind.AssignWorker, mover.Id, _stations[scarcest]!.Id);
@@ -388,6 +398,11 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     private BuildingState? PickStationNeedingWorker(BotWorld w, UnitRecord worker, GoodAmounts stockpile)
     {
+        if (_shortOf >= 0 && Gathers(w, worker, _shortOf))
+        {
+            return _stations[_shortOf];
+        }
+
         foreach (int i in w.Roster.StaffingOrder)
         {
             if (_stations[i] != null && _staff[i] == 0 && Gathers(w, worker, i))
@@ -435,7 +450,7 @@ internal sealed partial class BotEconomyDirector
         _staff.Clear();
         foreach (DefinitionId good in w.Roster.StationGoods)
         {
-            _stations.Add(w.FindBestOperationalStationWithDeposits(good));
+            _stations.Add(HasEnoughOf(w, good) ? null : w.FindBestOperationalStationWithDeposits(good));
             _staff.Add(0);
         }
     }

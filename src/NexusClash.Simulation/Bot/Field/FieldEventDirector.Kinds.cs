@@ -177,7 +177,7 @@ internal sealed partial class FieldEventDirector
         }
 
         int rivals = call.BestRival();
-        List<UnitState> fighters = call.Desk.Fighters(combat.IsInAttackGroup);
+        List<UnitState> fighters = call.Desk.Fighters(combat.IsTaken);
         int wanted = SimMath.Max(2, rivals * call.Desk.Rules.FightersPerCreature);
         double way = call.Way * call.Desk.Rules.FightersWayPerMille / 1000d;
         if (fighters.Count >= wanted && wanted <= free && way < call.Now.SecondsLeft && call.Desk.Pays(call.Renown(rules.HoldRenown) + call.Prize(rules.Toll, 5d), call.Desk.LabourOf(wanted, call.Now.SecondsLeft) / 2d))
