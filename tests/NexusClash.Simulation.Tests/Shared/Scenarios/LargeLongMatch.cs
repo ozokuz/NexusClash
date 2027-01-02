@@ -64,6 +64,10 @@ internal static partial class LargeLongMatch
     public static readonly DefinitionId BreakerFields = new("breaker_fields");
     public static readonly DefinitionId RestlessDunes = new("restless_dunes");
     public static readonly DefinitionId DrownedMoor = new("drowned_moor");
+    public static readonly DefinitionId HollowBelow = new("hollow_below");
+    public static readonly DefinitionId BrokenSky = new("broken_sky");
+    public static readonly DefinitionId CinderReach = new("cinder_reach");
+    public static readonly DefinitionId OldWanderer = new("old_wanderer");
 
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;
@@ -103,7 +107,10 @@ internal static partial class LargeLongMatch
         }
 
         Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;
-        return builder.InOpenCountry().WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
+
+        // The Hollow Below has too little Ore and Water for two Starter Clusters for each of four Sides.
+        MapSettings map = world == HollowBelow ? Map with { StarterClustersPerSide = 1 } : Map;
+        return builder.InOpenCountry().WithMapSettings(map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
                 .WithStep(match => BuildCapital(match, side, size.Units / 2, size.Served))
@@ -156,7 +163,11 @@ internal static partial class LargeLongMatch
                 ScenarioStaging.AddNearDepot(match, side, building);
             }
 
-            ScenarioStaging.AddNearHq(match, side, capital[i], finished: true, reach: 70f);
+            // An island has no room for all of it.
+            if (ScenarioStaging.TryAddNearHq(match, side, capital[i], finished: true, reach: 70f) == null && match.Environment.TimedGround?.Land?.Islands == null)
+            {
+                throw new InvalidOperationException($"No room for {side}'s {capital[i]} beside its HQ.");
+            }
         }
     }
 

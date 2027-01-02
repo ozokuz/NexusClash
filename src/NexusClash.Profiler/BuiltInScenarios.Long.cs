@@ -41,6 +41,20 @@ public static partial class BuiltInScenarios
     /// <summary>In thousandths, just under where a Robot leaves to charge.</summary>
     private const int LowBattery = 190;
 
+    /// <summary>The name of the large scenario on each world but the first. Made on each call, as the list of all scenarios is made before the fields of this file.</summary>
+    private static (string Name, DefinitionId World)[] LargeWorlds() =>
+    [
+        ("long_4_mineral", LargeLongMatch.MineralPlanet),
+        ("long_4_frost", LargeLongMatch.LongFrost),
+        ("long_4_breaker", LargeLongMatch.BreakerFields),
+        ("long_4_dunes", LargeLongMatch.RestlessDunes),
+        ("long_4_moor", LargeLongMatch.DrownedMoor),
+        ("long_4_hollow", LargeLongMatch.HollowBelow),
+        ("long_4_sky", LargeLongMatch.BrokenSky),
+        ("long_4_cinder", LargeLongMatch.CinderReach),
+        ("long_4_wanderer", LargeLongMatch.OldWanderer),
+    ];
+
     private static IEnumerable<ProfileScenario> LongMatches()
     {
         LargeLongMatchSize full = new();
@@ -52,11 +66,11 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_battle", "4 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllFour, full with { IsBattle = true });
         yield return Long("long_4_omen", "4 Sides of 80 Units and 15 Carts in an Omen, before anybody rings the bell", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Omen);
         yield return Long("long_4_storm", "4 Sides of 80 Units and 15 Carts in a Storm that finds everybody outside", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Storm);
-        yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
-        yield return Long("long_4_frost", "4 Sides of 80 Units and 15 Carts on the Long Frost", MatchFormat.FreeForAllFour, full, LargeLongMatch.LongFrost);
-        yield return Long("long_4_breaker", "4 Sides of 80 Units and 15 Carts on the Breaker Fields", MatchFormat.FreeForAllFour, full, LargeLongMatch.BreakerFields);
-        yield return Long("long_4_dunes", "4 Sides of 80 Units and 15 Carts on the Restless Dunes", MatchFormat.FreeForAllFour, full, LargeLongMatch.RestlessDunes);
-        yield return Long("long_4_moor", "4 Sides of 80 Units and 15 Carts on the Drowned Moor (with --ticks 11000 the tide comes and goes)", MatchFormat.FreeForAllFour, full, LargeLongMatch.DrownedMoor);
+        foreach ((string name, DefinitionId world) in LargeWorlds())
+        {
+            yield return Long(name, $"4 Sides of 80 Units and 15 Carts on {world} (with --ticks 11000 the clock of its ground comes round)", MatchFormat.FreeForAllFour, full, world);
+        }
+
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
         yield return Long("long_4_glades", "4 Sides of 80 Units and 15 Carts, every Glade open and awake", MatchFormat.FreeForAllFour, full, stage: WakeGlades);
         yield return Long("long_4_tales", "4 Sides of 80 Units and 15 Carts, every Glade open and awake, three peoples, and the child of the Egg walking about with 12 Workers of each Side around it", MatchFormat.FreeForAllFour, full, stage: TellTales);
@@ -218,12 +232,13 @@ public static partial class BuiltInScenarios
     }
 
     /// <summary>
-    /// A Replay file of <c>long_4</c>, or of <c>long_4_mineral</c> when <paramref name="isMineral"/>, <paramref name="ticks"/> long, for the game to draw. Its staging is in no Order, so it plays only
+    /// A Replay file of <c>long_4</c>, or of the <paramref name="scenario"/> of another world, <paramref name="ticks"/> long, for the game to draw. Its staging is in no Order, so it plays only
     /// from its first Keyframe, and its header lacks the game's own Match settings.
     /// </summary>
-    internal static byte[] RecordLongMatch(int ticks, bool isMineral)
+    internal static byte[] RecordLongMatch(int ticks, string scenario)
     {
-        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize(), isMineral ? LargeLongMatch.MineralPlanet : null).Build();
+        DefinitionId world = scenario == "long_4" ? LargeLongMatch.Forest : LargeWorlds().Single(large => large.Name == scenario).World;
+        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize(), world).Build();
         MatchRunner recording = new(staged.Match, staged.Runner.Sources, record: true, keyframeIntervalTicks: LongWarmupTicks);
         recording.Run(ticks);
         ReplayHeader header = new(SimulationVersion.Current, MapGenerator.Version, string.Empty, 0, [], ticks, Finished: false, Winner: null, MatchEndReason.None);

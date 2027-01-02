@@ -3,7 +3,7 @@
 Usage: agent-display exec uv run tools/measure_long_match_drawing.py [--scenario=long_4_mineral]
                                     [--quality=low|medium|high] [--size=1920x1080]
 
-The profiler records the `long_4` scenario, or that of the Mineral Planet, as a Replay, and the game
+The profiler records the `long_4` scenario, or that of another world, as a Replay, and the game
 plays it in a 1280x720 window paused, at normal speed and at 4x, without vsync. The game is built
 optimised, as an export is.
 """
@@ -19,12 +19,26 @@ from profile_sim import PROFILER_PROJECT, ROOT, build_profiler
 from setup_worktree import ensure_imported
 
 REPLAY_TICKS = 3300
+
+# One for each world, named as in the profiler (BuiltInScenarios.Long.cs).
+SCENARIOS = (
+    "long_4",
+    "long_4_mineral",
+    "long_4_frost",
+    "long_4_breaker",
+    "long_4_dunes",
+    "long_4_moor",
+    "long_4_hollow",
+    "long_4_sky",
+    "long_4_cinder",
+    "long_4_wanderer",
+)
 GAME = ROOT / GAME_PROJECT / "NexusClash.Game.csproj"
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Measure drawing a large Long match.")
-    parser.add_argument("--scenario", choices=("long_4", "long_4_mineral"), default="long_4")
+    parser.add_argument("--scenario", choices=SCENARIOS, default="long_4")
     parser.add_argument("--quality", choices=("low", "medium", "high"), default="medium")
     parser.add_argument("--size", metavar="WxH", default="1280x720")
     return parser.parse_args()

@@ -10,16 +10,16 @@ using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Generates the largest Maps of Long Combined in both worlds, flat and raised, and prints how often that works and how long it and the navmesh take.</summary>
+/// <summary>Generates the largest Maps of Long Combined in each of some worlds, flat and raised, and prints how often that works and how long it and the navmesh take.</summary>
 internal static class LargeMaps
 {
-    public static void Run(int seeds)
+    public static void Run(int seeds, IEnumerable<DefinitionId> worlds)
     {
         MapSettings raised = LargeLongMatch.Map;
         MapSettings flat = raised with { ElevationLevels = 0, ElevationCoverage = 0 };
         Console.WriteLine("| World | Ground | Format | Made | Attempts, most | Generate, median / worst ms | Navmesh, median / worst ms |");
         Console.WriteLine("| --- | --- | --- | --- | --- | --- | --- |");
-        foreach (DefinitionId world in (DefinitionId[])[LargeLongMatch.Forest, LargeLongMatch.MineralPlanet])
+        foreach (DefinitionId world in worlds)
         {
             foreach ((string ground, MapSettings settings) in ((string, MapSettings)[])[("flat", flat), ("raised", raised)])
             {

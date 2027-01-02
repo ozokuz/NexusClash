@@ -14,7 +14,9 @@ setup to the Closing Bell and back to Match setup; in the "long-combined" scenar
 line served, cuts a road of the Host's and robs its Depot, and the Host then measures what it sends
 a Guest that has a town, against the budget of 1 MiB a second; in the "storm" scenario the
 Guest rings the bell with too few places, some of its people are outside in the Storm, and Host and
-Guest must agree on every tick of it that both wrote down; in the "research" scenario the Guest
+Guest must agree on every tick of it that both wrote down; the "tide" scenario is a Storm
+on the Drowned Moor, which closes ground that a Worker of the Guest's stands on and leaves, compared in the same
+way; in the "research" scenario the Guest
 studies, hears of its Breakthrough, goes one way at a fork and is refused the other, and Host and
 Guest must agree in the same way on all that it knows of both Sides' research; in the "glades"
 scenario the Guest answers a Glade and sells Goods at a Map event, and both must agree on all that
@@ -78,6 +80,7 @@ def main() -> None:
             "short-economy",
             "long-combined",
             "storm",
+            "tide",
             "research",
             "glades",
         ],
@@ -216,7 +219,7 @@ def main() -> None:
             )
 
         print(f"[LanLoopback] Host and Guest generated the same Map ({host_map}).")
-        if args.scenario in ("movement", "storm", "research", "glades"):
+        if args.scenario in ("movement", "storm", "tide", "research", "glades"):
             shared = compare_accounts(host_result["accounts"], guest_result["accounts"])
             print(f"[LanLoopback] Host and Guest agree on all {shared} ticks both wrote down.")
         print(f"[LanLoopback] HOST PASS: {host_result.get('message')}")

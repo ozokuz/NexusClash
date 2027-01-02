@@ -59,15 +59,18 @@ internal static class ScenarioStaging
         match.Goods.Deposit(side, GoodsContext.SideWide, goods);
     }
 
-    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f, float from = 0f)
+    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f, float from = 0f) =>
+        TryAddNearHq(match, side, building, finished, reach, from) ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
+
+    /// <summary>The same, or null where there is no room.</summary>
+    public static EntityId? TryAddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f, float from = 0f)
     {
         BuildingState hq = HqOf(match, side);
         float start = Math.Max(from, (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f);
-        Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + reach, hq.Position.Y, TowardCentre(hq.Position))
+        Vector3? spot = FindSpot(match, side, building, hq.Position, start, start + reach, hq.Position.Y, TowardCentre(hq.Position))
             // The hills of a Map whose low ground closes are soon full, so there the rest stands lower.
-            ?? (match.HasTimedGround ? FindSpot(match, side, building, hq.Position, start, start + reach, level: null, TowardCentre(hq.Position)) : null)
-            ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
-        return match.AddBuilding(side, building, spot, underConstruction: !finished);
+            ?? (match.HasTimedGround ? FindSpot(match, side, building, hq.Position, start, start + reach, level: null, TowardCentre(hq.Position)) : null);
+        return spot is Vector3 found ? match.AddBuilding(side, building, found, underConstruction: !finished) : null;
     }
 
     /// <summary>Stands a finished <paramref name="building"/> as near as there is room to one of <paramref name="side"/>'s HQs and Depots, where that one's haulers serve it.</summary>

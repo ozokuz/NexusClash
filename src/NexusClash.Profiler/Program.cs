@@ -6,6 +6,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Profiler;
 
@@ -27,15 +29,15 @@ public static class Program
             return BalanceMatches.Run(jobs, int.Parse(parallel, CultureInfo.InvariantCulture));
         }
 
-        if (args is ["maps", string seeds])
+        if (args is ["maps", string seeds, .. string[] worlds])
         {
-            LargeMaps.Run(int.Parse(seeds, CultureInfo.InvariantCulture));
+            LargeMaps.Run(int.Parse(seeds, CultureInfo.InvariantCulture), worlds.Length == 0 ? [LargeLongMatch.Forest, LargeLongMatch.MineralPlanet] : worlds.Select(world => new DefinitionId(world)));
             return 0;
         }
 
         if (args is ["replay", string path, string length, string longScenario])
         {
-            File.WriteAllBytes(path, BuiltInScenarios.RecordLongMatch(int.Parse(length, CultureInfo.InvariantCulture), isMineral: longScenario == "long_4_mineral"));
+            File.WriteAllBytes(path, BuiltInScenarios.RecordLongMatch(int.Parse(length, CultureInfo.InvariantCulture), longScenario));
             return 0;
         }
 
