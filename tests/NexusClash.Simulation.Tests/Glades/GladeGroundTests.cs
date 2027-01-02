@@ -82,6 +82,12 @@ public sealed class GladeGroundTests
 
             Assert.All(match.Glades, glade => Assert.False(glade.IsOpen));
 
+            // Nothing that lava takes: no Glade, and with it no Camp, and no ground of an event.
+            if (played.TimedGround?.Burn != null)
+            {
+                Assert.DoesNotContain(map.Reserved, place => map.Terrain.IsAreaClosed(place.Position, place.Size.X * 0.5f, place.Size.Y * 0.5f, int.MaxValue));
+            }
+
             // Nobody just walks into one that has to give its neighbours time to come.
             Assert.DoesNotContain(match.Glades, glade => mode.Glades!.LeastOpenSecondsOf(glade.Danger) > 0 && mode.Glades.GetCover(glade.Cover).CarriesPeople);
 

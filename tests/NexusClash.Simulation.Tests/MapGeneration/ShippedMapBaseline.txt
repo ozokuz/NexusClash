@@ -1,114 +1,114 @@
-Standard, OneVsOne, seed 1000: try 1, 30 Clusters, 2658EE54DE79C53F, fingerprint 6D88C941EE9580A7
-Standard, OneVsOne, seed 8919: try 1, 30 Clusters, 6317DAC75E4260A4, fingerprint 677DAB6239678319
-Standard, OneVsOne, seed 16838: try 1, 30 Clusters, 8EBB1E73CE949871, fingerprint AA72E7F220E8C579
-Standard, OneVsOne, seed 24757: try 1, 30 Clusters, 1E2C671B5CFA17D4, fingerprint 38DB3AF386FE891D
-Standard, OneVsOne, seed 32676: try 1, 30 Clusters, 7EB4526C9A0DE61F, fingerprint 15058AACE27C5FF3
-Standard, OneVsOne, seed 40595: try 2, 30 Clusters, F402FCD596A04E65, fingerprint 76909C11A2DD9F61
-Standard, TwoVsTwo, seed 1000: try 1, 30 Clusters, 93A8E9EC78CDB830, fingerprint F5BDDF5D7C8BB0B4
-Standard, TwoVsTwo, seed 8919: try 1, 30 Clusters, BA95066633FE0377, fingerprint 73AE43F889B2DD56
-Standard, TwoVsTwo, seed 16838: try 2, 30 Clusters, 93EB9FB6342F4B6C, fingerprint A173980F22F30E20
-Standard, TwoVsTwo, seed 24757: try 3, 30 Clusters, B30FD3FC2958B873, fingerprint 12A1BB25BE14BE0E
-Standard, TwoVsTwo, seed 32676: try 2, 30 Clusters, B49E940D43BACFA3, fingerprint 14CBD6654BF677DC
-Standard, TwoVsTwo, seed 40595: try 1, 30 Clusters, 2A6C040F8F42A37E, fingerprint 90F9310B6ECA3726
-Standard, FreeForAllThree, seed 1000: try 2, 30 Clusters, 226E4CBCDEB954EA, fingerprint 94C4BD6F8E2C080C
-Standard, FreeForAllThree, seed 8919: try 1, 30 Clusters, B8E8462B7803D36B, fingerprint 9996BF4A7F771F9A
-Standard, FreeForAllThree, seed 16838: try 2, 30 Clusters, EFD8AE388FF658B5, fingerprint 092A213DF0ABB91F
-Standard, FreeForAllThree, seed 24757: try 2, 30 Clusters, CBB0950F83A63587, fingerprint F5B185B7F541068D
-Standard, FreeForAllThree, seed 32676: try 1, 30 Clusters, B62EAEF1DF317C3C, fingerprint FD9C64919A999117
-Standard, FreeForAllThree, seed 40595: try 2, 30 Clusters, 59C6E5C78F3C28E3, fingerprint 3AF27BE2A46A4005
-Standard, FreeForAllFour, seed 1000: try 2, 30 Clusters, E2C03B22EA304DEA, fingerprint 5786EFCA438A98E0
-Standard, FreeForAllFour, seed 8919: try 1, 30 Clusters, 7BC1716A2642EE21, fingerprint 163C6943B149AE93
-Standard, FreeForAllFour, seed 16838: try 3, 30 Clusters, 54D13F0DB1942A56, fingerprint C93A08C364BCA71D
-Standard, FreeForAllFour, seed 24757: try 4, 30 Clusters, ED7479179711BF33, fingerprint 3B432A7844DC63B7
-Standard, FreeForAllFour, seed 32676: try 2, 30 Clusters, 854C354DE0AB6B8B, fingerprint 10B277A842339E5B
-Standard, FreeForAllFour, seed 40595: try 3, 30 Clusters, 8FFDEB28614AE80A, fingerprint 49D70980D70DE775
-Open field, OneVsOne, seed 1000: try 1, 34 Clusters, 1FE2549C104361FC, fingerprint 6EF9E8E8BD314EE5
-Open field, OneVsOne, seed 8919: try 1, 34 Clusters, B06D6A612F4EF6B9, fingerprint D3D02C4594C131CD
-Open field, OneVsOne, seed 16838: try 1, 34 Clusters, 830411DD67B0737B, fingerprint 9E3974C12D2C96AA
-Open field, OneVsOne, seed 24757: try 1, 34 Clusters, 963F72697BD6F465, fingerprint 59780CEF9CC85F92
-Open field, OneVsOne, seed 32676: try 2, 34 Clusters, B6A9C26CD3441E03, fingerprint 01ACD4D15207E386
-Open field, OneVsOne, seed 40595: try 1, 34 Clusters, B6193FE452157EC5, fingerprint E41B9E1740EF37C9
-Open field, TwoVsTwo, seed 1000: try 4, 34 Clusters, 4CCF6A9B72E3FBA2, fingerprint 1E2172BA5F3F07AD
-Open field, TwoVsTwo, seed 8919: try 2, 34 Clusters, 3B59D0861868ED0F, fingerprint 0BBC06820977E6ED
-Open field, TwoVsTwo, seed 16838: try 3, 34 Clusters, BD1BB8EBF0FF9398, fingerprint 4013C06191384329
-Open field, TwoVsTwo, seed 24757: try 2, 34 Clusters, F65F40F4EC53B630, fingerprint AC49D1965F2EB07B
-Open field, TwoVsTwo, seed 32676: try 1, 34 Clusters, EC8FDDCA27866E24, fingerprint E2CF118A00705089
-Open field, TwoVsTwo, seed 40595: try 1, 34 Clusters, FAFE1014D9F1C81A, fingerprint 7A4F759EFF1DBC73
-Open field, FreeForAllThree, seed 1000: try 3, 34 Clusters, D166AD2A4A4AD582, fingerprint CE746F20EB81FB8A
-Open field, FreeForAllThree, seed 8919: try 3, 34 Clusters, 814024B9B4894197, fingerprint FABECC1488CEB4E8
-Open field, FreeForAllThree, seed 16838: try 1, 34 Clusters, 2DEA80807564996A, fingerprint E79F1E32CFAC5052
-Open field, FreeForAllThree, seed 24757: try 1, 34 Clusters, 41FDF421267DE107, fingerprint 0D72FBC1B96A5725
-Open field, FreeForAllThree, seed 32676: try 3, 34 Clusters, F01ABAD2ACA5F1EA, fingerprint 7751A03D68028CF7
-Open field, FreeForAllThree, seed 40595: try 1, 34 Clusters, 473CDE571281CB1F, fingerprint A200C057CA184495
-Open field, FreeForAllFour, seed 1000: try 1, 34 Clusters, 3643EB1B7849D49F, fingerprint 639816C7E1A7214E
-Open field, FreeForAllFour, seed 8919: try 1, 34 Clusters, BD2200D74B920C61, fingerprint FAE29389CA652DC8
-Open field, FreeForAllFour, seed 16838: try 1, 34 Clusters, 744932A96216668F, fingerprint B38730936E92B087
-Open field, FreeForAllFour, seed 24757: try 2, 34 Clusters, B74EFFF23D192BD6, fingerprint 594835CB07EC3C50
-Open field, FreeForAllFour, seed 32676: try 3, 34 Clusters, 88EE54249C198906, fingerprint F3E9B570A3849127
-Open field, FreeForAllFour, seed 40595: try 6, 34 Clusters, 3BFA8132FE49ECB0, fingerprint 2E1394A67A911C23
-Highlands, OneVsOne, seed 1000: try 1, 30 Clusters, 5DCAD4519F4CD6AF, fingerprint FDF9BC9405834A00
-Highlands, OneVsOne, seed 8919: try 1, 30 Clusters, 89E540870B2F064F, fingerprint E47FC4BC2B44BE9A
-Highlands, OneVsOne, seed 16838: try 1, 30 Clusters, A6297150D728F1A5, fingerprint B42642923938A3B3
-Highlands, OneVsOne, seed 24757: try 1, 30 Clusters, D5389E8286742204, fingerprint 63F2CD55ACEAA034
-Highlands, OneVsOne, seed 32676: try 1, 30 Clusters, 60E004EFE6FC9DA7, fingerprint AA04259AE0C6F9C8
-Highlands, OneVsOne, seed 40595: try 1, 30 Clusters, 1D47211E2B498029, fingerprint 7DBF009628C1DD80
-Highlands, TwoVsTwo, seed 1000: try 6, 30 Clusters, 7E9292CD85B293E0, fingerprint 69C152396FDFD014
-Highlands, TwoVsTwo, seed 8919: try 1, 30 Clusters, B5A269D136CDFC0D, fingerprint B334C364B1C5621E
-Highlands, TwoVsTwo, seed 16838: try 1, 30 Clusters, B0A4965BA6A78819, fingerprint 3878486EC0DDF885
-Highlands, TwoVsTwo, seed 24757: try 3, 30 Clusters, 6620926FEFBD4F1C, fingerprint 495212DC8A33CDDF
-Highlands, TwoVsTwo, seed 32676: try 1, 30 Clusters, FB112FBF9BC0A740, fingerprint 03C09F6E4E453449
-Highlands, TwoVsTwo, seed 40595: try 3, 30 Clusters, 3AED62448CD36664, fingerprint D2BFFA7CD1858E2D
-Highlands, FreeForAllThree, seed 1000: try 1, 30 Clusters, 91993421A89DD2C6, fingerprint 35DD52C2793EFBA1
-Highlands, FreeForAllThree, seed 8919: try 2, 30 Clusters, D60C91AC4AACA349, fingerprint AF898B927CD69BB6
-Highlands, FreeForAllThree, seed 16838: try 1, 30 Clusters, 6E4181C73FF1DC27, fingerprint 81D31E6267A7F472
-Highlands, FreeForAllThree, seed 24757: try 1, 30 Clusters, 3AB05E86ABFD6F65, fingerprint 3BFD9B4D63FA244D
-Highlands, FreeForAllThree, seed 32676: try 2, 30 Clusters, CF6B02587B2572D8, fingerprint 50D6B81B0280D132
-Highlands, FreeForAllThree, seed 40595: try 2, 30 Clusters, AD8926F49E6D47BD, fingerprint 66047E12C1B67BDD
-Highlands, FreeForAllFour, seed 1000: try 11, 30 Clusters, 8859DB062C6A63EB, fingerprint 3F72FC0E8567ACCD
-Highlands, FreeForAllFour, seed 8919: try 4, 30 Clusters, AE13C79DDB5BBD8B, fingerprint 79251CFA8ED73CAC
-Highlands, FreeForAllFour, seed 16838: try 1, 30 Clusters, 3DE404B481AA0F7F, fingerprint 06275CA0657DECCE
-Highlands, FreeForAllFour, seed 24757: try 3, 30 Clusters, 4C5AE4B42D449BAF, fingerprint 922CF4BBAA5D25AF
-Highlands, FreeForAllFour, seed 32676: try 1, 30 Clusters, C94D843C7ACD5C2C, fingerprint AC960BDF150BD1A4
-Highlands, FreeForAllFour, seed 40595: try 2, 30 Clusters, 982AF3410893A2A9, fingerprint 5F5B4D01F14EFBCF
-Maze, OneVsOne, seed 1000: try 1, 30 Clusters, 56D933E875909FAD, fingerprint 827ADB83FED1B007
-Maze, OneVsOne, seed 8919: try 1, 30 Clusters, 2454D9818CF7A69D, fingerprint DF20A46682CEF616
-Maze, OneVsOne, seed 16838: try 1, 30 Clusters, 722073883E962B29, fingerprint E4AB8ADFC036453E
-Maze, OneVsOne, seed 24757: try 1, 30 Clusters, E931C32282E5A609, fingerprint 53925464AAA3ADB5
-Maze, OneVsOne, seed 32676: try 1, 30 Clusters, 63C18FE03F58F332, fingerprint C34948185A4D297B
-Maze, OneVsOne, seed 40595: try 1, 30 Clusters, 85E6E93BA22C2807, fingerprint 107429F9AC6371CF
-Maze, TwoVsTwo, seed 1000: try 2, 30 Clusters, 952104C71A23B601, fingerprint C8AD491C722C555F
-Maze, TwoVsTwo, seed 8919: try 2, 30 Clusters, 189BE524C1AA31D3, fingerprint FD563FB24B5CA82B
-Maze, TwoVsTwo, seed 16838: try 1, 30 Clusters, AFF0E6F3CF602E2E, fingerprint 47459BD56BCB939B
-Maze, TwoVsTwo, seed 24757: try 1, 30 Clusters, BA0586B6CA3AE14E, fingerprint A5C67C6D1693A2D8
-Maze, TwoVsTwo, seed 32676: try 4, 30 Clusters, DEA2F3D6F3F364DD, fingerprint A17C9E5035D2C1EC
-Maze, TwoVsTwo, seed 40595: try 3, 30 Clusters, 1231B379559C7ACA, fingerprint 989A1598EFF42596
-Maze, FreeForAllThree, seed 1000: try 1, 30 Clusters, 6848E8DC95A3FCB1, fingerprint F2199D871E1B78BE
-Maze, FreeForAllThree, seed 8919: try 2, 30 Clusters, 8C5DB43446B6261E, fingerprint 52457B2E2B54256E
-Maze, FreeForAllThree, seed 16838: try 2, 30 Clusters, ABA4685BC5C4B47A, fingerprint 035141FB45F44D53
-Maze, FreeForAllThree, seed 24757: try 2, 30 Clusters, 32E5A392A182AFEC, fingerprint 416F53A0E02B7B90
-Maze, FreeForAllThree, seed 32676: try 1, 30 Clusters, 2C6307D9D270FA3E, fingerprint 32679DDB21858B99
-Maze, FreeForAllThree, seed 40595: try 1, 30 Clusters, CBE5765FBE319ECC, fingerprint 181599ADE5E75C19
-Maze, FreeForAllFour, seed 1000: try 1, 30 Clusters, F3FD3D60A1CA97F0, fingerprint 6F87B977A70EA8C3
-Maze, FreeForAllFour, seed 8919: try 1, 30 Clusters, 56FB87762FA53A13, fingerprint A19EA52C0EBD5B1B
-Maze, FreeForAllFour, seed 16838: try 3, 30 Clusters, 1134C3A5423CA96C, fingerprint 3A75F458438D697F
-Maze, FreeForAllFour, seed 24757: try 7, 30 Clusters, 864D598E05B25EDB, fingerprint 8456400F7C48755D
-Maze, FreeForAllFour, seed 32676: try 3, 30 Clusters, 16EBC587ABAE9F70, fingerprint 3FF39BE4FE63B777
-Maze, FreeForAllFour, seed 40595: try 5, 30 Clusters, 3368B20F64803C48, fingerprint D3460308A10B2D92
-short_combat, Light woods, OneVsOne, seed 309841: try 1, 18 Clusters, 727A3138E7C6D963, fingerprint 17CBED4EB23ECB98
-short_combat, Light woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, 59A98B7C4863A8F6, fingerprint 2704CB85EBC138E8
-short_combat, Medium woods, OneVsOne, seed 309841: try 1, 18 Clusters, DABCF73FDA730198, fingerprint B75499D1CCFDA22B
-short_combat, Medium woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, B0F655FB5015B807, fingerprint 233BE371A077675F
-short_combat, Dense woods, OneVsOne, seed 309841: try 1, 18 Clusters, 4D66F61145E31994, fingerprint D241320B80DB18C6
-short_combat, Dense woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, 82E8551D6D1E6ED2, fingerprint D2C2184FA6110E90
-short_economy, Light woods, OneVsOne, seed 309841: try 1, 32 Clusters, 78A7E2FCE846DAEA, fingerprint 2974BB5FEEF132E1
-short_economy, Light woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, D93EA62313CA6178, fingerprint FB1233E4C961313F
-short_economy, Medium woods, OneVsOne, seed 309841: try 1, 32 Clusters, 613BCFECE059F48C, fingerprint 35E5E0C15F27E252
-short_economy, Medium woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 8FB4F39CBBDDBEE1, fingerprint E79F4EFE393EBA12
-short_economy, Dense woods, OneVsOne, seed 309841: try 1, 32 Clusters, B04309C6C9C3813B, fingerprint 69F32401F0F92933
-short_economy, Dense woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 93C15050947263D8, fingerprint 696C2B4713ED28ED
-long_combined, Light woods, OneVsOne, seed 309841: try 1, 40 Clusters, 546C3F948C1A8B0C, fingerprint 4EC322A30B15D389
-long_combined, Light woods, FreeForAllFour, seed 309841: try 1, 40 Clusters, 928D1AAB7C64998C, fingerprint 63B77ED6D039E453
-long_combined, Medium woods, OneVsOne, seed 309841: try 1, 40 Clusters, 6F94C50F612AB59C, fingerprint 87EC663C8A5C2351
-long_combined, Medium woods, FreeForAllFour, seed 309841: try 1, 40 Clusters, D2E4FB66CA30AA1E, fingerprint 6F18985BDFB6EAD4
-long_combined, Dense woods, OneVsOne, seed 309841: try 1, 40 Clusters, 39F7CBF6B0F5782A, fingerprint 70330FF4759C09C9
-long_combined, Dense woods, FreeForAllFour, seed 309841: try 1, 40 Clusters, F4BFBF32FC1717E1, fingerprint EC373B8E1D1A038D
+Standard, OneVsOne, seed 1000: try 1, 30 Clusters, 2658EE54DE79C53F, fingerprint A48A9A620E8A12EE
+Standard, OneVsOne, seed 8919: try 1, 30 Clusters, 6317DAC75E4260A4, fingerprint 068A8A3E08F23324
+Standard, OneVsOne, seed 16838: try 1, 30 Clusters, 8EBB1E73CE949871, fingerprint F625E702A0BEA218
+Standard, OneVsOne, seed 24757: try 1, 30 Clusters, 1E2C671B5CFA17D4, fingerprint 7CFD64F8D074AC08
+Standard, OneVsOne, seed 32676: try 1, 30 Clusters, 7EB4526C9A0DE61F, fingerprint 6B3860BCB4C7EF32
+Standard, OneVsOne, seed 40595: try 2, 30 Clusters, F402FCD596A04E65, fingerprint 2CAA81EBFFE52BD0
+Standard, TwoVsTwo, seed 1000: try 1, 30 Clusters, 93A8E9EC78CDB830, fingerprint 37AECDFC1BAAB8ED
+Standard, TwoVsTwo, seed 8919: try 1, 30 Clusters, BA95066633FE0377, fingerprint A090621A9FAAB747
+Standard, TwoVsTwo, seed 16838: try 2, 30 Clusters, 93EB9FB6342F4B6C, fingerprint DAEE8A0120B2B129
+Standard, TwoVsTwo, seed 24757: try 3, 30 Clusters, B30FD3FC2958B873, fingerprint 03C81C3E75A0E15F
+Standard, TwoVsTwo, seed 32676: try 2, 30 Clusters, B49E940D43BACFA3, fingerprint C0879C14A535C5E1
+Standard, TwoVsTwo, seed 40595: try 1, 30 Clusters, 2A6C040F8F42A37E, fingerprint EE5E3D6366BA97FB
+Standard, FreeForAllThree, seed 1000: try 2, 30 Clusters, 226E4CBCDEB954EA, fingerprint C3679F85964DED55
+Standard, FreeForAllThree, seed 8919: try 1, 30 Clusters, B8E8462B7803D36B, fingerprint A5EE6D5C7E196C2F
+Standard, FreeForAllThree, seed 16838: try 2, 30 Clusters, EFD8AE388FF658B5, fingerprint 44190E7DA36FAB5A
+Standard, FreeForAllThree, seed 24757: try 2, 30 Clusters, CBB0950F83A63587, fingerprint D6CE8B6533E3BBF8
+Standard, FreeForAllThree, seed 32676: try 1, 30 Clusters, B62EAEF1DF317C3C, fingerprint AEE4F8F79483110E
+Standard, FreeForAllThree, seed 40595: try 2, 30 Clusters, 59C6E5C78F3C28E3, fingerprint 5B352C89407F7194
+Standard, FreeForAllFour, seed 1000: try 2, 30 Clusters, E2C03B22EA304DEA, fingerprint 4D1648EE8A25652D
+Standard, FreeForAllFour, seed 8919: try 1, 30 Clusters, 7BC1716A2642EE21, fingerprint 5A7FC1F82E754F66
+Standard, FreeForAllFour, seed 16838: try 3, 30 Clusters, 54D13F0DB1942A56, fingerprint DF1CCBCFA6BE8184
+Standard, FreeForAllFour, seed 24757: try 4, 30 Clusters, ED7479179711BF33, fingerprint 9CE8505488F95952
+Standard, FreeForAllFour, seed 32676: try 2, 30 Clusters, 854C354DE0AB6B8B, fingerprint 540AE21D00E067AA
+Standard, FreeForAllFour, seed 40595: try 3, 30 Clusters, 8FFDEB28614AE80A, fingerprint 2478EB073AAD1C64
+Open field, OneVsOne, seed 1000: try 1, 34 Clusters, 1FE2549C104361FC, fingerprint 4568F4076809E9D8
+Open field, OneVsOne, seed 8919: try 1, 34 Clusters, B06D6A612F4EF6B9, fingerprint 9EB54B9E2D134760
+Open field, OneVsOne, seed 16838: try 1, 34 Clusters, 830411DD67B0737B, fingerprint 886D338EABF1351B
+Open field, OneVsOne, seed 24757: try 1, 34 Clusters, 963F72697BD6F465, fingerprint 8CFBF98772EE35E7
+Open field, OneVsOne, seed 32676: try 2, 34 Clusters, B6A9C26CD3441E03, fingerprint 257582CCB213EA47
+Open field, OneVsOne, seed 40595: try 1, 34 Clusters, B6193FE452157EC5, fingerprint 704A1C6A5EB04808
+Open field, TwoVsTwo, seed 1000: try 4, 34 Clusters, 4CCF6A9B72E3FBA2, fingerprint CEF80BD1355FDFF8
+Open field, TwoVsTwo, seed 8919: try 2, 34 Clusters, 3B59D0861868ED0F, fingerprint E056CB65BA8D4F0C
+Open field, TwoVsTwo, seed 16838: try 3, 34 Clusters, BD1BB8EBF0FF9398, fingerprint C2451C5EAF2CF23C
+Open field, TwoVsTwo, seed 24757: try 2, 34 Clusters, F65F40F4EC53B630, fingerprint F9D63C0779C229B2
+Open field, TwoVsTwo, seed 32676: try 1, 34 Clusters, EC8FDDCA27866E24, fingerprint B77E96104C865E58
+Open field, TwoVsTwo, seed 40595: try 1, 34 Clusters, FAFE1014D9F1C81A, fingerprint 0AC37AFCE53BC4B6
+Open field, FreeForAllThree, seed 1000: try 3, 34 Clusters, D166AD2A4A4AD582, fingerprint A714430E7D8E996F
+Open field, FreeForAllThree, seed 8919: try 3, 34 Clusters, 814024B9B4894197, fingerprint 886A3575734A0101
+Open field, FreeForAllThree, seed 16838: try 1, 34 Clusters, 2DEA80807564996A, fingerprint BE9099F5E4419123
+Open field, FreeForAllThree, seed 24757: try 1, 34 Clusters, 41FDF421267DE107, fingerprint 2294FB5144FE1100
+Open field, FreeForAllThree, seed 32676: try 3, 34 Clusters, F01ABAD2ACA5F1EA, fingerprint F876F761BB2ABD02
+Open field, FreeForAllThree, seed 40595: try 1, 34 Clusters, 473CDE571281CB1F, fingerprint 0BC460C87E188B3C
+Open field, FreeForAllFour, seed 1000: try 1, 34 Clusters, 3643EB1B7849D49F, fingerprint 86C203BED3B14FB7
+Open field, FreeForAllFour, seed 8919: try 1, 34 Clusters, BD2200D74B920C61, fingerprint DFACB3C4BA356EA1
+Open field, FreeForAllFour, seed 16838: try 1, 34 Clusters, 744932A96216668F, fingerprint 53612DA87C03D502
+Open field, FreeForAllFour, seed 24757: try 2, 34 Clusters, B74EFFF23D192BD6, fingerprint 21A138DE133D87E1
+Open field, FreeForAllFour, seed 32676: try 3, 34 Clusters, 88EE54249C198906, fingerprint 520C315873A3BC82
+Open field, FreeForAllFour, seed 40595: try 6, 34 Clusters, 3BFA8132FE49ECB0, fingerprint 656025C357E6A316
+Highlands, OneVsOne, seed 1000: try 1, 30 Clusters, 5DCAD4519F4CD6AF, fingerprint 368FCE8BAD559215
+Highlands, OneVsOne, seed 8919: try 1, 30 Clusters, 89E540870B2F064F, fingerprint 448515DE2CA8E56B
+Highlands, OneVsOne, seed 16838: try 1, 30 Clusters, A6297150D728F1A5, fingerprint 7B48FD99DD8BB6C6
+Highlands, OneVsOne, seed 24757: try 1, 30 Clusters, D5389E8286742204, fingerprint F26ECAA87327D845
+Highlands, OneVsOne, seed 32676: try 1, 30 Clusters, 60E004EFE6FC9DA7, fingerprint 17AFEEAC55ECE3C5
+Highlands, OneVsOne, seed 40595: try 1, 30 Clusters, 1D47211E2B498029, fingerprint BB0F7AEE0888BCF5
+Highlands, TwoVsTwo, seed 1000: try 6, 30 Clusters, 7E9292CD85B293E0, fingerprint 4C24759CB9E39B7D
+Highlands, TwoVsTwo, seed 8919: try 1, 30 Clusters, B5A269D136CDFC0D, fingerprint DB8F1D058BF6C123
+Highlands, TwoVsTwo, seed 16838: try 1, 30 Clusters, B0A4965BA6A78819, fingerprint C4A97A4B1CD22DC0
+Highlands, TwoVsTwo, seed 24757: try 3, 30 Clusters, 6620926FEFBD4F1C, fingerprint 4BCBC88ABF440FEE
+Highlands, TwoVsTwo, seed 32676: try 1, 30 Clusters, FB112FBF9BC0A740, fingerprint 0BAE7FF9FC5EDCFC
+Highlands, TwoVsTwo, seed 40595: try 3, 30 Clusters, 3AED62448CD36664, fingerprint 5DA593C9E48E9410
+Highlands, FreeForAllThree, seed 1000: try 1, 30 Clusters, 91993421A89DD2C6, fingerprint 0E5B1334A02FDC94
+Highlands, FreeForAllThree, seed 8919: try 2, 30 Clusters, D60C91AC4AACA349, fingerprint 73B9480F46DE677F
+Highlands, FreeForAllThree, seed 16838: try 1, 30 Clusters, 6E4181C73FF1DC27, fingerprint DCCC623EDC034F1B
+Highlands, FreeForAllThree, seed 24757: try 1, 30 Clusters, 3AB05E86ABFD6F65, fingerprint 43A22A1BDCF223A8
+Highlands, FreeForAllThree, seed 32676: try 2, 30 Clusters, CF6B02587B2572D8, fingerprint ADFA0535117D8C63
+Highlands, FreeForAllThree, seed 40595: try 2, 30 Clusters, AD8926F49E6D47BD, fingerprint 3963355C095FD418
+Highlands, FreeForAllFour, seed 1000: try 11, 30 Clusters, 8859DB062C6A63EB, fingerprint 719C05AFA7DB86C8
+Highlands, FreeForAllFour, seed 8919: try 4, 30 Clusters, AE13C79DDB5BBD8B, fingerprint 6AF3B7AF9BBB5995
+Highlands, FreeForAllFour, seed 16838: try 1, 30 Clusters, 3DE404B481AA0F7F, fingerprint E37AE0DCA6084B2B
+Highlands, FreeForAllFour, seed 24757: try 3, 30 Clusters, 4C5AE4B42D449BAF, fingerprint DB7663303A78B6CA
+Highlands, FreeForAllFour, seed 32676: try 1, 30 Clusters, C94D843C7ACD5C2C, fingerprint 63B98112CA3CC6D1
+Highlands, FreeForAllFour, seed 40595: try 2, 30 Clusters, 982AF3410893A2A9, fingerprint 915216E09F5BB8F6
+Maze, OneVsOne, seed 1000: try 1, 30 Clusters, 56D933E875909FAD, fingerprint 4B81B4C4DFF06162
+Maze, OneVsOne, seed 8919: try 1, 30 Clusters, 2454D9818CF7A69D, fingerprint A6B009CADDEC441F
+Maze, OneVsOne, seed 16838: try 1, 30 Clusters, 722073883E962B29, fingerprint F0DF34E807682EEF
+Maze, OneVsOne, seed 24757: try 1, 30 Clusters, E931C32282E5A609, fingerprint FD7AE5B2F3B3153C
+Maze, OneVsOne, seed 32676: try 1, 30 Clusters, 63C18FE03F58F332, fingerprint 5149263B211A6CD2
+Maze, OneVsOne, seed 40595: try 1, 30 Clusters, 85E6E93BA22C2807, fingerprint C94AF286057FF64A
+Maze, TwoVsTwo, seed 1000: try 2, 30 Clusters, 952104C71A23B601, fingerprint 4F0D8CC4055AB93E
+Maze, TwoVsTwo, seed 8919: try 2, 30 Clusters, 189BE524C1AA31D3, fingerprint 49CC0B3958039EFA
+Maze, TwoVsTwo, seed 16838: try 1, 30 Clusters, AFF0E6F3CF602E2E, fingerprint 56B8DBA414231B0E
+Maze, TwoVsTwo, seed 24757: try 1, 30 Clusters, BA0586B6CA3AE14E, fingerprint 9D2F6E00F5E57625
+Maze, TwoVsTwo, seed 32676: try 4, 30 Clusters, DEA2F3D6F3F364DD, fingerprint F063B6796211E4A9
+Maze, TwoVsTwo, seed 40595: try 3, 30 Clusters, 1231B379559C7ACA, fingerprint 8F53510B9317200B
+Maze, FreeForAllThree, seed 1000: try 1, 30 Clusters, 6848E8DC95A3FCB1, fingerprint 94D2937A3A8980C3
+Maze, FreeForAllThree, seed 8919: try 2, 30 Clusters, 8C5DB43446B6261E, fingerprint 4C06618CBA14A91B
+Maze, FreeForAllThree, seed 16838: try 2, 30 Clusters, ABA4685BC5C4B47A, fingerprint 741F7F0287CBA8BE
+Maze, FreeForAllThree, seed 24757: try 2, 30 Clusters, 32E5A392A182AFEC, fingerprint 784FF0A4F78864CD
+Maze, FreeForAllThree, seed 32676: try 1, 30 Clusters, 2C6307D9D270FA3E, fingerprint 926681C6B86D6858
+Maze, FreeForAllThree, seed 40595: try 1, 30 Clusters, CBE5765FBE319ECC, fingerprint E5F6CDB90A26F6C4
+Maze, FreeForAllFour, seed 1000: try 1, 30 Clusters, F3FD3D60A1CA97F0, fingerprint 7DE5ADFD56CFE27A
+Maze, FreeForAllFour, seed 8919: try 1, 30 Clusters, 56FB87762FA53A13, fingerprint 70430014A25B7CA2
+Maze, FreeForAllFour, seed 16838: try 3, 30 Clusters, 1134C3A5423CA96C, fingerprint D3DC8F3B41E72E72
+Maze, FreeForAllFour, seed 24757: try 7, 30 Clusters, 864D598E05B25EDB, fingerprint E297EAF0E7D594B4
+Maze, FreeForAllFour, seed 32676: try 3, 30 Clusters, 16EBC587ABAE9F70, fingerprint C18CDCDD648D6AB2
+Maze, FreeForAllFour, seed 40595: try 5, 30 Clusters, 3368B20F64803C48, fingerprint 6242E90DDD302CCB
+short_combat, Light woods, OneVsOne, seed 309841: try 1, 18 Clusters, 727A3138E7C6D963, fingerprint AF0E93546151C9A9
+short_combat, Light woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, 59A98B7C4863A8F6, fingerprint 7278CDEF1C0E2FC5
+short_combat, Medium woods, OneVsOne, seed 309841: try 1, 18 Clusters, DABCF73FDA730198, fingerprint 4C643363DCA918FE
+short_combat, Medium woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, B0F655FB5015B807, fingerprint CBCDE66466BB363A
+short_combat, Dense woods, OneVsOne, seed 309841: try 1, 18 Clusters, 4D66F61145E31994, fingerprint 1085CC56242E5BA3
+short_combat, Dense woods, FreeForAllFour, seed 309841: try 3, 18 Clusters, 82E8551D6D1E6ED2, fingerprint D4A5C0E6FF249A19
+short_economy, Light woods, OneVsOne, seed 309841: try 1, 32 Clusters, 78A7E2FCE846DAEA, fingerprint 02B82FE4BAFF6604
+short_economy, Light woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 078552EF9B7C925F, fingerprint E6F7B8F802B338E7
+short_economy, Medium woods, OneVsOne, seed 309841: try 1, 32 Clusters, 613BCFECE059F48C, fingerprint 50190600F55662E3
+short_economy, Medium woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 8FB4F39CBBDDBEE1, fingerprint 18F6A465D0337263
+short_economy, Dense woods, OneVsOne, seed 309841: try 1, 32 Clusters, B04309C6C9C3813B, fingerprint EBCA5E6F9B084CBE
+short_economy, Dense woods, FreeForAllFour, seed 309841: try 1, 32 Clusters, 93C15050947263D8, fingerprint C50B6FE98F2CF5A4
+long_combined, Light woods, OneVsOne, seed 309841: try 1, 40 Clusters, 546C3F948C1A8B0C, fingerprint B97FF7CC0099094C
+long_combined, Light woods, FreeForAllFour, seed 309841: try 1, 40 Clusters, 928D1AAB7C64998C, fingerprint CB42DE98FBDCA006
+long_combined, Medium woods, OneVsOne, seed 309841: try 1, 40 Clusters, 6F94C50F612AB59C, fingerprint 790103C615EDE314
+long_combined, Medium woods, FreeForAllFour, seed 309841: try 1, 40 Clusters, D2E4FB66CA30AA1E, fingerprint 99FD4F7171CC9F51
+long_combined, Dense woods, OneVsOne, seed 309841: try 1, 40 Clusters, 39F7CBF6B0F5782A, fingerprint CA1F8971D1DF6D00
+long_combined, Dense woods, FreeForAllFour, seed 309841: try 1, 40 Clusters, F4BFBF32FC1717E1, fingerprint C95DB00DE2944078

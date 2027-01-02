@@ -25,7 +25,7 @@ internal static class FillPlacement
     private const int Cuts = 4;
 
     /// <summary>How often the ways to the places of the Map are opened where the fill made them too long. Each time it covers other ground, which may stand in another way.</summary>
-    private const int Openings = 3;
+    private const int Openings = 8;
 
     /// <summary>The fill of <paramref name="draft"/>, or null with a reason when no try is fair to everybody.</summary>
     public static GeneratedFill? TryLay(MapDraft draft, FillRecord fill, int seed, int attempt, out MapFailure failure)

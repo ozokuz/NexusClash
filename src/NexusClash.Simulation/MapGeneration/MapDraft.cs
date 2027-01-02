@@ -15,7 +15,7 @@ public sealed class MapDraft
     private readonly List<GeneratedCluster> _clusters = new();
     private readonly List<GeneratedObstacle> _obstacles = new();
     private readonly List<ReservedPlace> _reserved = new();
-    private readonly Dictionary<(int Cells, int ClearCells, bool IsClosed), List<Vector3>> _groundFor = new();
+    private readonly Dictionary<(int Cells, int ClearCells, bool IsClosed, bool PartsChannels), List<Vector3>> _groundFor = new();
     private int[] _hqCells = [];
     private GroundDistanceField[] _hqFields = [];
 
@@ -71,8 +71,11 @@ public sealed class MapDraft
     /// <summary>The cells of the dry ways between its hills, which nothing may stand on; null on a Map without such ways.</summary>
     internal bool[]? DryWays { get; set; }
 
-    /// <summary>True when some of a footprint round <paramref name="center"/> lies on a dry way, or on ground that the clock closes unless it <paramref name="mayClose"/>. What only a Storm closes is good enough.</summary>
-    internal bool IsUnfitToStay(Vector3 center, float halfX, float halfZ, bool mayClose = false)
+    /// <summary>The dry ground in the middle where those ways meet, on a Map with channels. A place for everybody may stand there: people walk round it from one way to the next. Null on other Maps.</summary>
+    internal bool[]? DryMiddle { get; set; }
+
+    /// <summary>True when some of a footprint round <paramref name="center"/> lies on a dry way, or on ground that the clock closes unless it <paramref name="mayClose"/>. What only a Storm closes is good enough, but nothing stays where closing ground burns unless the channels <paramref name="part"/> round it.</summary>
+    internal bool IsUnfitToStay(Vector3 center, float halfX, float halfZ, bool mayClose = false, bool part = false)
     {
         if (Rules.TimedLand is not TimedLandRules timed)
         {
@@ -81,6 +84,11 @@ public sealed class MapDraft
 
         // Nothing that is to stay stands on an island that can fall.
         if (timed.Land.Islands != null && Terrain.IsAreaClosed(center, halfX, halfZ, (1 << IslandsRecord.MostMarked) - 1))
+        {
+            return true;
+        }
+
+        if (timed.Burns && !part && Terrain.IsAreaClosed(center, halfX, halfZ, timed.Ever))
         {
             return true;
         }
@@ -94,7 +102,7 @@ public sealed class MapDraft
         {
             for (float x = center.X - halfX + (MapTerrain.CellSize * 0.5f); x < center.X + halfX; x += MapTerrain.CellSize)
             {
-                if (Terrain.TryWorldToCell(new Vector3(x, 0f, z), out int cellX, out int cellZ) && DryWays?[Terrain.Index(cellX, cellZ)] == true)
+                if (Terrain.TryWorldToCell(new Vector3(x, 0f, z), out int cellX, out int cellZ) && Terrain.Index(cellX, cellZ) is var cell && DryWays?[cell] == true && DryMiddle?[cell] != true)
                 {
                     return true;
                 }
@@ -159,7 +167,7 @@ public sealed class MapDraft
     /// <summary>The spots whose ground could hold a place of <paramref name="rules"/>, whoever and whatever stands there. They are looked for once, however often the HQs move.</summary>
     internal IReadOnlyList<Vector3> GroundFor(PlaceSetRules rules, Func<List<Vector3>> find)
     {
-        (int, int, bool) kind = (rules.Cells, rules.ClearCells, rules.IsClosed);
+        (int, int, bool, bool) kind = (rules.Cells, rules.ClearCells, rules.IsClosed, rules.PartsChannels);
         if (!_groundFor.TryGetValue(kind, out List<Vector3>? spots))
         {
             spots = find();

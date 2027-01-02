@@ -14289,7 +14289,7 @@
           "Deposits": { "Min": 2, "Max": 3 },
           "ClusterRadius": 4.5,
           "FormsStarterClusters": true,
-          "DefaultClusters": 8,
+          "DefaultClusters": 10,
           "Ground": "Low"
         },
         {
@@ -14370,7 +14370,7 @@
               "Deposits": { "Min": 2, "Max": 3 },
               "ClusterRadius": 4.5,
               "FormsStarterClusters": true,
-              "DefaultClusters": 8,
+              "DefaultClusters": 10,
               "Ground": "Low"
             },
             {
@@ -14448,7 +14448,7 @@
               "WayWidth": 6,
               "CliffEdgePerRamp": 0,
               "StarterClusterMaxDistance": 30,
-              "Channels": { "Width": 8, "FromHq": 22, "MiddleOnly": true }
+              "Channels": { "Width": 8, "FromHq": 22, "OwnLength": 0, "MiddleOnly": true }
             },
             "Burn": { "RenewPercent": 150, "HeatReach": 8 }
           },
@@ -14694,14 +14694,14 @@
             "Land": {
               "LevelMarks": [],
               "HqHillRadius": 18,
-              "MiddleHillRadius": 9,
+              "MiddleHillRadius": 14,
               "UnevenPercent": 0,
               "HillPercent": 0,
               "HillSize": 0,
               "WayWidth": 6,
               "CliffEdgePerRamp": 0,
               "StarterClusterMaxDistance": 34,
-              "Channels": { "Width": 9, "FromHq": 27, "MiddleOnly": false }
+              "Channels": { "Width": 9, "FromHq": 27, "OwnLength": 44, "MiddleOnly": false }
             },
             "Burn": { "RenewPercent": 150, "HeatReach": 8, "Gates": { "Cost": { "stone": 20 }, "Seconds": 20, "Reach": 4 } }
           },

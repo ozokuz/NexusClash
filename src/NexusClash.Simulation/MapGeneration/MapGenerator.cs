@@ -19,7 +19,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a seed produce a different Map. Host and Guest must run the
     /// same version; the LAN handshake check (#110) compares it.
     /// </summary>
-    public const int Version = 12;
+    public const int Version = 13;
 
     /// <summary>A generator stage. Returns false with a reason when this attempt can't continue.</summary>
     public delegate bool Stage(MapDraft draft, MapRandom random, out MapFailure failure);
@@ -37,6 +37,7 @@ public static class MapGenerator
         TimedLand.TryShape,
         ReachableGround.TryTrim,
         TryPlaceHqs,
+        ChannelLand.TryPart,
         MiddleRoomRules.TryTake,
         ObstaclePlacement.TryPlace,
         ClusterPlacement.TryPlace,

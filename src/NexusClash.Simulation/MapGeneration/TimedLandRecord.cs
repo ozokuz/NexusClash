@@ -57,19 +57,20 @@ public sealed record TimedLandRecord
 
     /// <summary>False for numbers no Map can be made with.</summary>
     internal bool IsSound => Channels is ChannelsRecord channels
-        ? Islands == null && channels is { Width: >= 2f, FromHq: > 0f } && HqHillRadius > 0f && channels.FromHq > HqHillRadius + (channels.Width * 0.5f) && MiddleHillRadius > 0f && WayWidth >= 3f
+        ? Islands == null && channels is { Width: >= 2f, FromHq: > 0f } && (channels.MiddleOnly || channels.OwnLength >= channels.Width) && HqHillRadius > 0f && channels.FromHq > HqHillRadius + (channels.Width * 0.5f) && MiddleHillRadius > 0f && WayWidth >= 3f
         : (Islands == null ? LevelMarks.Count is 1 or 2 : LevelMarks.Count == 0 && DeepMark == 0 && Islands.IsSound) && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
         && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count < 2 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
 }
 
 /// <summary>
-/// Channels that wind from edge to edge of a Map: one through its middle with mark <see cref="Middle"/>, and for each Side one between its HQ and the middle, with the marks from <see cref="Middle"/> + 1 on in Seat order.
+/// Channels that wind across a Map: one through its middle from edge to edge with mark <see cref="Middle"/>, and for each Side one of the same length between its HQ and the middle, with the marks from <see cref="Middle"/> + 1 on in Seat order.
 /// The ground <see cref="TimedLandRecord.HqHillRadius"/> round an HQ and <see cref="TimedLandRecord.MiddleHillRadius"/> round the middle is never in one, and a dry way leads from each HQ to the middle.
 /// </summary>
 /// <param name="Width">How wide a channel is, in metres.</param>
 /// <param name="FromHq">How far its own channel passes each HQ, in metres.</param>
+/// <param name="OwnLength">How long that channel is, in metres.</param>
 /// <param name="MiddleOnly">True for only the one in the middle.</param>
-public sealed record ChannelsRecord(float Width, float FromHq, bool MiddleOnly = false)
+public sealed record ChannelsRecord(float Width, float FromHq, float OwnLength = 0f, bool MiddleOnly = false)
 {
     public const int Middle = 1;
 }
@@ -78,7 +79,8 @@ public sealed record ChannelsRecord(float Width, float FromHq, bool MiddleOnly =
 /// <param name="Land">How it is laid out.</param>
 /// <param name="States">Every mask that comes up, each once.</param>
 /// <param name="ByClock">All that the clock alone ever closes, and the lowest level in any case.</param>
-public sealed record TimedLandRules(TimedLandRecord Land, ValueList<int> States, int ByClock)
+/// <param name="Burns">True when whatever stands on such ground is lost as it closes (<see cref="BurnRecord"/>). No place that is kept free lies there then, closed or not.</param>
+public sealed record TimedLandRules(TimedLandRecord Land, ValueList<int> States, int ByClock, bool Burns = false)
 {
     /// <summary>All that is ever closed.</summary>
     internal int Ever

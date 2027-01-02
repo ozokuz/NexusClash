@@ -468,7 +468,7 @@ internal static partial class PlaceReservation
         }
     }
 
-    /// <summary>Every spot whose ground could hold a place of <paramref name="rules"/> on the bare Map. All round what will be closed people walk, so there it may climb but for the cells from which they get in. What is closed anyway may lie on ground that a clock closes: people open it while that is open.</summary>
+    /// <summary>Every spot whose ground could hold a place of <paramref name="rules"/> on the bare Map. All round what will be closed people walk, so there it may climb but for the cells from which they get in. What is closed anyway may lie on ground that a clock closes, unless it burns: people open it while that is open. Where it burns the channels part round what everybody shares (<see cref="ChannelLand.TryPart"/>).</summary>
     private static List<Vector3> GoodGround(MapDraft draft, PlaceSetRules rules)
     {
         MapTerrain terrain = draft.Terrain;
@@ -487,7 +487,7 @@ internal static partial class PlaceReservation
             for (int x = 0; x < terrain.CellsX; x += 2)
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
-                if (!draft.IsUnfitToStay(spot, reach, reach, mayClose: rules.IsClosed) && IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
+                if (!draft.IsUnfitToStay(spot, reach, reach, mayClose: rules.IsClosed, part: rules.PartsChannels) && IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
                 {
                     spots.Add(spot);
                 }

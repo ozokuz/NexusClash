@@ -50,8 +50,9 @@ public sealed partial class TimedLandDefinition : Resource
     /// <summary>How wide the channels are in place of low ground, in metres; 0 for hills and low ground.</summary>
     [Export] public float ChannelWidth { get; set; }
 
-    /// <summary>How far its own channel passes each HQ, in metres, and whether there is only the one in the middle of the Map.</summary>
+    /// <summary>How far its own channel passes each HQ, in metres, how long it is, and whether there is only the one in the middle of the Map.</summary>
     [Export] public float ChannelFromHq { get; set; }
+    [Export] public float OwnChannelLength { get; set; }
     [Export] public bool OnlyMiddleChannel { get; set; }
 
     public TimedLandRecord ToRecord() => new()
@@ -69,6 +70,6 @@ public sealed partial class TimedLandDefinition : Resource
         DeepMark = DeepMark,
         DeepRadius = DeepRadius,
         Islands = OuterRadius > 0f ? new IslandsRecord { OuterRadius = OuterRadius, MostOuter = MostOuter, Gap = Gap, SteadyRadius = SteadyRadius } : null,
-        Channels = ChannelWidth > 0f ? new ChannelsRecord(ChannelWidth, ChannelFromHq, OnlyMiddleChannel) : null,
+        Channels = ChannelWidth > 0f ? new ChannelsRecord(ChannelWidth, ChannelFromHq, OwnChannelLength, OnlyMiddleChannel) : null,
     };
 }

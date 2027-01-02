@@ -9,11 +9,12 @@
 [sub_resource type="Resource" id="land"]
 script = ExtResource("land_script")
 HqHillRadius = 18.0
-MiddleHillRadius = 9.0
+MiddleHillRadius = 14.0
 WayWidth = 6.0
 StarterClusterMaxDistance = 34.0
 ChannelWidth = 9.0
 ChannelFromHq = 27.0
+OwnChannelLength = 44.0
 OnlyMiddleChannel = false
 
 [resource]

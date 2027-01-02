@@ -15,6 +15,11 @@ public sealed class TimedLandMapTests
 {
     private const float NearbyMeters = 60f;
 
+    /// <summary>With all channels full, how many metres longer the way to the others gets for one Side than for another at most, and how many percent more of the ground within so many metres of its HQ are gone.</summary>
+    private const float MostUnevenDetour = 25f;
+    private const float MostUnevenLoss = 15f;
+    private const float HomeMeters = 45f;
+
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
     public static TheoryData<string, string> Played =>
@@ -103,6 +108,29 @@ public sealed class TimedLandMapTests
         if (nearestEnemies.Min() < nearestEnemies.Max() * (1f - rules.EnemyHqDistanceTolerance))
         {
             yield return $"With {closed} closed the nearest enemies are at {string.Join(", ", nearestEnemies)} m.";
+        }
+
+        if (closed == int.MaxValue && rules.TimedLand?.Land.Channels != null)
+        {
+            float[] detours = [.. sides.Select(side => MeanWayToOthers(open, side) - MeanWayToOthers(map.Terrain, side))];
+            float[] losses = [.. sides.Select(LossOf)];
+            if (detours.Max() - detours.Min() > MostUnevenDetour || losses.Max() - losses.Min() > MostUnevenLoss)
+            {
+                yield return $"Lava makes the ways {string.Join(", ", detours)} m longer and takes {string.Join(", ", losses)} % of the ground near the HQs.";
+            }
+        }
+
+        float MeanWayToOthers(MapTerrain ground, SideId side)
+        {
+            Assert.True(ground.TryWorldToCell(map.GetHqPosition(side), out int x, out int z));
+            var walk = GroundDistanceField.From(ground, ground.Index(x, z));
+            return sides.Where(other => other != side).Average(other => walk.ApproachMeters(map.GetHqPosition(other), rules.HqFootprint, rules.InteractionReach));
+        }
+
+        float LossOf(SideId side)
+        {
+            int[] near = [.. Enumerable.Range(0, map.Terrain.CellCount).Where(cell => map.Terrain.IsWalkable(cell) && Vector3.Distance(map.Terrain.CellCenter(cell), map.GetHqPosition(side)) <= HomeMeters)];
+            return near.Count(cell => map.Terrain.MarkAt(cell) != 0) * 100f / near.Length;
         }
 
         if (nearestWork.Max() > NearbyMeters)

@@ -59,6 +59,9 @@ public sealed record PlaceSetRules
     /// <summary>True for places that only get the ground left over once all else stands. The rest of the Map is as it would be without them.</summary>
     public bool IsLast { get; init; }
 
+    /// <summary>True for a closed place that everybody shares: it must lie near the middle to be fair, so channels part round it (<see cref="ChannelLand.TryPart"/>).</summary>
+    internal bool PartsChannels => IsClosed && !IsLast && Sharing == PlaceSharing.Everyone;
+
     /// <summary>True when a Map can be made with these numbers.</summary>
     public bool IsSound => System.Enum.IsDefined(Sharing) && Sets >= 1 && LeastSets >= 0 && LeastSets <= Sets && Cells >= 1 && ClearCells >= 0 && UnfairPerMille is >= 0 and < 1000
         && LeastWayPerMille >= 0 && MostWayPerMille > LeastWayPerMille && LeastSpacing >= 0 && (!IsClosed || ClearCells >= LeastRoundClosed);

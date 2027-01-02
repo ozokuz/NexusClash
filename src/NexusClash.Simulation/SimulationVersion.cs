@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 192;
+    public const int Current = 193;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -190,5 +190,6 @@ public static class SimulationVersion
         "190: on the Broken Sky a mode with Glades has steady islands for them that never fall, and its HQs stand more evenly round the middle; the Hollow Below has Ore and water for four Sides (#222, #224)",
         "191: the small and the steady islands of a broken land find room on a Map for four Sides (#224)",
         "192: the Old Wanderer is gone, and with it the patience all Sides shared, Storms that break buildings near the edge, its Glade Cover and its Map event (#223)",
+        "193: the channels beside the HQs are equally long and take about as much from every Side, and no Glade, people or event lies in a channel that fills with lava; on every world the ways to Glades and events that what grows made too long are opened more often, generator version 13 (#221)",
     ];
 }

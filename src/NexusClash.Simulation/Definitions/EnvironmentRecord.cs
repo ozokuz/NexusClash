@@ -54,7 +54,8 @@ public sealed record EnvironmentRecord
         : new TimedLandRules(
             land,
             [.. timed.Turns.Select(turn => turn.Closed).Concat(land.Channels == null ? [] : [TimedLandRecord.EveryMark]).Concat((land.Islands != null ? [] : Storm?.Hazards ?? []).Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })).Distinct()],
-            land.Channels != null ? TimedLandRecord.EveryMark : timed.EverClosed | (land.LevelMarks.Count > 0 ? 1 << (land.LevelMarks[0] - 1) : 0));
+            land.Channels != null ? TimedLandRecord.EveryMark : timed.EverClosed | (land.LevelMarks.Count > 0 ? 1 << (land.LevelMarks[0] - 1) : 0),
+            timed.Burn != null);
 
     /// <summary>Which buildings stand only on ground with a kind of cover.</summary>
     public ValueList<BuildingGroundRecord> Grounds { get; init; } = [];

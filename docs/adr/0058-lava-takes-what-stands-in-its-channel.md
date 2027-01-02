@@ -10,9 +10,11 @@ The Cinder Reach keeps its best Deposits in channels that an eruption fills with
 
 **The order is two hazards that take turns.** The first **Storm** closes the channel in the middle and the second those beside the **HQs**, as the turns of hazards already could. So the **Weather** page tells it without a word of its own, and nobody has to guess.
 
-**The Map gets channels instead of hills.** One winds through the middle, and one passes between each HQ and the middle. Each has a mark of its own. The HQs, the middle and a dry way between them are never in a channel, so lava closes ground but never joins or cuts off an HQ. Maps are flat: lava that runs uphill would need an explanation.
+**The Map gets channels instead of hills.** One winds through the middle from edge to edge, and one passes between each HQ and the middle. Each has a mark of its own. The HQs, the middle and a dry way between them are never in a channel, so lava closes ground but never joins or cuts off an HQ. Maps are flat: lava that runs uphill would need an explanation.
 
 **A gate moves the lava, it doesn't stop it.** Each channel has one gate, and anybody may shut or open any of them until the **Omen**. The next Storm then takes what is open instead, and everything when all are shut. A shut gate lasts for that one Storm. After the Omen has begun nothing changes any more, so what it shows is what comes.
+
+**The channels take about as much from everybody.** Each Side's own channel is equally long, and of several draws the generator keeps the one in which the detours to the middle and the share of ground that lava takes near each HQ are most alike. Where even the best draw is too uneven the Map is made again.
 
 **Fairness is judged for every set of channels**, as gates can bring any of them. What lies in channels needn't be as near to everybody while some are closed: that lasts a few minutes, was announced, and the next Storm turns it round.
 
@@ -25,6 +27,7 @@ The Cinder Reach keeps its best Deposits in channels that an eruption fills with
 
 ## Consequences
 
+- No **Glade**, no people and no ground of a Map event lies in a channel, so no **Camp** burns and nobody dies in a Glade because of where the Map put it. The **Forbidden Glade** has to lie near the middle to be fair, so there the channel parts round it. On the Moor Glades may lie in the mud: the tide kills nobody.
 - With more than two Sides a Map has more than three channels: each Side has its own, and there is one more in the middle.
 - Bots don't build where the next Storm will be, and deconstruct what stands there once its Omen begins. They don't use gates.
 - A world with both burning ground and hills would need marks that follow levels; nothing here forbids it, and nothing needs it.
