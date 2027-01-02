@@ -54,7 +54,7 @@ internal sealed class GroundClock(TimedGroundRecord rules)
                 isSecondNext = false;
             }
 
-            ahead.Note(spell.Closed ?? rules.Turns[turn].Closed, passed);
+            ahead.Note(spell.Closed ?? rules.Turns[turn].Closed, passed, isStorm: spell.Closed != null);
         }
 
         _last = ahead;
@@ -89,6 +89,10 @@ internal sealed class GroundForecast
     /// <summary>A time that never comes.</summary>
     public const int Never = int.MaxValue;
 
+    /// <summary>How many of the next changes it keeps: more than a round of the Weather has.</summary>
+    private const int MostShown = 8;
+
+    private readonly List<(int Ticks, int Closed, bool IsStorm)> _changes = [];
     private readonly int[] _closesIn = new int[MapTerrain.MostMarks + 1];
     private readonly int[] _closedThen = new int[MapTerrain.MostMarks + 1];
     private readonly int[] _opensIn = new int[MapTerrain.MostMarks + 1];
@@ -104,6 +108,9 @@ internal sealed class GroundForecast
     /// <summary>The marks that are closed at the beginning.</summary>
     public int Closed { get; }
 
+    /// <summary>The next changes in order.</summary>
+    public IReadOnlyList<(int Ticks, int Closed, bool IsStorm)> Changes => _changes;
+
     /// <summary>In how many ticks ground with <paramref name="mark"/> closes, 0 while it is closed; <see cref="Never"/> for ground that stays open.</summary>
     public int ClosesIn(int mark) => mark == 0 ? Never : _closesIn[mark];
 
@@ -113,9 +120,15 @@ internal sealed class GroundForecast
     /// <summary>In how many ticks ground with <paramref name="mark"/> is open, 0 while it is.</summary>
     public int OpensIn(int mark) => mark == 0 ? 0 : _opensIn[mark];
 
-    /// <summary>In <paramref name="ticks"/> ticks exactly <paramref name="closed"/> is closed.</summary>
-    internal void Note(int closed, int ticks)
+    /// <summary>In <paramref name="ticks"/> ticks exactly <paramref name="closed"/> is closed, by a Storm or by the clock.</summary>
+    internal void Note(int closed, int ticks, bool isStorm = false)
     {
+        int before = _changes.Count == 0 ? Closed : _changes[^1].Closed;
+        if (closed != before && _changes.Count < MostShown)
+        {
+            _changes.Add((ticks, closed, isStorm));
+        }
+
         for (int mark = 1; mark <= MapTerrain.MostMarks; mark++)
         {
             bool isClosed = (closed & (1 << (mark - 1))) != 0;

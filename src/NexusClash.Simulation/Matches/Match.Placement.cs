@@ -152,6 +152,11 @@ public sealed partial class Match
             {
                 return PlacementRejection.UnbuildableGround;
             }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.AlwaysClosed ?? 0))
+            {
+                return PlacementRejection.GroundClosed;
+            }
         }
 
         if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(side, Definitions.GetBuilding(foot), placement, position, footprint, purpose) is not PlacementRejection.None and var below)

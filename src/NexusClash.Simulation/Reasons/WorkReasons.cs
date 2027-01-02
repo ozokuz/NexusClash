@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
@@ -19,6 +20,7 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, SiteLacksGood),
         new(QuestionKind.StandsStill, NobodyBuilds),
         new(QuestionKind.StandsStill, Broken),
+        new(QuestionKind.StandsStill, UnderClosedGround),
         new(QuestionKind.StandsStill, NotReady),
         new(QuestionKind.StandsStill, Paused),
         .. KnowHowReasons.Rules,
@@ -70,6 +72,13 @@ internal static class WorkReasons
         search.BuildingAt(question.At) is { Conditions.IsBroken: true, IsUnderConstruction: false }
             ? new Answer(new ReasonStep(ReasonKind.Broken, question.At), Weight: StandstillWeight.Mild)
             : null;
+
+    private static Answer? UnderClosedGround(ReasonSearch search, Question question) =>
+        search.BuildingAt(question.At) is { IsOnClosedGround: true } building ? new Answer(OfGround(search, building.Id, building.Position), Weight: StandstillWeight.Passing) : null;
+
+    /// <summary>The ground at <paramref name="place"/> is closed, and for how long.</summary>
+    internal static ReasonStep OfGround(ReasonSearch search, EntityId id, Vector3 place) =>
+        new(ReasonKind.GroundClosed, id) { Place = place, Amount = (int)SimMath.Ceiling(search.Match.SecondsUntilGroundOpens(place)) };
 
     /// <summary>It gets ready for another recipe or is being upgraded, which other icons over it say already.</summary>
     private static Answer? NotReady(ReasonSearch search, Question question)

@@ -173,6 +173,12 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>It is frozen shut until it has thawed.</summary>
     Frozen = 1 << 30,
+
+    /// <summary>It stands on stilts and works while its ground is closed.</summary>
+    OnStilts = 1 << 12,
+
+    /// <summary>Its ground is closed, and it does nothing until that opens.</summary>
+    OnClosedGround = 1u << 31,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

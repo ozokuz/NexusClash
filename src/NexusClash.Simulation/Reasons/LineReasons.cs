@@ -136,6 +136,11 @@ internal static class LineReasons
             return null;
         }
 
+        if (search.Match.IsGroundClosed(cart.Position))
+        {
+            return new Answer(WorkReasons.OfGround(search, EntityId.None, cart.Position), Weight: StandstillWeight.Passing);
+        }
+
         if (search.Match.WaitsOutStorm(cart) || (!search.Match.IsStormOn && cart is { CanDrive: false, IsBroken: false } && search.Match.IsBellOn(search.Side)))
         {
             return new Answer(new ReasonStep(ReasonKind.WaitsOutStorm, EntityId.None) { Place = cart.Position }, Weight: StandstillWeight.Passing);

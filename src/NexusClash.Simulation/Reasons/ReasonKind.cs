@@ -230,4 +230,7 @@ public enum ReasonKind : ushort
 
     /// <summary>Several Goods could flow there, and nobody chose one.</summary>
     PipeWithoutGood = 127,
+
+    /// <summary>The ground under the building, or under the Cart at <see cref="ReasonStep.Place"/>, is closed for <see cref="ReasonStep.Amount"/> more seconds.</summary>
+    GroundClosed = 128,
 }

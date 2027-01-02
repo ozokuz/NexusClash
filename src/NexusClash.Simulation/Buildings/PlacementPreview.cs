@@ -228,6 +228,11 @@ public static class PlacementPreview
             {
                 return PlacementRejection.UnbuildableGround;
             }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround?.AlwaysClosed ?? 0))
+            {
+                return PlacementRejection.GroundClosed;
+            }
         }
 
         if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(view, definitions, settings, side, definitions.GetBuilding(foot), grid, placement, position, footprint, purpose, ways) is not PlacementRejection.None and var below)

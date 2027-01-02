@@ -45,6 +45,9 @@ public sealed partial class Match
     /// <summary>True when the ground at <paramref name="place"/> is closed now.</summary>
     internal bool IsGroundClosed(Vector3 place) => _closedGround != 0 && Map!.Terrain.IsClosedAt(place, _closedGround);
 
+    /// <summary>In how many seconds the ground at <paramref name="place"/> is open; 0 while it is.</summary>
+    internal float SecondsUntilGroundOpens(Vector3 place) => IsGroundClosed(place) && GroundAhead.OpensIn(Map!.Terrain.MarkAt(place)) is not GroundForecast.Never and int ticks ? TickRate.SecondsOf(ticks) : 0f;
+
     /// <summary>What the ground does from now on.</summary>
     internal GroundForecast GroundAhead
     {
@@ -187,16 +190,7 @@ public sealed partial class Match
     private bool IsOnClosedGround(BuildingState building)
     {
         int closed = _closedGround & ~(building.Works.IsOnStilts && Environment.TimedGround!.Stilts is StiltsRecord stilts && !IsGroundFlooded ? stilts.Withstands : 0);
-        if (closed == 0)
-        {
-            return false;
-        }
-
-        MapTerrain terrain = Map!.Terrain;
-        Vector2 half = (building.Footprint * 0.5f) - new Vector2(MapTerrain.CellSize * 0.5f);
-        return terrain.IsClosedAt(building.Position, closed)
-            || terrain.IsClosedAt(building.Position + new Vector3(half.X, 0f, half.Y), closed) || terrain.IsClosedAt(building.Position + new Vector3(-half.X, 0f, half.Y), closed)
-            || terrain.IsClosedAt(building.Position + new Vector3(half.X, 0f, -half.Y), closed) || terrain.IsClosedAt(building.Position + new Vector3(-half.X, 0f, -half.Y), closed);
+        return Map!.Terrain.IsAreaClosed(building.Position, building.Footprint.X * 0.5f, building.Footprint.Y * 0.5f, closed);
     }
 
     /// <summary>True while a Storm closes ground: stilts don't help against that.</summary>

@@ -136,7 +136,9 @@ public static partial class Observer
         | (match.IsLampBurning(building) ? BuildingConditionFlags.Shines : 0)
         | (building.Warmth.StaysLow && (viewer is not SideId own || match.AreAllies(own, building.Side) || match.IsFireLow(building)) ? BuildingConditionFlags.FireLow : 0)
         | (building.Warmth.IsCold ? BuildingConditionFlags.Cold : 0)
-        | (building.Warmth.IsFrozen ? BuildingConditionFlags.Frozen : 0);
+        | (building.Warmth.IsFrozen ? BuildingConditionFlags.Frozen : 0)
+        | (building.Works.IsOnStilts ? BuildingConditionFlags.OnStilts : 0)
+        | (building.IsOnClosedGround ? BuildingConditionFlags.OnClosedGround : 0);
 
     /// <summary>
     /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with

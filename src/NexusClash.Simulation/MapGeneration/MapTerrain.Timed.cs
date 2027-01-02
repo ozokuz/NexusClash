@@ -28,6 +28,28 @@ public sealed partial class MapTerrain
     /// <summary>The same for the ground under <paramref name="world"/>.</summary>
     public bool IsClosedAt(Vector3 world, int closed) => closed != 0 && IsClosedMark(MarkAt(world), closed);
 
+    /// <summary>True when any cell under a footprint round <paramref name="center"/> is closed then.</summary>
+    public bool IsAreaClosed(Vector3 center, float halfX, float halfZ, int closed)
+    {
+        if (_marks == null || closed == 0)
+        {
+            return false;
+        }
+
+        for (float z = center.Z - halfZ + (CellSize * 0.5f); z < center.Z + halfZ; z += CellSize)
+        {
+            for (float x = center.X - halfX + (CellSize * 0.5f); x < center.X + halfX; x += CellSize)
+            {
+                if (IsClosedAt(new Vector3(x, center.Y, z), closed))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static bool IsClosedMark(int mark, int closed) => mark > 0 && (closed & (1 << (mark - 1))) != 0;
 
     internal void SetMark(int index, int mark)

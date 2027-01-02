@@ -110,7 +110,7 @@ public sealed partial class Match
 
         LookForFlatUnits(fleet);
         fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick),
-            IsStormOn || MudNow != null ? WaitsOutStorm : null, CartLimits());
+            IsStormOn || MudNow != null || _closedGround != 0 ? StandsStill : null, CartLimits());
         PushFlatUnits(fleet);
         foreach (CartState cart in fleet.Carts)
         {

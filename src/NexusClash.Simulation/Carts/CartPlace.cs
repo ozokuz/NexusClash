@@ -54,4 +54,7 @@ public enum CartActivity : byte
 
     /// <summary>It waits for the others of its convoy, or for the time they leave.</summary>
     WaitsForConvoy = 12,
+
+    /// <summary>The ground under it is closed, and it stands still until that opens.</summary>
+    WaitsForGround = 13,
 }

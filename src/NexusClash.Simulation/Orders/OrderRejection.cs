@@ -1065,6 +1065,6 @@ public enum OrderRejection : ushort
     /// <summary>It stands on stilts already.</summary>
     AlreadyOnStilts = 856,
 
-    /// <summary>The ground there is closed now, or will be before anybody is there and back.</summary>
+    /// <summary>The ground there is closed now, or nearly always.</summary>
     GroundClosed = 857,
 }

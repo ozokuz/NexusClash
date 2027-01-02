@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -48,6 +49,9 @@ public static partial class Observer
             Strikes = StrikesFor(match, weather, side, phase, hasVane),
         };
     }
+
+    private static GroundView? GroundViewOf(Match match) => !match.HasTimedGround ? null
+        : new GroundView(match.ClosedGround, [.. match.GroundAhead.Changes.Select(change => new GroundChangeView(TickRate.SecondsOf(change.Ticks), change.Closed, change.IsStorm))]);
 
     private static ValueList<ComingStormView> StormsAhead(Match match, WeatherState weather, int count)
     {

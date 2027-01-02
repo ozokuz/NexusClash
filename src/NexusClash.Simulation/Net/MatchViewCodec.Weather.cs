@@ -74,6 +74,41 @@ public static partial class MatchViewCodec
         return weather with { Coming = [.. coming], Strikes = [.. strikes] };
     }
 
+    private static void WriteGroundView(PacketWriter writer, GroundView? ground)
+    {
+        writer.Write(ground != null);
+        if (ground == null)
+        {
+            return;
+        }
+
+        writer.Write((byte)ground.Closed);
+        writer.WriteCount(ground.Ahead.Count);
+        foreach (GroundChangeView change in ground.Ahead)
+        {
+            writer.Write(change.InSeconds);
+            writer.Write((byte)change.Closed);
+            writer.Write(change.IsStorm);
+        }
+    }
+
+    private static GroundView? ReadGroundView(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        int closed = reader.ReadByte();
+        var ahead = new GroundChangeView[reader.ReadCount()];
+        for (int i = 0; i < ahead.Length; i++)
+        {
+            ahead[i] = new GroundChangeView(reader.ReadSingle(), reader.ReadByte(), reader.ReadBool());
+        }
+
+        return new GroundView(closed, [.. ahead]);
+    }
+
     private static void WriteShelter(PacketWriter writer, SideShelterView? shelter)
     {
         writer.Write(shelter != null);
