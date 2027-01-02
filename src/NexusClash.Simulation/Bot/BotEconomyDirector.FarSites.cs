@@ -17,6 +17,19 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True while a builder has something to do at <paramref name="site"/>: Goods it can work with lie there, or it is a site that nobody but it brings any to.</summary>
     private static bool IsReadyToBuild(BotWorld w, BuildingState site) => w.Match.HasGoodsToBuild(site) || w.Match.Stores?.CircleOf(site.Id) == null;
 
+    /// <summary>True when all that <paramref name="site"/> costs lies there: it needs a builder and nothing else.</summary>
+    private static bool HasAllItCosts(BotWorld w, BuildingState site) =>
+        w.Match.Stores is LocalStores stores && w.Match.Definitions.GetBuilding(site.Definition).Cost.All(cost => stores.SiteLacks(site.Id, cost.Good) == 0);
+
+    /// <summary>
+    /// The nearest builder that waits at another site for Goods, for a <paramref name="site"/> that only needs one. A colony whose builders all wait, and whose other Workers stay free to haul,
+    /// would else build nothing more.
+    /// </summary>
+    private static UnitState? WaitingBuilderFor(BotWorld w, BuildingState site) => !HasAllItCosts(w, site) ? null
+        : w.Units.Where(unit => unit is { IsAlive: true, Hurt: null, Gathering: not null, Builder.Phase: not BuilderPhase.Idle } && !w.IsAbroad(unit.Id)
+                && w.Building(unit.Builder.ConstructionSite) is { IsAlive: true, IsUnderConstruction: true } at && !w.Match.HasGoodsToBuild(at))
+            .MinBy(unit => BotWorld.HorizontalSqrDistance(unit.Position, site.Position));
+
     /// <summary>
     /// Calls builders that wait for Goods away while the HQ has fewer haulers than it wants: were all of them to stand at the sites, nobody would bring what they wait for. They join
     /// the idle ones, of whom haulers are taken first.
@@ -69,7 +82,7 @@ internal sealed partial class BotEconomyDirector
 
         // What haulers can supply gets built first: the more stands near the HQ, the fewer hands are missed there. Only hunger and a Station, which brings in what all others need,
         // don't wait for that.
-        bool isNearFirst = _constructionSitesBuffer.Exists(entry => stores.HaulersCanSupply(entry.Site.Id));
+        bool isNearFirst = _constructionSitesBuffer.Exists(entry => stores.HaulersCanSupply(entry.Site.Id) && !HasAllItCosts(w, entry.Site));
         bool isHungry = IsShortOfFood(w);
         foreach (BuildingState site in _constructionSitesBuffer.Select(entry => entry.Site))
         {

@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
@@ -21,29 +22,53 @@ public sealed class BotFarSiteTests
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
             .WithFactions(ShippedElarans.Id, TestFactions.Clankers).AtTier(SideId.Cyan, LongTiers.Town).WithGoods(SideId.Cyan, [new(TestColonies.Planks, 200), new(TestColonies.Stone, 200)]).WithBot(SideId.Cyan).Build();
         Match match = stage.Match;
-        Vector3 hq = match.GetBuilding(TestColonies.HqOf(match)).Position;
-        EntityId near = Place(new DefinitionId("market_post"), 8f, 12f, isFar: false);
-        EntityId far = Place(TestColonies.Depot, 16f, 60f, isFar: true);
+        EntityId near = Place(match, new DefinitionId("market_post"), 8f, 12f, isFar: false);
+        EntityId far = Place(match, TestColonies.Depot, 16f, 60f, isFar: true);
 
         Assert.True(stage.RunUntil(() => TestColonies.In(match, far, StoreRole.Site).Total > 0 || !match.GetBuilding(far).IsUnderConstruction, 120f), "Nobody carries anything there.");
         Assert.True(match.GetBuilding(near).IsUnderConstruction);
+    }
 
-        EntityId Place(DefinitionId building, float from, float to, bool isFar)
+    /// <summary>Two of its four Workers stay free to haul and two wait at far sites for Goods: nobody was left for the site that had all it costs, and the colony built nothing more.</summary>
+    [Fact]
+    public void ABuilderThatWaitsForGoodsFinishesTheSiteThatHasAll()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(ShippedElarans.Id, TestFactions.Clankers).AtTier(SideId.Cyan, LongTiers.Town).WithGoods(SideId.Cyan, [new(TestColonies.Planks, 200), new(TestColonies.Stone, 200), new(new("glass"), 50)]).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+        foreach (EntityId worker in TestColonies.WorkersOf(match)[4..])
         {
-            for (float distance = from; distance <= to; distance += 2f)
+            TestHeroes.Kill(match, worker);
+        }
+
+        EntityId[] workers = TestColonies.WorkersOf(match);
+        for (int i = 0; i < 2; i++)
+        {
+            EntityId far = Place(match, i == 0 ? TestColonies.Depot : new DefinitionId("house"), 16f, 60f, isFar: true);
+            Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Cyan, [workers[i]], far)).Succeeded);
+        }
+
+        EntityId near = Place(match, new DefinitionId("market_post"), 8f, 12f, isFar: false);
+
+        Assert.True(stage.RunUntil(() => !match.GetBuilding(near).IsUnderConstruction, 120f), $"{TestColonies.In(match, near, StoreRole.Site)} lies there and nobody builds.");
+    }
+
+    private static EntityId Place(Match match, DefinitionId building, float from, float to, bool isFar)
+    {
+        Vector3 hq = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        for (float distance = from; distance <= to; distance += 2f)
+        {
+            for (int turn = 0; turn < 16; turn++)
             {
-                for (int turn = 0; turn < 16; turn++)
+                Vector3 at = hq + Vector3.Transform(new Vector3(distance, 0f, 0f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn * MathF.PI / 8f));
+                if (TestMatches.Place(match, SideId.Cyan, building, at) is { Succeeded: true } placed && match.Stores!.CircleOf(placed.Created) == null == isFar)
                 {
-                    Vector3 at = hq + Vector3.Transform(new Vector3(distance, 0f, 0f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn * MathF.PI / 8f));
-                    if (TestMatches.Place(match, SideId.Cyan, building, at) is { Succeeded: true } placed && match.Stores!.CircleOf(placed.Created) == null == isFar)
-                    {
-                        return placed.Created;
-                    }
+                    return placed.Created;
                 }
             }
-
-            throw new InvalidOperationException($"There is no room for a {building}.");
         }
+
+        throw new InvalidOperationException($"There is no room for a {building}.");
     }
 
     /// <summary>

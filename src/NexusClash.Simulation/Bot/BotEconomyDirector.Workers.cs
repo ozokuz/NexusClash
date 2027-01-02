@@ -143,7 +143,7 @@ internal sealed partial class BotEconomyDirector
                     continue;
                 }
 
-                UnitState? donor = PickGatheringDonorForSite(w, entry.Site, w.Stockpile, tuning.MinDonorStationWorkers);
+                UnitState? donor = (entry.BuilderCount == 0 ? WaitingBuilderFor(w, entry.Site) : null) ?? PickGatheringDonorForSite(w, entry.Site, w.Stockpile, tuning.MinDonorStationWorkers);
                 if (donor != null && w.ForUnit(MatchOrderKind.Build, donor.Id, entry.Site.Id).Applied)
                 {
                     entry.BuilderCount++;
