@@ -21,6 +21,7 @@ public sealed class KnownCover
     private readonly EnvironmentRecord _environment;
     private readonly List<DefinitionId> _kinds = [];
     private readonly StormRecord? _storm;
+    private readonly BuildingCovers _buildingCovers;
     private int _stormNumber;
 
     /// <summary>How much of its ground a low fire warms in the Storm, in percent: the coming one for cover from it, and only the one that blows for where it is warm now.</summary>
@@ -41,6 +42,7 @@ public sealed class KnownCover
     {
         _definitions = definitions;
         _environment = environment;
+        _buildingCovers = new BuildingCovers(environment);
         Map = new CoverMap(settings.Map?.Size ?? settings.MapSize, settings.Map?.Terrain, environment.Covers);
         _pieces = environment.Fills.Count > 0 ? new int[Map.CellsX * Map.CellsZ] : null;
         if (kind is DefinitionId only)
@@ -90,6 +92,15 @@ public sealed class KnownCover
         return environment.Warmth is WarmthRecord warmth ? new KnownCover(definitions, settings, environment, warmth.Kind) : null;
     }
 
+    /// <summary>Where the ceiling holds in a match with <paramref name="settings"/>; null in a world where none comes down.</summary>
+    public static KnownCover? ForCeiling(MatchDefinitions definitions, MatchStartSettings settings)
+    {
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id);
+        return environment.ComingDeposits?.Ceiling is CeilingRecord ceiling ? new KnownCover(definitions, settings, environment, ceiling.Kind) : null;
+    }
+
     /// <summary>Takes in what <paramref name="view"/> shows. Cheap while no source changed.</summary>
     /// <param name="side">Whose people cover counts for; Neutral for a Spectator.</param>
     public void Update(MatchView view, SideId side)
@@ -100,7 +111,7 @@ public sealed class KnownCover
         Map.Begin(view.Weather?.WindYaw);
         foreach (BuildingView building in view.Buildings)
         {
-            if (building.IsUnderConstruction != true && _definitions.GetBuilding(building.Definition).Covers is { Count: > 0 } covers)
+            if (building.IsUnderConstruction != true && _buildingCovers.Of(_definitions.GetBuilding(building.Definition)) is { Count: > 0 } covers)
             {
                 bool isWorking = (building.Conditions & (BuildingConditionFlags.Broken | BuildingConditionFlags.ClosedForTier | BuildingConditionFlags.NoAir)) == 0;
                 if (_environment.Warmth is WarmthRecord warmth && building.Conditions.HasFlag(BuildingConditionFlags.FireLow) && HearthPercent < 100)

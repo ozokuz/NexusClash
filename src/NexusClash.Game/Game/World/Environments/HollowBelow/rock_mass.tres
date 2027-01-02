@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MassLook" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Masses/MassLook.cs" id="1"]
+[ext_resource type="Shader" path="res://Game/World/Masses/rock_mass.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("shader")
+
+[resource]
+script = ExtResource("1")
+Side = Color(0.2, 0.2, 0.235, 1)
+Top = Color(0.27, 0.27, 0.31, 1)
+Fresh = Color(0.4, 0.39, 0.4, 1)
+MapColour = Color(0.25, 0.25, 0.3, 1)
+Material = SubResource("material")

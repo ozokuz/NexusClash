@@ -89,6 +89,7 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float StormShelterSeconds { get; set; }
     [Export] public int StationsBeforeFuel { get; set; }
     [Export] public int FuelPerFire { get; set; }
+    [Export] public float PropWithinMeters { get; set; }
     [Export] public int OfferStockFactor { get; set; }
     [Export] public int HelpWorkers { get; set; }
     [Export] public int WorkersPerHelper { get; set; }
@@ -218,6 +219,7 @@ public sealed partial class BotTuningDefinition : Resource
             StormShelterSeconds = StormShelterSeconds,
             StationsBeforeFuel = StationsBeforeFuel,
             FuelPerFire = FuelPerFire,
+            PropWithinMeters = PropWithinMeters,
             OfferStockFactor = OfferStockFactor,
             HelpWorkers = HelpWorkers,
             WorkersPerHelper = WorkersPerHelper,
@@ -321,6 +323,7 @@ public sealed partial class BotTuningDefinition : Resource
         StormShelterSeconds = StormShelterSeconds,
         StationsBeforeFuel = StationsBeforeFuel,
         FuelPerFire = FuelPerFire,
+        PropWithinMeters = PropWithinMeters,
         OfferStockFactor = OfferStockFactor,
         HelpWorkers = HelpWorkers,
         WorkersPerHelper = WorkersPerHelper,

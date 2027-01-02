@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/islands_short_economy.tres" id="islands"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/small_ore.tres" id="small_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/berries.tres" id="berries"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/herbs.tres" id="herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/cloud_water.tres" id="cloud_water"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/keel_crystal.tres" id="keel_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/last_stone.tres" id="last_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/last_coal.tres" id="last_coal"]
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Islands above the clouds, with Crystal, Wood and Berries. Ore is poor, and Stone and Coal are nearly absent."
+RawResources = Array[Resource]([ExtResource("wood"), ExtResource("small_ore"), ExtResource("berries"), ExtResource("herbs"), ExtResource("cloud_water"), ExtResource("keel_crystal"), ExtResource("last_stone"), ExtResource("last_coal")])
+ClusterSpacing = 5.0
+TimedGround = ExtResource("islands")
+Prices = Dictionary[String, int]({
+"water": 6
+})
+OpeningShelves = Dictionary[String, int]({
+"berries": 140,
+"clay": 40,
+"coal": 50,
+"crystal": 170,
+"fibre": 80,
+"herbs": 120,
+"ore": 70,
+"planks": 120,
+"stone": 50,
+"wood": 140
+})

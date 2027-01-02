@@ -183,7 +183,7 @@ public static class WorldModifiers
     }
 
     /// <summary>
-    /// <paramref name="world"/> with the Storm of <paramref name="lender"/>. What a Storm does to ground that opens and closes belongs to the ground: a world keeps that of its own, and lends none of it. Cover that only the
+    /// <paramref name="world"/> with the Storm of <paramref name="lender"/>. What a Storm does to ground that opens and closes belongs to the ground: a world keeps that of its own, which comes only once, and lends none of it. Cover that only the
     /// lender knows comes along, as it is the answer to its Hazards.
     /// </summary>
     private static EnvironmentRecord WithStormOf(EnvironmentRecord world, EnvironmentRecord lender, MatchModeRecord mode)
@@ -194,6 +194,12 @@ public static class WorldModifiers
         }
 
         HazardRecord[] kept = [.. own.Hazards.Where(hazard => hazard.Flood != null)];
+        lent = [.. lent.Where(hazard => kept.All(each => each.Id != hazard.Id))];
+        if (lent.Count == 0)
+        {
+            return world;
+        }
+
         int round = kept.Length == 0 ? storm.Round : LeastCommonMultiple(own.Round, storm.Round);
         HazardRecord[] hazards = [.. kept.Select(hazard => hazard with { Turns = Spread(hazard.Turns, own.Round, round) }), .. lent.Select(hazard => hazard with { Turns = Spread(hazard.Turns, storm.Round, round) })];
         IEnumerable<CoverKindRecord> answers = lender.Covers.Where(kind => lent.Any(hazard => hazard.CoveredBy == kind.Id) && world.Covers.All(known => known.Id != kind.Id));

@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Shocks;
@@ -15,7 +17,8 @@ public static class GroundText
     {
         ArgumentNullException.ThrowIfNull(ground);
         ArgumentNullException.ThrowIfNull(words);
-        return !words.TurnClosed.Contains(ground.Closed) ? words.StormText : ground.Closed == words.TurnClosed.Min() ? words.OpenText : words.ClosedText;
+        int closed = ground.Closed & ~ground.Falling;
+        return !words.TurnClosed.Contains(closed) ? words.StormText : closed == words.TurnClosed.Min() ? words.OpenText : words.ClosedText;
     }
 
     /// <summary>"Water comes 1:20": the next change.</summary>
@@ -51,10 +54,31 @@ public static class GroundText
     }
 
     /// <summary>What a Side is told whose people were out there.</summary>
-    public static string Washed(UnitsWashedAshore washed)
+    public static string Washed(UnitsWashedAshore washed, TimedGroundDefinition? words)
     {
         ArgumentNullException.ThrowIfNull(washed);
-        return $"{washed.Count} of your people {(washed.Count == 1 ? "was" : "were")} washed ashore, hurt and without their loads";
+        return $"{washed.Count} of your people {(washed.Count == 1 ? "was" : "were")} {words?.CaughtText}, hurt and without their loads";
+    }
+
+    /// <summary>What everybody is told of an island that its keel holds up, such as "An island leans: too little Crystal is left under it".</summary>
+    public static string Island(TickEvent news, TimedGroundDefinition? words)
+    {
+        string keel = words == null ? string.Empty : GoodCatalog.GetDisplayName(new DefinitionId(words.KeelGood));
+        return news switch
+        {
+            IslandLeans => $"An island leans: too little {keel} is left under it. Nobody can build there any more",
+            IslandWillFall => $"An island has no {keel} left. It falls in the next Storm, with everything on it",
+            IslandFell => "An island fell, and all that stood on it is gone",
+            _ => string.Empty,
+        };
+    }
+
+    /// <summary>What the sign above an island says: what is left of its keel, and what comes of that.</summary>
+    public static string Sign(IslandView island, TimedGroundDefinition words)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        string left = $"{GoodCatalog.GetDisplayName(new DefinitionId(words.KeelGood))} {island.Percent}%";
+        return island.Falls ? "Falls in the next Storm" : island.Leans ? $"{left}\nLeans: no new buildings" : left;
     }
 
     /// <summary>"Under water": how a building is on ground that is closed, or under something in a world without such ground.</summary>

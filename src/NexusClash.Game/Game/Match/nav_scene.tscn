@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
 [ext_resource type="PackedScene" path="res://Game/World/Arrivals/coming_deposit_rings.tscn" id="coming_rings"]
 [ext_resource type="PackedScene" path="res://Game/World/Borders/borders.tscn" id="borders"]
+[ext_resource type="PackedScene" path="res://Game/World/Islands/island_signs.tscn" id="island_signs"]
 [ext_resource type="PackedScene" path="res://Game/World/Statecraft/ears.tscn" id="ears"]
 [ext_resource type="PackedScene" path="res://Game/World/Statecraft/ports.tscn" id="ports"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
@@ -45,6 +46,7 @@
 [ext_resource type="Script" path="res://Game/World/FrozenWaterView.cs" id="frozen_water"]
 [ext_resource type="Script" path="res://Game/World/TimedGroundView.cs" id="timed_ground"]
 [ext_resource type="Script" path="res://Game/World/Cover/WarmGroundView.cs" id="warm_ground"]
+[ext_resource type="Script" path="res://Game/World/Cover/LooseCeilingView.cs" id="loose_ceiling"]
 [ext_resource type="PackedScene" path="res://Game/World/Clearing/clearing_overlay.tscn" id="clearing"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/air_overlay.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://Game/World/Growth/tree_stumps.tscn" id="stumps"]
@@ -209,10 +211,20 @@ unique_name_in_owner = true
 script = ExtResource("timed_ground")
 _matchController = NodePath("../MatchController")
 
+[node name="IslandSigns" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("island_signs")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
 [node name="WarmGround" type="MeshInstance3D" parent="MatchSystems" node_paths=PackedStringArray("_matchController")]
 unique_name_in_owner = true
 cast_shadow = 0
 script = ExtResource("warm_ground")
+_matchController = NodePath("../MatchController")
+
+[node name="LooseCeiling" type="MeshInstance3D" parent="MatchSystems" node_paths=PackedStringArray("_matchController")]
+unique_name_in_owner = true
+cast_shadow = 0
+script = ExtResource("loose_ceiling")
 _matchController = NodePath("../MatchController")
 
 [node name="LeeOverlay" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placement", "_playerInput") instance=ExtResource("lee")]

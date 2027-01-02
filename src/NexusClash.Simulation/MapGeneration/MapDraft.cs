@@ -76,6 +76,12 @@ public sealed class MapDraft
             return false;
         }
 
+        // Nothing that is to stay stands on an island that can fall.
+        if (timed.Land.Islands != null && Terrain.IsAreaClosed(center, halfX, halfZ, (1 << IslandsRecord.MostMarked) - 1))
+        {
+            return true;
+        }
+
         if (!mayClose && Terrain.IsAreaClosed(center, halfX, halfZ, timed.Ever & timed.ByClock))
         {
             return true;

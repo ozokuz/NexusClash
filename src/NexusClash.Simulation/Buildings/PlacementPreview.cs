@@ -237,9 +237,19 @@ public static class PlacementPreview
                 return PlacementRejection.UnbuildableGround;
             }
 
-            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround is TimedGroundRecord timed ? timed.AlwaysClosed | (timed.Burn != null ? view.Ground?.Closed ?? 0 : 0) : 0))
+            if (terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround is TimedGroundRecord timed ? timed.NoBuilding | (timed.Burn != null ? view.Ground?.Closed ?? 0 : 0) : 0))
             {
                 return PlacementRejection.GroundClosed;
+            }
+
+            if (record.IsHq && terrain.IsAreaClosed(position, halfX, halfZ, definitions.WorldOf(settings).TimedGround?.CanFall ?? 0))
+            {
+                return PlacementRejection.HqNeedsFirmGround;
+            }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, view.Ground?.Leaning ?? 0))
+            {
+                return PlacementRejection.IslandLeans;
             }
         }
 
@@ -367,7 +377,9 @@ public static class PlacementPreview
 
         EnvironmentRecord world = definitions.WorldOf(settings);
         if (KeptGround.NeededBy(record.Id, world) is DefinitionId ground && !KeptGround.IsOn(ground, position, view.Deposits.Where(deposit => !deposit.IsDepleted)
-            .Select(deposit => (definitions.DepositCoversOf(deposit.Good, world.FindFill(deposit.Fill)), deposit.Position, deposit.Footprint))))
+            .Select(deposit => (definitions.DepositCoversOf(deposit.Good, world.FindFill(deposit.Fill)), deposit.Position, deposit.Footprint))
+            .Concat(view.Buildings.Where(giver => giver.IsUnderConstruction != true && view.SideOf(giver.Side)?.Team == view.SideOf(side)?.Team)
+                .Select(giver => (definitions.GetBuilding(giver.Definition).Covers, giver.Position, giver.Footprint)))))
         {
             return PlacementRejection.NeedsItsGround;
         }

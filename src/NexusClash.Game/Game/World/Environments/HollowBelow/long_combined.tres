@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/solid_rock.tres" id="solid_rock"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/ore_vein.tres" id="ore_vein"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/coal_seam.tres" id="coal_seam"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/crystal_pocket.tres" id="crystal_pocket"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/salt_bed.tres" id="salt_bed"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/giant_caps.tres" id="giant_caps"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/open_ore.tres" id="open_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/pools.tres" id="pools"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/blind_fish.tres" id="blind_fish"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/rubble.tres" id="rubble"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/loose_ceiling.tres" id="loose"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
+[ext_resource type="Script" path="res://Game/World/Environments/ComingDepositsDefinition.cs" id="coming"]
+[ext_resource type="Script" path="res://Game/World/Environments/ComingKindDefinition.cs" id="kind"]
+[ext_resource type="Script" path="res://Game/World/Environments/CeilingDefinition.cs" id="ceiling"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="recipe"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WaitsForLoneDefinition.cs" id="waits"]
+
+[sub_resource type="Resource" id="held_kind"]
+script = ExtResource("cover")
+Id = "held_ceiling"
+
+[sub_resource type="Resource" id="light_kind"]
+script = ExtResource("cover")
+Id = "lamplight"
+
+[sub_resource type="Resource" id="ceiling"]
+script = ExtResource("ceiling")
+Kind = "held_ceiling"
+BuildingReach = 1.5
+HqReach = 10.0
+CellsPerFall = 60
+MostFalls = 12
+Ground = ExtResource("loose")
+
+[sub_resource type="Resource" id="rubble_kind"]
+script = ExtResource("kind")
+Fill = "rubble"
+Weight = 1
+
+[sub_resource type="Resource" id="falls"]
+script = ExtResource("coming")
+Kinds = Array[Resource]([SubResource("rubble_kind")])
+FirstPercent = 2
+LastPercent = 25
+ClearOfHq = 12.0
+UnitHarm = 40
+StepOffSeconds = 5
+Ceiling = SubResource("ceiling")
+
+[sub_resource type="Resource" id="slag_bricks"]
+script = ExtResource("recipe")
+Id = "brickworks_slag_coal"
+Factory = "brickworks"
+OutputGood = "bricks"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({
+"coal": 1,
+"slag": 1
+})
+CycleSeconds = 12.0
+Fuel = "coal"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="stalker_habit"]
+script = ExtResource("waits")
+Radius = 7.0
+Reach = 10.0
+TogetherRadius = 4.0
+MovesWithin = 20.0
+KeptOffBy = "lamplight"
+
+[sub_resource type="Resource" id="stalkers"]
+script = ExtResource("wildlife")
+Unit = "lamp_stalker"
+Habit = SubResource("stalker_habit")
+Groups = 3
+Count = 1
+Leaves = Dictionary[String, int]({
+"meat": 10
+})
+LeavesSeconds = 180.0
+ClearOfHq = 20.0
+
+[resource]
+script = ExtResource("mode")
+Mode = "long_combined"
+Description = "Most of the Map is solid rock, with Ore, Coal, Crystal and Salt in it, and Stone in every wall. Where a hall is wide and nothing holds the ceiling, a Quake brings it down: put up Props. Fields grow only in the light of a Work Lamp."
+RawResources = Array[Resource]([ExtResource("giant_caps"), ExtResource("open_ore"), ExtResource("pools"), ExtResource("blind_fish")])
+Fills = Array[Resource]([ExtResource("solid_rock"), ExtResource("ore_vein"), ExtResource("coal_seam"), ExtResource("crystal_pocket"), ExtResource("salt_bed"), ExtResource("rubble")])
+ClusterSpacing = 9.0
+Grounds = Dictionary[String, String]({
+"farm": "lamplight",
+"hothouse": "lamplight"
+})
+WorkOnlyOnGround = PackedStringArray("farm", "hothouse")
+Covers = [SubResource("held_kind"), SubResource("light_kind")]
+Recipes = Array[Resource]([SubResource("slag_bricks")])
+Wildlife = Array[Resource]([SubResource("stalkers")])
+ComingDeposits = SubResource("falls")

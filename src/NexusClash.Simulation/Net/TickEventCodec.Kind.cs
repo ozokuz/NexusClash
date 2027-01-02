@@ -94,6 +94,9 @@ public static partial class TickEventCodec
         GateMoved = 154,
         PatienceSank = 155,
         PatienceGiven = 156,
+        IslandLeans = 170,
+        IslandWillFall = 171,
+        IslandFell = 172,
     }
 
     private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
@@ -114,6 +117,9 @@ public static partial class TickEventCodec
         PatienceGiven => Kind.PatienceGiven,
         BuildingBuried => Kind.BuildingBuried,
         UnitsWashedAshore => Kind.UnitsWashedAshore,
+        IslandLeans => Kind.IslandLeans,
+        IslandWillFall => Kind.IslandWillFall,
+        IslandFell => Kind.IslandFell,
         HqDamaged => Kind.HqDamaged,
         LightningStruck => Kind.LightningStruck,
         BellRung => Kind.BellRung,

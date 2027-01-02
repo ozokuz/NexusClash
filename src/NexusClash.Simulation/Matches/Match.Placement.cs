@@ -154,9 +154,19 @@ public sealed partial class Match
                 return PlacementRejection.UnbuildableGround;
             }
 
-            if (terrain.IsAreaClosed(position, halfX, halfZ, (Environment.TimedGround?.AlwaysClosed ?? 0) | (GroundBurn != null ? _closedGround : 0)))
+            if (terrain.IsAreaClosed(position, halfX, halfZ, (Environment.TimedGround?.NoBuilding ?? 0) | (GroundBurn != null ? _closedGround : 0)))
             {
                 return PlacementRejection.GroundClosed;
+            }
+
+            if (record.IsHq && terrain.IsAreaClosed(position, halfX, halfZ, Environment.TimedGround?.CanFall ?? 0))
+            {
+                return PlacementRejection.HqNeedsFirmGround;
+            }
+
+            if (terrain.IsAreaClosed(position, halfX, halfZ, LeaningIslands))
+            {
+                return PlacementRejection.IslandLeans;
             }
         }
 
@@ -247,7 +257,8 @@ public sealed partial class Match
         }
 
         if (KeptGround.NeededBy(record.Id, Environment) is DefinitionId ground && KeptGround.ReachOf(ground, Environment) is float around
-            && !KeptGround.IsOn(ground, position, KnownDepositsNear(side, position, around, around).Select(deposit => (Definitions.DepositCoversOf(deposit.Good, deposit.Fill), deposit.Position, deposit.Footprint))))
+            && !KeptGround.IsOn(ground, position, KnownDepositsNear(side, position, around, around).Select(deposit => (Definitions.DepositCoversOf(deposit.Good, deposit.Fill), deposit.Position, deposit.Footprint))
+                .Concat(GroundGivers(side))))
         {
             return PlacementRejection.NeedsItsGround;
         }

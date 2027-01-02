@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Cover;
@@ -14,6 +16,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     private readonly CoverMap? _cover;
+    private BuildingCovers? _buildingCovers;
 
     /// <summary>The Deposits that changed since <see cref="_cover"/> was told of them; null without it.</summary>
     private readonly DepositChanges? _coverChanges;
@@ -54,13 +57,14 @@ public sealed partial class Match
             return;
         }
 
+        _buildingCovers ??= new BuildingCovers(Environment);
         _cover.Begin(_weather != null ? ComingStorm.WindYaw : null);
         foreach (BuildingState building in _buildings)
         {
             BuildingRecord record = Definitions.GetBuilding(building.Definition);
-            if (record.Covers.Count > 0 && building.IsAlive && !building.IsUnderConstruction)
+            if (_buildingCovers.Of(record) is { Count: > 0 } covers && building.IsAlive && !building.IsUnderConstruction)
             {
-                _cover.Put(building.Id, CoversOf(building, record), building.Position, building.Footprint, TeamOf(building.Side), GivesCoverByWork(building));
+                _cover.Put(building.Id, CoversOf(building, record, covers), building.Position, building.Footprint, TeamOf(building.Side), GivesCoverByWork(building));
             }
         }
 
@@ -96,6 +100,25 @@ public sealed partial class Match
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         return IsManned(building) && (record.AirSupply == null || HasAirToGive(building)) && (record.Hearth == null || building.Warmth.FireTicks > 0) && (record.KnowHow?.Roof is not RoofRecord roof || (IsWhole(building, roof) && HasFullPower(building)));
+    }
+
+    /// <summary>The finished buildings of the Team of <paramref name="side"/> and the ground they give, for what stands only there.</summary>
+    private IEnumerable<(ValueList<CoverRecord> Covers, Vector3 Position, Vector2 Footprint)> GroundGivers(SideId side) => _buildings
+        .Where(giver => giver.IsAlive && !giver.IsUnderConstruction && AreAllies(giver.Side, side))
+        .Select(giver => (Definitions.GetBuilding(giver.Definition).Covers, giver.Position, giver.Footprint));
+
+    /// <summary>False for a building whose ground has lost what it needs to work (<see cref="BuildingGroundRecord.ToWork"/>): it stands in the dark.</summary>
+    internal bool HasItsLight(BuildingState building)
+    {
+        foreach (BuildingGroundRecord ground in Environment.Grounds)
+        {
+            if (ground.ToWork && ground.Building == building.Definition)
+            {
+                return IsCovered(ground.Kind, building.Position, building.Side);
+            }
+        }
+
+        return true;
     }
 
     /// <summary>False once the glass of a roof is broken.</summary>

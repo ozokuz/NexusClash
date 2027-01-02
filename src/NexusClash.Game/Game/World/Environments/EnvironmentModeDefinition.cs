@@ -41,6 +41,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>By the id of a building, the id of the kind of cover the ground must have for it to stand there.</summary>
     [Export] public Godot.Collections.Dictionary<string, string> Grounds { get; set; } = [];
 
+    /// <summary>The ids of those among them that also work only while their ground has that cover, such as a field under a lamp.</summary>
+    [Export] public string[] WorkOnlyOnGround { get; set; } = [];
+
     /// <summary>The kinds of cover that count in that mode besides those of the Environment.</summary>
     [Export] public CoverKindDefinition[] Covers { get; set; } = [];
 
@@ -83,7 +86,7 @@ public sealed partial class EnvironmentModeDefinition : Resource
         Air = Air?.ToRecord(),
         Warmth = Warmth?.ToRecord(),
         TimedGround = TimedGround?.ToRecord(),
-        Grounds = [.. Grounds.Select(ground => new BuildingGroundRecord(new DefinitionId(ground.Key), new DefinitionId(ground.Value)))],
+        Grounds = [.. Grounds.Select(ground => new BuildingGroundRecord(new DefinitionId(ground.Key), new DefinitionId(ground.Value), WorkOnlyOnGround.Contains(ground.Key)))],
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Wildlife = [.. Wildlife.Select(animal => animal.ToRecord())],
         Places = [.. Places.Select(place => place.ToRecord())],

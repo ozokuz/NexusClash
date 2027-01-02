@@ -247,7 +247,7 @@ public sealed class ShockTests
         Assert.All(shipped.Environments, world => Assert.NotEmpty(world.Shocks));
         foreach (EnvironmentRecord world in shipped.Environments.Select(each => each.PlayedIn(mode.Id)))
         {
-            DefinitionId[] raw = [.. world.RawResources.Select(each => each.Good)];
+            DefinitionId[] raw = [.. world.RawResources.Select(each => each.Good), .. world.Fills.SelectMany(fill => fill.Goods)];
             Assert.All(shipped.Factions, faction =>
             {
                 MatchDefinitions here = shipped.ReachableBy([faction.Id], raw, mode.Id, world);

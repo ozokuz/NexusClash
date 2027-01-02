@@ -34,7 +34,8 @@ public sealed partial class MatchDefinitions
 
     /// <summary>True for a building that does nothing in <paramref name="world"/>: one that makes air where nobody of the match lacks it, one that keeps a fire where nobody of it freezes, one that takes strikes where none come down, one that catches what no Storm there brings, and one that meddles with Storms, keeps them off or needs them to grow where none come.</summary>
     private bool IsUselessIn(EnvironmentRecord? world, BuildingRecord building, bool someoneBreathes, bool someoneFreezes) =>
-        (building.AirSupply != null && (world?.Air == null || !someoneBreathes))
+        (building.IsForCover && world != null && !building.Covers.Any(cover => world.Covers.Any(kind => kind.Id == cover.Kind)))
+        || (building.AirSupply != null && (world?.Air == null || !someoneBreathes))
         || (building.Hearth != null && (world?.Warmth == null || !someoneFreezes))
         || ((building.KnowHow?.Engine != null || building.KnowHow?.Roof != null || building.KnowHow?.Crop != null) && world != null && world.Storm == null)
         || (building.KnowHow?.Catcher is CatcherRecord catcher ? world != null && !catcher.CatchesIn(world.Storm) : building.Exposure is { IsGrounded: true } && world != null && world.Storm?.Hazards.Any(hazard => hazard.Strikes != null) != true);

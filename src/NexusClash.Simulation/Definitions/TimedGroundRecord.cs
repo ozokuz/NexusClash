@@ -24,6 +24,9 @@ public sealed record TimedGroundRecord
     /// <summary>How Maps with such ground are laid out; null where the Map has its marks from elsewhere.</summary>
     public TimedLandRecord? Land { get; init; }
 
+    /// <summary>What holds up those islands of <see cref="TimedLandRecord.Islands"/> that can fall; null where none does.</summary>
+    public KeelRecord? Keel { get; init; }
+
     /// <summary>What lets a building work on while its ground is closed; null for nothing.</summary>
     public StiltsRecord? Stilts { get; init; }
 
@@ -45,6 +48,12 @@ public sealed record TimedGroundRecord
         }
     }
 
+    /// <summary>The marks nobody builds on: what is closed in every turn, and bridges.</summary>
+    public int NoBuilding => AlwaysClosed | (Land?.Islands?.Bridges ?? 0);
+
+    /// <summary>The marks of ground that can go for good, where no HQ may stand.</summary>
+    public int CanFall => Land?.Islands is IslandsRecord islands ? ((1 << IslandsRecord.MostMarked) - 1) & ~islands.Bridges : 0;
+
     /// <summary>The marks that are closed in every turn, so that only a Storm opens them. Nobody builds there.</summary>
     public int AlwaysClosed
     {
@@ -60,6 +69,11 @@ public sealed record TimedGroundRecord
         }
     }
 }
+
+/// <summary>
+/// What holds an island up: the Deposits of <paramref name="Good"/> on it. With less than <paramref name="LeansBelowPercent"/> percent of them left nobody builds there any more, and with none it falls in the next Storm that has its whole Omen ahead.
+/// </summary>
+public sealed record KeelRecord(DefinitionId Good, int LeansBelowPercent);
 
 /// <summary>For <paramref name="Seconds"/> the ground with the marks in <paramref name="Closed"/> is closed.</summary>
 public readonly record struct GroundTurn(int Seconds, int Closed);

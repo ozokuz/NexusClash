@@ -115,6 +115,16 @@ public static partial class MatchViewCodec
             writer.Write(change.IsStorm);
         }
 
+        writer.WriteCount(ground.Islands.Count);
+        foreach (IslandView island in ground.Islands)
+        {
+            writer.Write((byte)island.Mark);
+            writer.Write(island.Center);
+            writer.Write((byte)island.Percent);
+            writer.Write(island.Leans);
+            writer.Write(island.Falls);
+        }
+
         WriteAll(writer, ground.Gates, gate =>
         {
             writer.Write((byte)gate.Mark);
@@ -137,7 +147,17 @@ public static partial class MatchViewCodec
             ahead[i] = new GroundChangeView(reader.ReadSingle(), reader.ReadByte(), reader.ReadBool());
         }
 
-        return new GroundView(closed, [.. ahead]) { Gates = ReadAll(reader, () => new GroundGateView(reader.ReadByte(), reader.ReadVector3(), reader.ReadBool())) };
+        var islands = new IslandView[reader.ReadCount()];
+        for (int i = 0; i < islands.Length; i++)
+        {
+            islands[i] = new IslandView(reader.ReadByte(), reader.ReadVector3(), reader.ReadByte(), reader.ReadBool(), reader.ReadBool());
+        }
+
+        return new GroundView(closed, [.. ahead])
+        {
+            Islands = [.. islands],
+            Gates = ReadAll(reader, () => new GroundGateView(reader.ReadByte(), reader.ReadVector3(), reader.ReadBool())),
+        };
     }
 
     private static void WriteShelter(PacketWriter writer, SideShelterView? shelter)

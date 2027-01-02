@@ -56,6 +56,7 @@ public static partial class Observer
     private static GroundView? GroundViewOf(Match match) => !match.HasTimedGround ? null
         : new GroundView(match.ClosedGround, [.. match.GroundAhead.Changes.Select(change => new GroundChangeView(TickRate.SecondsOf(change.Ticks), change.Closed, change.IsStorm))])
         {
+            Islands = [.. match.Islands.Where(island => island.Start > 0).Select(island => new IslandView(island.Mark, island.Center, island.Percent, (match.LeaningIslands & (1 << (island.Mark - 1))) != 0, island.FallsInStorm > 0))],
             Gates = [.. Enumerable.Range(1, MapTerrain.MostMarks).Where(mark => match.GateOf(mark) != null).Select(mark => new GroundGateView(mark, match.GateOf(mark)!.Value, (match.ShutGates & (1 << (mark - 1))) != 0))],
         };
 

@@ -185,6 +185,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The cover it gives, such as the lee behind a hall.</summary>
     [Export] public CoverDefinition[] Covers { get; set; } = [];
 
+    /// <summary>On when it stands for that cover alone: nobody builds it in a world without any of those kinds.</summary>
+    [Export] public bool IsForCover { get; set; }
+
     /// <summary>What it makes air of in a world without any; null for one that makes none.</summary>
     [Export] public AirSupplyDefinition? AirSupply { get; set; }
 
@@ -314,6 +317,7 @@ public sealed partial class BuildingDefinition : Resource
         Power = Power?.ToRecord(),
         Shelter = Shelter?.ToRecord(),
         Covers = CoverDefinition.ToRecords(Covers),
+        IsForCover = IsForCover,
         AirSupply = AirSupply?.ToRecord(),
         Hearth = Hearth?.ToRecord(),
         Plants = PlantedGood.Length > 0 ? new PlantingRecord(new DefinitionId(PlantedGood), PlantedYieldShare) : null,

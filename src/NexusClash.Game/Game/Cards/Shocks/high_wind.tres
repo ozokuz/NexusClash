@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/delivery.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SlowSourcesDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.8, 0.86, 0.92, 1)
+SunShare = 0.7
+AmbientShare = 0.85
+
+[sub_resource type="Resource" id="high_wind_mild_pits_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ore", "stone", "coal")
+PerMille = 400
+
+[sub_resource type="Resource" id="high_wind_mild_pits_card"]
+script = ExtResource("3")
+Id = "high_wind_mild_pits"
+DisplayName = "High wind"
+Description = "Ore, Stone and Coal come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
+StatusText = "The bridges swing too much"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("high_wind_mild_pits_effect")]
+NoticeSeconds = 20
+Seconds = 60
+
+[sub_resource type="Resource" id="high_wind_mild_pits"]
+script = ExtResource("2")
+Card = SubResource("high_wind_mild_pits_card")
+
+[sub_resource type="Resource" id="high_wind_mild_rations_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="high_wind_mild_rations_card"]
+script = ExtResource("3")
+Id = "high_wind_mild_rations"
+DisplayName = "High wind"
+Description = "Rations cost {Effects.0.PerMille:change} more, as hardly any is brought over."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("high_wind_mild_rations_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="high_wind_mild_rations"]
+script = ExtResource("2")
+Card = SubResource("high_wind_mild_rations_card")
+Goods = PackedStringArray("rations")
+
+[sub_resource type="Resource" id="high_wind_mild_metal_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="high_wind_mild_metal_card"]
+script = ExtResource("3")
+Id = "high_wind_mild_metal"
+DisplayName = "High wind"
+Description = "Metal costs {Effects.0.PerMille:change} more, as hardly any is brought over."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("high_wind_mild_metal_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="high_wind_mild_metal"]
+script = ExtResource("2")
+Card = SubResource("high_wind_mild_metal_card")
+Goods = PackedStringArray("metal")
+
+[sub_resource type="Resource" id="high_wind_hard_pits_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ore", "stone", "coal")
+PerMille = 0
+
+[sub_resource type="Resource" id="high_wind_hard_pits_card"]
+script = ExtResource("3")
+Id = "high_wind_hard_pits"
+DisplayName = "High wind"
+Description = "No Ore, Stone or Coal comes in at all after {NoticeSeconds} seconds."
+StatusText = "The bridges swing too much"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("high_wind_hard_pits_effect")]
+NoticeSeconds = 20
+Seconds = 60
+
+[sub_resource type="Resource" id="high_wind_hard_pits"]
+script = ExtResource("2")
+Card = SubResource("high_wind_hard_pits_card")
+
+[sub_resource type="Resource" id="high_wind_hard_rations_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="high_wind_hard_rations_card"]
+script = ExtResource("3")
+Id = "high_wind_hard_rations"
+DisplayName = "High wind"
+Description = "Rations cost {Effects.0.PerMille:change} more, as hardly any is brought over."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("high_wind_hard_rations_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="high_wind_hard_rations"]
+script = ExtResource("2")
+Card = SubResource("high_wind_hard_rations_card")
+Goods = PackedStringArray("rations")
+
+[sub_resource type="Resource" id="high_wind_hard_metal_effect"]
+script = ExtResource("6")
+PerMille = 1500
+
+[sub_resource type="Resource" id="high_wind_hard_metal_card"]
+script = ExtResource("3")
+Id = "high_wind_hard_metal"
+DisplayName = "High wind"
+Description = "Metal costs {Effects.0.PerMille:change} more, as hardly any is brought over."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("high_wind_hard_metal_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="high_wind_hard_metal"]
+script = ExtResource("2")
+Card = SubResource("high_wind_hard_metal_card")
+Goods = PackedStringArray("metal")
+
+[resource]
+script = ExtResource("1")
+Id = "high_wind"
+DisplayName = "High wind"
+Description = "The wind shakes the bridges, and little is carried over them. Rations and Metal get dear, as few make them here."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("high_wind_mild_pits"), SubResource("high_wind_mild_rations"), SubResource("high_wind_mild_metal")]
+Hard = [SubResource("high_wind_hard_pits"), SubResource("high_wind_hard_rations"), SubResource("high_wind_hard_metal")]

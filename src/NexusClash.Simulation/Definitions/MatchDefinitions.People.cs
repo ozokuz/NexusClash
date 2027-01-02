@@ -33,6 +33,7 @@ public sealed partial class MatchDefinitions
     /// <summary><paramref name="faction"/> with what its Units want where the mode has <paramref name="people"/>, as far as the match has <paramref name="goods"/> for it, air only where the world has none, and warmth only where it is cold.</summary>
     private static FactionRecord WithNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods, bool hasAir, bool isCold) => faction with
     {
+        Breathes = faction.Breathes || faction.NeedFor(NeedKind.Air) != null,
         Needs = people == null ? [] :
         [
             .. faction.Food is not UpkeepRecord food ? Array.Empty<NeedRecord>() : [new NeedRecord(NeedKind.Food) { Choices = [.. MealsAtHome(people, food).Where(choice => goods.Contains(choice.Good))] }],

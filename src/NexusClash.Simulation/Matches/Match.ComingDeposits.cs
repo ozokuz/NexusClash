@@ -102,6 +102,7 @@ public sealed partial class Match
 
         // Those of a Storm that somebody ended before its time never come.
         _coming.RemoveAll(coming => coming.Storm > 0 && coming.Storm < _weather!.Number);
+        CallOffHeldFalls();
         if (ComingRules is ComingDepositsRecord rules)
         {
             PlanWithStorm(rules);
@@ -146,14 +147,14 @@ public sealed partial class Match
     /// <summary>Chooses what the next Storm brings a moment before the first Side can see its Omen.</summary>
     private void PlanWithStorm(ComingDepositsRecord rules)
     {
-        if (rules.PerStorm == 0 || !IsTimeToPlan(_comingStorm))
+        if ((rules.PerStorm == 0 && rules.Ceiling == null) || !IsTimeToPlan(_comingStorm))
         {
             return;
         }
 
         WeatherState weather = _weather!;
         _comingStorm = weather.Number;
-        List<ChosenRing> chosen = ChooseForEachSide(rules, weather.Number);
+        List<ChosenRing> chosen = rules.Ceiling is CeilingRecord ceiling ? ChooseFalls(rules, ceiling, weather.Number) : ChooseForEachSide(rules, weather.Number);
         long first = TicksOf(WeatherPhase.Storm) * rules.FirstPercent / 100;
         long last = TicksOf(WeatherPhase.Storm) * rules.LastPercent / 100;
         int turn = 0;
@@ -161,7 +162,7 @@ public sealed partial class Match
         {
             // Those that flatten a building of each Side come at once: somebody may end the Storm in between.
             turn = !chosen[i].Hits.IsNone && i > 0 && !chosen[i - 1].Hits.IsNone ? turn : i;
-            _coming.Add(new ComingDeposit(AllocateId(), chosen[i].Kind, chosen[i].Place, weather.Number, first + ((last - first) * turn / SimMath.Max(1, chosen.Count - 1)), chosen[i].Side, Hits: chosen[i].Hits));
+            _coming.Add(new ComingDeposit(AllocateId(), chosen[i].Kind, chosen[i].Place, weather.Number, first + ((last - first) * turn / SimMath.Max(1, chosen.Count - 1)), rules.Ceiling == null ? chosen[i].Side : null, Hits: chosen[i].Hits));
         }
     }
 
@@ -301,6 +302,11 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings.FindAll(building => building.IsAlive && building.Side != SideId.Neutral && IsUnderRing(building, ring) && (building.Id == meant || !_spared.Contains(building.Id))))
         {
+            if (impact.BuildingHarm == 0)
+            {
+                continue;
+            }
+
             foreach (UnitState unit in UnitsInsideOf(building.Id))
             {
                 LeaveBuilding(unit, building);

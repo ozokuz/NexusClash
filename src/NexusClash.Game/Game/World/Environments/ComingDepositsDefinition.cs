@@ -37,6 +37,10 @@ public sealed partial class ComingDepositsDefinition : Resource
     [Export] public int BuildingHarm { get; set; }
     [Export] public int StepOffSeconds { get; set; }
 
+    /// <summary>The ceiling they come out of, where nothing holds it; null for what comes out of the sky. What a Storm brings is then up to it alone.</summary>
+    [ExportGroup("")]
+    [Export] public CeilingDefinition? Ceiling { get; set; }
+
     public ComingDepositsRecord ToRecord() => new()
     {
         Kinds = [.. Kinds.Select(kind => kind.ToRecord())],
@@ -49,5 +53,6 @@ public sealed partial class ComingDepositsDefinition : Resource
         NoticeSeconds = NoticeSeconds,
         ClearOfHq = ClearOfHq,
         Impact = UnitHarm > 0 || BuildingHarm > 0 ? new ImpactRecord(UnitHarm, BuildingHarm, StepOffSeconds) : null,
+        Ceiling = Ceiling?.ToRecord(),
     };
 }

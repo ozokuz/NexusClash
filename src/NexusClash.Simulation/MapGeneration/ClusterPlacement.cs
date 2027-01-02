@@ -228,15 +228,17 @@ public static partial class ClusterPlacement
 
         /// <summary>The <paramref name="cells"/> that Clusters of <paramref name="resource"/> may have their centre on: all of them, but on Maps with ground that closes.</summary>
         private List<int> For(RawResourceRules resource, List<int> cells) =>
-            _rules.TimedLand == null || (resource.Ground == DepositGround.Any && !_isDeep && !_isStarter) ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
+            _rules.TimedLand == null || (resource.Ground == DepositGround.Any && !_isDeep && !_isStarter && _rules.TimedLand.Land.Islands == null) ? cells : cells.FindAll(cell => IsGroundFor(resource, cell));
 
-        private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed || (_isDeep ? DepositGround.Low : _isStarter && timed.Land.Channels != null ? DepositGround.Dry : resource.Ground) switch
-        {
-            DepositGround.Low when timed.Land.Channels != null => _terrain.MarkAt(cell) != 0,
-            DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
-            DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
-            _ => true,
-        };
+        private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed
+            || (timed.Land.Islands is IslandsRecord islands ? (resource.Ground == DepositGround.Low ? islands.IsOuter(_terrain.MarkAt(cell)) : _terrain.MarkAt(cell) == 0)
+                : (_isDeep ? DepositGround.Low : _isStarter && timed.Land.Channels != null ? DepositGround.Dry : resource.Ground) switch
+                {
+                    DepositGround.Low when timed.Land.Channels != null => _terrain.MarkAt(cell) != 0,
+                    DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
+                    DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
+                    _ => true,
+                });
 
         public bool HasHighGround => _highGroundCandidates.Count > 0;
 
@@ -263,8 +265,12 @@ public static partial class ClusterPlacement
             }
 
             Vector2 half = _rules.StationFootprint * 0.5f;
-            return StationRoom.Exists(_terrain, _rules, cluster, all, cell => IsReachableFromEveryHq(cell) && !_draft.IsReserved(_terrain.CellCenter(cell), half.X, half.Y));
+            return StationRoom.Exists(_terrain, _rules, cluster, all, cell => IsReachableFromEveryHq(cell) && !TouchesBridge(cell, half) && !_draft.IsReserved(_terrain.CellCenter(cell), half.X, half.Y));
         }
+
+        /// <summary>Whether a building in the middle of <paramref name="cell"/> would stand on a bridge, where nobody may build.</summary>
+        private bool TouchesBridge(int cell, Vector2 half) =>
+            _rules.TimedLand?.Land.Islands is IslandsRecord islands && _terrain.IsAreaClosed(_terrain.CellCenter(cell), half.X, half.Y, islands.Bridges);
 
         private bool IsReachableFromEveryHq(int cell)
         {

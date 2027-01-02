@@ -213,7 +213,8 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="building"/> stands still without power: nobody works there and its Faction needs it then, its recipe does, or it is a Bigger one.</summary>
     internal bool NeedsPower(BuildingState building) =>
-        (FactionOf(building.Side).Power is { StandsStillWithout: true } && CrewOf(building) == null) || HasMachinesOnPower(building);
+        (FactionOf(building.Side).Power is { StandsStillWithout: true } && CrewOf(building) == null) || HasMachinesOnPower(building)
+        || Definitions.GetBuilding(building.Definition) is { IsForCover: true, Power.Uses: not null };
 
     /// <summary>
     /// The power <paramref name="building"/> wants now: nothing while it has no work, or a whole crew does it. A building that takes power for

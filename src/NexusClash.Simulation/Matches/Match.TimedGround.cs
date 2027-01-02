@@ -116,7 +116,7 @@ public sealed partial class Match
             }
 
             FloodRecord? flood = phase == WeatherPhase.Calm ? null : FloodOf(Environment.Storm!.OfNumber(number));
-            yield return new GroundSpell(left, flood == null ? null : phase == WeatherPhase.Omen ? flood.OmenClosed : FloodedIn(number, flood));
+            yield return new GroundSpell(left, flood == null ? null : phase == WeatherPhase.Omen ? flood.OmenClosed : FloodedIn(number, flood), IslandsGoneBy(number, phase));
             number += phase == WeatherPhase.Storm ? 1 : 0;
             phase = phase switch { WeatherPhase.Calm => WeatherPhase.Omen, WeatherPhase.Omen => WeatherPhase.Storm, _ => WeatherPhase.Calm };
             left = TicksOf(phase);
@@ -154,6 +154,7 @@ public sealed partial class Match
             return;
         }
 
+        TickIslands();
         TickGroundGates();
         GroundForecast ahead = GroundAhead;
         WarnOfGround(ahead);
@@ -167,6 +168,11 @@ public sealed partial class Match
         }
 
         BurnWhatStandsOn(closes);
+        if ((closes & Environment.TimedGround!.CanFall) is not 0 and int falls)
+        {
+            DropIslands(falls);
+        }
+
         StopBuildingsOnClosedGround();
         if (_closedGround != 0)
         {
@@ -225,7 +231,8 @@ public sealed partial class Match
         Dictionary<SideId, (Vector3 Place, int Count)>? caught = null;
         foreach (UnitState unit in (UnitState[])[.. _units])
         {
-            if (!unit.IsAlive || unit.IsAloft || !StandsOnClosedGround(unit.Position) || unit.Hero is { IsWall: true } || IsHarnessed(unit) || LivesOnTimedGround(unit))
+            if (!unit.IsAlive || unit.IsAloft || !StandsOnClosedGround(unit.Position)
+                || (!Map!.Terrain.IsClosedAt(unit.Position, Environment.TimedGround!.CanFall) && (unit.Hero is { IsWall: true } || IsHarnessed(unit) || LivesOnTimedGround(unit))))
             {
                 continue;
             }
@@ -339,6 +346,7 @@ public sealed partial class Match
         walker.Walk(ref _closedGround);
         walker.Walk(ref _warnedGround);
         walker.Walk(ref _groundShift);
+        WalkIslands(walker);
         WalkGates(walker);
         foreach (BuildingState building in _buildings)
         {

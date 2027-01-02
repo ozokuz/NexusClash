@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/islands_long_combined.tres" id="islands"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
+[ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/small_ore.tres" id="small_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/berries.tres" id="berries"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/herbs.tres" id="herbs"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/cloud_water.tres" id="cloud_water"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/keel_crystal.tres" id="keel_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/last_stone.tres" id="last_stone"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/last_coal.tres" id="last_coal"]
+
+[sub_resource type="Resource" id="goat_habit"]
+script = ExtResource("defends_food")
+Foods = Array[String](["berries"])
+Radius = 3.0
+Reach = 3.0
+EatSeconds = 60.0
+LeavesShare = 1.0
+
+[sub_resource type="Resource" id="goats"]
+script = ExtResource("wildlife")
+Unit = "sky_goat"
+Habit = SubResource("goat_habit")
+Groups = 1
+Count = 2
+Leaves = Dictionary[String, int]({
+"meat": 5
+})
+LeavesSeconds = 180.0
+BreedsFrom = 2
+Young = 1
+Most = 3
+ClearOfHq = 12.0
+
+[resource]
+script = ExtResource("mode")
+Mode = "long_combined"
+Description = "Islands above the clouds, joined by bridges that every Gale closes. Crystal holds the small islands up: mine it all and they fall. Ore is poor, Stone and Coal are nearly absent, and so is room."
+RawResources = Array[Resource]([ExtResource("wood"), ExtResource("small_ore"), ExtResource("berries"), ExtResource("herbs"), ExtResource("cloud_water"), ExtResource("keel_crystal"), ExtResource("last_stone"), ExtResource("last_coal")])
+ClusterSpacing = 5.0
+TimedGround = ExtResource("islands")
+Wildlife = Array[Resource]([SubResource("goats")])
+CostSwaps = Dictionary[String, String]({
+"bricks": "planks",
+"stone": "wood"
+})

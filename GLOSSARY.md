@@ -1505,6 +1505,30 @@ _Avoid_: Effect, danger, disaster
 The marked ground on which something will fall, in the shape of what will fall. Everybody sees it from the **Omen** on, or for as long in a match without Storms, and nothing ever falls outside one. It never touches an **HQ** or closes the last way to one. In one **Storm** every player loses a building to one, or nobody does. Who builds in a Ring they know of is warned and does so at their own risk. **Units** walk out of it before the fall.
 _Avoid_: Target, marker, landing zone
 
+**Loose ceiling**:
+Ground under the earth where nothing holds the ceiling up. A Quake brings down some of it, each place in a **Ring** of its own. Rock, **Props** and finished buildings hold the ceiling around them. A place that is propped up before the fall stays up.
+_Avoid_: Roof (that is of a building), unstable ground
+
+**Prop**:
+A cheap building of Planks that holds the ceiling up for six metres around. It is offered only in a world with a **Loose ceiling**.
+_Avoid_: Pillar, support, beam
+
+**Rubble**:
+The **Deposit** that a fallen ceiling leaves. It closes the way until somebody clears it, and gives Stone.
+_Avoid_: Debris, **Wreck** (that fell out of the sky)
+
+**Work Lamp**:
+A building that gives light while it has power. In the Hollow Below a Farm grows only in its light.
+_Avoid_: Lantern, torch
+
+**Keel**:
+The Crystal on a small island of the Broken Sky, which holds it up. A sign above the island says how much of it is left. Below a third the island **leans** and takes no new buildings. Without any it falls in the next **Storm** that still has its whole **Omen** ahead, with everything on it but the people.
+_Avoid_: Root, foundation, support
+
+**Bridge**:
+The only way from one island to another. Bridges belong to the **Map** and to nobody. All of them close while a Gale is on.
+_Avoid_: **Road**, way, crossing
+
 **Walking dune**:
 A piece of sand of the Restless Dunes that takes one step with the wind in every **Storm**. A **Ring** shows from the **Omen** on where it will lie.
 _Avoid_: moving dune, sand wave

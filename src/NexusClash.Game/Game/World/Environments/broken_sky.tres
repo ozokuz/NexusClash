@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
+[ext_resource type="Resource" path="res://Game/World/Environments/broken_sky_look.tres" id="world_look"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/high_wind.tres" id="high_wind"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/storm_rain.tscn" id="storm_rain"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/keel_crystal.tres" id="raw_crystal"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/short_combat.tres" id="short_combat"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/short_economy.tres" id="short_economy"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/long_combined.tres" id="long_combined"]
+
+[sub_resource type="Resource" id="lee"]
+script = ExtResource("cover")
+Id = "lee"
+Direction = 1
+GroundReach = 6.0
+Place = "in the lee"
+SignTitle = "The wind of this Storm"
+SignText = "What stands behind a hall has its lee: people there aren't hurt, Carts go on and Lightning strikes elsewhere. The Omen marks that ground."
+CoveredText = "In the lee: this Storm spares it"
+UncoveredText = "Not in the lee of this Storm"
+
+[sub_resource type="Resource" id="omen_look"]
+script = ExtResource("look")
+SunColor = Color(0.8, 0.84, 0.86, 1)
+SunShare = 0.7
+AmbientShare = 0.95
+Weather = ExtResource("wind")
+
+[sub_resource type="Resource" id="storm_look"]
+script = ExtResource("look")
+SunColor = Color(0.5, 0.6, 0.68, 1)
+SunShare = 0.35
+AmbientShare = 0.7
+Weather = ExtResource("storm_rain")
+
+[sub_resource type="Resource" id="gale"]
+script = ExtResource("hazard")
+Id = "gale"
+DisplayName = "Gale"
+Description = "All bridges close until it is over. People walk slowly against the wind and fast with it, shots fall short, nothing flies, and loose Goods blow away. Carts wait. Halls give a lee."
+CoveredBy = "lee"
+FloodOmenClosed = 0
+FloodClosed = 64
+WindWalkPercent = 30
+WindRangePercent = 70
+WindLoosePercent = 40
+Sound = 2
+
+[sub_resource type="Resource" id="lightning"]
+script = ExtResource("hazard")
+Id = "lightning"
+CoveredBy = "lee"
+DisplayName = "Lightning"
+Description = "Hits the tallest thing that stands alone, metal first. A Lightning Rod close by takes it, and buildings in the lee are spared."
+StrikeEverySeconds = 4.0
+StrikeReach = 12.0
+StrikeLoneRadius = 8.0
+StrikeBuildingHarm = 60
+StrikeDepositHarm = 50
+FireReach = 4.0
+FirePercent = 25
+FireMost = 12
+FireSeconds = 12.0
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+OmenLook = SubResource("omen_look")
+StormLook = SubResource("storm_look")
+DisplayName = "Gale"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Hazards = Array[Resource]([SubResource("gale"), SubResource("lightning")])
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "broken_sky"
+DisplayName = "Broken Sky"
+Description = "Pieces of a land that broke long ago, held up by the Crystal in their roots. There are bridges between them and nothing below."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+MaxElevationLevels = 0
+Modes = Array[Resource]([ExtResource("short_combat"), ExtResource("short_economy"), ExtResource("long_combined")])
+Shocks = [ExtResource("high_wind")]
+Storm = SubResource("storm")
+Covers = [SubResource("lee")]
+StrangePlaces = [SubResource("strange_empty"), SubResource("strange_far"), SubResource("strange_glade")]
+Look = ExtResource("world_look")

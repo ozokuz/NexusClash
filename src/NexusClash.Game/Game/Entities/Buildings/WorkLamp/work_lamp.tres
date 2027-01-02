@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/crossing_lamp.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/LongWicks/crossing_lamp.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/light_of_a_lamp.tres" id="cover"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+OwnUse = 5
+
+[resource]
+script = ExtResource("1")
+Id = "work_lamp"
+DisplayName = "Work Lamp"
+Description = "Bright enough to grow things by. Farms and Hothouses stand and work only in its light, and Lamp stalkers keep out of it. It needs {Power.OwnUse} power."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 10, "metal": 5})
+ConstructionSeconds = 10.0
+MaxHp = 120
+SightRange = 3.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 6
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("cover")]
+IsForCover = true
+GivesLight = true
+Power = SubResource("power")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/bare_rock.tres" id="bare_rock"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/raw_crystal.tres" id="raw_crystal"]
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_combat"
+Description = "Most of the Map is solid rock. Workers dig a way through it wherever you want one, and everybody may walk it."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])
+Fills = Array[Resource]([ExtResource("bare_rock")])

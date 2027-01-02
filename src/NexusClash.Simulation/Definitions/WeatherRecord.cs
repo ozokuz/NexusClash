@@ -78,6 +78,12 @@ public sealed record HazardRecord
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP. The answer is to be inside.</summary>
     public int HarmPerMinute { get; init; }
 
+    /// <summary>When in the Storm it begins to harm and to slow, in percent of its time, as what it does to people may come behind something else.</summary>
+    public int FromPercent { get; init; }
+
+    /// <summary>How fast the living (<see cref="LivingHarmPerMinute"/>) still walk in the open, in percent.</summary>
+    public int LivingWalkPercent { get; init; } = 100;
+
     /// <summary>In which Storms of a round it comes, from 1 (<see cref="StormRecord.Round"/>); empty for in all of them.</summary>
     public ValueList<int> Turns { get; init; } = [];
 
@@ -110,13 +116,13 @@ public sealed record HazardRecord
     public FloodRecord? Flood { get; init; }
 
     /// <summary>True for a wind that hurts nobody and strikes nothing: a place in it is as safe for people as any.</summary>
-    public bool OnlyPushes => Gale != null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && Surge == null && Strikes == null && Edge == null;
+    public bool OnlyPushes => Gale != null && LivingWalkPercent == 100 && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && Surge == null && Strikes == null && Edge == null;
 
     /// <summary>What it does to power networks; null for nothing.</summary>
     public SurgeRecord? Surge { get; init; }
 
     /// <summary>True when it only hides the land or slows the roads: nobody and nothing is better off inside.</summary>
-    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && Surge == null && Strikes == null && Flood == null && Edge == null;
+    public bool IsHarmless => Gale == null && HarmPerMinute == 0 && LivingHarmPerMinute == 0 && WetHarmPerMinute == 0 && HearthPercent == 100 && LivingWalkPercent == 100 && Surge == null && Strikes == null && Flood == null && Edge == null;
 
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }

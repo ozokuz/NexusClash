@@ -364,6 +364,21 @@ Three more fields help a world where the usual chain is broken:
 
 Run `BreakerFieldsTests` after any change: it checks on Maps of every Format that each Side gets the same, as far away. `OverManySeeds` in the Soak category does so for twenty seeds.
 
+## A ceiling that comes down
+
+**Ceiling** of a `ComingDepositsDefinition` is a `CeilingDefinition` ([ADR 0055](adr/0055-a-ceiling-is-cover-that-can-run-out.md)): a Storm then brings its Deposits down where nothing holds the ceiling, and only there. The Hollow Below is such a world.
+
+- **Kind** is the kind of cover that holds it. Rock gives it with a `CoverDefinition` on its **Fill**, and so does a building that is made for it, such as the Prop. Every other finished building holds it for **BuildingReach** metres around, and an HQ for **HqReach**.
+- **CellsPerFall** and **MostFalls** say how many places come down: one for so many cells of loose ceiling. They are spread at random over it and shown from the Omen on. A place that somebody props up before it falls is called off.
+- **Ground** is the material that marks loose ceiling on the ground, all through the match.
+- With **BuildingHarm** 0 such a fall never touches a building, as a finished one holds its own ceiling.
+
+**IsForCover** of a building says that its cover is its only use. A world without that kind of cover doesn't offer it.
+
+**WorkOnlyOnGround** of a **Mode** names those of its **Grounds** whose buildings also stop when their ground is lost. A Farm in the light of a Work Lamp stops when the lamp has no power.
+
+A Hazard with **FromPercent** begins that far into its Storm, so that one can follow another. **LivingWalkPercent** is how fast people who breathe still walk in it.
+
 ## A Fill that moves
 
 **MovingFill** of a **Mode** is a `MovingFillDefinition` ([ADR 0057](adr/0057-dunes-bury-and-free-what-lies-under-them.md)): pieces of one of its **Fills** that take a step with the wind in every Storm, and bury what they come to lie on. The dunes of the Restless Dunes do so.
@@ -390,6 +405,12 @@ Ground that **Burns** ([ADR 0058](adr/0058-lava-takes-what-stands-in-its-channel
 **Land** with a **ChannelWidth** has channels instead of hills and low ground: one through the middle with mark 1, and for each Side one **ChannelFromHq** metres from its HQ, with marks from 2 on in Seat order (**OnlyMiddleChannel** leaves those out). Low in **Ground** then means in a channel, and Starter Clusters always lie on dry ground.
 
 A Deposit of a Mode picks its ground with **Ground**, and an animal that stays when its ground closes has **LivesOnTimedGround**.
+
+### Islands
+
+With **OuterRadius** above 0 the **Land** is islands with nothing between them ([ADR 0056](adr/0056-islands-are-ground-that-closes-for-good.md)). **HqHillRadius** and **MiddleHillRadius** are then the islands that never fall, **WayWidth** the width of the bridges between them, and **MostOuter** the number of small ones, at most six. **LevelMarks** stays empty. Bridges have mark 7, so a Hazard with **FloodClosed** 64 closes them. A Deposit with **Ground** Low lies on the small islands, and every other one on those that never fall.
+
+**KeelGood** names the Good whose Deposits hold a small island up, and **LeansBelowPercent** says with how much of it left nobody builds there any more. Leave **KeelGood** empty in a mode where no island falls. Such a Deposit must not grow back. Everything that isn't in the keel belongs on firm ground, as a small island takes it along.
 
 Run `TimedLandMapTests` after any change to the land or its Deposits: it checks on Maps of every Format that all HQs stay dry and joined, and that every Side has the same within reach at each state of the ground. Then try more seeds than it does; a Map that fits no preset is an error.
 

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/solid_rock.tres" id="solid_rock"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/ore_vein.tres" id="ore_vein"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/coal_seam.tres" id="coal_seam"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/crystal_pocket.tres" id="crystal_pocket"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/salt_bed.tres" id="salt_bed"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/giant_caps.tres" id="giant_caps"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/open_ore.tres" id="open_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/pools.tres" id="pools"]
+[ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/Deposits/blind_fish.tres" id="blind_fish"]
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_economy"
+Description = "Most of the Map is solid rock, with Ore, Coal, Crystal and Salt in it. Stone comes out of every wall. Wood is giant caps, few of them, and nothing grows here that needs the sun."
+RawResources = Array[Resource]([ExtResource("giant_caps"), ExtResource("open_ore"), ExtResource("pools"), ExtResource("blind_fish")])
+Fills = Array[Resource]([ExtResource("solid_rock"), ExtResource("ore_vein"), ExtResource("coal_seam"), ExtResource("crystal_pocket"), ExtResource("salt_bed")])
+ClusterSpacing = 9.0
+Prices = Dictionary[String, int]({
+"water": 6
+})
+OpeningShelves = Dictionary[String, int]({
+"coal": 140,
+"crystal": 140,
+"fibre": 50,
+"grain": 60,
+"herbs": 60,
+"ore": 130,
+"planks": 60,
+"salt": 120,
+"stone": 170,
+"wood": 60
+})

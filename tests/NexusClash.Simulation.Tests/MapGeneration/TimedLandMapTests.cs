@@ -23,6 +23,7 @@ public sealed class TimedLandMapTests
     /// <summary>A few Maps of the largest mode; <see cref="NoHqIsCutOffAndEverySideHasAsMuchOnAnyMap"/> looks at many more.</summary>
     [Theory]
     [InlineData("drowned_moor", "long_combined")]
+    [InlineData("broken_sky", "long_combined")]
     [InlineData("cinder_reach", "long_combined")]
     [InlineData("cinder_reach", "short_combat")]
     public void NoHqIsCutOffAndEverySideHasAsMuchWhateverIsClosed(string worldId, string modeId) =>
@@ -44,6 +45,12 @@ public sealed class TimedLandMapTests
         MapGenerationRules rules = _shipped.Modes.Single(each => each.Id == mode).ApplyTo(world.ApplyTo(TestMapRules.Shipped()));
         // Gates can send a Storm into any of the channels, and into all of them.
         int[] states = world.TimedGround!.Burn?.Gates != null ? [.. Enumerable.Range(0, 1 << MatchFormats.SideCount(MatchFormat.FreeForAllFour)).Select(own => own * 2), 1, int.MaxValue] : [.. world.TimedGround.Turns.Select(turn => turn.Closed), .. world.Storm!.Hazards.Select(hazard => hazard.Flood).OfType<FloodRecord>().SelectMany(flood => new[] { flood.OmenClosed, flood.Closed })];
+        if (world.TimedGround.Land!.Islands != null)
+        {
+            // While its bridges are closed every island is alone, and that is meant. What counts is that the islands of the HQs are joined once all the small ones are gone.
+            states = [0, world.TimedGround.CanFall];
+        }
+
         (string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
         [
             .. from preset in presets

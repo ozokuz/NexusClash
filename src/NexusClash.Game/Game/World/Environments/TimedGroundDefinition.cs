@@ -37,6 +37,13 @@ public sealed partial class TimedGroundDefinition : Resource
     /// <summary>The marks that may close under a building on stilts, as a mask.</summary>
     [Export] public int StiltsWithstand { get; set; }
 
+    [ExportGroup("Keel")]
+    /// <summary>The id of the Good whose Deposits hold an island up; empty where none falls.</summary>
+    [Export] public string KeelGood { get; set; } = string.Empty;
+
+    /// <summary>With less than how much of it left nobody builds on the island any more, in percent.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int LeansBelowPercent { get; set; }
+
     [ExportGroup("Burning")]
     /// <summary>True for ground that burns when it closes: what stands there is lost (<see cref="BurnRecord"/>).</summary>
     [Export] public bool Burns { get; set; }
@@ -68,6 +75,9 @@ public sealed partial class TimedGroundDefinition : Resource
     [Export] public string OpensText { get; set; } = string.Empty;
     [Export] public string StormText { get; set; } = string.Empty;
 
+    /// <summary>What happened to those who were out there: "3 of your people were washed ashore".</summary>
+    [Export] public string CaughtText { get; set; } = "washed ashore";
+
     /// <summary>What the ground with each mark is called where several close at different times, such as "the middle channel"; empty where that needs no name. Those after the last are called like it.</summary>
     [Export] public string[] MarkNames { get; set; } = [];
 
@@ -87,6 +97,7 @@ public sealed partial class TimedGroundDefinition : Resource
         SpareSeconds = SpareSeconds,
         Land = Land?.ToRecord(),
         Stilts = StiltsCost.Count > 0 ? new StiltsRecord(AuthoredGoods.ToAmounts(StiltsCost), StiltsSeconds, StiltsWithstand) : null,
+        Keel = KeelGood.Length > 0 ? new KeelRecord(new DefinitionId(KeelGood), LeansBelowPercent) : null,
         Burn = Burns ? new BurnRecord(RenewPercent, HeatReach, GateSeconds > 0 ? new GroundGatesRecord(AuthoredGoods.ToAmounts(GateCost), GateSeconds, GateReach) : null) : null,
     };
 }

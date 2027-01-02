@@ -33,6 +33,9 @@ public sealed record ComingDepositsRecord
 
     /// <summary>What it does to whatever is under it; null for one that harms nothing and comes only where there is room.</summary>
     public ImpactRecord? Impact { get; init; }
+
+    /// <summary>The ceiling they come out of. A Storm brings them only where nothing holds that up, whoever's ground it is, and not <see cref="PerStorm"/>; null for what comes out of the sky.</summary>
+    public CeilingRecord? Ceiling { get; init; }
 }
 
 /// <summary>A kind of Deposit that comes.</summary>

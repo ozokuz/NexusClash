@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/delivery.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SlowSourcesDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.85, 0.8, 0.7, 1)
+SunShare = 0.7
+AmbientShare = 0.85
+
+[sub_resource type="Resource" id="tremor_mild_pits_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ore", "coal", "salt")
+PerMille = 400
+
+[sub_resource type="Resource" id="tremor_mild_pits_card"]
+script = ExtResource("3")
+Id = "tremor_mild_pits"
+DisplayName = "Tremor"
+Description = "Ore, Coal and Salt come in {Effects.0.PerMille:change} slower after {NoticeSeconds} seconds."
+StatusText = "The tunnels are shut"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("tremor_mild_pits_effect")]
+NoticeSeconds = 20
+Seconds = 60
+
+[sub_resource type="Resource" id="tremor_mild_pits"]
+script = ExtResource("2")
+Card = SubResource("tremor_mild_pits_card")
+
+[sub_resource type="Resource" id="tremor_mild_stone_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="tremor_mild_stone_card"]
+script = ExtResource("3")
+Id = "tremor_mild_stone"
+DisplayName = "Tremor"
+Description = "Stone costs {Effects.0.PerMille:change} more, as everybody repairs."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("tremor_mild_stone_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="tremor_mild_stone"]
+script = ExtResource("2")
+Card = SubResource("tremor_mild_stone_card")
+Goods = PackedStringArray("stone")
+
+[sub_resource type="Resource" id="tremor_mild_planks_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="tremor_mild_planks_card"]
+script = ExtResource("3")
+Id = "tremor_mild_planks"
+DisplayName = "Tremor"
+Description = "Planks cost {Effects.0.PerMille:change} more, as everybody repairs."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("tremor_mild_planks_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="tremor_mild_planks"]
+script = ExtResource("2")
+Card = SubResource("tremor_mild_planks_card")
+Goods = PackedStringArray("planks")
+
+[sub_resource type="Resource" id="tremor_hard_pits_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ore", "coal", "salt")
+PerMille = 0
+
+[sub_resource type="Resource" id="tremor_hard_pits_card"]
+script = ExtResource("3")
+Id = "tremor_hard_pits"
+DisplayName = "Tremor"
+Description = "No Ore, Coal or Salt comes in at all after {NoticeSeconds} seconds."
+StatusText = "The tunnels are shut"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("tremor_hard_pits_effect")]
+NoticeSeconds = 20
+Seconds = 60
+
+[sub_resource type="Resource" id="tremor_hard_pits"]
+script = ExtResource("2")
+Card = SubResource("tremor_hard_pits_card")
+
+[sub_resource type="Resource" id="tremor_hard_stone_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="tremor_hard_stone_card"]
+script = ExtResource("3")
+Id = "tremor_hard_stone"
+DisplayName = "Tremor"
+Description = "Stone costs {Effects.0.PerMille:change} more, as everybody repairs."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("tremor_hard_stone_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="tremor_hard_stone"]
+script = ExtResource("2")
+Card = SubResource("tremor_hard_stone_card")
+Goods = PackedStringArray("stone")
+
+[sub_resource type="Resource" id="tremor_hard_planks_effect"]
+script = ExtResource("6")
+PerMille = 1500
+
+[sub_resource type="Resource" id="tremor_hard_planks_card"]
+script = ExtResource("3")
+Id = "tremor_hard_planks"
+DisplayName = "Tremor"
+Description = "Planks cost {Effects.0.PerMille:change} more, as everybody repairs."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("tremor_hard_planks_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="tremor_hard_planks"]
+script = ExtResource("2")
+Card = SubResource("tremor_hard_planks_card")
+Goods = PackedStringArray("planks")
+
+[resource]
+script = ExtResource("1")
+Id = "tremor"
+DisplayName = "Tremor"
+Description = "The deep tunnels are shut for a while, and hardly anything comes out of the rock. Stone and Planks get dear, as everybody repairs."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("tremor_mild_pits"), SubResource("tremor_mild_stone"), SubResource("tremor_mild_planks")]
+Hard = [SubResource("tremor_hard_pits"), SubResource("tremor_hard_stone"), SubResource("tremor_hard_planks")]

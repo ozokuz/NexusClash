@@ -83,4 +83,7 @@ public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)
 }
 
 /// <summary>Where <paramref name="Building"/> may stand in a world: only on ground with cover of kind <paramref name="Kind"/>, such as a farm on the soft ground round a hot spring.</summary>
-public sealed record BuildingGroundRecord(DefinitionId Building, DefinitionId Kind);
+/// <param name="Building">What needs it.</param>
+/// <param name="Kind">The kind of cover. A Deposit gives it, or a finished building, whether that works just then or not.</param>
+/// <param name="ToWork">True when it also needs that cover at every moment to work, such as a field under a lamp, which grows nothing while the lamp is dark.</param>
+public sealed record BuildingGroundRecord(DefinitionId Building, DefinitionId Kind, bool ToWork = false);

@@ -84,10 +84,16 @@ public sealed partial class TimedGroundView : Node3D
             return;
         }
 
+        // Small islands look like the rest of the land as long as they are up.
+        IslandsRecord? islands = ground.Land?.ToRecord().Islands;
         for (int mark = 1; mark <= MapTerrain.MostMarks; mark++)
         {
             int own = mark;
-            AddPatch(GroundPatch.Of(terrain, cell => terrain.MarkAt(cell) == own, OpenLift, Seed), ground.OpenLook);
+            if (islands?.IsOuter(mark) != true)
+            {
+                AddPatch(GroundPatch.Of(terrain, cell => terrain.MarkAt(cell) == own, OpenLift, Seed), ground.OpenLook);
+            }
+
             if (AddPatch(GroundPatch.Of(terrain, cell => terrain.MarkAt(cell) == own, ClosedLift, Seed), ground.ClosedLook) is MeshInstance3D cover)
             {
                 _covers[mark] = cover;

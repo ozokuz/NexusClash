@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnvironmentModeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="mode"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/islands_short_combat.tres" id="islands"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/raw_wood.tres" id="raw_wood"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/raw_ore.tres" id="raw_ore"]
+[ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/Deposits/keel_crystal.tres" id="keel_crystal"]
+
+[resource]
+script = ExtResource("mode")
+Mode = "short_combat"
+Description = "Islands with nothing between them but fixed bridges. Crystal lies on the small ones, and no island falls."
+RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("keel_crystal")])
+ClusterSpacing = 6.0
+TimedGround = ExtResource("islands")

@@ -44,6 +44,11 @@ public sealed record TimedLandRecord
     /// <summary>How far that ground reaches from those Deposits, in metres.</summary>
     public float DeepRadius { get; init; }
 
+    /// <summary>
+    /// Islands with nothing between them, in place of hills above low ground; null for hills. The hills are then the islands of the HQs and the one in the middle, and the dry ways are bridges. <see cref="DepositGround.Low"/> means the small islands that can fall.
+    /// </summary>
+    public IslandsRecord? Islands { get; init; }
+
     /// <summary>Channels across flat ground in place of hills above low ground; null for hills.</summary>
     public ChannelsRecord? Channels { get; init; }
 
@@ -51,9 +56,10 @@ public sealed record TimedLandRecord
     internal const int EveryMark = (1 << MapTerrain.MostMarks) - 1;
 
     /// <summary>False for numbers no Map can be made with.</summary>
-    internal bool IsSound => Channels is ChannelsRecord channels ? channels is { Width: >= 2f, FromHq: > 0f } && HqHillRadius > 0f && channels.FromHq > HqHillRadius + (channels.Width * 0.5f) && MiddleHillRadius > 0f && WayWidth >= 3f
-        : LevelMarks.Count is 1 or 2 && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
-        && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count == 1 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
+    internal bool IsSound => Channels is ChannelsRecord channels
+        ? Islands == null && channels is { Width: >= 2f, FromHq: > 0f } && HqHillRadius > 0f && channels.FromHq > HqHillRadius + (channels.Width * 0.5f) && MiddleHillRadius > 0f && WayWidth >= 3f
+        : (Islands == null ? LevelMarks.Count is 1 or 2 : LevelMarks.Count == 0 && DeepMark == 0 && Islands.IsSound) && HqHillRadius > 0f && MiddleHillRadius > 0f && UnevenPercent is >= 0 and < 100
+        && HillPercent is >= 0 and < 100 && HillSize >= 4f && WayWidth >= 3f && (LevelMarks.Count < 2 || ApronRadius >= 6f) && CliffEdgePerRamp > 0f && DeepMark is >= 0 and <= MapTerrain.MostMarks;
 }
 
 /// <summary>

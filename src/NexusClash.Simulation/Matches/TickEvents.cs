@@ -351,6 +351,18 @@ public sealed record PatienceGiven(long Tick, SideId Side, Vector3 Position, Def
 public sealed record UnitsWashedAshore(long Tick, SideId Side, Vector3 Position, int Count)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The island with <paramref name="Mark"/> and its middle at <paramref name="Position"/> has so little left that holds it up that it takes no new buildings (<see cref="Definitions.KeelRecord"/>). Everybody hears it.</summary>
+public sealed record IslandLeans(long Tick, SideId Side, Vector3 Position, int Mark)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Nothing holds that island up any more: it falls in the next Storm that has its whole Omen ahead. Everybody hears it.</summary>
+public sealed record IslandWillFall(long Tick, SideId Side, Vector3 Position, int Mark)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>That island fell, with everything on it. Everybody hears it.</summary>
+public sealed record IslandFell(long Tick, SideId Side, Vector3 Position, int Mark)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>A piece of a fill that moves (<see cref="Definitions.MovingFillRecord"/>) came to lie on <paramref name="Side"/>'s <paramref name="Building"/>. Its own Team hears it.</summary>
 public sealed record BuildingBuried(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
