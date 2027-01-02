@@ -34,6 +34,17 @@ public sealed class EventGroundTests
     [MemberData(nameof(ModesAndWorlds))]
     public void ManyMapsHaveFairGrounds(string mode, string world) => Check(FilledMaps.InTurn(mode, world, firstSeed: 100, seeds: 8), isShared: false);
 
+    /// <summary>Found by looking at a hundred Maps for each Format: the way of one Side was 35 % as long as another's.</summary>
+    [Fact]
+    [Trait("Category", "Soak")]
+    public void AMapThatWasUnfairToThreeIsFair()
+    {
+        EnvironmentRecord world = _shipped.EnvironmentOrDefault(new DefinitionId("mineral_planet"));
+        DefinitionId mode = new("short_economy");
+        (string Name, MapSettings Map) preset = TestMapSettings.BuiltIn.Single(each => each.Name == "Highlands");
+        Check([new FilledMaps.Case(world, mode, preset.Name, world.Fit(preset.Map, mode), MatchFormat.FreeForAllThree, 102)], isShared: false);
+    }
+
     /// <param name="isShared">True for Maps that other tests look at too.</param>
     private static void Check(FilledMaps.Case[] cases, bool isShared)
     {
