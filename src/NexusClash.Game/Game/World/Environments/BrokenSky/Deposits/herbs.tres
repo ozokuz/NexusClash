@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RawResourceDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="raw"]
+
+[resource]
+script = ExtResource("raw")
+Good = "herbs"
+DefaultClusters = 4
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 2
+ClusterRadius = 3.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 8
+Ground = 2

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiWorldLabel.cs" id="world_label"]
+
+[node name="IslandSign" type="Label3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+pixel_size = 0.012
+billboard = 1
+no_depth_test = true
+font_size = 48
+outline_size = 14
+script = ExtResource("world_label")

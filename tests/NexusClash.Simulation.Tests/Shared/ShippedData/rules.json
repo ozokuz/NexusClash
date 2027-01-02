@@ -188,7 +188,8 @@
       "Weapon": { "Damage": 12, "Interval": 1.6, "Range": 1.5 },
       "InteractionReach": 1.25,
       "Height": 1.1
-    }
+    },
+    { "Id": "sky_goat", "MaxHp": 70, "Speed": 2.2, "SightRange": 8, "InteractionReach": 1.25, "Height": 1 }
   ],
   "Buildings": [
     {
@@ -13621,6 +13622,319 @@
                 "Seconds": 90
               },
               "Goods": ["planks"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "broken_sky",
+      "RawResources": [
+        {
+          "Good": "wood",
+          "Deposits": { "Min": 3, "Max": 4 },
+          "ClusterRadius": 5,
+          "FormsStarterClusters": true,
+          "DefaultClusters": 8,
+          "Ground": "Dry"
+        },
+        {
+          "Good": "ore",
+          "Deposits": { "Min": 2, "Max": 2 },
+          "ClusterRadius": 3.5,
+          "FormsStarterClusters": true,
+          "DefaultClusters": 8,
+          "Ground": "Dry"
+        },
+        { "Good": "crystal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 4.5, "DefaultClusters": 6, "Ground": "Low" }
+      ],
+      "Modes": [
+        {
+          "Mode": "short_combat",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 4 },
+              "ClusterRadius": 5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8,
+              "Ground": "Dry"
+            },
+            {
+              "Good": "ore",
+              "Deposits": { "Min": 2, "Max": 2 },
+              "ClusterRadius": 3.5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8,
+              "Ground": "Dry"
+            },
+            { "Good": "crystal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 4.5, "DefaultClusters": 6, "Ground": "Low" }
+          ],
+          "ClusterSpacing": 6,
+          "TimedGround": {
+            "Turns": [{ "Seconds": 360, "Closed": 0 }],
+            "WarnSeconds": 25,
+            "HarmPercent": 50,
+            "SpareSeconds": 5,
+            "Land": {
+              "LevelMarks": [],
+              "HqHillRadius": 16,
+              "MiddleHillRadius": 14,
+              "UnevenPercent": 12,
+              "HillPercent": 0,
+              "HillSize": 20,
+              "WayWidth": 5,
+              "CliffEdgePerRamp": 22,
+              "StarterClusterMaxDistance": 30,
+              "Islands": { "OuterRadius": 8, "MostOuter": 4, "Gap": 5 }
+            }
+          }
+        },
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 2, "Max": 3 },
+              "ClusterRadius": 4,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8,
+              "Ground": "Dry"
+            },
+            {
+              "Good": "ore",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 6,
+              "Ground": "Dry"
+            },
+            {
+              "Good": "berries",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 6,
+              "Ground": "Dry"
+            },
+            { "Good": "herbs", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 4, "Ground": "Dry" },
+            {
+              "Good": "water",
+              "Deposits": { "Min": 1, "Max": 1 },
+              "ClusterRadius": 1.5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 6,
+              "Ground": "Dry"
+            },
+            { "Good": "crystal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 4.5, "DefaultClusters": 6, "Ground": "Low" },
+            { "Good": "stone", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry" },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry", "Yield": 50 }
+          ],
+          "ClusterSpacing": 6,
+          "TimedGround": {
+            "Turns": [{ "Seconds": 360, "Closed": 0 }],
+            "WarnSeconds": 25,
+            "HarmPercent": 50,
+            "SpareSeconds": 5,
+            "Land": {
+              "LevelMarks": [],
+              "HqHillRadius": 18,
+              "MiddleHillRadius": 16,
+              "UnevenPercent": 12,
+              "HillPercent": 0,
+              "HillSize": 20,
+              "WayWidth": 5,
+              "CliffEdgePerRamp": 22,
+              "StarterClusterMaxDistance": 30,
+              "Islands": { "OuterRadius": 8, "MostOuter": 6, "Gap": 5 }
+            }
+          },
+          "Prices": { "water": 6 },
+          "OpeningShelves": [
+            { "Good": "berries", "Percent": 140 },
+            { "Good": "clay", "Percent": 40 },
+            { "Good": "coal", "Percent": 50 },
+            { "Good": "crystal", "Percent": 170 },
+            { "Good": "fibre", "Percent": 80 },
+            { "Good": "herbs", "Percent": 120 },
+            { "Good": "ore", "Percent": 70 },
+            { "Good": "planks", "Percent": 120 },
+            { "Good": "stone", "Percent": 50 },
+            { "Good": "wood", "Percent": 140 }
+          ]
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 2, "Max": 3 },
+              "ClusterRadius": 4,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8,
+              "Ground": "Dry"
+            },
+            {
+              "Good": "ore",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 6,
+              "Ground": "Dry"
+            },
+            {
+              "Good": "berries",
+              "Deposits": { "Min": 1, "Max": 2 },
+              "ClusterRadius": 3,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 6,
+              "Ground": "Dry"
+            },
+            { "Good": "herbs", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3, "DefaultClusters": 4, "Ground": "Dry" },
+            {
+              "Good": "water",
+              "Deposits": { "Min": 1, "Max": 1 },
+              "ClusterRadius": 1.5,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 6,
+              "Ground": "Dry"
+            },
+            { "Good": "crystal", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 4.5, "DefaultClusters": 6, "Ground": "Low" },
+            { "Good": "stone", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry" },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 2, "Ground": "Dry", "Yield": 50 }
+          ],
+          "ClusterSpacing": 6,
+          "TimedGround": {
+            "Turns": [{ "Seconds": 360, "Closed": 0 }],
+            "WarnSeconds": 25,
+            "HarmPercent": 50,
+            "SpareSeconds": 5,
+            "Land": {
+              "LevelMarks": [],
+              "HqHillRadius": 20,
+              "MiddleHillRadius": 18,
+              "UnevenPercent": 12,
+              "HillPercent": 0,
+              "HillSize": 20,
+              "WayWidth": 5,
+              "CliffEdgePerRamp": 22,
+              "StarterClusterMaxDistance": 30,
+              "Islands": { "OuterRadius": 8.5, "MostOuter": 6, "Gap": 5 }
+            },
+            "Keel": { "Good": "crystal", "LeansBelowPercent": 34 }
+          },
+          "Wildlife": [
+            {
+              "Unit": "sky_goat",
+              "Habit": { "$type": "DefendsFood", "Foods": ["berries"], "Radius": 3, "Reach": 3, "EatSeconds": 60, "LeavesShare": 1 },
+              "Groups": 1,
+              "Count": 2,
+              "Leaves": { "meat": 5 },
+              "LeavesSeconds": 180,
+              "BreedsFrom": 2,
+              "Young": 1,
+              "Most": 3,
+              "ClearOfHq": 12
+            }
+          ],
+          "CostSwaps": [{ "Good": "bricks", "By": "planks" }, { "Good": "stone", "By": "planks" }]
+        }
+      ],
+      "Storm": {
+        "FirstPercent": 50,
+        "StepPercent": 10,
+        "MostPercent": 150,
+        "Hazards": [
+          {
+            "Id": "gale",
+            "CoveredBy": "lee",
+            "Gale": { "WalkPercent": 30, "RangePercent": 70, "LoosePercent": 40 },
+            "Flood": { "OmenClosed": 0, "Closed": 64 }
+          },
+          {
+            "Id": "lightning",
+            "CoveredBy": "lee",
+            "Strikes": {
+              "EverySeconds": 4,
+              "Reach": 12,
+              "LoneRadius": 8,
+              "BuildingHarm": 60,
+              "DepositHarm": 50,
+              "FireReach": 4,
+              "FirePercent": 25,
+              "FireMost": 12,
+              "FireSeconds": 12
+            }
+          }
+        ]
+      },
+      "StrangePlaces": [
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "OpenedGlade", "Samples": 3, "Most": 3, "Spacing": 12 }
+      ],
+      "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
+      "Shocks": [
+        {
+          "Id": "high_wind",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "high_wind_mild_pits",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["crystal", "ore", "stone", "coal"], "PerMille": 400 }],
+                "NoticeSeconds": 20,
+                "Seconds": 60
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "high_wind_mild_rations",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["rations"]
+            },
+            {
+              "Card": {
+                "Id": "high_wind_mild_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["metal"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "high_wind_hard_pits",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["crystal", "ore", "stone", "coal"], "PerMille": 0 }],
+                "NoticeSeconds": 20,
+                "Seconds": 60
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "high_wind_hard_rations",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["rations"]
+            },
+            {
+              "Card": {
+                "Id": "high_wind_hard_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1500, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["metal"]
             }
           ]
         }

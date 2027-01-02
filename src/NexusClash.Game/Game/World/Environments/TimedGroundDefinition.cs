@@ -37,6 +37,13 @@ public sealed partial class TimedGroundDefinition : Resource
     /// <summary>The marks that may close under a building on stilts, as a mask.</summary>
     [Export] public int StiltsWithstand { get; set; }
 
+    [ExportGroup("Keel")]
+    /// <summary>The id of the Good whose Deposits hold an island up; empty where none falls.</summary>
+    [Export] public string KeelGood { get; set; } = string.Empty;
+
+    /// <summary>With less than how much of it left nobody builds on the island any more, in percent.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int LeansBelowPercent { get; set; }
+
     [ExportGroup("Words")]
     /// <summary>What the clock is called, such as "Tide".</summary>
     [Export] public string ClockName { get; set; } = string.Empty;
@@ -49,6 +56,9 @@ public sealed partial class TimedGroundDefinition : Resource
     [Export] public string ClosesText { get; set; } = string.Empty;
     [Export] public string OpensText { get; set; } = string.Empty;
     [Export] public string StormText { get; set; } = string.Empty;
+
+    /// <summary>What happened to those who were out there: "3 of your people were washed ashore".</summary>
+    [Export] public string CaughtText { get; set; } = "washed ashore";
 
     /// <summary>What it does and how to live with it, in a few sentences.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
@@ -66,5 +76,6 @@ public sealed partial class TimedGroundDefinition : Resource
         SpareSeconds = SpareSeconds,
         Land = Land?.ToRecord(),
         Stilts = StiltsCost.Count > 0 ? new StiltsRecord(AuthoredGoods.ToAmounts(StiltsCost), StiltsSeconds, StiltsWithstand) : null,
+        Keel = KeelGood.Length > 0 ? new KeelRecord(new DefinitionId(KeelGood), LeansBelowPercent) : null,
     };
 }

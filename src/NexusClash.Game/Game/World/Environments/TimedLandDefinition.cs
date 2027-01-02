@@ -35,6 +35,14 @@ public sealed partial class TimedLandDefinition : Resource
     [Export] public int DeepMark { get; set; }
     [Export] public float DeepRadius { get; set; }
 
+    [ExportGroup("Islands")]
+    /// <summary>How far a small island reaches from its middle, in metres; 0 for a Map of hills above low ground. The hills above are then the islands that never fall, and the ways are bridges.</summary>
+    [Export] public float OuterRadius { get; set; }
+
+    /// <summary>How many small islands there are at most, and how far islands are apart at least, in metres.</summary>
+    [Export] public int MostOuter { get; set; }
+    [Export] public float Gap { get; set; }
+
     public TimedLandRecord ToRecord() => new()
     {
         LevelMarks = [.. LevelMarks],
@@ -49,5 +57,6 @@ public sealed partial class TimedLandDefinition : Resource
         StarterClusterMaxDistance = StarterClusterMaxDistance,
         DeepMark = DeepMark,
         DeepRadius = DeepRadius,
+        Islands = OuterRadius > 0f ? new IslandsRecord { OuterRadius = OuterRadius, MostOuter = MostOuter, Gap = Gap } : null,
     };
 }

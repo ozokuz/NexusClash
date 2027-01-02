@@ -26,6 +26,21 @@ public sealed record GroundView(int Closed, ValueList<GroundChangeView> Ahead)
         }
     }
 
+    /// <summary>The marks of the islands that nothing holds any more or that are gone, as a mask.</summary>
+    public int Falling
+    {
+        get
+        {
+            int marks = 0;
+            foreach (IslandView island in Islands)
+            {
+                marks |= island.Falls ? 1 << (island.Mark - 1) : 0;
+            }
+
+            return marks;
+        }
+    }
+
     /// <summary>In how many seconds anything that is open now closes; null when nothing does.</summary>
     public float? SecondsToClosing => FirstWhere(closed => (closed & ~Closed) != 0);
 

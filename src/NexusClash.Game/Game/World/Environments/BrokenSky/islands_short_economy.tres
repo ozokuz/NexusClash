@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="TimedGroundDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/TimedGroundDefinition.cs" id="timed"]
+[ext_resource type="Script" path="res://Game/World/Environments/TimedLandDefinition.cs" id="land_script"]
+[ext_resource type="Material" path="res://Game/World/Environments/BrokenSky/planks.tres" id="planks"]
+[ext_resource type="Material" path="res://Game/World/Environments/BrokenSky/void.tres" id="void"]
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("land_script")
+HqHillRadius = 18.0
+MiddleHillRadius = 16.0
+UnevenPercent = 12
+HillSize = 20.0
+WayWidth = 5.0
+CliffEdgePerRamp = 22.0
+StarterClusterMaxDistance = 30.0
+OuterRadius = 8.0
+MostOuter = 6
+Gap = 5.0
+
+[resource]
+script = ExtResource("timed")
+TurnSeconds = PackedInt32Array(360)
+TurnClosed = PackedInt32Array(0)
+WarnSeconds = 25
+HarmPercent = 50
+SpareSeconds = 5
+Land = SubResource("land")
+ClockName = "Bridges"
+OpenText = "The bridges are open"
+ClosedText = "The bridges are closed"
+ClosesText = "Bridges close"
+OpensText = "Bridges open"
+StormText = "Gale: bridges closed"
+CaughtText = "blown back to an island"
+Description = "Islands with nothing between them but bridges. Crystal lies on the small ones."
+OpenLook = ExtResource("planks")
+ClosedLook = ExtResource("void")
