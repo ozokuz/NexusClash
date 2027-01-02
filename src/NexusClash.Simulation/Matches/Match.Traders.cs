@@ -61,9 +61,8 @@ public sealed partial class Match
         _landings.Add(new Landing(BuildGrid.SnapFootprint(position, footprint), footprint));
     }
 
-    /// <summary>Chooses the landings on <paramref name="map"/>, once everything else stands there.</summary>
-    /// <param name="isAnew">True when what closed a way made room since. They are then as fair while nothing stands on the places kept free as once something does.</param>
-    private void ChooseLandings(GeneratedMap map, bool isAnew = false)
+    /// <summary>Chooses the landings on <paramref name="map"/>, once everything else stands there. They are fair once something stands on the places kept free, and not far from it while nothing does.</summary>
+    private void ChooseLandings(GeneratedMap map)
     {
         _landings.Clear();
         if (TraderRules is not TradersRecord rules)
@@ -77,7 +76,7 @@ public sealed partial class Match
         Vector2 footprint = new(rules.Landings.Cells * BuildGrid.CellSize);
         Vector3? kept = EventRules?.LandingRoom is PlaceSetRules room ? map.Reserved.FirstOrDefault(place => place.Use == room.Use)?.Position : null;
         foreach (Vector3 spot in EventGrounds.Choose(
-            rules.Landings, new WalkingGround(GroundCorners, blocked), BuildGrid, map.Terrain, Settings.RampBuildClearance, homes, blocked, kept, isAnew ? new WalkingGround(GroundCorners, solids) : null))
+            rules.Landings, new WalkingGround(GroundCorners, blocked), BuildGrid, map.Terrain, Settings.RampBuildClearance, homes, blocked, kept, new WalkingGround(GroundCorners, solids)))
         {
             _landings.Add(new Landing(spot, footprint));
         }

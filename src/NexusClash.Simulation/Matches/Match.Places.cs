@@ -72,7 +72,7 @@ public sealed partial class Match
         // Where a place melted the snow away there may be a shorter way for some, so what was as far for everybody isn't any more.
         if (Map is GeneratedMap map && _specialPlaces.Exists(place => Environment.Places[place.Kind].ClearsWithin > 0f))
         {
-            ChooseLandings(map, isAnew: true);
+            ChooseLandings(map);
         }
     }
 
