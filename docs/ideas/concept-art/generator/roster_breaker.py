@@ -497,16 +497,18 @@ def breaker_hand():
 
 @model(None)
 def breaker_falling():
-    """A piece on its way down, seen from under its fire."""
-    d = Vector((0.5, 0.35, 1)).normalized()
-    c = Vector((0, 0, 0.6))
-    box("paintdark", c, (1.3, 1.0, 0.7), rot=(0.5, 0.6, 0.3), top=0.75)
-    box("oxide", c + Vector((-0.3, -0.2, -0.1)), (0.8, 0.7, 0.55), rot=(-0.3, 0.5, 1.0), top=0.8)
-    for dx, dy, l, r, m in ((0, 0, 4.4, 0.62, "fire"), (0.25, -0.15, 3.0, 0.36, "fireyellow"), (-0.3, 0.1, 2.8, 0.32, "fire")):
-        a = c + Vector((dx, dy, 0.1))
+    """A piece on its way down. Its fire and smoke trail along the way it comes, `_fallFrom` of ComingDepositRing: from beyond the ring as the camera sees it, so that they don't hide it."""
+    d = Vector((26, 14, 30)).normalized()
+    c = Vector((0, 0, 0.8))
+    box("paintdark", c, (1.9, 1.35, 0.95), rot=(0.5, 0.6, 0.3), top=0.72)
+    box("paint", c + Vector((-0.25, -0.3, 0.25)), (1.3, 0.9, 0.5), rot=(0.35, 0.5, 0.5), top=0.8)
+    box("oxide", c + Vector((-0.45, 0.1, -0.35)), (1.1, 0.9, 0.7), rot=(-0.3, 0.5, 1.0), top=0.75)
+    ring("oxidedark", c + d * 0.2, 0.78, 0.09, rot=(0.3, 0.72, 0.4), n=9)
+    for dx, dy, l, r, m in ((0.1, 0, 4.2, 0.52, "fire"), (0.3, -0.3, 2.9, 0.3, "fireyellow"), (-0.2, 0.35, 3.0, 0.28, "fire"), (0.0, -0.45, 2.2, 0.2, "fireyellow")):
+        a = c + d * 0.35 + Vector((dx, dy, 0))
         limb(m, a, a + d * l, r, 0.02, n=7)
-    for i in range(5):
-        ball("ashcloud", c + d * (3.6 + i * 0.75) + Vector((0.16 * (-1) ** i, 0.1, 0)), 0.34 + i * 0.13, sub=1)
+    for i in range(8):
+        ball("ashcloud", c + d * (3.9 + i * 0.72) + Vector((0.13 * (-1) ** i, 0.1 * (-1) ** (i // 2), 0)), 0.17 + i * 0.045, sub=1)
 
 
 WORLD = load("environments")

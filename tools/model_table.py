@@ -839,7 +839,6 @@ MODELS: tuple[Model, ...] = (
             "mark_hold",
             "mark_machine",
             "mark_tank",
-            "falling",
             "rocks_low",
             "rocks_deep",
             "rocks_wide",
@@ -850,6 +849,8 @@ MODELS: tuple[Model, ...] = (
             "hand",
         )
     ),
+    # It only flies, with its trail of smoke.
+    prop("breaker_falling", "World/Environments/BreakerFields/falling", widest=12.0),
     *people("breaker", "World/Wildlife/Breaker", "tin_crab"),
     building("breaker_purifier", "Entities/Buildings/Purifier/purifier", 4, 3.9),
     building(

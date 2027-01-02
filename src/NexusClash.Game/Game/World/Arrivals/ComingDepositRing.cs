@@ -26,7 +26,7 @@ public sealed partial class ComingDepositRing : Node3D
     [Export] private Node3D _fall = null!;
     [Export] private float _fallSize = 3f;
     [Export] private float _fallSeconds = 2.2f;
-    [Export] private Vector3 _fallFrom = new(18f, 40f, 12f);
+    [Export] private Vector3 _fallFrom = new(26f, 30f, -14f);
 
     private float _secondsLeft = float.PositiveInfinity;
 
