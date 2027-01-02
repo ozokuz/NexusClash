@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
@@ -49,6 +50,28 @@ public sealed class BotRecruitTests
         stage.RunFor(90f);
 
         Assert.True(TestColonies.WorkersOf(stage.Match).Length > 6, $"{TestColonies.WorkersOf(stage.Match).Length} Workers are left and {Fighters(stage.Match)} fight.");
+    }
+
+    /// <summary>Paste is made of Salt and Water, and Water of Ice and Gas. Three hungry Workers that wait for a meal before anybody makes the Water for it never eat again.</summary>
+    [Fact]
+    public void AFewHungryWorkersStillMakeAMeal()
+    {
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(9).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet).WithFactions(ShippedElarans.Id, TestFactions.Clankers)
+            .WithGoods(SideId.Cyan, [new(new("ice"), 40), new(new("salt"), 10), new(new("stone"), 40), new(new("ore"), 60)]);
+        foreach (string good in (string[])["gas", "ice", "salt", "stone", "ore"])
+        {
+            builder = builder.WithStation(SideId.Cyan, new DefinitionId(good));
+        }
+
+        StagedMatch stage = builder.WithBuilding(SideId.Cyan, new DefinitionId("ice_melter")).WithBuilding(SideId.Cyan, new DefinitionId("paste_vats")).WithBot(SideId.Cyan).Build();
+        foreach (EntityId worker in TestColonies.WorkersOf(stage.Match)[3..])
+        {
+            TestHeroes.Kill(stage.Match, worker);
+        }
+
+        DefinitionId paste = new("paste");
+        Assert.True(stage.RunUntil(() => stage.Match.Buildings.Any(building => building.Side == SideId.Cyan && TestColonies.In(stage.Match, building.Id, StoreRole.Depot)[paste] > 0), 300f),
+            string.Join("; ", stage.Match.Units.Concat(stage.Match.UnitsInside).Where(unit => unit.Side == SideId.Cyan).Select(unit => $"{unit.Gathering?.Phase} {unit.Crewing} {unit.Builder?.Phase}")) + " have " + TestColonies.In(stage.Match, TestColonies.HqOf(stage.Match), StoreRole.Depot));
     }
 
     private static int Fighters(Match match) => match.Units.Concat(match.UnitsInside).Count(unit => unit is { Side: SideId.Cyan, IsAlive: true, Weapon: not null, Gathering: null });

@@ -28,7 +28,7 @@ internal sealed partial class BotEconomyDirector
         foreach (CrewedFactory factory in factories)
         {
             int inside = w.Match.CountInside(factory.Building.Id);
-            if (NeedsNoCrew(w, factory.Good, stockpile))
+            if (NeedsNoCrew(w, factory.Good, stockpile) || (w.Match.Stores != null && IsShortOfFood(w) && !CanRun(w, factory)))
             {
                 if (inside > 0)
                 {
@@ -182,9 +182,11 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    /// <summary>True when its people can eat <paramref name="good"/> and there is little to eat: that crew waits for no Station.</summary>
-    private static bool IsMealDue(BotWorld w, DefinitionId good) =>
-        IsShortOfFood(w) && w.Match.FactionOf(w.Side).NeedFor(NeedKind.Food) is NeedRecord need && need.Choices.Any(choice => choice.Good == good);
+    /// <summary>True when there is little to eat and its people can eat <paramref name="good"/>, or what they eat is made of it: that crew waits for no Station.</summary>
+    private bool IsMealDue(BotWorld w, DefinitionId good) =>
+        IsShortOfFood(w) && (_foodChain.Contains(good) || IsMeal(w, good));
+
+    private static bool IsMeal(BotWorld w, DefinitionId good) => w.Match.FactionOf(w.Side).NeedFor(NeedKind.Food) is NeedRecord need && need.Choices.Any(choice => choice.Good == good);
 
     /// <summary>True when a Station has nobody to gather for it.</summary>
     private bool HasEmptyStation(BotWorld w) => CountEmptyStations(w) > 0;

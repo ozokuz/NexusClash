@@ -25,8 +25,8 @@ internal sealed partial class BotEconomyDirector
     /// <summary>The Goods there is enough of: twice what has to lie in store did, or as much as the HQ takes, and nobody gathers or makes them until less than that is left.</summary>
     private readonly HashSet<DefinitionId> _enough = [];
 
-    /// <summary>How many Goods what its people eat takes, itself and those for its buildings too; 0 where food grows wild.</summary>
-    private int _foodGoods;
+    /// <summary>The Goods that what its people eat takes, itself and those for its buildings too; none where food grows wild.</summary>
+    private readonly HashSet<DefinitionId> _foodChain = [];
 
     private long _nextSupplyLook;
 
@@ -46,7 +46,7 @@ internal sealed partial class BotEconomyDirector
             _nextSupplyLook = w.Match.Tick + (SupplyLookSeconds * TickRate.TicksPerSecond);
             _supplySteps.Clear();
             _supplyGoods.Clear();
-            _foodGoods = 0;
+            _foodChain.Clear();
             SupplyChains chains = new(w);
             if (IsOpeningComplete || IsShortOfFood(w))
             {
@@ -126,7 +126,7 @@ internal sealed partial class BotEconomyDirector
         if (easiest is DefinitionId meal)
         {
             AddSupply(w, chains, meal, w.Tuning.SupplyStock + (2 * food.Eaters));
-            _foodGoods = _supplyGoods.Count;
+            _foodChain.UnionWith(_supplyGoods.Keys);
         }
     }
 

@@ -17,7 +17,7 @@ internal sealed partial class BotEconomyDirector
     /// One for each Good its food takes and one to build, while there is little to eat and it has to be made: a colony that turns these into fighters never cooks again, and hungry people neither
     /// work nor fight. 0 otherwise.
     /// </summary>
-    private int HandsForFood(BotWorld w) => _foodGoods > 0 && IsShortOfFood(w) ? LeavingFighters(w, _foodGoods + 1) : 0;
+    private int HandsForFood(BotWorld w) => _foodChain.Count > 0 && IsShortOfFood(w) ? LeavingFighters(w, _foodChain.Count + 1) : 0;
 
     /// <summary>
     /// How many Workers stay when others Retrain: one fewer than a match begins with while the mood lets nobody come but to a Side with fewer than that. Each who becomes a fighter then

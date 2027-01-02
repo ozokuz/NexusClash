@@ -10,13 +10,14 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Where Goods lie in stores, a colony of few hands that gathers a little of everything waits for minutes until it can finish a site. So what a Construction site waits for is gathered first.</summary>
 internal sealed partial class BotEconomyDirector
 {
-    /// <summary>The Station for the Good that Construction sites lack most of and that isn't in store either; -1 while there is none.</summary>
+    /// <summary>The Station for the Good that Construction sites lack most of and that isn't in store either, or that food is made of while there is little to eat; -1 while there is none.</summary>
     private int _shortOf = -1;
 
     private void FindShortage(BotWorld w)
     {
         _shortOf = -1;
-        if (w.Match.Stores is not LocalStores stores || (IsShortOfFood(w) && WildFood(w).Any()))
+        bool isHungry = IsShortOfFood(w);
+        if (w.Match.Stores is not LocalStores stores || (isHungry && _foodChain.Count == 0))
         {
             return;
         }
@@ -26,6 +27,11 @@ internal sealed partial class BotEconomyDirector
         {
             DefinitionId good = w.Roster.StationGoods[i];
             int missing = _stations[i] == null ? 0 : _constructionSitesBuffer.Sum(entry => stores.SiteLacks(entry.Site.Id, good)) - w.Stockpile[good];
+            if (isHungry && _stations[i] != null && _foodChain.Contains(good))
+            {
+                missing = SimMath.Max(missing, w.Tuning.SupplyStock - w.Stockpile[good]);
+            }
+
             if (missing > worst)
             {
                 (_shortOf, worst) = (i, missing);
