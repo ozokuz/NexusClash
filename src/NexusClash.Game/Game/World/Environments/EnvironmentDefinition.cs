@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using NexusClash.Cards;
+using NexusClash.Factions;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.MapGeneration;
 using NexusClash.World.Places;
@@ -23,6 +24,17 @@ public sealed partial class EnvironmentDefinition : Resource
 
     /// <summary>What playing there is like, in one sentence.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
+
+    /// <summary>What is different there, in one sentence, and who or what it is good and hard for: a card in Match setup shows them. A Match mode among the <see cref="Modes"/> can have its own.</summary>
+    [Export(PropertyHint.MultilineText)] public string Rule { get; set; } = string.Empty;
+    [Export(PropertyHint.MultilineText)] public string GoodFor { get; set; } = string.Empty;
+    [Export(PropertyHint.MultilineText)] public string HardFor { get; set; } = string.Empty;
+
+    /// <summary>A 16:9 picture of it; null shows a placeholder.</summary>
+    [Export] public Texture2D? Picture { get; set; }
+
+    /// <summary>Its page in the Field Guide, with numbers of this Resource; null for none. Its picture is the <see cref="Picture"/> when it has none of its own.</summary>
+    [Export] public FieldGuidePageDefinition? GuidePage { get; set; }
 
     /// <summary>
     /// The Raw resources its Maps have Clusters of, in the order Match setup lists them. Reordering
@@ -82,6 +94,15 @@ public sealed partial class EnvironmentDefinition : Resource
 
     /// <summary>What playing there is like in <paramref name="mode"/>.</summary>
     public string DescriptionIn(DefinitionId mode) => FindMode(mode) is { Description.Length: > 0 } own ? own.Description : Description;
+
+    /// <summary>What is different there in <paramref name="mode"/>.</summary>
+    public string RuleIn(DefinitionId mode) => FindMode(mode) is { Rule.Length: > 0 } own ? own.Rule : Rule;
+
+    /// <summary>Who or what it is good for in <paramref name="mode"/>.</summary>
+    public string GoodForIn(DefinitionId mode) => FindMode(mode) is { GoodFor.Length: > 0 } own ? own.GoodFor : GoodFor;
+
+    /// <summary>Who or what it is hard for in <paramref name="mode"/>.</summary>
+    public string HardForIn(DefinitionId mode) => FindMode(mode) is { HardFor.Length: > 0 } own ? own.HardFor : HardFor;
 
     /// <summary>The ground that opens and closes in Match mode <paramref name="mode"/>; null where none does.</summary>
     public TimedGroundDefinition? TimedGroundIn(DefinitionId mode) => FindMode(mode)?.TimedGround;

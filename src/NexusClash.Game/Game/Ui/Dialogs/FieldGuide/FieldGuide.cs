@@ -16,13 +16,16 @@ namespace NexusClash.Ui.Dialogs.FieldGuide;
 /// The scene's Field Guide, opened from the title or pause menu. Its card is authored in
 /// field_guide.tscn; the pages fill it with copy and the illustrations from
 /// res://Game/Ui/Dialogs/FieldGuide/*.png. Between the pages about every Faction stands one for each
-/// Faction, from its <see cref="FactionDefinition.GuidePage"/>.
+/// Faction, from its <see cref="FactionDefinition.GuidePage"/>, and a world with its own <see cref="World.Environments.EnvironmentDefinition.GuidePage"/> has one before those.
 /// </summary>
 public sealed partial class FieldGuide : CanvasLayer
 {
     public const int SortingOrder = 58;
     public const string ScenePath = "res://Game/Ui/Dialogs/FieldGuide/field_guide.tscn";
     private const string ImageFolder = "res://Game/Ui/Dialogs/FieldGuide/";
+
+    /// <summary>The picture of a page whose own one isn't made yet.</summary>
+    private const string NoPicture = "NoPicture";
 
     public new event System.Action<bool>? VisibilityChanged;
 
@@ -340,6 +343,8 @@ public sealed partial class FieldGuide : CanvasLayer
     {
         _pages.Clear();
         AddPages(_firstPages);
+        AddPages([.. MatchConfig.AvailableEnvironments.Where(world => world.GuidePage != null)
+            .Select(world => new Page(world.GuidePage!.Title, DataText.Fill(world.GuidePage.Body, world), NoPicture, world.GuidePage.Picture ?? world.Picture))]);
         AddPages(WildPages());
         foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
         {
@@ -420,7 +425,7 @@ public sealed partial class FieldGuide : CanvasLayer
         _title.Text = page.Title;
         _body.Source = page.Body;
         _pageCount.Text = $"{index + 1} / {_pages.Count}";
-        _screenshot.Texture = page.Picture ?? UiIcons.LoadTexture(ImageFolder + page.Image.ToSnakeCase() + ".png");
+        _screenshot.Texture = page.Picture ?? (page.Image == NoPicture ? GD.Load<Texture2D>(ImageFolder + "no_picture.svg") : UiIcons.LoadTexture(ImageFolder + page.Image.ToSnakeCase() + ".png"));
         _screenshot.Visible = _screenshot.Texture != null;
         _previous.Interactable = index > 0;
         _next.Interactable = index < _pages.Count - 1;

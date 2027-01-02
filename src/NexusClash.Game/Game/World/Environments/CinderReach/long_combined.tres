@@ -52,6 +52,9 @@ ClearOfHq = 18.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
+Rule = "Each Storm fills the middle channel or the ones beside the HQs with lava, in turn, and leaves their Deposits new."
+GoodFor = "Cinderhoard, and whoever builds in a channel and is gone in time."
+HardFor = "Combhold: a channel cuts a closely built base in two."
 Description = "Black rock and ash, cut by channels. Each Storm fills the one in the middle or the ones beside the HQs with lava, in turn, and leaves their Ore, Coal, Sulphur and Crystal new. There is no living tree: buildings cost the wood of burnt trunks. All Water comes from a few springs, and farms do well on old ash."
 RawResources = Array[Resource]([ExtResource("burnt_trunks"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_coal"), ExtResource("many_sulphur"), ExtResource("few_crystal"), ExtResource("springs")])
 Fills = Array[Resource]([ExtResource("rock")])

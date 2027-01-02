@@ -20,9 +20,10 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/economy_rows.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/map_events_dialog.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/world_card.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_title_band.tscn" id="title_band"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_gladesRow", "_gladeDangersRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_worldCard", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_gladesRow", "_gladeDangersRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -40,6 +41,7 @@ _opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Or
 _opponentStatusText = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus/Text")
 _modeRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/ModeRow")
 _environmentRow = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSection/EnvironmentRow")
+_worldCard = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSection/WorldCard")
 _formatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/FormatRow")
 _cyanSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow")
 _orangeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow")
@@ -413,6 +415,9 @@ vertical_alignment = 1
 [node name="EnvironmentRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Environment"
+
+[node name="WorldCard" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("23")]
+layout_mode = 2
 
 [node name="MapPresetRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("14")]
 layout_mode = 2

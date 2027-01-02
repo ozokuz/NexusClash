@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://Game/World/Wildlife/WildlifeDefinition.cs" id="wildlife"]
 [ext_resource type="Script" path="res://Game/World/Wildlife/DefendsFoodDefinition.cs" id="defends_food"]
 [ext_resource type="Script" path="res://Game/World/Wildlife/WalksRoundDefinition.cs" id="walks_round"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/arena.png" id="picture"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -160,6 +161,7 @@ DensePercent = 60
 [sub_resource type="Resource" id="short_economy"]
 script = ExtResource("9")
 Mode = "short_economy"
+HardFor = "Whoever needs much Coal or Crystal."
 Description = "A forest that closes the way until somebody clears it. Stone, Ore and Berries in plenty, but little Coal and Crystal."
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs")])
 Fills = [ExtResource("trees")]
@@ -218,6 +220,8 @@ ClearOfHq = 22.0
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
 Mode = "long_combined"
+Rule = "A forest closes the way, and gives a lee from the rain and Lightning of its Storms."
+HardFor = "Clankers: rain harms Robots."
 Description = "A forest that closes the way until somebody clears it. Stone, Ore, Clay, Berries and Water in plenty, but little Coal and Crystal."
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_clay"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs"), SubResource("many_water")])
 Fills = [ExtResource("trees")]
@@ -342,6 +346,10 @@ Spacing = 12.0
 [resource]
 script = ExtResource("1")
 Id = "forest_world"
+Rule = "A forest closes the way and hides what is behind it, until somebody clears it."
+GoodFor = "Combhold and Elarans, and whoever needs much Wood."
+HardFor = "Whoever wants to attack at once: the first fight is with the trees."
+Picture = ExtResource("picture")
 DisplayName = "Forest World"
 Description = "A forest that closes the way until somebody clears it, with Ore near every HQ and Crystal further out."
 RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])

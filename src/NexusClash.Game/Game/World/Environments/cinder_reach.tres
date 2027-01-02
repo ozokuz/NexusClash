@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/short_combat.tres" id="short_combat"]
 [ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/CinderReach/long_combined.tres" id="long_combined"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="ash_omen"]
 script = ExtResource("look")
@@ -112,9 +113,24 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world of fire"
+Body = "On the Cinder Reach each Storm fills channels with lava: first the one in the middle, next time those beside the HQs, and so on in turn. The Weather panel {key:toggle_weather} says which is next.
+
+Whatever stands in a channel then is lost, and whoever stands there dies. Workers leave by themselves. Take your buildings down in time. About a minute after the Storm the channel is cold, and its Ore, Coal, Sulphur and Crystal are new and hold {Modes.2.TimedGround.RenewPercent}% of the usual. Within {Modes.2.TimedGround.HeatReach} m of a channel nothing needs fuel.
+
+Each channel has a gate. Until the Omen, right-click it with a Unit to shut or open it, for {Modes.2.TimedGround.GateCost.stone} Stone. The lava then goes elsewhere. Anybody can do that with any gate, and everybody hears who it was.
+
+There is no living tree: buildings cost the wood of burnt trunks. All Water comes from a few springs."
+
 [resource]
 script = ExtResource("1")
 Id = "cinder_reach"
+Rule = "At five minutes lava fills the channel in the middle of the Map, once: what stands there is lost."
+GoodFor = "Cinderhoard, and whoever gets the Ore out in time."
+HardFor = "Whoever builds in the channel and forgets the clock."
+GuidePage = SubResource("guide")
 DisplayName = "Cinder Reach"
 Description = "Black rock and ash round a young volcano. Each eruption fills its channels with lava, in an order everybody knows, and leaves them richer than they were."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])

@@ -16,12 +16,14 @@ namespace NexusClash.Ui.Screens.Title;
 public sealed partial class MatchSetupPanel
 {
     [Export] private MatchDropdownRow _environmentRow = null!;
+    [Export] private WorldCard _worldCard = null!;
 
     /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to, and what the Map keeps places free for: Map events, Traders and Glades.</summary>
     private (DefinitionId Environment, DefinitionId Mode, MapEventSettings Events, bool HasTraders, GladeAmount Glades, GladeDangers Dangers)? _shownEnvironment;
     private MapGenerationRules? _mapRules;
 
     public MatchDropdownRow EnvironmentRow => _environmentRow;
+    public WorldCard WorldCard => _worldCard;
 
     private void ShowEnvironmentChoices()
     {
@@ -50,6 +52,7 @@ public sealed partial class MatchSetupPanel
         config.GladeDangers = Settings.PlayedGladeDangers;
         EnvironmentRecord world = config.PlayedEnvironmentRecord;
         RawResourceDefinition[] rawResources = [.. config.PlayedRawResources.Where(raw => !world.IsReplaced(new DefinitionId(raw.Good)))];
+        _worldCard.Show(config.PlayedEnvironment, Settings.Mode);
         _environmentRow.SetDescriptions(index => MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode));
         _mapRules = MapGenerationRules.FromConfig(config);
         _preview.SetRules(_mapRules);

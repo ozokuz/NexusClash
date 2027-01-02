@@ -6,6 +6,8 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 2. Fill in the `EnvironmentDefinition`:
    - **Id** is saved in presets and Replays, so never change it later.
    - **DisplayName** and **Description** are what Match setup shows. The Description is one sentence.
+   - **Rule**, **GoodFor** and **HardFor** stand on the card below it, with the **Picture**: what is different there in one sentence, and who or what it suits. A Mode can have its own. Without a Picture there is a placeholder.
+   - **GuidePage** is its page in the Field Guide. Numbers go in as paths from the Environment, such as `{Modes.2.TimedGround.WarnSeconds}`.
    - **RawResources** lists what its Maps have Clusters of. Match setup shows one control for each, in this order. Changing the order changes the Map that a Map seed gives.
    - **MaxElevationLevels** limits the Elevation levels Match setup offers. 0 allows only Flat Maps.
 3. Fill in each `RawResourceDefinition`:

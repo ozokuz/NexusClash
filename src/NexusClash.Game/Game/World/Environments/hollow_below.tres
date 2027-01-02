@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/short_combat.tres" id="short_combat"]
 [ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/HollowBelow/long_combined.tres" id="long_combined"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="omen_look"]
 script = ExtResource("shock_look")
@@ -90,9 +91,24 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world of rock"
+Body = "The Hollow Below is solid rock. Your Workers dig the Map: press {key:clear_ground} and paint where the way should go. Everybody may walk it then. Every wall gives Stone, and Ore, Coal, Crystal and Salt lie in the rock.
+
+In wide halls nothing holds the ceiling. The ground there is marked. In a Storm a Quake brings some of it down, and the Omen shows each place. Rock, finished buildings and Props hold it. A Prop put up in time keeps the ceiling where it is. Rubble closes the way until somebody clears it.
+
+After the Quake come Spores: people outside cough and walk slowly. Robots and Carts go on.
+
+No sun shines here. A Farm or Hothouse grows only in the light of a Work Lamp, and stops when the lamp has no power. Lamp stalkers wait in the dark, and keep out of that light."
+
 [resource]
 script = ExtResource("1")
 Id = "hollow_below"
+Rule = "Most of the Map is solid rock, and you dig your own way through it."
+GoodFor = "A few strong fighters: in a narrow way only the first ones fight."
+HardFor = "Large armies, which have to queue."
+GuidePage = SubResource("guide")
 DisplayName = "Hollow Below"
 Description = "A cave without a sky. Most of it is solid rock, and you dig the Map yourself."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])

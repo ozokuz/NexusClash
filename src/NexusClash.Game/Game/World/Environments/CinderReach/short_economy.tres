@@ -64,6 +64,9 @@ Modes = PackedStringArray("short_economy")
 [resource]
 script = ExtResource("mode")
 Mode = "short_economy"
+Rule = "There is no living tree: burnt trunks give Planks, and all Water comes from a few springs."
+GoodFor = "Cinderhoard, and whoever sells Ore, Coal or Sulphur."
+HardFor = "Whoever needs much Wood or Water."
 Description = "Black rock and ash. Ore, Stone, Coal and Sulphur in plenty and Crystal beside them, but no living tree: burnt trunks give Planks. All Water comes from a few springs, and farms do well on old ash."
 RawResources = Array[Resource]([ExtResource("burnt_trunks"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_coal"), ExtResource("many_sulphur"), ExtResource("few_crystal"), ExtResource("springs")])
 Fills = Array[Resource]([ExtResource("rock")])

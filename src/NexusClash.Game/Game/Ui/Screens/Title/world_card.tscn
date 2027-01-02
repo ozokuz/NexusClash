@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/WorldCard.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/no_picture.svg" id="2"]
+
+[node name="WorldCard" type="HBoxContainer" node_paths=PackedStringArray("_picture", "_rule", "_goodFor", "_hardFor")]
+mouse_filter = 2
+theme_override_constants/separation = 12
+script = ExtResource("1")
+_picture = NodePath("Picture")
+_rule = NodePath("Text/Rule")
+_goodFor = NodePath("Text/GoodFor")
+_hardFor = NodePath("Text/HardFor")
+_noPicture = ExtResource("2")
+
+[node name="Picture" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(144, 81)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Rule" type="Label" parent="Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+autowrap_mode = 3
+
+[node name="GoodFor" type="Label" parent="Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="HardFor" type="Label" parent="Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3

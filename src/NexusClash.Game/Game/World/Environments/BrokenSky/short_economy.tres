@@ -14,6 +14,9 @@
 [resource]
 script = ExtResource("mode")
 Mode = "short_economy"
+Rule = "Islands joined by bridges, with little room and hardly any Stone or Coal."
+GoodFor = "Whoever sells Crystal, Wood or Berries."
+HardFor = "Whoever needs much Stone, Coal or Ore."
 Description = "Islands above the clouds, with Crystal, Wood and Berries. Ore is poor, and Stone and Coal are nearly absent."
 RawResources = Array[Resource]([ExtResource("wood"), ExtResource("small_ore"), ExtResource("berries"), ExtResource("herbs"), ExtResource("cloud_water"), ExtResource("keel_crystal"), ExtResource("last_stone"), ExtResource("last_coal")])
 ClusterSpacing = 5.0

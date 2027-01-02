@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/short_combat.tres" id="short_combat"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/short_economy.tres" id="short_economy"]
 [ext_resource type="Resource" path="res://Game/World/Environments/BrokenSky/long_combined.tres" id="long_combined"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide_page"]
 
 [sub_resource type="Resource" id="lee"]
 script = ExtResource("cover")
@@ -108,9 +109,24 @@ Samples = 3
 Most = 3
 Spacing = 12.0
 
+[sub_resource type="Resource" id="guide"]
+script = ExtResource("guide_page")
+Title = "Long Combined: a world of islands"
+Body = "The Broken Sky is islands with nothing between them. Bridges join them, and nobody can build or break one.
+
+The Storm is a Gale. All bridges close until it is over, and every island is alone with what it has in stock. People go back in time by themselves. {Modes.2.TimedGround.WarnSeconds} seconds before, everybody is warned. Lightning strikes what stands alone.
+
+Crystal holds the small islands up. A sign above each says how much of it is left. Below {Modes.2.TimedGround.LeansBelowPercent}% the island leans and takes no new buildings. With none left everybody is told, and it falls in the next Storm with all that stands on it. Only the people get away. The islands of the HQs and the one in the middle never fall.
+
+Room is scarce, and so are Stone and Coal: what costs Stone elsewhere costs Wood here. Mine your own island slowly, and watch who mines the others."
+
 [resource]
 script = ExtResource("1")
 Id = "broken_sky"
+Rule = "Islands with nothing between them: fixed bridges are the only way from one to another."
+GoodFor = "Whoever holds a bridge."
+HardFor = "Gorrakai and large armies: every way is narrow."
+GuidePage = SubResource("guide")
 DisplayName = "Broken Sky"
 Description = "Pieces of a land that broke long ago, held up by the Crystal in their roots. There are bridges between them and nothing below."
 RawResources = Array[Resource]([ExtResource("raw_wood"), ExtResource("raw_ore"), ExtResource("raw_crystal")])

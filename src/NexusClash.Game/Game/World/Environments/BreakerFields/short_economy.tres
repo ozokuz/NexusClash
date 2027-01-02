@@ -214,6 +214,7 @@ StepOffSeconds = 5
 [resource]
 script = ExtResource("mode")
 Mode = "short_economy"
+Rule = "What falls from the sky goes to the highest bid, and there is no Coal at all."
 Description = "Heaps of scrap close the way. Metal and Parts lie ready in the wrecks, but there is little Wood and no Coal, Rations come only from the Market, and what falls from the sky goes to the highest bid."
 RawResources = Array[Resource]([SubResource("hulls"), ExtResource("machines"), SubResource("few_wood"), ExtResource("many_stone"), ExtResource("many_salt"), ExtResource("few_crystal"), ExtResource("tanks"), ExtResource("foul_pools")])
 Fills = Array[Resource]([ExtResource("scrap_heaps"), ExtResource("wreck_hull"), ExtResource("wreck_machine"), ExtResource("wreck_hold"), ExtResource("wreck_tank")])

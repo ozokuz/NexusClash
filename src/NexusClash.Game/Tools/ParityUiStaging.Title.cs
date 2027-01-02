@@ -16,6 +16,12 @@ public static partial class ParityUiStaging
     /// <summary>What one chooses of the Map events, over that.</summary>
     public const string EventsSetupShot = "screen_match_setup_events";
 
+    /// <summary>A world without a picture yet, on its card.</summary>
+    public const string WorldSetupShot = "screen_match_setup_world";
+
+    /// <summary>The page of a world that has its own, with its id behind this.</summary>
+    public const string WorldPageShot = "screen_field_guide_world_";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
 
@@ -71,6 +77,14 @@ public static partial class ParityUiStaging
                 title.OpenMatchSetup();
                 title.MatchSetup.EnvironmentRow.Pick(System.Linq.Enumerable.ToList(MatchConfig.AvailableEnvironments).FindIndex(world => world.Water != null));
                 PinMapSeed(title);
+                break;
+            case WorldSetupShot:
+                title.OpenMatchSetup();
+                title.MatchSetup.EnvironmentRow.Pick(System.Linq.Enumerable.ToList(MatchConfig.AvailableEnvironments).FindIndex(world => world.Picture == null));
+                PinMapSeed(title);
+                break;
+            case string when shotId.StartsWith(WorldPageShot):
+                OpenFieldGuideAt(title, System.Linq.Enumerable.First(MatchConfig.AvailableEnvironments, world => shotId == WorldPageShot + world.Id).GuidePage!.Title);
                 break;
             case "screen_lan_join":
                 title.OpenJoinMatch();

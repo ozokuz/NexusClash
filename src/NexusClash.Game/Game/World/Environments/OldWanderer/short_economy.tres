@@ -37,6 +37,9 @@ DensePercent = 42
 [resource]
 script = ExtResource("mode")
 Mode = "short_economy"
+Rule = "All Sides share one patience: digging uses it up, gifts and planting raise it, and at 0 buildings of everybody close for a while."
+GoodFor = "Combhold, and whoever lives on what grows back."
+HardFor = "Cinderhoard, and whoever lives on Ore."
 RawResources = Array[Resource]([ExtResource("many_wood"), ExtResource("plate_ore"), ExtResource("plate_stone"), ExtResource("plate_crystal"), ExtResource("many_berries"), ExtResource("many_herbs"), ExtResource("springs"), ExtResource("ticks")])
 Fills = [ExtResource("trees")]
 FillShares = SubResource("woods")

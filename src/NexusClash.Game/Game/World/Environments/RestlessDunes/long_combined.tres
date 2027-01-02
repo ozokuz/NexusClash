@@ -42,6 +42,8 @@ ClearOfHq = 22.0
 [resource]
 script = ExtResource("mode")
 Mode = "long_combined"
+Rule = "Every Storm moves some dunes one step: they bury what they reach, and free what they leave."
+HardFor = "Long roads and far Stations: a dune may come to lie on them."
 Description = "Dunes that Workers dig through, without Wood, Coal or Clay: buildings cost Petrified Wood, which also gives Planks, Sulphur burns in every furnace, and Slag gives Bricks. All Water comes from five wells. Every Storm moves the walking dunes one step with its wind: they bury what they come to and free what they leave."
 RawResources = Array[Resource]([ExtResource("few_petrified_wood"), ExtResource("many_ore"), ExtResource("many_stone"), ExtResource("many_salt"), ExtResource("many_crystal"), ExtResource("many_sulphur"), ExtResource("wells")])
 Fills = Array[Resource]([ExtResource("sand"), ExtResource("petrified_trunks"), ExtResource("walking_dune")])

@@ -24,7 +24,8 @@ public static class MatchSettingsDescriptions
 {
     public static TooltipContent Mode(MatchModeDefinition mode) => Tooltip(mode.DisplayName, mode.Description);
 
-    public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(environment.DisplayName, environment.DescriptionIn(mode));
+    public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(environment.DisplayName,
+        $"{environment.DescriptionIn(mode)}\n\nGood for: {environment.GoodForIn(mode)}\nHard for: {environment.HardForIn(mode)}");
 
     public static TooltipContent Format(MatchFormat format)
     {

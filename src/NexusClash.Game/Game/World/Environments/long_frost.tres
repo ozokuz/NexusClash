@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://Game/World/Wildlife/WalksRoundDefinition.cs" id="walks_round"]
 [ext_resource type="Material" path="res://Game/World/Environments/LongFrost/pond.tres" id="pond"]
 [ext_resource type="Material" path="res://Game/World/Environments/LongFrost/warm_ground.tres" id="warm_ground"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/long_frost.png" id="picture"]
 
 [sub_resource type="Resource" id="water"]
 script = ExtResource("water")
@@ -236,6 +237,9 @@ DepositScene = ExtResource("hole")
 [sub_resource type="Resource" id="short_economy"]
 script = ExtResource("mode")
 Mode = "short_economy"
+Rule = "Snowdrifts close the way. There is Coal and Ice in plenty, but little Wood."
+GoodFor = "Whoever burns much Coal."
+HardFor = "Whoever needs much Wood."
 Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood, and Meat instead of Berries."
 RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
 Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines"), ExtResource("spring_pool"), ExtResource("spring_herbs")])
@@ -297,6 +301,9 @@ ClearOfHq = 22.0
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("mode")
 Mode = "long_combined"
+Rule = "Whatever stands outside the warmth of a Hearth works slowly and then freezes shut."
+GoodFor = "Combhold and Gorrakai, and bases built close together."
+HardFor = "Bases that spread out, and whoever runs out of Coal."
 Description = "Snowdrifts close the way. Coal, Stone, Ice and Ore in plenty, but little Wood and no Clay: Ice and Coal give Water, and Slag gives Bricks."
 RawResources = Array[Resource]([SubResource("few_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_coal"), SubResource("many_ice"), SubResource("fishing_holes")])
 Fills = Array[Resource]([ExtResource("snow"), ExtResource("snow_pines"), ExtResource("spring_pool"), ExtResource("spring_herbs")])
@@ -349,6 +356,10 @@ Spacing = 12.0
 [resource]
 script = ExtResource("1")
 Id = "long_frost"
+Rule = "Snowdrifts close the way, and frozen ponds are a short cut on which everybody is slow."
+GoodFor = "Whoever holds high ground, where the Crystal lies."
+HardFor = "Whoever attacks over a pond."
+Picture = ExtResource("picture")
 DisplayName = "Long Frost"
 Description = "Snowdrifts and blocks of ice close the way until somebody clears them, with pines and Ore near every HQ and Crystal on high ground."
 RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
