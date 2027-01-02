@@ -100,7 +100,7 @@ internal static class BrokenLand
     /// <summary>A small island beside that of an HQ, as far from it as every other Side's, and as nearly across from the middle as there is room.</summary>
     private static Island? BesideHome(MapTerrain terrain, IslandsRecord islands, Island home, Island hub, List<Island> all, List<Island> outer, List<Bridge> bridges)
     {
-        Vector2 toMiddle = Vector2.Normalize(new Vector2(hub.Center.X - home.Center.X, hub.Center.Z - home.Center.Z));
+        var toMiddle = Vector2.Normalize(new Vector2(hub.Center.X - home.Center.X, hub.Center.Z - home.Center.Z));
         for (int turn = Directions / 4; turn > 0; turn--)
         {
             foreach (int way in (ReadOnlySpan<int>)[turn, -turn])

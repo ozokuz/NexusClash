@@ -202,11 +202,11 @@ public static partial class ClusterPlacement
 
         private bool IsGroundFor(RawResourceRules resource, int cell) => _rules.TimedLand is not TimedLandRules timed
             || (timed.Land.Islands is IslandsRecord islands ? (resource.Ground == DepositGround.Low ? islands.IsOuter(_terrain.MarkAt(cell)) : _terrain.MarkAt(cell) == 0) : (_isDeep ? DepositGround.Low : resource.Ground) switch
-        {
-            DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
-            DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
-            _ => true,
-        });
+            {
+                DepositGround.Low => _terrain.LevelAt(cell) == 0 && (!_isDeep || _terrain.FlatDistanceMeters(cell) >= timed.Land.DeepRadius),
+                DepositGround.Dry => !_terrain.IsClosed(cell, timed.ByClock) && _draft.DryWays?[cell] != true,
+                _ => true,
+            });
 
         public bool HasHighGround => _highGroundCandidates.Count > 0;
 
