@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
@@ -23,6 +24,31 @@ public sealed class PlaceMapTests(ITestOutputHelper output)
     [Trait("Category", "Soak")]
     [MemberData(nameof(WildlifeMapTests.Worlds), MemberType = typeof(WildlifeMapTests))]
     public void OverManySeeds(string world, MatchFormat format) => Check(world, format, seeds: 30);
+
+    /// <summary>One that clears the ground round it, such as a hot spring, leaves the Covers of Glades and the grounds of Map events alone. On Maps as a match has them: those of the other tests keep no such ground.</summary>
+    [Fact]
+    public void WhatClearsItsGroundReachesNoGladeAndNoGroundOfAnEvent()
+    {
+        MatchDefinitions whole = ShippedDefinitions.Create();
+        string[] problems = ParallelWork.Run([.. FilledMaps.Sample(2).Where(c => c.Played.Places.Any(place => place.ClearsWithin > 0f))], c =>
+        {
+            if (c.Make(out string problem) is not GeneratedMap map)
+            {
+                return problem;
+            }
+
+            MatchStartSettings settings = new(c.Format, c.Seed) { Mode = c.Mode, Environment = c.World.Id, Factions = [.. MatchFormats.Sides(c.Format).Select(_ => ShippedElarans.Id)], FogOfWar = false, Map = map };
+            Match match = new(settings, whole.ReachableBy([ShippedElarans.Id], c.Played.RawResources.Select(raw => raw.Good), c.Mode, c.Played), TestMaps.Pathfinder(map.Terrain));
+            (Vector3 At, Vector2 Size)[] kept = [.. match.GroundsForEvents.Select(ground => (ground.Position, ground.Size)), .. match.Glades.Select(glade => (glade.Position, new Vector2(glade.Screen.Cells)))];
+            Vector3[] reaching = [.. match.SpecialPlaces.Where(place => kept.Any(ground => DistanceTo(ground, place.Position) < match.Environment.Places[place.Kind].ClearsWithin
+                || place.Pieces.Select(match.GetDeposit).Any(piece => DistanceTo((ground.At, ground.Size + piece.Footprint), piece.Position) <= 0f))).Select(place => place.Position)];
+            return kept.Length > 0 && match.SpecialPlaces.Count > 0 && reaching.Length == 0 ? "" : $"{c}: {kept.Length} grounds, {match.SpecialPlaces.Count} places, too near at {string.Join(", ", reaching)}";
+        });
+
+        Assert.True(problems.All(problem => problem.Length == 0), string.Join('\n', problems.Where(problem => problem.Length > 0)));
+
+        static float DistanceTo((Vector3 At, Vector2 Size) ground, Vector3 at) => Vector2.Max(Vector2.Zero, Vector2.Abs(new Vector2(at.X - ground.At.X, at.Z - ground.At.Z)) - (ground.Size * 0.5f)).Length();
+    }
 
     private void Check(string world, MatchFormat format, int seeds)
     {
