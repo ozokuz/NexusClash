@@ -31,6 +31,12 @@ public sealed partial class Match
     /// <summary>How many spots a place is offered that clears the ground round it. Little of a Map is so far from every Glade and every ground of an event.</summary>
     private const int ClearingPlacesOffered = 10 * HomesOffered;
 
+    public static int MostPlaceDraws = 1;
+    public static float EvenPlaces = 1.2f;
+
+    /// <summary>From the stream of chance of one draw to that of the next, more than there are kinds of places.</summary>
+    private const int StreamsPerDraw = 20;
+
     private readonly List<SpecialPlaceState> _specialPlaces = [];
 
     /// <summary>Every special place of the match, also those that are used up.</summary>
@@ -57,9 +63,7 @@ public sealed partial class Match
         for (int kind = 0; kind < Environment.Places.Count; kind++)
         {
             SpecialPlaceRecord place = Environment.Places[kind];
-            foreach (Vector3 center in FindFairHomes(
-                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => HasRoomForPlace(place, kept, spot), MostUnevenPlaces,
-                place.ClearsWithin > 0f ? ClearingPlacesOffered : HomesOffered, ratherFewer: place.ClearsWithin > 0f))
+            foreach (Vector3 center in ChooseCenters(place, kind, hqs, kept))
             {
                 LayPlace(kind, center);
             }
@@ -70,6 +74,64 @@ public sealed partial class Match
         {
             ChooseLandings(map, isAnew: true);
         }
+    }
+
+    /// <summary>
+    /// Where the places of <paramref name="kind"/> come. One that clears the ground round it has few spots left and opens new ways, so chance draws until every place is there and, with that ground clear, the
+    /// ways are about even; of several draws the one with the most places counts, and then the one with the most even ways.
+    /// </summary>
+    private List<Vector3> ChooseCenters(SpecialPlaceRecord place, int kind, List<Vector3> hqs, NavFootprint[] kept)
+    {
+        int count = place.PerTwoSides * ((hqs.Count + 1) / 2);
+        if (place.ClearsWithin <= 0f)
+        {
+            return FindFairHomes(place.ClearOfHq, FirstPlaceStream + kind, hqs, count, [], spot => HasRoomForPlace(place, kept, spot), MostUnevenPlaces);
+        }
+
+        List<Vector3> best = [];
+        float least = float.PositiveInfinity;
+        for (int draw = 0; draw < MostPlaceDraws && (best.Count < count || least > EvenPlaces); draw++)
+        {
+            List<Vector3> drawn = FindFairHomes(
+                place.ClearOfHq, FirstPlaceStream + kind + (draw * StreamsPerDraw), hqs, count, [], spot => HasRoomForPlace(place, kept, spot), MostUnevenPlaces, ClearingPlacesOffered, ratherFewer: true);
+            if (drawn.Count > 0 && drawn.Count >= best.Count && UnevenOnceCleared(place, drawn, hqs) is float uneven && (drawn.Count > best.Count || uneven < least))
+            {
+                (best, least) = (drawn, uneven);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>How many times the shortest of the ways from <paramref name="hqs"/> to the nearest of <paramref name="centers"/> the longest is once the ground round those is clear. Nothing is cleared for it.</summary>
+    private float UnevenOnceCleared(SpecialPlaceRecord place, List<Vector3> centers, List<Vector3> hqs)
+    {
+        List<DepositState> cleared = [];
+        foreach (Vector3 center in centers)
+        {
+            foreach (DepositState piece in _deposits.Near(center, place.ClearsWithin))
+            {
+                if (!piece.IsDepleted && GivesWayTo(place, center, piece) && Pathfinder.RemoveFootprint(piece.Id))
+                {
+                    cleared.Add(piece);
+                }
+            }
+        }
+
+        Pathfinder.ApplyChanges();
+        float[] nearest = [.. hqs.ConvertAll(_ => float.PositiveInfinity)];
+        foreach (Vector3 center in centers)
+        {
+            nearest = Nearer(nearest, WaysTo(center, hqs));
+        }
+
+        foreach (DepositState piece in cleared)
+        {
+            Pathfinder.SetFootprint(piece.Id, FootprintOf(piece));
+        }
+
+        Pathfinder.ApplyChanges();
+        return Most(nearest) / Least(nearest);
     }
 
     /// <summary>True where every piece of <paramref name="place"/> has room round <paramref name="center"/>. One that clears the ground round it also keeps that ground, and its pieces, off those <paramref name="kept"/> for Glades and events.</summary>

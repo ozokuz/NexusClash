@@ -246,17 +246,18 @@ public sealed partial class Match
                 chosen.RemoveAt(chosen.Count - 1);
             }
         }
+    }
 
-        static float[] Nearer(float[] nearest, float[] ways)
+    /// <summary>For each Side the shorter of two ways.</summary>
+    private static float[] Nearer(float[] nearest, float[] ways)
+    {
+        float[] nearer = new float[nearest.Length];
+        for (int side = 0; side < nearer.Length; side++)
         {
-            float[] nearer = new float[nearest.Length];
-            for (int side = 0; side < nearer.Length; side++)
-            {
-                nearer[side] = SimMath.Min(nearest[side], ways[side]);
-            }
-
-            return nearer;
+            nearer[side] = SimMath.Min(nearest[side], ways[side]);
         }
+
+        return nearer;
     }
 
     private bool HasRoomForAnimals(Vector3 place) => IsOpenGround(place, OpenGroundHalf);
