@@ -17,9 +17,9 @@ public sealed class TmpSprings
     public void Measure()
     {
         MatchDefinitions whole = ShippedDefinitions.Create();
-        FilledMaps.Case[] cases = [.. FilledMaps.Sample(3).Where(c => c.Played.Places.Any(place => place.ClearsWithin > 0f))];
+        FilledMaps.Case[] cases = [.. FilledMaps.Sample(3).Where(c => c.Played.Places.Any(place => place.ClearsWithin > 0f)).Where((_, i) => i % 4 == 0)];
         List<string> log = [];
-        foreach ((int draws, float even) in new[] { (1, 1.2f), (1, 1.2f), (4, 1.2f), (8, 1.2f) })
+        foreach ((int draws, float even) in new[] { (1, 1.2f), (1, 1.2f), (8, 1.2f) })
         {
             Match.MostPlaceDraws = draws;
             Match.EvenPlaces = even;
