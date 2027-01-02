@@ -117,10 +117,18 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Storm of now harms the people of <paramref name="side"/> who are in the open. One that doesn't says nothing about whether they had a place.</summary>
-    private bool CanStormHarm(SideId side)
+    private bool CanStormHarm(SideId side) => CanHarm(StormNow, side);
+
+    /// <summary>True when some Storm of this world can harm them. Where none can, nobody of the Side ever learns to get inside, so no Tier asks for it.</summary>
+    private bool CanAnyStormHarm(SideId side) => _weather != null && CanHarm(Environment.Storm!, side);
+
+    /// <summary>True when no Storm of this world does anything to anybody, and nothing falls in one. There is no bell then, as nobody has a reason to go inside.</summary>
+    internal bool AreStormsHarmless => Environment.ComingDeposits == null && Environment.Storm?.Hazards.All(hazard => hazard.IsHarmless) == true;
+
+    private bool CanHarm(StormRecord storm, SideId side)
     {
         FactionRecord faction = FactionOf(side);
-        foreach (HazardRecord hazard in StormNow.Hazards)
+        foreach (HazardRecord hazard in storm.Hazards)
         {
             if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && (faction.NeedFor(NeedKind.Air) ?? faction.NeedFor(NeedKind.Warmth)) != null))
             {
@@ -130,9 +138,6 @@ public sealed partial class Match
 
         return false;
     }
-
-    /// <summary>True when no Storm of this world does anything to anybody, and nothing falls in one. There is no bell then, as nobody has a reason to go inside.</summary>
-    internal bool AreStormsHarmless => Environment.ComingDeposits == null && Environment.Storm?.Hazards.All(hazard => hazard.IsHarmless) == true;
 
     /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall, nor one that has seized, in which nothing runs that rain could stop.</summary>
     private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true } && !unit.HasSeized;

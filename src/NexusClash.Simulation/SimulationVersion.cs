@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 178;
+    public const int Current = 180;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -172,9 +172,11 @@ public static class SimulationVersion
         "172: wild boars, deer and stone grazers live on the Maps of Long Combined, each by one habit, and a grove of petrified trunks stands there on the Mineral Planet, which gives most to who takes it apart with care; a Bot builds where no animal keeps it away and hunts with fighters to spare (#216)",
         "173: not used",
         "174: the Long Frost, a world of snowdrifts where only warm buildings work: a Hearth burns Coal to warm the ground round it, work warms what touches it, and what stands in the cold slows down and freezes shut; a Farm stands only by a hot spring; its Storms are Cold, in which fires burn double or warm less, with a Gale; ponds of frozen water slow who walks there, drifts come back with a Storm, woolbacks are shorn, and the Exchange may begin with other Shelves (#217)",
-        "175: reserved for the Bots of #301, not merged here yet",
+        "175: not used",
         "176: the Breaker Fields, a world of scrap where Deposits come while a match runs: wrecks fall into rings that everybody sees beforehand, with every Storm as many near each Side as near any other, at fixed times in Short Combat and with the shock Delivery, where each is sold before it lands; what is in a ring is flattened, a wreck can be torn for half of it or taken apart for all and what is inside, and tin crabs take Goods that nobody guards (#218)",
-        "177: the Restless Dunes, a world of sand where all Water comes from wells: Petrified Wood stands in for Wood, Sulphur burns in every furnace, its Storms are Dust, which harms nobody, one in a match of Short Combat, and a herd of caravan beasts walks its round; where no Storm harms anybody there is no bell (#219)",
-        "178: the Drowned Moor, hills above a sea of mud that a tide covers for two minutes of every six: who is out there is washed ashore, hurt and without their load, buildings there stop unless they stand on stilts, and people at work come back in time by themselves; its Storm is the King Tide, one level higher, with a Gale behind it, and its Omen lays the richest Crystal dry; its Maps are fair at low and at high water (#220)",
+        "177: the Restless Dunes, a world of sand where all Water comes from wells: Petrified Wood stands in for Wood, Sulphur burns in every furnace, its Storms are Dust, which harms nobody, one in a match of Short Combat, and a herd of caravan beasts walks its round; where no Storm harms a Side no Tier asks it to get through one, and where none harms anybody there is no bell (#219)",
+        "178: not used",
+        "179: reserved for the Bots of #301, not merged here yet",
+        "180: the Drowned Moor, hills above a sea of mud that a tide covers for two minutes of every six: who is out there is washed ashore, hurt and without their load, buildings there stop unless they stand on stilts, and people at work come back in time by themselves; its Storm is the King Tide, one level higher, with a Gale behind it, and its Omen lays the richest Crystal dry; its Maps are fair at low and at high water (#220)",
     ];
 }

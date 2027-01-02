@@ -31,14 +31,15 @@ public sealed class HarmlessStormTests
         Assert.Equal(100, match.SightPercentNow);
     }
 
-    /// <summary>Nobody has a reason to go inside there, so there is no bell.</summary>
+    /// <summary>Nobody has a reason to go inside there, so there is no bell, and no Tier waits for a Storm that somebody could have been left out in.</summary>
     [Fact]
-    public void WhereNoStormHarmsAnybodyThereIsNoBell()
+    public void WhereNoStormHarmsAnybodyThereIsNoBellAndNoTierAsksForASafeStorm()
     {
         Match match = TestColonies.Begin(TestFactions.Clankers, world: TestColonies.RestlessDunes);
         match.StageWeather(WeatherPhase.Omen);
 
         Assert.Equal(OrderRejection.NoStormComes, TestMatches.Order(match, SideId.Cyan, MatchOrder.Bell(SideId.Cyan, rings: true)).Rejection);
         Assert.Null(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sides.First(side => side.Side == SideId.Cyan).Shelter);
+        Assert.Null(match.StandingOn(SideId.Cyan, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1)));
     }
 }
