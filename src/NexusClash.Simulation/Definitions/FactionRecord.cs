@@ -64,6 +64,9 @@ public sealed record FactionRecord
     /// </summary>
     public ValueList<NeedRecord> Needs { get; init; } = [];
 
+    /// <summary>True for people who need air somewhere, whether the world they play in has any or not. Worked out with the match, not written down.</summary>
+    public bool Breathes { get; init; }
+
     /// <summary>The mood its Sides have in a Match mode with people; null for the one living people share (<see cref="PeopleRecord.Mood"/>) if its Units eat, and in a match for a Faction without any.</summary>
     public MoodRecord? Mood { get; init; }
 

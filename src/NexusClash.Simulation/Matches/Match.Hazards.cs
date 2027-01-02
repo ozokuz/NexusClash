@@ -122,7 +122,7 @@ public sealed partial class Match
 
     /// <summary>True for somebody who breathes: who carries air or feels the cold where the world asks for that, and elsewhere whose people would.</summary>
     private bool IsLiving(UnitState unit) => unit.Air != null || FeelsCold(unit.Side)
-        || (Environment.Air == null && Environment.Warmth == null && unit.Side != SideId.Neutral && (FactionOf(unit.Side).NeedFor(NeedKind.Air) ?? FactionOf(unit.Side).NeedFor(NeedKind.Warmth)) != null);
+        || (Environment.Air == null && Environment.Warmth == null && unit.Side != SideId.Neutral && FactionOf(unit.Side).Breathes);
 
     /// <summary>How fast <paramref name="unit"/> walks in what is in the air now, as a share of its pace: under cover nobody is slowed.</summary>
     internal float StormPaceOf(UnitState unit)
@@ -158,7 +158,7 @@ public sealed partial class Match
         FactionRecord faction = FactionOf(side);
         foreach (HazardRecord hazard in storm.Hazards)
         {
-            if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && (faction.NeedFor(NeedKind.Air) ?? faction.NeedFor(NeedKind.Warmth)) != null))
+            if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && (faction.Breathes || faction.NeedFor(NeedKind.Warmth) != null)))
             {
                 return true;
             }
