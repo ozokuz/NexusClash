@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -25,6 +27,9 @@ public sealed partial class Match
 
     /// <summary>A Map has none rather than one that lies so many times as far from one Side as from another.</summary>
     private const float MostUnevenPlaces = 1.75f;
+
+    /// <summary>How many spots a place is offered that clears the ground round it. Little of a Map is so far from every Glade and every ground of an event.</summary>
+    private const int ClearingPlacesOffered = 10 * HomesOffered;
 
     private readonly List<SpecialPlaceState> _specialPlaces = [];
 
@@ -48,11 +53,13 @@ public sealed partial class Match
     private void LayPlaces()
     {
         List<Vector3> hqs = Environment.Places.Count > 0 ? HqPlaces() : [];
+        NavFootprint[] kept = Environment.Places.Count > 0 ? [.. EventGroundFootprints(), .. GladeGrounds()] : [];
         for (int kind = 0; kind < Environment.Places.Count; kind++)
         {
             SpecialPlaceRecord place = Environment.Places[kind];
             foreach (Vector3 center in FindFairHomes(
-                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => SpotsOf(place, spot).Count == place.Pieces + place.RoundPieces, MostUnevenPlaces))
+                place.ClearOfHq, FirstPlaceStream + kind, hqs, place.PerTwoSides * ((hqs.Count + 1) / 2), [], spot => HasRoomForPlace(place, kept, spot), MostUnevenPlaces,
+                place.ClearsWithin > 0f ? ClearingPlacesOffered : HomesOffered, ratherFewer: place.ClearsWithin > 0f))
             {
                 LayPlace(kind, center);
             }
@@ -63,6 +70,20 @@ public sealed partial class Match
         {
             ChooseLandings(map, isAnew: true);
         }
+    }
+
+    /// <summary>True where every piece of <paramref name="place"/> has room round <paramref name="center"/>. One that clears the ground round it also keeps that ground, and its pieces, off those <paramref name="kept"/> for Glades and events.</summary>
+    private bool HasRoomForPlace(SpecialPlaceRecord place, NavFootprint[] kept, Vector3 center)
+    {
+        if (place.ClearsWithin > 0f && System.Array.Exists(kept, ground => UnitMover.FlatDistance(ClosestEdgePoint(ground.Center, ground.Size, center), center) < place.ClearsWithin))
+        {
+            return false;
+        }
+
+        List<Vector3> spots = SpotsOf(place, center);
+        float half = Environment.FindFill(place.Fill)!.Footprint.X * 0.5f;
+        return spots.Count == place.Pieces + place.RoundPieces
+            && (place.ClearsWithin <= 0f || !spots.Exists(spot => System.Array.Exists(kept, ground => PlacementPreview.FootprintsOverlap(spot, half, half, ground.Center, ground.Size))));
     }
 
     private SpecialPlaceState LayPlace(int kind, Vector3 center)

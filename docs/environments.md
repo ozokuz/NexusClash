@@ -308,7 +308,7 @@ An animal stops nobody for good. It makes way for Units and building sites, and 
    - **Rough**: what a piece gives to those who **Clear** it instead of gathering from it, in thousandths of what it still held, and how long that takes. Its own Good is lost.
    - **IsFixed**: nobody can clear it or build on it, as with a spring. Give it **Covers** to warm or shade what is around it.
 2. Create `World/Places/<id>.tres`, a `SpecialPlaceDefinition`, and add it to **Places** of the mode. **Pieces** stand together, and a Map has **PerTwoSides** of it for each two Sides, at least **ClearOfHq** from every HQ. **Guard** is a neutral Unit that may wake when somebody begins to gather there. **Find** is what lies there when all of it was gathered and nothing was broken up.
-   With **ClearsWithin** it makes its own open ground: no fill is there from the start or comes back within that many metres, as around a hot spring in the snow. That may open ways, so the match then chooses the landings of its Traders anew.
+   With **ClearsWithin** it makes its own open ground: no fill is there from the start or comes back within that many metres, as around a hot spring in the snow. It keeps that far from every Glade and from the grounds of Map events, and where there is no fair room for all of them a Map has fewer. That may open ways, so the match then chooses the landings of its Traders anew.
 3. The Minimap marks it for every Side that has seen it, and the Field Guide gives it an entry. Both need only its **DisplayName**, **Description** and **Icon**.
 
 ### Check them

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 177;
+    public const int Current = 182;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -175,5 +175,10 @@ public static class SimulationVersion
         "175: reserved for the Bots of #301, not merged here yet",
         "176: the Breaker Fields, a world of scrap where Deposits come while a match runs: wrecks fall into rings that everybody sees beforehand, with every Storm as many near each Side as near any other, at fixed times in Short Combat and with the shock Delivery, where each is sold before it lands; what is in a ring is flattened, a wreck can be torn for half of it or taken apart for all and what is inside, and tin crabs take Goods that nobody guards (#218)",
         "177: the Restless Dunes, a world of sand where all Water comes from wells: Petrified Wood stands in for Wood, Sulphur burns in every furnace, its Storms are Dust, which harms nobody, one in a match of Short Combat, and a herd of caravan beasts walks its round; where no Storm harms a Side no Tier asks it to get through one, and where none harms anybody there is no bell (#219)",
+        "178: not used",
+        "179: reserved for the Bots of #301, not merged here yet",
+        "180: reserved for the Drowned Moor (#220), not merged here yet",
+        "181: reserved for part B of the Breaker Fields (#218), not merged here yet",
+        "182: a hot spring and the ground it keeps warm stay off Glades and the grounds of Map events, and a Map that has no fair room for all its springs has fewer of them (#217)",
     ];
 }
