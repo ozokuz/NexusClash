@@ -74,41 +74,43 @@ class Shard:
     """Runs after the others, and only beside shards like it: LAN tests wait for real seconds."""
 
 
-# Balanced by time, up to three minutes each on ten cores, and started in this order: keep the
-# slowest first, so none is left to run alone at the end. Split one that grows well past the others.
+# Balanced by time, about two minutes of tests each, and started in this order: keep the slowest
+# first, so none is left to run alone at the end. A busy server takes twice as long: split one that
+# grows well past the others.
 SHARDS = (
+    Shard("rest", ()),
+    # A new namespace of the HUD falls into ui-other until it is named here.
+    Shard("ui-other", ("Ui.",)),
+    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
+    Shard(
+        "hud-events",
+        tuple(
+            f"Ui.Hud.{part}."
+            for part in ("Auctions", "Deals", "MapEvents", "Market", "Schemes", "Shocks")
+        ),
+    ),
+    Shard("player", ("Player.",)),
     Shard(
         "hud-parts",
         tuple(
             f"Ui.Hud.{part}."
             for part in (
-                "Auctions",
                 "BuildBar",
-                "Deals",
                 "Glades",
                 "IdleFinder",
-                "MapEvents",
-                "Market",
                 "Minimap",
                 "Peoples",
                 "Playback",
                 "Reasons",
                 "Rivals",
                 "RuleStates",
-                "Schemes",
-                "Shocks",
                 "Spectator",
                 "TopStrip",
                 "Weather",
             )
         ),
     ),
-    Shard("hud-selection", ("Ui.Hud.SelectionPanel.", "Ui.Hud.Research.", "Ui.Hud.Hints.")),
-    Shard("player", ("Player.",)),
-    Shard("rest", ()),
     Shard("lan", ("Systems.Lan.",), needs_quiet=True),
-    # A new namespace of the HUD falls into ui-other until it is named here.
-    Shard("ui-other", ("Ui.",)),
     Shard("replays", ("Systems.Replays.",)),
     # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
     Shard("ui-screens", ("Ui.Screens.",)),
@@ -120,12 +122,12 @@ SHARDS = (
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
-# Shards running at once. Each takes about 1.1 GB: all nine together ran a machine out of memory.
+# Shards running at once. Each takes about 1.1 GB: nine together ran a machine out of memory.
 # NEXUSCLASH_GODOT_SHARDS sets another number.
 SHARDS_AT_ONCE = 4
 CPUS_PER_SHARD = 2
 SHARDS_AT_ONCE_VARIABLE = "NEXUSCLASH_GODOT_SHARDS"
-# A shard takes two to three minutes.
+# A shard takes two to three minutes, and twice that on a busy server.
 SHARD_LIMIT_SECONDS = 600
 # When its Godot crashes, gdUnit4's test host reads the closed pipe in a loop forever. After a
 # normal exit of Godot the test host needs a few seconds to write its results.
